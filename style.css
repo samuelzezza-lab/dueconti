@@ -262,3 +262,161 @@ a{color:var(--brand)}.btn,.nav-cta{background:var(--brand)}.btn:hover,.nav-cta:h
 .bivio-choice-grid>a:hover{border-color:var(--brand);text-decoration:none}
 @media(max-width:850px){.bivio-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.bivio-choice-grid{grid-template-columns:1fr}.bivio-choice-grid>a{min-height:0;padding:14px}}
+
+
+/* DueConti — identità visiva chiara, moderna e coerente */
+:root{
+ --ink:#17243a;
+ --muted:#64748b;
+ --line:#e2e8f0;
+ --bg:#f6f8fc;
+ --paper:#ffffff;
+ --brand:#2563eb;
+ --brand2:#1d4ed8;
+ --soft:#eff6ff;
+ --radius:18px;
+ --shadow:0 5px 18px rgba(22,42,72,.055);
+ --shadow-hover:0 12px 28px rgba(22,42,72,.09);
+}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+body{background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+::selection{background:#dbeafe;color:#17243a}
+a{color:var(--brand);text-underline-offset:3px}
+.wrap{width:min(1160px,calc(100% - 40px))}
+.site-header{background:rgba(255,255,255,.94);border-bottom:1px solid #e8edf5;box-shadow:0 2px 12px rgba(22,42,72,.025)}
+.logo{font-size:25px;letter-spacing:-1.35px;font-weight:900}
+.logo span{color:var(--brand)}
+.site-header .nav{min-height:74px}
+.site-header .nav-links{border-color:#edf1f7}
+.site-header .nav-links a{border-radius:10px;transition:background .16s ease,color .16s ease}
+.site-header .nav-links a[aria-current=page]{background:#eaf2ff;color:#1d4ed8}
+.site-header .nav-cta,.btn{min-height:46px;padding:11px 18px;border-radius:12px;background:var(--brand);box-shadow:0 3px 8px rgba(37,99,235,.14);font-weight:780;transition:background .16s ease,transform .16s ease,box-shadow .16s ease}
+.site-header .nav-cta:hover,.btn:hover{background:var(--brand2);box-shadow:0 6px 14px rgba(37,99,235,.18);transform:translateY(-1px)}
+.btn.secondary{background:#fff;color:#29415f;border:1px solid #dce4ef;box-shadow:none}
+.btn.secondary:hover{background:#f8fbff;border-color:#b9cbea;color:#1d4ed8}
+.menu{border:1px solid #dce4ef;background:#fff;border-radius:11px;min-width:44px;min-height:44px;color:var(--ink)}
+.hero{gap:clamp(28px,5vw,60px);padding-top:68px;padding-bottom:58px}
+.home-hero{padding-top:66px;padding-bottom:48px}
+.hero h1,.home-hero h1{font-weight:850;letter-spacing:-.055em;line-height:1.04;color:#15243b}
+.hero p,.lead{color:#607089;line-height:1.7}
+.eyebrow,.hero-kicker,.journey-label{letter-spacing:1.15px;color:#2563eb}
+.hero-art,.home-hero-art{background:linear-gradient(145deg,#eaf2ff 0%,#f8fbff 62%,#f1f6ff 100%);border:1px solid #dce8fa;border-radius:26px;box-shadow:0 16px 38px rgba(37,99,235,.07)}
+.hero-number,.hero-illustration>strong{color:#1d4ed8}
+.hero-steps span{background:rgba(255,255,255,.9);border-color:#e0eaf8;border-radius:11px}
+.section{padding-top:32px;padding-bottom:58px}
+.section h2,.page h1{color:#17243a;font-weight:820;letter-spacing:-.045em}
+.section h2{font-size:clamp(25px,3vw,32px)}
+.section-head{margin-bottom:23px}
+.tile,.panel,.article,.journey-card,.home-topic-card,.guide-card{background:var(--paper);border:1px solid #e5eaf2;border-radius:18px;box-shadow:var(--shadow)}
+.tile,.journey-card,.home-topic-card{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.tile:hover,.journey-card:hover,.home-topic-card:hover{transform:translateY(-2px);border-color:#c9d9f4;box-shadow:var(--shadow-hover)}
+.tile{padding:25px;min-height:210px}
+.tile .symbol,.journey-icon,.home-topic-card>span,.guide-icon,.how-step>span{background:#edf4ff;color:#2563eb}
+.tile h3,.journey-card h3,.home-topic-card h3{color:#1b2b43;letter-spacing:-.025em}
+.tile p,.journey-card p,.home-topic-card p{color:#64748b;line-height:1.65}
+.panel{padding:28px;border-radius:18px;margin:22px 0}
+.page{padding-top:44px;padding-bottom:66px}
+.page h1{font-size:clamp(32px,4.6vw,50px);line-height:1.08;margin-bottom:12px}
+.page>.lead{max-width:800px;font-size:17px}
+.field{gap:8px}
+.field label{color:#263750;font-size:14px;font-weight:760}
+.field input,.field select,textarea{min-height:50px;padding:12px 14px;border:1px solid #dbe3ee;border-radius:12px;background:#fff;color:#17243a;box-shadow:0 1px 2px rgba(20,40,70,.025);transition:border-color .15s ease,box-shadow .15s ease}
+.field input:hover,.field select:hover,textarea:hover{border-color:#b8c9e2}
+.field input:focus,.field select:focus,textarea:focus{outline:none;border-color:#5790f4;box-shadow:0 0 0 4px rgba(37,99,235,.12)}
+.field input::placeholder,textarea::placeholder{color:#9aa8ba}
+.form-grid{gap:19px}
+.form-section-heading{background:#f1f6ff;border-color:#dce8fa;border-radius:13px}
+.form-section-heading strong{color:#1d4ed8}
+.hint,.field .hint{color:#718096;line-height:1.55}
+.preset-row{background:#f7f9fd;border-color:#e5eaf2;border-radius:14px;padding:14px}
+.preset-row .btn{min-height:39px;padding:8px 13px;font-size:13px}
+.result{background:linear-gradient(145deg,#eff6ff,#f7faff);border:1px solid #d7e6fb;border-radius:18px;padding:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.result strong.big{color:#1d4ed8;font-size:clamp(36px,5vw,50px);font-weight:880;letter-spacing:-.055em;line-height:1.12}
+.result .stats{gap:12px}
+.result .stat{background:rgba(255,255,255,.88);border:1px solid #e1eaf7;border-radius:13px;padding:15px}
+.result .stat small{color:#718096;font-size:12px;line-height:1.4}
+.result .stat b{display:block;color:#1c2d45;font-size:19px;letter-spacing:-.025em;margin-top:3px}
+.result p{line-height:1.65}
+.tag{background:#e3efff;color:#1d4ed8;border:1px solid #d2e4ff}
+.notice{border-radius:12px}
+.article{padding:30px}
+.article h2,.article h3{color:#1c2d45;letter-spacing:-.025em}
+.article p,.article li{color:#52627a;line-height:1.75}
+.toc,.tool-index{background:#f8faff;border-color:#e3eaf4;border-radius:15px}
+.tool-index-links a{background:#fff;border-color:#dce6f4;color:#2453a6}
+.tool-index-links a:hover{background:#eff6ff;border-color:#bcd1f2}
+.guide-intro{border-color:#e5eaf2}
+.guide-meta span{background:#f5f8fd;border-color:#e5eaf2;color:#53657d;border-radius:9px}
+.guide-card{border-radius:17px;padding:23px;box-shadow:0 4px 16px rgba(22,42,72,.045)}
+.guide-card:hover{border-color:#b9cff1;box-shadow:var(--shadow-hover)}
+.guide-card h3{color:#1c2d45;letter-spacing:-.025em}
+.guide-card p{line-height:1.65}
+.guide-action{border-color:#e8edf4;color:#2453a6}
+.guide-method,.guide-callout,.easy-start,.calculation-details-link{background:#f0f6ff;border-color:#dce8fa;border-radius:17px}
+.guide-method-icon{border-color:#e1eaf7}
+.guide-method-copy h2{color:#1c2d45}
+.guide-method-links a,.calculation-details-link>a{background:#fff;border-color:#dce6f4;color:#2453a6;border-radius:11px}
+.guide-callout{padding:30px}
+.guide-callout h2{color:#1c2d45;letter-spacing:-.035em}
+.how-step{background:#fff;border-color:#e5eaf2;border-radius:15px}
+.how-step p{line-height:1.6}
+.trust-strip{border-color:#e5eaf2}
+.footer{background:#fff;border-color:#e5eaf2}
+.footer .logo{color:#17243a}
+.footer-links a{color:#5d6e84}
+.home-topic-card>div a,.home-extra-tools a{border-color:#dce7f7;background:#f4f8ff;color:#2453a6}
+.home-topic-card>div a:first-child{background:#2563eb;color:#fff;border-color:#2563eb}
+.home-extra-tools{background:#f6f9ff;border-color:#e2eaf5;border-radius:15px}
+.calculation-details-link{padding:19px 21px}
+.detail-heading{border-color:#e5eaf2}
+.detail-content>.article,.detail-content>.data-sources{border-color:#e5eaf2;border-radius:17px;box-shadow:var(--shadow)}
+.data-sources{background:#fff;border:1px solid #e5eaf2;border-radius:17px}
+.table-wrap table{border-collapse:separate;border-spacing:0;overflow:hidden}
+.table-wrap th{background:#f4f7fc;color:#52627a;font-weight:750}
+.table-wrap td,.table-wrap th{border-bottom:1px solid #e8edf4}
+.table-wrap tr:last-child td{border-bottom:0}
+.bar-track{background:#e7edf6}
+.ad-slot{border-color:#e2e8f0;background:#fff;border-radius:14px}
+.bivio-option,.bivio-chart-details,.bivio-more{background:#fff;border-color:#e5eaf2;border-radius:16px}
+.bivio-verdict{background:#eff6ff;border-color:#d8e7fb;border-radius:15px}
+.bivio-choice-grid>a{background:#fff;border-color:#e5eaf2;border-radius:16px;box-shadow:var(--shadow);transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.bivio-choice-grid>a:hover{background:#fafdff;border-color:#b9cff1;box-shadow:var(--shadow-hover);transform:translateY(-2px)}
+.bivio-choice-grid>a>span{background:#edf4ff;color:#2563eb}
+.dedicated-mode{background:#f6f8fc}
+.dedicated-mode::before{background:#f6f8fc}
+.dedicated-mode .dueconti-back{background:#fff;border-color:#dce5f1;color:#2453a6;box-shadow:0 4px 14px rgba(22,42,72,.09)}
+.dedicated-mode .dueconti-back:hover{background:#eff6ff;border-color:#b9cff1}
+.dedicated-mode main.page>.panel,.dedicated-mode main.page>form.panel{border-radius:18px}
+.mobile-nav.open{background:#fff;border-top:1px solid #edf1f7}
+.mobile-nav a{background:#f7f9fd;border-color:#e5eaf2;border-radius:11px;color:#2d405b}
+.mobile-nav a:hover{background:#eff6ff;border-color:#c9daf4;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:3px}
+@media(max-width:800px){
+ .wrap{width:min(100% - 32px,1160px)}
+ .site-header .nav{min-height:66px}
+ .hero{padding-top:42px;padding-bottom:34px}
+ .home-hero{padding-top:42px;padding-bottom:34px}
+ .page{padding-top:32px}
+ .panel{padding:22px}
+ .section{padding-bottom:42px}
+}
+@media(max-width:600px){
+ .wrap{width:calc(100% - 28px)}
+ .hero h1,.home-hero h1{letter-spacing:-.045em}
+ .home-hero h1{font-size:clamp(36px,10vw,43px)}
+ .hero p,.page>.lead{font-size:16px}
+ .panel,.article{padding:18px}
+ .result{padding:18px}
+ .result .stat{padding:13px}
+ .guide-card{padding:19px}
+ .guide-callout{padding:21px}
+ .dedicated-mode main.page{padding-left:12px;padding-right:12px}
+ .dedicated-mode main.page>.panel,.dedicated-mode main.page>form.panel{padding:17px}
+}
+@media(hover:none){
+ .tile:hover,.journey-card:hover,.home-topic-card:hover,.guide-card:hover,.bivio-choice-grid>a:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{transition:none!important;animation:none!important}
+}
