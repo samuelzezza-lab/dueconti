@@ -93,9 +93,9 @@ def refresh_universities():
         city=next((city_name for city_name in city_names if re.search(r'(?:^|-)'+re.escape(slug(city_name))+r'(?:-|$)',profile_slug)),None)
         if city is None: city=next((city_name for city_name in city_names if re.search(r'(?<![\wÀ-ÿ])'+re.escape(city_name)+r'(?![\wÀ-ÿ])',name,re.I)),None)
         if 'università cattolica del' in name.lower(): city=None  # multi-campus: no single city
-        if 'gran sasso science institute' in name.lower(): city=next((x for x in city_names if slug(x)=='laquila'),city)
-        if 'dante alighieri' in name.lower() and 'reggio calabria' in name.lower(): city=next((x for x in city_names if slug(x)=='reggio-calabria'),city)
-        if 'libera università di bolzano' in name.lower(): city=next((x for x in city_names if slug(x)=='bolzano'),city)
+        if 'gran sasso science institute' in name.lower(): city=next((x for x in city_names if slug(x).startswith('laquila')),city)
+        if 'dante alighieri' in name.lower() and 'reggio calabria' in name.lower(): city=next((x for x in city_names if slug(x).startswith('reggio-calabria') or slug(x).startswith('reggio-di-calabria')),city)
+        if 'libera università di bolzano' in name.lower(): city=next((x for x in city_names if slug(x).startswith('bolzano')),city)
         low=name.lower()
         tele='telemat' in low
         special=any(token in low for token in ('gran sasso science institute','scuola superiore meridionale','scuola internazionale superiore di studi avanzati','istituto universitario di studi superiori di pavia','scuola imt alti studi','scuola normale superiore','scuola superiore di studi universitari e perfezionamento'))
