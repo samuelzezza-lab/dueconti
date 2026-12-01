@@ -176,3 +176,8 @@ a{color:var(--brand)}.btn,.nav-cta{background:var(--brand)}.btn:hover,.nav-cta:h
 .guide-intro .lead{max-width:760px}
 @media(max-width:900px){.home-topic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.home-topic-grid{grid-template-columns:1fr}.home-topic-card{min-height:0;padding:19px}.home-extra-tools{align-items:stretch;flex-direction:column}.home-extra-tools a{justify-content:center}.guide-secondary-links{padding-top:8px}}
+
+/* La testata non deve restare sopra ai contenuti durante lo scorrimento */
+.site-header{position:relative;top:auto;z-index:1;backdrop-filter:none}
+.site-header .dueconti-back{position:static;display:inline-flex;margin:0 18px 12px max(14px,calc((100vw - 1120px)/2))}
+@media(max-width:640px){.site-header .dueconti-back{margin:0 12px 12px auto}}
