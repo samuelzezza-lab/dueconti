@@ -9,3 +9,24 @@
 
 .preset-row{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:14px 0}.preset-row .btn{font-size:13px;padding:8px 12px}.share-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}.share-actions label{flex-basis:100%;font-weight:750}.share-actions input{flex:1;min-width:220px;border:1px solid var(--line);border-radius:10px;padding:10px}.table-wrap{overflow-x:auto;margin:12px 0}.table-wrap table{width:100%;border-collapse:collapse;font-size:13px}.table-wrap th,.table-wrap td{padding:9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.table-wrap th:first-child,.table-wrap td:first-child{text-align:left}
 @media(max-width:700px){.preset-row{align-items:stretch}.preset-row .btn{flex:1 1 44%}.share-actions input{flex-basis:100%;min-width:0}.share-actions .btn{flex:1}}
+
+/* Grafico cumulativo del comparatore Scelte & Bivi */
+.bivio-chart-panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:20px 0}
+.bivio-chart-head{display:flex;justify-content:space-between;align-items:start;gap:14px;flex-wrap:wrap}
+.bivio-chart-head h3{margin:0 0 4px}.bivio-chart-head p{margin:0;color:var(--muted);font-size:14px}
+.bivio-chart-scroll{overflow-x:auto;margin-top:12px}
+.bivio-chart{display:block;width:100%;min-width:560px;height:auto;overflow:visible}
+.bivio-gridline{stroke:#e9eef3;stroke-width:1}
+.bivio-axis-line{stroke:#aab7c5;stroke-width:1.2}
+.bivio-axis-label{fill:#66758b;font-size:12px}
+.bivio-line-a,.bivio-line-b{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.bivio-line-a{stroke:#176b57}.bivio-line-b{stroke:#d18b28}
+.bivio-crossline{stroke:#7b5ca7;stroke-width:2;stroke-dasharray:6 5}
+.bivio-crossdot{fill:#fff;stroke:#7b5ca7;stroke-width:3}
+.bivio-cross-label{fill:#67468d;font-size:12px;font-weight:800}
+.bivio-chart-legend{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;font-weight:750;margin:10px 0}
+.bivio-chart-legend span{display:inline-flex;align-items:center;gap:8px}
+.bivio-chart-legend i{display:inline-block;width:22px;height:4px;border-radius:4px}
+.bivio-chart-legend .legend-a{background:#176b57}.bivio-chart-legend .legend-b{background:#d18b28}
+.bivio-chart-note{font-size:13px;color:var(--muted);margin:8px 0 0}
+#ub-summary-text{width:100%;flex-basis:100%;min-height:92px;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 system-ui;color:var(--ink);background:#f8fafc}
