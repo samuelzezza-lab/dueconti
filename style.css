@@ -238,3 +238,16 @@ a{color:var(--brand)}.btn,.nav-cta{background:var(--brand)}.btn:hover,.nav-cta:h
  .dedicated-mode .dueconti-back{top:10px!important;left:10px!important}
  .dedicated-mode main.page{padding-top:74px!important}
 }
+
+/* Scelte & Bivi: tutte le possibilità subito visibili */
+.bivio-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 28px}
+.bivio-choice-grid>a{display:grid;grid-template-columns:38px 1fr;column-gap:11px;align-items:start;padding:16px;background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 14px #172b3b08;color:var(--ink)}
+.bivio-choice-grid>a>span{grid-row:span 2;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--soft);font-size:20px}
+.bivio-choice-grid strong{font-size:14px;line-height:1.35}
+.bivio-choice-grid small{font-size:12px;line-height:1.45;color:var(--muted);margin-top:4px}
+.bivio-choice-grid>a:hover{border-color:#9bbce9;background:#f8fbff;text-decoration:none}
+#bivio-universale,#universita-scelta,#universita-costi,#casa-stanza,#budget-mensile,#affitto-acquisto-famiglia{scroll-margin-top:88px}
+.bivio-more{border:0;padding:0;margin:0;background:transparent}
+.bivio-more>.panel{margin:0 0 18px}
+@media(max-width:850px){.bivio-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.bivio-choice-grid{grid-template-columns:1fr;gap:9px}.bivio-choice-grid>a{padding:13px}.bivio-choice-grid small{font-size:12px}}
