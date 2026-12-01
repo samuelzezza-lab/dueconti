@@ -40,6 +40,8 @@ jobs:
           assert types.get('statale',0) >= 50
           assert types.get('non_statale',0) >= 20
           assert types.get('telematica',0) >= 10
+          assert types.get('istituto_superiore_speciale',0) >= 7
+          assert types.get('altro_istituto',0) >= 1
           print(m['metadata']['numeroComuni'], u['metadata']['numeroAtenei'], types)
           PY
       - name: Commit refreshed catalogs
