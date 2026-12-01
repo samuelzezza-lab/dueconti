@@ -19,6 +19,7 @@ jobs:
           node --check data/national-data-loader.js
           node --check data/bivio-vita.js
           node --check data/mobility-location.js
+          node --check data/local-tax-helper.js
           node --check data/tax-2026.js
           node --check data/regions-2026.js
           node --check data/mobility-energy-2026.js
