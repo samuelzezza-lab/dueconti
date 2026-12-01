@@ -181,3 +181,21 @@ a{color:var(--brand)}.btn,.nav-cta{background:var(--brand)}.btn:hover,.nav-cta:h
 .site-header{position:relative;top:auto;z-index:1;backdrop-filter:none}
 .site-header .dueconti-back{position:static;display:inline-flex;margin:0 18px 12px max(14px,calc((100vw - 1120px)/2))}
 @media(max-width:640px){.site-header .dueconti-back{margin:0 12px 12px auto}}
+
+/* Modalità a schermo intero per tutte le funzioni/calcolatori */
+body.tool-mode{min-height:100vh;background:var(--bg)}
+.tool-mode .site-header,.tool-mode .footer{display:none!important}
+.tool-mode main.page{width:100%;max-width:none;margin:0;padding:78px clamp(14px,3vw,42px) 42px}
+.tool-mode main.page>.eyebrow{display:none}
+.tool-mode main.page>.calculation-details-link,
+.tool-mode main.page>.ad-slot,
+.tool-mode main.page>[data-affiliate-slot]{display:none!important}
+.tool-mode .dueconti-back{position:fixed;top:12px;left:14px;right:auto;z-index:1000;margin:0;min-height:42px;padding:8px 15px;box-shadow:0 3px 14px #152b4520}
+.tool-mode main.page>h1{margin-top:0}
+.tool-mode main.page>.panel,
+.tool-mode main.page>form.panel{width:100%;max-width:none;margin:0 0 20px}
+@media(max-width:640px){
+ .tool-mode main.page{padding:68px 12px 28px}
+ .tool-mode .dueconti-back{top:10px;left:10px}
+ .tool-mode .panel{border-radius:14px}
+}
