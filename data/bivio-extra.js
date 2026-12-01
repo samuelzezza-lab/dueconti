@@ -58,8 +58,10 @@ document.querySelectorAll('[data-family-preset]').forEach(button=>button.addEven
  calcFamily();button.textContent='Scenario caricato ✓';
 }));
 
-$('ub-calculate').addEventListener('click',()=>{calcUniversal();
-$('fb-calculate').addEventListener('click',()=>{calcFamily();
-bind('ub-',calcUniversal);bind('fb-',calcFamily);
-calcUniversal();calcFamily();
+$('ub-calculate').addEventListener('click',calcUniversal);
+$('fb-calculate').addEventListener('click',calcFamily);
+bind('ub-',calcUniversal);
+bind('fb-',calcFamily);
+calcUniversal();
+calcFamily();
 })();
