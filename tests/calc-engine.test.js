@@ -29,6 +29,19 @@ const universal=c.bivioUniversale({a:{type:'monthly',price:39},b:{type:'per_use'
 assert.equal(universal.a.total,468);
 assert.equal(universal.b.total,1152);
 assert.equal(universal.breakEven.usesPerMonth,39/8);
+assert.equal(universal.cumulativeSeries.length,25);
+assert.equal(universal.cumulativeSeries[24].a,468);
+assert.equal(universal.cumulativeSeries[24].b,1152);
+assert.equal(universal.crossoverMonths,null);
+const crossing=c.bivioUniversale({a:{type:'one_time',price:100},b:{type:'monthly',price:10},horizonValue:12,horizonUnit:'months'});
+assert.equal(crossing.crossoverMonths,10);
+assert.equal(crossing.cumulativeSeries[0].a,100);
+assert.equal(crossing.cumulativeSeries[24].b,120);
+const daily=c.bivioUniversale({a:{type:'monthly',price:30},b:{type:'per_use',price:2,uses:1,frequencyUnit:'day'},horizonValue:30,horizonUnit:'days'});
+assert.ok(daily.valid&&daily.cumulativeSeries.every(x=>Number.isFinite(x.a)&&Number.isFinite(x.b)));
+const invalid=c.bivioUniversale({a:{type:'monthly',price:30},b:{type:'per_use',price:2},horizonValue:0,horizonUnit:'days'});
+assert.equal(invalid.valid,false);
+
 const universalOneOff=c.bivioUniversale({a:{type:'one_time',price:100,entryFee:15},b:{type:'monthly',price:10},horizonValue:2,horizonUnit:'months'});
 assert.equal(universalOneOff.a.total,115);
 assert.equal(universalOneOff.b.total,20);
