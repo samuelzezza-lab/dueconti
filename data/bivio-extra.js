@@ -58,6 +58,16 @@ if($('fb-summary-text'))$('fb-summary-text').value=latestFamilySummary;
 }
 function bind(prefix,fn,box,link){restore(prefix);document.querySelectorAll('input[id^="'+prefix+'"]:not(#'+prefix+'share-link),select[id^="'+prefix+'"]').forEach(el=>{el.addEventListener('input',()=>{fn();sync(prefix,box,link)});el.addEventListener('change',()=>{fn();sync(prefix,box,link)});});}
 document.querySelectorAll('[data-choice-preset]').forEach(b=>b.addEventListener('click',()=>applyPreset(b.dataset.choicePreset)));
+const familyPresets={
+ couple:{'fb-income1':2600,'fb-income2':1800,'fb-other-income':0,'fb-rent':900,'fb-rent-condo':100,'fb-rent-growth':2,'fb-price':250000,'fb-down':50000,'fb-loan-years':25,'fb-tan':3.5,'fb-notary':2500,'fb-taxes':3500,'fb-agency':5000,'fb-bank-costs':1000,'fb-maintenance':1500,'fb-owner-condo':100,'fb-imu-insurance':600,'fb-appreciation':1,'fb-opportunity':2.5,'fb-years':10},
+ family:{'fb-income1':3000,'fb-income2':2200,'fb-other-income':300,'fb-rent':1200,'fb-rent-condo':150,'fb-rent-growth':2,'fb-price':320000,'fb-down':80000,'fb-loan-years':25,'fb-tan':3.5,'fb-notary':3000,'fb-taxes':4500,'fb-agency':6500,'fb-bank-costs':1200,'fb-maintenance':1800,'fb-owner-condo':140,'fb-imu-insurance':700,'fb-appreciation':1,'fb-opportunity':2.5,'fb-years':15}
+};
+document.querySelectorAll('[data-family-preset]').forEach(button=>button.addEventListener('click',()=>{
+ const preset=familyPresets[button.dataset.familyPreset];if(!preset)return;
+ Object.entries(preset).forEach(([id,value])=>{const field=$(id);if(!field)return;field.value=String(value);field.dispatchEvent(new Event('input',{bubbles:true}));});
+ calcFamily();sync('fb-','fb-share','fb-share-link');button.textContent='Scenario caricato ✓';
+}));
+
 $('ub-calculate').addEventListener('click',()=>{calcUniversal();sync('ub-','ub-share','ub-share-link')});
 async function copyText(value,button,success){try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(value);else throw new Error('Clipboard non disponibile');button.textContent=success;}catch(e){const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();try{document.execCommand('copy');button.textContent=success;area.remove();}catch(err){button.textContent='Seleziona e copia il testo';area.style.opacity='1';area.style.position='static';} }}
 $('ub-copy').addEventListener('click',()=>copyText($('ub-share-link').value,$('ub-copy'),'Link copiato'));
