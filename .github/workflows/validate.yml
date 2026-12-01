@@ -1,0 +1,25 @@
+name: DueConti validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check data/tax-2026.js
+          node --check data/regions-2026.js
+          node --check data/mobility-energy-2026.js
+          node --check data/scenarios-presets.js
+          node --check engine/calc-engine.js
+      - name: Test calculation engine
+        run: node tests/calc-engine.test.js
