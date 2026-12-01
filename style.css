@@ -152,13 +152,12 @@ a{color:var(--brand)}.btn,.nav-cta{background:var(--brand)}.btn:hover,.nav-cta:h
 .preset-row>strong{width:100%;margin-bottom:2px}
 @media(max-width:640px){.form-section-heading{padding:12px}.preset-row .btn{width:100%}}
 
-/* Pulsante Indietro fisso, sempre visibile senza coprire l'intestazione */
-.dueconti-back{position:fixed;top:82px;left:max(14px,calc((100vw - 1120px)/2));z-index:20;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 15px;border:1px solid #cbdcf3;border-radius:12px;background:#fff;color:#174f98;box-shadow:0 4px 16px #17365d18;font-size:14px;font-weight:750;cursor:pointer}
+/* Pulsante Indietro integrato nella testata: resta visibile senza coprire i contenuti */
+.site-header .dueconti-back{position:relative;top:auto;left:auto;z-index:1;display:inline-flex;align-items:center;gap:8px;min-height:42px;margin:0 0 10px max(14px,calc((100vw - 1120px)/2));padding:8px 15px;border:1px solid #cbdcf3;border-radius:12px;background:#fff;color:#174f98;box-shadow:0 4px 16px #17365d18;font-size:14px;font-weight:750;cursor:pointer}
 .dueconti-back:hover{background:#edf4ff;border-color:#9bbce9}
 .dueconti-back:focus-visible{outline:3px solid #1763c755;outline-offset:3px}
 .dueconti-back span:first-child{font-size:19px;line-height:1}
-.dueconti-has-back main.page{padding-top:100px}
-@media(max-width:640px){.dueconti-back{top:78px;left:12px;min-height:44px;padding:9px 14px}.dueconti-has-back main.page{padding-top:100px}}
+@media(max-width:640px){.site-header .dueconti-back{min-height:42px;margin:0 12px 10px auto;padding:8px 13px}}
 
 .home-topic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .home-topic-card{display:flex;flex-direction:column;align-items:flex-start;min-height:220px;padding:22px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
