@@ -1,6 +1,6 @@
 {
-  "name": "NettoReale",
-  "short_name": "NettoReale",
+  "name": "DueConti",
+  "short_name": "DueConti",
   "description": "Calcolatori gratuiti per stipendio, Partita IVA e scelte finanziarie.",
   "start_url": "./",
   "scope": "./",
