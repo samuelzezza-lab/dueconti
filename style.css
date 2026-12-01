@@ -461,3 +461,8 @@ form.panel>#result,form.panel>#projection-result,form.panel>#auto-result{grid-co
 .projection-legend span:nth-child(3):before{background:#e29a37}
 .projection-chart{display:block;width:100%;height:auto;max-height:250px;margin:10px 0 18px;background:#f8faff;border-radius:12px}
 @media(max-width:760px){form.panel:has(#result),form.panel:has(#projection-result),form.panel:has(#auto-result){display:block}form.panel>#result,form.panel>#projection-result,form.panel>#auto-result{position:static;margin-top:18px}.mobility-tabs{grid-template-columns:1fr}.mobility-tabs a{padding:16px;flex-direction:row;align-items:center}.mobility-tabs a small{margin-left:auto;text-align:right;max-width:45%}}
+
+.guide-categories,.transparency-hub{margin-top:34px}
+.transparency-hub>p{max-width:850px;line-height:1.7;color:#52637a}
+.source-links{padding:16px;background:#f4f7fc;border-radius:12px;font-size:14px;line-height:1.9}
+.source-links a{font-weight:600;color:#1d5eae}
