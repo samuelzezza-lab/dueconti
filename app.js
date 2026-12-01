@@ -110,7 +110,10 @@ document.addEventListener('DOMContentLoaded',()=>{
  h1.insertAdjacentElement('afterend',intro);
  const copy=async value=>{try{await navigator.clipboard.writeText(value);return true}catch{return false}};
  intro.querySelector('[data-copy-link]').addEventListener('click',async e=>{const ok=await copy(location.href);e.currentTarget.textContent=ok?'Link copiato ✓':'Copia non disponibile';});
- intro.querySelector('[data-copy-summary]').addEventListener('click',async e=>{const title=h1.textContent.trim();const result=main.querySelector('#result,#projection-result,#auto-result,#fb-result,#ub-result,#bv-result');const details=result?.innerText?.trim()||'Apri il calcolo e inserisci i tuoi dati per vedere il risultato.';const value='DueConti · '+title+'\n'+toolPages[file]+'\n'+details+'\nApri il calcolo: '+location.href;const ok=await copy(value);e.currentTarget.textContent=ok?'Riepilogo copiato ✓':'Copia non disponibile';});
+ intro.querySelector('[data-copy-summary]').addEventListener('click',async e=>{const title=h1.textContent.trim();const result=main.querySelector('#result,#projection-result,#auto-result,#fb-result,#ub-result,#bv-result');const details=result?.innerText?.trim()||'Apri il calcolo e inserisci i tuoi dati per vedere il risultato.';const value='DueConti · '+title+'
+'+toolPages[file]+'
+'+details+'
+Apri il calcolo: '+location.href;const ok=await copy(value);e.currentTarget.textContent=ok?'Riepilogo copiato ✓':'Copia non disponibile';});
  const preset=main.querySelector('.preset-row');if(preset){const label=preset.querySelector('strong');if(label)label.textContent='Prova subito con un clic:';}
 });
 
