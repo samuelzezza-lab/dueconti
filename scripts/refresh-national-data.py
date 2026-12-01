@@ -77,7 +77,9 @@ def refresh_universities():
         for tr in table.find_all('tr'):
             cells=tr.find_all(['td','th'])
             if len(cells)<3 or cells[0].name=='th': continue
-            anchor=cells[0].find('a',href=True)\n            href=requests.compat.urljoin(url,anchor['href']) if anchor else None\n            rows.append({'Denominazione':norm(cells[0].get_text(' ',strip=True)),'Regione':norm(cells[1].get_text(' ',strip=True)),'Tipo istituto':norm(cells[2].get_text(' ',strip=True)),'urlSchedaMUR':href})
+            anchor=cells[0].find('a',href=True)
+            href=requests.compat.urljoin(url,anchor['href']) if anchor else None
+            rows.append({'Denominazione':norm(cells[0].get_text(' ',strip=True)),'Regione':norm(cells[1].get_text(' ',strip=True)),'Tipo istituto':norm(cells[2].get_text(' ',strip=True)),'urlSchedaMUR':href})
     # Municipality names from the just-refreshed ISTAT list; exact substring only.
     mun=json.loads((DATA/'municipalities-2026.json').read_text(encoding='utf-8'))['comuni']
     city_names=sorted({x['nome'] for x in mun},key=len,reverse=True)
