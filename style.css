@@ -199,3 +199,15 @@ body.tool-mode{min-height:100vh;background:var(--bg)}
  .tool-mode .dueconti-back{top:10px;left:10px}
  .tool-mode .panel{border-radius:14px}
 }
+
+/* Confronta scelte: schermata semplice, dettagli avanzati facoltativi */
+.bivio-simple>p{max-width:760px}.bivio-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.bivio-option{padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff}.bivio-option h3{margin-top:0}
+.bivio-advanced{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fafd}
+.bivio-advanced summary,.bivio-chart-details summary,.bivio-more>summary{cursor:pointer;font-weight:750;color:#174f98}
+.bivio-period{margin:16px 0}.bivio-calculate{width:100%;min-height:54px;font-size:17px}
+.bivio-chart-details{margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.bivio-more{margin:26px 0;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:#fff}
+.bivio-more>summary{font-size:17px}.bivio-verdict{padding:18px;margin:12px 0;background:#edf4ff;border:1px solid #d5e3f8;border-radius:14px}
+.bivio-verdict>span{display:block;color:var(--muted);font-size:13px}.bivio-verdict>strong{display:block;font-size:clamp(24px,4vw,36px);color:var(--brand);line-height:1.2}
+.bivio-verdict p{margin:8px 0 0}@media(max-width:640px){.bivio-options{grid-template-columns:1fr}.bivio-option{padding:14px}.bivio-more{padding:13px}}
