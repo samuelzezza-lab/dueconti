@@ -34,7 +34,13 @@ jobs:
           assert m['metadata']['numeroComuni'] >= 7800
           assert u['metadata']['numeroAtenei'] >= 80
           assert len({x['codiceISTAT'] for x in m['comuni']}) == len(m['comuni'])
-          print(m['metadata']['numeroComuni'], u['metadata']['numeroAtenei'])
+          assert len({x['regione'] for x in m['comuni']}) == 20
+          types={}
+          for x in u['atenei']: types[x['tipologia']]=types.get(x['tipologia'],0)+1
+          assert types.get('statale',0) >= 50
+          assert types.get('non_statale',0) >= 20
+          assert types.get('telematica',0) >= 10
+          print(m['metadata']['numeroComuni'], u['metadata']['numeroAtenei'], types)
           PY
       - name: Commit refreshed catalogs
         run: |
