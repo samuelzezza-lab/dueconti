@@ -32,6 +32,17 @@ document.addEventListener('DOMContentLoaded',()=>{
  save500:{'initial-capital':10000,'monthly-saving':500,'annual-return':2,'saving-growth':1,'projection-years':20}
  };
 
+
+ document.querySelectorAll('#pension-type').forEach(select=>select.addEventListener('change',()=>{
+  const data=window.DUECONTI_TAX_2026?.previdenza||{};let rate=null;
+  if(select.value==='gestione-separata')rate=data.gestioneSeparata?.nonAssicuratiNonPensionati;
+  if(select.value==='artigiani')rate=data.artigianiCommercianti?.artigiani;
+  if(select.value==='commercianti')rate=data.artigianiCommercianti?.commercianti;
+  const reduction=select.closest('form')?.querySelector('#pension-reduction')?.checked;
+  if(rate!==null&&rate!==undefined){const field=select.closest('form')?.querySelector('#pension');if(field){field.value=String((rate*100*(reduction&&(select.value==='artigiani'||select.value==='commercianti')?.65:1).toFixed(2));field.dispatchEvent(new Event('input',{bubbles:true}));}}
+ }));
+ document.querySelectorAll('#pension-reduction').forEach(box=>box.addEventListener('change',()=>{const select=box.closest('form')?.querySelector('#pension-type');select?.dispatchEvent(new Event('change',{bubbles:true}));}));
+
  document.querySelectorAll('[data-reset-form]').forEach(button=>button.addEventListener('click',()=>{const form=button.closest('form');if(!form)return;form.reset();form.querySelectorAll('input,select,textarea').forEach(field=>{field.dispatchEvent(new Event('input',{bubbles:true}));field.dispatchEvent(new Event('change',{bubbles:true}));});}));
  document.querySelectorAll('[data-tool-preset]').forEach(button=>button.addEventListener('click',()=>{
   const preset=toolPresets[button.dataset.toolPreset];if(!preset)return;
