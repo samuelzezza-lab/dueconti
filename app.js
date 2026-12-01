@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const toggle=$('#menu-toggle'),mobile=$('#mobile-nav');toggle?.addEventListener('click',()=>mobile.classList.toggle('open'));
  restore();
  if(!cfg||!calc)return;
+ document.querySelectorAll('#taxrate').forEach(select=>{const selected=select.value||String(cfg.forfettario.aliquotaOrdinaria*100);select.innerHTML=cfg.forfettario.aliquoteImposta.map(x=>'<option value="'+(x.valore*100)+'">'+x.etichetta+'</option>').join('');select.value=selected});
  const forms=[['employee-form',renderEmployee],['piva-form',renderPiva],['compare-form',renderCompare]];
  forms.forEach(([id,fn])=>{const form=$('#'+id);if(!form)return;form.addEventListener('submit',e=>{e.preventDefault();fn()});form.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',()=>{if(el.type==='range'){const field=$('#'+el.id.replace(/-range$/,''));if(field)field.value=el.value}if(el.type!=='submit')fn()});el.addEventListener('change',fn)});fn()});
  [['ral','ral-range'],['revenue','revenue-range']].forEach(([id,rid])=>{const field=$('#'+id),range=$('#'+rid);if(field&&range){range.value=field.value;range.addEventListener('input',()=>{field.value=range.value;field.dispatchEvent(new Event('input'))})}});
