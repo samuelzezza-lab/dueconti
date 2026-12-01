@@ -43,6 +43,11 @@ jobs:
           git add data/municipalities-2026.json data/universities-2026.json
           if git diff --cached --quiet; then echo "No catalog changes"; else
             git commit -m "chore(data): refresh ISTAT and MUR national catalogs"
-            git pull --rebase origin main
+            git pull --rebase origin main || {
+              echo "Catalog files changed upstream; keep the freshly generated official datasets."
+              git checkout --theirs -- data/municipalities-2026.json data/universities-2026.json
+              git add data/municipalities-2026.json data/universities-2026.json
+              GIT_EDITOR=true git rebase --continue
+            }
             git push origin HEAD:main
           fi
