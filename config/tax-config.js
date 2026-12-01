@@ -44,6 +44,10 @@
     forfettario: {
       aliquotaStartup: 0.05,
       aliquotaOrdinaria: 0.15,
+      aliquoteImposta: [
+        { valore: 0.05, etichetta: '5% (solo se spettante)', tipoDato: 'fonte_ufficiale' },
+        { valore: 0.15, etichetta: '15% ordinaria', tipoDato: 'fonte_ufficiale' }
+      ],
       tipoDato: 'fonte_ufficiale',
       fonte: 'Legge 190/2014, art. 1 commi 54-89 e successive modifiche; Agenzia delle Entrate',
       nota: 'Il 5% richiede requisiti di legge. Coefficiente ATECO e gestione previdenziale vanno verificati sul caso concreto.',
