@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://samuelzezza-lab.github.io/fudget/sitemap.xml
