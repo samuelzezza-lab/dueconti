@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict');
+const vm=require('node:vm');const fs=require('node:fs');
+const ctx={};ctx.window=ctx;vm.createContext(ctx);
+for(const p of ['data/tax-2026.js','data/regions-2026.js','engine/calc-engine.js'])vm.runInContext(fs.readFileSync(p,'utf8'),ctx,{filename:p});
+const c=ctx.DUECONTI_CALC,t=ctx.DUECONTI_TAX_2026,r=ctx.DUECONTI_REGIONS_2026;
+assert.equal(c.irpef(28000,t),6440);
+assert.equal(c.irpef(50000,t),13700);
+assert.equal(c.irpef(60000,t),18000);
+const piemonte=r.regioni.find(x=>x.nome==='Piemonte');
+assert.equal(c.tassaRegionale(20000,piemonte,0),377);
+const proj=c.proiezione({capitaleIniziale:1000,versamentoMensile:100,rendimentoAnnuale:0,crescitaVersamento:0,anni:1});
+assert.equal(proj[1].capitale,2200);
+const auto=c.costoAuto({kmAnnui:10000,anni:1,consumoPer100:15,prezzoEnergia:.4343});
+assert.equal(Math.round(auto.costoAnnuale*100)/100,651.45);
+const f=c.forfettario({fatturato:30000,coefficiente:78,aliquota:15,contributiRate:26.07,costi:1000});
+assert.ok(f.disponibile<30000&&f.imposta>0);
+console.log('DueConti calc-engine tests: OK');
