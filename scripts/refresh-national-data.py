@@ -89,7 +89,9 @@ def refresh_universities():
         region=norm(row.get('Regione') or row.get('regione'))
         kind=norm(row.get('Tipo istituto') or row.get('Tipo istituto') or row.get('tipo istituto'))
         if not name or not region: continue
-        city=next((c for c in city_names if re.search(r'(?<![\wÀ-ÿ])'+re.escape(c)+r'(?![\wÀ-ÿ])',name,re.I)),None)
+        profile_slug=(row.get('urlSchedaMUR') or '').rstrip('/').split('/')[-1].lower()
+        city=next((city_name for city_name in city_names if re.search(r'(?:^|-)'+re.escape(slug(city_name))+r'(?:-|$)',profile_slug)),None)
+        if city is None: city=next((city_name for city_name in city_names if re.search(r'(?<![\wÀ-ÿ])'+re.escape(city_name)+r'(?![\wÀ-ÿ])',name,re.I)),None)
         tele='telemat' in name.lower()
         typ='telematica' if tele else ('statale' if 'statale' in kind.lower() else 'non_statale')
         out.append({'nome':name,'citta':city,'cittaStato':'dataset_locale_da_aggiornare' if city else 'non_indicata_dal_MUR','regione':region,'tipologia':typ,'tipoIstitutoMUR':kind,'tasseAnnue':None,'sogliaNoTaxArea':None,'fasceISEE':None,'tassaRegionaleDSU':None,'borsaEsonero':None,'urlTasse':None,'urlSchedaMUR':row.get('urlSchedaMUR'),'fonte':'MUR – USTAT, elenco di tutti gli atenei','annoRiferimento':'2026 / catalogo corrente','tipoDato':'dataset_locale_da_aggiornare','stato':'dataset_locale_da_aggiornare','nota':'La contribuzione varia per corso, anno accademico, ISEE e regolamento. Inserire il dato ufficiale dell’ateneo prima di usarlo come riferimento.'})
