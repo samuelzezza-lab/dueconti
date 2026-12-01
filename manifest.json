@@ -1,1 +1,18 @@
-{"name":"Fudgett — Quanto costa il tuo piatto?","short_name":"Fudgett","description":"Calcola il costo delle tue ricette, ingrediente per ingrediente.","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#f6f8fc","theme_color":"#315eea","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
+{
+  "name": "NettoReale",
+  "short_name": "NettoReale",
+  "description": "Calcolatori gratuiti per stipendio, Partita IVA e scelte finanziarie.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f8fb",
+  "theme_color": "#176b57",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
