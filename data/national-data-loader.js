@@ -5,6 +5,6 @@ async function json(url){const r=await fetch(url,{headers:{Accept:'application/j
 async function cataloghi(){const [m,u]=await Promise.all([json('data/municipalities-2026.json'),json('data/universities-2026.json')]);return {comuni:m.comuni||[],atenei:u.atenei||[],metadata:{comuni:m.metadata,atenei:u.metadata}};}
 async function territorio(codice){if(!/^\d{6}$/.test(String(codice)))throw new Error('Codice ISTAT comunale non valido.');const [omi,carburanti]=await Promise.allSettled([json(API+'omi/'+codice+'.json'),json(API+'carburanti/'+codice+'.json')]);return {omi:omi.status==='fulfilled'?omi.value:null,carburanti:carburanti.status==='fulfilled'?carburanti.value:null,errori:{omi:omi.status==='rejected'?omi.reason.message:null,carburanti:carburanti.status==='rejected'?carburanti.reason.message:null}};}
 function stato(d){if(!d)return 'dataset_locale_da_aggiornare';return d._source||d._generated_at||d._data_period?'ufficiale_verificato':'dataset_locale_da_aggiornare';}
-function metaDato(d,fonte){return {fonte,annoRiferimento:d?d._anno_riferimento||d._data_period||d._generated_at||'non dichiarato':'non disponibile',stato:stato(d)};}
+function metaDato(d,fonte){return {fonte:d&&d._source?d._source:fonte,annoRiferimento:d?d._anno_riferimento||d._data_period||'non dichiarato':'non disponibile',dataAggiornamento:d&&d._generated_at?d._generated_at:null,stato:stato(d)};}
 g.DUECONTI_NATIONAL={meta,cataloghi,territorio,metaDato};
 })(window);
