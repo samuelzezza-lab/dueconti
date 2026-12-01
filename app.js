@@ -77,4 +77,29 @@ document.addEventListener('DOMContentLoaded',()=>{
   },true);
 });
 
+
+/* Intestazione e condivisione comuni per le sette funzioni */
+document.addEventListener('DOMContentLoaded',()=>{
+ const file=location.pathname.split('/').pop()||'index.html';
+ const toolPages={
+  'stipendio-netto.html':'Stima quanto potrebbe arrivarti in busta paga.',
+  'partita-iva.html':'Scopri quanto potresti tenere da parte dopo tasse e contributi.',
+  'confronto.html':'Confronta quanto ti resta nelle due possibilità di lavoro.',
+  'mobilita.html':'Calcola separatamente spese di auto, casa e università.',
+  'proiezioni.html':'Guarda come potrebbero cambiare i tuoi risparmi nel tempo.',
+  'bivio-vita.html':'Metti a confronto due scelte e i loro costi nel tempo.'
+ };
+ const links='<a href="stipendio-netto.html">Netto in busta</a><a href="partita-iva.html">Forfettario &amp; F24</a><a href="confronto.html">Dipendente vs P.IVA</a><a href="mobilita.html">Auto, casa &amp; atenei</a><a href="proiezioni.html">Futuro 1–20 anni</a><a href="bivio-vita.html">Scelte &amp; bivi</a><a href="guide.html">Guide &amp; fonti</a>';
+ document.querySelectorAll('.site-header .nav-links,.site-header .mobile-nav').forEach(nav=>{nav.innerHTML=links;});
+ if(!toolPages[file])return;
+ const main=document.querySelector('main.page');const h1=main?.querySelector('h1');if(!main||!h1)return;
+ const intro=document.createElement('section');intro.className='tool-intro';
+ intro.innerHTML='<div class="tool-year"><strong>Valori di riferimento 2026</strong><span>Il 2027 sarà aggiornato quando saranno disponibili i nuovi dati ufficiali.</span></div><p>'+toolPages[file]+'</p><div class="tool-share"><button class="btn secondary" type="button" data-copy-link>Copia link</button><button class="btn secondary" type="button" data-copy-summary>Copia riepilogo per WhatsApp</button></div>';
+ h1.insertAdjacentElement('afterend',intro);
+ const copy=async value=>{try{await navigator.clipboard.writeText(value);return true}catch{return false}};
+ intro.querySelector('[data-copy-link]').addEventListener('click',async e=>{const ok=await copy(location.href);e.currentTarget.textContent=ok?'Link copiato ✓':'Copia non disponibile';});
+ intro.querySelector('[data-copy-summary]').addEventListener('click',async e=>{const title=h1.textContent.trim();const value='DueConti · '+title+'\n'+toolPages[file]+'\nProva il calcolo: '+location.href;const ok=await copy(value);e.currentTarget.textContent=ok?'Riepilogo copiato ✓':'Copia non disponibile';});
+ const preset=main.querySelector('.preset-row');if(preset){const label=preset.querySelector('strong');if(label)label.textContent='Prova subito con un clic:';}
+});
+
 })();
