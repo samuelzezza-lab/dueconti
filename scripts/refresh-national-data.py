@@ -35,12 +35,12 @@ def refresh_municipalities():
             try: df=pd.read_excel(book,sheet_name=sheet,header=header,dtype=str)
             except Exception: continue
             cols=[norm(c).lower() for c in df.columns]
-            if any('denominazione' in c and 'comune' in c for c in cols) and any('codice' in c and 'comune' in c for c in cols):
+            if any('denominazione' in c for c in cols) and any('codice' in c and 'comune' in c for c in cols):
                 frame=df; break
         if frame is not None: break
     if frame is None: raise RuntimeError('Schema XLSX ISTAT non riconosciuto: controllo manuale richiesto.')
     cols=list(frame.columns)
-    name=find_col(cols,'denominazione','comune') or next((c for c in cols if 'denominazione' in norm(c).lower()),None)
+    name=next((c for c in cols if 'denominazione' in norm(c).lower() and 'provincia' not in norm(c).lower() and 'regione' not in norm(c).lower() and 'territoriale sovracomunale' not in norm(c).lower()),None)
     code=next((c for c in cols if 'codice' in norm(c).lower() and 'comune' in norm(c).lower() and ('alfanumerico' in norm(c).lower() or 'istat' in norm(c).lower())),None)
     if code is None: code=next((c for c in cols if 'codice' in norm(c).lower() and 'comune' in norm(c).lower()),None)
     prov=next((c for c in cols if 'denominazione' in norm(c).lower() and ('provincia' in norm(c).lower() or 'territoriale sovracomunale' in norm(c).lower())),None)
