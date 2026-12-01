@@ -77,7 +77,7 @@ def refresh_universities():
         for tr in table.find_all('tr'):
             cells=tr.find_all(['td','th'])
             if len(cells)<3 or cells[0].name=='th': continue
-            rows.append({'Denominazione':norm(cells[0].get_text(' ',strip=True)),'Regione':norm(cells[1].get_text(' ',strip=True)),'Tipo istituto':norm(cells[2].get_text(' ',strip=True))})
+            anchor=cells[0].find('a',href=True)\n            href=requests.compat.urljoin(url,anchor['href']) if anchor else None\n            rows.append({'Denominazione':norm(cells[0].get_text(' ',strip=True)),'Regione':norm(cells[1].get_text(' ',strip=True)),'Tipo istituto':norm(cells[2].get_text(' ',strip=True)),'urlSchedaMUR':href})
     # Municipality names from the just-refreshed ISTAT list; exact substring only.
     mun=json.loads((DATA/'municipalities-2026.json').read_text(encoding='utf-8'))['comuni']
     city_names=sorted({x['nome'] for x in mun},key=len,reverse=True)
@@ -90,7 +90,7 @@ def refresh_universities():
         city=next((c for c in city_names if re.search(r'(?<![\wÀ-ÿ])'+re.escape(c)+r'(?![\wÀ-ÿ])',name,re.I)),None)
         tele='telemat' in name.lower()
         typ='telematica' if tele else ('statale' if 'statale' in kind.lower() else 'non_statale')
-        out.append({'nome':name,'citta':city,'regione':region,'tipologia':typ,'tipoIstitutoMUR':kind,'tasseAnnue':None,'sogliaNoTaxArea':None,'fasceISEE':None,'tassaRegionaleDSU':None,'borsaEsonero':None,'urlTasse':None,'fonte':'MUR – USTAT, elenco di tutti gli atenei','annoRiferimento':'2026 / catalogo corrente','tipoDato':'dataset_locale_da_aggiornare','stato':'dataset_locale_da_aggiornare','nota':'La contribuzione varia per corso, anno accademico, ISEE e regolamento. Inserire il dato ufficiale dell’ateneo prima di usarlo come riferimento.'})
+        out.append({'nome':name,'citta':city,'cittaStato':'dataset_locale_da_aggiornare' if city else 'non_indicata_dal_MUR','regione':region,'tipologia':typ,'tipoIstitutoMUR':kind,'tasseAnnue':None,'sogliaNoTaxArea':None,'fasceISEE':None,'tassaRegionaleDSU':None,'borsaEsonero':None,'urlTasse':None,'urlSchedaMUR':row.get('urlSchedaMUR'),'fonte':'MUR – USTAT, elenco di tutti gli atenei','annoRiferimento':'2026 / catalogo corrente','tipoDato':'dataset_locale_da_aggiornare','stato':'dataset_locale_da_aggiornare','nota':'La contribuzione varia per corso, anno accademico, ISEE e regolamento. Inserire il dato ufficiale dell’ateneo prima di usarlo come riferimento.'})
     if len(out)<80: raise RuntimeError(f'Numero atenei anomalo ({len(out)}): tabella MUR incompleta.')
     out.sort(key=lambda x:(x['regione'],x['nome']))
     meta={'fonte':url,'dataEstrazione':datetime.now(timezone.utc).isoformat(),'numeroAtenei':len(out),'stato':'catalogo_MUR_estratto','nota':'Il MUR descrive 61 statali, 21 non statali in presenza e 11 telematiche; il numero righe USTAT può includere scuole superiori a ordinamento speciale. Verificare categorie e aggiornamenti MUR.'}
