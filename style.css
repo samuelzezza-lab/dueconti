@@ -430,3 +430,34 @@ button:focus-visible,a:focus-visible{outline:3px solid rgba(37,99,235,.35);outli
 .tool-share{display:flex;gap:9px;flex-wrap:wrap}
 .tool-share .btn{font-size:13px;padding:9px 13px}
 @media(max-width:600px){.tool-intro{padding:14px}.tool-share{display:grid;grid-template-columns:1fr}.tool-share .btn{width:100%}}
+
+/* Struttura semplice e leggibile dei sette strumenti */
+.tool-intro-copy{margin:8px 0 20px;padding:14px 18px;background:#fff;border:1px solid #e3eaf4;border-radius:14px}
+.tool-intro-copy p{margin:0 0 8px;color:#42536b}
+.tool-intro-copy p:last-child{margin-bottom:0}
+.tool-year-note{font-size:13px;color:#64748b!important}
+.tool-year-note strong{color:#174ea6}
+.reset-tool{margin:8px 0 14px;justify-self:start}
+form.panel:has(#result),form.panel:has(#projection-result),form.panel:has(#auto-result){display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);column-gap:24px;align-items:start}
+form.panel .preset-row,form.panel>.hint,form.panel>.form-grid,form.panel>.form-section-heading{grid-column:1}
+form.panel>.form-grid{width:100%}
+form.panel>button[type="submit"]{grid-column:1;justify-self:start}
+form.panel>#result,form.panel>#projection-result,form.panel>#auto-result{grid-column:2;grid-row:2 / span 12;position:sticky;top:88px;min-width:0}
+.tool-faq{margin:28px 0;padding:22px;background:#fff;border:1px solid #e3eaf4;border-radius:16px}
+.tool-faq h2{margin-top:0}
+.tool-faq details{padding:14px 0;border-top:1px solid #e7edf5}
+.tool-faq summary{font-weight:700;cursor:pointer;color:#18324f}
+.tool-faq details p{margin:10px 0 0;color:#52637a;line-height:1.65}
+.mobility-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0 28px}
+.mobility-tabs a{display:flex;flex-direction:column;gap:7px;padding:20px;background:#fff;border:1px solid #dfe7f1;border-radius:16px;text-decoration:none;color:#18324f;transition:border-color .15s,transform .15s}
+.mobility-tabs a:hover,.mobility-tabs a:focus-visible{border-color:#2868c7;transform:translateY(-2px)}
+.mobility-tabs a.active{border-color:#2868c7;background:#f3f7ff}
+.mobility-tabs a>span{font-size:25px}
+.mobility-tabs a strong{font-size:17px}
+.mobility-tabs a small{color:#64748b;line-height:1.45}
+.projection-legend{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;font-size:12px;color:#53647a}
+.projection-legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#2868c7;margin-right:6px}
+.projection-legend span:nth-child(2):before{background:#8a98ad}
+.projection-legend span:nth-child(3):before{background:#e29a37}
+.projection-chart{display:block;width:100%;height:auto;max-height:250px;margin:10px 0 18px;background:#f8faff;border-radius:12px}
+@media(max-width:760px){form.panel:has(#result),form.panel:has(#projection-result),form.panel:has(#auto-result){display:block}form.panel>#result,form.panel>#projection-result,form.panel>#auto-result{position:static;margin-top:18px}.mobility-tabs{grid-template-columns:1fr}.mobility-tabs a{padding:16px;flex-direction:row;align-items:center}.mobility-tabs a small{margin-left:auto;text-align:right;max-width:45%}}
