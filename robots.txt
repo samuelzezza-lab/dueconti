@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://samuelzezza-lab.github.io/fudget/sitemap.xml
+Sitemap: https://dueconti.it/sitemap.xml
