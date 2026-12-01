@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://netto-reale.it/sitemap.xml
