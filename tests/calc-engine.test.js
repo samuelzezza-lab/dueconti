@@ -21,4 +21,9 @@ assert.equal(bv.monthlyRent,250);
 assert.equal(bv.purchaseEstimate,50000);
 assert.equal(bv.monthlyRemaining,800);
 assert.equal(bv.complete,true);
+const mortgageZero=c.mutuo({capitale:120000,tassoAnnuale:0,anni:20});
+assert.equal(mortgageZero.rataMensile,500);
+const mortgage=c.mutuo({capitale:120000,tassoAnnuale:3,anni:20});
+assert.ok(mortgage.rataMensile>500&&mortgage.interessiTotali>0);
+
 console.log('DueConti calc-engine tests: OK');
