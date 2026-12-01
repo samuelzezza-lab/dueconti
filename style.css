@@ -420,3 +420,13 @@ button:focus-visible,a:focus-visible{outline:3px solid rgba(37,99,235,.35);outli
  html{scroll-behavior:auto}
  *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* Intestazione comune delle funzioni DueConti */
+.tool-intro{display:flex;flex-direction:column;gap:10px;margin:12px 0 24px;padding:16px 18px;background:#fff;border:1px solid #e3eaf4;border-radius:16px;box-shadow:0 5px 18px rgba(30,55,90,.04)}
+.tool-intro>p{margin:0;color:#41536d}
+.tool-year{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tool-year strong{display:inline-flex;padding:6px 10px;border-radius:999px;background:#eaf2ff;color:#174ea6;font-size:13px}
+.tool-year span{font-size:13px;color:#66758b}
+.tool-share{display:flex;gap:9px;flex-wrap:wrap}
+.tool-share .btn{font-size:13px;padding:9px 13px}
+@media(max-width:600px){.tool-intro{padding:14px}.tool-share{display:grid;grid-template-columns:1fr}.tool-share .btn{width:100%}}
