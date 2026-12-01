@@ -30,3 +30,7 @@
 .bivio-chart-legend .legend-a{background:#176b57}.bivio-chart-legend .legend-b{background:#d18b28}
 .bivio-chart-note{font-size:13px;color:var(--muted);margin:8px 0 0}
 #ub-summary-text,#fb-summary-text{width:100%;flex-basis:100%;min-height:92px;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 system-ui;color:var(--ink);background:#f8fafc}
+
+.faq-visible{margin-top:12px}
+.faq-question{font-weight:800;color:var(--ink);margin:18px 0 3px}
+.faq-answer{margin:0 0 14px;color:#43536a}
