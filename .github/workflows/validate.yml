@@ -16,10 +16,15 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check data/national-data-loader.js
+          node --check data/bivio-vita.js
+          node --check data/mobility-location.js
           node --check data/tax-2026.js
           node --check data/regions-2026.js
           node --check data/mobility-energy-2026.js
           node --check data/scenarios-presets.js
           node --check engine/calc-engine.js
+      - name: Check national data refresh script
+        run: python -m py_compile scripts/refresh-national-data.py
       - name: Test calculation engine
         run: node tests/calc-engine.test.js
