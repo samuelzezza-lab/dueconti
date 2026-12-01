@@ -14,4 +14,11 @@ const auto=c.costoAuto({kmAnnui:10000,anni:1,consumoPer100:15,prezzoEnergia:.434
 assert.equal(Math.round(auto.costoAnnuale*100)/100,651.45);
 const f=c.forfettario({fatturato:30000,coefficiente:78,aliquota:15,contributiRate:26.07,costi:1000});
 assert.ok(f.disponibile<30000&&f.imposta>0);
+const bv=c.bivioVita({tuition:1200,dsu:140,scholarship:500,years:3,area:25,rentPerSqm:10,buyPerSqm:2000,condo:30,utilities:50,income:1500,food:200,other:100});
+assert.equal(bv.annualStudy,840);
+assert.equal(bv.studyTotal,2520);
+assert.equal(bv.monthlyRent,250);
+assert.equal(bv.purchaseEstimate,50000);
+assert.equal(bv.monthlyRemaining,800);
+assert.equal(bv.complete,true);
 console.log('DueConti calc-engine tests: OK');
