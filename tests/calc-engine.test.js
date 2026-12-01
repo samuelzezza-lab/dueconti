@@ -25,5 +25,20 @@ const mortgageZero=c.mutuo({capitale:120000,tassoAnnuale:0,anni:20});
 assert.equal(mortgageZero.rataMensile,500);
 const mortgage=c.mutuo({capitale:120000,tassoAnnuale:3,anni:20});
 assert.ok(mortgage.rataMensile>500&&mortgage.interessiTotali>0);
+const universal=c.bivioUniversale({a:{type:'monthly',price:39},b:{type:'per_use',price:8,uses:12,frequencyUnit:'month'},horizonValue:12,horizonUnit:'months'});
+assert.equal(universal.a.total,468);
+assert.equal(universal.b.total,1152);
+assert.equal(universal.breakEven.usesPerMonth,39/8);
+const universalOneOff=c.bivioUniversale({a:{type:'one_time',price:100,entryFee:15},b:{type:'monthly',price:10},horizonValue:2,horizonUnit:'months'});
+assert.equal(universalOneOff.a.total,115);
+assert.equal(universalOneOff.b.total,20);
+const family=c.affittoAcquisto({years:10,income1:2600,income2:1800,otherIncome:0,rent:900,rentCondo:100,rentGrowth:0,price:250000,downPayment:50000,loanYears:25,tan:0,purchaseCosts:12000,maintenanceAnnual:0,ownerCondo:0,imuInsuranceAnnual:0,appreciation:0,opportunityReturn:0});
+assert.equal(family.income,4400);
+assert.equal(family.monthlyMortgage,200000/300);
+assert.equal(family.rentNetCost,120000);
+assert.equal(family.investmentGain,0);
+assert.equal(family.valid,true);
+assert.equal(family.rows.length,10);
+
 
 console.log('DueConti calc-engine tests: OK');
