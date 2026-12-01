@@ -82,9 +82,16 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(location.pathname.split('/').pop()!==fallback){location.assign(fallback);return}
     location.assign('index.html');
   });
-  const header=document.querySelector('.site-header');
-  if(header)header.append(button);
-  else document.body.append(button);
+  const toolPages=new Set(['stipendio-netto.html','partita-iva.html','confronto.html','mobilita.html','proiezioni.html','bivio-vita.html']);
+  const pageFile=location.pathname.split('/').pop()||'index.html';
+  if(toolPages.has(pageFile)){
+    document.body.classList.add('tool-mode');
+    document.body.append(button);
+  }else{
+    const header=document.querySelector('.site-header');
+    if(header)header.append(button);
+    else document.body.append(button);
+  }
 });
 
 })();
