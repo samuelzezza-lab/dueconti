@@ -42,55 +42,39 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 });
 
-/* Navigazione interna: pulsante Indietro persistente tra le pagine DueConti */
+/* Apertura pulita delle pagine e ritorno alla pagina visitata prima */
 document.addEventListener('DOMContentLoaded',()=>{
-  const KEY='dueconti-internal-history-v1';
+  const KEY='dueconti-internal-history-v2';
+  const pageFile=location.pathname.split('/').pop()||'index.html';
+  const isHome=pageFile==='index.html'||pageFile==='';
   const current=()=>location.pathname+location.search;
   const read=()=>{try{const value=JSON.parse(sessionStorage.getItem(KEY)||'[]');return Array.isArray(value)?value.filter(x=>typeof x==='string'):[]}catch{return []}};
-  const write=items=>{try{sessionStorage.setItem(KEY,JSON.stringify(items.slice(-40)))}catch{}};
-  const homeFallback=()=>{
-    const file=location.pathname.split('/').pop()||'index.html';
-    if(file.startsWith('dettagli-'))return file.replace(/^dettagli-/,'');
-    if(file.startsWith('guida-'))return 'guide.html';
-    return 'index.html';
-  };
+  const write=items=>{try{sessionStorage.setItem(KEY,JSON.stringify(items.slice(-50)))}catch{}};
+  if(!isHome){
+    document.body.classList.add('dedicated-mode');
+    if('scrollRestoration'in history)history.scrollRestoration='manual';
+    window.scrollTo(0,0);
+    requestAnimationFrame(()=>window.scrollTo(0,0));
+    const button=document.createElement('button');
+    button.type='button';button.className='dueconti-back';
+    button.innerHTML='<span aria-hidden="true">←</span><span>Indietro</span>';
+    button.setAttribute('aria-label','Torna alla pagina visitata prima');
+    button.addEventListener('click',()=>{
+      const here=current(),stack=read();let previous='';
+      while(stack.length&&!previous){const candidate=stack.pop();if(candidate!==here)previous=candidate}
+      write(stack);location.assign(previous||'index.html');
+    });
+    document.body.append(button);
+  }
   document.addEventListener('click',event=>{
     const link=event.target.closest('a[href]');
     if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target==='_blank'||link.hasAttribute('download'))return;
     let destination;try{destination=new URL(link.href,location.href)}catch{return}
     if(destination.origin!==location.origin)return;
-    const next=destination.pathname+destination.search;
-    const here=current();
+    const next=destination.pathname+destination.search,here=current();
     if(next===here||destination.pathname===location.pathname)return;
-    const stack=read();
-    if(stack[stack.length-1]!==here){stack.push(here);write(stack)}
+    const stack=read();if(stack[stack.length-1]!==here){stack.push(here);write(stack)}
   },true);
-  const button=document.createElement('button');
-  button.type='button';
-  button.className='dueconti-back';
-  button.innerHTML='<span aria-hidden="true">←</span><span>Indietro</span>';
-  button.setAttribute('aria-label','Torna alla pagina interna visitata in precedenza');
-  button.addEventListener('click',()=>{
-    const here=current();
-    const stack=read();
-    let previous='';
-    while(stack.length&&!previous){const candidate=stack.pop();if(candidate!==here)previous=candidate}
-    write(stack);
-    if(previous){location.assign(previous);return}
-    const fallback=homeFallback();
-    if(location.pathname.split('/').pop()!==fallback){location.assign(fallback);return}
-    location.assign('index.html');
-  });
-  const toolPages=new Set(['stipendio-netto.html','partita-iva.html','confronto.html','mobilita.html','proiezioni.html','bivio-vita.html']);
-  const pageFile=location.pathname.split('/').pop()||'index.html';
-  if(toolPages.has(pageFile)){
-    document.body.classList.add('tool-mode');
-    document.body.append(button);
-  }else{
-    const header=document.querySelector('.site-header');
-    if(header)header.append(button);
-    else document.body.append(button);
-  }
 });
 
 })();
