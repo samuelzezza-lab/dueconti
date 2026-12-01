@@ -5,9 +5,9 @@ for(const p of ['data/tax-2026.js','data/regions-2026.js','engine/calc-engine.js
 const c=ctx.DUECONTI_CALC,t=ctx.DUECONTI_TAX_2026,r=ctx.DUECONTI_REGIONS_2026;
 assert.equal(c.irpef(28000,t),6440);
 assert.equal(c.irpef(50000,t),13700);
-assert.equal(c.irpef(60000,t),18000);
+assert.equal(c.irpef(60000,t),18000);\nconst deduzione30=c.detrazioneLavoro(30000,t);\nassert.equal(deduzione30.base,1910*(20000/22000));\nassert.equal(deduzione30.aggiunta65,65);\nassert.equal(deduzione30.aggiuntiva,1000);
 const piemonte=r.regioni.find(x=>x.nome==='Piemonte');
-assert.equal(c.tassaRegionale(20000,piemonte,0),377);
+assert.equal(c.tassaRegionale(20000,piemonte,0),377);\nconst employee=c.dipendente({ral:30000,inpsRate:9.19,municipalRate:0,regionalRate:0,regione:'Piemonte',mesi:13},t,r);\nassert.ok(employee.netto>employee.ral-employee.contributi-employee.irpefLorda);\nassert.equal(employee.irpefNetta,Math.max(0,employee.irpefLorda-employee.detrazioniLavoro.totale));
 const proj=c.proiezione({capitaleIniziale:1000,versamentoMensile:100,rendimentoAnnuale:0,crescitaVersamento:0,anni:1});
 assert.equal(proj[1].capitale,2200);
 const auto=c.costoAuto({kmAnnui:10000,anni:1,consumoPer100:15,prezzoEnergia:.4343});
