@@ -33,7 +33,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const forms=[['employee-form',renderEmployee],['piva-form',renderPiva],['compare-form',renderCompare],['auto-form',renderAuto],['projection-form',renderProjection]];
  forms.forEach(([id,fn])=>{const form=$('#'+id);if(!form)return;form.addEventListener('submit',e=>{e.preventDefault();fn()});form.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',()=>{if(el.type==='range'){const field=$('#'+el.id.replace(/-range$/,''));if(field)field.value=el.value}if(el.type!=='submit')fn()});el.addEventListener('change',fn)});fn()});
  [['ral','ral-range'],['revenue','revenue-range']].forEach(([id,rid])=>{const field=$('#'+id),range=$('#'+rid);if(field&&range){range.value=field.value;range.addEventListener('input',()=>{field.value=range.value;field.dispatchEvent(new Event('input'))})}});
- const copy=$('#copy-link');copy?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#share-link').value);copy.textContent='Link copiato'}catch{$('#share-link').select()}});
+ const shareBox=$('#share');if(shareBox){const print=document.createElement('button');print.type='button';print.className='btn secondary';print.textContent='Stampa / salva PDF';print.addEventListener('click',()=>window.print());shareBox.append(print)} const copy=$('#copy-link');copy?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#share-link').value);copy.textContent='Link copiato'}catch{$('#share-link').select()}});
  const form=$('form.panel');if(form&&!$('.data-sources'))form.insertAdjacentHTML('afterend',sources());
 });
 })();
