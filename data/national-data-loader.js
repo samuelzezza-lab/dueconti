@@ -1,5 +1,6 @@
 (function(g){'use strict';
-const API='https://cruscotto-italia.dati.gov.it/data/';\nconst territoryCache=new Map();
+const API='https://cruscotto-italia.dati.gov.it/data/';
+const territoryCache=new Map();
 const meta={fonti:{comuni:'ISTAT – Elenco comuni italiani, aggiornamento 2026',universita:'MUR – USTAT, catalogo atenei',omi:'Agenzia delle Entrate – OMI via Cruscotto Italia/AgID',carburanti:'MIMIT – OsservaPrezzi Carburanti via Cruscotto Italia/AgID'},stati:['ufficiale_verificato','dataset_locale_da_aggiornare','inserito_dall_utente']};
 async function json(url){const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('Fonte non raggiungibile ('+r.status+')');return r.json();}
 async function cataloghi(){const [m,u]=await Promise.all([json('data/municipalities-2026.json'),json('data/universities-2026.json')]);return {comuni:m.comuni||[],atenei:u.atenei||[],metadata:{comuni:m.metadata,atenei:u.metadata}};}
