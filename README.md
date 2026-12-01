@@ -1,27 +1,23 @@
-# NettoReale
+# DueConti
 
 Piattaforma statica italiana di calcolatori gratuiti e guide su lavoro, fisco e finanza personale.
 
-## Stack
+## Architettura
 - HTML, CSS e JavaScript vanilla; nessun framework o dipendenza runtime.
-- Calcoli eseguiti nel browser; nessun account o database richiesto.
-- Pagine statiche predisposte per hosting GitHub Pages o Cloudflare Pages.
+- `config/tax-config.js`: parametri fiscali centralizzati con anno, fonti e data di aggiornamento.
+- `config/presets-data.js`: preset classificati per provenienza e modificabilità; nessun dato statistico inventato.
+- `config/calc-engine.js`: funzioni pure e deterministiche per i calcoli.
+- `app.js`: interfaccia, validazione e sincronizzazione dei parametri nell'URL.
 
-## Pagine
-- `index.html`: homepage
-- `stipendio-netto.html`: simulatore stipendio dipendente
-- `partita-iva.html`: simulatore forfettario
-- `confronto.html`: confronto dipendente / Partita IVA
-- `guide.html` e tre guide tematiche
-- pagine di metodo, progetto, privacy, cookie, termini e contatti
+## Calcolatori
+- `stipendio-netto.html`: simulazione dipendente.
+- `partita-iva.html`: simulazione regime forfettario.
+- `confronto.html`: confronto e ricerca del pareggio.
 
-## Importante prima del lancio commerciale
-1. Le formule attuali sono semplificate e non costituiscono consulenza fiscale. Vedi `metodologia.html`.
-2. Verificare tutte le aliquote e formule con fonti ufficiali e professionista qualificato prima di promuovere i risultati come aggiornati al 2026.
-3. Completare privacy, cookie, termini e contatti con i dati reali del titolare; non pubblicare le bozze legali come definitive.
-4. Prima di attivare AdSense, completare una CMP idonea per il SEE, configurare il consenso e verificare i requisiti aggiornati di Google.
-5. Aggiungere solo contenuti editoriali originali e utili, mantenere il sito navigabile, funzionante e senza pagine vuote. Nessuna approvazione AdSense può essere garantita.
-6. Inserire ID publisher e unità pubblicitarie solo dopo averli ottenuti; gli slot attuali sono semplici placeholder e non caricano annunci.
+## Avvertenze
+I modelli sono semplificati e non sono consulenza fiscale. Mancano ancora detrazioni complete, trattamento integrativo, addizionali territoriali per scaglioni, specificità contrattuali, regole contributive complete per tutte le gestioni, TFR effettivo e calendario F24. Consultare `metodologia.html` prima dell'uso.
+
+Le aliquote contributive del dipendente, le addizionali, il coefficiente ATECO e la gestione previdenziale P.IVA non vengono presunti: l'utente deve inserire i dati verificati. Il calcolo non deve essere presentato come preciso al centesimo.
 
 ## Deploy
-Per GitHub Pages, abilita Pages dal branch `main`, root `/`. Il sito usa percorsi relativi.
+Sito statico compatibile con GitHub Pages e Cloudflare Pages; build command vuoto e output directory root.
