@@ -82,8 +82,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(location.pathname.split('/').pop()!==fallback){location.assign(fallback);return}
     location.assign('index.html');
   });
-  document.body.append(button);
-  document.body.classList.add('dueconti-has-back');
+  const header=document.querySelector('.site-header');
+  if(header)header.append(button);
+  else document.body.append(button);
 });
 
 })();
