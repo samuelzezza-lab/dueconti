@@ -53,4 +53,48 @@ document.addEventListener('DOMContentLoaded',()=>{
  const shareBox=$('#share');if(shareBox){const summary=document.createElement('button');summary.type='button';summary.className='btn secondary';summary.textContent='Copia riepilogo';summary.addEventListener('click',async()=>{const resultNode=document.querySelector('form.panel [aria-live="polite"]');const heading=$('h1')?.textContent||'Simulazione DueConti';const text='DueConti · '+heading+'\n'+(resultNode?.innerText||'Completa i dati per ottenere il risultato.')+'\nSimulazione indicativa basata sui parametri inseriti; non è consulenza personalizzata.';try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(text);else throw new Error('Clipboard non disponibile');summary.textContent='Riepilogo copiato'}catch{const area=document.createElement('textarea');area.value=text;document.body.appendChild(area);area.select();try{document.execCommand('copy');summary.textContent='Riepilogo copiato'}catch{summary.textContent='Seleziona il risultato e copialo'}area.remove()}});shareBox.append(summary);const print=document.createElement('button');print.type='button';print.className='btn secondary';print.textContent='Stampa / salva PDF';print.addEventListener('click',()=>window.print());shareBox.append(print)} const copy=$('#copy-link');copy?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#share-link').value);copy.textContent='Link copiato'}catch{$('#share-link').select()}});
  const form=$('form.panel');if(form&&!$('.data-sources'))form.insertAdjacentHTML('afterend',sources());
 });
+
+/* Navigazione interna: pulsante Indietro persistente tra le pagine DueConti */
+document.addEventListener('DOMContentLoaded',()=>{
+  const KEY='dueconti-internal-history-v1';
+  const current=()=>location.pathname+location.search;
+  const read=()=>{try{const value=JSON.parse(sessionStorage.getItem(KEY)||'[]');return Array.isArray(value)?value.filter(x=>typeof x==='string'):[]}catch{return []}};
+  const write=items=>{try{sessionStorage.setItem(KEY,JSON.stringify(items.slice(-40)))}catch{}};
+  const homeFallback=()=>{
+    const file=location.pathname.split('/').pop()||'index.html';
+    if(file.startsWith('dettagli-'))return file.replace(/^dettagli-/,'');
+    if(file.startsWith('guida-'))return 'guide.html';
+    return 'index.html';
+  };
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('a[href]');
+    if(!link||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||link.target==='_blank'||link.hasAttribute('download'))return;
+    let destination;try{destination=new URL(link.href,location.href)}catch{return}
+    if(destination.origin!==location.origin)return;
+    const next=destination.pathname+destination.search;
+    const here=current();
+    if(next===here||destination.pathname===location.pathname)return;
+    const stack=read();
+    if(stack[stack.length-1]!==here){stack.push(here);write(stack)}
+  },true);
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='dueconti-back';
+  button.innerHTML='<span aria-hidden="true">←</span><span>Indietro</span>';
+  button.setAttribute('aria-label','Torna alla pagina interna visitata in precedenza');
+  button.addEventListener('click',()=>{
+    const here=current();
+    const stack=read();
+    let previous='';
+    while(stack.length&&!previous){const candidate=stack.pop();if(candidate!==here)previous=candidate}
+    write(stack);
+    if(previous){location.assign(previous);return}
+    const fallback=homeFallback();
+    if(location.pathname.split('/').pop()!==fallback){location.assign(fallback);return}
+    location.assign('index.html');
+  });
+  document.body.append(button);
+  document.body.classList.add('dueconti-has-back');
+});
+
 })();
