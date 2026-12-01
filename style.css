@@ -210,3 +210,31 @@ a{color:var(--brand)}.btn,.nav-cta{background:var(--brand)}.btn:hover,.nav-cta:h
 .bivio-more>summary{font-size:17px}.bivio-verdict{padding:18px;margin:12px 0;background:#edf4ff;border:1px solid #d5e3f8;border-radius:14px}
 .bivio-verdict>span{display:block;color:var(--muted);font-size:13px}.bivio-verdict>strong{display:block;font-size:clamp(24px,4vw,36px);color:var(--brand);line-height:1.2}
 .bivio-verdict p{margin:8px 0 0}@media(max-width:640px){.bivio-options{grid-template-columns:1fr}.bivio-option{padding:14px}.bivio-more{padding:13px}}
+
+
+/* Il tasto Indietro resta fermo e ha una fascia propria: non copre mai i testi */
+.dedicated-mode::before{
+ content:"";
+ position:fixed;
+ inset:0 0 auto 0;
+ height:68px;
+ background:var(--bg);
+ z-index:9998;
+ pointer-events:none;
+}
+.dedicated-mode .dueconti-back{
+ position:fixed!important;
+ top:12px!important;
+ left:14px!important;
+ right:auto!important;
+ z-index:10000!important;
+}
+.dedicated-mode main.page{
+ padding-top:82px!important;
+ scroll-margin-top:82px;
+}
+@media(max-width:640px){
+ .dedicated-mode::before{height:62px}
+ .dedicated-mode .dueconti-back{top:10px!important;left:10px!important}
+ .dedicated-mode main.page{padding-top:74px!important}
+}
