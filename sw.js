@@ -1,4 +1,4 @@
-const CACHE='dueconti-2026-v44';
+const CACHE='dueconti-2026-v45';
 const CORE=['./','./index.html','./style.css','./app.js','./config/ads.js','./config/affiliates.js','./data/tax-2026.js','./data/regions-2026.js','./data/mobility-energy-2026.js','./data/scenarios-presets.js','./engine/calc-engine.js','./manifest.json','./icon.svg','./stipendio-netto.html','./partita-iva.html','./confronto.html','./mobilita.html','./proiezioni.html','./bivio-vita.html','./data/national-data-loader.js','./data/bivio-vita.js','./data/bivio-extra.js','./data/mobility-location.js','./data/local-tax-helper.js','./guide.html','./metodologia.html','./chi-siamo.html','./privacy.html','./cookie.html','./termini.html','./contatti.html'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
