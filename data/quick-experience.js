@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const fire=el=>{el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));};
 const set=(id,fn)=>{const el=$(id);if(!el)return;const old=Number(el.value);if(!Number.isFinite(old))return;const min=el.min===''?-Infinity:Number(el.min),max=el.max===''?Infinity:Number(el.max);el.value=String(Math.min(max,Math.max(min,fn(old))));fire(el);};
 const addScenarios=(anchor,items)=>{if(!anchor||!items.length)return;const box=document.createElement('div');box.className='quick-scenarios';box.innerHTML='<strong>E se…</strong><span>Prova una modifica senza perdere i tuoi dati.</span>';items.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='btn secondary';b.textContent=item.label;b.addEventListener('click',()=>{item.run();b.textContent='Applicato ✓';});box.append(b)});anchor.insertAdjacentElement('afterend',box);};
-const addDataKey=form=>{if(!form||form.querySelector('.data-key'))return;const key=document.createElement('div');key.className='data-key';key.innerHTML='<span><b>Riferimento 2026</b><small>Aliquote e prezzi ufficiali, quando disponibili.</small></span><span><b>Il tuo valore</b><small>Il dato che inserisci o puoi modificare.</small></span>';const preset=form.querySelector('.preset-row');(preset||form.firstElementChild)?.insertAdjacentElement('afterend',key);};
+const addDataKey=form=>{if(!form||form.querySelector('.data-key'))return;const key=document.createElement('div');key.className='data-key';key.innerHTML='<span><b>Riferimento 2026</b><small>Aliquote e prezzi ufficiali, quando disponibili.</small></span><span><b>Il tuo valore</b><small>Il dato che inserisci o puoi modificare.</small></span>';const preset=form.querySelector('.preset-row');const heading=form.querySelector('h2');(preset||heading||form.firstElementChild)?.insertAdjacentElement('afterend',key);};
 const makeAdvanced=(form,headingIndex)=>{if(!form||form.querySelector('.advanced-fields'))return;const grid=form.querySelector('.form-grid');if(!grid)return;const headings=[...grid.querySelectorAll(':scope > .form-section-heading')];const start=headings[headingIndex];if(!start)return;const d=document.createElement('details');d.className='advanced-fields';d.innerHTML='<summary>Altri dati per un calcolo più preciso</summary><div class="advanced-fields-content"></div>';const content=d.querySelector('.advanced-fields-content');let node=start;while(node){const next=node.nextElementSibling;content.append(node);node=next;}content.querySelectorAll('[required]').forEach(el=>{el.dataset.wasRequired='true';el.removeAttribute('required');});grid.append(d);};
 const makeFieldAdvanced=(grid,keep)=>{if(!grid||grid.querySelector('.advanced-fields'))return;const nodes=[...grid.children];if(nodes.length<=keep)return;const d=document.createElement('details');d.className='advanced-fields';d.innerHTML='<summary>Altri dati e spese (facoltativi)</summary><div class="advanced-fields-content"></div>';const content=d.querySelector('.advanced-fields-content');nodes.slice(keep).forEach(n=>content.append(n));content.querySelectorAll('[required]').forEach(el=>{el.dataset.wasRequired='true';el.removeAttribute('required');});grid.append(d);};
 document.addEventListener('DOMContentLoaded',()=>{
@@ -16,7 +16,8 @@ document.addEventListener('DOMContentLoaded',()=>{
  makeAdvanced($('projection-form'),1);
  const autoGrid=$('auto-form')?.querySelector('.form-grid');if(autoGrid)makeFieldAdvanced(autoGrid,5);
  const family=$('affitto-acquisto-famiglia');
- if(family){const grid=family.querySelector('.form-grid');if(grid)makeFieldAdvanced(grid,2);}
+ if(family){addDataKey(family);const grid=family.querySelector('.form-grid');if(grid)makeFieldAdvanced(grid,2);}
+ ['bivio-universale','universita-costi','casa-stanza','budget-mensile'].forEach(id=>addDataKey($(id)));
  const fee=$('universita-costi');
  if(fee){const grid=fee.querySelector('.form-grid');if(grid){const link=grid.querySelector('#bv-fee-url')?.closest('.field');if(link){const d=document.createElement('details');d.className='advanced-fields';d.innerHTML='<summary>Altri dati (facoltativi)</summary><div class="advanced-fields-content"></div>';d.querySelector('.advanced-fields-content').append(link);grid.append(d);}}}
  document.querySelectorAll('.tool-faq details').forEach(d=>d.open=true);
@@ -52,6 +53,11 @@ document.addEventListener('DOMContentLoaded',()=>{
   {label:'Affitto +10%',run:()=>set('fb-rent',v=>v*1.1)},
   {label:'Tasso mutuo +1 punto',run:()=>set('fb-tan',v=>v+1)},
   {label:'Mutuo +5 anni',run:()=>set('fb-loan-years',v=>v+5)}
+ ]);
+ addScenarios($('casa-stanza')?.querySelector('h2'),[
+  {label:'Affitto +10%',run:()=>set('bv-rent',v=>v*1.1)},
+  {label:'Bollette +50 €',run:()=>set('bv-utilities',v=>v+50)},
+  {label:'Tasso mutuo +1 punto',run:()=>set('bv-mortgage-rate',v=>v+1)}
  ]);
  addScenarios($('universita-costi')?.querySelector('h3')?.previousElementSibling,[
   {label:'Tasse +10%',run:()=>set('bv-tuition',v=>v*1.1)},
