@@ -36,7 +36,7 @@ const blocks={
 document.addEventListener('DOMContentLoaded',()=>{
  const cfg=blocks[page];if(!cfg)return;
  const main=document.querySelector('main.page');if(!main||main.querySelector('.official-sources'))return;
- const section=document.createElement('section');section.className='official-sources';section.innerHTML='<details><summary>'+cfg.title+' · apri i riferimenti ufficiali</summary><div class="official-sources-content">'+cfg.html+'<p class="source-year"><b>Dataset attivo:</b> 2026. I dati 2027 saranno inseriti solo dopo pubblicazione e verifica delle norme e dei dataset definitivi. <a href="metodologia.html">Fonti & Metodologia</a>.</p></div></details>';
+ const section=document.createElement('section');section.className='official-sources';section.innerHTML='<details><summary>'+cfg.title+' · apri i riferimenti ufficiali</summary><div class="official-sources-content">'+cfg.html+'<p class="source-year"><b>Dataset attivo:</b> 2026. I dati 2027 saranno inseriti solo dopo pubblicazione e verifica delle norme e dei dataset definitivi. Non è consulenza personalizzata fiscale, finanziaria o creditizia. <a href="metodologia.html">Fonti & Metodologia</a>.</p></div></details>';
  const anchor=main.querySelector('.reference-note')||main.querySelector('.tool-intro')||main.querySelector('h1');
  (anchor||main.firstElementChild).insertAdjacentElement('afterend',section);
 });
