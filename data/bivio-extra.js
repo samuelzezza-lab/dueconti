@@ -35,9 +35,8 @@ function calcUniversal(){
 }
 const presets={
 gym:{an:'Abbonamento palestra',at:'monthly',ap:39,au:0,af:'month',bn:'Ingressi singoli',bt:'per_use',bp:8,bu:12,bf:'month',h:12,hu:'months'},
-gymhome:{an:'Palestra',at:'monthly',ap:39,au:0,af:'month',bn:'Allenamento a casa',bt:'one_time',bp:120,bu:0,bf:'month',h:12,hu:'months'},
-lunch:{an:'Pranzo fuori',at:'per_use',ap:12,au:20,af:'month',bn:'Schiscetta',bt:'per_use',bp:4,bu:20,bf:'month',h:1,hu:'months'},
-subs:{an:'Abbonamenti attivi',at:'monthly',ap:35,au:0,af:'month',bn:'Disdetta',bt:'one_time',bp:0,bu:0,bf:'month',h:12,hu:'months'}
+home:{an:'Affitto mensile',at:'monthly',ap:900,au:0,af:'month',bn:'Rata e spese casa',bt:'monthly',bp:1100,bu:0,bf:'month',h:12,hu:'months'},
+offers:{an:'Offerta A',at:'monthly',ap:39,au:0,af:'month',bn:'Offerta B',bt:'monthly',bp:29,bu:0,bf:'month',h:24,hu:'months'}
 };
 function applyPreset(key){const p=presets[key];if(!p)return;for(const [id,val] of Object.entries({'ub-a-name':p.an,'ub-a-type':p.at,'ub-a-price':p.ap,'ub-a-fee':0,'ub-a-uses':p.au,'ub-a-frequency':p.af,'ub-b-name':p.bn,'ub-b-type':p.bt,'ub-b-price':p.bp,'ub-b-fee':0,'ub-b-uses':p.bu,'ub-b-frequency':p.bf,'ub-horizon':p.h,'ub-horizon-unit':p.hu}))$(id).value=val;calcUniversal();}
 function familyInputs(){return{years:num('fb-years'),income1:num('fb-income1'),income2:num('fb-income2'),otherIncome:num('fb-other-income'),rent:num('fb-rent'),rentCondo:num('fb-rent-condo'),rentGrowth:num('fb-rent-growth'),price:num('fb-price'),downPayment:num('fb-down'),loanYears:num('fb-loan-years'),tan:num('fb-tan'),purchaseCosts:num('fb-notary')+num('fb-taxes')+num('fb-agency')+num('fb-bank-costs'),maintenanceAnnual:num('fb-maintenance'),ownerCondo:num('fb-owner-condo'),imuInsuranceAnnual:num('fb-imu-insurance'),appreciation:num('fb-appreciation'),opportunityReturn:num('fb-opportunity')};}
