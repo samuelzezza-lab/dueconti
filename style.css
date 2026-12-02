@@ -644,3 +644,28 @@ input[type="range"]{width:100%;max-width:100%;touch-action:pan-y}
  .compare-bars>div>strong,.compare-bars>div>b{overflow-wrap:anywhere}
  .table-wrap table{min-width:520px}
 }
+
+
+/* Fix definitivo: spazio riservato al comando Indietro, senza sovrapposizioni ai titoli */
+body.dedicated-mode main.page{
+  padding-top:112px!important;
+}
+body.dedicated-mode main.page>h1{
+  position:relative;
+  z-index:1;
+  margin-top:8px!important;
+  scroll-margin-top:112px;
+}
+body.dedicated-mode .dueconti-back{
+  min-width:88px;
+  min-height:44px;
+}
+@media(max-width:640px){
+  body.dedicated-mode main.page{
+    padding-top:100px!important;
+  }
+  body.dedicated-mode main.page>h1{
+    margin-top:6px!important;
+    scroll-margin-top:100px;
+  }
+}
