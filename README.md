@@ -16,18 +16,15 @@ Pagina di presentazione e lista d'attesa, realizzata con HTML, CSS e JavaScript 
 
 1. Collega questo repository a Cloudflare Pages.
 2. Imposta il comando di build su `exit 0` e la cartella di output su `src`. Cloudflare lo consiglia per rendere disponibili le Pages Functions anche per un sito statico.
-3. Il progetto usa la cartella `functions/` alla radice: Pages la riconosce come Pages Functions.
-4. Crea un database D1 chiamato `sbrigo-waitlist` e copia il suo ID nel campo `database_id` di `wrangler.toml`.
-5. Applica la migrazione:
-   ```bash
-   npx wrangler d1 migrations apply sbrigo-waitlist --remote
-   ```
-6. Nel progetto Pages aggiungi la binding D1 con nome variabile **DB** e seleziona il database creato.
-7. In **Settings → Variables and Secrets** aggiungi come segreti:
-   - `TURNSTILE_SECRET`: chiave segreta Turnstile.
-   - `IP_HASH_SECRET`: stringa casuale lunga, privata, usata per creare l'impronta IP.
-8. Crea un widget Turnstile per il dominio. La **site key** è pubblica: sostituisci `INSERISCI_LA_SITE_KEY` in `src/index.html` con la site key. Non inserire mai la secret key nel repository.
-9. Salva e fai un nuovo deploy.
+3. La cartella `functions/` si trova alla radice del repository: Pages la riconosce come Pages Functions.
+4. Crea il database: nel pannello Cloudflare apri **Workers & Pages → D1 SQL Database → Create database** e chiamalo `sbrigo-waitlist`.
+5. Apri il database, entra in **Console**, incolla tutto il contenuto di `migrations/0001_waitlist.sql` e premi **Execute**. Devono comparire le tabelle `waitlist` e `waitlist_rate_limits`.
+6. Apri **Workers & Pages → progetto Sbrigo → Settings → Bindings → Add → D1 database**. Scrivi `DB` come nome variabile, seleziona `sbrigo-waitlist` e salva. Configura l'ambiente Production; per testare anche le anteprime, aggiungi la stessa binding a Preview. Fai un nuovo deploy.
+7. In **Settings → Variables and Secrets** aggiungi questi due valori come **Secrets** per Production:
+   - `TURNSTILE_SECRET`: chiave segreta del widget Turnstile.
+   - `IP_HASH_SECRET`: stringa casuale lunga e privata per creare l'impronta dell'IP.
+8. Crea un widget Turnstile per il dominio. La **site key** è pubblica: sostituisci `INSERISCI_LA_SITE_KEY` nel file `src/index.html` con la site key. Non inserire mai la secret key nel repository.
+9. Salva e fai un nuovo deploy. La funzione di iscrizione risponderà correttamente solo quando D1, binding e i due Secrets saranno configurati.
 
 ## Verifica
 

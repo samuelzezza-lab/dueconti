@@ -1,3 +1,9 @@
 name = "sbrigo"
 compatibility_date = "2026-12-02"
 pages_build_output_dir = "./src"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sbrigo-waitlist"
+database_id = "INSERISCI_QUI_IL_DATABASE_ID"
+migrations_dir = "migrations"
