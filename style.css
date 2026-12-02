@@ -518,3 +518,13 @@ form.panel>#result,form.panel>#projection-result,form.panel>#auto-result{grid-co
 .reference-note{margin:8px 0 18px;padding:10px 13px;border-left:3px solid #2868c7;background:#f4f7fc;border-radius:0 10px 10px 0;color:var(--muted,#475467);font-size:13px;line-height:1.5}
 .tool-faq details[open] p{display:block}
 @media(max-width:700px){.data-key{grid-template-columns:1fr}.quick-scenarios{align-items:stretch;flex-direction:column}.quick-scenarios>span{margin:0 0 3px}.quick-scenarios .btn{width:100%}.advanced-fields-content{grid-template-columns:1fr;padding:12px}}
+
+/* Fonti ufficiali collegate alle singole funzioni */
+.official-sources{margin:12px 0 22px}
+.official-sources details{border:1px solid var(--border,#dce4ef);border-radius:14px;background:var(--surface,#f8fafc);overflow:hidden}
+.official-sources summary{padding:14px 16px;cursor:pointer;font-weight:650;color:var(--text,#1d2939)}
+.official-sources-content{padding:14px 18px 16px;border-top:1px solid var(--border,#dce4ef);font-size:13px;line-height:1.6;color:var(--muted,#475467)}
+.official-sources-content h3{margin:15px 0 5px;color:var(--text,#1d2939);font-size:14px}
+.official-sources-content p{margin:8px 0}
+.official-sources-content a{color:#245eae;text-decoration:underline;text-underline-offset:2px}
+.official-sources-content .source-year{padding-top:10px;border-top:1px solid var(--border,#dce4ef)}
