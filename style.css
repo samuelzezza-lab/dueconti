@@ -558,7 +558,7 @@ form.panel>#result,form.panel>#projection-result,form.panel>#auto-result{min-wid
 .article h3{margin-top:1.5em}
 .dedicated-mode .site-header .nav{padding-left:116px}
 .dedicated-mode .dueconti-back{min-width:96px;min-height:46px;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:12px}
-.dedicated-mode main.page{padding-top:88px!important}
+.dedicated-mode main.page{padding-top:28px!important}
 .compare-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
 .compare-summary .stat{min-width:0;padding:16px;background:#fff;border:1px solid var(--line);border-radius:14px}
 .compare-summary .stat small{display:block;color:var(--muted);font-size:12px;line-height:1.4}
@@ -593,7 +593,7 @@ form.panel>#result,form.panel>#projection-result,form.panel>#auto-result{min-wid
  .dedicated-mode .site-header .nav{padding-left:112px}
  .dedicated-mode .dueconti-back{top:8px!important;left:8px!important;min-width:94px;min-height:46px}
  .dedicated-mode::before{height:62px}
- .dedicated-mode main.page{padding-top:78px!important}
+ .dedicated-mode main.page{padding-top:22px!important}
  .dedicated-mode main.page h1{max-width:100%;overflow-wrap:anywhere}
  .mobile-nav.open{grid-template-columns:1fr 1fr}
  .bivio-chart{min-width:0;width:100%}
@@ -610,3 +610,7 @@ form.panel>#result,form.panel>#projection-result,form.panel>#auto-result{min-wid
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+/* La fascia del tasto Indietro occupa solo la propria area e lascia visibile il logo */
+.dedicated-mode::before{inset:0 auto auto 0;width:116px;height:68px}
+@media(max-width:760px){.dedicated-mode::before{width:112px;height:62px}.dedicated-mode main.page{padding-top:22px!important}}
