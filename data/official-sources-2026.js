@@ -5,7 +5,7 @@ const links={
  cuneo:'https://www.agenziaentrate.gov.it/portale/web/guest/lavoro-dipendente-e-pensioni',
  mef:'https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/fiscalitalocale/addregirpef/addregirpef.php?anno=2026',
  mefComuni:'https://www1.finanze.gov.it/finanze2/dipartimentopolitichefiscali/fiscalitalocale/nuova_at/dati/download.htm?anno=2026',
- forfettario:'https://infoprecompilata.agenziaentrate.gov.it/portale/documents/d/guest/pf3_istruzioni_2026.pdf',\n coeffLaw:'https://www.normattiva.it/eli/id/2025/06/12/25G00090/CONSOLIDATED/20260330',
+ forfettario:'https://infoprecompilata.agenziaentrate.gov.it/portale/documents/d/guest/pf3_istruzioni_2026.pdf', coeffLaw:'https://www.normattiva.it/eli/id/2025/06/12/25G00090/CONSOLIDATED/20260330',
  lm:'https://infoprecompilata.agenziaentrate.gov.it/portale/web/guest/quadro-lm',
  inpsArt:'https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.02.gestioni-artigiani-e-commercianti-i-contributi-per-il-2026.html',
  inpsGs:'https://www.inps.it/it/it/inps-comunica/notizie/dettaglio-news-page.news.2026.02.gestione-separata-le-aliquote-contributive-per-il-2026.html',
