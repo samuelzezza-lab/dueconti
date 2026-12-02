@@ -32,3 +32,5 @@ jobs:
         run: python -m py_compile scripts/refresh-national-data.py
       - name: Test calculation engine
         run: node tests/calc-engine.test.js
+      - name: Check editorial content and navigation
+        run: node scripts/check-editorial-content.js
