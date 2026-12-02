@@ -10,7 +10,7 @@ Pagina di presentazione e lista d'attesa, realizzata con HTML, CSS e JavaScript 
 - `src/privacy.html`, `src/termini.html`: bozze da completare e verificare.
 - `functions/api/waitlist.js`: endpoint POST, Turnstile, limite richieste e salvataggio D1.
 - `migrations/0001_waitlist.sql`: tabelle lista e limiti anti-abuso.
-- `public/`: logo, favicon e anteprima social in SVG.
+- `public/`: file sorgente per logo, favicon e anteprima social; le copie in `src/public/` sono quelle pubblicate da Pages.
 
 ## Pubblicazione su Cloudflare Pages
 
@@ -48,8 +48,8 @@ Non committare mai `TURNSTILE_SECRET`, `IP_HASH_SECRET`, chiavi Stripe o chiavi 
 
 ## Scelte e cose ancora da completare
 
-- La pagina usa Google Fonts (Sora e Inter) tramite CDN; per una versione senza richieste a Google, ospitare i font localmente.
+- I font Sora e Inter vengono caricati da Google Fonts con `display=swap`; se si vuole evitare la richiesta a Google, posso ospitare i file font localmente in un passaggio successivo.
 - La privacy e i termini sono bozze, non documenti legali definitivi. Inserire identità e recapiti del titolare, fornitori effettivi e tempi di conservazione; revisione professionale prima della pubblicazione.
-- L'invio di email di conferma non è ancora attivato. Resend è una possibile scelta semplice, ma prima servono dominio mittente verificato, configurazione e verifica del flusso di conferma.
+- L'invio di email di conferma non è ancora attivato. Per la doppia conferma propongo **Resend**: il piano gratuito indica 3.000 email al mese, massimo 100 al giorno e fino a 3 domini. Per attivarlo occorrono un dominio mittente verificato, una chiave API salvata come Secret `RESEND_API_KEY` su Cloudflare e una modifica al database per generare e verificare un token di conferma. Non inviamo email finché il mittente non è verificato e il flusso non è implementato e testato.
 - Cloudflare Web Analytics: nel pannello vai su **Workers & Pages → progetto Sbrigo → Metrics → Web Analytics → Enable**. Per leggere le statistiche apri **Web Analytics** dal menu Cloudflare e seleziona il sito: troverai visite, visitatori, pagine e metriche di performance. Le iscrizioni si contano invece in D1 con la query qui sopra. Non viene aggiunto uno script di analytics di terze parti.
 - Il sito non deve essere considerato pronto a raccogliere iscrizioni finché D1, binding, segreti e site key Turnstile non sono configurati.
