@@ -1,0 +1,48 @@
+name: QuizGameUniversity validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - '.github/workflows/validate-game.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate game structure and JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const required = [
+            'QuizGameUniversity', 'homeView', 'setupView', 'gameView',
+            'multiplayerView', 'const BANK=', 'function startGame()',
+            'function answerQuestion(', 'function finishGame()',
+            'localStorage.setItem'
+          ];
+          for (const token of required) {
+            if (!html.includes(token)) throw new Error('Missing required game feature: ' + token);
+          }
+          if (html.includes('https://smlquiz.it') || html.includes('supabase.co')) {
+            throw new Error('The game must not connect directly to SMLQUIZ or its database.');
+          }
+          const match = html.match(/<script>([\\s\\S]*?)<\\/script>/i);
+          if (!match) throw new Error('Inline game script not found.');
+          new Function(match[1]);
+          console.log('Game structure and JavaScript syntax: OK');
+          NODE
+      - name: Verify responsive layout and accessibility hooks
+        run: |
+          grep -q '@media(max-width:760px)' index.html
+          grep -q 'aria-live="polite"' index.html
+          grep -q 'name="viewport"' index.html
+          echo "Responsive and accessibility checks: OK"
