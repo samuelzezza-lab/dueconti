@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.querySelectorAll('#mobility-panel-universita [data-bivio-back]').forEach(b=>b.addEventListener('click',()=>showUniversityPanel('universita-scelta')));
  document.querySelectorAll('[data-mobility-back]').forEach(b=>b.addEventListener('click',()=>showTab('auto')));
  document.querySelectorAll('[data-family-preset]').forEach(b=>b.addEventListener('click',()=>{const p=presets[b.dataset.familyPreset];if(!p)return;Object.entries(p).forEach(([id,v])=>{if($(id))$(id).value=String(v)});familyCalculate();b.textContent='Esempio caricato ✓';}));
- document.querySelectorAll('#mobility-panel-casa input').forEach(el=>{el.addEventListener('input',familyCalculate);el.addEventListener('change',familyCalculate);});
+ let familyFrame=0;const scheduleFamily=()=>{if(familyFrame)return;familyFrame=requestAnimationFrame(()=>{familyFrame=0;familyCalculate();});};document.querySelectorAll('#mobility-panel-casa input').forEach(el=>{el.addEventListener('input',scheduleFamily);el.addEventListener('change',familyCalculate);});
  $('fb-calculate')?.addEventListener('click',familyCalculate);
  showTab('auto');
 });
