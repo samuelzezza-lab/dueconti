@@ -528,3 +528,5 @@ form.panel>#result,form.panel>#projection-result,form.panel>#auto-result{grid-co
 .official-sources-content p{margin:8px 0}
 .official-sources-content a{color:#245eae;text-decoration:underline;text-underline-offset:2px}
 .official-sources-content .source-year{padding-top:10px;border-top:1px solid var(--border,#dce4ef)}
+
+.notice{margin:18px 0;padding:14px 16px;border:1px solid var(--border,#dce4ef);border-left:4px solid #2868c7;border-radius:12px;background:var(--surface,#f7f9fc);color:var(--text,#1d2939);line-height:1.6}
