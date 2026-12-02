@@ -501,3 +501,20 @@ form.panel>#result,form.panel>#projection-result,form.panel>#auto-result{grid-co
 .mobility-panel .university-subpanel[hidden]{display:none!important}
 .mobility-panel .university-subpanel:not([hidden]){display:block}
 @media(max-width:640px){.mobility-panel .preset-row{display:flex;flex-direction:column;align-items:stretch}.mobility-panel .preset-row .btn{width:100%}}
+
+/* Esperienza semplice: riferimenti, scenari e dati aggiuntivi */
+.data-key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.data-key>span{display:flex;flex-direction:column;gap:4px;padding:11px 13px;border:1px solid var(--border,#dce4ef);border-radius:12px;background:var(--surface,#f7f9fc)}
+.data-key b{font-size:13px;color:var(--text,#1d2939)}
+.data-key small{font-size:12px;line-height:1.4;color:var(--muted,#667085)}
+.quick-scenarios{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 20px;padding:12px 14px;border:1px solid var(--border,#dce4ef);border-radius:14px;background:var(--surface,#f7f9fc)}
+.quick-scenarios>strong{font-size:14px}.quick-scenarios>span{font-size:12px;color:var(--muted,#667085);margin-right:4px}
+.quick-scenarios .btn{min-height:36px;padding:8px 12px;font-size:13px}
+.advanced-fields{grid-column:1/-1;width:100%;margin:8px 0 2px;padding:0;border:1px solid var(--border,#dce4ef);border-radius:14px;background:var(--surface,#f8fafc)}
+.advanced-fields>summary{padding:14px 16px;cursor:pointer;font-weight:650;list-style-position:inside}
+.advanced-fields[open]>summary{border-bottom:1px solid var(--border,#dce4ef)}
+.advanced-fields-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:15px}
+.advanced-fields-content>.form-section-heading{grid-column:1/-1}
+.reference-note{margin:8px 0 18px;padding:10px 13px;border-left:3px solid #2868c7;background:#f4f7fc;border-radius:0 10px 10px 0;color:var(--muted,#475467);font-size:13px;line-height:1.5}
+.tool-faq details[open] p{display:block}
+@media(max-width:700px){.data-key{grid-template-columns:1fr}.quick-scenarios{align-items:stretch;flex-direction:column}.quick-scenarios>span{margin:0 0 3px}.quick-scenarios .btn{width:100%}.advanced-fields-content{grid-template-columns:1fr;padding:12px}}
