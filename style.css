@@ -590,7 +590,7 @@ form.panel>#result,form.panel>#projection-result,form.panel>#auto-result{min-wid
  .compare-summary{grid-template-columns:1fr}
  .compare-summary .stat{display:flex;align-items:center;justify-content:space-between;gap:12px}
  .compare-summary .stat strong{margin:0;text-align:right}
- .dedicated-mode .site-header .nav{padding-left:0}
+ .dedicated-mode .site-header .nav{padding-left:112px}
  .dedicated-mode .dueconti-back{top:8px!important;left:8px!important;min-width:94px;min-height:46px}
  .dedicated-mode::before{height:62px}
  .dedicated-mode main.page{padding-top:78px!important}
