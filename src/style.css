@@ -16,7 +16,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 .site-header{position:sticky;z-index:20;top:0;height:64px;background:var(--bianco);border-bottom:1px solid var(--grigio-300);transition:box-shadow .15s ease}
 .site-header.scrolled{box-shadow:0 4px 18px rgba(15,42,74,.10)}
 .header-inner{height:64px;display:flex;align-items:center;justify-content:space-between}
-.brand img,.footer-brand img{width:118px;height:auto}
+.brand img,.footer-brand img{width:128px;height:auto}
 .desktop-nav{display:flex;align-items:center;gap:32px}
 .desktop-nav>a:not(.button){font-size:15px;font-weight:600;color:var(--blu-notte);text-decoration:none}
 .desktop-nav>a:not(.button):hover{color:var(--blu-medio)}
