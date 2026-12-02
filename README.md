@@ -29,6 +29,7 @@ Pagina di prova e lista d'attesa, realizzata con HTML, CSS e JavaScript semplice
    - apri **Workers & Pages → D1 SQL Database**;
    - seleziona **Create database**;
    - assegna il nome `sbrigo-waitlist`;
+   - se compare l'opzione **Data location**, scegli **Specify jurisdiction → EU** per limitare la posizione del database all'Unione europea. Questo non sostituisce gli obblighi GDPR;
    - apri il database e vai in **Console**;
    - copia tutto il contenuto di `migrations/0001_waitlist.sql`, incollalo e premi **Execute**.
 6. Collega D1 al progetto Pages:
@@ -41,7 +42,7 @@ Pagina di prova e lista d'attesa, realizzata con HTML, CSS e JavaScript semplice
 8. Apri **Settings → Variables and Secrets** del progetto Pages e aggiungi nell'ambiente **Production** questi due valori come **Secrets**:
    - `TURNSTILE_SECRET`: la secret key di Turnstile;
    - `IP_HASH_SECRET`: una stringa casuale lunga, privata e generata appositamente.
-   Non incollare mai questi due valori in GitHub o nei file del progetto.
+   Per ciascun valore scegli l'opzione **Encrypt** prima di salvare. Non incollare mai questi due valori in GitHub o nei file del progetto.
 9. Salva le impostazioni e avvia un nuovo deploy. La lista d'attesa potrà ricevere iscrizioni solo quando database, binding, site key e Secrets saranno configurati correttamente.
 
 ## Verifica della Fase 1
@@ -89,7 +90,7 @@ Questa doppia conferma non è ancora attiva nel codice. Non vengono inviate emai
 
 ## Statistiche
 
-Attiva **Cloudflare Web Analytics** dal pannello Cloudflare, nella sezione **Web Analytics**, associando il sito. Il servizio permette di leggere visite, visitatori, pagine e metriche di performance senza aggiungere una libreria di analytics al sito.
+Per questo progetto Pages: apri **Workers & Pages → progetto Sbrigo → Metrics → Web Analytics → Enable**. Cloudflare aggiunge automaticamente il codice di rilevamento al successivo deploy. Per leggere le statistiche apri **Web Analytics** dal menu Cloudflare e seleziona il sito. Vedrai visite, visitatori, pagine e metriche di performance senza aggiungere una libreria di analytics al sito.
 
 Le iscrizioni non si leggono da Web Analytics: si leggono da D1 usando le query SQL sopra. La variante A/B e la fonte sono salvate insieme a ogni iscrizione.
 
