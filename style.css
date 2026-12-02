@@ -727,3 +727,48 @@ body.dedicated-mode .dueconti-back{
  .bivio-option{padding:16px}
  .projection-chart{padding:6px}
 }
+
+
+/* Barra Indietro: resta in alto ma riserva spazio, quindi non copre mai la pagina */
+.dedicated-mode .dueconti-backbar{
+ position:sticky;top:0;z-index:10000;display:flex;align-items:center;
+ min-height:64px;padding:8px 14px;background:rgba(246,248,252,.97);
+ border-bottom:1px solid #e4eaf1;backdrop-filter:blur(10px);
+}
+.dedicated-mode .dueconti-backbar .dueconti-back{
+ position:relative!important;inset:auto!important;z-index:1!important;
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ min-width:96px;min-height:44px;margin:0;padding:9px 15px;
+ border:1px solid #d5e0ee;border-radius:12px;background:#fff;
+ color:#174f98;box-shadow:0 2px 8px rgba(21,43,69,.08);
+}
+.dedicated-mode::before{display:none!important;content:none!important}
+body.dedicated-mode main.page{padding:24px clamp(14px,3vw,42px) 42px!important}
+body.dedicated-mode main.page>h1{margin:0 0 16px!important;scroll-margin-top:78px}
+@media(max-width:640px){
+ .dedicated-mode .dueconti-backbar{min-height:58px;padding:7px 10px}
+ .dedicated-mode .dueconti-backbar .dueconti-back{min-height:44px;min-width:92px}
+ body.dedicated-mode main.page{padding:18px 12px 28px!important}
+}
+
+/* Confronti: prima il risultato, poi solo i dettagli che servono */
+.compare-verdict{margin:14px 0;padding:18px 20px;border:1px solid #dce5f5;border-radius:16px;background:#f1f6ff;box-shadow:none}
+.compare-verdict:before{display:none}
+.compare-verdict strong{font-size:clamp(19px,2.2vw,25px);line-height:1.35;letter-spacing:-.01em;color:#18345d}
+.compare-verdict p{margin:6px 0 0;font-size:14px;line-height:1.55;color:#53647a}
+.compare-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.compare-summary .stat{padding:14px 15px 15px;border:1px solid #e3e9f1;border-radius:14px;box-shadow:none}
+.compare-summary .stat:before{top:12px;bottom:12px}
+.compare-summary .stat small{font-size:12px;line-height:1.4}
+.compare-summary .stat strong{font-size:clamp(19px,2.2vw,26px);margin-top:5px}
+.compare-bars{margin:12px 0}
+.compare-details{margin:14px 0;padding:13px 15px;border:1px solid #e3e9f1;border-radius:13px;background:#fff}
+.compare-details>summary{cursor:pointer;font-weight:750;color:#2453a6}
+.compare-details[open]{padding-bottom:16px}
+.compare-details p{line-height:1.6}
+@media(max-width:760px){
+ .compare-summary{grid-template-columns:1fr}
+ .compare-summary .stat{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px}
+ .compare-summary .stat strong{margin:0;text-align:right}
+ .compare-verdict{padding:15px}
+}
