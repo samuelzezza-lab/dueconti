@@ -16,6 +16,9 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check app.js
+          node --check data/bivio-extra.js
+          node --check data/mobilita-tabs.js
+          node --check data/quick-experience.js
           node --check data/national-data-loader.js
           node --check data/bivio-vita.js
           node --check data/mobility-location.js
