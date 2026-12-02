@@ -614,3 +614,33 @@ form.panel>#result,form.panel>#projection-result,form.panel>#auto-result{min-wid
 /* La fascia del tasto Indietro occupa solo la propria area e lascia visibile il logo */
 .dedicated-mode::before{inset:0 auto auto 0;width:116px;height:68px}
 @media(max-width:760px){.dedicated-mode::before{width:112px;height:62px}.dedicated-mode main.page{padding-top:22px!important}}
+
+/* Responsive base comune alle sette funzioni */
+html,body{max-width:100%;overflow-x:clip}
+.page,.panel,.article,.result,.form-grid,.field,.stats,.stat,.compare-summary,.compare-bars,.tool-intro{min-width:0;max-width:100%}
+img,video,canvas,svg{max-width:100%}
+.table-wrap{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.table-wrap table{min-width:560px}
+button,.btn,.nav-cta,[role="button"],input[type="button"],input[type="submit"]{touch-action:manipulation}
+button,.btn,input[type="button"],input[type="submit"]{min-height:44px}
+.field input,.field select,textarea,input[type="number"],input[type="text"]{min-width:0;max-width:100%}
+input[type="range"]{width:100%;max-width:100%;touch-action:pan-y}
+.compare-summary .stat,.stats .stat{overflow-wrap:anywhere}
+@media(max-width:760px){
+ input,select,textarea{font-size:16px!important}
+ .panel{padding:18px}
+ .result{padding:16px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .compare-summary{grid-template-columns:minmax(0,1fr)}
+ .compare-summary .stat{min-width:0}
+ .compare-summary .stat strong,.stat b{overflow-wrap:anywhere}
+ .page{padding-top:28px}
+ .article p,.article li{line-height:1.8}
+}
+@media(max-width:420px){
+ .stats{grid-template-columns:minmax(0,1fr)}
+ .field input,.field select{min-height:48px}
+ .compare-bars>div{min-width:0}
+ .compare-bars>div>strong,.compare-bars>div>b{overflow-wrap:anywhere}
+ .table-wrap table{min-width:520px}
+}
