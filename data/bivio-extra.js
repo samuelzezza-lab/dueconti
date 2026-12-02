@@ -24,11 +24,13 @@ function chartMarkup(result){
 function calcUniversal(){
  const result=calc.bivioUniversale({a:option('ub-a'),b:option('ub-b'),horizonValue:num('ub-horizon'),horizonUnit:$('ub-horizon-unit').value});
  if(!result.valid){$('ub-chart').innerHTML='';$('ub-result').innerHTML='<p>Inserisci prezzi e una durata validi (superiori a zero).</p>';return null;}
- $('ub-chart').innerHTML=chartMarkup(result);
- const nameA=$('ub-a-name').value||'Prima opzione',nameB=$('ub-b-name').value||'Seconda opzione';
+ const nameA=$('ub-a-name').value||'Opzione A',nameB=$('ub-b-name').value||'Opzione B';
  const winner=result.saves==='pari'?'Le due opzioni costano uguale':(result.saves==='A'?nameA:nameB);
  const other=result.saves==='A'?nameB:nameA,period=num('ub-horizon')+' '+$('ub-horizon-unit').selectedOptions[0].text.toLowerCase();
- const html='<h3>Il risultato</h3><div class="bivio-verdict"><span>Ti costa meno</span><strong>'+esc(winner)+'</strong><p>'+(result.saves==='pari'?'Le due alternative hanno lo stesso costo nel periodo scelto.':'Risparmi circa '+money(result.difference)+' rispetto a '+esc(other)+'.')+'</p></div><div class="result-grid"><div><span>'+esc(nameA)+' · totale</span><strong>'+money(result.a.total)+'</strong></div><div><span>'+esc(nameB)+' · totale</span><strong>'+money(result.b.total)+'</strong></div></div><p>Confronto calcolato su '+esc(period)+'. Modifica i prezzi o il numero di utilizzi per provare un altro scenario.</p>';
+ const verdict=result.saves==='pari'?'Nel periodo scelto le due possibilità hanno lo stesso costo.':'Con questi numeri, '+esc(winner)+' ti fa risparmiare '+money(result.difference)+' rispetto a '+esc(other)+'.';
+ const chart=chartMarkup(result);
+ $('ub-chart').innerHTML=chart;
+ const html='<div class="bivio-chart-panel">'+chart+'</div><div class="compare-verdict"><strong>'+verdict+'</strong><p>Il confronto somma i costi iniziali e quelli che si ripetono per '+esc(period)+'. Se cambi prezzi, frequenza o durata, il risultato si aggiorna.</p></div><div class="compare-summary"><div class="stat"><small>Opzione A · '+esc(nameA)+'</small><strong>'+money(result.a.total)+'</strong></div><div class="stat"><small>Opzione B · '+esc(nameB)+'</small><strong>'+money(result.b.total)+'</strong></div><div class="stat '+(result.saves==='pari'?'': 'is-positive')+'"><small>Differenza nel periodo</small><strong>'+money(result.difference)+'</strong></div></div><p>Confronto calcolato su '+esc(period)+'. I valori dipendono dai prezzi che inserisci: non sono tariffe ufficiali né un consiglio d'acquisto.</p>';
  $('ub-result').innerHTML=html;return result;
 }
 const presets={
