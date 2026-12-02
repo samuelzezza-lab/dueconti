@@ -100,7 +100,8 @@ document.addEventListener('DOMContentLoaded',()=>{
       while(stack.length&&!previous){const candidate=stack.pop();if(candidate!==here)previous=candidate}
       write(stack);location.assign(previous||'index.html');
     });
-    const backbar=document.createElement('div');backbar.className='dueconti-backbar';backbar.append(button);\n    document.body.insertBefore(backbar,document.body.firstChild);
+    const backbar=document.createElement('div');backbar.className='dueconti-backbar';backbar.append(button);
+    document.body.insertBefore(backbar,document.body.firstChild);
   }
   document.addEventListener('click',event=>{
     const link=event.target.closest('a[href]');
