@@ -1,0 +1,8 @@
+import {parseItalianNumber,formatEuro} from "../assets/js/formatters.js";
+const $=id=>document.getElementById(id);
+const result=$("result"), mode=$("mode");
+function show(text){result.textContent=text;}
+mode.addEventListener("change",()=>{for(const id of ["bill-form","compare-form","subs-form"])$(id).hidden=true;$(({bill:"bill-form",compare:"compare-form",subscriptions:"subs-form"})[mode.value]).hidden=false;show("Inserisci i dati per vedere il risultato.");});
+$("bill-form").addEventListener("submit",e=>{e.preventDefault();const amount=parseItalianNumber($("amount").value),period=Number($("period").value);if(amount===null||amount<0){show("Inserisci un importo valido e non negativo.");return;}const monthly=amount/period;show("Costo mensile medio: "+formatEuro(monthly)+". Stima annuale: "+formatEuro(monthly*12)+". Calcolo: importo pagato ÷ "+period+" × 12.");});
+$("compare-form").addEventListener("submit",e=>{e.preventDefault();const a=parseItalianNumber($("offer-a").value),b=parseItalianNumber($("offer-b").value);if(a===null||b===null||a<0||b<0){show("Inserisci due costi mensili validi e non negativi.");return;}const d=Math.abs(a-b);show((a===b?"Le due opzioni hanno lo stesso costo.": "L'opzione "+(a<b?"A":"B")+" costa meno.")+" Differenza: "+formatEuro(d)+" al mese e "+formatEuro(d*12)+" all'anno.");});
+$("subs-form").addEventListener("submit",e=>{e.preventDefault();const raw=$("subs").value.trim();const vals=raw.split(/[;]+/).map(parseItalianNumber);if(!raw||vals.some(v=>v===null||v<0)){show("Inserisci importi validi separati da punto e virgola.");return;}const sum=vals.reduce((a,b)=>a+b,0);show("Totale mensile: "+formatEuro(sum)+". Totale annuale stimato: "+formatEuro(sum*12)+".");});
