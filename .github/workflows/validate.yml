@@ -1,0 +1,45 @@
+name: Sbrigo - controlli
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica il repository
+        uses: actions/checkout@v4
+      - name: Configura Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Controlla sintassi JavaScript
+        run: node --check src/app.js
+      - name: Verifica struttura del sito
+        run: |
+          test -s src/index.html
+          test -s src/style.css
+          test -s src/app.js
+          test -s src/privacy.html
+          test -s src/termini.html
+          test -s functions/api/waitlist.js
+          test -s migrations/0001_waitlist.sql
+          grep -q 'api/waitlist' src/app.js
+          grep -q 'onRequestPost' functions/api/waitlist.js
+          grep -q 'CREATE TABLE' migrations/0001_waitlist.sql
+      - name: Verifica riferimenti ad asset locali
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('src/index.html', 'utf8');
+          for (const file of ['style.css', 'app.js']) {
+            if (!html.includes(file)) throw new Error('Riferimento mancante in index.html: ' + file);
+          }
+          console.log('Struttura e asset principali: OK');
+          NODE
