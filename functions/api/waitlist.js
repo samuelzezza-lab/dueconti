@@ -1,0 +1,67 @@
+const json = (body, status = 200) => new Response(JSON.stringify(body), {
+  status,
+  headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }
+});
+
+async function sha256(value) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function verifyTurnstile(token, secret, ip) {
+  const body = new URLSearchParams({ secret, response: token });
+  if (ip) body.set("remoteip", ip);
+  const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+    method: "POST",
+    body,
+    headers: { "Content-Type": "application/x-www-form-urlencoded" }
+  });
+  if (!response.ok) return false;
+  const result = await response.json();
+  return result.success === true;
+}
+
+export async function onRequestPost({ request, env }) {
+  try {
+    if (!env.DB || !env.TURNSTILE_SECRET || !env.IP_HASH_SECRET) {
+      return json({ status: "error", code: "service_unavailable" }, 503);
+    }
+    const contentType = request.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) return json({ status: "error", code: "invalid_request" }, 415);
+    const data = await request.json();
+    const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
+    const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
+    if (!emailValid) return json({ status: "error", code: "invalid_email" }, 400);
+    if (data.consenso !== true) return json({ status: "error", code: "consent_required" }, 400);
+    const token = typeof data.turnstileToken === "string" ? data.turnstileToken : "";
+    if (!token) return json({ status: "error", code: "verification_failed" }, 400);
+
+    const ip = request.headers.get("CF-Connecting-IP") || "";
+    const validChallenge = await verifyTurnstile(token, env.TURNSTILE_SECRET, ip);
+    if (!validChallenge) return json({ status: "error", code: "verification_failed" }, 400);
+
+    const ipHash = await sha256(ip + ":" + env.IP_HASH_SECRET);
+    const count = await env.DB.prepare(
+      "SELECT COUNT(*) AS total FROM waitlist_rate_limits WHERE ip_hash = ? AND created_at >= datetime('now', '-1 hour')"
+    ).bind(ipHash).first();
+    if ((count?.total || 0) >= 5) return json({ status: "error", code: "rate_limited" }, 429);
+
+    await env.DB.prepare("INSERT INTO waitlist_rate_limits (ip_hash) VALUES (?)").bind(ipHash).run();
+
+    const variant = data.variante === "B" ? "B" : "A";
+    const source = typeof data.fonte === "string" ? data.fonte.trim().slice(0, 80) : "";
+    await env.DB.prepare(
+      "INSERT INTO waitlist (email, variante, fonte, consenso_il, ip_hash) VALUES (?, ?, ?, datetime('now'), ?) ON CONFLICT(email) DO NOTHING"
+    ).bind(email, variant, source || null, ipHash).run();
+
+    return json({ status: "ok" });
+  } catch {
+    return json({ status: "error", code: "internal_error" }, 500);
+  }
+}
+
+export async function onRequest({ request }) {
+  if (request.method !== "POST") return json({ status: "error", code: "method_not_allowed" }, 405);
+  return json({ status: "error", code: "not_found" }, 404);
+}
