@@ -15,7 +15,7 @@ Pagina di presentazione e lista d'attesa, realizzata con HTML, CSS e JavaScript 
 ## Pubblicazione su Cloudflare Pages
 
 1. Collega questo repository a Cloudflare Pages.
-2. Imposta il comando di build su **nessuno** e la cartella di output su **src**.
+2. Imposta il comando di build su `exit 0` e la cartella di output su `src`. Cloudflare lo consiglia per rendere disponibili le Pages Functions anche per un sito statico.
 3. Il progetto usa la cartella `functions/` alla radice: Pages la riconosce come Pages Functions.
 4. Crea un database D1 chiamato `sbrigo-waitlist` e copia il suo ID nel campo `database_id` di `wrangler.toml`.
 5. Applica la migrazione:
@@ -54,5 +54,5 @@ Non committare mai `TURNSTILE_SECRET`, `IP_HASH_SECRET`, chiavi Stripe o chiavi 
 - La pagina usa Google Fonts (Sora e Inter) tramite CDN; per una versione senza richieste a Google, ospitare i font localmente.
 - La privacy e i termini sono bozze, non documenti legali definitivi. Inserire identità e recapiti del titolare, fornitori effettivi e tempi di conservazione; revisione professionale prima della pubblicazione.
 - L'invio di email di conferma non è ancora attivato. Resend è una possibile scelta semplice, ma prima servono dominio mittente verificato, configurazione e verifica del flusso di conferma.
-- Cloudflare Web Analytics va attivato dal pannello Pages; non viene aggiunto uno script di analytics di terze parti.
+- Cloudflare Web Analytics: nel pannello vai su **Workers & Pages → progetto Sbrigo → Metrics → Web Analytics → Enable**. Per leggere le statistiche apri **Web Analytics** dal menu Cloudflare e seleziona il sito: troverai visite, visitatori, pagine e metriche di performance. Le iscrizioni si contano invece in D1 con la query qui sopra. Non viene aggiunto uno script di analytics di terze parti.
 - Il sito non deve essere considerato pronto a raccogliere iscrizioni finché D1, binding, segreti e site key Turnstile non sono configurati.
