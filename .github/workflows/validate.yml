@@ -14,11 +14,15 @@ jobs:
         with:
           node-version: 22
       - name: Check JavaScript syntax
+        run: node --check app.js
+      - name: Check Bivio comparison syntax
+        run: node --check data/bivio-extra.js
+      - name: Check mobility comparison syntax
+        run: node --check data/mobilita-tabs.js
+      - name: Check quick experience syntax
+        run: node --check data/quick-experience.js
+      - name: Check national source script syntax
         run: |
-          node --check app.js
-          node --check data/bivio-extra.js
-          node --check data/mobilita-tabs.js
-          node --check data/quick-experience.js
           node --check data/national-data-loader.js
           node --check data/bivio-vita.js
           node --check data/mobility-location.js
@@ -27,8 +31,6 @@ jobs:
           node --check data/regions-2026.js
           node --check data/mobility-energy-2026.js
           node --check data/scenarios-presets.js
-          node --check data/mobilita-tabs.js
-          node --check data/quick-experience.js
           node --check data/official-sources-2026.js
           node --check engine/calc-engine.js
       - name: Check national data refresh script
