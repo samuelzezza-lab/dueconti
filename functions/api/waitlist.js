@@ -7,10 +7,19 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
   }
 });
 
-async function sha256(value) {
-  const bytes = new TextEncoder().encode(value);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+async function hashIp(ip, secret) {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(ip));
+  return [...new Uint8Array(signature)]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
 }
 
 async function verifyTurnstile(token, secret, ip) {
@@ -61,7 +70,7 @@ export async function onRequestPost({ request, env }) {
     const validChallenge = await verifyTurnstile(token, env.TURNSTILE_SECRET, ip);
     if (!validChallenge) return json({ status: "error", code: "verification_failed" }, 400);
 
-    const ipHash = await sha256(ip + ":" + env.IP_HASH_SECRET);
+    const ipHash = await hashIp(ip, env.IP_HASH_SECRET);
 
     await env.DB.prepare(
       "DELETE FROM waitlist_rate_limits WHERE created_at < datetime('now', '-24 hours')"

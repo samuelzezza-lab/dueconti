@@ -70,7 +70,10 @@
 
   const showError = (form, selector, message) => {
     const node = form.querySelector(selector);
-    if (node) node.textContent = message;
+    if (node) {
+      node.textContent = message;
+      node.classList.toggle("is-error", message.startsWith("Qualcosa è andato storto."));
+    }
   };
 
   const resetWidget = (form) => {

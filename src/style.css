@@ -44,6 +44,7 @@ h1{margin:0;color:var(--bianco);font-size:44px;line-height:52px;font-weight:700}
 .field-error{min-height:0;margin:5px 0 0;color:#FFB8B8;font-size:14px;line-height:20px}
 .consent-error{margin-top:7px}
 .form-status{margin:8px 0 0;color:var(--testo-chiaro);font-size:14px;line-height:20px}
+.form-status.is-error{padding:12px 14px;border-radius:10px;background:var(--rosso-sfondo);color:var(--rosso)}
 .turnstile-slot{margin-top:10px}
 .trust-line{display:flex;align-items:center;gap:8px;margin:16px 0 0;color:var(--testo-chiaro);font-size:14px;line-height:20px}
 .trust-line svg{width:18px;height:18px;fill:none;stroke:var(--testo-chiaro);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -94,7 +95,7 @@ h3{margin:0 0 10px;font-size:20px;line-height:28px}
 .final-form .consent{color:var(--testo-chiaro)}
 .final-form .field-error{color:#FFB8B8}
 .final-form .form-status{color:var(--testo-chiaro)}
-.final-form .success-box{color:var(--blu-notte)}
+.final-form .form-status.is-error{color:var(--rosso)}
 .site-footer{padding:48px 0 32px;background:var(--blu-profondo);color:var(--testo-chiaro);font-size:14px;line-height:20px}
 .footer-main{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:24px}
 .footer-links{display:flex;justify-content:center;gap:24px}

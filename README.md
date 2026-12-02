@@ -85,7 +85,7 @@ Per inviare un link **Conferma la tua iscrizione** si può usare Resend, collega
 4. modificare la funzione affinché salvi l'iscrizione come non confermata e invii l'email;
 5. creare una seconda funzione che verifica il token e conferma l'iscrizione.
 
-Questa doppia conferma non è ancora attiva nel codice. Non vengono inviate email finché il dominio mittente e il flusso non sono configurati e testati. Controlla il prezzo e i limiti aggiornati del piano Resend prima dell'attivazione.
+Questa doppia conferma non è ancora attiva nel codice. Non vengono inviate email finché il dominio mittente e il flusso non sono configurati e testati. Il piano gratuito di Resend indica 3.000 email al mese, limite di 100 al giorno e fino a 3 domini: ricontrolla i limiti prima di attivarlo.
 
 ## Statistiche
 
@@ -99,7 +99,7 @@ Le iscrizioni non si leggono da Web Analytics: si leggono da D1 usando le query 
 - Ho usato HTML, CSS e JavaScript semplice: nessuna libreria pesante.
 - Ho mantenuto i font Sora e Inter da Google Fonts con `display=swap`. Il brief preferisce ospitarli localmente se possibile; per questa prima consegna non ho aggiunto richieste di download di font o file non verificati.
 - Ho scelto D1 per la lista d'attesa e una Pages Function per l'invio, così il browser non può accedere direttamente al database.
-- Il limite di 5 richieste per ora è applicato con un inserimento condizionale atomico in D1; gli IP non sono salvati in chiaro.
+- Il limite di 5 richieste per ora è applicato con un inserimento condizionale atomico in D1; l'indirizzo IP viene trasformato con HMAC-SHA-256 e non è salvato in chiaro.
 - La doppia conferma email è descritta ma non attivata: richiede un mittente verificato e un flusso separato di conferma.
 - Privacy e Termini sono bozze con segnaposto. Non sono documenti legali definitivi.
 
