@@ -48,8 +48,8 @@
               <div class="form-row">
                 <div class="field">
                   <label class="sr-only" for="email-hero">Email</label>
-                  <input id="email-hero" name="email" type="email" autocomplete="email" placeholder="La tua email" required>
-                  <p class="field-error" data-email-error aria-live="polite"></p>
+                  <input id="email-hero" name="email" type="email" autocomplete="email" placeholder="La tua email" aria-describedby="email-hero-error" required>
+                  <p class="field-error" id="email-hero-error" data-email-error aria-live="polite"></p>
                 </div>
                 <button class="button" type="submit">Avvisami quando parte</button>
               </div>
@@ -137,7 +137,7 @@
         <p>Lascia la tua email e ti avvisiamo appena Sbrigo parte.</p>
         <form class="waitlist-form final-form" data-waitlist-form novalidate>
           <div class="form-row">
-            <div class="field"><label class="sr-only" for="email-final">Email</label><input id="email-final" name="email" type="email" autocomplete="email" placeholder="La tua email" required><p class="field-error" data-email-error aria-live="polite"></p></div>
+            <div class="field"><label class="sr-only" for="email-final">Email</label><input id="email-final" name="email" type="email" autocomplete="email" placeholder="La tua email" aria-describedby="email-final-error" required><p class="field-error" id="email-final-error" data-email-error aria-live="polite"></p></div>
             <button class="button" type="submit">Avvisami quando parte</button>
           </div>
           <label class="consent"><input type="checkbox" name="consenso" required><span>Ho letto l'<a href="/privacy">informativa privacy</a> e acconsento a essere avvisato quando Sbrigo sarà disponibile.</span></label>

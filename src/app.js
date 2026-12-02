@@ -9,8 +9,9 @@
   };
 
   let source = new URLSearchParams(location.search).get("fonte");
-  if (source) write(SOURCE_KEY, source.slice(0, 80));
-  source = read(SOURCE_KEY) || "";
+  if (source) write(SOURCE_KEY, source.trim().slice(0, 80));
+  source = read(SOURCE_KEY) || "diretto";
+
   let variant = "";
   try { variant = localStorage.getItem(VARIANT_KEY) || ""; } catch {}
   if (!["A", "B"].includes(variant)) {
@@ -41,6 +42,7 @@
   const turnstileSlots = [...document.querySelectorAll("[data-turnstile]")];
   const widgets = new WeakMap();
   let turnstileReady = false;
+
   const loadTurnstile = () => {
     if (!siteKey || siteKey === "INSERISCI_LA_SITE_KEY" || !turnstileSlots.length) return;
     const script = document.createElement("script");
@@ -48,11 +50,13 @@
     script.async = true;
     script.defer = true;
     script.onload = () => {
+      if (!window.turnstile) return;
       turnstileReady = true;
       turnstileSlots.forEach((slot) => {
         const widget = window.turnstile.render(slot, {
           sitekey: siteKey,
           theme: "light",
+          appearance: "interaction-only",
           callback: (token) => { slot.dataset.token = token; },
           "expired-callback": () => { delete slot.dataset.token; },
           "error-callback": () => { delete slot.dataset.token; }
@@ -68,6 +72,7 @@
     const node = form.querySelector(selector);
     if (node) node.textContent = message;
   };
+
   const resetWidget = (form) => {
     const slot = form.querySelector("[data-turnstile]");
     if (slot && widgets.has(slot) && window.turnstile) {
@@ -87,6 +92,7 @@
       const consent = form.querySelector('input[name="consenso"]');
       const email = (emailInput?.value || "").trim().toLowerCase();
       const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
       if (!emailValid) {
         showError(form, "[data-email-error]", "Inserisci un'email valida.");
         emailInput?.focus();
@@ -101,6 +107,7 @@
         showError(form, "[data-form-status]", "La lista d'attesa è in configurazione. Riprova più tardi.");
         return;
       }
+
       const slot = form.querySelector("[data-turnstile]");
       const token = slot?.dataset.token || "";
       if (!token) {
@@ -112,13 +119,21 @@
       const originalText = button.textContent;
       button.disabled = true;
       button.textContent = "Invio in corso...";
+
       try {
         const response = await fetch("/api/waitlist", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, consenso: true, turnstileToken: token, variante: variant, fonte: source })
+          body: JSON.stringify({
+            email,
+            consenso: true,
+            turnstileToken: token,
+            variante: variant,
+            fonte: source
+          })
         });
         const result = await response.json().catch(() => ({}));
+
         if (response.ok && result.status === "ok") {
           form.hidden = true;
           const success = form.parentElement.querySelector("[data-success]");
@@ -127,9 +142,14 @@
           if (trust) trust.hidden = true;
           return;
         }
-        if (result.code === "invalid_email") showError(form, "[data-email-error]", "Inserisci un'email valida.");
-        else if (result.code === "consent_required") showError(form, "[data-consent-error]", "Per iscriverti devi accettare l'informativa privacy.");
-        else showError(form, "[data-form-status]", "Qualcosa è andato storto. Riprova tra un attimo.");
+
+        if (result.code === "invalid_email") {
+          showError(form, "[data-email-error]", "Inserisci un'email valida.");
+        } else if (result.code === "consent_required") {
+          showError(form, "[data-consent-error]", "Per iscriverti devi accettare l'informativa privacy.");
+        } else {
+          showError(form, "[data-form-status]", "Qualcosa è andato storto. Riprova tra un attimo.");
+        }
         resetWidget(form);
       } catch {
         showError(form, "[data-form-status]", "Qualcosa è andato storto. Riprova tra un attimo.");
