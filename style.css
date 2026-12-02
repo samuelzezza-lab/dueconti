@@ -669,3 +669,61 @@ body.dedicated-mode .dueconti-back{
     scroll-margin-top:100px;
   }
 }
+
+
+/* Confronti DueConti: grafica editoriale, chiara e coerente (ispirazione Canva) */
+:root{--compare-a:#3563e9;--compare-b:#f29a38;--compare-good:#168653;--compare-bad:#d64545}
+.compare-verdict{
+ position:relative;overflow:hidden;margin:18px 0;padding:22px 24px;
+ border:1px solid #dce5ff;border-radius:22px;
+ background:linear-gradient(120deg,#edf2ff 0%,#f7f8ff 58%,#fff4e8 100%);
+ box-shadow:0 10px 28px rgba(43,74,145,.08)
+}
+.compare-verdict:before{content:"";position:absolute;right:-34px;top:-48px;width:150px;height:150px;border-radius:50%;background:rgba(53,99,233,.08)}
+.compare-verdict strong{position:relative;display:block;max-width:900px;font-size:clamp(20px,2.4vw,27px);line-height:1.28;letter-spacing:-.025em;color:#182b52}
+.compare-verdict p{position:relative;margin:9px 0 0;color:#52617a;font-size:14px;line-height:1.65}
+.compare-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.compare-summary .stat{position:relative;min-width:0;padding:18px 18px 20px;border:1px solid #e6eaf2;border-radius:19px;background:#fff;box-shadow:0 7px 22px rgba(30,48,80,.055)}
+.compare-summary .stat:before{content:"";position:absolute;left:0;top:15px;bottom:15px;width:4px;border-radius:0 5px 5px 0;background:#cbd5e1}
+.compare-summary .stat:nth-child(1):before{background:var(--compare-a)}
+.compare-summary .stat:nth-child(2):before{background:var(--compare-b)}
+.compare-summary .stat:nth-child(3):before{background:#9aa6b8}
+.compare-summary .stat small{display:block;color:#64718a;font-size:12px;font-weight:700;line-height:1.45}
+.compare-summary .stat strong{display:block;margin-top:10px;font-size:clamp(22px,2.8vw,31px);line-height:1.12;letter-spacing:-.035em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:#18243b}
+.compare-summary .stat.is-positive strong{color:var(--compare-good)}
+.compare-summary .stat.is-negative strong{color:var(--compare-bad)}
+.compare-bars{display:grid;gap:15px;margin:20px 0;padding:18px;border:1px solid #e7ebf3;border-radius:18px;background:#fff}
+.compare-bars>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center}
+.compare-bars>div>strong{font-size:14px;color:#34435c}
+.compare-bars>div>b{font-size:14px;font-variant-numeric:tabular-nums;color:#1f2c43}
+.compare-bars>div>span{grid-column:1/-1;display:block;height:14px;max-width:100%;background:var(--compare-a);border-radius:999px;transition:width .12s linear}
+.compare-bars>div:nth-child(2)>span{background:var(--compare-b)}
+.compare-bars>div:nth-child(2)>strong:before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:var(--compare-b)}
+.compare-bars>div:nth-child(1)>strong:before{content:"";display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:var(--compare-a)}
+.bivio-option{padding:20px;border:1px solid #e3e9f4;border-radius:20px;background:linear-gradient(160deg,#fff 0%,#f7f9ff 100%);box-shadow:0 8px 22px rgba(30,48,80,.045)}
+.bivio-option:nth-child(2){background:linear-gradient(160deg,#fff 0%,#fff8ef 100%)}
+.bivio-option h3{display:flex;align-items:center;gap:9px}
+.bivio-option h3:before{content:"A";display:inline-grid;place-items:center;width:27px;height:27px;border-radius:9px;background:var(--compare-a);color:#fff;font-size:13px}
+.bivio-option:nth-child(2) h3:before{content:"B";background:var(--compare-b)}
+.bivio-chart-panel,.bivio-chart-details{border-radius:20px}
+.bivio-chart-panel{padding:18px;border:1px solid #e5eaf3;background:linear-gradient(180deg,#fff,#f8faff)}
+.bivio-chart-legend .legend-a{background:var(--compare-a)!important}
+.bivio-chart-legend .legend-b{background:var(--compare-b)!important}
+.projection-chart{padding:12px;border:1px solid #e7ebf3;border-radius:18px;background:linear-gradient(180deg,#fff,#f7f9ff)}
+.projection-legend{display:flex;flex-wrap:wrap;gap:12px 22px;margin:10px 0 18px;font-size:13px;font-weight:700;color:#4b5a72}
+.projection-legend span{display:inline-flex;align-items:center;gap:8px}
+.projection-legend span:before{content:"";width:20px;height:4px;border-radius:4px;background:var(--compare-a)}
+.projection-legend span:nth-child(2):before{background:var(--compare-b)}
+.result-grid>div{padding:16px;border:1px solid #e6eaf2;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(30,48,80,.04)}
+.result-grid>div:nth-child(odd){background:#f5f8ff}
+.result-grid>div:nth-child(even){background:#fff8f0}
+.result-grid>div strong{font-variant-numeric:tabular-nums}
+@media(max-width:700px){
+ .compare-summary{grid-template-columns:1fr}
+ .compare-summary .stat{padding:15px 16px 16px}
+ .compare-summary .stat strong{font-size:25px}
+ .compare-verdict{padding:18px;border-radius:18px}
+ .compare-bars{padding:14px}
+ .bivio-option{padding:16px}
+ .projection-chart{padding:6px}
+}
