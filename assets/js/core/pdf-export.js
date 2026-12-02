@@ -1,0 +1,4 @@
+export function updateDocument(fields){for(const [key,value] of Object.entries(fields)){document.querySelectorAll(`[data-doc="${key}"]`).forEach(node=>{node.textContent=value??"";});}const preview=document.querySelector("[data-document-preview]");if(preview)preview.hidden=false;}
+export function printDocument(){window.print();}
+export function euro(value){return new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Number.isFinite(value)?value:0);}
+export async function loadReferenceTables(){const response=await fetch(new URL("../../data/reference-tables.json",import.meta.url));if(!response.ok)throw new Error("Impossibile caricare le tabelle di riferimento");return response.json();}
