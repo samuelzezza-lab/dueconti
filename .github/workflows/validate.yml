@@ -26,6 +26,7 @@ jobs:
           node --check data/scenarios-presets.js
           node --check data/mobilita-tabs.js
           node --check data/quick-experience.js
+          node --check data/official-sources-2026.js
           node --check engine/calc-engine.js
       - name: Check national data refresh script
         run: python -m py_compile scripts/refresh-national-data.py
