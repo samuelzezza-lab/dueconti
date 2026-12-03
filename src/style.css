@@ -555,3 +555,11 @@ input::placeholder,textarea::placeholder{color:#526458;opacity:1}
 .stores-status.warning{color:#684700}
 #store-map{min-height:390px;background:#e8eee8}
 @media(max-width:650px){#store-map{min-height:320px}.stores-status-row{align-items:stretch}.stores-retry{width:100%}}
+
+.offer-secondary-toggle{display:flex!important;grid-template-columns:auto 1fr!important;align-items:center;gap:9px!important;min-width:min(100%,360px)!important;max-width:560px;padding:8px 12px;border:1px solid #d5e2d7;border-radius:9px;background:#f7faf6;color:#294536!important;font-size:13px!important;font-weight:650!important}
+.offer-secondary-toggle input{width:18px;height:18px;accent-color:#087333;flex:0 0 auto}
+.secondary-offers{margin-top:24px;padding-top:18px;border-top:2px solid #e4ebe4}
+.secondary-offers h3{margin:0 0 6px;color:#425b49;font-size:17px}
+.secondary-offers>p{margin:0 0 13px;color:#526457;font-size:13px;line-height:1.55}
+.secondary-offers .offer-card{background:#fbfcfa;border-style:dashed}
+@media(max-width:650px){.offer-secondary-toggle{min-width:0!important;width:100%;font-size:13px!important}}
