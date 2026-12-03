@@ -51,7 +51,7 @@ function userPriceDate(value){return new Intl.DateTimeFormat("it-IT",{day:"2-dig
 function money(v){const n=typeof v==="number"?v:parsePrice(v);return n===null?"Prezzo non indicato":new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(n)}
 function parseUnitMeasure(size){
  const text=String(size??"").toLocaleLowerCase("it").replace(/,/g,".").replace(/×/g,"x").replace(/\s+/g," ").trim();
- if(!text||text.length>120)return null;
+ if(!text||text.length>120||/-\\s*\\d/.test(text))return null;
  let m=text.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(kg|chilogrammi?|gr|g|lt|litri?|ml|millilitri?|l)\b/i),amount,unit;
  if(m){amount=Number(m[1])*Number(m[2]);unit=m[3].toLowerCase()}else{
   m=text.match(/(\d+(?:\.\d+)?)\s*(kg|chilogrammi?|gr|g|lt|litri?|ml|millilitri?|l)\b/i);
