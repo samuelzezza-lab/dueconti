@@ -39,13 +39,22 @@
   const formStartedAt=Date.now();
   const cleanField=(value,max)=>String(value??"").replace(/[\u0000-\u001f\u007f]/g," ").replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,max);
   const subject=form.querySelector('[name="subject"]'),message=form.querySelector('[name="message"]');
+  const reportFields=form.querySelector("#reported-price-fields");
+  const reportProduct=form.querySelector('[name="reported_product"]'),reportCity=form.querySelector('[name="reported_city"]'),reportRetailer=form.querySelector('[name="reported_retailer"]'),reportPrice=form.querySelector('[name="reported_price"]');
+  const toggleReportFields=()=>{const active=subject?.value==="Segnalazione prezzo";if(reportFields)reportFields.hidden=!active;[reportProduct,reportCity,reportPrice].forEach(field=>{if(field)field.required=active})};
+  subject?.addEventListener("change",toggleReportFields);
   const params=new URLSearchParams(location.search);
   if(params.get("tipo")==="Segnalazione prezzo"&&subject){
    subject.value="Segnalazione prezzo";
+   if(reportProduct)reportProduct.value=cleanField(params.get("prodotto"),90);
+   if(reportCity)reportCity.value=cleanField(params.get("citta"),60);
+   if(reportRetailer)reportRetailer.value=cleanField(params.get("negozio"),100);
+   if(reportPrice){const numeric=Number(cleanField(params.get("prezzo"),50).replace(/[^0-9,.-]/g,"").replace(/\./g,"").replace(",", "."));if(Number.isFinite(numeric)&&numeric>0&&numeric<=10000)reportPrice.value=String(numeric)}
    const rawPrice=cleanField(params.get("prezzo"),50);const priceNumber=Number(rawPrice.replace(/[^0-9,.-]/g,"").replace(/\./g,"").replace(",", "."));const safePrice=rawPrice&&Number.isFinite(priceNumber)&&priceNumber>=0&&priceNumber<=10000&&/^[€\s0-9,.-]+$/.test(rawPrice)?rawPrice:"";
    const details=[["Prodotto",cleanField(params.get("prodotto"),140)],["Negozio",cleanField(params.get("negozio"),100)],["Prezzo mostrato",safePrice]].filter(([,v])=>v).map(([k,v])=>k+": "+v).join("\n");
    if(message&&!message.value)message.value=("Vorrei segnalare un possibile errore in un'offerta.\n"+details+"\n\nLa mia correzione o nota: ").slice(0,2000);
   }
+  toggleReportFields();
   const trap=document.createElement("div");
   trap.className="form-honeypot";
   trap.setAttribute("aria-hidden","true");
@@ -64,9 +73,24 @@
    if(name.length<2||! /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(email)||bodyText.length<5||!["Segnalazione prezzo","Supporto tecnico","Richiesta commerciale","Richiesta stampa","Altro"].includes(request)){
     fail("Controlla nome, email, argomento e messaggio: alcuni dati non sono validi.");return;
    }
-   const body="Nome: "+name+"\nEmail: "+email+"\n\n"+bodyText;
+   let localPriceSaved=false,reportDetails="";
+   if(request==="Segnalazione prezzo"){
+    const product=cleanField(reportProduct?.value,90),city=cleanField(reportCity?.value,60),retailer=cleanField(reportRetailer?.value,100),rawPrice=String(reportPrice?.value||"").trim(),price=Number(rawPrice.replace(",","."));
+    if(product.length<2||city.length<2||/[<>]/.test(String(reportProduct?.value||"")+String(reportCity?.value||"")+String(reportRetailer?.value||""))||!Number.isFinite(price)||price<=0||price>10000||!/^\d{1,5}(?:[.,]\d{1,2})?$/.test(rawPrice)){
+     fail("Per segnalare un prezzo inserisci prodotto, città e un importo valido tra 0,01 € e 10.000 €.");return;
+    }
+    const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+    const record={product,productKey:normalize(product),city,cityKey:normalize(city),retailer,price:Math.round(price*100)/100,source:"reported",createdAt:new Date().toISOString()};
+    try{
+     const existing=JSON.parse(localStorage.getItem("spesafacile-user-prices-v1")||"[]");
+     const rows=(Array.isArray(existing)?existing:[]).filter(x=>!(x&&x.productKey===record.productKey&&x.cityKey===record.cityKey));
+     rows.push(record);localStorage.setItem("spesafacile-user-prices-v1",JSON.stringify(rows.slice(-200)));localPriceSaved=true;
+    }catch{localPriceSaved=false}
+    reportDetails="\n\nPrezzo segnalato: "+product+" | "+city+(retailer?" | "+retailer:"")+" | "+new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(record.price);
+   }
+   const body="Nome: "+name+"\nEmail: "+email+"\n\n"+bodyText+reportDetails;
    const href="mailto:contatti@spesameno.it?subject="+encodeURIComponent("[SpesaFacile] "+request)+"&body="+encodeURIComponent(body);
-   fail("Modulo verificato: si aprirà il tuo programma email con la richiesta pronta. Per inviarla, premi Invia nel programma di posta. Il sito non riceve direttamente il modulo.");
+   fail("Modulo verificato: si aprirà il tuo programma email. "+(request==="Segnalazione prezzo"?(localPriceSaved?"Il prezzo è stato salvato solo su questo dispositivo. ":"La bozza email resta disponibile, ma non è stato possibile salvare il prezzo localmente. "):"")+"Per inviare la richiesta, premi Invia nel programma di posta. Il sito non riceve direttamente il modulo.");
    location.href=href;
   });
  }
