@@ -1,80 +1,153 @@
-const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), {
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "X-Frame-Options": "DENY",
+  "Content-Security-Policy": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self' mailto:; script-src 'self' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org; connect-src 'self'; upgrade-insecure-requests",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(self)"
+};
+
+function secure(response) {
+  const headers = new Headers(response.headers);
+  for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+const json = (body, status = 200, headers = {}) => secure(new Response(JSON.stringify(body), {
   status,
   headers: {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "public, max-age=600, s-maxage=900",
-    "X-Content-Type-Options": "nosniff",
     ...headers
   }
-});
+}));
+
+const cleanText = (value, max = 180) => typeof value === "string"
+  ? value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max)
+  : "";
+
+const safeExternalUrl = value => {
+  if (typeof value !== "string" || value.length > 1500) return "";
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password ? url.toString() : "";
+  } catch { return ""; }
+};
+
+const finite = (value, min, max) => {
+  const number = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(number) && number >= min && number <= max ? number : null;
+};
+
+function normalizeStore(item) {
+  if (!item || typeof item !== "object" || !["node", "way", "relation"].includes(item.type)) return null;
+  const point = item.type === "node" ? item : item.center;
+  const lat = finite(point?.lat, -90, 90), lon = finite(point?.lon, -180, 180);
+  if (lat === null || lon === null || !Number.isSafeInteger(Number(item.id))) return null;
+  const tags = item.tags && typeof item.tags === "object" && !Array.isArray(item.tags) ? item.tags : {};
+  return {
+    id: item.type + "-" + Number(item.id),
+    name: cleanText(tags.name || tags.brand || tags.operator || "Supermercato", 120),
+    brand: cleanText(tags.brand || tags.operator || "", 100),
+    type: cleanText(tags.shop || "supermarket", 40),
+    lat, lon,
+    address: [tags["addr:street"], tags["addr:housenumber"], tags["addr:city"]].map(v => cleanText(v, 100)).filter(Boolean).join(", ").slice(0, 250),
+    opening_hours: cleanText(tags.opening_hours || "", 180),
+    website: safeExternalUrl(tags.website || ""),
+    osm_url: "https://www.openstreetmap.org/" + item.type + "/" + Number(item.id)
+  };
+}
+
+function extractOffers(data) {
+  if (Array.isArray(data)) return data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) return [];
+  for (const key of ["offers", "results", "items", "data"]) {
+    if (Array.isArray(data[key])) return data[key];
+    if (data[key] && Array.isArray(data[key].offers)) return data[key].offers;
+  }
+  return [];
+}
+
+function normalizeOffer(item) {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+  const out = {};
+  const textFields = {
+    name: 180, product_name: 180, title: 180, product: 180, description: 240,
+    size: 80, format: 80, formatted_size: 80, brand: 100, marca: 100,
+    chain: 100, retailer: 100, store: 100, supermarket: 100, brand_store: 100,
+    valid_until: 60, end_date: 60, expires_at: 60, validity: 60, date_to: 60,
+    category: 80, category_name: 80, department: 80, family: 80, product_category: 80
+  };
+  for (const [key, max] of Object.entries(textFields)) {
+    if (typeof item[key] === "string") out[key] = cleanText(item[key], max);
+  }
+  for (const key of ["price_eur", "price", "offer_price", "current_price", "amount", "bestPrice"]) {
+    const value = item[key];
+    if (typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100000) out[key] = value;
+    else if (typeof value === "string" && value.length <= 40 && /^[\s€$0-9.,]+$/.test(value)) out[key] = value.trim();
+  }
+  for (const key of ["url", "link", "source_url"]) {
+    const url = safeExternalUrl(item[key]);
+    if (url) out[key] = url;
+  }
+  return out;
+}
 
 async function nearbyStores(request) {
   const url = new URL(request.url);
-  const rawLat = url.searchParams.get("lat");
-  const rawLon = url.searchParams.get("lon");
-  const lat = Number(rawLat);
-  const lon = Number(rawLon);
-  const radius = Math.min(15000, Math.max(500, Number(url.searchParams.get("radius")) || 5000));
-  if (rawLat === null || rawLon === null || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
-    return json({ error: "invalid_coordinates", message: "Posizione non valida." }, 400, { "Cache-Control": "no-store" });
-  }
-  const query = `[out:json][timeout:20];(nwr["shop"~"supermarket|hypermarket|convenience|discount|grocery"](around:${radius},${lat},${lon}););out center tags;`;
+  const rawLat = url.searchParams.get("lat"), rawLon = url.searchParams.get("lon");
+  const lat = finite(rawLat, -90, 90), lon = finite(rawLon, -180, 180);
+  const radius = Math.min(15000, Math.max(500, finite(url.searchParams.get("radius"), 500, 15000) || 5000));
+  if (lat === null || lon === null) return json({ error: "invalid_coordinates", message: "Posizione non valida." }, 400, { "Cache-Control": "no-store" });
+
+  const query = `[out:json][timeout:18];(nwr["shop"~"supermarket|hypermarket|convenience|discount|grocery"](around:${radius},${lat},${lon}););out center tags;`;
   const cache = caches.default;
-  const cacheKey = new Request("https://spesameno-cache.invalid/stores/" + lat.toFixed(4) + "/" + lon.toFixed(4) + "/" + radius);
+  const cacheKey = new Request("https://spesafacile-cache.invalid/stores/" + lat.toFixed(4) + "/" + lon.toFixed(4) + "/" + radius);
   let stale = null;
   try { stale = await cache.match(cacheKey); } catch {}
-  const endpoints = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
-  for (const endpoint of endpoints) {
+  for (const endpoint of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
     try {
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Accept": "application/json" },
         body: "data=" + encodeURIComponent(query),
-        cf: { cacheTtl: 900, cacheEverything: true }
+        signal: AbortSignal.timeout(20000)
       });
       if (!response.ok) continue;
       const data = await response.json();
-      const stores = (data.elements || []).map(item => {
-        const tags = item.tags || {};
-        const point = item.type === "node" ? item : (item.center || {});
-        if (!Number.isFinite(point.lat) || !Number.isFinite(point.lon)) return null;
-        return {
-          id: String(item.type) + "-" + item.id,
-          name: tags.name || tags.brand || tags.operator || "Supermercato",
-          brand: tags.brand || tags.operator || "",
-          type: tags.shop || "supermarket",
-          lat: point.lat,
-          lon: point.lon,
-          address: [tags["addr:street"], tags["addr:housenumber"], tags["addr:city"]].filter(Boolean).join(", "),
-          opening_hours: tags.opening_hours || "",
-          website: tags.website || "",
-          osm_url: "https://www.openstreetmap.org/" + item.type + "/" + item.id
-        };
-      }).filter(Boolean);
+      if (!data || !Array.isArray(data.elements)) continue;
+      const stores = data.elements.slice(0, 500).map(normalizeStore).filter(Boolean);
       const result = json({ stores, count: stores.length, radius_m: radius, source: "OpenStreetMap", retrieved_at: new Date().toISOString() }, 200, { "Cache-Control": "public, max-age=300, s-maxage=900" });
       try { await cache.put(cacheKey, result.clone()); } catch {}
       return result;
     } catch {}
   }
   if (stale) {
-    try { const previous = await stale.json(); return json({ ...previous, fallback: true, fallback_message: "Il servizio di ricerca non risponde: mostriamo gli ultimi punti vendita salvati, che potrebbero non essere aggiornati." }, 200, { "Cache-Control": "no-store", "X-SpesaMeno-Fallback": "1" }); } catch {}
+    try {
+      const previous = await stale.json();
+      const stores = Array.isArray(previous.stores) ? previous.stores.map(s => ({
+        ...s, name: cleanText(s.name, 120), brand: cleanText(s.brand, 100), address: cleanText(s.address, 250),
+        lat: finite(s.lat, -90, 90), lon: finite(s.lon, -180, 180), opening_hours: cleanText(s.opening_hours, 180),
+        osm_url: safeExternalUrl(s.osm_url)
+      })).filter(s => s.lat !== null && s.lon !== null) : [];
+      return json({ stores, count: stores.length, fallback: true, fallback_message: "Il servizio di ricerca non risponde: mostriamo gli ultimi punti vendita salvati, che potrebbero non essere aggiornati." }, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Fallback": "1" });
+    } catch {}
   }
   return json({ error: "stores_unavailable", message: "Il servizio dei punti vendita non risponde in questo momento. Riprova tra poco." }, 502, { "Cache-Control": "no-store" });
 }
 
 async function geocode(request) {
-  const q = (new URL(request.url).searchParams.get("q") || "").trim();
-  if (q.length < 2 || q.length > 100) return json({ error: "invalid_query", message: "Inserisci una città o un indirizzo valido." }, 400, { "Cache-Control": "no-store" });
+  const q = cleanText(new URL(request.url).searchParams.get("q") || "", 100);
+  if (q.length < 2 || /[<>]/.test(q)) return json({ error: "invalid_query", message: "Inserisci una città o un indirizzo valido." }, 400, { "Cache-Control": "no-store" });
   try {
     const target = new URL("https://nominatim.openstreetmap.org/search");
-    target.searchParams.set("q", q);
-    target.searchParams.set("format", "jsonv2");
-    target.searchParams.set("limit", "1");
-    const response = await fetch(target, { headers: { "Accept": "application/json", "User-Agent": "SpesaMeno/1.0 (location search)" }, cf: { cacheTtl: 86400, cacheEverything: true } });
-    if (!response.ok) throw new Error("geocoding_failed");
+    target.searchParams.set("q", q); target.searchParams.set("format", "jsonv2"); target.searchParams.set("limit", "1");
+    const response = await fetch(target, { headers: { "Accept": "application/json", "User-Agent": "SpesaFacile/1.0 (location search)" }, signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error("upstream");
     const results = await response.json();
-    if (!results.length) return json({ error: "not_found", message: "Non abbiamo trovato questa località." }, 404, { "Cache-Control": "no-store" });
-    return json({ lat: Number(results[0].lat), lon: Number(results[0].lon), label: results[0].display_name, source: "OpenStreetMap" }, 200, { "Cache-Control": "public, max-age=3600, s-maxage=86400" });
+    if (!Array.isArray(results) || !results.length) return json({ error: "not_found", message: "Non abbiamo trovato questa località." }, 404, { "Cache-Control": "no-store" });
+    const lat = finite(results[0]?.lat, -90, 90), lon = finite(results[0]?.lon, -180, 180);
+    if (lat === null || lon === null) throw new Error("schema");
+    return json({ lat, lon, label: cleanText(results[0].display_name, 240), source: "OpenStreetMap" }, 200, { "Cache-Control": "public, max-age=3600, s-maxage=86400" });
   } catch {
     return json({ error: "geocode_unavailable", message: "Ricerca della località non disponibile. Riprova." }, 502, { "Cache-Control": "no-store" });
   }
@@ -82,99 +155,68 @@ async function geocode(request) {
 
 async function offers(request) {
   const incoming = new URL(request.url);
-  const query = (incoming.searchParams.get("query") || "").trim();
-  const city = (incoming.searchParams.get("city") || "").trim();
-
-  if (query.length < 2 || query.length > 70 || !city || city.length > 60) {
-    return json(
-      { error: "invalid_parameters", message: "Inserisci un prodotto e una città validi." },
-      400,
-      { "Cache-Control": "no-store" }
-    );
-  }
+  const query = cleanText(incoming.searchParams.get("query") || "", 70);
+  const city = cleanText(incoming.searchParams.get("city") || "", 60);
+  if (query.length < 2 || !city || /[<>]/.test(query + city)) return json({ error: "invalid_parameters", message: "Inserisci un prodotto e una città validi." }, 400, { "Cache-Control": "no-store" });
 
   const upstream = new URL("https://www.prezzinvista.it/api/v1/offers");
-  upstream.searchParams.set("query", query);
-  upstream.searchParams.set("city", city);
-  upstream.searchParams.set("sort", "price");
-  upstream.searchParams.set("limit", "25");
-  const cache = caches.default;
-  const cacheKey = new Request(upstream.toString(), { method: "GET" });
+  upstream.searchParams.set("query", query); upstream.searchParams.set("city", city);
+  upstream.searchParams.set("sort", "price"); upstream.searchParams.set("limit", "25");
+  const cache = caches.default, cacheKey = new Request(upstream.toString(), { method: "GET" });
   let staleResponse = null;
   try { staleResponse = await cache.match(cacheKey); } catch {}
   const staleFallback = async () => {
     if (!staleResponse) return null;
     try {
       const previous = await staleResponse.clone().json();
-      return json({ ...previous, fallback: true, fallback_message: "Fonte non disponibile: ultimi dati in cache." }, 200, {
-        "Cache-Control": "no-store",
-        "X-SpesaMeno-Fallback": "1"
-      });
-    } catch {
-      return null;
-    }
+      const normalized = extractOffers(previous).slice(0, 100).map(normalizeOffer).filter(Boolean);
+      return normalized.length ? json({ offers: normalized, total: normalized.length, source: "Prezzi in Vista", fallback: true, fallback_message: "Fonte non disponibile: ultimi dati in cache." }, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Fallback": "1" }) : null;
+    } catch { return null; }
   };
-
   try {
     const response = await fetch(upstream.toString(), {
-      headers: {
-        "Accept": "application/json",
-        "User-Agent": "SpesaMeno/0.1 (Italian grocery price comparison)"
-      },
-      cf: { cacheTtl: 900, cacheEverything: true }
+      headers: { "Accept": "application/json", "User-Agent": "SpesaFacile/1.0 (Italian grocery price comparison)" },
+      signal: AbortSignal.timeout(10000)
     });
-
     if (!response.ok) {
       const fallback = await staleFallback();
       if (fallback) return fallback;
-      return json(
-        {
-          error: "source_unavailable",
-          message: response.status === 429
-            ? "Troppe ricerche in poco tempo. Riprova tra un minuto."
-            : "La fonte delle offerte non è momentaneamente disponibile. Riprova più tardi."
-        },
-        response.status === 429 ? 429 : 502,
-        { "Cache-Control": "no-store" }
-      );
+      return json({ error: "source_unavailable", message: response.status === 429
+        ? "Troppe ricerche in poco tempo. Riprova tra un minuto."
+        : "La fonte delle offerte non è momentaneamente disponibile. Riprova più tardi." },
+        response.status === 429 ? 429 : 502, { "Cache-Control": "no-store" });
     }
-
     const data = await response.json();
-    const result = json({ ...data, source: "Prezzi in Vista", retrieved_at: new Date().toISOString() });
+    const rawOffers = extractOffers(data);
+    if (!rawOffers.length && !Array.isArray(data) && (!data || typeof data !== "object")) throw new Error("schema");
+    const normalized = rawOffers.slice(0, 100).map(normalizeOffer).filter(Boolean);
+    const typical = data?.typical_price && typeof data.typical_price === "object"
+      ? { price_eur: finite(data.typical_price.price_eur, 0, 100000), per: cleanText(data.typical_price.per, 30) } : null;
+    const result = json({
+      offers: normalized, total: normalized.length, source: "Prezzi in Vista",
+      ...(typical?.price_eur !== null && typical?.price_eur !== undefined ? { typical_price: typical } : {}),
+      retrieved_at: new Date().toISOString()
+    });
     try { await cache.put(cacheKey, result.clone()); } catch {}
     return result;
   } catch {
     const fallback = await staleFallback();
     if (fallback) return fallback;
-    return json(
-      { error: "source_unavailable", message: "Non è stato possibile contattare la fonte delle offerte e non sono disponibili dati recenti in cache." },
-      502,
-      { "Cache-Control": "no-store" }
-    );
+    return json({ error: "source_unavailable", message: "Non è stato possibile recuperare le offerte. Riprova più tardi." }, 502, { "Cache-Control": "no-store" });
   }
 }
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-
-    if (url.pathname === "/api/stores" && request.method === "GET") return nearbyStores(request);
-    if (url.pathname === "/api/geocode" && request.method === "GET") return geocode(request);
-    if (url.pathname === "/api/offers") {
-      if (request.method !== "GET") {
-        return json(
-          { error: "method_not_allowed" },
-          405,
-          { "Allow": "GET", "Cache-Control": "no-store" }
-        );
-      }
-      return offers(request);
-    }
-
-    if (url.pathname.startsWith("/api/")) {
-      return json({ error: "not_found" }, 404, { "Cache-Control": "no-store" });
-    }
-
-    return env.ASSETS.fetch(request);
+    let response;
+    if (url.pathname === "/api/stores" && request.method === "GET") response = await nearbyStores(request);
+    else if (url.pathname === "/api/geocode" && request.method === "GET") response = await geocode(request);
+    else if (url.pathname === "/api/offers") {
+      if (request.method !== "GET") response = json({ error: "method_not_allowed" }, 405, { "Allow": "GET", "Cache-Control": "no-store" });
+      else response = await offers(request);
+    } else if (url.pathname.startsWith("/api/")) response = json({ error: "not_found" }, 404, { "Cache-Control": "no-store" });
+    else response = await env.ASSETS.fetch(request);
+    return secure(response);
   }
 };
