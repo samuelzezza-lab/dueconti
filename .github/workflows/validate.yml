@@ -157,6 +157,14 @@ jobs:
           const stores = fs.readFileSync('src/stores.js', 'utf8');
           const compliance = fs.readFileSync('src/compliance.js', 'utf8');
           const contact = fs.readFileSync('src/contatti.html', 'utf8');
+          for (const feature of ['OFFER_CACHE_TTL_SECONDS = 45 * 60', 'normalizeCachePart', '__generico__', 'X-SpesaFacile-Cached-At', 'cache.delete(cacheKey)']) {
+            if (!worker.includes(feature)) throw new Error('Cache locale prodotto/città mancante: ' + feature);
+          }
+          for (const feature of ['findOfferStoreLocation', 'spesafacile-store-map-v1', 'Punto vendita da verificare sulla mappa', 'Più punti vendita in città']) {
+            if (!app.includes(feature)) throw new Error('Collegamento prudente punto vendita mancante: ' + feature);
+          }
+          if (!stores.includes('spesafacile-store-map-v1') || !stores.includes('requestedCity')) throw new Error('Condivisione dei punti vendita con la ricerca offerte mancante');
+
           for (const header of ['Content-Security-Policy', 'X-Content-Type-Options', 'Referrer-Policy', 'X-Frame-Options', 'Strict-Transport-Security', 'Permissions-Policy']) {
             if (!worker.includes(header)) throw new Error('Header di sicurezza mancante: ' + header);
           }
