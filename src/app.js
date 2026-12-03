@@ -39,7 +39,22 @@ function parseUnitMeasure(size){
  if(unit==="lt")unit="l";
  return {amount,unit};
 }
-function offerCategory(item){return String(val(item,["category","category_name","department","family","product_category"])||"").trim()||"Altro"}
+function offerCategory(item){
+ const explicit=String(val(item,["category","category_name","department","family","product_category"])||"").trim();
+ if(explicit)return explicit;
+ const name=String(val(item,["name","product_name","title","product","description"])||"").toLocaleLowerCase("it");
+ const groups=[
+  ["Bevande",/acqua|succo|succhi|bibita|cola|aranciata|birra|vino|bevanda|caff[eè]|t[eè] /],
+  ["Latte, uova e yogurt",/latte|uova|yogurt|burro|panna|mozzarella|ricotta/],
+  ["Pasta, riso e dispensa",/pasta|riso|farina|olio|passata|pomodoro|legumi|fagioli|ceci|lenticchie|zucchero|sale|conserva|biscotti/],
+  ["Carne e pesce",/carne|pollo|manzo|suino|pesce|salmone|tonno fresco|prosciutto/],
+  ["Frutta e verdura",/frutta|verdura|mele|pere|banane|insalata|zucchine|pomodori|patate|carote/],
+  ["Cura della casa",/detersivo|detergente|ammorbidente|candeggina|sgrassatore|carta igienica|carta casa|spugne/],
+  ["Cura della persona",/shampoo|bagnoschiuma|dentifricio|sapone|deodorante|crema|rasoio|assorbenti/],
+  ["Colazione e dolci",/merendine|torta|cioccolato|marmellata|confettura|cornetto|cereali|fette biscottate/]
+ ];
+ return groups.find(([,pattern])=>pattern.test(name))?.[0]||"Altro";
+}
 function updateOfferCategoryOptions(){
  const select=$("#offer-category");if(!select)return;
  const previous=select.value,categories=[...new Set(state.lastOffers.map(offerCategory))].sort((a,b)=>a.localeCompare(b,"it"));
