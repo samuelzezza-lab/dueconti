@@ -102,7 +102,8 @@ function renderOffers(items, query, city, updatedAt, payload = {}) {
     const info = document.createElement("div"); info.className = "offer-info";
     const h = document.createElement("h3"); h.textContent = name;
     const meta = document.createElement("div"); meta.className = "offer-meta"; meta.textContent = [brand, size].filter(Boolean).join(" · ") || "Formato da verificare";
-    const amount = document.createElement("div"); amount.className = "offer-price"; amount.textContent = euro(price);\n    if (unitPrice !== "") { const unitLabel = document.createElement("small"); unitLabel.textContent = " · " + euro(unitPrice) + (unit ? " / " + unit : ""); amount.append(unitLabel); }
+    const amount = document.createElement("div"); amount.className = "offer-price"; amount.textContent = euro(price);
+    if (unitPrice !== "") { const unitLabel = document.createElement("small"); unitLabel.textContent = " · " + euro(unitPrice) + (unit ? " / " + unit : ""); amount.append(unitLabel); }
     if (oldPrice) { const old = document.createElement("small"); old.textContent = " · prima " + euro(oldPrice); amount.append(old); }
     const shop = document.createElement("div"); shop.className = "offer-store"; shop.textContent = store || "Catena non specificata";
     const date = document.createElement("div"); date.className = "offer-validity"; date.textContent = validity ? "Valida fino al " + validity : "Verifica la validità sul volantino";
