@@ -429,3 +429,7 @@ input,select,button{min-height:44px}
 .plate-more h2{width:100%;margin:0;color:#173b27;font-size:19px}.plate-more a{color:#075f32;font-weight:750;text-decoration:underline}
 @media(max-width:900px){.plate-layout{grid-template-columns:1fr}.plate-summary{position:static;order:-1}.plate-summary h2{margin-bottom:10px}}
 @media(max-width:600px){.plate-intro{padding:20px 17px}.plate-intro p{font-size:16px}.plate-panel{padding:16px}.ingredient-fields{grid-template-columns:1fr 1fr}.ingredient-fields .ingredient-field:last-child{grid-column:1/-1}.ingredient-add-controls{flex-direction:column}.plate-cooking-grid{grid-template-columns:1fr}.plate-summary{padding:18px}.plate-total-main strong{font-size:27px}}
+
+.nav-scrim{display:none}
+@media(max-width:650px){.nav-scrim.show{display:block;position:fixed;z-index:29;inset:0;border:0;background:rgba(13,28,18,.48)}.sidebar{z-index:31}.mobile-menu{position:relative;z-index:32}}
+input[type="checkbox"],input[type="radio"]{min-height:20px}
