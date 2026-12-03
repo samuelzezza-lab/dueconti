@@ -1,5 +1,5 @@
 name = "fudget"
-# Editorial clean routes are handled explicitly by worker.js before static asset fallback.
+# Static editorial pages use Cloudflare Assets clean-URL handling; the Worker owns API routes only.
 main = "./worker.js"
 compatibility_date = "2026-12-03"
 workers_dev = true
