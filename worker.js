@@ -19,7 +19,11 @@ async function nearbyStores(request) {
     return json({ error: "invalid_coordinates", message: "Posizione non valida." }, 400, { "Cache-Control": "no-store" });
   }
   const query = `[out:json][timeout:20];(nwr["shop"~"supermarket|hypermarket|convenience|discount|grocery"](around:${radius},${lat},${lon}););out center tags;`;
-  const cache = caches.default;\n  const cacheKey = new Request("https://spesameno-cache.invalid/stores/" + lat.toFixed(4) + "/" + lon.toFixed(4) + "/" + radius);\n  let stale = null;\n  try { stale = await cache.match(cacheKey); } catch {}\n  const endpoints = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
+  const cache = caches.default;
+  const cacheKey = new Request("https://spesameno-cache.invalid/stores/" + lat.toFixed(4) + "/" + lon.toFixed(4) + "/" + radius);
+  let stale = null;
+  try { stale = await cache.match(cacheKey); } catch {}
+  const endpoints = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"];
   for (const endpoint of endpoints) {
     try {
       const response = await fetch(endpoint, {
@@ -47,10 +51,15 @@ async function nearbyStores(request) {
           osm_url: "https://www.openstreetmap.org/" + item.type + "/" + item.id
         };
       }).filter(Boolean);
-      const result = json({ stores, count: stores.length, radius_m: radius, source: "OpenStreetMap", retrieved_at: new Date().toISOString() }, 200, { "Cache-Control": "public, max-age=300, s-maxage=900" });\n      try { await cache.put(cacheKey, result.clone()); } catch {}\n      return result;
+      const result = json({ stores, count: stores.length, radius_m: radius, source: "OpenStreetMap", retrieved_at: new Date().toISOString() }, 200, { "Cache-Control": "public, max-age=300, s-maxage=900" });
+      try { await cache.put(cacheKey, result.clone()); } catch {}
+      return result;
     } catch {}
   }
-  if (stale) {\n    try { const previous = await stale.json(); return json({ ...previous, fallback: true, fallback_message: "Il servizio di ricerca non risponde: mostriamo gli ultimi punti vendita salvati, che potrebbero non essere aggiornati." }, 200, { "Cache-Control": "no-store", "X-SpesaMeno-Fallback": "1" }); } catch {}\n  }\n  return json({ error: "stores_unavailable", message: "Il servizio dei punti vendita non risponde in questo momento. Riprova tra poco." }, 502, { "Cache-Control": "no-store" });
+  if (stale) {
+    try { const previous = await stale.json(); return json({ ...previous, fallback: true, fallback_message: "Il servizio di ricerca non risponde: mostriamo gli ultimi punti vendita salvati, che potrebbero non essere aggiornati." }, 200, { "Cache-Control": "no-store", "X-SpesaMeno-Fallback": "1" }); } catch {}
+  }
+  return json({ error: "stores_unavailable", message: "Il servizio dei punti vendita non risponde in questo momento. Riprova tra poco." }, 502, { "Cache-Control": "no-store" });
 }
 
 async function geocode(request) {
