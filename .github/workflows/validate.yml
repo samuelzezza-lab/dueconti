@@ -22,7 +22,7 @@ jobs:
       - name: Build Worker e sito statico
         run: npm run build
       - name: Controlla sintassi JavaScript
-        run: node --check worker.js && node --check src/app.js && node --check src/compliance.js
+        run: node --check worker.js && node --check src/app.js && node --check src/compliance.js && node --check src/piatto.js
       - name: Verifica struttura
         run: |
           test -s worker.js
@@ -45,11 +45,13 @@ jobs:
           test -s src/guide-discount-supermercati.html
           test -s src/guide-etichette-scadenze.html
           test -s src/consigli-faq.html
+          test -s src/quanto-costa-il-piatto.html
+          test -s src/piatto.js
           grep -q 'editorialPages' worker.js
           grep -q 'run_worker_first' wrangler.toml
           grep -q '/consigli-faq\*' wrangler.toml
           grep -q '/guide-etichette-scadenze\*' wrangler.toml
-          for page in chi-siamo come-funziona contatti privacy-policy cookie-policy termini-e-condizioni guide guide-prezzo-al-chilo guide-spesa-settimanale guide-discount-supermercati guide-etichette-scadenze consigli-faq; do grep -q "$page" worker.js || exit 1; done
+          for page in chi-siamo come-funziona contatti privacy-policy cookie-policy termini-e-condizioni guide guide-prezzo-al-chilo guide-spesa-settimanale guide-discount-supermercati guide-etichette-scadenze consigli-faq quanto-costa-il-piatto; do grep -q "$page" worker.js || exit 1; done
           grep -q '/api/offers' src/app.js
           grep -q 'prezzinvista.it/api/v1/offers' worker.js
           grep -q 'assets.directory' README.md
@@ -57,8 +59,8 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('node:fs');
-          const routes = new Set(['chi-siamo','come-funziona','contatti','privacy-policy','cookie-policy','termini-e-condizioni','guide','guide-prezzo-al-chilo','guide-spesa-settimanale','guide-discount-supermercati','guide-etichette-scadenze','consigli-faq']);
-          const files = ['chi-siamo.html','come-funziona.html','contatti.html','privacy-policy.html','cookie-policy.html','termini-e-condizioni.html','guide.html','guide-prezzo-al-chilo.html','guide-spesa-settimanale.html','guide-discount-supermercati.html','guide-etichette-scadenze.html','consigli-faq.html'];
+          const routes = new Set(['chi-siamo','come-funziona','contatti','privacy-policy','cookie-policy','termini-e-condizioni','guide','guide-prezzo-al-chilo','guide-spesa-settimanale','guide-discount-supermercati','guide-etichette-scadenze','consigli-faq','quanto-costa-il-piatto']);
+          const files = ['chi-siamo.html','come-funziona.html','contatti.html','privacy-policy.html','cookie-policy.html','termini-e-condizioni.html','guide.html','guide-prezzo-al-chilo.html','guide-spesa-settimanale.html','guide-discount-supermercati.html','guide-etichette-scadenze.html','consigli-faq.html','quanto-costa-il-piatto.html'];
           for (const file of files) {
             const html = fs.readFileSync('src/' + file, 'utf8');
             if (!html.includes('/style.css') || !html.includes('/compliance.js')) throw new Error('Asset mancanti in ' + file);
@@ -72,7 +74,12 @@ jobs:
               }
             }
           }
-          console.log('Pagine editoriali e link interni: OK');
+          for (const file of fs.readdirSync('src').filter(name => name.endsWith('.html'))) {
+            const html = fs.readFileSync('src/' + file, 'utf8');
+            if (!/<h1\\b/.test(html)) throw new Error('Titolo principale mancante: ' + file);
+            if (/lorem ipsum|confronta1\\s+prezzi/i.test(html)) throw new Error('Testo segnaposto o refuso in ' + file);
+          }
+          console.log('Pagine, titoli, refusi e link interni: OK');
           NODE
       - name: Verifica riferimenti agli asset
         run: |
