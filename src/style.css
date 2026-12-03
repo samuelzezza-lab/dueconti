@@ -563,3 +563,22 @@ input::placeholder,textarea::placeholder{color:#526458;opacity:1}
 .secondary-offers>p{margin:0 0 13px;color:#526457;font-size:13px;line-height:1.55}
 .secondary-offers .offer-card{background:#fbfcfa;border-style:dashed}
 @media(max-width:650px){.offer-secondary-toggle{min-width:0!important;width:100%;font-size:13px!important}}
+
+
+/* Prezzi inseriti dall'utente: chiari, compatti e distinti dalle offerte ufficiali */
+.basket-user-price-card{border:1px solid #d5e5d7;background:#fbfefb}
+.basket-user-price-card h3{margin:0 0 6px;color:#234b32;font-size:16px}
+.basket-user-price-card .basket-multi-total{display:block;margin:4px 0 10px;color:#176f3d;font-size:24px}
+.basket-user-price-label{display:flex;flex-direction:column;gap:4px;min-width:0}
+.basket-user-price-label small{display:block;color:#526b59;font-size:11px;font-weight:700}
+.basket-manual-price-controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.basket-manual-price-controls input{width:min(100%,130px);min-height:38px;padding:7px 9px;border:1px solid #b9cbbd;border-radius:7px;background:#fff;color:#203d2a;font:600 13px var(--font)}
+.basket-manual-price-controls button{min-height:38px;padding:7px 11px;border:0;border-radius:7px;background:#176f3d;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+.basket-manual-price-controls button:focus-visible,.basket-manual-price-controls input:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.reported-price-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0;padding:14px;border:1px solid #d6e5d8;border-radius:10px;background:#f8fcf8}
+.reported-price-fields[hidden]{display:none}
+.reported-price-fields legend{padding:0 6px;color:#244b32;font-weight:800}
+.reported-price-fields label{display:flex;flex-direction:column;gap:5px;color:#405c48;font-size:12px;font-weight:700}
+.reported-price-fields input{width:100%;min-height:42px;padding:8px 10px;border:1px solid #bdcfc0;border-radius:7px;background:#fff;color:#203d2a;font:600 14px var(--font)}
+.reported-price-fields .form-help{grid-column:1/-1;margin:0;color:#526b59;font-size:12px;line-height:1.55}
+@media(max-width:600px){.reported-price-fields{grid-template-columns:1fr}.reported-price-fields .form-help{grid-column:auto}.basket-manual-price-controls input{flex:1 1 115px}}
