@@ -25,7 +25,7 @@
         attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
       });
       let tileErrors=0;
-      tileLayer.on("tileerror",()=>{tileErrors++;showMapNote("Alcune immagini della mappa non si caricano. I negozi e le indicazioni restano disponibili nell’elenco. Puoi riprovare.");});
+      tileLayer.on("tileerror",()=>{tileErrors++;showMapNote("Alcune immagini della mappa non si caricano. I negozi e le indicazioni restano disponibili nell’elenco. Premi Riprova ora per aggiornare la mappa.");say("La mappa cartografica ha un problema temporaneo; puoi comunque usare l’elenco dei negozi.","warning",true);lastAction=()=>{tileLayer.redraw();if(activePosition)loadStores(activePosition);};});
       tileLayer.on("tileload",()=>{if(tileErrors){tileErrors=0;showMapNote("");}});
       tileLayer.addTo(map);
       markers=L.layerGroup().addTo(map);
@@ -68,6 +68,8 @@
     });
   };
   const loadStores=async (position, {keepPrevious=true}={})=>{
+    const previousPosition=activePosition;
+    const previousStores=lastStores.slice();
     lastAction=()=>loadStores(position);
     if(!keepPrevious || !lastStores.length) list.replaceChildren();
     initMap(position);say("Cerco i supermercati nei dintorni…");showMapNote("");
@@ -85,8 +87,9 @@
       }
       setTimeout(()=>map.invalidateSize(),120);
     }catch(error){
-      const hasPrevious=lastStores.length>0;
-      say((error.message||"Ricerca temporaneamente non disponibile.")+(hasPrevious?" L’elenco precedente resta visibile.":" Puoi riprovare o cambiare località."),"error",true);
+      const hasPrevious=previousStores.length>0 && previousPosition;
+      if(hasPrevious){initMap(previousPosition);renderStores(previousStores);setTimeout(()=>map.invalidateSize(),120);}
+      say((error.message||"Ricerca temporaneamente non disponibile.")+(hasPrevious?" Ho mantenuto sulla mappa e nell’elenco i risultati dell’ultima ricerca riuscita.":" Puoi riprovare o cambiare località."),"error",true);
       if(!hasPrevious){
         const note=document.createElement("p");note.className="stores-empty";note.textContent="Non è stato possibile recuperare nuovi punti vendita. Riprova tra poco oppure cerca un’altra città.";list.replaceChildren(note);
       }
