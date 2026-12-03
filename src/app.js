@@ -97,7 +97,7 @@ function findOfferStoreLocation(item,chain,city){
  if(direct)return {text:[direct,directCity].filter(Boolean).join(" · "),kind:"source"};
  let saved;
  try{saved=JSON.parse(localStorage.getItem("spesafacile-store-map-v1")||"null")}catch{}
- if(!saved||!city||normalizeLocality(saved.city)!==normalizeLocality(city)||!Array.isArray(saved.stores)||Date.now()-Number(saved.savedAt)>24*60*60*1000)return {text:"Punto vendita da verificare sulla mappa",kind:"map"};
+ const sameCity=!!city&&normalizeLocality(saved?.city)===normalizeLocality(city);const deviceContext=!city&&saved?.positionSource==="device"&&saved.position;if(!saved||(!sameCity&&!deviceContext)||!Array.isArray(saved.stores)||Date.now()-Number(saved.savedAt)>24*60*60*1000)return {text:"Punto vendita da verificare sulla mappa",kind:"map"};
  const chainNorm=normalizeLocality(chain);
  if(!chainNorm)return {text:"Punto vendita da verificare sulla mappa",kind:"map"};
  const aliases=["risparmio casa","happy casa","eurospin","eurospar","aldi","penny","cadoro","spar"];
