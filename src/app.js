@@ -181,7 +181,7 @@ function renderBasketComparison(groups,items,city,failed){
  if(failed){const warn=document.createElement("p");warn.className="basket-compare-note";warn.textContent=failed+" ricerche non hanno risposto correttamente.";root.append(warn)}
 }
 async function compareBasket(){
- const root=$("#basket-comparison"),button=$("#compare-basket"),city=$("#basket-city")?.value.trim()||"";
+ const root=$("#basket-comparison"),button=$("#compare-basket"),city=validSearch($("#basket-city")?.value,2,60);
  const items=state.list.filter(x=>!x.checked);
  if(!items.length){toast("Aggiungi almeno un prodotto non spuntato al carrello.");return}if(!city){toast("Inserisci la città in cui vuoi confrontare i prezzi.");$("#basket-city")?.focus();return}
  if(items.length>20){toast("Per un confronto preciso, confronta al massimo 20 prodotti per volta.");return}
@@ -195,7 +195,7 @@ async function compareBasket(){
    await Promise.all(batch.map(async item=>{
     try{
      const url=new URL(API_BASE,location.origin);url.searchParams.set("query",item.name);url.searchParams.set("city",city);
-     const response=await fetch(url,{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("source");
+     const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(12000)});if(!response.ok||!response.headers.get("content-type")?.includes("application/json"))throw new Error("source");
      const data=await response.json();const offers=getItems(data).filter(offer=>classifyOfferMatch(offer,item.name)!=="secondary");
      offers.forEach(offer=>{
       const rawPrice=val(offer,["price_eur","price","offer_price","current_price","amount","bestPrice"]),price=parsePrice(rawPrice);
