@@ -46,7 +46,7 @@ function classifyOfferMatch(item,query){
  if(!q||!name||!name.includes(q))return "other";
  if(/\b(tortellini|ravioli|pasta|sugo|biscotti|patatine|snack|piatto pronto|pizza|cracker|grissini|taralli|salsa|crema|gelato|yogurt|bevanda|barretta|risotto|lasagne|gnocchi)\b/.test(q))return "primary";
  const at=name.indexOf(q),before=name.slice(0,at).trim().split(" ");
- const connectors=["al","allo","alla","alle","agli","ai","a","del","dello","della","delle","degli","dei","di","con","gusto","sapore","aroma","aromatizzato","aromatizzata","ripieno","ripiena","ripieni","ripiene"];
+ const connectors=["al","allo","alla","alle","agli","ai","all","a","del","dello","della","delle","degli","dei","di","con","gusto","sapore","aroma","aromatizzato","aromatizzata","ripieno","ripiena","ripieni","ripiene"];
  return connectors.includes(before[before.length-1])?"secondary":"primary";
 }
 function sortOfferMatches(items,query){const rank={primary:0,secondary:1,other:2},price=item=>parsePrice(val(item,["price_eur","price","offer_price","current_price","amount","bestPrice"]));return items.slice().sort((a,b)=>rank[classifyOfferMatch(a,query)]-rank[classifyOfferMatch(b,query)]||(price(a)??Infinity)-(price(b)??Infinity)||offerName(a).localeCompare(offerName(b),"it"))}
