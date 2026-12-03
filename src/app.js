@@ -85,7 +85,9 @@ function renderOffers(items, query, city, updatedAt, payload = {}) {
   items.slice(0, 40).forEach(item => {
     const name = valueOf(item, ["name", "product_name", "title", "product", "description"]) || "Prodotto";
     const brand = valueOf(item, ["brand", "marca"]);
-    const size = valueOf(item, ["size", "format", "quantity", "formatted_size", "unit"]);
+    const quantity = valueOf(item, ["quantity"]);
+    const quantityUnit = valueOf(item, ["quantity_unit"]);
+    const size = valueOf(item, ["size", "format", "formatted_size"]) || (quantity !== "" ? String(quantity) + (quantityUnit ? " " + quantityUnit : "") : "");
     const price = valueOf(item, ["price_eur", "price", "offer_price", "current_price", "amount", "bestPrice"]);
     const oldPrice = valueOf(item, ["previous_price_eur", "old_price", "previous_price", "original_price", "price_before"]);
     const store = valueOf(item, ["chain", "retailer", "store", "supermarket", "brand_store"]);
@@ -108,6 +110,7 @@ function renderOffers(items, query, city, updatedAt, payload = {}) {
     const shop = document.createElement("div"); shop.className = "offer-store"; shop.textContent = store || "Catena non specificata";
     const date = document.createElement("div"); date.className = "offer-validity"; date.textContent = validity ? "Valida fino al " + validity : "Verifica la validità sul volantino";
     info.append(h, meta, amount, shop, date);
+    if (conditions || requiresCard) { const condition = document.createElement("div"); condition.className = "offer-condition"; condition.textContent = (requiresCard ? "Richiede carta/app" + (conditions ? " · " : "") : "") + conditions; info.append(condition); }\n    if (distance !== "") { const near = document.createElement("div"); near.className = "offer-validity"; near.textContent = "Punto vendita più vicino: " + distance + " km"; info.append(near); }\n    if (doubt) { const warning = document.createElement("div"); warning.className = "offer-condition offer-warning"; warning.textContent = "Da verificare: " + doubt; info.append(warning); }
     const actions = document.createElement("div"); actions.className = "offer-actions";
     const badge = document.createElement("span"); badge.className = "source-badge"; badge.textContent = "VOLANTINO";
     const add = document.createElement("button"); add.type = "button"; add.className = "add-offer"; add.textContent = "+ Lista"; add.addEventListener("click", () => addItem(name + (size ? " " + size : "")));
