@@ -139,6 +139,33 @@ jobs:
           if (pieces?.unit !== 'pz' || Math.abs(pieces.price - 0.3) > 1e-9) throw new Error('Test prezzo per pezzo fallito');
           if (sandbox.unitPriceInfo({size:'0 g',price:'1,00'}) !== null || sandbox.unitPriceInfo({size:'-500 g',price:'1,00'}) !== null) throw new Error('Validazione quantità non valida fallita');
           console.log('Prezzo unitario: patate 1 kg = 1,00 €/kg; 500 g = 1,10 €/kg; conversioni ml/l, confezioni multiple, pezzi e input non validi: OK');
+          const classifyStart = app.indexOf('function classifyOfferMatch(');
+          const classifyEnd = app.indexOf('function sortOfferMatches(', classifyStart);
+          if (classifyStart < 0 || classifyEnd < 0) throw new Error('Impossibile isolare il filtro anti-falso abbinamento');
+          const matchSandbox = {
+            normalizeProductText: value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('it').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' '),
+            offerName: item => String(item?.name || ''),
+            val: (item, keys) => { for (const key of keys) if (item?.[key] !== undefined && item[key] !== null && item[key] !== '') return item[key]; return ''; }
+          };
+          vm.createContext(matchSandbox);
+          vm.runInContext(app.slice(classifyStart, classifyEnd), matchSandbox);
+          const matchCases = [
+            ['Casalingo Tazzina caffè Natale', 'caffe', 'other'],
+            ['CASADO ARANCIATA ZERO', 'arance', 'other'],
+            ['JYSK Ciotola MALIK color uva polvere', 'uva', 'other'],
+            ['Caffè macinato 250 g', 'caffe', 'primary'],
+            ['Arance Tarocco 1 kg', 'arance', 'primary'],
+            ['Uva bianca senza semi 500 g', 'uva', 'primary'],
+            ['Yogurt al caffè', 'caffe', 'secondary'],
+            ['Candela al profumo di uva', 'uva', 'other']
+          ];
+          for (const [name, query, expected] of matchCases) {
+            const actual = matchSandbox.classifyOfferMatch({ name }, query);
+            if (actual !== expected) throw new Error('Filtro anti-falso abbinamento: "' + name + '" per "' + query + '" atteso ' + expected + ', ottenuto ' + actual);
+          }
+          if (!app.includes('allHaveValidOfficialMatch') || !app.includes('Da verificare / nessuna offerta pertinente trovata per:')) throw new Error('Trasparenza del totale completo/incompleto mancante');
+          if (!app.includes('classifyOfferMatch(offer,item.name)==="primary"')) throw new Error('Il carrello deve usare solo offerte pertinenti primarie');
+          console.log('Filtro anti-falso abbinamento: tazzine, aranciata, ciotole/colori e profumi esclusi; alimenti pertinenti mantenuti: OK');
           for (const feature of ['function applyOfferFilters','function classifyOfferMatch','function sortOfferMatches','Altri risultati che citano','tortellini al parmigiano','Fonte: Prezzi in Vista','Segnala prezzo','Spesa divisa: prezzo più basso per ogni prodotto']) {
             if (!app.includes(feature)) throw new Error('Funzione offerte/carrello mancante: ' + feature);
           }
