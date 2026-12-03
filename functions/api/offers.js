@@ -1,0 +1,32 @@
+const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), {
+  status,
+  headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=600, s-maxage=900", "X-Content-Type-Options": "nosniff", ...headers }
+});
+
+export async function onRequestGet({ request }) {
+  const incoming = new URL(request.url);
+  const query = (incoming.searchParams.get("query") || "").trim();
+  const city = (incoming.searchParams.get("city") || "").trim();
+  if (query.length < 2 || query.length > 70 || !city || city.length > 70) {
+    return json({ error: "invalid_parameters", message: "Inserisci un prodotto e una città validi." }, 400, { "Cache-Control": "no-store" });
+  }
+  const upstream = new URL("https://www.prezzinvista.it/api/v1/offers");
+  upstream.searchParams.set("query", query);
+  upstream.searchParams.set("city", city);
+  try {
+    const response = await fetch(upstream.toString(), {
+      headers: { "Accept": "application/json", "User-Agent": "SpesaMeno/0.1 (Italian grocery price comparison)" },
+      cf: { cacheTtl: 900, cacheEverything: true }
+    });
+    if (!response.ok) return json({ error: "source_unavailable", message: "La fonte delle offerte non è momentaneamente disponibile. Riprova più tardi." }, 502, { "Cache-Control": "no-store" });
+    const data = await response.json();
+    return json({ ...data, source: "Prezzi in Vista", retrieved_at: new Date().toISOString() });
+  } catch {
+    return json({ error: "source_unavailable", message: "Non è stato possibile contattare la fonte delle offerte." }, 502, { "Cache-Control": "no-store" });
+  }
+}
+
+export async function onRequest({ request }) {
+  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405, { "Allow": "GET", "Cache-Control": "no-store" });
+  return json({ error: "not_found" }, 404, { "Cache-Control": "no-store" });
+}

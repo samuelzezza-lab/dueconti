@@ -1,168 +1,139 @@
-(() => {
-  "use strict";
-  const title = document.getElementById("hero-title");
-  const VARIANT_KEY = "sbrigo-ab-variant";
-  const SOURCE_KEY = "sbrigo-source";
-  const read = (key) => { try { return sessionStorage.getItem(key); } catch { return null; } };
-  const write = (key, value, persistent = false) => {
-    try { (persistent ? localStorage : sessionStorage).setItem(key, value); } catch {}
-  };
+const API_BASE = "/api/offers";
+const $ = (selector, root = document) => root.querySelector(selector);
+const listKey = "spesameno-list-v1";
+const state = { list: loadList(), toastTimer: null };
 
-  let source = new URLSearchParams(location.search).get("fonte");
-  if (source) write(SOURCE_KEY, source.trim().slice(0, 80));
-  source = read(SOURCE_KEY) || "diretto";
-
-  let variant = "";
-  try { variant = localStorage.getItem(VARIANT_KEY) || ""; } catch {}
-  if (!["A", "B"].includes(variant)) {
-    variant = Math.random() < 0.5 ? "A" : "B";
-    write(VARIANT_KEY, variant, true);
+function loadList() {
+  try { const value = JSON.parse(localStorage.getItem(listKey) || "[]"); return Array.isArray(value) ? value.filter(x => x && typeof x.name === "string").slice(0, 100) : []; }
+  catch { return []; }
+}
+function saveList() { try { localStorage.setItem(listKey, JSON.stringify(state.list)); } catch {} }
+function showToast(message) {
+  const toast = $("#toast"); if (!toast) return;
+  toast.textContent = message; toast.classList.add("show");
+  clearTimeout(state.toastTimer); state.toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+}
+function addItem(name) {
+  const clean = String(name || "").trim().replace(/\s+/g, " ").slice(0, 90);
+  if (!clean) return;
+  if (state.list.some(item => item.name.toLocaleLowerCase("it") === clean.toLocaleLowerCase("it"))) { showToast("Questo prodotto è già nella lista."); return; }
+  state.list.push({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random(), name: clean, checked: false });
+  saveList(); renderList(); showToast("Aggiunto alla tua lista.");
+}
+function renderList() {
+  const root = $("#shopping-list"); const count = $("#list-count");
+  if (!root || !count) return;
+  count.textContent = state.list.length + (state.list.length === 1 ? " prodotto" : " prodotti");
+  root.replaceChildren();
+  if (!state.list.length) { const empty = document.createElement("li"); empty.className = "list-empty"; empty.textContent = "La tua lista è vuota. Cerca un prodotto e aggiungilo."; root.append(empty); return; }
+  state.list.forEach(item => {
+    const li = document.createElement("li"); const label = document.createElement("label"); const checkbox = document.createElement("input"); checkbox.type = "checkbox"; checkbox.checked = Boolean(item.checked);
+    checkbox.addEventListener("change", () => { item.checked = checkbox.checked; saveList(); renderList(); });
+    const text = document.createElement("span"); text.textContent = item.name; if (item.checked) label.classList.add("checked");
+    label.append(checkbox, text);
+    const remove = document.createElement("button"); remove.className = "remove-item"; remove.type = "button"; remove.setAttribute("aria-label", "Rimuovi " + item.name); remove.textContent = "×";
+    remove.addEventListener("click", () => { state.list = state.list.filter(x => x.id !== item.id); saveList(); renderList(); });
+    li.append(label, remove); root.append(li);
+  });
+}
+function extractOffers(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (!payload || typeof payload !== "object") return [];
+  for (const key of ["offers", "results", "items", "data"]) {
+    if (Array.isArray(payload[key])) return payload[key];
+    if (payload[key] && Array.isArray(payload[key].offers)) return payload[key].offers;
   }
-  if (title) title.textContent = variant === "A"
-    ? "Disdire un abbonamento non dovrebbe essere una battaglia."
-    : "Ci pensa Sbrigo: disdette e rimborsi senza stress.";
-
-  const header = document.querySelector(".site-header");
-  const updateHeader = () => header?.classList.toggle("scrolled", window.scrollY > 4);
-  updateHeader();
-  window.addEventListener("scroll", updateHeader, { passive: true });
-
-  document.querySelectorAll(".faq-question").forEach((button) => {
-    button.addEventListener("click", () => {
-      const open = button.getAttribute("aria-expanded") === "true";
-      button.setAttribute("aria-expanded", String(!open));
-      const panel = document.getElementById(button.getAttribute("aria-controls"));
-      if (panel) panel.hidden = open;
-      const symbol = button.querySelector("span");
-      if (symbol) symbol.textContent = open ? "+" : "−";
-    });
+  return [];
+}
+function valueOf(item, keys) {
+  for (const key of keys) { const value = item?.[key]; if (value !== undefined && value !== null && value !== "") return value; }
+  return "";
+}
+function euro(value) {
+  if (typeof value === "number") return new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(value);
+  if (typeof value === "string" && value.trim()) {
+    const n = Number(value.replace(/[^0-9,.-]/g, "").replace(",", "."));
+    if (Number.isFinite(n)) return new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(n);
+    return value;
+  }
+  return "Prezzo non indicato";
+}
+function renderOffers(items, query, city, updatedAt) {
+  const root = $("#results"); root.replaceChildren();
+  const head = document.createElement("div"); head.className = "results-head";
+  const title = document.createElement("b"); title.textContent = items.length ? "Offerte trovate per “" + query + "”" : "Nessuna offerta trovata";
+  const count = document.createElement("span"); count.textContent = city + " · " + items.length + (items.length === 1 ? " risultato" : " risultati");
+  head.append(title, count); root.append(head);
+  if (!items.length) {
+    const empty = document.createElement("div"); empty.className = "empty-state";
+    const icon = document.createElement("div"); icon.className = "empty-icon"; icon.textContent = "⌕";
+    const strong = document.createElement("b"); strong.textContent = "Nessuna offerta trovata per questa ricerca";
+    const p = document.createElement("p"); p.textContent = "Prova un termine più generico oppure un'altra città. L'assenza di risultati non significa che il prodotto non sia in vendita.";
+    empty.append(icon, strong, p); root.append(empty); return;
+  }
+  const grid = document.createElement("div"); grid.className = "offer-grid";
+  items.slice(0, 40).forEach(item => {
+    const name = valueOf(item, ["name", "product_name", "title", "product", "description"]) || "Prodotto";
+    const brand = valueOf(item, ["brand", "marca"]);
+    const size = valueOf(item, ["size", "format", "quantity", "formatted_size", "unit"]);
+    const price = valueOf(item, ["price", "offer_price", "current_price", "amount", "bestPrice"]);
+    const oldPrice = valueOf(item, ["old_price", "previous_price", "original_price", "price_before"]);
+    const store = valueOf(item, ["chain", "retailer", "store", "supermarket", "brand_store"]);
+    const validity = valueOf(item, ["valid_until", "end_date", "expires_at", "validity", "date_to"]);
+    const source = valueOf(item, ["url", "link", "source_url"]);
+    const card = document.createElement("article"); card.className = "offer-card";
+    const icon = document.createElement("div"); icon.className = "offer-icon"; icon.textContent = "🛒";
+    const info = document.createElement("div"); info.className = "offer-info";
+    const h = document.createElement("h3"); h.textContent = name;
+    const meta = document.createElement("div"); meta.className = "offer-meta"; meta.textContent = [brand, size].filter(Boolean).join(" · ") || "Formato da verificare";
+    const amount = document.createElement("div"); amount.className = "offer-price"; amount.textContent = euro(price);
+    if (oldPrice) { const old = document.createElement("small"); old.textContent = " · prima " + euro(oldPrice); amount.append(old); }
+    const shop = document.createElement("div"); shop.className = "offer-store"; shop.textContent = store || "Catena non specificata";
+    const date = document.createElement("div"); date.className = "offer-validity"; date.textContent = validity ? "Valida fino al " + validity : "Verifica la validità sul volantino";
+    info.append(h, meta, amount, shop, date);
+    const actions = document.createElement("div"); actions.className = "offer-actions";
+    const badge = document.createElement("span"); badge.className = "source-badge"; badge.textContent = "VOLANTINO";
+    const add = document.createElement("button"); add.type = "button"; add.className = "add-offer"; add.textContent = "+ Lista"; add.addEventListener("click", () => addItem(name + (size ? " " + size : "")));
+    actions.append(badge, add);
+    if (source && /^https?:\/\//i.test(String(source))) { const link = document.createElement("a"); link.href = source; link.target = "_blank"; link.rel = "noopener noreferrer"; link.className = "offer-validity"; link.textContent = "Fonte ↗"; actions.append(link); }
+    card.append(icon, info, actions); grid.append(card);
   });
-
-  const siteKey = window.SBRIGO_TURNSTILE_SITE_KEY || "";
-  const turnstileSlots = [...document.querySelectorAll("[data-turnstile]")];
-  const widgets = new WeakMap();
-  let turnstileReady = false;
-
-  const loadTurnstile = () => {
-    if (!siteKey || siteKey === "INSERISCI_LA_SITE_KEY" || !turnstileSlots.length) return;
-    const script = document.createElement("script");
-    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-    script.async = true;
-    script.defer = true;
-    script.onload = () => {
-      if (!window.turnstile) return;
-      turnstileReady = true;
-      turnstileSlots.forEach((slot) => {
-        const widget = window.turnstile.render(slot, {
-          sitekey: siteKey,
-          theme: "light",
-          appearance: "interaction-only",
-          callback: (token) => { slot.dataset.token = token; },
-          "expired-callback": () => { delete slot.dataset.token; },
-          "error-callback": () => { delete slot.dataset.token; }
-        });
-        widgets.set(slot, widget);
-      });
-    };
-    document.head.append(script);
-  };
-  loadTurnstile();
-
-  const showError = (form, selector, message) => {
-    const node = form.querySelector(selector);
-    if (node) {
-      node.textContent = message;
-      node.classList.toggle("is-error", message.startsWith("Qualcosa è andato storto."));
-    }
-  };
-
-  const resetWidget = (form) => {
-    const slot = form.querySelector("[data-turnstile]");
-    if (slot && widgets.has(slot) && window.turnstile) {
-      window.turnstile.reset(widgets.get(slot));
-      delete slot.dataset.token;
-    }
-  };
-
-  document.querySelectorAll("[data-waitlist-form]").forEach((form) => {
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      showError(form, "[data-email-error]", "");
-      showError(form, "[data-consent-error]", "");
-      showError(form, "[data-form-status]", "");
-
-      const emailInput = form.querySelector('input[type="email"]');
-      const consent = form.querySelector('input[name="consenso"]');
-      const email = (emailInput?.value || "").trim().toLowerCase();
-      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-
-      if (!emailValid) {
-        showError(form, "[data-email-error]", "Inserisci un'email valida.");
-        emailInput?.focus();
-        return;
-      }
-      if (!consent?.checked) {
-        showError(form, "[data-consent-error]", "Per iscriverti devi accettare l'informativa privacy.");
-        consent?.focus();
-        return;
-      }
-      if (!siteKey || siteKey === "INSERISCI_LA_SITE_KEY" || !turnstileReady) {
-        showError(form, "[data-form-status]", "La lista d'attesa è in configurazione. Riprova più tardi.");
-        return;
-      }
-
-      const slot = form.querySelector("[data-turnstile]");
-      const token = slot?.dataset.token || "";
-      if (!token) {
-        showError(form, "[data-form-status]", "Completa il controllo di sicurezza e riprova.");
-        return;
-      }
-
-      const button = form.querySelector('button[type="submit"]');
-      const originalText = button.textContent;
-      button.disabled = true;
-      button.textContent = "Invio in corso...";
-
-      try {
-        const response = await fetch("/api/waitlist", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            email,
-            consenso: true,
-            turnstileToken: token,
-            variante: variant,
-            fonte: source
-          })
-        });
-        const result = await response.json().catch(() => ({}));
-
-        if (response.ok && result.status === "ok") {
-          form.hidden = true;
-          const success = form.parentElement.querySelector("[data-success]");
-          if (success) success.hidden = false;
-          const trust = form.parentElement.querySelector(".trust-line");
-          if (trust) trust.hidden = true;
-          return;
-        }
-
-        if (result.code === "invalid_email") {
-          showError(form, "[data-email-error]", "Inserisci un'email valida.");
-        } else if (result.code === "consent_required") {
-          showError(form, "[data-consent-error]", "Per iscriverti devi accettare l'informativa privacy.");
-        } else {
-          showError(form, "[data-form-status]", "Qualcosa è andato storto. Riprova tra un attimo.");
-        }
-        resetWidget(form);
-      } catch {
-        showError(form, "[data-form-status]", "Qualcosa è andato storto. Riprova tra un attimo.");
-        resetWidget(form);
-      } finally {
-        if (!form.hidden) {
-          button.disabled = false;
-          button.textContent = originalText;
-        }
-      }
-    });
-  });
-})();
+  root.append(grid);
+  const note = document.createElement("p"); note.className = "results-note";
+  note.textContent = "Dati delle offerte pubblicate nei volantini. Prezzi e disponibilità possono variare per punto vendita: controlla sempre fonte e condizioni prima dell'acquisto." + (updatedAt ? " Aggiornamento fonte: " + updatedAt + "." : "");
+  root.append(note);
+}
+async function searchOffers(query, city) {
+  const button = $(".search-btn"); const root = $("#results");
+  button.disabled = true; button.querySelector("span").textContent = "Cerco...";
+  root.innerHTML = '<div class="loading-state">Sto cercando le offerte disponibili. Potrebbero volerci alcuni secondi…</div>';
+  try {
+    const url = new URL(API_BASE, window.location.origin); url.searchParams.set("query", query); url.searchParams.set("city", city);
+    const response = await fetch(url.toString(), { headers: { "Accept": "application/json" } });
+    const payload = await response.json();
+    if (!response.ok) throw new Error(payload.message || "Il servizio delle offerte non è momentaneamente disponibile.");
+    renderOffers(extractOffers(payload), query, city, payload.updated_at || payload.updatedAt || "");
+  } catch (error) {
+    root.replaceChildren(); const box = document.createElement("div"); box.className = "error-state"; box.textContent = error.message || "Non riesco a recuperare le offerte in questo momento. Riprova tra poco."; root.append(box);
+  } finally { button.disabled = false; button.querySelector("span").textContent = "Trova offerte"; }
+}
+$("#search-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const query = $("#query").value.trim(); const city = $("#city").value.trim();
+  if (query.length < 2 || !city) { showToast("Inserisci un prodotto e una città."); return; }
+  searchOffers(query, city);
+});
+document.querySelectorAll("[data-query]").forEach(button => button.addEventListener("click", () => { $("#query").value = button.dataset.query; $("#query").focus(); }));
+$("#add-form").addEventListener("submit", event => { event.preventDefault(); const input = $("#manual-item"); addItem(input.value); input.value = ""; input.focus(); });
+$("#clear-list").addEventListener("click", () => { state.list = []; saveList(); renderList(); showToast("Lista svuotata."); });
+$("#copy-list").addEventListener("click", async () => {
+  if (!state.list.length) { showToast("La lista è vuota."); return; }
+  const text = "La mia lista della spesa\n" + state.list.map(item => (item.checked ? "☑ " : "☐ ") + item.name).join("\n");
+  try { await navigator.clipboard.writeText(text); showToast("Lista copiata."); }
+  catch { showToast("Copia non disponibile su questo browser."); }
+});
+const menu = $(".menu-toggle"); const nav = $(".nav");
+menu.addEventListener("click", () => { const open = menu.getAttribute("aria-expanded") !== "true"; menu.setAttribute("aria-expanded", String(open)); menu.textContent = open ? "×" : "☰"; nav.classList.toggle("menu-open", open); });
+document.querySelectorAll(".nav nav a").forEach(link => link.addEventListener("click", () => { menu.setAttribute("aria-expanded", "false"); menu.textContent = "☰"; nav.classList.remove("menu-open"); }));
+$("#year").textContent = String(new Date().getFullYear());
+renderList();

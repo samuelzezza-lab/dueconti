@@ -1,4 +1,4 @@
-name: Sbrigo - controlli
+name: SpesaMeno - controlli
 on:
   push:
     branches: [main]
@@ -13,33 +13,38 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Scarica il repository
+      - name: Checkout
         uses: actions/checkout@v4
       - name: Configura Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Controlla sintassi JavaScript
-        run: node --check src/app.js
-      - name: Verifica struttura del sito
+        run: node --check src/app.js && node --check functions/api/offers.js
+      - name: Verifica struttura
         run: |
           test -s src/index.html
           test -s src/style.css
           test -s src/app.js
           test -s src/privacy.html
           test -s src/termini.html
-          test -s functions/api/waitlist.js
-          test -s migrations/0001_waitlist.sql
-          grep -q 'api/waitlist' src/app.js
-          grep -q 'onRequestPost' functions/api/waitlist.js
-          grep -q 'CREATE TABLE' migrations/0001_waitlist.sql
-      - name: Verifica riferimenti ad asset locali
+          test -s src/favicon.svg
+          test -s functions/api/offers.js
+          grep -q '/api/offers' src/app.js
+          grep -q 'prezzinvista.it/api/v1/offers' functions/api/offers.js
+      - name: Verifica riferimenti agli asset
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('src/index.html', 'utf8');
-          for (const file of ['style.css', 'app.js']) {
-            if (!html.includes(file)) throw new Error('Riferimento mancante in index.html: ' + file);
+          for (const file of ['style.css', 'app.js', 'favicon.svg']) {
+            if (!html.includes(file)) throw new Error('Riferimento mancante: ' + file);
           }
           console.log('Struttura e asset principali: OK');
           NODE
+      - name: Controllo che non restino riferimenti al vecchio progetto
+        run: |
+          if grep -RniE 'Sbrigo|DueConti|QuizGameUniversity|waitlist|Turnstile' src functions README.md; then
+            echo "Trovati riferimenti al vecchio progetto"
+            exit 1
+          fi

@@ -1,114 +1,57 @@
-# Sbrigo — Fase 1
+# SpesaMeno
 
-Pagina di prova e lista d'attesa, realizzata con HTML, CSS e JavaScript semplice, Cloudflare Pages Functions e D1.
+Comparatore gratuito per offerte e prezzi della spesa in Italia. Nome provvisorio: verificare disponibilità del marchio e del dominio prima del lancio.
 
-## Struttura del progetto
+## Stato attuale
 
-- `public/`: sorgenti SVG del logo, delle favicon e dell'immagine social.
-- `src/index.html`: pagina unica in italiano.
-- `src/public/`: copie pubblicate degli asset SVG.
-- `src/style.css`: grafica responsive, colori, misure e accessibilità.
-- `src/app.js`: test A/B, fonte di provenienza, FAQ, Turnstile e invio dei moduli.
-- `src/privacy.html`: bozza dell'informativa privacy.
-- `src/termini.html`: bozza dei termini.
-- `src/_redirects`: indirizzi brevi `/privacy` e `/termini`.
-- `functions/api/waitlist.js`: endpoint POST, controllo Turnstile, limite richieste e salvataggio D1.
-- `migrations/0001_waitlist.sql`: tabelle della lista d'attesa e del limite anti-abuso.
-- `wrangler.toml`: configurazione del progetto Pages.
+Prima versione del sito:
+- homepage responsive, mobile-first;
+- ricerca offerte per prodotto e comune tramite API pubblica di Prezzi in Vista;
+- proxy server-side Cloudflare Pages Function con validazione parametri e cache;
+- lista della spesa locale, senza account;
+- pagine preliminari Privacy e Termini.
 
-## Pubblicazione su Cloudflare Pages
+**Importante:** questa versione interroga offerte da volantini. Non dichiara di avere un confronto completo dei prezzi ordinari di tutti i supermercati, né un totale completo del carrello. I risultati dipendono dalla copertura della fonte per prodotto e comune.
 
-1. Apri Cloudflare e vai in **Workers & Pages**.
-2. Crea un progetto Pages collegando il repository GitHub `samuelzezza-lab/dueconti`, oppure apri il progetto già collegato.
-3. Nelle impostazioni di build imposta:
-   - **Build command:** `exit 0`
-   - **Build output directory:** `src`
-   - **Root directory:** lascia vuoto.
-4. Salva. La cartella `functions/` deve rimanere nella radice del repository, allo stesso livello di `src/`: non spostarla dentro `src/`.
-5. Crea il database D1:
-   - apri **Workers & Pages → D1 SQL Database**;
-   - seleziona **Create database**;
-   - assegna il nome `sbrigo-waitlist`;
-   - se compare l'opzione **Data location**, scegli **Specify jurisdiction → EU** per limitare la posizione del database all'Unione europea. Questo non sostituisce gli obblighi GDPR;
-   - apri il database e vai in **Console**;
-   - copia tutto il contenuto di `migrations/0001_waitlist.sql`, incollalo e premi **Execute**.
-6. Collega D1 al progetto Pages:
-   - apri il progetto Sbrigo e vai in **Settings → Bindings**;
-   - seleziona **Add → D1 database**;
-   - come nome variabile scrivi esattamente `DB`;
-   - seleziona il database `sbrigo-waitlist` e salva;
-   - configura la binding nell'ambiente **Production**. Se vuoi provare anche gli URL Preview, aggiungi la stessa binding anche a **Preview**.
-7. Crea un widget Cloudflare Turnstile per il dominio del sito. La **site key** è pubblica: sostituisci in `src/index.html` il testo `INSERISCI_LA_SITE_KEY` con la site key ricevuta.
-8. Apri **Settings → Variables and Secrets** del progetto Pages e aggiungi nell'ambiente **Production** questi due valori come **Secrets**:
-   - `TURNSTILE_SECRET`: la secret key di Turnstile;
-   - `IP_HASH_SECRET`: una stringa casuale lunga, privata e generata appositamente.
-   Per ciascun valore scegli l'opzione **Encrypt** prima di salvare. Non incollare mai questi due valori in GitHub o nei file del progetto.
-9. Salva le impostazioni e avvia un nuovo deploy. La lista d'attesa potrà ricevere iscrizioni solo quando database, binding, site key e Secrets saranno configurati correttamente.
+## Stack e pubblicazione
 
-## Verifica della Fase 1
+- Frontend statico: HTML, CSS, JavaScript senza framework.
+- Hosting previsto: Cloudflare Pages.
+- Directory di output: `src`.
+- Funzioni: directory `functions/` alla radice.
+- API: `GET /api/offers?query=pasta&city=Torino`.
+- Fonte iniziale: `https://www.prezzinvista.it/api/v1/offers`.
 
-1. Apri il sito da desktop e da telefono: deve comparire una sola pagina con intestazione, hero, problema, come funziona, trasparenza, domande frequenti, invito finale e piè di pagina, in quest'ordine.
-2. Ricarica più volte: sullo stesso browser il titolo A/B deve restare sempre uguale.
-3. Apri il sito con `?fonte=reddit`, poi torna alla pagina e iscriviti: nella tabella D1 la fonte deve essere `reddit`. Senza parametro, la fonte deve essere `diretto`.
-4. Prova una email non valida: deve apparire `Inserisci un'email valida.`.
-5. Prova senza selezionare il consenso: deve apparire `Per iscriverti devi accettare l'informativa privacy.`.
-6. Completa Turnstile e invia una email valida: il modulo deve essere sostituito dal messaggio `Fatto! Ti avvisiamo appena Sbrigo parte.`.
-7. Ripeti con la stessa email: il messaggio deve essere identico e non deve rivelare che l'indirizzo era già presente.
-8. Verifica in D1 che l'email sia minuscola, la variante sia A o B, la fonte sia valorizzata e l'IP non sia presente in chiaro.
-9. Prova a inviare senza token Turnstile: il server deve rifiutare la richiesta.
-10. Apri `/privacy` e `/termini`: entrambe le pagine devono caricarsi.
+Impostazioni Cloudflare Pages:
+- Build command: `exit 0` (oppure nessun comando se il progetto è configurato per asset statici).
+- Build output directory: `src`.
+- Root directory: repository.
+- La cartella `functions/` deve rimanere alla radice.
 
-Query SQL per confrontare le iscrizioni delle due varianti:
+Il proxy non richiede chiavi. Prima di un utilizzo commerciale stabile, verificare termini, licenza, attribuzione, limiti di richiesta e autorizzazione alla redistribuzione dei dati presso la fonte.
 
-```sql
-SELECT variante, COUNT(*) AS iscrizioni
-FROM waitlist
-GROUP BY variante
-ORDER BY variante;
+## Struttura
+
+- `src/index.html`: homepage e ricerca.
+- `src/style.css`: grafica responsive.
+- `src/app.js`: ricerca, lista locale e interazioni.
+- `functions/api/offers.js`: proxy della fonte offerte.
+- `src/privacy.html`, `src/termini.html`: bozze da completare.
+- `.github/workflows/validate.yml`: controlli automatici.
+
+## Prossimi passi tecnici
+
+1. Verificare che il proxy API risponda correttamente dal deployment Cloudflare.
+2. Testare la forma effettiva dei dati e adattare la normalizzazione dei campi.
+3. Verificare con la fonte i termini di utilizzo e la possibilità di visualizzare/redistribuire i dati.
+4. Valutare una fonte autorizzata per i prezzi ordinari e per la copertura punto vendita, oltre alle offerte.
+5. Solo dopo dati sufficienti: confronti del carrello, budget settimanale e mappa dei negozi.
+6. Completare privacy, termini, titolare, contatti e configurazione del consenso prima di attivare analytics o pubblicità.
+
+## Controlli locali
+
+```bash
+node --check src/app.js
 ```
 
-Per controllare anche la provenienza:
-
-```sql
-SELECT fonte, COUNT(*) AS iscrizioni
-FROM waitlist
-GROUP BY fonte
-ORDER BY iscrizioni DESC;
-```
-
-## Doppia conferma via email: scelta consigliata
-
-Per inviare un link **Conferma la tua iscrizione** si può usare Resend, collegato alla Pages Function. Prima di attivarlo occorre:
-
-1. creare un account Resend e verificare un dominio mittente;
-2. creare una API key e salvarla su Cloudflare come Secret `RESEND_API_KEY`;
-3. aggiungere alla tabella una colonna o tabella con token di conferma, scadenza e stato;
-4. modificare la funzione affinché salvi l'iscrizione come non confermata e invii l'email;
-5. creare una seconda funzione che verifica il token e conferma l'iscrizione.
-
-Questa doppia conferma non è ancora attiva nel codice. Non vengono inviate email finché il dominio mittente e il flusso non sono configurati e testati. Il piano gratuito di Resend indica 3.000 email al mese, limite di 100 al giorno e fino a 3 domini: ricontrolla i limiti prima di attivarlo.
-
-## Statistiche
-
-Per questo progetto Pages: apri **Workers & Pages → progetto Sbrigo → Metrics → Web Analytics → Enable**. Cloudflare aggiunge automaticamente il codice di rilevamento al successivo deploy. Per leggere le statistiche apri **Web Analytics** dal menu Cloudflare e seleziona il sito. Vedrai visite, visitatori, pagine e metriche di performance senza aggiungere una libreria di analytics al sito.
-
-Le iscrizioni non si leggono da Web Analytics: si leggono da D1 usando le query SQL sopra. La variante A/B e la fonte sono salvate insieme a ogni iscrizione.
-
-## Scelte che ho fatto
-
-- Ho mantenuto Sbrigo come nome provvisorio, senza bloccare il lavoro sulla scelta del dominio o del marchio.
-- Ho usato HTML, CSS e JavaScript semplice: nessuna libreria pesante.
-- Ho mantenuto i font Sora e Inter da Google Fonts con `display=swap`. Il brief preferisce ospitarli localmente se possibile; per questa prima consegna non ho aggiunto richieste di download di font o file non verificati.
-- Ho scelto D1 per la lista d'attesa e una Pages Function per l'invio, così il browser non può accedere direttamente al database.
-- Il limite di 5 richieste per ora è applicato con un inserimento condizionale atomico in D1; l'indirizzo IP viene trasformato con HMAC-SHA-256 e non è salvato in chiaro.
-- La doppia conferma email è descritta ma non attivata: richiede un mittente verificato e un flusso separato di conferma.
-- Privacy e Termini sono bozze con segnaposto. Non sono documenti legali definitivi.
-
-## Cosa deve essere completato prima di raccogliere iscrizioni reali
-
-- Inserire la site key pubblica di Turnstile nel file `src/index.html`.
-- Creare D1, eseguire la migrazione e aggiungere la binding `DB`.
-- Aggiungere i Secrets `TURNSTILE_SECRET` e `IP_HASH_SECRET` in Cloudflare.
-- Completare i dati del titolare e l'email di contatto nelle pagine legali e sottoporle a verifica professionale.
-- Eseguire i test da desktop e telefono e controllare il deploy Cloudflare.
-- Lighthouse mobile: obiettivo almeno 95 in prestazioni, accessibilità e SEO. Il punteggio deve essere misurato sul sito pubblicato e non viene dichiarato raggiunto senza una prova.
+La pipeline GitHub Actions controlla la sintassi JavaScript, la presenza dei file essenziali e il riferimento alla funzione API.
