@@ -139,6 +139,18 @@ jobs:
           if (pieces?.unit !== 'pz' || Math.abs(pieces.price - 0.3) > 1e-9) throw new Error('Test prezzo per pezzo fallito');
           if (sandbox.unitPriceInfo({size:'0 g',price:'1,00'}) !== null || sandbox.unitPriceInfo({size:'-500 g',price:'1,00'}) !== null) throw new Error('Validazione quantità non valida fallita');
           console.log('Prezzo unitario: patate 1 kg = 1,00 €/kg; 500 g = 1,10 €/kg; conversioni ml/l, confezioni multiple, pezzi e input non validi: OK');
+          const compareStart = app.indexOf('function isBetterBasketOffer(');
+          const compareEnd = app.indexOf('function formatUnitPrice(', compareStart);
+          if (compareStart < 0 || compareEnd < 0) throw new Error('Comparatore per prezzo unitario non trovato');
+          const compareSandbox = {};
+          vm.createContext(compareSandbox);
+          vm.runInContext(app.slice(compareStart, compareEnd), compareSandbox);
+          const cheaperPerKg = { price: 2.40, unitInfo: { unit: 'kg', price: 2.40 } };
+          const largerPack = { price: 3.80, unitInfo: { unit: 'kg', price: 1.90 } };
+          if (!compareSandbox.isBetterBasketOffer(largerPack, cheaperPerKg)) throw new Error('Il carrello non privilegia il formato con €/kg inferiore');
+          const incomparable = { price: 1.20, unitInfo: { unit: 'l', price: 1.20 } };
+          if (!compareSandbox.isBetterBasketOffer(incomparable, cheaperPerKg)) throw new Error('Unità diverse devono usare il prezzo confezione, non confrontare €/kg con €/l');
+          console.log('Carrello: scelta formato tramite prezzo unitario quando confrontabile; fallback prezzo confezione per unità diverse: OK');
           const classifyStart = app.indexOf('function classifyOfferMatch(');
           const classifyEnd = app.indexOf('function sortOfferMatches(', classifyStart);
           if (classifyStart < 0 || classifyEnd < 0) throw new Error('Impossibile isolare il filtro anti-falso abbinamento');
