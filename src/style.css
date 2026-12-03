@@ -502,3 +502,20 @@ input[type="checkbox"],input[type="radio"]{min-height:20px}
 .free-mission-share-text{margin-top:10px!important;padding-top:10px;border-top:1px solid #b6d2bd}
 .share-spesameno-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:12px;padding:11px 18px;border:2px solid #075f32;border-radius:9px;background:#075f32;color:#fff;font-size:15px;font-weight:850;cursor:pointer}
 .share-spesameno-btn:hover,.share-spesameno-btn:focus-visible{background:#064a28;color:#fff;outline:3px solid #f0c94a;outline-offset:2px}
+
+
+/* SpesaMeno usability and contrast refinements */
+.home-five-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.home-five-grid .feature-card{min-height:185px;padding:22px}
+.feature-overline{font-size:10px;color:#405a48}
+.feature-card h3{font-size:18px}
+.feature-card p{max-width:290px;color:#405548;font-size:14px;line-height:1.55}
+.search-panel-heading p,.list-main-head p,.city-field span,.live-label{color:#405548}
+.offer-filter-row{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0 4px}
+.offer-filter-row label{display:grid;gap:5px;min-width:190px;color:#294536;font-size:13px;font-weight:750}
+.offer-filter-row select{min-height:42px;padding:8px 12px;border:1px solid #cbd9ce;border-radius:8px;background:#fff;color:#203b2a;font:inherit}
+.results-note,.offer-meta,.offer-store,.offer-validity,.offer-condition{color:#405548}
+.store-hours,.stores-attribution,.basket-howto-note,.basket-compare-note,.list-card-foot{color:#405548}
+.editorial-intro{color:#405548}
+@media(max-width:900px){.home-five-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.home-five-grid{grid-template-columns:1fr}.home-five-grid .feature-card{min-height:140px}.offer-filter-row{display:grid;grid-template-columns:1fr}.offer-filter-row label{min-width:0}}
