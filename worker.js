@@ -144,6 +144,28 @@ export default {
       return json({ error: "not_found" }, 404, { "Cache-Control": "no-store" });
     }
 
+    // Route editorial pages explicitly: this also works when a clean URL is
+    // requested directly or with a trailing slash, independently of _redirects.
+    const editorialPages = new Set([
+      "chi-siamo",
+      "come-funziona",
+      "contatti",
+      "privacy-policy",
+      "cookie-policy",
+      "termini-e-condizioni",
+      "guide",
+      "guide-prezzo-al-chilo",
+      "guide-spesa-settimanale",
+      "guide-discount-supermercati"
+    ]);
+    const cleanPath = url.pathname.replace(/\\/+$/, "");
+    const pageName = cleanPath.replace(/^\\//, "");
+    if (editorialPages.has(pageName)) {
+      const assetUrl = new URL(request.url);
+      assetUrl.pathname = "/" + pageName + ".html";
+      return env.ASSETS.fetch(new Request(assetUrl, request));
+    }
+
     return env.ASSETS.fetch(request);
   }
 };
