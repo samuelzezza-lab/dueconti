@@ -223,6 +223,7 @@
       if(!response.ok)throw new Error(data?.message||"Ricerca non disponibile");
       if(!Array.isArray(data.stores))throw new Error("risultati non validi");
       renderStores(data.stores,{persist:false});
+      if(data.stores.length){const bounds=L.latLngBounds(data.stores.map(store=>[store.lat,store.lon]));map.fitBounds(bounds,{padding:[24,24],maxZoom:14});}
       lastStoresCity=normalizeLocality(city);
       if(data.stores.length){
         const time=data.retrieved_at?new Date(data.retrieved_at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"";
