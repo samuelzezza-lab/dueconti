@@ -110,7 +110,9 @@ function renderOffers(items, query, city, updatedAt, payload = {}) {
     const shop = document.createElement("div"); shop.className = "offer-store"; shop.textContent = store || "Catena non specificata";
     const date = document.createElement("div"); date.className = "offer-validity"; date.textContent = validity ? "Valida fino al " + validity : "Verifica la validità sul volantino";
     info.append(h, meta, amount, shop, date);
-    if (conditions || requiresCard) { const condition = document.createElement("div"); condition.className = "offer-condition"; condition.textContent = (requiresCard ? "Richiede carta/app" + (conditions ? " · " : "") : "") + conditions; info.append(condition); }\n    if (distance !== "") { const near = document.createElement("div"); near.className = "offer-validity"; near.textContent = "Punto vendita più vicino: " + distance + " km"; info.append(near); }\n    if (doubt) { const warning = document.createElement("div"); warning.className = "offer-condition offer-warning"; warning.textContent = "Da verificare: " + doubt; info.append(warning); }
+    if (conditions || requiresCard) { const condition = document.createElement("div"); condition.className = "offer-condition"; condition.textContent = (requiresCard ? "Richiede carta/app" + (conditions ? " · " : "") : "") + conditions; info.append(condition); }
+    if (distance !== "") { const near = document.createElement("div"); near.className = "offer-validity"; near.textContent = "Punto vendita più vicino: " + distance + " km"; info.append(near); }
+    if (doubt) { const warning = document.createElement("div"); warning.className = "offer-condition offer-warning"; warning.textContent = "Da verificare: " + doubt; info.append(warning); }
     const actions = document.createElement("div"); actions.className = "offer-actions";
     const badge = document.createElement("span"); badge.className = "source-badge"; badge.textContent = "VOLANTINO";
     const add = document.createElement("button"); add.type = "button"; add.className = "add-offer"; add.textContent = "+ Lista"; add.addEventListener("click", () => addItem(name + (size ? " " + size : "")));
