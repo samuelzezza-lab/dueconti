@@ -377,7 +377,7 @@ function renderBasketComparison(groups,items,city,failed,normalPrices=new Map())
    const missing=items.filter(item=>!groups.some(group=>group.byItem?.has(item.id))&&!normalPrices?.has(item.id)&&!getSavedUserPrice(item.name,city)).map(item=>item.name);
    noteText.textContent="Totale parziale indicativo: "+pricedCount+" prodotti su "+items.length+" entrano nel totale. "+openPricesCount+" prezzi normali provengono da Open Prices; "+manualCount+" da inserimenti locali.";
    if(unitOnlyCount)noteText.textContent+=" "+unitOnlyCount+" prezzi al kg/litro sono mostrati come riferimento unitario e non sommati senza conoscere il peso/volume acquistato.";
-   if(missing.length)noteText.textContent+=" Nessun dato disponibile per: "+missing.join(", ")+".";
+   if(missing.length)noteText.textContent+=" Da verificare / nessuna offerta pertinente trovata per: "+missing.join(", ")+".";
   }
   estimate.append(noteText);
  }else{
