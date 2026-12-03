@@ -405,7 +405,12 @@ async function openPrices(request) {
   let rows = [];
   let matchType = "product";
   try {
-    rows = await requestOpenPrices(query, "PRODUCT");
+    const productNames = [...new Set([
+      query,
+      query.charAt(0).toLocaleUpperCase("it") + query.slice(1).toLocaleLowerCase("it")
+    ])];
+    const productResults = await Promise.allSettled(productNames.map(name => requestOpenPrices(name, "PRODUCT")));
+    rows = productResults.flatMap(result => result.status === "fulfilled" ? result.value : []);
     if (!rows.length) {
       const categoryTag = OPEN_PRICES_CATEGORY_TAGS[queryKey];
       if (categoryTag) {
