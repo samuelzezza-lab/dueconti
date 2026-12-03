@@ -30,10 +30,12 @@
       const name=document.createElement("strong");name.textContent=store.name;
       const km=document.createElement("span");km.textContent=store.distanceKm<1?Math.round(store.distanceKm*1000)+" m":store.distanceKm.toFixed(1).replace(".",",")+" km";heading.append(name,km);
       const address=document.createElement("p");address.textContent=store.address||store.brand||"Indirizzo non disponibile";
+      const hours=document.createElement("p");hours.className="store-hours";hours.textContent=store.opening_hours?"Orari registrati: "+store.opening_hours:"Orari non disponibili nei dati del negozio";
       const actions=document.createElement("div");actions.className="store-result-actions";
       const show=document.createElement("button");show.type="button";show.textContent="Vedi sulla mappa";show.addEventListener("click",()=>{map.setView([store.lat,store.lon],17);marker.openPopup();});
+      const directions=document.createElement("a");directions.href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(store.lat+","+store.lon);directions.target="_blank";directions.rel="noopener noreferrer";directions.textContent="Indicazioni stradali ↗";
       const osm=document.createElement("a");osm.href=store.osm_url;osm.target="_blank";osm.rel="noopener noreferrer";osm.textContent="Dati negozio ↗";
-      actions.append(show,osm);card.append(heading,address,actions);card.addEventListener("mouseenter",()=>marker.openPopup());list.append(card);
+      actions.append(show,directions,osm);card.append(heading,address,hours,actions);card.addEventListener("mouseenter",()=>marker.openPopup());list.append(card);
     });
   };
   const loadStores=async position=>{
@@ -53,5 +55,5 @@
   };
   locateBtn.addEventListener("click",locate);searchBtn.addEventListener("click",searchPlace);cityInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchPlace();}});radiusInput.addEventListener("change",()=>{if(activePosition)loadStores(activePosition);});
   const year=document.getElementById("year");if(year)year.textContent=String(new Date().getFullYear());
-  if(window.L){initMap({lat:45.0703,lon:7.6869});say("Per vedere i supermercati più vicini, consenti la posizione oppure cerca una città.");}else say("La mappa non è riuscita a caricarsi. Ricarica la pagina.");
+  if(window.L){initMap({lat:42.5,lon:12.5});map.setZoom(5);say("Scegli una città oppure usa la tua posizione per trovare i negozi vicini.");}else say("La mappa non è riuscita a caricarsi. Ricarica la pagina.");
 })();
