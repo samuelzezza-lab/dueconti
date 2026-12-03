@@ -62,3 +62,10 @@ Prima della pubblicazione:
 - Verificare in produzione gli header effettivi con un controllo HTTP e testare ricerca offerte, mappa, segnalazioni e moduli dopo ogni modifica alla CSP.
 
 Le regole WAF, l'obbligo HTTPS nel pannello Cloudflare, gli eventuali segreti e l'invio email server-side non vengono configurati dal repository e richiedono accesso all'account di hosting e ai relativi fornitori.
+
+
+## Prezzi inseriti dagli utenti nel carrello
+
+Il confronto mantiene separati i prezzi ufficiali recuperati da Prezzi in Vista e i prezzi manuali/segnalati. Quando non c'è un'offerta valida per un prodotto, il carrello cerca un prezzo locale corrispondente a prodotto normalizzato + città normalizzata + insegna (se indicata). I prezzi locali sono marcati come "Prezzo inserito da te" o "Segnalato da te", includono la data e scadono dopo 30 giorni. La memoria è limitata a 200 record per dispositivo e usa `localStorage`; non costituisce un archivio condiviso tra utenti.
+
+Dal modulo "Segnala prezzo", i dettagli strutturati sono validati e salvati sul dispositivo, poi aggiunti alla bozza email. L'invio effettivo avviene dal programma di posta dell'utente. Per raccogliere segnalazioni centralmente e renderle disponibili agli altri utenti serve un endpoint backend con autenticazione/anti-abuso, validazione server-side, database e moderazione prima della pubblicazione.
