@@ -37,13 +37,13 @@
  const form=document.querySelector("#contact-form");
  if(form){
   const formStartedAt=Date.now();
-  const cleanField=(value,max)=>String(value??"").replace(/[\\u0000-\\u001f\\u007f]/g," ").replace(/[<>]/g,"").replace(/\\s+/g," ").trim().slice(0,max);
+  const cleanField=(value,max)=>String(value??"").replace(/[\u0000-\u001f\u007f]/g," ").replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,max);
   const subject=form.querySelector('[name="subject"]'),message=form.querySelector('[name="message"]');
   const params=new URLSearchParams(location.search);
   if(params.get("tipo")==="Segnalazione prezzo"&&subject){
    subject.value="Segnalazione prezzo";
-   const details=[["Prodotto",cleanField(params.get("prodotto"),140)],["Negozio",cleanField(params.get("negozio"),100)],["Prezzo mostrato",cleanField(params.get("prezzo"),50)]].filter(([,v])=>v).map(([k,v])=>k+": "+v).join("\\n");
-   if(message&&!message.value)message.value=("Vorrei segnalare un possibile errore in un'offerta.\\n"+details+"\\n\\nLa mia correzione o nota: ").slice(0,2000);
+   const details=[["Prodotto",cleanField(params.get("prodotto"),140)],["Negozio",cleanField(params.get("negozio"),100)],["Prezzo mostrato",cleanField(params.get("prezzo"),50)]].filter(([,v])=>v).map(([k,v])=>k+": "+v).join("\n");
+   if(message&&!message.value)message.value=("Vorrei segnalare un possibile errore in un'offerta.\n"+details+"\n\nLa mia correzione o nota: ").slice(0,2000);
   }
   const trap=document.createElement("div");
   trap.className="form-honeypot";
@@ -57,13 +57,13 @@
    if(!form.reportValidity())return;
    const data=new FormData(form);
    if(cleanField(data.get("website"),200)){fail("Invio non riuscito. Ricarica la pagina e riprova.");return}
-   if(Date.now()-formStartedAt<1800){fail("Attendi un momento e controlla i campi prima di inviare.");return}
+   if(Date.now()-formStartedAt<1000){fail("Attendi un momento e controlla i campi prima di inviare.");return}
    const name=cleanField(data.get("name"),100),email=String(data.get("email")||"").trim().slice(0,160);
-   const request=cleanField(data.get("subject"),60),bodyText=String(data.get("message")||"").replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]/g,"").trim().slice(0,2000);
-   if(name.length<2||! /^[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]{2,}$/.test(email)||bodyText.length<5||!["Segnalazione prezzo","Supporto tecnico","Richiesta commerciale","Richiesta stampa","Altro"].includes(request)){
+   const request=cleanField(data.get("subject"),60),bodyText=String(data.get("message")||"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,"").trim().slice(0,2000);
+   if(name.length<2||! /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(email)||bodyText.length<5||!["Segnalazione prezzo","Supporto tecnico","Richiesta commerciale","Richiesta stampa","Altro"].includes(request)){
     fail("Controlla nome, email, argomento e messaggio: alcuni dati non sono validi.");return;
    }
-   const body="Nome: "+name+"\\nEmail: "+email+"\\n\\n"+bodyText;
+   const body="Nome: "+name+"\nEmail: "+email+"\n\n"+bodyText;
    const href="mailto:contatti@spesameno.it?subject="+encodeURIComponent("[SpesaFacile] "+request)+"&body="+encodeURIComponent(body);
    fail("Modulo verificato: si aprirà il tuo programma email con la richiesta pronta. Per inviarla, premi Invia nel programma di posta. Il sito non riceve direttamente il modulo.");
    location.href=href;
