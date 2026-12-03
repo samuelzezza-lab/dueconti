@@ -51,6 +51,7 @@
     try{const response=await fetch("/api/geocode?q="+encodeURIComponent(q)),data=await response.json();if(!response.ok)throw new Error(data.message||"Località non trovata.");await loadStores({lat:data.lat,lon:data.lon});}
     catch(error){say(error.message||"Ricerca non disponibile.","error");}
   };
-  locateBtn.addEventListener("click",locate);searchBtn.addEventListener("click",searchPlace);cityInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchPlace();}});
+  locateBtn.addEventListener("click",locate);searchBtn.addEventListener("click",searchPlace);cityInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchPlace();}});radiusInput.addEventListener("change",()=>{if(activePosition)loadStores(activePosition);});
+  const year=document.getElementById("year");if(year)year.textContent=String(new Date().getFullYear());
   if(window.L){initMap({lat:45.0703,lon:7.6869});say("Per vedere i supermercati più vicini, consenti la posizione oppure cerca una città.");}else say("La mappa non è riuscita a caricarsi. Ricarica la pagina.");
 })();
