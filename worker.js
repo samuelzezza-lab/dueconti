@@ -89,6 +89,21 @@ async function offers(request) {
   upstream.searchParams.set("city", city);
   upstream.searchParams.set("sort", "price");
   upstream.searchParams.set("limit", "25");
+  const cache = caches.default;
+  const cacheKey = new Request(upstream.toString(), { method: "GET" });
+  const staleResponse = await cache.match(cacheKey);
+  const staleFallback = async () => {
+    if (!staleResponse) return null;
+    try {
+      const previous = await staleResponse.clone().json();
+      return json({ ...previous, fallback: true, fallback_message: "Fonte non disponibile: ultimi dati in cache." }, 200, {
+        "Cache-Control": "no-store",
+        "X-SpesaMeno-Fallback": "1"
+      });
+    } catch {
+      return null;
+    }
+  };
 
   try {
     const response = await fetch(upstream.toString(), {
@@ -100,6 +115,8 @@ async function offers(request) {
     });
 
     if (!response.ok) {
+      const fallback = await staleFallback();
+      if (fallback) return fallback;
       return json(
         {
           error: "source_unavailable",
@@ -113,10 +130,14 @@ async function offers(request) {
     }
 
     const data = await response.json();
-    return json({ ...data, source: "Prezzi in Vista", retrieved_at: new Date().toISOString() });
+    const result = json({ ...data, source: "Prezzi in Vista", retrieved_at: new Date().toISOString() });
+    await cache.put(cacheKey, result.clone());
+    return result;
   } catch {
+    const fallback = await staleFallback();
+    if (fallback) return fallback;
     return json(
-      { error: "source_unavailable", message: "Non è stato possibile contattare la fonte delle offerte." },
+      { error: "source_unavailable", message: "Non è stato possibile contattare la fonte delle offerte e non sono disponibili dati recenti in cache." },
       502,
       { "Cache-Control": "no-store" }
     );
