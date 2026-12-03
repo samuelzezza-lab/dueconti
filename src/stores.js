@@ -35,7 +35,7 @@
       const matches = snapshots.filter(entry => entry && Array.isArray(entry.stores) && entry.stores.length &&
         Number.isFinite(Number(entry.savedAt)) && now - Number(entry.savedAt) < 30 * 24 * 60 * 60 * 1000 &&
         Number(entry.radius) > 0 &&
-        (cityKey ? entry.cityKey === cityKey : entry.positionSource === "device" && entry.position &&
+        (cityKey ? entry.cityKey === cityKey || (entry.position && distance(position, entry.position) <= 1) : entry.positionSource === "device" && entry.position &&
           distance(position, entry.position) <= 1));
       matches.sort((a,b) => Number(b.savedAt) - Number(a.savedAt));
       const entry = matches[0];
@@ -155,7 +155,8 @@
         const time=data.retrieved_at?new Date(data.retrieved_at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"";
         say((data.count||0)+" punti vendita trovati · OpenStreetMap"+(time?" · aggiornati alle "+time:""),"success");
       }else if(localSnapshot || previousStores.length){
-        say("Nessun nuovo punto vendita restituito. Mantengo l’elenco salvato: puoi allargare il raggio o riprovare.","warning",true);
+        if(!localSnapshot && previousStores.length && previousPosition){initMap(previousPosition);renderStores(previousStores,{persist:false,radius});}
+        say("Nessun nuovo punto vendita restituito. Mantengo visibile l’ultimo elenco riuscito; puoi allargare il raggio o riprovare.","warning",true);
       }else{
         renderStores([],{persist:false,radius});
         say("Nessun punto vendita trovato nel raggio selezionato. Prova ad allargarlo o riprova.","warning",true);
