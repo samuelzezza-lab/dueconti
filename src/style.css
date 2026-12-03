@@ -498,3 +498,7 @@ input[type="checkbox"],input[type="radio"]{min-height:20px}
 .free-mission h2{margin:0 0 5px;color:#104b2b;font-size:19px;line-height:1.3}
 .free-mission p{margin:0;color:#203d2c;font-size:15px;line-height:1.65}
 @media(max-width:600px){.free-mission{padding:16px;gap:11px}.free-mission h2{font-size:18px}}
+
+.free-mission-share-text{margin-top:10px!important;padding-top:10px;border-top:1px solid #b6d2bd}
+.share-spesameno-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:12px;padding:11px 18px;border:2px solid #075f32;border-radius:9px;background:#075f32;color:#fff;font-size:15px;font-weight:850;cursor:pointer}
+.share-spesameno-btn:hover,.share-spesameno-btn:focus-visible{background:#064a28;color:#fff;outline:3px solid #f0c94a;outline-offset:2px}
