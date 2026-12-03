@@ -111,14 +111,13 @@ async function nearbyStores(request) {
     "https://overpass.kumi.systems/api/interpreter",
     "https://overpass.private.coffee/api/interpreter"
   ];
-  for (const endpoint of endpoints) {
-    for (let attempt = 0; attempt < 2; attempt++) {
+  for (const endpoint of [...endpoints, endpoints[0]]) {
       try {
         const response = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Accept": "application/json" },
           body: "data=" + encodeURIComponent(query),
-          signal: AbortSignal.timeout(9000)
+          signal: AbortSignal.timeout(8000)
         });
         if (!response.ok) continue;
         const data = await response.json();
@@ -127,13 +126,9 @@ async function nearbyStores(request) {
         if (!stores.length && data.elements.length) continue;
         const retrievedAt = new Date().toISOString();
         const payload = { stores, count: stores.length, radius_m: radius, source: "OpenStreetMap", retrieved_at: retrievedAt, cached_at: Date.now() };
-        const result = json(payload, 200, { "Cache-Control": "public, max-age=86400, s-maxage=604800" });
-        try { await cache.put(cacheKey, result.clone()); } catch {}
+        if (stores.length) {\n          const result = json(payload, 200, { "Cache-Control": "public, max-age=86400, s-maxage=604800" });\n          try { await cache.put(cacheKey, result.clone()); } catch {}\n        }
         return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Store-Source": "live" });
-      } catch {}
-    }
-  }
-  if (stale) {
+      } catch {}\n  }\n  if (stale) {
     try {
       const previous = await stale.json();
       const stores = Array.isArray(previous.stores) ? previous.stores.map(s => {
