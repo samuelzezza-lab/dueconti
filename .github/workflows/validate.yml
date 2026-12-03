@@ -175,7 +175,7 @@ jobs:
             const actual = matchSandbox.classifyOfferMatch({ name }, query);
             if (actual !== expected) throw new Error('Filtro anti-falso abbinamento: "' + name + '" per "' + query + '" atteso ' + expected + ', ottenuto ' + actual);
           }
-          if (!app.includes('allHaveValidOfficialMatch') || !app.includes('Da verificare / nessuna offerta pertinente trovata per:')) throw new Error('Trasparenza del totale completo/incompleto mancante');
+          for (const feature of ['function renderBasketComparison','Totale parziale · ','Manca prezzo per: ','Aggiungi prezzo','normalPrice(item)','Fonte: Prezzi in Vista','function fetchOpenPricesFallback']) { if (!app.includes(feature)) throw new Error('Nuova visualizzazione dei totali parziali/prezzi mancanti assente: ' + feature); }
           if (!app.includes('classifyOfferMatch(offer,item.name)==="primary"')) throw new Error('Il carrello deve usare solo offerte pertinenti primarie');
           console.log('Filtro anti-falso abbinamento: tazzine, aranciata, ciotole/colori e profumi esclusi; alimenti pertinenti mantenuti: OK');
           for (const feature of ['function applyOfferFilters','function classifyOfferMatch','function sortOfferMatches','Altri risultati che citano','Escludiamo oggetti non alimentari','Fonte: Prezzi in Vista','Segnala prezzo','Spesa divisa: prezzo più basso per ogni prodotto']) {
