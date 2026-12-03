@@ -435,3 +435,12 @@ input,select,button{min-height:44px}
 input[type="checkbox"],input[type="radio"]{min-height:20px}
 
 .ingredient-row-note{margin:8px 0 0;color:#43574a;font-size:12px;line-height:1.45}
+
+/* Additional contrast pass for smaller labels and data panels */
+.app-layout p,.app-layout li,.app-layout small,.app-layout label,.app-layout dt,.app-layout dd{color:#35483b}
+.app-layout .photo-welcome p{color:#344b3b}
+.app-layout .source-points p,.app-layout .stores-status,.app-layout .stores-empty,.app-layout .stores-results-heading span,.app-layout .stores-attribution,.app-layout .list-empty,.app-layout .basket-partial-card p,.app-layout .basket-saving{color:#35483b}
+.app-layout .eyebrow,.app-layout .feature-overline,.app-layout .home-help-kicker{font-size:12px}
+.app-layout .offer-meta,.app-layout .offer-store,.app-layout .offer-validity,.app-layout .offer-condition{font-size:13px}
+.app-layout .source-badge{font-size:11px}
+.app-layout .results-head span,.app-layout .results-note,.app-layout .results-caption{font-size:13px}
