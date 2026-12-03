@@ -540,3 +540,7 @@ input[type="checkbox"],input[type="radio"]{min-height:20px}
 .stores-results-heading span,.stores-empty{color:#35483b}
 .store-result p,.store-result-actions a{color:#35483b}
 .basket-compare-summary p,.basket-store-count,.basket-partial-card p,.basket-compare-note,.basket-howto article p,.basket-howto-note{color:#35483b}
+
+
+input::placeholder,textarea::placeholder{color:#526458;opacity:1}
+.offer-price{color:#06752a}
