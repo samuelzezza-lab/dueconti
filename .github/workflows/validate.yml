@@ -45,6 +45,10 @@ jobs:
           test -s src/guide-discount-supermercati.html
           test -s src/guide-etichette-scadenze.html
           test -s src/consigli-faq.html
+          test -s src/ricette-cene-fuorisede.html
+          test -s src/guida-frigo-anti-spreco.html
+          test -s src/schiscetta-economica.html
+          test -s src/dispensa-salva-cena.html
           test -s src/quanto-costa-il-piatto.html
           test -s src/piatto.js
           grep -q 'html_handling = "auto-trailing-slash"' wrangler.toml
@@ -56,7 +60,7 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('node:fs');
-          const routes = new Set(['chi-siamo','come-funziona','contatti','privacy-policy','cookie-policy','termini-e-condizioni','guide','guide-prezzo-al-chilo','guide-spesa-settimanale','guide-discount-supermercati','guide-etichette-scadenze','consigli-faq','quanto-costa-il-piatto']);
+          const routes = new Set(['chi-siamo','come-funziona','contatti','privacy-policy','cookie-policy','termini-e-condizioni','guide','guide-prezzo-al-chilo','guide-spesa-settimanale','guide-discount-supermercati','guide-etichette-scadenze','consigli-faq','ricette-cene-fuorisede','guida-frigo-anti-spreco','schiscetta-economica','dispensa-salva-cena','fonti','quanto-costa-il-piatto']);
           const files = fs.readdirSync('src').filter(name => name.endsWith('.html') && !['privacy.html','termini.html'].includes(name));
           for (const file of files) {
             const html = fs.readFileSync('src/' + file, 'utf8');
@@ -78,7 +82,7 @@ jobs:
           }
           const navPages = files;
           const primary = ['href="/"','href="/offerte.html"','href="/supermercati.html"','href="/lista.html"','href="/quanto-costa-il-piatto"','href="/guide"'];
-          const footer = ['href="/chi-siamo"','href="/come-funziona"','href="/guide"','href="/contatti"','href="/privacy-policy"','href="/cookie-policy"','href="/termini-e-condizioni"','Gestisci preferenze cookie'];
+          const footer = ['href="/chi-siamo"','href="/fonti"','href="/guide"','href="/contatti"','href="/privacy-policy"','href="/cookie-policy"','href="/termini-e-condizioni"','Gestisci preferenze cookie'];
           for (const file of navPages) {
             const html = fs.readFileSync('src/' + file, 'utf8');
             const nav = html.match(/<nav class="side-nav"[\s\S]*?<\/nav>/)?.[0] || '';
@@ -107,6 +111,7 @@ jobs:
           const compliance = read('src/compliance.js');
           const plate = read('src/quanto-costa-il-piatto.html');
           const plateJs = read('src/piatto.js');
+          for (const file of ['ricette-cene-fuorisede.html','guida-frigo-anti-spreco.html','schiscetta-economica.html','dispensa-salva-cena.html']) { const page=read('src/'+file); if (!page.includes('Ingredienti necessari') || !page.includes('data-add-ingredients') || !page.includes('<h1')) throw new Error('Contenuto ricetta o CTA ingredienti mancante: '+file); }
           const cards = (home.match(/class="feature-card/g) || []).length;
           if (cards !== 5) throw new Error('La Home deve avere esattamente cinque riquadri cliccabili; trovati: ' + cards);
           for (const label of ['Confronta prezzi e offerte','Supermercati vicini','Lista della spesa','Quanto costa il piatto','Guide al risparmio']) {
@@ -114,7 +119,7 @@ jobs:
           }
           if (home.includes('share-spesameno-btn') || app.includes('basket-share-button') || app.includes('shareButton')) throw new Error('È rimasta una vecchia azione di condivisione non approvata');
           if (!offers.includes('id="offer-category"') || !offers.includes('id="offer-sort"') || !offers.includes('id="offer-show-secondary"')) throw new Error('Filtri offerte mancanti');
-          for (const feature of ['function parseUnitMeasure','function unitPriceInfo','function bestUnitOffers','Più conveniente al ','unit-compare-note','basket-unit-price']) { if (!app.includes(feature)) throw new Error('Calcolo prezzo unitario/convenienza mancante: ' + feature); }
+          for (const feature of ['function addRecipeIngredients','document.querySelectorAll("[data-add-ingredients]")','function parseUnitMeasure','function unitPriceInfo','function bestUnitOffers','Più conveniente al ','unit-compare-note','basket-unit-price']) { if (!app.includes(feature)) throw new Error('Calcolo prezzo unitario/convenienza mancante: ' + feature); }
           const vm = require('node:vm');
           const start = app.indexOf('function parseUnitMeasure(');
           const end = app.indexOf('function normalizeProductText(', start);
