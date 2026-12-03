@@ -33,7 +33,7 @@ function renderList(){
 async function fetchOpenPricesFallback(query,city){
  try{
   const url=new URL(OPEN_PRICES_API,location.origin);url.searchParams.set("query",query);if(city)url.searchParams.set("city",city);
-  const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(6500)});
+  const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(8500)});
   if(!response.ok||!response.headers.get("content-type")?.includes("application/json"))return null;
   const data=await response.json();
   const price=data?.normal_price;
