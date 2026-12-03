@@ -166,7 +166,7 @@ jobs:
           if (!app.includes('allHaveValidOfficialMatch') || !app.includes('Da verificare / nessuna offerta pertinente trovata per:')) throw new Error('Trasparenza del totale completo/incompleto mancante');
           if (!app.includes('classifyOfferMatch(offer,item.name)==="primary"')) throw new Error('Il carrello deve usare solo offerte pertinenti primarie');
           console.log('Filtro anti-falso abbinamento: tazzine, aranciata, ciotole/colori e profumi esclusi; alimenti pertinenti mantenuti: OK');
-          for (const feature of ['function applyOfferFilters','function classifyOfferMatch','function sortOfferMatches','Altri risultati che citano','tortellini al parmigiano','Fonte: Prezzi in Vista','Segnala prezzo','Spesa divisa: prezzo più basso per ogni prodotto']) {
+          for (const feature of ['function applyOfferFilters','function classifyOfferMatch','function sortOfferMatches','Altri risultati che citano','Escludiamo oggetti non alimentari','Fonte: Prezzi in Vista','Segnala prezzo','Spesa divisa: prezzo più basso per ogni prodotto']) {
             if (!app.includes(feature)) throw new Error('Funzione offerte/carrello mancante: ' + feature);
           }
           if (!worker.includes('fallback: true') || !worker.includes('cache.put(cacheKey')) throw new Error('Cache e fallback offerte non configurati');
