@@ -114,3 +114,78 @@ body{background:var(--app-bg);color:var(--app-text)}
 @media(max-width:900px){.app-layout{grid-template-columns:215px minmax(0,1fr)}.sidebar{padding-inline:12px}.workspace{padding-inline:25px}.feature-grid{grid-template-columns:1fr 1fr}.feature-card:last-child{grid-column:1/-1}.list-workspace{grid-template-columns:1fr}.list-aside{display:none}}
 @media(max-width:650px){.app-layout{display:block}.sidebar{position:fixed;left:0;top:0;width:270px;transform:translateX(-105%);box-shadow:12px 0 35px rgba(0,0,0,.08);transition:transform .2s}.sidebar.sidebar-open{transform:translateX(0)}.mobile-menu{display:block;border:0;background:transparent;color:#31503b;font-size:22px;cursor:pointer}.app-topbar{height:58px;padding:0 17px;justify-content:flex-start;gap:13px}.topbar-right{margin-left:auto}.workspace{padding:27px 16px 20px}.welcome-row{align-items:flex-start;margin-bottom:20px}.welcome-row h1{font-size:28px}.welcome-row p{font-size:12px;line-height:1.6}.date-chip{display:none}.search-panel,.list-main-card{padding:16px}.search-panel-heading{align-items:flex-start}.live-label{display:none}.main-search{grid-template-columns:1fr 105px;gap:8px}.main-search>input{grid-column:1/-1}.city-field{height:48px}.search-btn{height:48px}.search-suggestions{gap:6px}.search-suggestions>span{width:100%}.feature-grid{grid-template-columns:1fr}.feature-card:last-child{grid-column:auto}.feature-card{min-height:145px}.trust-strip{align-items:flex-start;flex-wrap:wrap}.trust-strip>a{margin-left:42px}.result-grid{grid-template-columns:1fr}.info-grid{grid-template-columns:1fr}.app-footer{flex-direction:column}.list-add-form{flex-wrap:wrap}.list-add-form input{flex-basis:100%}.list-add-form button{height:42px}.breadcrumb{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.feature-card,.sidebar{transition:none}}
+
+
+/* Warm, photographic and accessible SpesaMeno refresh */
+.photo-welcome{
+ position:relative;isolation:isolate;overflow:hidden;min-height:218px;
+ padding:27px 30px;margin:0 0 25px;border:1px solid #e4ebe2;border-radius:18px;
+ background-color:#f5faf2;
+ background-image:linear-gradient(90deg,rgba(247,251,246,.99) 0%,rgba(247,251,246,.96) 39%,rgba(247,251,246,.76) 58%,rgba(247,251,246,.16) 100%),url("https://images.unsplash.com/photo-1753354868403-bb9e04e74668?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=80&w=1800");
+ background-position:center,right 42%;background-size:cover;
+ box-shadow:0 7px 22px rgba(34,75,43,.055)
+}
+.photo-welcome h1,.photo-welcome p,.photo-welcome .eyebrow{position:relative;z-index:1}
+.photo-welcome h1{max-width:620px;font-size:clamp(30px,3.2vw,42px)}
+.photo-welcome p{max-width:520px;color:#405849;font-size:16px;line-height:1.6}
+.photo-welcome .eyebrow{color:#176b3e;font-size:12px;letter-spacing:1.1px}
+.photo-welcome .date-chip{align-self:flex-start;background:rgba(255,255,255,.92)}
+/* Comfortable controls and clearer type, especially for older visitors */
+body{font-size:16px}
+.side-link{min-height:48px;font-size:15px;gap:14px}
+.side-link>span{font-size:20px}
+.side-label{font-size:11px}
+.sidebar-tip b{font-size:14px}.sidebar-tip p{font-size:13px;line-height:1.65}
+.breadcrumb{font-size:13px}
+.welcome-row p{font-size:16px}
+.search-panel{padding:27px}
+.search-panel h2,.list-main-head h2{font-size:19px}
+.search-panel-heading p,.list-main-head p{font-size:14px}
+.main-search{grid-template-columns:minmax(0,1fr) 175px 165px;gap:12px}
+.main-search>input,.city-field input{font-size:16px}
+.main-search>input{height:56px;padding-inline:16px}
+.city-field{padding-inline:13px}
+.city-field span{font-size:11px}
+.city-field input{height:27px}
+.search-btn{height:56px;font-size:15px;border-radius:10px}
+.search-suggestions{gap:10px}
+.search-suggestions>span{font-size:13px}
+.search-suggestions button{padding:9px 14px;font-size:13px}
+.feature-card{min-height:185px;padding:22px}
+.feature-card h3{font-size:20px}
+.feature-card p{font-size:14px;line-height:1.6}
+.feature-overline{font-size:10px}
+.content-heading h2{font-size:24px}
+.trust-strip b{font-size:14px}.trust-strip p{font-size:13px;line-height:1.6}
+.app-footer{font-size:12px}
+.list-add-form input{height:54px;font-size:16px}
+.list-add-form button{min-height:54px;font-size:14px}
+.shopping-items label{font-size:15px}
+.shopping-items li{padding:15px 5px}
+.quiet-button,.text-btn{font-size:13px;padding:10px 13px}
+.info-grid h2{font-size:19px}.info-grid p,.notice-panel p{font-size:14px}
+@media(max-width:900px){
+ .main-search{grid-template-columns:minmax(0,1fr) 155px 145px}
+ .photo-welcome{background-position:center,right center}
+}
+@media(max-width:650px){
+ .photo-welcome{min-height:220px;padding:22px 18px;border-radius:15px;background-image:linear-gradient(90deg,rgba(247,251,246,.97) 0%,rgba(247,251,246,.91) 60%,rgba(247,251,246,.58) 100%),url("https://images.unsplash.com/photo-1753354868507-729241ac48eb?auto=format&fit=crop&fm=jpg&ixlib=rb-4.1.0&q=80&w=1200");background-position:center,right center}
+ .photo-welcome h1{font-size:30px;max-width:95%}
+ .photo-welcome p{font-size:15px;max-width:95%}
+ .photo-welcome .eyebrow{font-size:11px}
+ .workspace{padding-top:18px}
+ .welcome-row{margin-bottom:20px}
+ .side-link{min-height:52px;font-size:16px}
+ .main-search{grid-template-columns:minmax(0,1fr) 112px;gap:9px}
+ .main-search>input{height:56px}
+ .city-field,.search-btn{height:54px}
+ .search-btn{font-size:14px}
+ .search-suggestions button{min-height:40px;padding:9px 13px;font-size:14px}
+ .search-panel{padding:18px}
+ .feature-card{min-height:158px}
+ .feature-card p{font-size:14px}
+}
+@media(max-width:390px){
+ .photo-welcome{padding:19px 15px}
+ .photo-welcome h1{font-size:27px}
+}
