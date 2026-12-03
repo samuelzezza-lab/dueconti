@@ -5,7 +5,7 @@ SpesaFacile è un servizio informativo per cercare offerte, confrontare prezzi, 
 ## Funzioni principali
 
 - Ricerca di offerte per prodotto e città tramite la fonte esterna Prezzi in Vista.
-- Mappa dei supermercati e dei discount tramite OpenStreetMap e Overpass.
+- Mappa dei supermercati e dei discount tramite Google Places API lato Worker, con fallback OpenStreetMap/Overpass.
 - Lista della spesa salvata nel browser, con confronto delle offerte disponibili per insegna.
 - Calcolatore **Quanto costa il piatto**: quantità e prezzi degli ingredienti, consumo stimato di gas o elettricità e costo per porzione.
 - Guide al risparmio, consigli pratici, FAQ e pagine istituzionali.
@@ -73,10 +73,13 @@ Dal modulo "Segnala prezzo", i dettagli strutturati sono validati e salvati sul 
 
 ## Ricerca supermercati e modalità di riserva
 
-La ricerca dei punti vendita usa più istanze pubbliche Overpass/OpenStreetMap in sequenza, con timeout per singolo tentativo. Il Worker conserva l'ultimo risultato non vuoto nella Cache API e lo restituisce come fallback esplicitamente marcato quando le fonti non rispondono. Il browser mantiene inoltre fino a 12 elenchi locali per città/area, con coordinate, insegna, indirizzo, link OSM e data di aggiornamento; gli elenchi locali scadono dopo 30 giorni e vengono mostrati come salvati, mai come aggiornati in tempo reale. I dati locali sono un aiuto di continuità, non una garanzia che il negozio sia ancora aperto o che i dettagli siano attuali.
+La ricerca dei punti vendita controlla prima la Cache API Cloudflare per città/zona (12 ore). Se la cache non è valida, il Worker interroga Google Places API Text Search con chiave segreta server-side e FieldMask limitato a ID, nome, indirizzo formattato, coordinate e tipi. Se Google non risponde o non restituisce risultati, usa più istanze Overpass/OpenStreetMap in sequenza. Non sovrascrive una cache non vuota con risultati vuoti e può restituire l’ultimo elenco riuscito come fallback. Il browser mantiene fino a 12 elenchi locali per città/area, validi 24 ore, con coordinate, insegna, indirizzo, fonte e data di aggiornamento. I dati salvati sono un aiuto di continuità, non una garanzia che il negozio sia ancora aperto o che i dettagli siano attuali.
 
-I punti vendita ottenuti vengono anche pubblicati nella chiave locale `spesafacile-store-map-v1`, utilizzata dall'abbinamento prudente delle insegne nelle schede delle offerte. La mappa continua a costruire marker e popup con testo DOM e `textContent`, senza inserire markup ricevuto dalle fonti.
+I punti vendita ottenuti vengono anche pubblicati nella chiave locale `spesafacile-store-map-v1`, utilizzata dall’abbinamento prudente delle insegne nelle schede delle offerte. Se l’offerta contiene già un indirizzo diretto, viene preferito; altrimenti il sito cerca un’insegna corrispondente nella stessa città e mostra l’indirizzo solo quando l’abbinamento è sufficientemente univoco. La mappa continua a costruire marker e popup con testo DOM e `textContent`, senza inserire markup ricevuto dalle fonti.
 
 ## Confronto del prezzo al kg e al litro
 
 Le offerte mostrano il prezzo normalizzato per kg, litro o pezzo quando il formato è riconoscibile. Tra offerte dello stesso risultato vengono evidenziati i formati con il prezzo unitario più basso; nel confronto carrello il dato viene mostrato per ogni prodotto e insegna. Formati diversi si confrontano solo se condividono la stessa unità (kg con kg, litri con litri, pezzi con pezzi). Se il formato manca o usa unità diverse, il sito non inventa una conversione. Il calcolo divide il prezzo della confezione per la quantità dichiarata e rifiuta quantità non positive o non valide.
+
+
+Per attivare Google Places, configurare `GOOGLE_PLACES_API_KEY` come **Worker Secret** nel progetto Cloudflare (`npx wrangler secret put GOOGLE_PLACES_API_KEY` oppure Dashboard → Workers & Pages → `fudget` → Settings → Variables and Secrets). Non inserirla in `src/`, nel frontend o nel repository. Abilitare Places API (New) e la fatturazione sul progetto Google Cloud; limitare la chiave alle API necessarie e, se possibile, alle richieste server-side. Il Worker usa Text Search con `X-Goog-FieldMask` mirato e non restituisce mai la chiave al browser.
