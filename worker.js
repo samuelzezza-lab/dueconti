@@ -74,7 +74,7 @@ function normalizeOffer(item) {
   const textFields = {
     name: 180, product_name: 180, title: 180, product: 180, description: 240,
     size: 80, format: 80, formatted_size: 80, brand: 100, marca: 100,
-    chain: 100, retailer: 100, store: 100, supermarket: 100, brand_store: 100,\n    address: 240, store_address: 240, retailer_address: 240, branch_address: 240, outlet_address: 240, store_location: 180, store_city: 100, municipality: 100, city: 100,
+    chain: 100, retailer: 100, retailer_name: 100, store: 100, store_name: 100, supermarket: 100, brand_store: 100,\n    address: 240, store_address: 240, retailer_address: 240, branch_address: 240, outlet_address: 240, store_location: 180, store_city: 100, municipality: 100, city: 100,
     valid_until: 60, end_date: 60, expires_at: 60, validity: 60, date_to: 60,
     category: 80, category_name: 80, department: 80, family: 80, product_category: 80
   };
@@ -173,7 +173,6 @@ async function offers(request) {
     encodeURIComponent(normalizedQuery) + "/" + encodeURIComponent(normalizedCity));
   const cache = caches.default;
   let cachedResponse = null;
-  let expiredResponse = null;
   try {
     cachedResponse = await cache.match(cacheKey);
     if (cachedResponse) {
@@ -185,7 +184,6 @@ async function offers(request) {
           "Cache-Control": "no-store", "X-SpesaFacile-Cache": "HIT"
         });
       }
-      expiredResponse = cachedResponse;
       await cache.delete(cacheKey);
       cachedResponse = null;
     }
