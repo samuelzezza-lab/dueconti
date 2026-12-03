@@ -519,3 +519,24 @@ input[type="checkbox"],input[type="radio"]{min-height:20px}
 .editorial-intro{color:#405548}
 @media(max-width:900px){.home-five-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.home-five-grid{grid-template-columns:1fr}.home-five-grid .feature-card{min-height:140px}.offer-filter-row{display:grid;grid-template-columns:1fr}.offer-filter-row label{min-width:0}}
+
+
+/* Final text contrast pass on light surfaces */
+.app-footer{color:#35483b;font-size:12px}
+.app-footer a{color:#075f32;font-weight:650}
+.app-footer .footer-links{gap:12px 18px}
+.results-head span,.results-caption,.benchmark-card span{color:#405548}
+.empty-state,.loading-state,.error-state{color:#35483b}
+.search-suggestions>span{color:#405548;font-size:12px}
+.search-suggestions button{color:#294536;font-size:12px}
+.search-suggestions button:hover{border-color:#6b9b76;color:#075f32}
+.date-chip,.feature-arrow{color:#075f32}
+.quiet-button{color:#294536}
+.shopping-items label.checked span{color:#526458}
+.remove-item{color:#8a3c32}
+.list-empty{color:#35483b}
+.list-aside p,.info-grid p,.notice-panel p{color:#35483b}
+.stores-status{color:#35483b}
+.stores-results-heading span,.stores-empty{color:#35483b}
+.store-result p,.store-result-actions a{color:#35483b}
+.basket-compare-summary p,.basket-store-count,.basket-partial-card p,.basket-compare-note,.basket-howto article p,.basket-howto-note{color:#35483b}
