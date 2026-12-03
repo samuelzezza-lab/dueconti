@@ -157,7 +157,7 @@ jobs:
           const stores = fs.readFileSync('src/stores.js', 'utf8');
           const compliance = fs.readFileSync('src/compliance.js', 'utf8');
           const contact = fs.readFileSync('src/contatti.html', 'utf8');
-          for (const header of ['Content-Security-Policy', 'X-Content-Type-Options', 'Referrer-Policy', 'X-Frame-Options', 'Permissions-Policy']) {
+          for (const header of ['Content-Security-Policy', 'X-Content-Type-Options', 'Referrer-Policy', 'X-Frame-Options', 'Strict-Transport-Security', 'Permissions-Policy']) {
             if (!worker.includes(header)) throw new Error('Header di sicurezza mancante: ' + header);
           }
           for (const feature of ['AbortSignal.timeout', 'normalizeOffer', 'normalizeStore', 'safeExternalUrl']) {
