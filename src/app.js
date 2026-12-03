@@ -2,7 +2,7 @@ const API_BASE="/api/offers";
 const $=(s,r=document)=>r.querySelector(s);
 const listKey="spesameno-list-v1";
 const cityKey="spesameno-city-v1";
-const state={list:loadList(),toastTimer:null,comparing:false};
+const state={list:loadList(),toastTimer:null,comparing:false,lastOffers:[],lastQuery:'',lastCity:'',lastData:{}};
 function loadList(){try{const v=JSON.parse(localStorage.getItem(listKey)||"[]");return Array.isArray(v)?v.filter(x=>x&&typeof x.name==="string").slice(0,100).map(x=>({...x,quantity:Math.max(1,Math.min(99,Number(x.quantity)||1))})):[]}catch{return[]}}
 function saveList(){try{localStorage.setItem(listKey,JSON.stringify(state.list))}catch{}}
 function toast(message){const el=$("#toast");if(!el)return;el.textContent=message;el.classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove("show"),2400)}
@@ -39,11 +39,30 @@ function parseUnitMeasure(size){
  if(unit==="lt")unit="l";
  return {amount,unit};
 }
-function renderOffers(items,query,city,data){
- const root=$("#results");if(!root)return;root.replaceChildren();
+function offerCategory(item){return String(val(item,["category","category_name","department","family","product_category"])||"").trim()||"Altro"}
+function updateOfferCategoryOptions(){
+ const select=$("#offer-category");if(!select)return;
+ const previous=select.value,categories=[...new Set(state.lastOffers.map(offerCategory))].sort((a,b)=>a.localeCompare(b,"it"));
+ select.replaceChildren(new Option("Tutte le categorie",""));
+ categories.forEach(category=>select.add(new Option(category,category)));
+ if(categories.includes(previous))select.value=previous;
+}
+function applyOfferFilters(){
+ const category=$("#offer-category")?.value||"",sort=$("#offer-sort")?.value||"price-asc";
+ let items=state.lastOffers.filter(item=>!category||offerCategory(item)===category);
+ const price=item=>parsePrice(val(item,["price_eur","price","offer_price","current_price","amount","bestPrice"]));
+ if(sort==="price-asc")items.sort((a,b)=>(price(a)??Infinity)-(price(b)??Infinity));
+ if(sort==="price-desc")items.sort((a,b)=>(price(b)??-Infinity)-(price(a)??-Infinity));
+ if(sort==="name")items.sort((a,b)=>String(val(a,["name","product_name","title","product"])||"").localeCompare(String(val(b,["name","product_name","title","product"])||""),"it"));
+ renderOffers(items,state.lastQuery,state.lastCity,state.lastData,true);
+}
+function renderOffers(items,query,city,data,filtered=false){
+ const root=$("#results");if(!root)return;
+ if(!filtered){state.lastOffers=items.slice();state.lastQuery=query;state.lastCity=city;state.lastData=data;updateOfferCategoryOptions()}
+ root.replaceChildren();
  const head=document.createElement("div");head.className="results-head";
  const title=document.createElement("b");title.textContent=items.length?"Risultati per “"+query+"”":"Nessuna offerta trovata";
- const total=document.createElement("span");total.textContent=city+" · "+(data.total??items.length)+" risultati";head.append(title,total);root.append(head);
+ const total=document.createElement("span");total.textContent=city+" · "+(data.total??items.length)+" risultati";head.append(title,total);root.append(head);const sourceNote=document.createElement("p");sourceNote.className="results-note";const fetched=data.retrieved_at?new Date(data.retrieved_at).toLocaleString("it-IT"):"data non fornita";sourceNote.textContent="Fonte: "+(data.source||"Prezzi in Vista")+" · Consultazione: "+fetched+".";root.append(sourceNote);if(data.fallback){const fallbackNote=document.createElement("p");fallbackNote.className="results-note";fallbackNote.textContent="La fonte non ha risposto: sono mostrati gli ultimi dati disponibili in cache, non un aggiornamento in tempo reale.";root.append(fallbackNote)}
  if(data.typical_price?.price_eur!=null){const b=document.createElement("div");b.className="benchmark-card";const label=document.createElement("span");label.textContent="PREZZO TIPICO NEI VOLANTINI";const amount=document.createElement("strong");amount.textContent=money(data.typical_price.price_eur)+(data.typical_price.per?" / "+data.typical_price.per:"");b.append(label,amount);root.append(b)}
  if(!items.length){const empty=document.createElement("div");empty.className="empty-state";const strong=document.createElement("b");strong.textContent="Non abbiamo trovato offerte per questa ricerca";const p=document.createElement("p");p.textContent="Prova con un termine più generico o verifica il nome del prodotto e la città.";empty.append(strong,p);root.append(empty);return}
  const grid=document.createElement("div");grid.className="offer-grid result-grid";
@@ -57,7 +76,7 @@ function renderOffers(items,query,city,data){
   info.append(h,meta,price);if(unitLine.textContent)info.append(unitLine);info.append(store,validity);
   const actions=document.createElement("div");actions.className="offer-actions";const badge=document.createElement("span");badge.className="source-badge";badge.textContent="OFFERTA";
   const add=document.createElement("button");add.type="button";add.className="add-offer";add.textContent="+ Carrello";add.addEventListener("click",()=>addItem(h.textContent+(size?" "+size:"")));actions.append(badge,add);
-  const url=val(item,["url","link","source_url"]);if(typeof url==="string"&&/^https?:\/\//i.test(url)){const link=document.createElement("a");link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Fonte ↗";link.className="offer-validity";actions.append(link)}const report=document.createElement("a");report.className="offer-validity";report.textContent="Segnala un errore";report.href="/contatti?tipo="+encodeURIComponent("Segnalazione prezzo")+"&prodotto="+encodeURIComponent(h.textContent+(size?" "+size:""))+"&negozio="+encodeURIComponent(store.textContent)+"&prezzo="+encodeURIComponent(price.textContent);actions.append(report);
+  const url=val(item,["url","link","source_url"]);const link=document.createElement("a");link.href=(typeof url==="string"&&/^https?:\/\//i.test(url))?url:"https://www.prezzinvista.it/";link.target="_blank";link.rel="noopener noreferrer";link.textContent="Fonte: Prezzi in Vista ↗";link.className="offer-validity";actions.append(link);const report=document.createElement("a");report.className="offer-validity";report.textContent="Segnala un errore";report.href="/contatti?tipo="+encodeURIComponent("Segnalazione prezzo")+"&prodotto="+encodeURIComponent(h.textContent+(size?" "+size:""))+"&negozio="+encodeURIComponent(store.textContent)+"&prezzo="+encodeURIComponent(price.textContent);actions.append(report);
   card.append(icon,info,actions);grid.append(card);
  });
  root.append(grid);const note=document.createElement("p");note.className="results-note";note.textContent="Prezzi e disponibilità possono variare per punto vendita. Verifica sempre fonte, date e condizioni prima dell'acquisto.";root.append(note);
@@ -141,6 +160,7 @@ const addForm=$("#add-form");if(addForm)addForm.addEventListener("submit",e=>{e.
 const clear=$("#clear-list");if(clear)clear.addEventListener("click",()=>{state.list=[];saveList();renderList();toast("Carrello svuotato.")});
 const copy=$("#copy-list");if(copy)copy.addEventListener("click",async()=>{if(!state.list.length){toast("Il carrello è vuoto.");return}const text="La mia spesa\n"+state.list.map(x=>(x.checked?"☑ ":"☐ ")+x.name+" × "+(x.quantity||1)).join("\n");try{await navigator.clipboard.writeText(text);toast("Lista copiata.")}catch{toast("Copia non disponibile su questo browser.")}});
 const compareButton=$("#compare-basket");if(compareButton)compareButton.addEventListener("click",compareBasket);
+const categoryFilter=$("#offer-category"),sortFilter=$("#offer-sort");if(categoryFilter)categoryFilter.addEventListener("change",applyOfferFilters);if(sortFilter)sortFilter.addEventListener("change",applyOfferFilters);
 const basketCity=$("#basket-city");if(basketCity){try{basketCity.value=localStorage.getItem(cityKey)||""}catch{}basketCity.addEventListener("change",()=>{try{localStorage.setItem(cityKey,basketCity.value.trim())}catch{}})}
 const menu=$(".menu-toggle"),sidebar=$(".sidebar");if(menu&&sidebar)menu.addEventListener("click",()=>{const open=menu.getAttribute("aria-expanded")!=="true";menu.setAttribute("aria-expanded",String(open));menu.textContent=open?"×":"☰";sidebar.classList.toggle("sidebar-open",open)});
 const shareButton=$("#share-spesameno");if(shareButton)shareButton.addEventListener("click",async()=>{const shareData={title:"SpesaMeno",text:"SpesaMeno è gratuito: cerca offerte, confronta i prezzi e organizza la spesa. Condividilo per aiutare altre famiglie e far crescere il progetto!",url:window.location.origin};try{if(navigator.share){await navigator.share(shareData)}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(shareData.text+" "+shareData.url);toast("Link e messaggio copiati: condividili con chi vuoi.")}else{toast("La condivisione non è disponibile su questo dispositivo.")}}catch(error){if(error?.name!=="AbortError")toast("Non è stato possibile condividere. Riprova.")}});
