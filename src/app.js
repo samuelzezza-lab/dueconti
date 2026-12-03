@@ -39,6 +39,17 @@ function parseUnitMeasure(size){
  if(unit==="lt")unit="l";
  return {amount,unit};
 }
+function normalizeProductText(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ")}
+function offerName(item){return String(val(item,["name","product_name","title","product","description"])||"")}
+function classifyOfferMatch(item,query){
+ const q=normalizeProductText(query),name=normalizeProductText(offerName(item));
+ if(!q||!name||!name.includes(q))return "other";
+ if(/\b(tortellini|ravioli|pasta|sugo|biscotti|patatine|snack|piatto pronto|pizza|cracker|grissini|taralli|salsa|crema|gelato|yogurt|bevanda|barretta|risotto|lasagne|gnocchi)\b/.test(q))return "primary";
+ const at=name.indexOf(q),before=name.slice(0,at).trim().split(" ");
+ const connectors=["al","allo","alla","alle","agli","ai","a","del","dello","della","delle","degli","dei","di","con","gusto","sapore","aroma","aromatizzato","aromatizzata","ripieno","ripiena","ripieni","ripiene"];
+ return connectors.includes(before[before.length-1])?"secondary":"primary";
+}
+function sortOfferMatches(items,query){const rank={primary:0,secondary:1,other:2};return items.slice().sort((a,b)=>rank[classifyOfferMatch(a,query)]-rank[classifyOfferMatch(b,query)]||offerName(a).localeCompare(offerName(b),"it"))}
 function offerCategory(item){
  const explicit=String(val(item,["category","category_name","department","family","product_category"])||"").trim();
  if(explicit)return explicit;
@@ -64,7 +75,7 @@ function updateOfferCategoryOptions(){
 }
 function applyOfferFilters(){
  const category=$("#offer-category")?.value||"",sort=$("#offer-sort")?.value||"price-asc";
- let items=state.lastOffers.filter(item=>!category||offerCategory(item)===category);
+ let items=sortOfferMatches(state.lastOffers.filter(item=>!category||offerCategory(item)===category),state.lastQuery);
  const price=item=>parsePrice(val(item,["price_eur","price","offer_price","current_price","amount","bestPrice"]));
  if(sort==="price-asc")items.sort((a,b)=>(price(a)??Infinity)-(price(b)??Infinity));
  if(sort==="price-desc")items.sort((a,b)=>(price(b)??-Infinity)-(price(a)??-Infinity));
@@ -154,7 +165,7 @@ function renderBasketComparison(groups,items,city,failed){
   const title=document.createElement("h3");title.className="basket-partial-title";title.textContent="Altre alternative (carrello incompleto)";root.append(title);
   partial.forEach(g=>{const card=document.createElement("article");card.className="basket-partial-card";const h=document.createElement("b");h.textContent=g.name;const p=document.createElement("p");p.textContent="Offerte trovate per "+g.rows.length+" prodotti su "+items.length+". Non mostriamo un totale perché mancano alcuni articoli.";card.append(h,p);root.append(card)});
  }
- const note=document.createElement("p");note.className="basket-compare-note";note.textContent="Attenzione: le offerte vengono abbinate tramite la ricerca testuale, non tramite codice a barre. Marca, formato e quantità potrebbero non essere identici; controlla ogni riga prima di considerare il totale come definitivo. Il confronto è per insegna/punto vendita indicato dalla fonte, non garantisce disponibilità nel negozio fisico.";root.append(note);
+ const note=document.createElement("p");note.className="basket-compare-note";note.textContent="Attenzione: le offerte vengono abbinate tramite la ricerca testuale, non tramite codice a barre. Escludiamo dal confronto i risultati in cui il prodotto cercato compare soltanto come gusto, condimento o ripieno (per esempio tortellini al parmigiano). Marca, formato e quantità potrebbero non essere identici: controlla ogni riga prima di considerare definitivo il totale. Il confronto è per insegna/punto vendita indicato dalla fonte e non garantisce disponibilità nel negozio fisico.";root.append(note);
  if(failed){const warn=document.createElement("p");warn.className="basket-compare-note";warn.textContent=failed+" ricerche non hanno risposto correttamente.";root.append(warn)}
 }
 async function compareBasket(){
@@ -173,7 +184,7 @@ async function compareBasket(){
     try{
      const url=new URL(API_BASE,location.origin);url.searchParams.set("query",item.name);url.searchParams.set("city",city);
      const response=await fetch(url,{headers:{Accept:"application/json"}});if(!response.ok)throw new Error("source");
-     const data=await response.json();const offers=getItems(data);
+     const data=await response.json();const offers=getItems(data).filter(offer=>classifyOfferMatch(offer,item.name)!=="secondary");
      offers.forEach(offer=>{
       const rawPrice=val(offer,["price_eur","price","offer_price","current_price","amount","bestPrice"]),price=parsePrice(rawPrice);
       const retailer=String(val(offer,["store","supermarket","retailer","chain","brand_store"])||"").trim();
