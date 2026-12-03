@@ -157,6 +157,16 @@ jobs:
           const stores = fs.readFileSync('src/stores.js', 'utf8');
           const compliance = fs.readFileSync('src/compliance.js', 'utf8');
           const contact = fs.readFileSync('src/contatti.html', 'utf8');
+          for (const feature of ['spesafacile-user-prices-v1', 'saveUserPrice', 'getSavedUserPrice', 'Prezzo inserito da te', 'Segnalato da te', 'Totale con prezzi disponibili']) {
+            if (!app.includes(feature)) throw new Error('Secondo canale prezzi nel carrello mancante: ' + feature);
+          }
+          for (const feature of ['reported-price-fields', 'reported_product', 'reported_city', 'reported_price']) {
+            if (!contact.includes(feature)) throw new Error('Campi strutturati segnalazione prezzo mancanti: ' + feature);
+          }
+          for (const feature of ['localPriceSaved', 'spesafacile-user-prices-v1', 'price>10000', 'source:"reported"']) {
+            if (!compliance.includes(feature)) throw new Error('Validazione/salvataggio segnalazione locale mancante: ' + feature);
+          }
+
           for (const feature of ['OFFER_CACHE_TTL_SECONDS = 45 * 60', 'normalizeCachePart', '__generico__', 'X-SpesaFacile-Cached-At', 'cache.delete(cacheKey)']) {
             if (!worker.includes(feature)) throw new Error('Cache locale prodotto/città mancante: ' + feature);
           }
