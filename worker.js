@@ -515,6 +515,7 @@ export default {
     let response;
     if (url.pathname === "/api/stores" && request.method === "GET") response = await nearbyStores(request, env);
     else if (url.pathname === "/api/geocode" && request.method === "GET") response = await geocode(request);
+    else if (url.pathname === "/api/open-prices" && request.method === "GET") response = await openPrices(request);
     else if (url.pathname === "/api/offers") {
       if (request.method !== "GET") response = json({ error: "method_not_allowed" }, 405, { "Allow": "GET", "Cache-Control": "no-store" });
       else response = await offers(request);
