@@ -33,7 +33,7 @@
       const cityKey = normalizeLocality(city);
       const now = Date.now();
       const matches = snapshots.filter(entry => entry && Array.isArray(entry.stores) && entry.stores.length &&
-        Number.isFinite(Number(entry.savedAt)) && now - Number(entry.savedAt) < 30 * 24 * 60 * 60 * 1000 &&
+        Number.isFinite(Number(entry.savedAt)) && now - Number(entry.savedAt) < 24 * 60 * 60 * 1000 &&
         Number(entry.radius) > 0 &&
         (cityKey ? entry.cityKey === cityKey || (entry.position && distance(position, entry.position) <= 1) : entry.positionSource === "device" && entry.position &&
           distance(position, entry.position) <= 1));
@@ -141,7 +141,7 @@
     }
     showMapNote("");
     try{
-      const response=await fetch("/api/stores?lat="+encodeURIComponent(position.lat)+"&lon="+encodeURIComponent(position.lon)+"&radius="+radius,{cache:"no-store",signal:AbortSignal.timeout(40000)});
+      const response=await fetch("/api/stores?lat="+encodeURIComponent(position.lat)+"&lon="+encodeURIComponent(position.lon)+"&radius="+radius+"&city="+encodeURIComponent(city),{cache:"no-store",signal:AbortSignal.timeout(40000)});
       if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("response");
       const data=await response.json();
       if(!response.ok||!data||typeof data!=="object"||!Array.isArray(data.stores))throw new Error("stores");
@@ -153,7 +153,7 @@
         renderStores(data.stores,{persist:true,radius});
         lastStoresCity=normalizeLocality(city);
         const time=data.retrieved_at?new Date(data.retrieved_at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"";
-        say((data.count||0)+" punti vendita trovati · OpenStreetMap"+(time?" · aggiornati alle "+time:""),"success");
+        say((data.count||0)+" punti vendita trovati · "+cleanText(data.source||"Ricerca disponibile",40)+(time?" · aggiornati alle "+time:""),"success");
       }else if(localSnapshot || previousStores.length){
         if(!localSnapshot && previousStores.length && previousPosition){initMap(previousPosition);renderStores(previousStores,{persist:false,radius});}
         say("Nessun nuovo punto vendita restituito. Mantengo visibile l’ultimo elenco riuscito; puoi allargare il raggio o riprovare.","warning",true);
@@ -173,8 +173,8 @@
         say(sourceLabel+" · "+fallbackStores.length+" punti vendita. Il servizio esterno non risponde: tocca Riprova per aggiornare.","warning",true);
         showMapNote("Stai visualizzando dati salvati, non un aggiornamento in tempo reale. Controlla indirizzi e disponibilità prima di partire.");
       }else{
-        say("Il servizio esterno non risponde e non ci sono ancora risultati salvati per questa località. Tocca Riprova o cambia città.","error",true);
-        const note=document.createElement("p");note.className="stores-empty";note.textContent="Non abbiamo ancora un elenco salvato per questa zona. Puoi riprovare: la ricerca usa più server OpenStreetMap in sequenza.";list.replaceChildren(note);
+        say("Nessun punto vendita disponibile in questo momento. Puoi allargare il raggio o riprovare.","warning",true);
+        const note=document.createElement("p");note.className="stores-empty";note.textContent="Non è stato possibile recuperare punti vendita per questa zona. Riprova tra poco o prova un raggio più ampio.";list.replaceChildren(note);
       }
       setTimeout(()=>map.invalidateSize(),120);
     }
