@@ -43,7 +43,9 @@ jobs:
           test -s src/guide-prezzo-al-chilo.html
           test -s src/guide-spesa-settimanale.html
           test -s src/guide-discount-supermercati.html
-          grep -q '/chi-siamo /chi-siamo.html 200' src/_redirects
+          grep -q 'editorialPages' worker.js
+          grep -q 'run_worker_first' wrangler.toml
+          for page in chi-siamo come-funziona contatti privacy-policy cookie-policy termini-e-condizioni guide guide-prezzo-al-chilo guide-spesa-settimanale guide-discount-supermercati; do grep -q "$page" worker.js || exit 1; done
           grep -q '/api/offers' src/app.js
           grep -q 'prezzinvista.it/api/v1/offers' worker.js
           grep -q 'assets.directory' README.md
