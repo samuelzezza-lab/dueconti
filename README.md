@@ -42,7 +42,7 @@ La pipeline GitHub Actions controlla la build, la sintassi JavaScript, la presen
 
 ## Pubblicazione e compliance
 
-Il Worker è configurato per Cloudflare Workers Builds con servizio `fudget`, asset statici nella cartella `src` e comando di pubblicazione `npx wrangler deploy`.
+Il Worker è configurato per Cloudflare Workers Builds con servizio `fudget`, asset statici nella cartella `src` (`assets.directory = "./src"`, binding `ASSETS`) e comando di pubblicazione `npx wrangler deploy`.
 
 Prima di una pubblicazione commerciale, il titolare deve inserire e verificare i propri dati reali nelle pagine Chi siamo e Privacy, confermare i recapiti, verificare i fornitori e le basi giuridiche dei trattamenti, e configurare una CMP idonea e certificata da Google prima di attivare gli annunci per i mercati in cui è richiesta. Il pannello locale delle preferenze presente nel progetto non è una CMP certificata e non blocca da solo gli script di terze parti.
 
