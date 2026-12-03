@@ -308,7 +308,7 @@ function renderBasketComparison(groups,items,city,failed,normalPrices=new Map())
   const li=document.createElement("li"),left=document.createElement("span"),right=document.createElement("b");
   left.textContent=item.name+" × "+quantity(item)+(saved.retailer?" · "+saved.retailer:"");
   right.textContent=money(saved.price*quantity(item));
-  const meta=document.createElement("small");meta.className="basket-unit-price";meta.textContent=(saved.source==="reported"?"Prezzo segnalato":"Prezzo inserito")+" · "+userPriceDate(saved.createdAt)+(saved.format?" · "+saved.format:" · formato non indicato");li.append(left,right,meta);list.append(li);
+  const meta=document.createElement("small");meta.className="basket-unit-price";meta.textContent=(saved.source==="reported"?"Segnalato da te":"Prezzo inserito da te")+" · "+userPriceDate(saved.createdAt)+(saved.format?" · "+saved.format:" · formato non indicato");li.append(left,right,meta);list.append(li);
  };
  const groupTotals=groups.map(g=>{
   let total=0,covered=0,offerCount=0,normalCount=0,localCount=0,rows=[];
