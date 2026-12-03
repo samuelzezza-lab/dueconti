@@ -89,7 +89,7 @@ function applyOfferFilters(){
  });
  renderOffers(items,state.lastQuery,state.lastCity,state.lastData,true);
 }
-function normalizeLocality(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ")}
+function normalizeLocality(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ")}
 function distanceBetween(a,b){const rad=n=>n*Math.PI/180,r=6371,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*r*Math.asin(Math.sqrt(x))}
 function findOfferStoreLocation(item,chain,city){
  const direct=val(item,["store_address","retailer_address","branch_address","outlet_address","address","store_location"]);
