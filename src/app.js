@@ -54,8 +54,8 @@ function renderOffers(items,query,city,data){
  root.append(grid);const note=document.createElement("p");note.className="results-note";note.textContent="Prezzi e disponibilità possono variare per punto vendita. Verifica sempre fonte, date e condizioni prima dell'acquisto.";root.append(note);
 }
 async function search(form){
- const query=$("#query",form)?.value.trim(),city=$("#city",form)?.value.trim()||"Torino",button=$(".search-btn",form),root=$("#results");
- if(!query||query.length<2||!root){toast("Inserisci un prodotto da cercare.");return}
+ const query=$("#query",form)?.value.trim(),city=$("#city",form)?.value.trim(),button=$(".search-btn",form),root=$("#results");
+ if(!query||query.length<2||!root){toast("Inserisci un prodotto da cercare.");return}if(!city){toast("Inserisci la città o la località.");$("#city",form)?.focus();return}
  if(button){button.disabled=true;const label=$("span",button);if(label)label.textContent="Cerco…"}
  root.innerHTML='<div class="loading-state">Sto cercando le offerte disponibili…</div>';
  try{const url=new URL(API_BASE,location.origin);url.searchParams.set("query",query);url.searchParams.set("city",city);const response=await fetch(url,{headers:{Accept:"application/json"}});const data=await response.json();if(!response.ok)throw new Error(data.message||"Servizio temporaneamente non disponibile.");renderOffers(getItems(data),query,city,data)}
@@ -94,9 +94,9 @@ function renderBasketComparison(groups,items,city,failed){
  if(failed){const warn=document.createElement("p");warn.className="basket-compare-note";warn.textContent=failed+" ricerche non hanno risposto correttamente.";root.append(warn)}
 }
 async function compareBasket(){
- const root=$("#basket-comparison"),button=$("#compare-basket"),city=$("#basket-city")?.value.trim()||"Torino";
+ const root=$("#basket-comparison"),button=$("#compare-basket"),city=$("#basket-city")?.value.trim()||"";
  const items=state.list.filter(x=>!x.checked);
- if(!items.length){toast("Aggiungi almeno un prodotto non spuntato al carrello.");return}
+ if(!items.length){toast("Aggiungi almeno un prodotto non spuntato al carrello.");return}if(!city){toast("Inserisci la città in cui vuoi confrontare i prezzi.");$("#basket-city")?.focus();return}
  if(items.length>20){toast("Per un confronto preciso, confronta al massimo 20 prodotti per volta.");return}
  if(state.comparing)return;state.comparing=true;
  if(button){button.disabled=true;button.textContent="Confronto in corso…"}
@@ -126,12 +126,12 @@ async function compareBasket(){
   renderBasketComparison(normalized,items,city,failed);
  }finally{state.comparing=false;if(button){button.disabled=false;button.textContent="Confronta carrello →"}}
 }
-document.querySelectorAll("#search-form").forEach(form=>form.addEventListener("submit",e=>{e.preventDefault();search(form)}));
+document.querySelectorAll("#search-form").forEach(form=>{const city=$("#city",form);if(city){try{city.value=localStorage.getItem(cityKey)||""}catch{}city.addEventListener("change",()=>{try{localStorage.setItem(cityKey,city.value.trim())}catch{}})}form.addEventListener("submit",e=>{e.preventDefault();search(form)})});
 document.querySelectorAll("[data-query]").forEach(button=>button.addEventListener("click",()=>{const input=$("#query");if(input){input.value=button.dataset.query;input.focus()}const form=$("#search-form");if(form&&document.body.dataset.page!=="home")form.requestSubmit()}));
 const addForm=$("#add-form");if(addForm)addForm.addEventListener("submit",e=>{e.preventDefault();const input=$("#manual-item");addItem(input?.value);if(input){input.value="";input.focus()}});
 const clear=$("#clear-list");if(clear)clear.addEventListener("click",()=>{state.list=[];saveList();renderList();toast("Carrello svuotato.")});
 const copy=$("#copy-list");if(copy)copy.addEventListener("click",async()=>{if(!state.list.length){toast("Il carrello è vuoto.");return}const text="La mia spesa\n"+state.list.map(x=>(x.checked?"☑ ":"☐ ")+x.name+" × "+(x.quantity||1)).join("\n");try{await navigator.clipboard.writeText(text);toast("Lista copiata.")}catch{toast("Copia non disponibile su questo browser.")}});
 const compareButton=$("#compare-basket");if(compareButton)compareButton.addEventListener("click",compareBasket);
-const basketCity=$("#basket-city");if(basketCity){try{basketCity.value=localStorage.getItem(cityKey)||"Torino"}catch{}basketCity.addEventListener("change",()=>{try{localStorage.setItem(cityKey,basketCity.value.trim())}catch{}})}
+const basketCity=$("#basket-city");if(basketCity){try{basketCity.value=localStorage.getItem(cityKey)||""}catch{}basketCity.addEventListener("change",()=>{try{localStorage.setItem(cityKey,basketCity.value.trim())}catch{}})}
 const menu=$(".menu-toggle"),sidebar=$(".sidebar");if(menu&&sidebar)menu.addEventListener("click",()=>{const open=menu.getAttribute("aria-expanded")!=="true";menu.setAttribute("aria-expanded",String(open));menu.textContent=open?"×":"☰";sidebar.classList.toggle("sidebar-open",open)});
 const year=$("#year");if(year)year.textContent=String(new Date().getFullYear());const today=$("#today-label");if(today)today.textContent=new Intl.DateTimeFormat("it-IT",{weekday:"long",day:"numeric",month:"long"}).format(new Date());renderList();
