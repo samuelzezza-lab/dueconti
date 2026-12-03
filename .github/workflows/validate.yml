@@ -43,12 +43,37 @@ jobs:
           test -s src/guide-prezzo-al-chilo.html
           test -s src/guide-spesa-settimanale.html
           test -s src/guide-discount-supermercati.html
+          test -s src/guide-etichette-scadenze.html
+          test -s src/consigli-faq.html
           grep -q 'editorialPages' worker.js
           grep -q 'run_worker_first' wrangler.toml
-          for page in chi-siamo come-funziona contatti privacy-policy cookie-policy termini-e-condizioni guide guide-prezzo-al-chilo guide-spesa-settimanale guide-discount-supermercati; do grep -q "$page" worker.js || exit 1; done
+          grep -q '/consigli-faq\*' wrangler.toml
+          grep -q '/guide-etichette-scadenze\*' wrangler.toml
+          for page in chi-siamo come-funziona contatti privacy-policy cookie-policy termini-e-condizioni guide guide-prezzo-al-chilo guide-spesa-settimanale guide-discount-supermercati guide-etichette-scadenze consigli-faq; do grep -q "$page" worker.js || exit 1; done
           grep -q '/api/offers' src/app.js
           grep -q 'prezzinvista.it/api/v1/offers' worker.js
           grep -q 'assets.directory' README.md
+      - name: Verifica link delle nuove sezioni
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const routes = new Set(['chi-siamo','come-funziona','contatti','privacy-policy','cookie-policy','termini-e-condizioni','guide','guide-prezzo-al-chilo','guide-spesa-settimanale','guide-discount-supermercati','guide-etichette-scadenze','consigli-faq']);
+          const files = ['chi-siamo.html','come-funziona.html','contatti.html','privacy-policy.html','cookie-policy.html','termini-e-condizioni.html','guide.html','guide-prezzo-al-chilo.html','guide-spesa-settimanale.html','guide-discount-supermercati.html','guide-etichette-scadenze.html','consigli-faq.html'];
+          for (const file of files) {
+            const html = fs.readFileSync('src/' + file, 'utf8');
+            if (!html.includes('/style.css') || !html.includes('/compliance.js')) throw new Error('Asset mancanti in ' + file);
+            for (const match of html.matchAll(/href="(\/[^\"]*)"/g)) {
+              const path = match[1].split(/[?#]/)[0].replace(/^\//, '');
+              if (!path || path.startsWith('api/')) continue;
+              if (path.endsWith('.html') || path.endsWith('.css') || path.endsWith('.js') || path.endsWith('.svg')) {
+                if (!fs.existsSync('src/' + path)) throw new Error('Link a file inesistente in ' + file + ': /' + path);
+              } else if (!routes.has(path) && !['privacy','termini'].includes(path)) {
+                throw new Error('Route editoriale non registrata in ' + file + ': /' + path);
+              }
+            }
+          }
+          console.log('Pagine editoriali e link interni: OK');
+          NODE
       - name: Verifica riferimenti agli asset
         run: |
           node <<'NODE'
