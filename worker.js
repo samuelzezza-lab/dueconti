@@ -101,37 +101,62 @@ async function nearbyStores(request) {
   const radius = Math.min(15000, Math.max(500, finite(url.searchParams.get("radius"), 500, 15000) || 5000));
   if (lat === null || lon === null) return json({ error: "invalid_coordinates", message: "Posizione non valida." }, 400, { "Cache-Control": "no-store" });
 
-  const query = `[out:json][timeout:18];(nwr["shop"~"supermarket|hypermarket|convenience|discount|grocery"](around:${radius},${lat},${lon}););out center tags;`;
+  const query = `[out:json][timeout:12];(nwr["shop"~"supermarket|hypermarket|convenience|discount|grocery"](around:${radius},${lat},${lon}););out center tags;`;
   const cache = caches.default;
-  const cacheKey = new Request("https://spesafacile-cache.invalid/stores/" + lat.toFixed(4) + "/" + lon.toFixed(4) + "/" + radius);
+  const cacheKey = new Request("https://spesafacile-cache.invalid/stores/" + lat.toFixed(3) + "/" + lon.toFixed(3) + "/" + radius);
   let stale = null;
   try { stale = await cache.match(cacheKey); } catch {}
-  for (const endpoint of ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]) {
-    try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Accept": "application/json" },
-        body: "data=" + encodeURIComponent(query),
-        signal: AbortSignal.timeout(20000)
-      });
-      if (!response.ok) continue;
-      const data = await response.json();
-      if (!data || !Array.isArray(data.elements)) continue;
-      const stores = data.elements.slice(0, 500).map(normalizeStore).filter(Boolean);
-      const result = json({ stores, count: stores.length, radius_m: radius, source: "OpenStreetMap", retrieved_at: new Date().toISOString() }, 200, { "Cache-Control": "public, max-age=300, s-maxage=900" });
-      try { await cache.put(cacheKey, result.clone()); } catch {}
-      return result;
-    } catch {}
+  const endpoints = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter"
+  ];
+  for (const endpoint of endpoints) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Accept": "application/json" },
+          body: "data=" + encodeURIComponent(query),
+          signal: AbortSignal.timeout(9000)
+        });
+        if (!response.ok) continue;
+        const data = await response.json();
+        if (!data || !Array.isArray(data.elements)) continue;
+        const stores = data.elements.slice(0, 500).map(normalizeStore).filter(Boolean);
+        if (!stores.length && data.elements.length) continue;
+        const retrievedAt = new Date().toISOString();
+        const payload = { stores, count: stores.length, radius_m: radius, source: "OpenStreetMap", retrieved_at: retrievedAt, cached_at: Date.now() };
+        const result = json(payload, 200, { "Cache-Control": "public, max-age=86400, s-maxage=604800" });
+        try { await cache.put(cacheKey, result.clone()); } catch {}
+        return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Store-Source": "live" });
+      } catch {}
+    }
   }
   if (stale) {
     try {
       const previous = await stale.json();
-      const stores = Array.isArray(previous.stores) ? previous.stores.map(s => ({
-        ...s, name: cleanText(s.name, 120), brand: cleanText(s.brand, 100), address: cleanText(s.address, 250),
-        lat: finite(s.lat, -90, 90), lon: finite(s.lon, -180, 180), opening_hours: cleanText(s.opening_hours, 180),
-        osm_url: safeExternalUrl(s.osm_url)
-      })).filter(s => s.lat !== null && s.lon !== null) : [];
-      return json({ stores, count: stores.length, fallback: true, fallback_message: "Il servizio di ricerca non risponde: mostriamo gli ultimi punti vendita salvati, che potrebbero non essere aggiornati." }, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Fallback": "1" });
+      const stores = Array.isArray(previous.stores) ? previous.stores.map(s => {
+        if (!s || typeof s !== "object") return null;
+        const store = {
+          id: cleanText(s.id, 80),
+          name: cleanText(s.name, 120) || "Supermercato",
+          brand: cleanText(s.brand, 100),
+          type: cleanText(s.type, 40),
+          address: cleanText(s.address, 250),
+          opening_hours: cleanText(s.opening_hours, 180),
+          lat: finite(s.lat, -90, 90),
+          lon: finite(s.lon, -180, 180),
+          osm_url: safeExternalUrl(s.osm_url)
+        };
+        return store.lat !== null && store.lon !== null ? store : null;
+      }).filter(Boolean) : [];
+      if (stores.length) return json({
+        stores, count: stores.length, radius_m: radius, source: "OpenStreetMap",
+        fallback: true, cached_at: Number(previous.cached_at) || null,
+        retrieved_at: previous.retrieved_at || null,
+        fallback_message: "Il servizio di ricerca non risponde: mostriamo gli ultimi punti vendita salvati, che potrebbero non essere aggiornati."
+      }, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Fallback": "1" });
     } catch {}
   }
   return json({ error: "stores_unavailable", message: "Il servizio dei punti vendita non risponde in questo momento. Riprova tra poco." }, 502, { "Cache-Control": "no-store" });
