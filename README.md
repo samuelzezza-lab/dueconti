@@ -27,7 +27,7 @@ Il calcolatore del piatto usa valori iniziali indicativi e modificabili per i pr
 - `src/chi-siamo.html`, `src/come-funziona.html`, `src/contatti.html`, `src/privacy-policy.html`, `src/cookie-policy.html`, `src/termini-e-condizioni.html`: pagine istituzionali e informative.
 - `src/style.css`: grafica, accessibilità e layout responsive.
 - `src/app.js`, `src/stores.js`, `src/compliance.js`: interazioni del sito, mappa e interfaccia delle preferenze.
-- `worker.js`: API e instradamento delle pagine.
+- `worker.js`: API offerte, geocodifica e punti vendita; Cloudflare Assets serve le pagine statiche con URL puliti.
 - `wrangler.toml`: configurazione Cloudflare Workers.
 
 ## Sviluppo e controlli
