@@ -50,7 +50,7 @@ function userPriceRecords(){
 }
 function saveUserPrice(product,city,retailer,rawPrice,source="manual",rawFormat=""){
  const name=safeText(product,90),area=safeText(city,60),store=safeText(retailer,100),format=safeText(rawFormat,80),price=Number(String(rawPrice).replace(",","."));
- if(name.length<2||area.length<2||/[<>]/.test(String(product)+String(city)+String(retailer)+String(rawFormat))||!Number.isFinite(price)||price<=0||price>10000||!/^\d{1,5}(?:[.,]\d{1,2})?$/.test(String(rawPrice).trim()))return false;
+ if(name.length<2||(area&&area.length<2)||/[<>]/.test(String(product)+String(city)+String(retailer)+String(rawFormat))||!Number.isFinite(price)||price<=0||price>10000||!/^\d{1,5}(?:[.,]\d{1,2})?$/.test(String(rawPrice).trim()))return false;
  const record={product:name,productKey:normalizeProductText(name),city:area,cityKey:normalizeProductText(area),retailer:store,retailerKey:normalizeProductText(store)||"__senza_insegna__",format,price:Math.round(price*100)/100,source:source==="reported"?"reported":"manual",createdAt:new Date().toISOString()};
  const rows=userPriceRecords().filter(x=>!(x.productKey===record.productKey&&x.cityKey===record.cityKey&&(x.retailerKey||"__senza_insegna__")===record.retailerKey));
  rows.push(record);
