@@ -582,3 +582,10 @@ input::placeholder,textarea::placeholder{color:#526458;opacity:1}
 .reported-price-fields input{width:100%;min-height:42px;padding:8px 10px;border:1px solid #bdcfc0;border-radius:7px;background:#fff;color:#203d2a;font:600 14px var(--font)}
 .reported-price-fields .form-help{grid-column:1/-1;margin:0;color:#526b59;font-size:12px;line-height:1.55}
 @media(max-width:600px){.reported-price-fields{grid-template-columns:1fr}.reported-price-fields .form-help{grid-column:auto}.basket-manual-price-controls input{flex:1 1 115px}}
+
+/* Prezzo unitario e convenienza reale per formato */
+.offer-unit-price{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:3px;color:#145c34;font-size:13px;font-weight:800}
+.unit-best-tag{display:inline-block;padding:3px 7px;border-radius:20px;background:#e6f5e9;color:#176b38;font-size:10px;font-weight:800}
+.unit-compare-note{margin:8px 0 0;color:#7a5a16;font-size:12px;line-height:1.5}
+.basket-price-rows li .basket-unit-price{flex-basis:100%;margin-top:3px;color:#315b3d;font-size:11px;font-weight:750}
+.basket-price-rows li{flex-wrap:wrap}
