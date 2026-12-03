@@ -5,6 +5,8 @@
   const list = document.getElementById("stores-list");
   const cityInput = document.getElementById("store-place");
   const searchBtn = document.getElementById("store-search");
+  const brandInput = document.getElementById("store-brand");
+  const brandSearchBtn = document.getElementById("store-brand-search");
   const locateBtn = document.getElementById("store-locate");
   const radiusInput = document.getElementById("store-radius");
   const retryBtn = document.getElementById("stores-retry");
@@ -200,11 +202,48 @@
       cityInput.value=q;await loadStores({lat:Number(data.lat),lon:Number(data.lon)},{source:"city"});
     }catch{say("Ricerca della località non disponibile. Controlla il testo e riprova.","error",true);}
   };
+
+  const searchBrand=async()=>{
+    const brand=cleanText(brandInput?.value||"",80),city=cleanText(cityInput.value,100);
+    lastAction=searchBrand;
+    if(brand.length<2){say("Inserisci il nome dell'insegna da cercare.","error",true);brandInput?.focus();return;}
+    if(city.length<2){say("Inserisci prima la città in cui cercare l'insegna.","error",true);cityInput.focus();return;}
+    say("Cerco "+brand+" in "+city+" su OpenStreetMap…");
+    showMapNote("");
+    try{
+      const geoResponse=await fetch("/api/geocode?q="+encodeURIComponent(city),{cache:"no-store",signal:AbortSignal.timeout(10000)});
+      if(!geoResponse.headers.get("content-type")?.includes("application/json"))throw new Error("geocode");
+      const geo=await geoResponse.json();
+      if(!geoResponse.ok||!Number.isFinite(Number(geo.lat))||!Number.isFinite(Number(geo.lon)))throw new Error("geocode");
+      const position={lat:Number(geo.lat),lon:Number(geo.lon)};
+      activePositionSource="city";initMap(position);
+      const response=await fetch("/api/stores-by-brand?brand="+encodeURIComponent(brand)+"&city="+encodeURIComponent(city),{cache:"no-store",signal:AbortSignal.timeout(45000)});
+      if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("response");
+      const data=await response.json();
+      if(!response.ok)throw new Error(data?.message||"Ricerca non disponibile");
+      if(!Array.isArray(data.stores))throw new Error("risultati non validi");
+      renderStores(data.stores,{persist:false});
+      lastStoresCity=normalizeLocality(city);
+      if(data.stores.length){
+        const time=data.retrieved_at?new Date(data.retrieved_at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"";
+        say(data.count+" punti vendita "+brand+" trovati a "+city+" · OpenStreetMap"+(data.cache_hit?" · cache":"")+(time?" · aggiornati alle "+time:""),"success");
+      }else{
+        const empty=document.createElement("p");empty.className="stores-empty";empty.textContent="Non abbiamo trovato punti vendita identificati come "+brand+" a "+city+". I dati OpenStreetMap possono essere incompleti.";list.replaceChildren(empty);
+        say("Nessun punto vendita "+brand+" trovato a "+city+". Prova un nome alternativo dell'insegna o controlla la città.","warning",true);
+      }
+      setTimeout(()=>map.invalidateSize(),120);
+    }catch(error){
+      const message=error instanceof Error&&error.message&&error.message!=="geocode"&&error.message!=="response"?cleanText(error.message,180):"La ricerca dell'insegna non è disponibile. Controlla la città e riprova.";
+      say(message,"error",true);
+    }
+  };
+
   retryBtn.addEventListener("click",()=>{if(lastAction)lastAction();else if(activePosition)loadStores(activePosition);else say("Cerca prima una città oppure usa la tua posizione.","error");});
-  locateBtn.addEventListener("click",locate);searchBtn.addEventListener("click",searchPlace);
+  locateBtn.addEventListener("click",locate);searchBtn.addEventListener("click",searchPlace);brandSearchBtn?.addEventListener("click",searchBrand);
+  brandInput?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchBrand();}});
   cityInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchPlace();}});
   radiusInput.addEventListener("change",()=>{if(activePosition)loadStores(activePosition);});
   const year=document.getElementById("year");if(year)year.textContent=String(new Date().getFullYear());
-  if(window.L){initMap({lat:42.5,lon:12.5});map.setZoom(5);say("Scegli una città oppure usa la tua posizione per trovare i negozi vicini.");const requestedCity=new URLSearchParams(location.search).get("city");if(requestedCity){cityInput.value=cleanText(requestedCity,100);searchPlace();}}
+  if(window.L){initMap({lat:42.5,lon:12.5});map.setZoom(5);say("Scegli una città oppure usa la tua posizione per trovare i negozi vicini.");const params=new URLSearchParams(location.search),requestedCity=params.get("city"),requestedBrand=params.get("brand");if(requestedBrand&&brandInput){brandInput.value=cleanText(requestedBrand,80);if(requestedCity){cityInput.value=cleanText(requestedCity,100);searchBrand();}else{say("Inserisci la città per cercare "+brandInput.value+".");cityInput.focus();}}else if(requestedCity){cityInput.value=cleanText(requestedCity,100);searchPlace();}}
   else {say("La libreria della mappa non è disponibile. L’elenco dei negozi potrà essere caricato dopo una nuova ricerca.","error",true);}
 })();
