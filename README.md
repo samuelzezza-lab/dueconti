@@ -47,3 +47,18 @@ Il Worker è configurato per Cloudflare Workers Builds con servizio `fudget`, as
 Prima di una pubblicazione commerciale, il titolare deve inserire e verificare i propri dati reali nelle pagine Chi siamo e Privacy, confermare i recapiti, verificare i fornitori e le basi giuridiche dei trattamenti, e configurare una CMP idonea e certificata da Google prima di attivare gli annunci per i mercati in cui è richiesta. Il pannello locale delle preferenze presente nel progetto non è una CMP certificata e non blocca da solo gli script di terze parti.
 
 Verificare inoltre termini, licenza, attribuzione e autorizzazione alla redistribuzione dei dati presso le fonti esterne utilizzate.
+
+
+## Sicurezza e pubblicazione in produzione
+
+Il Worker applica agli endpoint API e alle pagine statiche intestazioni di sicurezza (CSP, HSTS, `nosniff`, Referrer-Policy, protezione anti-iframe e Permissions-Policy), timeout alle richieste esterne, validazione dei dati ricevuti e risposte di errore generiche. Il browser usa rendering testuale per i contenuti dinamici e valida gli input prima delle richieste.
+
+Prima della pubblicazione:
+- Attivare in Cloudflare **Always Use HTTPS** e verificare che ogni hostname e sottodominio usato sia servito esclusivamente in HTTPS. HSTS è impostato senza `includeSubDomains`; abilitarlo per i sottodomini solo dopo aver verificato che supportino tutti HTTPS.
+- Creare regole **WAF / Rate Limiting** per `/api/offers`, `/api/geocode` e `/api/stores`, con soglie tarate sul traffico reale e azioni progressive (limitazione o challenge).
+- Conservare eventuali chiavi future esclusivamente come **Cloudflare Worker Secrets** o variabili d'ambiente server-side; non inserirle mai in HTML, JavaScript pubblico o repository.
+- Dopo aver aggiunto servizi esterni (per esempio pubblicità, analytics o widget), aggiornare la CSP solo per gli host effettivamente necessari e verificare la console del browser.
+- Il modulo contatti attuale prepara una bozza `mailto:`: honeypot e controllo temporale sono difese lato browser e non possono fermare un bot che chiami direttamente un backend. Per ricevere e filtrare invii sul server occorrono un endpoint dedicato, rate limiting, verifica anti-bot server-side e un servizio email configurato con segreti.
+- Verificare in produzione gli header effettivi con un controllo HTTP e testare ricerca offerte, mappa, segnalazioni e moduli dopo ogni modifica alla CSP.
+
+Le regole WAF, l'obbligo HTTPS nel pannello Cloudflare, gli eventuali segreti e l'invio email server-side non vengono configurati dal repository e richiedono accesso all'account di hosting e ai relativi fornitori.
