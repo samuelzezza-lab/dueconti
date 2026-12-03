@@ -601,3 +601,12 @@ input::placeholder,textarea::placeholder{color:#526458;opacity:1}
 .why-spesafacile-grid h3{margin:0 0 6px;color:#174b2b;font-size:18px}
 .why-spesafacile-grid p{margin:0;color:#344b3a;font-size:15px;line-height:1.65}
 @media(max-width:600px){.why-spesafacile{padding:17px}.why-spesafacile-grid{grid-template-columns:1fr}}
+
+
+/* Prezzi normali da Open Prices: distinti dalle promozioni */
+.normal-price-card{grid-column:1/-1;border:1px solid #a9cbb0;border-left:5px solid #176b3e;background:#f4faf4}
+.normal-price-card .offer-info{min-width:0}
+.normal-price-card .offer-info h3{color:#174b2b}
+.normal-price-card .offer-validity,.normal-price-card .results-note{overflow-wrap:anywhere;color:#304638;font-size:13px;line-height:1.55}
+.normal-price-card .basket-manual-price-controls input{min-width:0}
+@media(max-width:600px){.normal-price-card{grid-column:auto}.normal-price-card .basket-manual-price-controls{display:grid;grid-template-columns:1fr}.normal-price-card .basket-manual-price-controls input,.normal-price-card .basket-manual-price-controls button{width:100%}}
