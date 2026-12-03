@@ -610,3 +610,14 @@ input::placeholder,textarea::placeholder{color:#526458;opacity:1}
 .normal-price-card .offer-validity,.normal-price-card .results-note{overflow-wrap:anywhere;color:#304638;font-size:13px;line-height:1.55}
 .normal-price-card .basket-manual-price-controls input{min-width:0}
 @media(max-width:600px){.normal-price-card{grid-column:auto}.normal-price-card .basket-manual-price-controls{display:grid;grid-template-columns:1fr}.normal-price-card .basket-manual-price-controls input,.normal-price-card .basket-manual-price-controls button{width:100%}}
+
+/* Totali parziali e prezzi mancanti nel confronto carrello */
+.basket-multi-store .basket-multi-total,.basket-store-card .basket-store-top>strong{display:block;color:#176f3d;font-size:24px;font-weight:850;font-variant-numeric:tabular-nums}
+.basket-multi-store .basket-store-count,.basket-store-card .basket-store-count{color:#315b3d;font-size:12px;font-weight:750;line-height:1.5}
+.basket-missing-products{margin:8px 0 0;padding:9px 11px;border-radius:8px;background:#fff8e8;color:#654d19;font-size:12px;font-weight:750;line-height:1.5;overflow-wrap:anywhere}
+.basket-partial-card{padding:15px;border:1px solid #dce8dd;border-radius:11px;background:#fff}
+.basket-partial-card .basket-store-top h3{color:#294332;font-size:16px}
+.basket-partial-card .basket-price-rows{margin-top:8px}
+.basket-price-rows li>span{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+.basket-price-rows li .basket-manual-price-controls{flex-basis:100%;width:100%}
+@media(max-width:650px){.basket-multi-store,.basket-store-card,.basket-partial-card{padding:13px}.basket-store-top{align-items:flex-start}.basket-store-top>strong,.basket-multi-store .basket-multi-total{font-size:21px}.basket-price-rows li{align-items:flex-start;gap:8px}.basket-manual-price-controls{display:grid;grid-template-columns:1fr 1fr}.basket-manual-price-controls input,.basket-manual-price-controls button{width:100%;min-width:0}.basket-manual-price-controls button{grid-column:1/-1}}
