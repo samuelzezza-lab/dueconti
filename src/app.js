@@ -35,9 +35,10 @@ async function fetchOpenPricesFallback(query,city){
   const url=new URL(OPEN_PRICES_API,location.origin);url.searchParams.set("query",query);if(city)url.searchParams.set("city",city);
   const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(8500)});
   if(!response.ok||!response.headers.get("content-type")?.includes("application/json"))return null;
-  const data=await response.json();
-  const price=data?.normal_price;
-  if(!price||typeof price!=="object"||!Number.isFinite(Number(price.price))||Number(price.price)<=0||price.currency!=="EUR"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(price.date||"")))return null;
+  const data=await response.json(),price=data?.normal_price,date=String(price?.date||"");
+  const parsed=/^\d{4}-\d{2}-\d{2}$/.test(date)?Date.parse(date+"T00:00:00Z"):NaN;
+  if(!price||typeof price!=="object"||!Number.isFinite(Number(price.price))||Number(price.price)<=0||price.currency!=="EUR"||
+     !Number.isFinite(parsed)||parsed>Date.now()||parsed<Date.now()-365*86400000||price.source!=="Open Prices")return null;
   return data;
  }catch{return null}
 }
@@ -47,10 +48,10 @@ function parsePrice(v){if(typeof v==="number")return Number.isFinite(v)?v:null;i
 function userPriceRecords(){
  try{const rows=JSON.parse(localStorage.getItem(userPriceKey)||"[]");if(!Array.isArray(rows))return[];const cutoff=Date.now()-30*24*60*60*1000;return rows.filter(x=>x&&typeof x==="object"&&Number.isFinite(Number(x.price))&&Number(x.price)>0&&Number(x.price)<=10000&&Number.isFinite(Date.parse(x.createdAt))&&Date.parse(x.createdAt)>=cutoff).slice(-200)}catch{return[]}
 }
-function saveUserPrice(product,city,retailer,rawPrice,source="manual"){
- const name=safeText(product,90),area=safeText(city,60),store=safeText(retailer,100),price=Number(String(rawPrice).replace(",","."));
- if(name.length<2||area.length<2||/[<>]/.test(String(product)+String(city)+String(retailer))||!Number.isFinite(price)||price<=0||price>10000||!/^\d{1,5}(?:[.,]\d{1,2})?$/.test(String(rawPrice).trim()))return false;
- const record={product:name,productKey:normalizeProductText(name),city:area,cityKey:normalizeProductText(area),retailer:store,retailerKey:normalizeProductText(store)||"__senza_insegna__",price:Math.round(price*100)/100,source:source==="reported"?"reported":"manual",createdAt:new Date().toISOString()};
+function saveUserPrice(product,city,retailer,rawPrice,source="manual",rawFormat=""){
+ const name=safeText(product,90),area=safeText(city,60),store=safeText(retailer,100),format=safeText(rawFormat,80),price=Number(String(rawPrice).replace(",","."));
+ if(name.length<2||area.length<2||/[<>]/.test(String(product)+String(city)+String(retailer)+String(rawFormat))||!Number.isFinite(price)||price<=0||price>10000||!/^\d{1,5}(?:[.,]\d{1,2})?$/.test(String(rawPrice).trim()))return false;
+ const record={product:name,productKey:normalizeProductText(name),city:area,cityKey:normalizeProductText(area),retailer:store,retailerKey:normalizeProductText(store)||"__senza_insegna__",format,price:Math.round(price*100)/100,source:source==="reported"?"reported":"manual",createdAt:new Date().toISOString()};
  const rows=userPriceRecords().filter(x=>!(x.productKey===record.productKey&&x.cityKey===record.cityKey&&(x.retailerKey||"__senza_insegna__")===record.retailerKey));
  rows.push(record);
  try{localStorage.setItem(userPriceKey,JSON.stringify(rows.slice(-200)));return true}catch{return false}
@@ -187,37 +188,39 @@ function findOfferStoreLocation(item,chain,city){
  return matches[0].address?{text:matches[0].address,kind:"osm"}:{text:"Punto vendita da verificare sulla mappa",kind:"map"};
 }
 function appendPriceFallbackCard(target,query,city,normalData){
- const normal=normalData?.normal_price||null;
- const saved=normal?null:getSavedUserPrice(query,city);
+ const normal=normalData?.normal_price||null,saved=getSavedUserPrice(query,city);
  const article=document.createElement("article");article.className="offer-card normal-price-card";
  const info=document.createElement("div");info.className="offer-info";
- const title=document.createElement("h3");title.textContent=normal?(normalData.match_type==="category"?"Prezzo normale indicativo di categoria":"Prezzo normale rilevato"):(saved?"Prezzo inserito da te":"Inserisci un prezzo normale");
- const name=document.createElement("div");name.className="offer-meta";name.textContent=normal?(normal.product_name||query):(saved?(saved.retailer?query+" · "+saved.retailer:query):query);
+ const title=document.createElement("h3");title.textContent=normal?(normalData.match_type==="category"?"Prezzo normale indicativo di categoria":"Prezzo normale rilevato"):(saved?"Prezzo locale salvato":"Inserisci un prezzo normale");
+ const name=document.createElement("div");name.className="offer-meta";name.textContent=normal?(normal.product_name||query):query;
  const amount=document.createElement("div");amount.className="offer-price";
  const meta=document.createElement("div");meta.className="offer-validity";
  if(normal){
-  amount.textContent=money(Number(normal.price))+(normal.unit_label?"/"+normal.unit_label:"");
+  amount.textContent=money(Number(normal.price))+(normal.unit_label&&normal.unit_label!=="€/confezione"?" "+normal.unit_label:"");
   const date=new Date(normal.date+"T00:00:00").toLocaleDateString("it-IT");
-  meta.textContent="Prezzo normale · Fonte: Open Prices (rilevato il "+date+")"+(normal.city?" · "+normal.city:"")+(normal.store?" · "+normal.store:"");
+  meta.textContent="Fonte: Open Prices · Rilevato il "+date+(normal.store?" · "+normal.store:" · Insegna non indicata")+(normal.city?" · "+normal.city:" · Località non indicata");
+  info.append(title,name,amount,meta);
+  if(normal.format){const formatLine=document.createElement("div");formatLine.className="offer-meta";formatLine.textContent="Formato: "+normal.format;info.append(formatLine)}
+  if(normal.unit_price!==null&&normal.unit_price!==undefined&&normal.unit_price_label){const unit=document.createElement("div");unit.className="offer-unit-price";unit.textContent=money(Number(normal.unit_price))+" "+normal.unit_price_label;info.append(unit)}
+  if(normalData?.match_type==="category"){const note=document.createElement("p");note.className="results-note";note.textContent="Rilevazione di categoria, non di una confezione identica: non usarla per confrontare formati diversi.";info.append(note)}
+  if(normalData?.locality_match==="Italy"&&city){const note=document.createElement("p");note.className="results-note";note.textContent="Nessuna rilevazione nella località indicata: il dato è riferito a un altro punto vendita in Italia.";info.append(note)}
  }else if(saved){
-  amount.textContent=money(saved.price);
-  meta.textContent=(saved.source==="reported"?"Segnalato da te":"Inserito da te")+" · "+userPriceDate(saved.createdAt);
- }else{
-  meta.textContent="Nessuna offerta o rilevazione Open Prices disponibile. Il prezzo che inserisci resta locale e non viene presentato come promozione.";
-  const fields=document.createElement("div");fields.className="basket-manual-price-controls";
-  const price=document.createElement("input");price.type="number";price.min="0.01";price.max="10000";price.step="0.01";price.inputMode="decimal";price.placeholder="Prezzo €";price.setAttribute("aria-label","Prezzo normale in euro per "+query);
-  const retailer=document.createElement("input");retailer.type="text";retailer.maxLength=100;retailer.placeholder="Negozio (facoltativo)";retailer.setAttribute("aria-label","Negozio per "+query);
-  const save=document.createElement("button");save.type="button";save.textContent="Salva prezzo";
-  save.addEventListener("click",()=>{if(!saveUserPrice(query,city,retailer.value,price.value,"manual")){toast("Inserisci un prezzo valido tra 0,01 € e 10.000 €.");price.focus();return}toast("Prezzo salvato su questo dispositivo.");article.remove();appendPriceFallbackCard(target,query,city,null)});
-  fields.append(price,retailer,save);info.append(title,name,meta,fields);article.append(info);target.append(article);return;
- }
- info.append(title,name,amount,meta);
- if(normalData?.match_type==="category"){const note=document.createElement("p");note.className="results-note";note.textContent="Dato riferito alla categoria, non a una confezione identica. Usalo come indicazione e verifica formato e punto vendita.";info.append(note)}
- if(normalData?.locality_match==="Italy"&&city){const note=document.createElement("p");note.className="results-note";note.textContent="Non abbiamo trovato una rilevazione nella località indicata: mostriamo il dato più recente disponibile in Italia.";info.append(note)}
+  amount.textContent=money(saved.price);meta.textContent=(saved.source==="reported"?"Segnalato da te":"Inserito da te")+" · "+userPriceDate(saved.createdAt)+" · "+(saved.retailer||"Negozio non indicato");
+  info.append(title,name,amount,meta);
+  if(saved.format){const formatLine=document.createElement("div");formatLine.className="offer-meta";formatLine.textContent="Formato: "+saved.format;info.append(formatLine);const measure=parseUnitMeasure(saved.format);if(measure){const unit=document.createElement("div");unit.className="offer-unit-price";unit.textContent=formatUnitPrice({unit:measure.unit,price:saved.price/measure.amount});info.append(unit)}}
+ }else{meta.textContent="Nessuna offerta o rilevazione Open Prices disponibile. Puoi salvare un prezzo locale, senza presentarlo come promozione.";info.append(title,name,meta)}
+ const fields=document.createElement("div");fields.className="basket-manual-price-controls";
+ const price=document.createElement("input");price.type="number";price.min="0.01";price.max="10000";price.step="0.01";price.inputMode="decimal";price.placeholder="Prezzo €";price.value=saved?String(saved.price):"";price.setAttribute("aria-label","Prezzo normale in euro per "+query);
+ const retailer=document.createElement("input");retailer.type="text";retailer.maxLength=100;retailer.placeholder="Negozio (facoltativo)";retailer.value=saved?.retailer||"";retailer.setAttribute("aria-label","Negozio per "+query);
+ const format=document.createElement("input");format.type="text";format.maxLength=80;format.placeholder="Formato (es. 500 g, 1 l)";format.value=saved?.format||normal?.format||"";format.setAttribute("aria-label","Formato del prodotto "+query);
+ const save=document.createElement("button");save.type="button";save.textContent=saved?"Aggiorna prezzo locale":"Salva prezzo locale";
+ save.addEventListener("click",()=>{if(!saveUserPrice(query,city,retailer.value,price.value,"manual",format.value)){toast("Inserisci un prezzo valido tra 0,01 € e 10.000 €.");price.focus();return}toast("Prezzo locale salvato su questo dispositivo.");article.remove();appendPriceFallbackCard(target,query,city,normalData)});
+ fields.append(price,retailer,format,save);info.append(fields);
  const actions=document.createElement("div");actions.className="offer-actions";
- const badge=document.createElement("span");badge.className="source-badge";badge.textContent=normal?"PREZZO NORMALE":"PREZZO LOCALE";
+ const badge=document.createElement("span");badge.className="source-badge";badge.textContent=normal?"PREZZO NORMALE":(saved?"PREZZO LOCALE":"INSERIMENTO MANUALE");
  const add=document.createElement("button");add.type="button";add.className="add-offer";add.textContent="+ Carrello";add.addEventListener("click",()=>addItem(query));
  actions.append(badge,add);article.append(info,actions);target.append(article);
+ if(normal&&saved){const local=document.createElement("p");local.className="results-note";local.textContent="Hai anche un prezzo locale salvato: "+money(saved.price)+(saved.format?" · "+saved.format:"")+(saved.retailer?" · "+saved.retailer:"")+" · "+userPriceDate(saved.createdAt)+". Il dato Open Prices resta prioritario; puoi aggiornare qui sotto il tuo prezzo locale.";article.insertBefore(local,actions)}
 }
 function renderOffers(items,query,city,data,filtered=false){
  const root=$("#results");if(!root)return;
