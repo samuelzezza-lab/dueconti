@@ -124,7 +124,7 @@ async function compareBasket(){
   }
   const normalized=[...groups.values()].map(g=>{g.rows=items.filter(i=>g.byItem.has(i.id)).map(i=>g.byItem.get(i.id));g.total=g.rows.reduce((sum,row)=>sum+row.price*row.quantity,0);return g;});
   renderBasketComparison(normalized,items,city,failed);
- }finally{state.comparing=false;if(button){button.disabled=false;button.textContent="Confronta il carrello →"}}
+ }finally{state.comparing=false;if(button){button.disabled=false;button.textContent="Confronta carrello →"}}
 }
 document.querySelectorAll("#search-form").forEach(form=>form.addEventListener("submit",e=>{e.preventDefault();search(form)}));
 document.querySelectorAll("[data-query]").forEach(button=>button.addEventListener("click",()=>{const input=$("#query");if(input){input.value=button.dataset.query;input.focus()}const form=$("#search-form");if(form&&document.body.dataset.page!=="home")form.requestSubmit()}));
