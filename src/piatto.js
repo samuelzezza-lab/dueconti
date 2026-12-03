@@ -26,7 +26,7 @@ const fmt=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).fo
 const num=v=>{const n=Number(String(v).replace(",","."));return Number.isFinite(n)?n:0};
 function addRow(key){
  const p=presets[key]||presets.altro;
- rows.push({id:nextId++,name:p.name,unit:p.unit,price:p.price,priceUnit:p.priceUnit,quantity:key==="pasta"?100:key==="passata"?80:key==="olio"?10:key==="formaggio"?15: key==="altro"?100:50});
+ rows.push({id:nextId++,name:p.name,unit:p.unit,price:p.price,priceUnit:p.priceUnit,quantity:key==="pasta"?100:key==="passata"?80:key==="olio"?10:key==="formaggio"?15:key==="uova"?1:key==="latte"?100:key==="burro"?10:key==="sale"?2:key==="pepe"?1:key==="verdure"?100:100});
  renderRows();
 }
 function rowCost(row){
@@ -52,10 +52,10 @@ function renderRows(){
   const fields=document.createElement("div");fields.className="ingredient-fields";
   fields.append(makeField("Quantità", "number",row.quantity,{min:"0",max:"100000",step:"any",inputmode:"decimal"},v=>{row.quantity=v;calculate()}));
   const unitWrap=document.createElement("label");unitWrap.className="ingredient-field";const unitLabel=document.createElement("span");unitLabel.textContent="Unità";const unit=document.createElement("select");
-  [["g","grammi"],["ml","millilitri"],["porzioni","porzioni"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;unit.append(o)});unit.value=row.unit;unit.addEventListener("change",()=>{row.unit=unit.value;calculate()});unitWrap.append(unitLabel,unit);fields.append(unitWrap);
+  [["g","grammi"],["ml","millilitri"],["porzioni","porzioni"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;unit.append(o)});unit.value=row.unit;unit.addEventListener("change",()=>{row.unit=unit.value;renderRows()});unitWrap.append(unitLabel,unit);fields.append(unitWrap);
   fields.append(makeField(row.unit==="porzioni"?"Prezzo per porzione (€)":row.unit==="ml"?"Prezzo al litro (€)":"Prezzo al kg (€)","number",row.price,{min:"0",max:"100000",step:"0.01",inputmode:"decimal"},v=>{row.price=v;calculate()}));
   const cost=document.createElement("div");cost.className="ingredient-cost";const costLabel=document.createElement("span");costLabel.textContent="Costo ingrediente";const costValue=document.createElement("strong");costValue.textContent=fmt(rowCost(row));cost.append(costLabel,costValue);
-  card.append(top,fields,cost);root.append(card);
+  const note=document.createElement("p");note.className="ingredient-row-note";note.textContent=row.unit==="porzioni"?"Inserisci il prezzo per una porzione.":"Inserisci il prezzo per kg o per litro, come riportato sul cartellino.";card.append(top,fields,cost,note);root.append(card);
  });
  calculate();
 }
