@@ -157,8 +157,8 @@ async function geocode(request) {
 const OFFER_CACHE_TTL_SECONDS = 45 * 60;
 
 function normalizeCachePart(value) {
-  return cleanText(value, 80).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
-    .toLocaleLowerCase("it").replace(/[^a-z0-9]+/g, " ").trim().replace(/\\s+/g, " ");
+  return cleanText(value, 80).normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase("it").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
 }
 
 async function offers(request) {
