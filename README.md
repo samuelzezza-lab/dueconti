@@ -1,44 +1,49 @@
 # SpesaMeno
 
-Comparatore gratuito per offerte e prezzi della spesa in Italia.
+SpesaMeno è un servizio informativo per cercare offerte, confrontare prezzi, organizzare la lista della spesa e stimare il costo di una ricetta.
 
-## Stato attuale
+## Funzioni principali
 
-- Homepage responsive, mobile-first.
-- Ricerca offerte per prodotto e comune tramite API pubblica di Prezzi in Vista.
-- Worker Cloudflare che gestisce l'endpoint API e serve gli asset statici.
-- Lista della spesa locale, senza account.
-- Pagine preliminari Privacy e Termini.
+- Ricerca di offerte per prodotto e città tramite la fonte esterna Prezzi in Vista.
+- Mappa dei supermercati e dei discount tramite OpenStreetMap e Overpass.
+- Lista della spesa salvata nel browser, con confronto delle offerte disponibili per insegna.
+- Calcolatore **Quanto costa il piatto**: quantità e prezzi degli ingredienti, consumo stimato di gas o elettricità e costo per porzione.
+- Guide al risparmio, consigli pratici, FAQ e pagine istituzionali.
 
-**Importante:** questa versione interroga offerte da volantini. Non dichiara di avere un confronto completo dei prezzi ordinari di tutti i supermercati, né un totale completo del carrello. I risultati dipendono dalla copertura della fonte per prodotto e comune.
+## Trasparenza dei dati
 
-## Stack e pubblicazione
+Le offerte dipendono dalla copertura e dagli aggiornamenti della fonte esterna. Il confronto del carrello usa associazioni testuali e non certifica l'identità di marca, formato o codice a barre. I punti vendita provengono da una banca dati collaborativa e possono essere incompleti o non aggiornati.
 
-- Frontend statico: HTML, CSS, JavaScript senza framework.
-- Hosting: Cloudflare Workers Builds.
-- Worker: `fudget` (servizio SpesaMeno).
-- Asset statici: directory `src`, configurata con `assets.directory`.
-- API: `GET /api/offers?query=pasta&city=Torino`.
-- Fonte iniziale: `https://www.prezzinvista.it/api/v1/offers`.
+Il calcolatore del piatto usa valori iniziali indicativi e modificabili per i prezzi degli ingredienti, i consumi degli apparecchi e le tariffe energetiche. Non rappresenta una tariffa ufficiale né una bolletta personalizzata. L'utente deve verificare i prezzi dei prodotti e i propri costi effettivi.
 
-Il file `wrangler.toml` è la configurazione del Worker. Il Worker inoltra le richieste API a Prezzi in Vista e delega gli altri percorsi agli asset statici tramite il binding `ASSETS`. La regola `run_worker_first = ["/api/*"]` assicura che le richieste API passino dal codice Worker.
-
-Workers Builds deve usare la root del repository, il comando di build `npm run build` (oppure nessun comando se non richiesto) e il deploy command `npx wrangler deploy`.
-
-Il proxy non richiede chiavi. Prima di un utilizzo commerciale stabile, verificare termini, licenza, attribuzione, limiti di richiesta e autorizzazione alla redistribuzione dei dati presso la fonte.
-
-## Struttura
+## Pagine
 
 - `src/index.html`: homepage e ricerca.
-- `src/style.css`: grafica responsive.
-- `src/app.js`: ricerca, lista locale e interazioni.
-- `worker.js`: API e instradamento verso gli asset.
-- `src/privacy.html`, `src/termini.html`: bozze da completare.
+- `src/offerte.html`, `src/confronta.html`: ricerca e confronto.
+- `src/supermercati.html`: mappa dei punti vendita.
+- `src/lista.html`: lista e confronto del carrello.
+- `src/quanto-costa-il-piatto.html` e `src/piatto.js`: calcolatore della ricetta.
+- `src/guide*.html`, `src/consigli-faq.html`: contenuti editoriali.
+- `src/chi-siamo.html`, `src/come-funziona.html`, `src/contatti.html`, `src/privacy-policy.html`, `src/cookie-policy.html`, `src/termini-e-condizioni.html`: pagine istituzionali e informative.
+- `src/style.css`: grafica, accessibilità e layout responsive.
+- `src/app.js`, `src/stores.js`, `src/compliance.js`: interazioni del sito, mappa e interfaccia delle preferenze.
+- `worker.js`: API e instradamento delle pagine.
+- `wrangler.toml`: configurazione Cloudflare Workers.
 
-## Controlli locali
+## Sviluppo e controlli
+
+Richiede Node.js 22.
 
 ```bash
 npm run build
 ```
 
-La pipeline GitHub Actions controlla la sintassi JavaScript e la presenza dei file essenziali.
+La pipeline GitHub Actions controlla la build, la sintassi JavaScript, la presenza delle pagine, i collegamenti interni e l'assenza di alcuni refusi e testi segnaposto.
+
+## Pubblicazione e compliance
+
+Il Worker è configurato per Cloudflare Workers Builds con servizio `fudget`, asset statici nella cartella `src` e comando di pubblicazione `npx wrangler deploy`.
+
+Prima di una pubblicazione commerciale, il titolare deve inserire e verificare i propri dati reali nelle pagine Chi siamo e Privacy, confermare i recapiti, verificare i fornitori e le basi giuridiche dei trattamenti, e configurare una CMP idonea e certificata da Google prima di attivare gli annunci per i mercati in cui è richiesta. Il pannello locale delle preferenze presente nel progetto non è una CMP certificata e non blocca da solo gli script di terze parti.
+
+Verificare inoltre termini, licenza, attribuzione e autorizzazione alla redistribuzione dei dati presso le fonti esterne utilizzate.
