@@ -30,6 +30,15 @@ function getItems(data){if(Array.isArray(data))return data;if(!data||typeof data
 function val(o,keys){for(const k of keys)if(o?.[k]!==undefined&&o[k]!==null&&o[k]!=="")return o[k];return""}
 function parsePrice(v){if(typeof v==="number")return Number.isFinite(v)?v:null;if(typeof v!=="string")return null;let s=v.replace(/[^0-9,.-]/g,"");if(!s)return null;if(s.includes(",")&&s.includes("."))s=s.replace(/\./g,"").replace(",",".");else if(s.includes(","))s=s.replace(",",".");const n=Number(s);return Number.isFinite(n)?n:null}
 function money(v){const n=typeof v==="number"?v:parsePrice(v);return n===null?"Prezzo non indicato":new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(n)}
+function parseUnitMeasure(size){
+ const text=String(size||"").toLocaleLowerCase("it").replace(/,/g,".").replace(/×/g,"x");
+ let m=text.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(kg|gr|g|lt|ml|l)\b/),amount,unit;
+ if(m){amount=Number(m[1])*Number(m[2]);unit=m[3]}else{m=text.match(/(\d+(?:\.\d+)?)\s*(kg|gr|g|lt|ml|l)\b/);if(!m)return null;amount=Number(m[1]);unit=m[2]}
+ if(!Number.isFinite(amount)||amount<=0)return null;
+ if(unit==="g"||unit==="gr"||unit==="ml"){amount/=1000;unit=(unit==="ml"?"l":"kg")}
+ if(unit==="lt")unit="l";
+ return {amount,unit};
+}
 function renderOffers(items,query,city,data){
  const root=$("#results");if(!root)return;root.replaceChildren();
  const head=document.createElement("div");head.className="results-head";
@@ -42,13 +51,13 @@ function renderOffers(items,query,city,data){
   const card=document.createElement("article");card.className="offer-card";const icon=document.createElement("div");icon.className="offer-icon";icon.textContent="▧";
   const info=document.createElement("div");info.className="offer-info";const h=document.createElement("h3");h.textContent=val(item,["name","product_name","title","product","description"])||"Prodotto";
   const size=val(item,["size","format","formatted_size"]),brand=val(item,["brand","marca"]);const meta=document.createElement("div");meta.className="offer-meta";meta.textContent=[brand,size].filter(Boolean).join(" · ")||"Formato non specificato";
-  const price=document.createElement("div");price.className="offer-price";price.textContent=money(val(item,["price_eur","price","offer_price","current_price","amount","bestPrice"]));
+  const rawPrice=val(item,["price_eur","price","offer_price","current_price","amount","bestPrice"]);const price=document.createElement("div");price.className="offer-price";price.textContent=money(rawPrice);const unit= parseUnitMeasure(size);const numericPrice=parsePrice(rawPrice);const unitLine=document.createElement("div");unitLine.className="offer-unit-price";if(unit&&numericPrice!==null)unitLine.textContent=money(numericPrice/unit.amount)+"/"+unit.unit;
   const store=document.createElement("div");store.className="offer-store";store.textContent=val(item,["chain","retailer","store","supermarket","brand_store"])||"Punto vendita non specificato";
   const validity=document.createElement("div");validity.className="offer-validity";const date=val(item,["valid_until","end_date","expires_at","validity","date_to"]);validity.textContent=date?"Validità: "+date:"Verifica la validità sul volantino";
-  info.append(h,meta,price,store,validity);
+  info.append(h,meta,price);if(unitLine.textContent)info.append(unitLine);info.append(store,validity);
   const actions=document.createElement("div");actions.className="offer-actions";const badge=document.createElement("span");badge.className="source-badge";badge.textContent="OFFERTA";
   const add=document.createElement("button");add.type="button";add.className="add-offer";add.textContent="+ Carrello";add.addEventListener("click",()=>addItem(h.textContent+(size?" "+size:"")));actions.append(badge,add);
-  const url=val(item,["url","link","source_url"]);if(typeof url==="string"&&/^https?:\/\//i.test(url)){const link=document.createElement("a");link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Fonte ↗";link.className="offer-validity";actions.append(link)}
+  const url=val(item,["url","link","source_url"]);if(typeof url==="string"&&/^https?:\/\//i.test(url)){const link=document.createElement("a");link.href=url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Fonte ↗";link.className="offer-validity";actions.append(link)}const report=document.createElement("a");report.className="offer-validity";report.textContent="Segnala un errore";report.href="/contatti?tipo="+encodeURIComponent("Segnalazione prezzo")+"&prodotto="+encodeURIComponent(h.textContent+(size?" "+size:""))+"&negozio="+encodeURIComponent(store.textContent)+"&prezzo="+encodeURIComponent(price.textContent);actions.append(report);
   card.append(icon,info,actions);grid.append(card);
  });
  root.append(grid);const note=document.createElement("p");note.className="results-note";note.textContent="Prezzi e disponibilità possono variare per punto vendita. Verifica sempre fonte, date e condizioni prima dell'acquisto.";root.append(note);
