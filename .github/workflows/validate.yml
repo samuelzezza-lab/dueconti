@@ -157,8 +157,6 @@ jobs:
           const stores = fs.readFileSync('src/stores.js', 'utf8');
           const compliance = fs.readFileSync('src/compliance.js', 'utf8');
           const contact = fs.readFileSync('src/contatti.html', 'utf8');
-          const stores = fs.readFileSync('src/stores.js', 'utf8');
-          const worker = fs.readFileSync('worker.js', 'utf8');
           for (const feature of ['spesafacile-store-cache-v1', 'readLocalStoreSnapshot', 'saveLocalStoreSnapshot', 'Elenco locale salvato', 'Riprova per aggiornare']) {
             if (!stores.includes(feature)) throw new Error('Fallback locale supermercati mancante: ' + feature);
           }
