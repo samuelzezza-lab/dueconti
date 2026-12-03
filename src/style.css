@@ -490,3 +490,5 @@ input[type="checkbox"],input[type="radio"]{min-height:20px}
 @media(max-width:650px){.home-location-link{width:100%;justify-content:center;text-align:center}.home-help-grid article{min-height:0}}
 
 .offer-unit-price{margin-top:3px;color:#145c34;font-size:14px;font-weight:850}.store-hours{overflow-wrap:anywhere}
+
+.article-back-link{display:flex;flex-wrap:wrap;gap:8px 14px;margin:32px 0 0;padding-top:18px;border-top:1px solid #d5dfd6;font-size:15px;font-weight:800}.article-back-link a{color:#075f32;text-decoration:underline;text-underline-offset:3px}
