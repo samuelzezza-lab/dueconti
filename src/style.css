@@ -433,3 +433,5 @@ input,select,button{min-height:44px}
 .nav-scrim{display:none}
 @media(max-width:650px){.nav-scrim.show{display:block;position:fixed;z-index:29;inset:0;border:0;background:rgba(13,28,18,.48)}.sidebar{z-index:31}.mobile-menu{position:relative;z-index:32}}
 input[type="checkbox"],input[type="radio"]{min-height:20px}
+
+.ingredient-row-note{margin:8px 0 0;color:#43574a;font-size:12px;line-height:1.45}
