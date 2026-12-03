@@ -24,7 +24,7 @@
     return { ...store, name: cleanText(store.name, 120) || "Supermercato", brand: cleanText(store.brand, 100), address: cleanText(store.address, 250), opening_hours: cleanText(store.opening_hours, 180), lat: Number(store.lat), lon: Number(store.lon), osm_url: osmUrl || "https://www.openstreetmap.org/" };
   };
   const distance = (a, b) => { const r=6371, rad=n=>n*Math.PI/180, dLat=rad(b.lat-a.lat), dLon=rad(b.lon-a.lon), x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2; return 2*r*Math.asin(Math.sqrt(x)); };
-  const normalizeLocality = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g, " ").trim().replace(/\\s+/g, " ");
+  const normalizeLocality = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
   const readLocalStoreSnapshot = (position, city, radius) => {
     try {
       const snapshots = JSON.parse(localStorage.getItem(localStoresKey) || "[]");
