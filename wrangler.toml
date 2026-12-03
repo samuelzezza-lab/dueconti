@@ -7,4 +7,4 @@ workers_dev = true
 [assets]
 directory = "./src"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/chi-siamo*", "/come-funziona*", "/contatti*", "/privacy-policy*", "/cookie-policy*", "/termini-e-condizioni*", "/guide*", "/guide-prezzo-al-chilo*", "/guide-spesa-settimanale*", "/guide-discount-supermercati*"]
+run_worker_first = ["/api/*", "/chi-siamo*", "/come-funziona*", "/contatti*", "/privacy-policy*", "/cookie-policy*", "/termini-e-condizioni*", "/guide*", "/guide-prezzo-al-chilo*", "/guide-spesa-settimanale*", "/guide-discount-supermercati*", "/guide-etichette-scadenze*", "/consigli-faq*"]
