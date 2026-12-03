@@ -19,21 +19,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Build statico per Cloudflare Pages
+      - name: Build Worker e sito statico
         run: npm run build
       - name: Controlla sintassi JavaScript
-        run: node --check src/app.js && node --check functions/api/offers.js
+        run: node --check worker.js && node --check src/app.js
       - name: Verifica struttura
         run: |
+          test -s worker.js
           test -s src/index.html
           test -s src/style.css
           test -s src/app.js
           test -s src/privacy.html
           test -s src/termini.html
           test -s src/favicon.svg
-          test -s functions/api/offers.js
           grep -q '/api/offers' src/app.js
-          grep -q 'prezzinvista.it/api/v1/offers' functions/api/offers.js
+          grep -q 'prezzinvista.it/api/v1/offers' worker.js
+          grep -q 'assets.directory' README.md
       - name: Verifica riferimenti agli asset
         run: |
           node <<'NODE'
@@ -46,7 +47,7 @@ jobs:
           NODE
       - name: Controllo che non restino riferimenti al vecchio progetto
         run: |
-          if grep -RniE 'Sbrigo|DueConti|QuizGameUniversity|waitlist|Turnstile' src functions README.md; then
+          if grep -RniE 'Sbrigo|DueConti|QuizGameUniversity|waitlist|Turnstile' src worker.js README.md; then
             echo "Trovati riferimenti al vecchio progetto"
             exit 1
           fi
