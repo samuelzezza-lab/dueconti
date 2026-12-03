@@ -114,6 +114,7 @@ jobs:
           }
           if (home.includes('share-spesameno-btn') || app.includes('basket-share-button') || app.includes('shareButton')) throw new Error('È rimasta una vecchia azione di condivisione non approvata');
           if (!offers.includes('id="offer-category"') || !offers.includes('id="offer-sort"') || !offers.includes('id="offer-show-secondary"')) throw new Error('Filtri offerte mancanti');
+          for (const feature of ['function parseUnitMeasure','function unitPriceInfo','function bestUnitOffers','Più conveniente al ','unit-compare-note','basket-unit-price']) { if (!app.includes(feature)) throw new Error('Calcolo prezzo unitario/convenienza mancante: ' + feature); }
           for (const feature of ['function applyOfferFilters','function classifyOfferMatch','function sortOfferMatches','Altri risultati che citano','tortellini al parmigiano','Fonte: Prezzi in Vista','Segnala prezzo','Spesa divisa: prezzo più basso per ogni prodotto']) {
             if (!app.includes(feature)) throw new Error('Funzione offerte/carrello mancante: ' + feature);
           }
