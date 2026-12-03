@@ -28,7 +28,7 @@ function renderList(){
 }
 function getItems(data){if(Array.isArray(data))return data;if(!data||typeof data!=="object")return[];for(const k of ["offers","results","items","data"]){if(Array.isArray(data[k]))return data[k];if(data[k]&&Array.isArray(data[k].offers))return data[k].offers}return[]}
 function val(o,keys){for(const k of keys)if(o?.[k]!==undefined&&o[k]!==null&&o[k]!=="")return o[k];return""}
-function parsePrice(v){if(typeof v==="number")return Number.isFinite(v)?v:null;if(typeof v!=="string")return null;const m=v.replace(/\s/g,"").match(/\d+(?:[.,]\d{1,2})?/);if(!m)return null;const n=Number(m[0].replace(",","."));return Number.isFinite(n)?n:null}
+function parsePrice(v){if(typeof v==="number")return Number.isFinite(v)?v:null;if(typeof v!=="string")return null;let s=v.replace(/[^0-9,.-]/g,"");if(!s)return null;if(s.includes(",")&&s.includes("."))s=s.replace(/\./g,"").replace(",",".");else if(s.includes(","))s=s.replace(",",".");const n=Number(s);return Number.isFinite(n)?n:null}
 function money(v){const n=typeof v==="number"?v:parsePrice(v);return n===null?"Prezzo non indicato":new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(n)}
 function renderOffers(items,query,city,data){
  const root=$("#results");if(!root)return;root.replaceChildren();
