@@ -51,7 +51,7 @@ jobs:
           grep -q 'run_worker_first' wrangler.toml
           grep -q '/consigli-faq\*' wrangler.toml
           grep -q '/guide-etichette-scadenze\*' wrangler.toml
-          grep -q '/quanto-costa-il-piatto\\*' wrangler.toml
+          grep -q '/quanto-costa-il-piatto\*' wrangler.toml
           for page in chi-siamo come-funziona contatti privacy-policy cookie-policy termini-e-condizioni guide guide-prezzo-al-chilo guide-spesa-settimanale guide-discount-supermercati guide-etichette-scadenze consigli-faq quanto-costa-il-piatto; do grep -q "$page" worker.js || exit 1; done
           grep -q '/api/offers' src/app.js
           grep -q 'prezzinvista.it/api/v1/offers' worker.js
