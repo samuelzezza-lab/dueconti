@@ -147,3 +147,39 @@ jobs:
             echo "Trovati riferimenti al vecchio progetto"
             exit 1
           fi
+
+      - name: Verifica hardening sicurezza
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const worker = fs.readFileSync('worker.js', 'utf8');
+          const app = fs.readFileSync('src/app.js', 'utf8');
+          const stores = fs.readFileSync('src/stores.js', 'utf8');
+          const compliance = fs.readFileSync('src/compliance.js', 'utf8');
+          const contact = fs.readFileSync('src/contatti.html', 'utf8');
+          for (const header of ['Content-Security-Policy', 'X-Content-Type-Options', 'Referrer-Policy', 'X-Frame-Options', 'Permissions-Policy']) {
+            if (!worker.includes(header)) throw new Error('Header di sicurezza mancante: ' + header);
+          }
+          for (const feature of ['AbortSignal.timeout', 'normalizeOffer', 'normalizeStore', 'safeExternalUrl']) {
+            if (!worker.includes(feature)) throw new Error('Protezione Worker mancante: ' + feature);
+          }
+          for (const feature of ['safeText', 'validSearch', 'AbortSignal.timeout']) {
+            if (!app.includes(feature)) throw new Error('Validazione browser mancante: ' + feature);
+          }
+          if (app.includes('.innerHTML')) throw new Error('Rendering non testuale rilevato in app.js');
+          for (const feature of ['form-honeypot', 'formStartedAt', 'reportValidity']) {
+            if (!compliance.includes(feature)) throw new Error('Protezione modulo mancante: ' + feature);
+          }
+          if (!contact.includes('maxlength="2000"')) throw new Error('Limite messaggio contatti mancante');
+          for (const file of fs.readdirSync('src').filter(name => name.endsWith('.html'))) {
+            const html = fs.readFileSync('src/' + file, 'utf8');
+            if (html.includes('SpesaMeno')) throw new Error('Brand precedente ancora visibile in ' + file);
+            for (const match of html.matchAll(/<a\\b[^>]*target=["']_blank["'][^>]*>/gi)) {
+              if (!/\\brel=["'][^"']*noopener[^"']*noreferrer|noreferrer[^"']*noopener/.test(match[0])) {
+                throw new Error('Link esterno senza noopener noreferrer in ' + file + ': ' + match[0]);
+              }
+            }
+          }
+          if (fs.existsSync('.env') || fs.existsSync('.dev.vars')) throw new Error('File locale di segreti incluso nel repository');
+          console.log('Validazione input, API, moduli, header e link esterni: OK');
+          NODE
