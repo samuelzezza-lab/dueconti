@@ -154,55 +154,82 @@ async function geocode(request) {
   }
 }
 
+const OFFER_CACHE_TTL_SECONDS = 45 * 60;
+
+function normalizeCachePart(value) {
+  return cleanText(value, 80).normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+    .toLocaleLowerCase("it").replace(/[^a-z0-9]+/g, " ").trim().replace(/\\s+/g, " ");
+}
+
 async function offers(request) {
   const incoming = new URL(request.url);
   const query = cleanText(incoming.searchParams.get("query") || "", 70);
   const city = cleanText(incoming.searchParams.get("city") || "", 60);
-  if (query.length < 2 || !city || /[<>]/.test(query + city)) return json({ error: "invalid_parameters", message: "Inserisci un prodotto e una città validi." }, 400, { "Cache-Control": "no-store" });
+  if (query.length < 2 || /[<>]/.test(query + city)) return json({ error: "invalid_parameters", message: "Inserisci un prodotto e, se vuoi, una città valida." }, 400, { "Cache-Control": "no-store" });
+
+  const normalizedQuery = normalizeCachePart(query);
+  const normalizedCity = normalizeCachePart(city) || "__generico__";
+  const cacheKey = new Request("https://spesafacile-cache.invalid/offers/" +
+    encodeURIComponent(normalizedQuery) + "/" + encodeURIComponent(normalizedCity));
+  const cache = caches.default;
+  let cachedResponse = null;
+  let expiredResponse = null;
+  try {
+    cachedResponse = await cache.match(cacheKey);
+    if (cachedResponse) {
+      const storedAt = Number(cachedResponse.headers.get("X-SpesaFacile-Cached-At"));
+      const ageSeconds = Number.isFinite(storedAt) && storedAt > 0 ? (Date.now() - storedAt) / 1000 : Infinity;
+      if (ageSeconds >= 0 && ageSeconds < OFFER_CACHE_TTL_SECONDS) {
+        const payload = await cachedResponse.clone().json();
+        return json({ ...payload, cache_hit: true, cache_age_seconds: Math.floor(ageSeconds) }, 200, {
+          "Cache-Control": "no-store", "X-SpesaFacile-Cache": "HIT"
+        });
+      }
+      expiredResponse = cachedResponse;
+      await cache.delete(cacheKey);
+      cachedResponse = null;
+    }
+  } catch {
+    cachedResponse = null;
+  }
 
   const upstream = new URL("https://www.prezzinvista.it/api/v1/offers");
-  upstream.searchParams.set("query", query); upstream.searchParams.set("city", city);
-  upstream.searchParams.set("sort", "price"); upstream.searchParams.set("limit", "25");
-  const cache = caches.default, cacheKey = new Request(upstream.toString(), { method: "GET" });
-  let staleResponse = null;
-  try { staleResponse = await cache.match(cacheKey); } catch {}
-  const staleFallback = async () => {
-    if (!staleResponse) return null;
-    try {
-      const previous = await staleResponse.clone().json();
-      const normalized = extractOffers(previous).slice(0, 100).map(normalizeOffer).filter(Boolean);
-      return normalized.length ? json({ offers: normalized, total: normalized.length, source: "Prezzi in Vista", fallback: true, fallback_message: "Fonte non disponibile: ultimi dati in cache." }, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Fallback": "1" }) : null;
-    } catch { return null; }
-  };
+  upstream.searchParams.set("query", query);
+  if (city) upstream.searchParams.set("city", city);
+  upstream.searchParams.set("sort", "price");
+  upstream.searchParams.set("limit", "25");
+
   try {
     const response = await fetch(upstream.toString(), {
       headers: { "Accept": "application/json", "User-Agent": "SpesaFacile/1.0 (Italian grocery price comparison)" },
       signal: AbortSignal.timeout(10000)
     });
     if (!response.ok) {
-      const fallback = await staleFallback();
-      if (fallback) return fallback;
       return json({ error: "source_unavailable", message: response.status === 429
         ? "Troppe ricerche in poco tempo. Riprova tra un minuto."
         : "La fonte delle offerte non è momentaneamente disponibile. Riprova più tardi." },
         response.status === 429 ? 429 : 502, { "Cache-Control": "no-store" });
     }
     const data = await response.json();
+    if (!data || (typeof data !== "object")) throw new Error("schema");
     const rawOffers = extractOffers(data);
-    if (!rawOffers.length && !Array.isArray(data) && (!data || typeof data !== "object")) throw new Error("schema");
     const normalized = rawOffers.slice(0, 100).map(normalizeOffer).filter(Boolean);
     const typical = data?.typical_price && typeof data.typical_price === "object"
       ? { price_eur: finite(data.typical_price.price_eur, 0, 100000), per: cleanText(data.typical_price.per, 30) } : null;
-    const result = json({
+    const payload = {
       offers: normalized, total: normalized.length, source: "Prezzi in Vista",
+      city: city || "Ricerca generica",
       ...(typical?.price_eur !== null && typical?.price_eur !== undefined ? { typical_price: typical } : {}),
       retrieved_at: new Date().toISOString()
+    };
+    const storedAt = Date.now();
+    const cacheResponse = json(payload, 200, {
+      "Cache-Control": "public, max-age=" + OFFER_CACHE_TTL_SECONDS,
+      "X-SpesaFacile-Cached-At": String(storedAt)
     });
-    try { await cache.put(cacheKey, result.clone()); } catch {}
-    return result;
+    try { await cache.put(cacheKey, cacheResponse.clone()); } catch {}
+    return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Cache": "MISS" });
   } catch {
-    const fallback = await staleFallback();
-    if (fallback) return fallback;
     return json({ error: "source_unavailable", message: "Non è stato possibile recuperare le offerte. Riprova più tardi." }, 502, { "Cache-Control": "no-store" });
   }
 }
