@@ -85,8 +85,8 @@ jobs:
           const footer = ['href="/chi-siamo"','href="/come-funziona"','href="/guide"','href="/contatti"','href="/privacy-policy"','href="/cookie-policy"','href="/termini-e-condizioni"','Gestisci preferenze cookie'];
           for (const file of navPages) {
             const html = fs.readFileSync('src/' + file, 'utf8');
-            const nav = html.match(/<nav class="side-nav"[\s\\S]*?<\/nav>/)?.[0] || '';
-            const foot = html.match(/<footer class="app-footer"[\s\\S]*?<\/footer>/)?.[0] || '';
+            const nav = html.match(/<nav class="side-nav"[\s\S]*?<\/nav>/)?.[0] || '';
+            const foot = html.match(/<footer class="app-footer"[\s\S]*?<\/footer>/)?.[0] || '';
             for (const item of primary) if (!nav.includes(item)) throw new Error('Voce menu mancante in ' + file + ': ' + item);
             for (const item of footer) if (!foot.includes(item)) throw new Error('Voce footer mancante in ' + file + ': ' + item);
             if (html.includes('class="sidebar-bottom"')) throw new Error('Blocco laterale duplicato in ' + file);
