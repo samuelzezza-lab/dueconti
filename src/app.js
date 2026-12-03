@@ -2,6 +2,7 @@ const API_BASE="/api/offers";
 const $=(s,r=document)=>r.querySelector(s);
 const listKey="spesameno-list-v1";
 const cityKey="spesameno-city-v1";
+const userPriceKey="spesafacile-user-prices-v1";
 const state={list:loadList(),toastTimer:null,comparing:false,lastOffers:[],lastQuery:'',lastCity:'',lastData:{}};
 function safeText(value,max=180){return String(value??"").replace(/[\u0000-\u001f\u007f]/g," ").replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,max)}
 function validSearch(value,min,max){const raw=String(value??"");const clean=safeText(raw,max);return clean.length>=min&&!/[<>]/.test(raw)?clean:""}
@@ -31,6 +32,22 @@ function renderList(){
 function getItems(data){if(Array.isArray(data))return data.slice(0,100).filter(x=>x&&typeof x==="object"&&!Array.isArray(x));if(!data||typeof data!=="object"||Array.isArray(data))return[];for(const k of ["offers","results","items","data"]){if(Array.isArray(data[k]))return data[k].slice(0,100).filter(x=>x&&typeof x==="object"&&!Array.isArray(x));if(data[k]&&Array.isArray(data[k].offers))return data[k].offers.slice(0,100).filter(x=>x&&typeof x==="object"&&!Array.isArray(x))}return[]}
 function val(o,keys){for(const k of keys)if(o?.[k]!==undefined&&o[k]!==null&&o[k]!=="")return o[k];return""}
 function parsePrice(v){if(typeof v==="number")return Number.isFinite(v)?v:null;if(typeof v!=="string")return null;let s=v.replace(/[^0-9,.-]/g,"");if(!s)return null;if(s.includes(",")&&s.includes("."))s=s.replace(/\./g,"").replace(",",".");else if(s.includes(","))s=s.replace(",",".");const n=Number(s);return Number.isFinite(n)&&n>=0&&n<=100000?n:null}
+function userPriceRecords(){
+ try{const rows=JSON.parse(localStorage.getItem(userPriceKey)||"[]");if(!Array.isArray(rows))return[];const cutoff=Date.now()-90*24*60*60*1000;return rows.filter(x=>x&&typeof x==="object"&&Number.isFinite(Number(x.price))&&Number(x.price)>0&&Number(x.price)<=10000&&Number.isFinite(Date.parse(x.createdAt))&&Date.parse(x.createdAt)>=cutoff).slice(-200)}catch{return[]}
+}
+function saveUserPrice(product,city,retailer,rawPrice,source="manual"){
+ const name=safeText(product,90),area=safeText(city,60),store=safeText(retailer,100),price=Number(String(rawPrice).replace(",","."));
+ if(name.length<2||area.length<2||/[<>]/.test(String(product)+String(city)+String(retailer))||!Number.isFinite(price)||price<=0||price>10000||!/^\d{1,5}(?:[.,]\d{1,2})?$/.test(String(rawPrice).trim()))return false;
+ const record={product:name,productKey:normalizeProductText(name),city:area,cityKey:normalizeProductText(area),retailer:store,price:Math.round(price*100)/100,source:source==="reported"?"reported":"manual",createdAt:new Date().toISOString()};
+ const rows=userPriceRecords().filter(x=>!(x.productKey===record.productKey&&x.cityKey===record.cityKey));
+ rows.push(record);
+ try{localStorage.setItem(userPriceKey,JSON.stringify(rows.slice(-200)));return true}catch{return false}
+}
+function getSavedUserPrice(product,city){
+ const p=normalizeProductText(product),c=normalizeProductText(city);
+ return userPriceRecords().filter(x=>x.productKey===p&&x.cityKey===c).sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt))[0]||null;
+}
+function userPriceDate(value){return new Intl.DateTimeFormat("it-IT",{day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(value))}
 function money(v){const n=typeof v==="number"?v:parsePrice(v);return n===null?"Prezzo non indicato":new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(n)}
 function parseUnitMeasure(size){
  const text=String(size||"").toLocaleLowerCase("it").replace(/,/g,".").replace(/×/g,"x");
@@ -136,7 +153,7 @@ function renderOffers(items,query,city,data,filtered=false){
   info.append(h,meta,price);if(unitLine.textContent)info.append(unitLine);info.append(store,storeLocation,validity);
   const actions=document.createElement("div");actions.className="offer-actions";const badge=document.createElement("span");badge.className="source-badge";badge.textContent="OFFERTA";
   const add=document.createElement("button");add.type="button";add.className="add-offer";add.textContent="+ Carrello";add.addEventListener("click",()=>addItem(h.textContent+(size?" "+size:"")));actions.append(badge,add);
-  const url=val(item,["url","link","source_url"]);const link=document.createElement("a");let safeUrl="https://www.prezzinvista.it/";try{const parsed=new URL(String(url),location.origin);if(parsed.protocol==="https:"&&!parsed.username&&!parsed.password)safeUrl=parsed.href}catch{}link.href=safeUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Fonte: Prezzi in Vista ↗";link.className="offer-validity";actions.append(link);const report=document.createElement("a");report.className="offer-validity";report.textContent="Segnala prezzo";report.href="/contatti?tipo="+encodeURIComponent("Segnalazione prezzo")+"&prodotto="+encodeURIComponent(h.textContent+(size?" "+size:""))+"&negozio="+encodeURIComponent(store.textContent)+"&prezzo="+encodeURIComponent(price.textContent);actions.append(report);
+  const url=val(item,["url","link","source_url"]);const link=document.createElement("a");let safeUrl="https://www.prezzinvista.it/";try{const parsed=new URL(String(url),location.origin);if(parsed.protocol==="https:"&&!parsed.username&&!parsed.password)safeUrl=parsed.href}catch{}link.href=safeUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Fonte: Prezzi in Vista ↗";link.className="offer-validity";actions.append(link);const report=document.createElement("a");report.className="offer-validity";report.textContent="Segnala prezzo";report.href="/contatti?tipo="+encodeURIComponent("Segnalazione prezzo")+"&prodotto="+encodeURIComponent(h.textContent+(size?" "+size:""))+"&negozio="+encodeURIComponent(store.textContent)+"&prezzo="+encodeURIComponent(price.textContent)+"&citta="+encodeURIComponent(state.lastCity||"");actions.append(report);
   card.append(icon,info,actions);grid.append(card);
  });
  target.append(grid);};
@@ -183,7 +200,7 @@ function renderBasketComparison(groups,items,city,failed){
  const intro=document.createElement("div");intro.className="basket-compare-summary";
  const heading=document.createElement("h2");heading.textContent="Ecco dove puoi risparmiare";
  const sub=document.createElement("p");sub.textContent="Confronto delle offerte trovate per "+items.length+" prodotti a "+city+". Le quantità del tuo carrello sono incluse.";intro.append(heading,sub);root.append(intro);
- if(!complete.length&& !partial.length){const empty=document.createElement("div");empty.className="empty-state";const emptyTitle=document.createElement("b");emptyTitle.textContent="Nessun confronto disponibile per ora";empty.append(emptyTitle);const p=document.createElement("p");p.textContent="Le fonti non hanno restituito offerte associabili ai prodotti del tuo carrello. Riprova più tardi o cerca i prodotti singolarmente.";empty.append(p);root.append(empty);return}
+ if(!complete.length&& !partial.length){const empty=document.createElement("div");empty.className="empty-state";const emptyTitle=document.createElement("b");emptyTitle.textContent="Nessuna offerta ufficiale trovata";empty.append(emptyTitle);const p=document.createElement("p");p.textContent="Puoi completare il confronto inserendo i prezzi che leggi nel negozio. Saranno indicati separatamente e non confusi con le offerte di Prezzi in Vista.";empty.append(p);root.append(empty)}
  if(complete.length>0){
   const best=complete[0],highest=complete[complete.length-1];
   complete.forEach((g,index)=>{
@@ -204,6 +221,46 @@ function renderBasketComparison(groups,items,city,failed){
   const title=document.createElement("h3");title.className="basket-partial-title";title.textContent="Altre alternative (carrello incompleto)";root.append(title);
   partial.forEach(g=>{const card=document.createElement("article");card.className="basket-partial-card";const h=document.createElement("b");h.textContent=g.name;const p=document.createElement("p");p.textContent="Offerte trovate per "+g.rows.length+" prodotti su "+items.length+". Non mostriamo un totale perché mancano alcuni articoli.";card.append(h,p);root.append(card)});
  }
+ const estimate=document.createElement("article");estimate.className="basket-store-card basket-user-price-card";
+ const estimateTitle=document.createElement("h3");estimateTitle.textContent="Totale con prezzi disponibili";estimate.append(estimateTitle);
+ const estimateIntro=document.createElement("p");estimateIntro.className="basket-store-count";estimateIntro.textContent="Usiamo prima le offerte di Prezzi in Vista. Solo dove mancano, utilizziamo un prezzo salvato o inserito da te.";estimate.append(estimateIntro);
+ const estimateRows=document.createElement("ul");estimateRows.className="basket-price-rows";
+ let estimateTotal=0,pricedCount=0,manualCount=0;
+ items.forEach(item=>{
+  const official=groups.map(g=>({store:g.name,offer:g.byItem?.get(item.id)})).filter(x=>x.offer).sort((a,b)=>a.offer.price-b.offer.price)[0];
+  const saved=official?null:getSavedUserPrice(item.name,city);
+  const li=document.createElement("li"),left=document.createElement("span"),right=document.createElement("b"),detail=document.createElement("small");
+  left.className="basket-user-price-label";
+  if(official){
+   const row=official.offer;left.textContent=item.name+" × "+(item.quantity||1)+" · "+row.productName+" — "+official.store;
+   detail.textContent="Fonte: Prezzi in Vista";estimateTotal+=row.price*(item.quantity||1);pricedCount++;
+   right.textContent=money(row.price*(item.quantity||1));left.append(detail);li.append(left,right);
+  }else if(saved){
+   left.textContent=item.name+" × "+(item.quantity||1)+(saved.retailer?" — "+saved.retailer:"");
+   detail.textContent=(saved.source==="reported"?"Segnalato da te":"Prezzo inserito da te")+" · "+userPriceDate(saved.createdAt);
+   estimateTotal+=saved.price*(item.quantity||1);pricedCount++;manualCount++;
+   right.textContent=money(saved.price*(item.quantity||1));left.append(detail);li.append(left,right);
+  }else{
+   left.textContent=item.name+" × "+(item.quantity||1);detail.textContent="Nessuna offerta o prezzo salvato";
+   const controls=document.createElement("span");controls.className="basket-manual-price-controls";
+   const price=document.createElement("input");price.type="number";price.min="0.01";price.max="10000";price.step="0.01";price.inputMode="decimal";price.placeholder="Prezzo €";price.setAttribute("aria-label","Prezzo in euro per "+item.name);
+   const retailer=document.createElement("input");retailer.type="text";retailer.maxLength=100;retailer.placeholder="Insegna (facoltativa)";retailer.setAttribute("aria-label","Insegna per "+item.name);
+   const save=document.createElement("button");save.type="button";save.textContent="Salva prezzo";save.addEventListener("click",()=>{
+    if(!saveUserPrice(item.name,city,retailer.value,price.value,"manual")){toast("Inserisci un prezzo valido tra 0,01 € e 10.000 €.");price.focus();return}
+    toast("Prezzo salvato su questo dispositivo.");renderBasketComparison(groups,items,city,failed);
+   });
+   controls.append(price,retailer,save);left.append(detail,controls);li.append(left);
+  }
+  estimateRows.append(li);
+ });
+ estimate.append(estimateRows);
+ if(pricedCount===items.length){
+  const total=document.createElement("strong");total.className="basket-multi-total";total.textContent=money(estimateTotal);estimate.insertBefore(total,estimateRows);
+  const noteText=document.createElement("p");noteText.textContent="Totale indicativo completo. "+manualCount+" "+(manualCount===1?"prezzo proviene":"prezzi provengono")+" da inserimenti o segnalazioni locali.";estimate.append(noteText);
+ }else{
+  const noteText=document.createElement("p");noteText.textContent="Prezzi disponibili per "+pricedCount+" prodotti su "+items.length+". Il totale completo apparirà quando ogni prodotto avrà un prezzo.";estimate.append(noteText);
+ }
+ root.append(estimate);
  const note=document.createElement("p");note.className="basket-compare-note";note.textContent="Attenzione: le offerte vengono abbinate tramite la ricerca testuale, non tramite codice a barre. Escludiamo dal confronto i risultati in cui il prodotto cercato compare soltanto come gusto, condimento o ripieno (per esempio tortellini al parmigiano). Marca, formato e quantità potrebbero non essere identici: controlla ogni riga prima di considerare definitivo il totale. Il confronto è per insegna/punto vendita indicato dalla fonte e non garantisce disponibilità nel negozio fisico.";root.append(note);
  if(failed){const warn=document.createElement("p");warn.className="basket-compare-note";warn.textContent=failed+" ricerche non hanno risposto correttamente.";root.append(warn)}
 }
