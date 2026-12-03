@@ -101,7 +101,7 @@ function findOfferStoreLocation(item,chain,city){
  const chainNorm=normalizeLocality(chain);
  if(!chainNorm)return {text:"Punto vendita da verificare sulla mappa",kind:"map"};
  const aliases=["risparmio casa","happy casa","eurospin","eurospar","aldi","penny","cadoro","spar"];
- const recognized=aliases.filter(alias=>chainNorm.includes(alias));
+ const recognized=aliases.filter(alias=>chainNorm.includes(alias)).sort((x,y)=>y.length-x.length).slice(0,1);
  const matches=saved.stores.filter(store=>{
   const candidate=normalizeLocality((store.brand||"")+" "+(store.name||""));
   return recognized.length?recognized.some(alias=>candidate.includes(alias)):candidate===chainNorm||candidate.startsWith(chainNorm+" ")||chainNorm.startsWith(candidate+" ");
