@@ -22,7 +22,7 @@ jobs:
       - name: Build Worker e sito statico
         run: npm run build
       - name: Controlla sintassi JavaScript
-        run: node --check worker.js && node --check src/app.js
+        run: node --check worker.js && node --check src/app.js && node --check src/compliance.js
       - name: Verifica struttura
         run: |
           test -s worker.js
@@ -32,6 +32,18 @@ jobs:
           test -s src/privacy.html
           test -s src/termini.html
           test -s src/favicon.svg
+          test -s src/compliance.js
+          test -s src/chi-siamo.html
+          test -s src/come-funziona.html
+          test -s src/contatti.html
+          test -s src/privacy-policy.html
+          test -s src/cookie-policy.html
+          test -s src/termini-e-condizioni.html
+          test -s src/guide.html
+          test -s src/guide-prezzo-al-chilo.html
+          test -s src/guide-spesa-settimanale.html
+          test -s src/guide-discount-supermercati.html
+          grep -q '/chi-siamo /chi-siamo.html 200' src/_redirects
           grep -q '/api/offers' src/app.js
           grep -q 'prezzinvista.it/api/v1/offers' worker.js
           grep -q 'assets.directory' README.md
