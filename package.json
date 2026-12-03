@@ -4,6 +4,6 @@
   "private": true,
   "description": "Sito statico SpesaMeno su Cloudflare Workers",
   "scripts": {
-    "build": "node --check worker.js && node --check src/app.js"
+    "build": "node --check worker.js && node --check src/app.js && node --check src/stores.js"
   }
 }
