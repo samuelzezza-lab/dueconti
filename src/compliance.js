@@ -7,7 +7,7 @@
  .cookie-banner{position:fixed;z-index:9998;left:20px;right:20px;bottom:18px;max-width:980px;margin:auto;padding:20px;border:1px solid #dce7dc;border-radius:16px;background:#fff;box-shadow:0 12px 45px rgba(20,45,28,.2);color:#263d2d;font:14px/1.55 system-ui,sans-serif}
  .cookie-banner h2{margin:0 0 7px;font-size:19px}.cookie-banner p{margin:0 0 12px;color:#596b5e}.cookie-actions{display:flex;gap:9px;flex-wrap:wrap}.cookie-actions button,.cookie-settings button{min-height:42px;padding:9px 16px;border:1px solid #cbd9ce;border-radius:8px;background:#fff;color:#254331;font-weight:700;cursor:pointer}.cookie-actions .cookie-primary,.cookie-settings .cookie-primary{background:#187b46;color:#fff;border-color:#187b46}.cookie-banner a{color:#176b3e;font-weight:700}
  .cookie-settings{position:fixed;z-index:9999;inset:0;display:grid;place-items:center;padding:18px;background:rgba(13,28,18,.48)}.cookie-settings-card{width:min(100%,520px);padding:22px;border-radius:16px;background:#fff;color:#263d2d;font:14px/1.55 system-ui,sans-serif;box-shadow:0 12px 45px rgba(0,0,0,.2)}.cookie-settings-card h2{margin-top:0}.cookie-setting-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 0;border-top:1px solid #edf1ed}.cookie-setting-row small{display:block;color:#6b7b70}.cookie-setting-row input{width:20px;height:20px}.cookie-locked{color:#187b46;font-weight:700}.cookie-preferences-trigger{border:0;background:transparent;color:inherit;text-decoration:underline;font:inherit;cursor:pointer;padding:5px}
- .contact-form{display:grid;gap:15px;max-width:680px}.contact-form label{display:grid;gap:7px;font-weight:700;color:#354b3a}.contact-form input,.contact-form select,.contact-form textarea{width:100%;padding:12px;border:1px solid #d8e3d8;border-radius:8px;background:#fff;font:inherit}.contact-form textarea{resize:vertical}.contact-form .privacy-check{display:flex;align-items:flex-start;font-weight:500;line-height:1.5}.contact-form .privacy-check input{width:18px;height:18px;margin-top:3px}.contact-form .search-btn{justify-self:start;padding:12px 20px;border:0;border-radius:9px;background:#16834b;color:white;font-weight:800;cursor:pointer}.editorial-content{max-width:900px;margin:0 auto;padding:10px 0 35px;color:#354b3a;font-size:16px;line-height:1.75}.editorial-content h1{font-size:clamp(32px,5vw,46px);line-height:1.15;color:#203b2a}.editorial-content h2{margin:34px 0 10px;color:#234b32;font-size:24px}.editorial-content h3{margin:22px 0 8px;color:#315b3d;font-size:18px}.editorial-content p,.editorial-content li{color:#526458}.editorial-intro{font-size:18px;color:#637468}.editorial-content a{color:#167747}.data-list{display:grid;grid-template-columns:230px 1fr;gap:7px 15px;padding:18px;border:1px solid #e1e9e1;border-radius:12px;background:#fff}.data-list dt{font-weight:800}.data-list dd{margin:0;overflow-wrap:anywhere}.guide-index{display:grid;gap:12px;margin:25px 0}.guide-index a{display:grid;gap:5px;padding:18px;border:1px solid #e1e9e1;border-radius:12px;background:#fff;text-decoration:none}.guide-index b{font-size:18px;color:#234b32}.guide-index span{color:#65776a}.contact-email{font-size:20px;font-weight:800}.footer-links{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}.footer-links a{color:inherit;text-decoration:none}.footer-links a:hover{text-decoration:underline}
+ .form-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}.contact-form{display:grid;gap:15px;max-width:680px}.contact-form label{display:grid;gap:7px;font-weight:700;color:#354b3a}.contact-form input,.contact-form select,.contact-form textarea{width:100%;padding:12px;border:1px solid #d8e3d8;border-radius:8px;background:#fff;font:inherit}.contact-form textarea{resize:vertical}.contact-form .privacy-check{display:flex;align-items:flex-start;font-weight:500;line-height:1.5}.contact-form .privacy-check input{width:18px;height:18px;margin-top:3px}.contact-form .search-btn{justify-self:start;padding:12px 20px;border:0;border-radius:9px;background:#16834b;color:white;font-weight:800;cursor:pointer}.editorial-content{max-width:900px;margin:0 auto;padding:10px 0 35px;color:#354b3a;font-size:16px;line-height:1.75}.editorial-content h1{font-size:clamp(32px,5vw,46px);line-height:1.15;color:#203b2a}.editorial-content h2{margin:34px 0 10px;color:#234b32;font-size:24px}.editorial-content h3{margin:22px 0 8px;color:#315b3d;font-size:18px}.editorial-content p,.editorial-content li{color:#526458}.editorial-intro{font-size:18px;color:#637468}.editorial-content a{color:#167747}.data-list{display:grid;grid-template-columns:230px 1fr;gap:7px 15px;padding:18px;border:1px solid #e1e9e1;border-radius:12px;background:#fff}.data-list dt{font-weight:800}.data-list dd{margin:0;overflow-wrap:anywhere}.guide-index{display:grid;gap:12px;margin:25px 0}.guide-index a{display:grid;gap:5px;padding:18px;border:1px solid #e1e9e1;border-radius:12px;background:#fff;text-decoration:none}.guide-index b{font-size:18px;color:#234b32}.guide-index span{color:#65776a}.contact-email{font-size:20px;font-weight:800}.footer-links{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}.footer-links a{color:inherit;text-decoration:none}.footer-links a:hover{text-decoration:underline}
  @media(max-width:600px){.cookie-banner{left:10px;right:10px;bottom:10px;padding:16px}.cookie-actions>*{flex:1 1 100%}.data-list{grid-template-columns:1fr;gap:3px}.data-list dd{margin-bottom:12px}.editorial-content{font-size:15px}}
  `;
  document.head.append(style);
@@ -36,9 +36,37 @@
  }
  const form=document.querySelector("#contact-form");
  if(form){
-  const params=new URLSearchParams(location.search);
+  const formStartedAt=Date.now();
+  const cleanField=(value,max)=>String(value??"").replace(/[\\u0000-\\u001f\\u007f]/g," ").replace(/[<>]/g,"").replace(/\\s+/g," ").trim().slice(0,max);
   const subject=form.querySelector('[name="subject"]'),message=form.querySelector('[name="message"]');
-  if(params.get("tipo")==="Segnalazione prezzo"&&subject){subject.value="Segnalazione prezzo";const details=[["Prodotto",params.get("prodotto")],["Negozio",params.get("negozio")],["Prezzo mostrato",params.get("prezzo")]].filter(([,v])=>v).map(([k,v])=>k+": "+v).join("\n");if(message&&!message.value)message.value="Vorrei segnalare un possibile errore in un'offerta.\n"+details+"\n\nLa mia correzione o nota: ";}
+  const params=new URLSearchParams(location.search);
+  if(params.get("tipo")==="Segnalazione prezzo"&&subject){
+   subject.value="Segnalazione prezzo";
+   const details=[["Prodotto",cleanField(params.get("prodotto"),140)],["Negozio",cleanField(params.get("negozio"),100)],["Prezzo mostrato",cleanField(params.get("prezzo"),50)]].filter(([,v])=>v).map(([k,v])=>k+": "+v).join("\\n");
+   if(message&&!message.value)message.value=("Vorrei segnalare un possibile errore in un'offerta.\\n"+details+"\\n\\nLa mia correzione o nota: ").slice(0,2000);
+  }
+  const trap=document.createElement("div");
+  trap.className="form-honeypot";
+  trap.setAttribute("aria-hidden","true");
+  trap.innerHTML='<label>Lascia vuoto questo campo<input name="website" type="text" tabindex="-1" autocomplete="off"></label>';
+  form.append(trap);
+  form.addEventListener("submit",event=>{
+   event.preventDefault();
+   const status=document.querySelector("#contact-status");
+   const fail=message=>{if(status)status.textContent=message};
+   if(!form.reportValidity())return;
+   const data=new FormData(form);
+   if(cleanField(data.get("website"),200)){fail("Invio non riuscito. Ricarica la pagina e riprova.");return}
+   if(Date.now()-formStartedAt<1800){fail("Attendi un momento e controlla i campi prima di inviare.");return}
+   const name=cleanField(data.get("name"),100),email=String(data.get("email")||"").trim().slice(0,160);
+   const request=cleanField(data.get("subject"),60),bodyText=String(data.get("message")||"").replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]/g,"").trim().slice(0,2000);
+   if(name.length<2||! /^[^\\s@<>]+@[^\\s@<>]+\\.[^\\s@<>]{2,}$/.test(email)||bodyText.length<5||!["Segnalazione prezzo","Supporto tecnico","Richiesta commerciale","Richiesta stampa","Altro"].includes(request)){
+    fail("Controlla nome, email, argomento e messaggio: alcuni dati non sono validi.");return;
+   }
+   const body="Nome: "+name+"\\nEmail: "+email+"\\n\\n"+bodyText;
+   const href="mailto:contatti@spesameno.it?subject="+encodeURIComponent("[SpesaFacile] "+request)+"&body="+encodeURIComponent(body);
+   fail("Modulo verificato: si aprirà il tuo programma email con la richiesta pronta. Per inviarla, premi Invia nel programma di posta. Il sito non riceve direttamente il modulo.");
+   location.href=href;
+  });
  }
- if(form)form.addEventListener("submit",e=>{e.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);const body="Nome: "+data.get("name")+"\nEmail: "+data.get("email")+"\n\n"+data.get("message");const href="mailto:contatti@spesameno.it?subject="+encodeURIComponent("[SpesaMeno] "+data.get("subject"))+"&body="+encodeURIComponent(body);const status=document.querySelector("#contact-status");if(status)status.textContent="Modulo verificato: si aprirà il tuo programma email con la richiesta pronta. Per inviarla, premi Invia nel programma di posta. SpesaMeno non riceve direttamente il modulo; se non si apre, verifica il programma email configurato.";location.href=href});
 })();
