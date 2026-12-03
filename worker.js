@@ -304,7 +304,7 @@ async function storesByBrand(request) {
   const url = new URL(request.url);
   const brand = cleanText(url.searchParams.get("brand") || "", 80);
   const city = cleanText(url.searchParams.get("city") || "", 100);
-  if (brand.length < 2 || city.length < 2 || /[<>]/.test(brand + city)) {
+  if (brand.length < 2 || city.length < 2 || !/^[\p{L}\p{N}\s&.'’-]{2,80}$/u.test(brand) || /[<>]/.test(city)) {
     return json({ error: "invalid_search", message: "Inserisci un'insegna e una città valide." }, 400, { "Cache-Control": "no-store" });
   }
   const key = brandStoreCacheKey(brand, city);
