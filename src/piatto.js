@@ -46,7 +46,7 @@ function renderRows(){
  rows.forEach(row=>{
   const card=document.createElement("article");card.className="ingredient-row";
   const top=document.createElement("div");top.className="ingredient-row-top";
-  const name=document.createElement("input");name.type="text";name.maxLength=60;name.value=row.name;name.setAttribute("aria-label","Nome ingrediente");name.addEventListener("input",()=>{const clean=name.value.replace(/[\\u0000-\\u001f\\u007f<>]/g,"").slice(0,60);if(name.value!==clean)name.value=clean;row.name=clean;calculate()});
+  const name=document.createElement("input");name.type="text";name.maxLength=60;name.value=row.name;name.setAttribute("aria-label","Nome ingrediente");name.addEventListener("input",()=>{const clean=name.value.replace(/[\u0000-\u001f\u007f<>]/g,"").slice(0,60);if(name.value!==clean)name.value=clean;row.name=clean;calculate()});
   const remove=document.createElement("button");remove.type="button";remove.className="ingredient-remove";remove.textContent="Rimuovi";remove.setAttribute("aria-label","Rimuovi "+row.name);remove.addEventListener("click",()=>{rows=rows.filter(x=>x.id!==row.id);renderRows()});
   top.append(name,remove);
   const fields=document.createElement("div");fields.className="ingredient-fields";
