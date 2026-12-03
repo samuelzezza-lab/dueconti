@@ -305,6 +305,7 @@ function normalizeCachePart(value) {
 
 
 const OPEN_PRICES_CACHE_TTL_SECONDS = 12 * 60 * 60;
+const OPEN_PRICES_MAX_AGE_DAYS = 365;
 
 const OPEN_PRICES_CATEGORY_TAGS = {
   latte: "en:milks", pasta: "en:pastas", olio: "en:olive-oils",
@@ -312,10 +313,56 @@ const OPEN_PRICES_CATEGORY_TAGS = {
   mele: "en:apples", mela: "en:apples", banana: "en:bananas",
   banane: "en:bananas", acqua: "en:waters", yogurt: "en:yogurts",
   burro: "en:butters", pomodori: "en:tomatoes", patate: "en:potatoes",
-  caffe: "en:coffees", formaggio: "en:cheeses"
+  caffe: "en:coffees", formaggio: "en:cheeses", arance: "en:oranges",
+  uva: "en:grapes", pere: "en:pears", fragole: "en:strawberries",
+  carote: "en:carrots", insalata: "en:lettuces"
 };
 
-function normalizeOpenPrice(item, expectedType) {
+function openPriceFormat(item, product) {
+  const quantityText = cleanText(item.product_quantity || product.product_quantity || "", 80);
+  if (quantityText) return quantityText;
+  const amount = finite(item.product_product_quantity ?? product.product_quantity, 0.001, 1000000);
+  const unit = cleanText(item.product_product_quantity_unit || product.product_quantity_unit || "", 20);
+  if (amount !== null && unit) return String(amount).replace(/\\.0+$/, "") + " " + unit;
+  return "";
+}
+
+function openPriceUnitInfo(price, pricePer, format) {
+  const basis = String(pricePer || "").toUpperCase();
+  if (basis === "KILOGRAM") return { amount: price, label: "€/kg" };
+  if (basis === "LITER") return { amount: price, label: "€/l" };
+  if (basis === "GRAM") return { amount: price * 1000, label: "€/kg" };
+  if (basis === "MILLILITER") return { amount: price * 1000, label: "€/l" };
+  if (basis !== "UNIT" || !format) return null;
+  const normalized = String(format).toLowerCase().replace(",", ".").replace(/×/g, "x");
+  let match = normalized.match(/(\\d+(?:\\.\\d+)?)\\s*x\\s*(\\d+(?:\\.\\d+)?)\\s*(kg|g|l|lt|ml)\\b/i);
+  let quantity, unit;
+  if (match) { quantity = Number(match[1]) * Number(match[2]); unit = match[3].toLowerCase(); }
+  else {
+    match = normalized.match(/(\\d+(?:\\.\\d+)?)\\s*(kg|g|l|lt|ml)\\b/i);
+    if (!match) return null;
+    quantity = Number(match[1]); unit = match[2].toLowerCase();
+  }
+  if (!Number.isFinite(quantity) || quantity <= 0) return null;
+  if (unit === "g") { quantity /= 1000; unit = "kg"; }
+  if (unit === "ml") { quantity /= 1000; unit = "l"; }
+  if (unit === "lt") unit = "l";
+  if (unit !== "kg" && unit !== "l") return null;
+  return { amount: price / quantity, label: unit === "kg" ? "€/kg" : "€/l" };
+}
+
+function isOpenPriceNameMatch(productName, query) {
+  const name = normalizeCachePart(productName), wanted = normalizeCachePart(query);
+  if (!name || !wanted || !name.includes(wanted)) return false;
+  const nonFood = /\\b(tazzin[ae]|tazze|bicchier[ei]|ciotol[ae]|scodelle|piatt[io]|stoviglie|posate|vasi|contenitori|decorazioni|tovagli[ae]|profum[oi]|detergenti|shampoo|saponi|creme|cosmetici|candela|candele|diffusori|accessori|macchina da caffe|moka)\\b/;
+  if (nonFood.test(name)) return false;
+  if (/\\b(aranciata|bibita|gassata|soft drink|soda|succo|nettare)\\b/.test(name) && /\\b(arance|arancia)\\b/.test(wanted)) return false;
+  if (/\\b(color[ei]?|colore|polvere|malva)\\b/.test(name) && /\\buva\\b/.test(wanted)) return false;
+  if (/\\b(gusto|aroma|profumo)\\s+(di\\s+)?(uva|arancia|arance|caffe)\\b/.test(name)) return false;
+  return true;
+}
+
+function normalizeOpenPrice(item, expectedType, query) {
   if (!item || typeof item !== "object" || Array.isArray(item)) return null;
   const price = finite(item.price, 0.01, 100000);
   const currency = cleanText(item.currency, 8).toUpperCase();
@@ -323,31 +370,33 @@ function normalizeOpenPrice(item, expectedType) {
   const parsedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(date) ? Date.parse(date + "T00:00:00Z") : NaN;
   const now = Date.now();
   if (price === null || currency !== "EUR" || item.price_is_discounted !== false ||
-      !Number.isFinite(parsedDate) || parsedDate > now || parsedDate < now - 730 * 86400000 ||
-      (item.type && item.type !== expectedType)) return null;
+      !Number.isFinite(parsedDate) || parsedDate > now ||
+      parsedDate < now - OPEN_PRICES_MAX_AGE_DAYS * 86400000 ||
+      (item.type && item.type !== expectedType) ||
+      (item.duplicate_of !== null && item.duplicate_of !== undefined)) return null;
 
-  const location = item.location && typeof item.location === "object" ? item.location : {};
-  const country = cleanText(location.osm_address_country_code || "", 8).toLowerCase();
-  if (country && country !== "it") return null;
   const product = item.product && typeof item.product === "object" ? item.product : {};
-  const productName = cleanText(item.product_name || product.product_name || "", 140);
+  const productName = cleanText(item.product_name || item.product_product_name || product.product_name || "", 140);
   const category = cleanText(item.category_tag || "", 100);
-  const pricePer = cleanText(item.price_per || "", 30);
-  const store = cleanText(location.osm_name || location.osm_display_name || "", 120);
-  const city = cleanText(location.osm_address_city || "", 80);
-  const unitMap = { KILOGRAM: "kg", LITER: "l", UNIT: "pezzo", GRAM: "g", MILLILITER: "ml" };
+  if (expectedType === "PRODUCT" && !isOpenPriceNameMatch(productName, query)) return null;
+  if (expectedType === "CATEGORY" && category !== OPEN_PRICES_CATEGORY_TAGS[normalizeCachePart(query)]) return null;
+
+  const country = cleanText(item.location_osm_address_country_code ||
+    item.location?.osm_address_country_code || item.location?.country_code || "", 8).toLowerCase();
+  if (country !== "it") return null;
+
+  const store = cleanText(item.location_osm_name || item.location_osm_brand ||
+    item.location_osm_display_name || item.location?.osm_name || item.location?.osm_display_name || "", 120);
+  const city = cleanText(item.location_osm_address_city || item.location?.osm_address_city || "", 80);
+  const format = openPriceFormat(item, product);
+  const pricePer = cleanText(item.price_per || "", 30).toUpperCase();
+  const unitLabels = { KILOGRAM: "€/kg", LITER: "€/l", UNIT: "€/confezione", GRAM: "€/kg", MILLILITER: "€/l" };
+  const unitInfo = openPriceUnitInfo(price, pricePer, format);
   return {
-    price,
-    currency,
-    date,
-    product_name: productName,
-    category_tag: category,
-    price_per: pricePer,
-    unit_label: unitMap[pricePer.toUpperCase()] || pricePer,
-    store,
-    city,
-    type: expectedType,
-    source: "Open Prices"
+    price, currency, date, product_name: productName, category_tag: category,
+    price_per: pricePer, unit_label: unitLabels[pricePer] || "",
+    format, unit_price: unitInfo?.amount ?? null, unit_price_label: unitInfo?.label || "",
+    store, city, type: expectedType, source: "Open Prices"
   };
 }
 
@@ -370,8 +419,7 @@ async function requestOpenPrices(query, type, categoryTag = "") {
   });
   if (!response.ok) return [];
   const data = await response.json();
-  const rows = extractOffers(data);
-  return rows.map(item => normalizeOpenPrice(item, type)).filter(Boolean);
+  return extractOffers(data).map(item => normalizeOpenPrice(item, type, query)).filter(Boolean);
 }
 
 async function openPrices(request) {
@@ -405,10 +453,7 @@ async function openPrices(request) {
   let rows = [];
   let matchType = "product";
   try {
-    const productNames = [...new Set([
-      query,
-      query.charAt(0).toLocaleUpperCase("it") + query.slice(1).toLocaleLowerCase("it")
-    ])];
+    const productNames = [...new Set([query, query.charAt(0).toLocaleUpperCase("it") + query.slice(1).toLocaleLowerCase("it")])];
     const productResults = await Promise.allSettled(productNames.map(name => requestOpenPrices(name, "PRODUCT")));
     rows = productResults.flatMap(result => result.status === "fulfilled" ? result.value : []);
     if (!rows.length) {
@@ -418,9 +463,7 @@ async function openPrices(request) {
         if (rows.length) matchType = "category";
       }
     }
-  } catch {
-    rows = [];
-  }
+  } catch { rows = []; }
 
   const cityNorm = normalizeCachePart(city);
   const cityRows = cityNorm ? rows.filter(row => normalizeCachePart(row.city) === cityNorm) : [];
@@ -428,10 +471,9 @@ async function openPrices(request) {
   candidates.sort((a, b) => b.date.localeCompare(a.date) || a.price - b.price);
   const normalPrice = candidates[0] || null;
   const payload = {
-    normal_price: normalPrice,
-    source: "Open Prices",
+    normal_price: normalPrice, source: "Open Prices",
     match_type: normalPrice ? matchType : null,
-    locality_match: cityRows.length > 0 ? "city" : (normalPrice ? "Italy" : null),
+    locality_match: cityRows.length ? "city" : (normalPrice ? "Italy" : null),
     retrieved_at: new Date().toISOString()
   };
   const storedAt = Date.now();
