@@ -393,17 +393,15 @@ async function compareBasket(){
       if(!response.ok||!response.headers.get("content-type")?.includes("application/json"))throw new Error("source");
       const data=await response.json();offers=getItems(data).filter(offer=>classifyOfferMatch(offer,item.name)==="primary"&&(parsePrice(val(offer,["price_eur","price","offer_price","current_price","amount","bestPrice"]))||0)>0);
      }catch{failed++}
-     if(!offers.length){
-      const fallback=await fetchOpenPricesFallback(item.name,city);
-      if(fallback?.normal_price)normalPrices.set(item.id,fallback.normal_price);
-     }
+     const fallback=await fetchOpenPricesFallback(item.name,city);
+     if(fallback?.normal_price)normalPrices.set(item.id,fallback.normal_price);
      offers.forEach(offer=>{
       const rawPrice=val(offer,["price_eur","price","offer_price","current_price","amount","bestPrice"]),price=parsePrice(rawPrice);
       const retailer=String(val(offer,["store","supermarket","retailer","chain","brand_store"])||"").trim();
       if(price===null||price<=0||!retailer)return;
       const key=retailer.toLocaleLowerCase("it");
       if(!groups.has(key))groups.set(key,{name:retailer,byItem:new Map(),rows:[],total:0});
-      const group=groups.get(key),candidate={query:item.name,quantity:item.quantity||1,price,productName:String(val(offer,["name","product_name","title","product","description"])||item.name),size:String(val(offer,["size","format","formatted_size","weight","volume","quantity_description"])||""),unitInfo:unitPriceInfo(offer),url:String(val(offer,["url","link","source_url"])||"")};
+      const group=groups.get(key),candidate={query:item.name,quantity:item.quantity||1,price,productName:String(val(offer,["name","product_name","title","product","description"])||item.name),size:String(val(offer,["size","format","formatted_size","weight","volume","quantity_description"])||""),date:(()=>{const raw=String(val(offer,["date","valid_from","updated_at","created_at","offer_date"])||"");const parsed=Date.parse(raw);return Number.isFinite(parsed)?new Date(parsed).toLocaleDateString("it-IT"):""})(),unitInfo:unitPriceInfo(offer),url:String(val(offer,["url","link","source_url"])||"")};
       const current=group.byItem.get(item.id);
       if(isBetterBasketOffer(candidate,current))group.byItem.set(item.id,candidate);
       if(!group.unitCandidates)group.unitCandidates=new Map();const candidates=group.unitCandidates.get(item.id)||[];candidates.push(candidate);group.unitCandidates.set(item.id,candidates);
