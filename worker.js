@@ -223,7 +223,7 @@ async function nearbyStores(request, env) {
       radius_m: radius, source: "Google Places", retrieved_at: new Date().toISOString(), cached_at: Date.now()
     };
     try {
-      await cache.put(cacheKey, json(payload, 200, { "Cache-Control": "public, max-age=" + STORE_CACHE_TTL_SECONDS }).clone());
+      await cache.put(cacheKey, json(payload, 200, { "Cache-Control": "public, max-age=604800" }).clone());
     } catch {}
     return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Store-Source": "Google Places" });
   }
@@ -236,7 +236,7 @@ async function nearbyStores(request, env) {
       retrieved_at: new Date().toISOString(), cached_at: Date.now()
     };
     try {
-      await cache.put(cacheKey, json(payload, 200, { "Cache-Control": "public, max-age=" + STORE_CACHE_TTL_SECONDS }).clone());
+      await cache.put(cacheKey, json(payload, 200, { "Cache-Control": "public, max-age=604800" }).clone());
     } catch {}
     return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Store-Source": "OpenStreetMap" });
   }
