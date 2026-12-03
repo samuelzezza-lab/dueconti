@@ -89,13 +89,39 @@ function applyOfferFilters(){
  });
  renderOffers(items,state.lastQuery,state.lastCity,state.lastData,true);
 }
+function normalizeLocality(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ")}
+function distanceBetween(a,b){const rad=n=>n*Math.PI/180,r=6371,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*r*Math.asin(Math.sqrt(x))}
+function findOfferStoreLocation(item,chain,city){
+ const direct=val(item,["store_address","retailer_address","branch_address","outlet_address","address"]);
+ const directCity=val(item,["store_city","municipality","city"]);
+ if(direct)return {text:[direct,directCity].filter(Boolean).join(" · "),kind:"source"};
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem("spesafacile-store-map-v1")||"null")}catch{}
+ if(!saved||!city||normalizeLocality(saved.city)!==normalizeLocality(city)||!Array.isArray(saved.stores)||Date.now()-Number(saved.savedAt)>24*60*60*1000)return {text:"Punto vendita da verificare sulla mappa",kind:"map"};
+ const chainNorm=normalizeLocality(chain);
+ if(!chainNorm)return {text:"Punto vendita da verificare sulla mappa",kind:"map"};
+ const aliases=["risparmio casa","happy casa","eurospin","eurospar","aldi","penny","cadoro","spar"];
+ const recognized=aliases.filter(alias=>chainNorm.includes(alias));
+ const matches=saved.stores.filter(store=>{
+  const candidate=normalizeLocality((store.brand||"")+" "+(store.name||""));
+  return recognized.length?recognized.some(alias=>candidate.includes(alias)):candidate===chainNorm||candidate.startsWith(chainNorm+" ")||chainNorm.startsWith(candidate+" ");
+ });
+ if(!matches.length)return {text:"Punto vendita da verificare sulla mappa",kind:"map"};
+ if(matches.length>1&&saved.positionSource==="device"&&saved.position&&Number.isFinite(Number(saved.position.lat))&&Number.isFinite(Number(saved.position.lon))){
+  matches.sort((a,b)=>distanceBetween(saved.position,a)-distanceBetween(saved.position,b));
+  const nearest=matches[0];
+  return nearest.address?{text:"Più vicino: "+nearest.address,kind:"osm"}:{text:"Più punti vendita in città",kind:"map"};
+ }
+ if(matches.length>1)return {text:"Più punti vendita in città",kind:"map"};
+ return matches[0].address?{text:matches[0].address,kind:"osm"}:{text:"Punto vendita da verificare sulla mappa",kind:"map"};
+}
 function renderOffers(items,query,city,data,filtered=false){
  const root=$("#results");if(!root)return;
  if(!filtered){items=sortOfferMatches(items,query);state.lastOffers=items.slice();state.lastQuery=query;state.lastCity=city;state.lastData=data;updateOfferCategoryOptions()}
  root.replaceChildren();
  const head=document.createElement("div");head.className="results-head";
  const title=document.createElement("b");title.textContent=items.length?"Risultati per “"+query+"”":"Nessuna offerta trovata";
- const total=document.createElement("span");total.textContent=city+" · "+(data.total??items.length)+" risultati";head.append(title,total);root.append(head);const sourceNote=document.createElement("p");sourceNote.className="results-note";const sourceDate=data.updated_at||data.retrieved_at;const fetched=sourceDate?new Date(sourceDate).toLocaleString("it-IT"):"data non fornita";sourceNote.textContent="Fonte: "+(data.source||"Prezzi in Vista")+" · Dati consultati: "+fetched+".";root.append(sourceNote);if(data.fallback){const fallbackNote=document.createElement("p");fallbackNote.className="results-note";fallbackNote.textContent="La fonte non ha risposto: sono mostrati gli ultimi dati disponibili in cache, non un aggiornamento in tempo reale.";root.append(fallbackNote)}
+ const total=document.createElement("span");total.textContent=(city||"Ricerca generica")+" · "+(data.total??items.length)+" risultati";head.append(title,total);root.append(head);const sourceNote=document.createElement("p");sourceNote.className="results-note";const sourceDate=data.updated_at||data.retrieved_at;const fetched=sourceDate?new Date(sourceDate).toLocaleString("it-IT"):"data non fornita";sourceNote.textContent="Fonte: "+(data.source||"Prezzi in Vista")+" · Dati consultati: "+fetched+".";root.append(sourceNote);if(data.fallback){const fallbackNote=document.createElement("p");fallbackNote.className="results-note";fallbackNote.textContent="La fonte non ha risposto: sono mostrati gli ultimi dati disponibili in cache, non un aggiornamento in tempo reale.";root.append(fallbackNote)}
  if(data.typical_price?.price_eur!=null){const b=document.createElement("div");b.className="benchmark-card";const label=document.createElement("span");label.textContent="PREZZO TIPICO NEI VOLANTINI";const amount=document.createElement("strong");amount.textContent=money(data.typical_price.price_eur)+(data.typical_price.per?" / "+data.typical_price.per:"");b.append(label,amount);root.append(b)}
  if(!items.length){const empty=document.createElement("div");empty.className="empty-state";const strong=document.createElement("b");strong.textContent="Non abbiamo trovato offerte per questa ricerca";const p=document.createElement("p");p.textContent="Prova con un termine più generico o verifica il nome del prodotto e la città.";empty.append(strong,p);root.append(empty);return}
  const appendOfferCards=(target,entries)=>{const grid=document.createElement("div");grid.className="offer-grid result-grid";
@@ -104,9 +130,10 @@ function renderOffers(items,query,city,data,filtered=false){
   const info=document.createElement("div");info.className="offer-info";const h=document.createElement("h3");h.textContent=val(item,["name","product_name","title","product","description"])||"Prodotto";
   const size=val(item,["size","format","formatted_size"]),brand=val(item,["brand","marca"]);const meta=document.createElement("div");meta.className="offer-meta";meta.textContent=[brand,size].filter(Boolean).join(" · ")||"Formato non specificato";
   const rawPrice=val(item,["price_eur","price","offer_price","current_price","amount","bestPrice"]);const price=document.createElement("div");price.className="offer-price";price.textContent=money(rawPrice);const unit= parseUnitMeasure(size);const numericPrice=parsePrice(rawPrice);const unitLine=document.createElement("div");unitLine.className="offer-unit-price";if(unit&&numericPrice!==null)unitLine.textContent=money(numericPrice/unit.amount)+"/"+unit.unit;
-  const store=document.createElement("div");store.className="offer-store";store.textContent=val(item,["chain","retailer","store","supermarket","brand_store"])||"Punto vendita non specificato";
+  const store=document.createElement("div");store.className="offer-store";const storeName=val(item,["chain","retailer","store","supermarket","brand_store"])||"Punto vendita non specificato";store.textContent=storeName;
+  const storeLocation=document.createElement("div");storeLocation.className="offer-store-location";const locationInfo=findOfferStoreLocation(item,storeName,city);storeLocation.textContent=locationInfo.text;if(locationInfo.kind==="osm")storeLocation.textContent+=" · OpenStreetMap";
   const validity=document.createElement("div");validity.className="offer-validity";const date=val(item,["valid_until","end_date","expires_at","validity","date_to"]);validity.textContent=date?"Validità: "+date:"Verifica la validità sul volantino";
-  info.append(h,meta,price);if(unitLine.textContent)info.append(unitLine);info.append(store,validity);
+  info.append(h,meta,price);if(unitLine.textContent)info.append(unitLine);info.append(store,storeLocation,validity);
   const actions=document.createElement("div");actions.className="offer-actions";const badge=document.createElement("span");badge.className="source-badge";badge.textContent="OFFERTA";
   const add=document.createElement("button");add.type="button";add.className="add-offer";add.textContent="+ Carrello";add.addEventListener("click",()=>addItem(h.textContent+(size?" "+size:"")));actions.append(badge,add);
   const url=val(item,["url","link","source_url"]);const link=document.createElement("a");let safeUrl="https://www.prezzinvista.it/";try{const parsed=new URL(String(url),location.origin);if(parsed.protocol==="https:"&&!parsed.username&&!parsed.password)safeUrl=parsed.href}catch{}link.href=safeUrl;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Fonte: Prezzi in Vista ↗";link.className="offer-validity";actions.append(link);const report=document.createElement("a");report.className="offer-validity";report.textContent="Segnala prezzo";report.href="/contatti?tipo="+encodeURIComponent("Segnalazione prezzo")+"&prodotto="+encodeURIComponent(h.textContent+(size?" "+size:""))+"&negozio="+encodeURIComponent(store.textContent)+"&prezzo="+encodeURIComponent(price.textContent);actions.append(report);
@@ -121,10 +148,10 @@ function renderOffers(items,query,city,data,filtered=false){
 }
 async function search(form){
  const query=validSearch($("#query",form)?.value,2,70),city=validSearch($("#city",form)?.value,2,60),button=$(".search-btn",form),root=$("#results");
- if(!query||!root){toast("Controlla il prodotto: inserisci almeno 2 caratteri e non usare tag o caratteri non validi.");$("#query",form)?.focus();return}if(!city){toast("Inserisci una città o località valida.");$("#city",form)?.focus();return}
+ if(!query||!root){toast("Controlla il prodotto: inserisci almeno 2 caratteri e non usare tag o caratteri non validi.");$("#query",form)?.focus();return}if($("#city",form)?.value.trim()&&!city){toast("Controlla la città o località inserita.");$("#city",form)?.focus();return}
  if(button){button.disabled=true;const label=$("span",button);if(label)label.textContent="Cerco…"}
  root.replaceChildren();const loading=document.createElement("div");loading.className="loading-state";loading.textContent="Sto cercando le offerte disponibili…";root.append(loading);
- try{const url=new URL(API_BASE,location.origin);url.searchParams.set("query",query);url.searchParams.set("city",city);const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(12000)});if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("invalid_response");const data=await response.json();if(!response.ok)throw new Error("service_unavailable");renderOffers(getItems(data),query,city,data&&typeof data==="object"&&!Array.isArray(data)?data:{})}
+ try{const url=new URL(API_BASE,location.origin);url.searchParams.set("query",query);if(city)url.searchParams.set("city",city);const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(12000)});if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("invalid_response");const data=await response.json();if(!response.ok)throw new Error("service_unavailable");renderOffers(getItems(data),query,city,data&&typeof data==="object"&&!Array.isArray(data)?data:{})}
  catch(e){root.replaceChildren();const error=document.createElement("div");error.className="error-state";error.textContent="Non è stato possibile recuperare le offerte. Riprova tra poco.";root.append(error)}
  finally{if(button){button.disabled=false;const label=$("span",button);if(label)label.textContent=form.closest("body")?.dataset.page==="confronta"?"Confronta":"Trova offerte"}}
 }
