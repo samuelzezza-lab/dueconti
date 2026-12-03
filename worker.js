@@ -139,29 +139,50 @@ function normalizeCachedStore(s) {
 async function fetchGoogleStores(env, lat, lon, radius, city) {
   const apiKey = typeof env?.GOOGLE_PLACES_API_KEY === "string" ? env.GOOGLE_PLACES_API_KEY.trim() : "";
   if (!apiKey) return null;
-  const textQuery = city ? "supermercati e negozi di alimentari a " + city : "supermercati e negozi di alimentari";
-  const body = {
-    textQuery,
-    maxResultCount: 20,
-    languageCode: "it",
-    regionCode: "IT",
-    locationBias: { circle: { center: { latitude: lat, longitude: lon }, radius: radius } }
-  };
+
+  // Places Text Search limita ogni singola richiesta a 20 risultati.
+  // Più ricerche mirate consentono di raccogliere fino a 100 punti vendita distinti.
+  const area = city ? " a " + city : "";
+  const queries = [
+    "supermercati" + area,
+    "discount alimentari" + area,
+    "ipermercati" + area,
+    "minimarket" + area,
+    "negozi di alimentari" + area
+  ];
+
   try {
-    const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Goog-Api-Key": apiKey,
-        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.primaryType,places.types"
-      },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(9000)
-    });
-    if (!response.ok) return null;
-    const data = await response.json();
-    if (!data || !Array.isArray(data.places)) return null;
-    return data.places.map(normalizeGoogleStore).filter(Boolean);
+    const results = await Promise.allSettled(queries.map(async textQuery => {
+      const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Goog-Api-Key": apiKey,
+          "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.primaryType,places.types"
+        },
+        body: JSON.stringify({
+          textQuery,
+          maxResultCount: 20,
+          languageCode: "it",
+          regionCode: "IT",
+          locationBias: { circle: { center: { latitude: lat, longitude: lon }, radius } }
+        }),
+        signal: AbortSignal.timeout(9000)
+      });
+      if (!response.ok) return [];
+      const data = await response.json();
+      return Array.isArray(data?.places) ? data.places.map(normalizeGoogleStore).filter(Boolean) : [];
+    }));
+
+    const unique = new Map();
+    for (const result of results) {
+      if (result.status !== "fulfilled") continue;
+      for (const store of result.value) {
+        const key = store.id || (store.lat.toFixed(5) + "," + store.lon.toFixed(5));
+        if (!unique.has(key)) unique.set(key, store);
+      }
+    }
+    return [...unique.values()].slice(0, 100);
   } catch { return null; }
 }
 
