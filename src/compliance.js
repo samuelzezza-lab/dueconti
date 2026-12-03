@@ -34,5 +34,10 @@
   sidebar.addEventListener("click",e=>{if(e.target.closest("a"))closeMenu()});
  }
  const form=document.querySelector("#contact-form");
+ if(form){
+  const params=new URLSearchParams(location.search);
+  const subject=form.querySelector('[name="subject"]'),message=form.querySelector('[name="message"]');
+  if(params.get("tipo")==="Segnalazione prezzo"&&subject){subject.value="Segnalazione prezzo";const details=[["Prodotto",params.get("prodotto")],["Negozio",params.get("negozio")],["Prezzo mostrato",params.get("prezzo")]].filter(([,v])=>v).map(([k,v])=>k+": "+v).join("\\n");if(message&&!message.value)message.value="Vorrei segnalare un possibile errore in un'offerta.\\n"+details+"\\n\\nLa mia correzione o nota: ";}
+ }
  if(form)form.addEventListener("submit",e=>{e.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);const body="Nome: "+data.get("name")+"\nEmail: "+data.get("email")+"\n\n"+data.get("message");const href="mailto:contatti@spesameno.it?subject="+encodeURIComponent("[SpesaMeno] "+data.get("subject"))+"&body="+encodeURIComponent(body);const status=document.querySelector("#contact-status");if(status)status.textContent="Bozza pronta: si aprirà il tuo programma email. Controlla destinatario e contenuto, quindi premi Invia. Se non si apre, verifica di avere configurato un programma email.";location.href=href});
 })();
