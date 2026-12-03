@@ -156,7 +156,9 @@ export default {
       "guide",
       "guide-prezzo-al-chilo",
       "guide-spesa-settimanale",
-      "guide-discount-supermercati"
+      "guide-discount-supermercati",
+      "guide-etichette-scadenze",
+      "consigli-faq"
     ]);
     let cleanPath = url.pathname;
     while (cleanPath.length > 1 && cleanPath.endsWith("/")) cleanPath = cleanPath.slice(0, -1);
