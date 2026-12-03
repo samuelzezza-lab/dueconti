@@ -228,3 +228,6 @@ body{font-size:16px}
 .basket-partial-card{padding:13px;border:1px solid #e9eee9;border-radius:9px;background:#fff}.basket-partial-card b{color:#405345;font-size:13px}.basket-partial-card p{margin:4px 0 0;color:#849087;font-size:11px}
 .basket-compare-note{margin:3px 0 0;color:#879389;font-size:11px;line-height:1.65}
 @media(max-width:650px){.basket-compare-box{grid-template-columns:1fr;padding:16px}.basket-city-field{align-self:stretch}.basket-compare-button{grid-column:auto}.basket-comparison{grid-column:auto}.basket-store-top>strong{font-size:20px}.basket-price-rows li{font-size:11px}}
+
+.basket-share-button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin-top:11px;padding:0 15px;border:1px solid #cfe3d2;border-radius:8px;background:#fff;color:#167747;font-size:12px;font-weight:800;cursor:pointer}
+.basket-share-button:hover{background:#edf7ef}
