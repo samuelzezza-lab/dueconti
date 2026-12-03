@@ -121,7 +121,7 @@ jobs:
           if (start < 0 || end < 0) throw new Error('Impossibile isolare il calcolatore per i test');
           const sandbox = {
             val: (o, keys) => { for (const key of keys) if (o?.[key] !== undefined && o[key] !== null && o[key] !== '') return o[key]; return ''; },
-            parsePrice: value => { if (typeof value === 'number') return Number.isFinite(value) && value >= 0 ? value : null; if (typeof value !== 'string') return null; let raw=value.replace(/[^0-9,.-]/g,''); if(raw.includes(',')&&raw.includes('.'))raw=raw.replace(/\\./g,'').replace(',','.'); else if(raw.includes(','))raw=raw.replace(',','.'); const n=Number(raw); return Number.isFinite(n)&&n>=0&&n<=100000?n:null; },
+            parsePrice: value => { if (typeof value === 'number') return Number.isFinite(value) && value >= 0 ? value : null; if (typeof value !== 'string') return null; let raw=value.replace(/[^0-9,.-]/g,''); if(raw.includes(',')&&raw.includes('.'))raw=raw.replace(/\./g,'').replace(',','.'); else if(raw.includes(','))raw=raw.replace(',','.'); const n=Number(raw); return Number.isFinite(n)&&n>=0&&n<=100000?n:null; },
             money: value => String(value)
           };
           vm.createContext(sandbox);
