@@ -49,7 +49,7 @@ function classifyOfferMatch(item,query){
  const connectors=["al","allo","alla","alle","agli","ai","a","del","dello","della","delle","degli","dei","di","con","gusto","sapore","aroma","aromatizzato","aromatizzata","ripieno","ripiena","ripieni","ripiene"];
  return connectors.includes(before[before.length-1])?"secondary":"primary";
 }
-function sortOfferMatches(items,query){const rank={primary:0,secondary:1,other:2};return items.slice().sort((a,b)=>rank[classifyOfferMatch(a,query)]-rank[classifyOfferMatch(b,query)]||offerName(a).localeCompare(offerName(b),"it"))}
+function sortOfferMatches(items,query){const rank={primary:0,secondary:1,other:2},price=item=>parsePrice(val(item,["price_eur","price","offer_price","current_price","amount","bestPrice"]));return items.slice().sort((a,b)=>rank[classifyOfferMatch(a,query)]-rank[classifyOfferMatch(b,query)]||(price(a)??Infinity)-(price(b)??Infinity)||offerName(a).localeCompare(offerName(b),"it"))}
 function offerCategory(item){
  const explicit=String(val(item,["category","category_name","department","family","product_category"])||"").trim();
  if(explicit)return explicit;
