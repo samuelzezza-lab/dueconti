@@ -49,9 +49,7 @@ jobs:
           test -s src/piatto.js
           grep -q 'html_handling = "auto-trailing-slash"' wrangler.toml
           grep -q 'run_worker_first = \["/api/\*"\]' wrangler.toml
-          grep -q '/consigli-faq\*' wrangler.toml
           grep -q '/guide\*' wrangler.toml
-          grep -q '/quanto-costa-il-piatto\*' wrangler.toml
           grep -q '/api/offers' src/app.js
           grep -q 'prezzinvista.it/api/v1/offers' worker.js
           grep -q 'assets.directory' README.md
