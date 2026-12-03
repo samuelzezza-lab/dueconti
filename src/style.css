@@ -544,3 +544,14 @@ input[type="checkbox"],input[type="radio"]{min-height:20px}
 
 input::placeholder,textarea::placeholder{color:#526458;opacity:1}
 .offer-price{color:#06752a}
+
+/* Mappa supermercati: retry accessibile e fallback trasparente */
+.stores-status-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stores-status-row .stores-status{flex:1;min-width:220px}
+.stores-retry{min-height:42px;padding:9px 16px;border:2px solid #075f32;border-radius:9px;background:#075f32;color:#fff;font-weight:800;cursor:pointer}
+.stores-retry:hover,.stores-retry:focus-visible{background:#064a28;outline:3px solid #f0c94a;outline-offset:2px}
+.stores-retry[hidden],.stores-map-note[hidden]{display:none}
+.stores-map-note{margin:8px 0 14px;padding:11px 14px;border-left:4px solid #a56a00;border-radius:7px;background:#fff8e6;color:#513900;font-size:14px;line-height:1.55}
+.stores-status.warning{color:#684700}
+#store-map{min-height:390px;background:#e8eee8}
+@media(max-width:650px){#store-map{min-height:320px}.stores-status-row{align-items:stretch}.stores-retry{width:100%}}
