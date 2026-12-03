@@ -33,19 +33,19 @@ function getItems(data){if(Array.isArray(data))return data.slice(0,100).filter(x
 function val(o,keys){for(const k of keys)if(o?.[k]!==undefined&&o[k]!==null&&o[k]!=="")return o[k];return""}
 function parsePrice(v){if(typeof v==="number")return Number.isFinite(v)?v:null;if(typeof v!=="string")return null;let s=v.replace(/[^0-9,.-]/g,"");if(!s)return null;if(s.includes(",")&&s.includes("."))s=s.replace(/\./g,"").replace(",",".");else if(s.includes(","))s=s.replace(",",".");const n=Number(s);return Number.isFinite(n)&&n>=0&&n<=100000?n:null}
 function userPriceRecords(){
- try{const rows=JSON.parse(localStorage.getItem(userPriceKey)||"[]");if(!Array.isArray(rows))return[];const cutoff=Date.now()-90*24*60*60*1000;return rows.filter(x=>x&&typeof x==="object"&&Number.isFinite(Number(x.price))&&Number(x.price)>0&&Number(x.price)<=10000&&Number.isFinite(Date.parse(x.createdAt))&&Date.parse(x.createdAt)>=cutoff).slice(-200)}catch{return[]}
+ try{const rows=JSON.parse(localStorage.getItem(userPriceKey)||"[]");if(!Array.isArray(rows))return[];const cutoff=Date.now()-30*24*60*60*1000;return rows.filter(x=>x&&typeof x==="object"&&Number.isFinite(Number(x.price))&&Number(x.price)>0&&Number(x.price)<=10000&&Number.isFinite(Date.parse(x.createdAt))&&Date.parse(x.createdAt)>=cutoff).slice(-200)}catch{return[]}
 }
 function saveUserPrice(product,city,retailer,rawPrice,source="manual"){
  const name=safeText(product,90),area=safeText(city,60),store=safeText(retailer,100),price=Number(String(rawPrice).replace(",","."));
  if(name.length<2||area.length<2||/[<>]/.test(String(product)+String(city)+String(retailer))||!Number.isFinite(price)||price<=0||price>10000||!/^\d{1,5}(?:[.,]\d{1,2})?$/.test(String(rawPrice).trim()))return false;
- const record={product:name,productKey:normalizeProductText(name),city:area,cityKey:normalizeProductText(area),retailer:store,price:Math.round(price*100)/100,source:source==="reported"?"reported":"manual",createdAt:new Date().toISOString()};
- const rows=userPriceRecords().filter(x=>!(x.productKey===record.productKey&&x.cityKey===record.cityKey));
+ const record={product:name,productKey:normalizeProductText(name),city:area,cityKey:normalizeProductText(area),retailer:store,retailerKey:normalizeProductText(store)||"__senza_insegna__",price:Math.round(price*100)/100,source:source==="reported"?"reported":"manual",createdAt:new Date().toISOString()};
+ const rows=userPriceRecords().filter(x=>!(x.productKey===record.productKey&&x.cityKey===record.cityKey&&(x.retailerKey||"__senza_insegna__")===record.retailerKey));
  rows.push(record);
  try{localStorage.setItem(userPriceKey,JSON.stringify(rows.slice(-200)));return true}catch{return false}
 }
 function getSavedUserPrice(product,city){
  const p=normalizeProductText(product),c=normalizeProductText(city);
- return userPriceRecords().filter(x=>x.productKey===p&&x.cityKey===c).sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt))[0]||null;
+ return userPriceRecords().filter(x=>x.productKey===p&&x.cityKey===c).sort((a,b)=>a.price-b.price||Date.parse(b.createdAt)-Date.parse(a.createdAt))[0]||null;
 }
 function userPriceDate(value){return new Intl.DateTimeFormat("it-IT",{day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(value))}
 function money(v){const n=typeof v==="number"?v:parsePrice(v);return n===null?"Prezzo non indicato":new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(n)}
