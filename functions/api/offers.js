@@ -7,12 +7,12 @@ export async function onRequestGet({ request }) {
   const incoming = new URL(request.url);
   const query = (incoming.searchParams.get("query") || "").trim();
   const city = (incoming.searchParams.get("city") || "").trim();
-  if (query.length < 2 || query.length > 70 || !city || city.length > 70) {
+  if (query.length < 2 || query.length > 70 || !city || city.length > 60) {
     return json({ error: "invalid_parameters", message: "Inserisci un prodotto e una città validi." }, 400, { "Cache-Control": "no-store" });
   }
   const upstream = new URL("https://www.prezzinvista.it/api/v1/offers");
   upstream.searchParams.set("query", query);
-  upstream.searchParams.set("city", city);
+  upstream.searchParams.set("city", city);\n  upstream.searchParams.set("sort", "price");\n  upstream.searchParams.set("limit", "25");
   try {
     const response = await fetch(upstream.toString(), {
       headers: { "Accept": "application/json", "User-Agent": "SpesaMeno/0.1 (Italian grocery price comparison)" },
