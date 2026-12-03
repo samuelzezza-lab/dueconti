@@ -140,6 +140,6 @@
   cityInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchPlace();}});
   radiusInput.addEventListener("change",()=>{if(activePosition)loadStores(activePosition);});
   const year=document.getElementById("year");if(year)year.textContent=String(new Date().getFullYear());
-  if(window.L){initMap({lat:42.5,lon:12.5});map.setZoom(5);say("Scegli una città oppure usa la tua posizione per trovare i negozi vicini.");}
+  if(window.L){initMap({lat:42.5,lon:12.5});map.setZoom(5);say("Scegli una città oppure usa la tua posizione per trovare i negozi vicini.");const requestedCity=new URLSearchParams(location.search).get("city");if(requestedCity){cityInput.value=cleanText(requestedCity,100);searchPlace();}}
   else {say("La libreria della mappa non è disponibile. L’elenco dei negozi potrà essere caricato dopo una nuova ricerca.","error",true);}
 })();
