@@ -8,7 +8,7 @@ const state={list:loadList(),toastTimer:null,comparing:false,lastOffers:[],lastQ
 function safeText(value,max=180){return String(value??"").replace(/[\u0000-\u001f\u007f]/g," ").replace(/[<>]/g,"").replace(/\s+/g," ").trim().slice(0,max)}
 function validSearch(value,min,max){const raw=String(value??"");const clean=safeText(raw,max);return clean.length>=min&&!/[<>]/.test(raw)?clean:""}
 function loadList(){try{const v=JSON.parse(localStorage.getItem(listKey)||"[]");return Array.isArray(v)?v.filter(x=>x&&typeof x.name==="string").slice(0,100).map(x=>({id:safeText(x.id,80)||String(Date.now()),name:safeText(x.name,90),quantity:Math.max(1,Math.min(99,Number.isFinite(Number(x.quantity))?Number(x.quantity):1)),checked:x.checked===true})).filter(x=>x.name):[]}catch{return[]}}
-function saveList(){try{localStorage.setItem(listKey,JSON.stringify(state.list))}catch{}}
+function saveList(){state.lastBasketShare="";try{localStorage.setItem(listKey,JSON.stringify(state.list))}catch{}}
 function toast(message){const el=$("#toast");if(!el)return;el.textContent=message;el.classList.add("show");clearTimeout(state.toastTimer);state.toastTimer=setTimeout(()=>el.classList.remove("show"),2400)}
 function loadExampleList(){
  const examples=["Latte 1 litro","Pasta 500 g","Uova 6 pezzi","Olio extravergine 1 litro","Caffè 250 g"];
