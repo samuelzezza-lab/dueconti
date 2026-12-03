@@ -9,7 +9,7 @@
   const radiusInput = document.getElementById("store-radius");
   const retryBtn = document.getElementById("stores-retry");
   const mapNote = document.getElementById("stores-map-note");
-  let map, markers, userMarker, activePosition, activePositionSource = "unknown", lastAction = null, lastStores = [], tileLayer;\n  const localStoresKey = "spesafacile-store-cache-v1";
+  let map, markers, userMarker, activePosition, activePositionSource = "unknown", lastAction = null, lastStores = [], tileLayer, lastStoresCity = "";\n  const localStoresKey = "spesafacile-store-cache-v1";
   const say = (message, kind = "", retry = false) => {
     status.textContent = message;
     status.className = "stores-status" + (kind ? " " + kind : "");
@@ -126,8 +126,7 @@
     const localSnapshot=readLocalStoreSnapshot(position,city,radius);
     initMap(position);
     if(localSnapshot){
-      renderStores(localSnapshot.stores,{persist:false,radius});
-      const savedAt=localSnapshot.savedAt?new Date(localSnapshot.savedAt).toLocaleString("it-IT"):"data non disponibile";
+      renderStores(localSnapshot.stores,{persist:false,radius});\n      lastStoresCity=localSnapshot.cityKey||"";\n      const savedAt=localSnapshot.savedAt?new Date(localSnapshot.savedAt).toLocaleString("it-IT"):"data non disponibile";
       say("Elenco salvato · "+localSnapshot.stores.length+" punti vendita · aggiornato il "+savedAt+". Provo a recuperare dati più recenti.","warning",true);
     }else if(previousStores.length && previousPosition && keepPrevious){
       initMap(previousPosition);renderStores(previousStores,{persist:false,radius});
@@ -146,8 +145,7 @@
         if(data.stores.length)renderStores(data.stores,{persist:false,radius});
         const cachedAt=data.cached_at?new Date(data.cached_at).toLocaleString("it-IT"):"data non disponibile";
         say("Elenco salvato da OpenStreetMap · "+(data.count||0)+" punti vendita · ultimo aggiornamento: "+cachedAt+". Tocca Riprova per aggiornare.","warning",true);
-      }else if(data.stores.length){
-        renderStores(data.stores,{persist:true,radius});
+      }else if(data.stores.length){\n        renderStores(data.stores,{persist:true,radius});\n        lastStoresCity=normalizeLocality(city);
         const time=data.retrieved_at?new Date(data.retrieved_at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"";
         say((data.count||0)+" punti vendita trovati · OpenStreetMap"+(time?" · aggiornati alle "+time:""),"success");
       }else if(localSnapshot || previousStores.length){
@@ -158,13 +156,11 @@
       }
       setTimeout(()=>map.invalidateSize(),120);
     }catch{
-      const fallbackStores=localSnapshot?.stores?.length?localSnapshot.stores:previousStores;
-      const fallbackPosition=localSnapshot?position:(previousPosition||position);
+      const previousMatches=previousPosition && (distance(position,previousPosition)<=1 || (city && lastStoresCity===normalizeLocality(city)));\n      const fallbackStores=localSnapshot?.stores?.length?localSnapshot.stores:(previousMatches?previousStores:[]);\n      const fallbackPosition=localSnapshot?position:(previousPosition||position);
       if(fallbackStores.length){
         initMap(fallbackPosition);
         renderStores(fallbackStores,{persist:false,radius});
-        const sourceLabel=localSnapshot?"Elenco locale salvato":"Ultimo elenco della sessione";
-        say(sourceLabel+" · "+fallbackStores.length+" punti vendita. Il servizio esterno non risponde: tocca Riprova per aggiornare.","warning",true);
+        const sourceLabel=localSnapshot?"Elenco locale salvato":"Ultimo elenco della sessione"+(lastStoresCity?" per la ricerca precedente":"");\n        say(sourceLabel+" · "+fallbackStores.length+" punti vendita. Il servizio esterno non risponde: tocca Riprova per aggiornare.","warning",true);
         showMapNote("Stai visualizzando dati salvati, non un aggiornamento in tempo reale. Controlla indirizzi e disponibilità prima di partire.");
       }else{
         say("Il servizio esterno non risponde e non ci sono ancora risultati salvati per questa località. Tocca Riprova o cambia città.","error",true);
