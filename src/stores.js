@@ -35,7 +35,7 @@
       const matches = snapshots.filter(entry => entry && Array.isArray(entry.stores) && entry.stores.length &&
         Number.isFinite(Number(entry.savedAt)) && now - Number(entry.savedAt) < 24 * 60 * 60 * 1000 &&
         Number(entry.radius) > 0 &&
-        (cityKey ? entry.cityKey === cityKey || (entry.position && distance(position, entry.position) <= 1) : entry.positionSource === "device" && entry.position &&
+        (cityKey ? entry.cityKey === cityKey && entry.position && distance(position, entry.position) <= Math.max(1, Math.min(15, Number(radius) / 1000)) : entry.positionSource === "device" && entry.position &&
           distance(position, entry.position) <= 1));
       matches.sort((a,b) => Number(b.savedAt) - Number(a.savedAt));
       const entry = matches[0];
@@ -148,7 +148,7 @@
       if(data.fallback){
         if(data.stores.length){renderStores(data.stores,{persist:false,radius});lastStoresCity=normalizeLocality(city);}
         const cachedAt=data.cached_at?new Date(data.cached_at).toLocaleString("it-IT"):"data non disponibile";
-        say("Elenco salvato da OpenStreetMap · "+(data.count||0)+" punti vendita · ultimo aggiornamento: "+cachedAt+". Tocca Riprova per aggiornare.","warning",true);
+        say("Elenco salvato · "+(data.count||0)+" punti vendita · fonte: "+cleanText(data.source||"mappa",40)+" · ultimo aggiornamento: "+cachedAt+". Tocca Riprova per aggiornare.","warning",true);
       }else if(data.stores.length){
         renderStores(data.stores,{persist:true,radius});
         lastStoresCity=normalizeLocality(city);
