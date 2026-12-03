@@ -333,7 +333,11 @@ async function compareBasket(){
       const key=retailer.toLocaleLowerCase("it");
       if(!groups.has(key))groups.set(key,{name:retailer,byItem:new Map(),rows:[],total:0});
       const group=groups.get(key),candidate={query:item.name,quantity:item.quantity||1,price,productName:String(val(offer,["name","product_name","title","product","description"])||item.name),size:String(val(offer,["size","format","formatted_size","weight","volume","quantity_description"])||""),unitInfo:unitPriceInfo(offer),url:String(val(offer,["url","link","source_url"])||"")};
-      const current=group.byItem.get(item.id);if(!current||candidate.price<current.price)group.byItem.set(item.id,candidate);if(!group.unitCandidates)group.unitCandidates=new Map();const candidates=group.unitCandidates.get(item.id)||[];candidates.push(candidate);group.unitCandidates.set(item.id,candidates);
+      const current=group.byItem.get(item.id);
+      const comparable=current?.unitInfo&&candidate.unitInfo&&current.unitInfo.unit===candidate.unitInfo.unit;
+      const better=!current||(comparable?candidate.unitInfo.price<current.unitInfo.price:candidate.price<current.price);
+      if(better)group.byItem.set(item.id,candidate);
+      if(!group.unitCandidates)group.unitCandidates=new Map();const candidates=group.unitCandidates.get(item.id)||[];candidates.push(candidate);group.unitCandidates.set(item.id,candidates);
      });
     }catch{failed++}
    }));
