@@ -35,7 +35,7 @@
       const show=document.createElement("button");show.type="button";show.textContent="Vedi sulla mappa";show.addEventListener("click",()=>{map.setView([store.lat,store.lon],17);marker.openPopup();});
       const directions=document.createElement("a");directions.href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(store.lat+","+store.lon);directions.target="_blank";directions.rel="noopener noreferrer";directions.textContent="Indicazioni stradali ↗";
       const osm=document.createElement("a");osm.href=store.osm_url;osm.target="_blank";osm.rel="noopener noreferrer";osm.textContent="Dati negozio ↗";
-      actions.append(show,directions,osm);card.append(heading,address,hours,actions);card.addEventListener("mouseenter",()=>marker.openPopup());list.append(card);
+      actions.append(show,directions,osm);card.append(heading,address,hours,actions);card.addEventListener("mouseenter",()=>marker.openPopup());card.addEventListener("focusin",()=>marker.openPopup());marker.on("click",()=>card.scrollIntoView({behavior:"smooth",block:"nearest"}));list.append(card);
     });
   };
   const loadStores=async position=>{
