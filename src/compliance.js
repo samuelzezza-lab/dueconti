@@ -83,7 +83,7 @@
     const record={product,productKey:normalize(product),city,cityKey:normalize(city),retailer,retailerKey:normalize(retailer)||"__senza_insegna__",price:Math.round(price*100)/100,source:"reported",createdAt:new Date().toISOString()};
     try{
      const existing=JSON.parse(localStorage.getItem("spesafacile-user-prices-v1")||"[]");
-     const rows=(Array.isArray(existing)?existing:[]).filter(x=>!(x&&x.productKey===record.productKey&&x.cityKey===record.cityKey&&(x.retailerKey||"__senza_insegna__")===record.retailerKey));
+     const cutoff=Date.now()-30*24*60*60*1000;const rows=(Array.isArray(existing)?existing:[]).filter(x=>x&&Number.isFinite(Date.parse(x.createdAt))&&Date.parse(x.createdAt)>=cutoff&&!(x.productKey===record.productKey&&x.cityKey===record.cityKey&&(x.retailerKey||"__senza_insegna__")===record.retailerKey));
      rows.push(record);localStorage.setItem("spesafacile-user-prices-v1",JSON.stringify(rows.slice(-200)));localPriceSaved=true;
     }catch{localPriceSaved=false}
     reportDetails="\n\nPrezzo segnalato: "+product+" | "+city+(retailer?" | "+retailer:"")+" | "+new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(record.price);
