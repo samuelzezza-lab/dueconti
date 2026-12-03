@@ -23,14 +23,14 @@ const cooking={
 };
 let rows=[],nextId=1;
 const fmt=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Number.isFinite(n)?n:0);
-const num=v=>{const n=Number(String(v).replace(",","."));return Number.isFinite(n)?n:0};
+const num=(v,max=100000)=>{const n=Number(String(v).replace(",","."));return Number.isFinite(n)?Math.min(max,Math.max(0,n)):0};
 function addRow(key){
  const p=presets[key]||presets.altro;
  rows.push({id:nextId++,name:p.name,unit:p.unit,price:p.price,priceUnit:p.priceUnit,quantity:key==="pasta"?100:key==="passata"?80:key==="olio"?10:key==="formaggio"?15:key==="uova"?1:key==="latte"?100:key==="burro"?10:key==="sale"?2:key==="pepe"?1:key==="verdure"?100:100});
  renderRows();
 }
 function rowCost(row){
- const quantity=Math.max(0,num(row.quantity)),price=Math.max(0,num(row.price));
+ const quantity=num(row.quantity,100000),price=num(row.price,1000);
  if(row.unit==="porzioni")return quantity*price;
  return quantity*price/(row.unit==="g"?1000:1000);
 }
@@ -46,21 +46,21 @@ function renderRows(){
  rows.forEach(row=>{
   const card=document.createElement("article");card.className="ingredient-row";
   const top=document.createElement("div");top.className="ingredient-row-top";
-  const name=document.createElement("input");name.type="text";name.maxLength=60;name.value=row.name;name.setAttribute("aria-label","Nome ingrediente");name.addEventListener("input",()=>{row.name=name.value;calculate()});
+  const name=document.createElement("input");name.type="text";name.maxLength=60;name.value=row.name;name.setAttribute("aria-label","Nome ingrediente");name.addEventListener("input",()=>{const clean=name.value.replace(/[\\u0000-\\u001f\\u007f<>]/g,"").slice(0,60);if(name.value!==clean)name.value=clean;row.name=clean;calculate()});
   const remove=document.createElement("button");remove.type="button";remove.className="ingredient-remove";remove.textContent="Rimuovi";remove.setAttribute("aria-label","Rimuovi "+row.name);remove.addEventListener("click",()=>{rows=rows.filter(x=>x.id!==row.id);renderRows()});
   top.append(name,remove);
   const fields=document.createElement("div");fields.className="ingredient-fields";
   fields.append(makeField("Quantità", "number",row.quantity,{min:"0",max:"100000",step:"any",inputmode:"decimal"},v=>{row.quantity=v;calculate()}));
   const unitWrap=document.createElement("label");unitWrap.className="ingredient-field";const unitLabel=document.createElement("span");unitLabel.textContent="Unità";const unit=document.createElement("select");
   [["g","grammi"],["ml","millilitri"],["porzioni","porzioni"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;unit.append(o)});unit.value=row.unit;unit.addEventListener("change",()=>{row.unit=unit.value;renderRows()});unitWrap.append(unitLabel,unit);fields.append(unitWrap);
-  fields.append(makeField(row.unit==="porzioni"?"Prezzo per porzione (€)":row.unit==="ml"?"Prezzo al litro (€)":"Prezzo al kg (€)","number",row.price,{min:"0",max:"100000",step:"0.01",inputmode:"decimal"},v=>{row.price=v;calculate()}));
+  fields.append(makeField(row.unit==="porzioni"?"Prezzo per porzione (€)":row.unit==="ml"?"Prezzo al litro (€)":"Prezzo al kg (€)","number",row.price,{min:"0",max:"1000",step:"0.01",inputmode:"decimal"},v=>{row.price=v;calculate()}));
   const cost=document.createElement("div");cost.className="ingredient-cost";const costLabel=document.createElement("span");costLabel.textContent="Costo ingrediente";const costValue=document.createElement("strong");costValue.textContent=fmt(rowCost(row));cost.append(costLabel,costValue);
   const note=document.createElement("p");note.className="ingredient-row-note";note.textContent=row.unit==="porzioni"?"Inserisci il prezzo per una porzione.":"Inserisci il prezzo per kg o per litro, come riportato sul cartellino.";card.append(top,fields,cost,note);root.append(card);
  });
  calculate();
 }
 function updateMethod(){
- const method=$("#cook-method").value,c=cooking[method];
+ const method=cooking[$("#cook-method").value]?$("#cook-method").value:"gas",c=cooking[method];
  $("#power-label").querySelector("span")?.remove();
  const powerLabel=$("#power-label");powerLabel.firstChild.textContent=c.powerLabel;
  $("#energy-price-label").firstChild.textContent=c.tariffLabel;
@@ -74,7 +74,7 @@ function calculate(){
  const minutes=Math.max(0,num($("#cook-minutes").value));
  const power=Math.max(0,num($("#cook-power").value));
  const tariff=Math.max(0,num($("#energy-price").value));
- const servings=Math.max(1,Math.min(50,Math.round(num($("#servings").value)||1)));
+ const servings=Math.max(1,Math.min(50,Math.round(num($("#servings").value,50)||1)));
  const cookingCost=method==="gas"?(power*minutes/60*tariff):(power*minutes/60*tariff);
  const total=ingredients+cookingCost;
  $("#ingredients-total").textContent=fmt(ingredients);
