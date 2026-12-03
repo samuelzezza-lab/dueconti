@@ -266,3 +266,46 @@ body{font-size:16px}
 /* Editorial and legal content */
 .legal-workspace{padding-top:28px}.editorial-content{max-width:900px;margin:0 auto;padding:10px 0 35px;color:#354b3a;font-size:16px;line-height:1.75}.editorial-content h1{font-size:clamp(32px,5vw,46px);line-height:1.15;color:#203b2a}.editorial-content h2{margin:34px 0 10px;color:#234b32;font-size:24px}.editorial-content h3{margin:22px 0 8px;color:#315b3d;font-size:18px}.editorial-content p,.editorial-content li{color:#526458}.editorial-intro{font-size:18px;color:#637468}.editorial-content a{color:#167747}.data-list{display:grid;grid-template-columns:230px 1fr;gap:7px 15px;padding:18px;border:1px solid #e1e9e1;border-radius:12px;background:#fff}.data-list dt{font-weight:800}.data-list dd{margin:0;overflow-wrap:anywhere}.guide-index{display:grid;gap:12px;margin:25px 0}.guide-index a{display:grid;gap:5px;padding:18px;border:1px solid #e1e9e1;border-radius:12px;background:#fff;text-decoration:none}.guide-index b{font-size:18px;color:#234b32}.guide-index span{color:#65776a}.contact-email{font-size:20px;font-weight:800}.footer-links{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}.footer-links a{color:inherit;text-decoration:none}.footer-links a:hover{text-decoration:underline}
 @media(max-width:600px){.data-list{grid-template-columns:1fr;gap:3px}.data-list dd{margin-bottom:12px}.editorial-content{font-size:15px}}
+
+
+/* Homepage hero photo: Pexels free photo by Gustavo Fring.
+   Desktop keeps the copy on the left and the full family scene on the right.
+   Mobile reserves the upper part for the photo and places copy on a solid panel. */
+.photo-welcome{
+  min-height:290px;
+  padding:32px 34px;
+  background-color:#f7fbf6;
+  background-image:
+    linear-gradient(90deg,
+      rgba(247,251,246,1) 0%,
+      rgba(247,251,246,.99) 31%,
+      rgba(247,251,246,.91) 43%,
+      rgba(247,251,246,.48) 58%,
+      rgba(247,251,246,.04) 76%),
+    url("https://images.pexels.com/photos/3985093/pexels-photo-3985093.jpeg?cs=srgb&dl=pexels-gustavo-fring-3985093.jpg&fm=jpg");
+  background-repeat:no-repeat;
+  background-size:cover;
+  background-position:center 34%;
+}
+.photo-welcome>div:first-child{max-width:57%;padding:4px 0 8px}
+.photo-welcome h1{max-width:590px;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.photo-welcome p{max-width:500px;color:#344b3b}
+@media(max-width:760px){
+  .photo-welcome{
+    min-height:0;
+    padding:205px 20px 22px;
+    background-image:
+      linear-gradient(180deg,
+        rgba(247,251,246,0) 0%,
+        rgba(247,251,246,.02) 43%,
+        rgba(247,251,246,.82) 59%,
+        #f7fbf6 70%),
+      url("https://images.pexels.com/photos/3985093/pexels-photo-3985093.jpeg?cs=srgb&dl=pexels-gustavo-fring-3985093.jpg&fm=jpg");
+    background-size:100% auto,100% auto;
+    background-position:center top,center 18%;
+    background-color:#f7fbf6;
+  }
+  .photo-welcome>div:first-child{max-width:100%;padding:0}
+  .photo-welcome h1{max-width:100%;font-size:clamp(28px,7vw,36px)}
+  .photo-welcome p{max-width:100%;color:#344b3b}
+}
