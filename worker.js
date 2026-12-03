@@ -158,8 +158,9 @@ export default {
       "guide-spesa-settimanale",
       "guide-discount-supermercati"
     ]);
-    const cleanPath = url.pathname.replace(/\\/+$/, "");
-    const pageName = cleanPath.replace(/^\\//, "");
+    let cleanPath = url.pathname;
+    while (cleanPath.length > 1 && cleanPath.endsWith("/")) cleanPath = cleanPath.slice(0, -1);
+    const pageName = cleanPath.startsWith("/") ? cleanPath.slice(1) : cleanPath;
     if (editorialPages.has(pageName)) {
       const assetUrl = new URL(request.url);
       assetUrl.pathname = "/" + pageName + ".html";
