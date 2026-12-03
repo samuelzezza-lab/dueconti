@@ -20,7 +20,7 @@
   const normalizeStore = store => {
     if (!store || typeof store !== "object" || !validPoint(store.lat) || !validPoint(store.lon) || Math.abs(Number(store.lat)) > 90) return null;
     let osmUrl = "";
-    try { const parsed = new URL(String(store.osm_url || "")); if (parsed.protocol === "https:" && parsed.hostname === "www.openstreetmap.org" && /^\\/(node|way|relation)\\/\\d+$/.test(parsed.pathname)) osmUrl = parsed.href; } catch {}
+    try { const parsed = new URL(String(store.osm_url || "")); if (parsed.protocol === "https:" && parsed.hostname === "www.openstreetmap.org" && /^\/(node|way|relation)\/\d+$/.test(parsed.pathname)) osmUrl = parsed.href; } catch {}
     return { ...store, name: cleanText(store.name, 120) || "Supermercato", brand: cleanText(store.brand, 100), address: cleanText(store.address, 250), opening_hours: cleanText(store.opening_hours, 180), lat: Number(store.lat), lon: Number(store.lon), osm_url: osmUrl || "https://www.openstreetmap.org/" };
   };
   const distance = (a, b) => { const r=6371, rad=n=>n*Math.PI/180, dLat=rad(b.lat-a.lat), dLon=rad(b.lon-a.lon), x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2; return 2*r*Math.asin(Math.sqrt(x)); };
