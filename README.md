@@ -69,3 +69,10 @@ Le regole WAF, l'obbligo HTTPS nel pannello Cloudflare, gli eventuali segreti e 
 Il confronto mantiene separati i prezzi ufficiali recuperati da Prezzi in Vista e i prezzi manuali/segnalati. Quando non c'è un'offerta valida per un prodotto, il carrello cerca un prezzo locale corrispondente a prodotto normalizzato + città normalizzata + insegna (se indicata). I prezzi locali sono marcati come "Prezzo inserito da te" o "Segnalato da te", includono la data e scadono dopo 30 giorni. La memoria è limitata a 200 record per dispositivo e usa `localStorage`; non costituisce un archivio condiviso tra utenti.
 
 Dal modulo "Segnala prezzo", i dettagli strutturati sono validati e salvati sul dispositivo, poi aggiunti alla bozza email. L'invio effettivo avviene dal programma di posta dell'utente. Per raccogliere segnalazioni centralmente e renderle disponibili agli altri utenti serve un endpoint backend con autenticazione/anti-abuso, validazione server-side, database e moderazione prima della pubblicazione.
+
+
+## Ricerca supermercati e modalità di riserva
+
+La ricerca dei punti vendita usa più istanze pubbliche Overpass/OpenStreetMap in sequenza, con timeout per singolo tentativo. Il Worker conserva l'ultimo risultato non vuoto nella Cache API e lo restituisce come fallback esplicitamente marcato quando le fonti non rispondono. Il browser mantiene inoltre fino a 12 elenchi locali per città/area, con coordinate, insegna, indirizzo, link OSM e data di aggiornamento; gli elenchi locali scadono dopo 30 giorni e vengono mostrati come salvati, mai come aggiornati in tempo reale. I dati locali sono un aiuto di continuità, non una garanzia che il negozio sia ancora aperto o che i dettagli siano attuali.
+
+I punti vendita ottenuti vengono anche pubblicati nella chiave locale `spesafacile-store-map-v1`, utilizzata dall'abbinamento prudente delle insegne nelle schede delle offerte. La mappa continua a costruire marker e popup con testo DOM e `textContent`, senza inserire markup ricevuto dalle fonti.
