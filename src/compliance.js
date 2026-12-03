@@ -22,6 +22,17 @@
  };
  document.addEventListener("click",e=>{if(e.target.closest(".cookie-preferences-trigger"))openSettings()});
  if(!read()){const banner=document.createElement("section");banner.className="cookie-banner";banner.setAttribute("role","dialog");banner.setAttribute("aria-label","Scelte cookie");banner.innerHTML='<h2>La tua privacy conta</h2><p>Usiamo strumenti tecnici necessari. Le preferenze facoltative vengono registrate su questo dispositivo; al momento questo pannello non è una CMP certificata e non attiva né blocca da solo tag analitici o pubblicitari. Puoi modificare la scelta in qualsiasi momento. <a href="/cookie-policy">Cookie policy</a> · <a href="/privacy-policy">Privacy</a></p><div class="cookie-actions"><button type="button" data-reject>Rifiuta facoltativi</button><button type="button" data-settings>Personalizza</button><button type="button" class="cookie-primary" data-accept>Accetta tutti</button></div>';banner.querySelector("[data-reject]").onclick=()=>{save({necessary:true,analytics:false,ads:false});banner.remove()};banner.querySelector("[data-accept]").onclick=()=>{save({necessary:true,analytics:true,ads:true});banner.remove()};banner.querySelector("[data-settings]").onclick=()=>{banner.remove();openSettings()};document.body.append(banner)}
+ const menu=document.querySelector(".menu-toggle"),sidebar=document.querySelector(".sidebar");
+ if(menu&&sidebar){
+  const hasApp=[...document.scripts].some(s=>s.getAttribute("src")==="/app.js");
+  const scrim=document.createElement("button");scrim.type="button";scrim.className="nav-scrim";scrim.setAttribute("aria-label","Chiudi il menu");document.body.append(scrim);
+  const closeMenu=()=>{sidebar.classList.remove("sidebar-open");menu.setAttribute("aria-expanded","false");menu.textContent="☰";scrim.classList.remove("show")};
+  if(!hasApp)menu.addEventListener("click",()=>{const open=!sidebar.classList.contains("sidebar-open");sidebar.classList.toggle("sidebar-open",open);menu.setAttribute("aria-expanded",String(open));menu.textContent=open?"×":"☰";scrim.classList.toggle("show",open)});
+  else menu.addEventListener("click",()=>{const open=sidebar.classList.contains("sidebar-open");scrim.classList.toggle("show",open)});
+  scrim.addEventListener("click",closeMenu);
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
+  sidebar.addEventListener("click",e=>{if(e.target.closest("a"))closeMenu()});
+ }
  const form=document.querySelector("#contact-form");
  if(form)form.addEventListener("submit",e=>{e.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);const body="Nome: "+data.get("name")+"\nEmail: "+data.get("email")+"\n\n"+data.get("message");const href="mailto:contatti@spesameno.it?subject="+encodeURIComponent("[SpesaMeno] "+data.get("subject"))+"&body="+encodeURIComponent(body);const status=document.querySelector("#contact-status");if(status)status.textContent="Bozza pronta: si aprirà il tuo programma email. Controlla destinatario e contenuto, quindi premi Invia. Se non si apre, verifica di avere configurato un programma email.";location.href=href});
 })();
