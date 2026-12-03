@@ -323,7 +323,7 @@ function openPriceFormat(item, product) {
   if (quantityText) return quantityText;
   const amount = finite(item.product_product_quantity ?? product.product_quantity, 0.001, 1000000);
   const unit = cleanText(item.product_product_quantity_unit || product.product_quantity_unit || "", 20);
-  if (amount !== null && unit) return String(amount).replace(/\\.0+$/, "") + " " + unit;
+  if (amount !== null && unit) return String(amount).replace(/\.0+$/, "") + " " + unit;
   return "";
 }
 
@@ -335,11 +335,11 @@ function openPriceUnitInfo(price, pricePer, format) {
   if (basis === "MILLILITER") return { amount: price * 1000, label: "€/l" };
   if (basis !== "UNIT" || !format) return null;
   const normalized = String(format).toLowerCase().replace(",", ".").replace(/×/g, "x");
-  let match = normalized.match(/(\\d+(?:\\.\\d+)?)\\s*x\\s*(\\d+(?:\\.\\d+)?)\\s*(kg|g|l|lt|ml)\\b/i);
+  let match = normalized.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(kg|g|l|lt|ml)\b/i);
   let quantity, unit;
   if (match) { quantity = Number(match[1]) * Number(match[2]); unit = match[3].toLowerCase(); }
   else {
-    match = normalized.match(/(\\d+(?:\\.\\d+)?)\\s*(kg|g|l|lt|ml)\\b/i);
+    match = normalized.match(/(\d+(?:\.\d+)?)\s*(kg|g|l|lt|ml)\b/i);
     if (!match) return null;
     quantity = Number(match[1]); unit = match[2].toLowerCase();
   }
@@ -354,11 +354,11 @@ function openPriceUnitInfo(price, pricePer, format) {
 function isOpenPriceNameMatch(productName, query) {
   const name = normalizeCachePart(productName), wanted = normalizeCachePart(query);
   if (!name || !wanted || !name.includes(wanted)) return false;
-  const nonFood = /\\b(tazzin[ae]|tazze|bicchier[ei]|ciotol[ae]|scodelle|piatt[io]|stoviglie|posate|vasi|contenitori|decorazioni|tovagli[ae]|profum[oi]|detergenti|shampoo|saponi|creme|cosmetici|candela|candele|diffusori|accessori|macchina da caffe|moka)\\b/;
+  const nonFood = /\b(tazzin[ae]|tazze|bicchier[ei]|ciotol[ae]|scodelle|piatt[io]|stoviglie|posate|vasi|contenitori|decorazioni|tovagli[ae]|profum[oi]|detergenti|shampoo|saponi|creme|cosmetici|candela|candele|diffusori|accessori|macchina da caffe|moka)\b/;
   if (nonFood.test(name)) return false;
-  if (/\\b(aranciata|bibita|gassata|soft drink|soda|succo|nettare)\\b/.test(name) && /\\b(arance|arancia)\\b/.test(wanted)) return false;
-  if (/\\b(color[ei]?|colore|polvere|malva)\\b/.test(name) && /\\buva\\b/.test(wanted)) return false;
-  if (/\\b(gusto|aroma|profumo)\\s+(di\\s+)?(uva|arancia|arance|caffe)\\b/.test(name)) return false;
+  if (/\b(aranciata|bibita|gassata|soft drink|soda|succo|nettare)\b/.test(name) && /\b(arance|arancia)\b/.test(wanted)) return false;
+  if (/\b(color[ei]?|colore|polvere|malva)\b/.test(name) && /\buva\b/.test(wanted)) return false;
+  if (/\b(gusto|aroma|profumo)\s+(di\s+)?(uva|arancia|arance|caffe)\b/.test(name)) return false;
   return true;
 }
 
@@ -367,7 +367,7 @@ function normalizeOpenPrice(item, expectedType, query) {
   const price = finite(item.price, 0.01, 100000);
   const currency = cleanText(item.currency, 8).toUpperCase();
   const date = cleanText(item.date, 10);
-  const parsedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(date) ? Date.parse(date + "T00:00:00Z") : NaN;
+  const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(date + "T00:00:00Z") : NaN;
   const now = Date.now();
   if (price === null || currency !== "EUR" || item.price_is_discounted !== false ||
       !Number.isFinite(parsedDate) || parsedDate > now ||
