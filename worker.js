@@ -98,7 +98,7 @@ const STORE_CACHE_TTL_SECONDS = 12 * 60 * 60;
 
 function storeCacheKey(lat, lon, radius, city) {
   const locality = normalizeCachePart(city || "");
-  const zone = locality ? "city/" + encodeURIComponent(locality) : "coords/" + lat.toFixed(3) + "/" + lon.toFixed(3);
+  const zone = locality ? "city/" + encodeURIComponent(locality) + "/" + lat.toFixed(2) + "/" + lon.toFixed(2) : "coords/" + lat.toFixed(2) + "/" + lon.toFixed(2);
   return new Request("https://spesafacile-cache.invalid/stores/" + zone + "/" + radius);
 }
 
