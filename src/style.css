@@ -589,3 +589,4 @@ input::placeholder,textarea::placeholder{color:#526458;opacity:1}
 .unit-compare-note{margin:8px 0 0;color:#7a5a16;font-size:12px;line-height:1.5}
 .basket-price-rows li .basket-unit-price{flex-basis:100%;margin-top:3px;color:#315b3d;font-size:11px;font-weight:750}
 .basket-price-rows li{flex-wrap:wrap}
+.basket-price-rows li .unit-best-in-basket{color:#176b38;font-weight:850}.basket-price-rows li .basket-unit-warning{flex-basis:100%;margin-top:3px;color:#805d18;font-size:11px}
