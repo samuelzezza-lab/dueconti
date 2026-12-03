@@ -1,6 +1,6 @@
-# SpesaMeno
+# SpesaFacile
 
-SpesaMeno è un servizio informativo per cercare offerte, confrontare prezzi, organizzare la lista della spesa e stimare il costo di una ricetta.
+SpesaFacile è un servizio informativo per cercare offerte, confrontare prezzi, organizzare la lista della spesa e stimare il costo di una ricetta.
 
 ## Funzioni principali
 
