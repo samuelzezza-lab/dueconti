@@ -1,4 +1,4 @@
-name: SpesaMeno - controlli
+name: SpesaFacile - controlli
 on:
   push:
     branches: [main]
