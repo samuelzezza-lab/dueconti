@@ -94,6 +94,27 @@ function renderBasketComparison(groups,items,city,failed){
  const root=$("#basket-comparison");if(!root)return;root.replaceChildren();
  const complete=groups.filter(g=>g.rows.length===items.length).sort((a,b)=>a.total-b.total);
  const partial=groups.filter(g=>g.rows.length>0&&g.rows.length<items.length).sort((a,b)=>b.rows.length-a.rows.length||a.total-b.total);
+ const multiRows=items.map(item=>{
+  const choices=groups.map(group=>({store:group.name,offer:group.byItem?.get(item.id)})).filter(choice=>choice.offer);
+  if(!choices.length)return null;
+  choices.sort((a,b)=>a.offer.price-b.offer.price);
+  return {...choices[0].offer,store:choices[0].store};
+ });
+ const multi=document.createElement("article");multi.className="basket-store-card basket-multi-store";
+ const multiTitle=document.createElement("h3");multiTitle.textContent="Spesa divisa: prezzo più basso per ogni prodotto";multi.append(multiTitle);
+ const found=multiRows.filter(Boolean);
+ if(found.length===items.length){
+  const multiTotal=found.reduce((sum,row)=>sum+row.price*row.quantity,0);
+  const multiAmount=document.createElement("strong");multiAmount.className="basket-multi-total";multiAmount.textContent=money(multiTotal);multi.append(multiAmount);
+  const multiNote=document.createElement("p");multiNote.textContent="Combinazione teorica delle offerte più economiche trovate per ciascun prodotto. Richiede "+new Set(found.map(row=>row.store)).size+" punti vendita e non include spostamenti, parcheggio o tempo.";multi.append(multiNote);
+  const multiList=document.createElement("ul");multiList.className="basket-price-rows";
+  found.forEach(row=>{const li=document.createElement("li"),left=document.createElement("span"),right=document.createElement("b");left.textContent=row.query+" × "+row.quantity+" · "+row.productName+" — "+row.store;right.textContent=money(row.price*row.quantity);li.append(left,right);multiList.append(li)});
+  multi.append(multiList);
+  if(complete.length){const saving=document.createElement("p");saving.className="basket-saving";const delta=complete[0].total-multiTotal;saving.textContent=delta>0?"Risparmio teorico rispetto al miglior carrello in un solo negozio: "+money(delta)+".":delta<0?"La spesa divisa costa "+money(Math.abs(delta))+" in più del miglior carrello in un solo negozio.":"Il totale coincide con il miglior carrello in un solo negozio.";multi.append(saving)}
+ }else{
+  const missing=document.createElement("p");missing.textContent="Offerte trovate per "+found.length+" prodotti su "+items.length+". Non calcoliamo un totale completo perché mancano prezzi per alcuni articoli.";multi.append(missing);
+ }
+ root.append(multi);
  const intro=document.createElement("div");intro.className="basket-compare-summary";
  const heading=document.createElement("h2");heading.textContent="Ecco dove puoi risparmiare";
  const sub=document.createElement("p");sub.textContent="Confronto delle offerte trovate per "+items.length+" prodotti a "+city+". Le quantità del tuo carrello sono incluse.";intro.append(heading,sub);root.append(intro);
