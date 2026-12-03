@@ -92,6 +92,45 @@ jobs:
           for (const route of ['/confronta.html /offerte.html','/fonti.html /come-funziona']) if (!redirects.includes(route)) throw new Error('Reindirizzamento mancante: ' + route);
           console.log('Pagine, titoli, refusi e link interni: OK');
           NODE
+
+      - name: Verifica funzionalità richieste
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const read = file => fs.readFileSync(file, 'utf8');
+          const home = read('src/index.html');
+          const offers = read('src/offerte.html');
+          const app = read('src/app.js');
+          const worker = read('worker.js');
+          const stores = read('src/stores.js');
+          const contact = read('src/contatti.html');
+          const compliance = read('src/compliance.js');
+          const plate = read('src/quanto-costa-il-piatto.html');
+          const plateJs = read('src/piatto.js');
+          const cards = (home.match(/class="feature-card/g) || []).length;
+          if (cards !== 5) throw new Error('La Home deve avere esattamente cinque riquadri cliccabili; trovati: ' + cards);
+          for (const label of ['Confronta prezzi e offerte','Supermercati vicini','Lista della spesa','Quanto costa il piatto','Guide al risparmio']) {
+            if (!home.includes(label)) throw new Error('Riquadro Home mancante: ' + label);
+          }
+          if (home.includes('share-spesameno-btn')) throw new Error('Il pulsante di condivisione non approvato è ancora in Home');
+          if (!offers.includes('id="offer-category"') || !offers.includes('id="offer-sort"')) throw new Error('Filtri offerte mancanti');
+          for (const feature of ['function applyOfferFilters','Fonte: Prezzi in Vista','Segnala un errore','Spesa divisa: prezzo più basso per ogni prodotto']) {
+            if (!app.includes(feature)) throw new Error('Funzione offerte/carrello mancante: ' + feature);
+          }
+          if (!worker.includes('fallback: true') || !worker.includes('cache.put(cacheKey')) throw new Error('Cache e fallback offerte non configurati');
+          if (!stores.includes('Indicazioni stradali') || !stores.includes('marker.on("click"')) throw new Error('Mappa, indicazioni o sincronizzazione elenco mancanti');
+          if (!plate.includes('value="induction">Induzione') || !plate.includes('value="oven">Forno elettrico') || !plate.includes('value="airfryer">Friggitrice ad aria')) throw new Error('Metodo di cottura mancante');
+          if (!plateJs.includes('ingredients-total') || !plateJs.includes('cooking-total') || !plateJs.includes('dish-total')) throw new Error('Calcoli riepilogo piatto incompleti');
+          const privacy = contact.match(/<input[^>]*type="checkbox"[^>]*name="privacy"[^>]*>/);
+          if (!privacy || /\bchecked\b/.test(privacy[0])) throw new Error('Il consenso privacy deve essere non preselezionato');
+          if (!contact.includes('id="contact-status"') || !compliance.includes('mailto:contatti@spesameno.it')) throw new Error('Modulo contatti o conferma email mancante');
+          if (!compliance.includes('.cookie-preferences-trigger') || !compliance.includes('openSettings')) throw new Error('Gestione preferenze cookie mancante');
+          for (const file of ['src/guide-prezzo-al-chilo.html','src/guide-spesa-settimanale.html','src/guide-discount-supermercati.html','src/guide-etichette-scadenze.html','src/consigli-faq.html']) {
+            const html = read(file);
+            if ((html.match(/<h2\b/g) || []).length < 3) throw new Error('Contenuto guida/FAQ incompleto: ' + file);
+          }
+          console.log('Home, offerte, carrello, mappa, calcolatore, contatti, cookie e guide: OK');
+          NODE
       - name: Verifica riferimenti agli asset
         run: |
           node <<'NODE'
