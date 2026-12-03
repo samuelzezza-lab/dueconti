@@ -91,7 +91,8 @@ async function offers(request) {
   upstream.searchParams.set("limit", "25");
   const cache = caches.default;
   const cacheKey = new Request(upstream.toString(), { method: "GET" });
-  const staleResponse = await cache.match(cacheKey);
+  let staleResponse = null;
+  try { staleResponse = await cache.match(cacheKey); } catch {}
   const staleFallback = async () => {
     if (!staleResponse) return null;
     try {
