@@ -14,7 +14,7 @@
 @media(max-width:420px){.shell{width:calc(100% - 26px)}.nav-cta{padding:9px 11px}.nav-cta span{display:none}.hero-brand{font-size:54px}.hero h1{font-size:27px}.hero-lead{font-size:13px}.hero-search{grid-template-columns:26px 1fr 78px;padding-left:12px}.search-btn{font-size:13px}.hero-meta{gap:8px;font-size:9px}.hero-art{min-height:270px}.shopper-illustration{max-height:290px}.art-blob{height:240px}.benefits>div{font-size:10px}.benefits i{width:33px;height:33px}.offer-grid{gap:8px}.featured-card{min-height:220px;padding:9px}.product-art{font-size:46px}.featured-info p{min-height:42px}.footer-main{justify-content:center;text-align:center}.footer-main>p{width:100%}.footer-links{justify-content:center;width:100%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 
-/* SpesaMeno product workspace */
+/* SpesaFacile product workspace */
 :root{--app-bg:#f5f7f4;--app-green:#16834b;--app-deep:#123d2c;--app-text:#1d3027;--app-muted:#78857c;--app-border:#e6ebe5}
 body{background:var(--app-bg);color:var(--app-text)}
 .app-layout{min-height:100vh;display:grid;grid-template-columns:252px minmax(0,1fr)}
@@ -116,7 +116,7 @@ body{background:var(--app-bg);color:var(--app-text)}
 @media(prefers-reduced-motion:reduce){.feature-card,.sidebar{transition:none}}
 
 
-/* Warm, photographic and accessible SpesaMeno refresh */
+/* Warm, photographic and accessible SpesaFacile refresh */
 .photo-welcome{
  position:relative;isolation:isolate;overflow:hidden;min-height:218px;
  padding:27px 30px;margin:0 0 25px;border:1px solid #e4ebe2;border-radius:18px;
@@ -316,7 +316,7 @@ body{font-size:16px}
 .contact-form .privacy-check a{display:inline}
 @media(max-width:600px){.cookie-banner{max-height:48vh;overflow-y:auto}.cookie-settings{overflow-y:auto;align-items:start}.cookie-settings-card{margin:auto 0}}
 
-/* SpesaMeno: leggibilità, contrasto e uso semplice su ogni schermo */
+/* SpesaFacile: leggibilità, contrasto e uso semplice su ogni schermo */
 :root{--ink:#172b20;--muted:#46574b;--app-text:#26392d;--app-muted:#4b5c50;--app-border:#d5dfd6}
 body{color:#26372c;font-size:16px;line-height:1.6}
 p,li,dd,dt,label,small,.breadcrumb,.side-link,.location-pill,.date-chip,.search-panel-heading p,.list-main-head p,.feature-card p,.trust-strip p,.results-note,.results-caption,.offer-meta,.offer-store,.offer-validity,.offer-condition,.basket-compare-box p,.basket-howto-note,.sidebar-tip p,.guide-index span{color:#35483b}
@@ -504,7 +504,7 @@ input[type="checkbox"],input[type="radio"]{min-height:20px}
 .share-spesameno-btn:hover,.share-spesameno-btn:focus-visible{background:#064a28;color:#fff;outline:3px solid #f0c94a;outline-offset:2px}
 
 
-/* SpesaMeno usability and contrast refinements */
+/* SpesaFacile usability and contrast refinements */
 .home-five-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .home-five-grid .feature-card{min-height:185px;padding:22px}
 .feature-overline{font-size:10px;color:#405a48}
