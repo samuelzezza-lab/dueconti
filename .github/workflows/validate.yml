@@ -182,10 +182,10 @@ jobs:
             if (!app.includes(feature)) throw new Error('Funzione offerte/carrello mancante: ' + feature);
           }
           if (!worker.includes('fallback: true') || !worker.includes('cache.put(cacheKey')) throw new Error('Cache e fallback offerte non configurati');
-          for (const feature of ['async function openPrices','OPEN_PRICES_CACHE_TTL_SECONDS','price_is_discounted','location__osm_address_country_code','ordering','duplicate_of__isnull','OPEN_PRICES_CATEGORY_TAGS']) {
+          for (const feature of ['async function openPrices','OPEN_PRICES_CACHE_TTL_SECONDS','OPEN_PRICES_MAX_AGE_DAYS','price_is_discounted','location__osm_address_country_code','location_osm_address_country_code','product_quantity','isOpenPriceNameMatch','unit_price','ordering','duplicate_of__isnull','OPEN_PRICES_CATEGORY_TAGS']) {
             if (!worker.includes(feature)) throw new Error('Fallback Open Prices lato Worker mancante: ' + feature);
           }
-          for (const feature of ['function fetchOpenPricesFallback','function appendPriceFallbackCard','Prezzo normale · Fonte: Open Prices (rilevato il ','normalPrices','Inserisci un prezzo normale']) {
+          for (const feature of ['function fetchOpenPricesFallback','function appendPriceFallbackCard','Open Prices / Open Food Facts','Aggiorna prezzo locale','Formato (es. 500 g, 1 l)','normalPrices','Inserisci un prezzo normale']) {
             if (!app.includes(feature)) throw new Error('Visualizzazione trasparente Open Prices mancante: ' + feature);
           }
           for (const feature of ['GOOGLE_PLACES_API_KEY','places.googleapis.com/v1/places:searchText','X-Goog-FieldMask','places.formattedAddress','STORE_CACHE_TTL_SECONDS','fetchOsmStores']) if (!worker.includes(feature)) throw new Error('Integrazione Google Places/fallback mancante: ' + feature);
