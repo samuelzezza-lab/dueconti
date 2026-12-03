@@ -471,3 +471,20 @@ input[type="checkbox"],input[type="radio"]{min-height:20px}
  .mobile-menu{display:block}
 }
 @media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
+
+/* Information architecture: clear homepage rhythm and useful quick actions */
+.home-primary-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.home-primary-grid .feature-card{min-height:155px}
+.home-location-link{display:inline-flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px 13px;border:1px solid #a9c5af;border-radius:9px;background:#f1f7f1;color:#155d35;font-size:14px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.home-help-grid{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:0}
+.home-help-grid article{min-height:190px}
+.side-nav{align-items:center}
+.side-link[aria-current="page"]{font-weight:850}
+.breadcrumb{color:#405448}
+.breadcrumb a{color:#205d37;font-weight:750;text-decoration:none}
+.location-pill{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:750}
+.store-hours{margin:5px 0 0;color:#35483b;font-size:13px;line-height:1.5}
+.store-result-actions{display:flex;flex-wrap:wrap;gap:8px 12px}
+.store-result-actions a{color:#075f32;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){.home-primary-grid{grid-template-columns:1fr}.home-primary-grid .feature-card{min-height:125px}.home-help-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.home-location-link{width:100%;justify-content:center;text-align:center}.home-help-grid article{min-height:0}}
