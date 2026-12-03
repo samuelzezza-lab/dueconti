@@ -16,6 +16,22 @@ function loadExampleList(){
  saveList();renderList();toast("Lista d’esempio caricata.");
 }
 function addItem(name){const clean=safeText(name,90);if(!clean)return;if(state.list.some(x=>x.name.toLocaleLowerCase("it")===clean.toLocaleLowerCase("it"))){toast("Questo prodotto è già nel carrello.");return}state.list.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),name:clean,quantity:1,checked:false});saveList();renderList();toast("Aggiunto al carrello.")}
+function addRecipeIngredients(raw){
+ let ingredients=[];try{ingredients=JSON.parse(raw)}catch{toast("Non è stato possibile leggere gli ingredienti.");return}
+ if(!Array.isArray(ingredients)||!ingredients.length||ingredients.length>40){toast("Lista ingredienti non valida.");return}
+ let added=0;
+ for(const entry of ingredients){
+  const name=safeText(entry?.name,90),amount=Number(entry?.quantity)||1;
+  if(!name)continue;
+  const quantity=Math.max(1,Math.min(99,amount));
+  const existing=state.list.find(item=>item.name.toLocaleLowerCase("it")===name.toLocaleLowerCase("it"));
+  if(existing){existing.quantity=Math.min(99,(existing.quantity||1)+quantity);existing.checked=false}
+  else state.list.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),name,quantity,checked:false});
+  added++;
+  if(state.list.length>=100)break;
+ }
+ saveList();renderList();toast(added+" ingredienti aggiunti o aggiornati nel carrello.");
+}
 function renderList(){
  const root=$("#shopping-list"),count=$("#list-count"),side=$("#sidebar-list-count");
  if(side)side.textContent=String(state.list.length);
@@ -425,6 +441,7 @@ async function compareBasket(){
 }
 document.querySelectorAll("#search-form").forEach(form=>{const city=$("#city",form);if(city){try{city.value=localStorage.getItem(cityKey)||""}catch{}city.addEventListener("change",()=>{try{localStorage.setItem(cityKey,city.value.trim())}catch{}})}form.addEventListener("submit",e=>{e.preventDefault();search(form)})});
 document.querySelectorAll("[data-query]").forEach(button=>button.addEventListener("click",()=>{const input=$("#query");if(input){input.value=button.dataset.query;input.focus()}const form=$("#search-form");if(form&&document.body.dataset.page!=="home")form.requestSubmit()}));
+document.querySelectorAll("[data-add-ingredients]").forEach(button=>button.addEventListener("click",()=>addRecipeIngredients(button.dataset.addIngredients)));
 const addForm=$("#add-form");if(addForm)addForm.addEventListener("submit",e=>{e.preventDefault();const input=$("#manual-item");addItem(input?.value);if(input){input.value="";input.focus()}});
 const clear=$("#clear-list");if(clear)clear.addEventListener("click",()=>{state.list=[];saveList();renderList();toast("Carrello svuotato.")});
 const copy=$("#copy-list");if(copy)copy.addEventListener("click",async()=>{if(!state.list.length){toast("Il carrello è vuoto.");return}const lines=["🛒 LA MIA SPESA",""];state.list.forEach(x=>lines.push((x.checked?"☑ ":"☐ ")+x.name+" × "+(x.quantity||1)));if(state.lastBasketShare)lines.push("",state.lastBasketShare);else lines.push("","Prezzi da confrontare su SpesaFacile.");const text=lines.join("\n");try{await navigator.clipboard.writeText(text);toast("Lista pronta da incollare su WhatsApp.")}catch{const area=document.createElement("textarea");area.value=text;area.setAttribute("readonly","");area.style.position="fixed";area.style.opacity="0";document.body.append(area);area.select();const ok=document.execCommand("copy");area.remove();toast(ok?"Lista copiata.":"Copia non disponibile su questo browser.")}});
