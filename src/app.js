@@ -21,9 +21,12 @@ function addRecipeIngredients(raw){
  if(!Array.isArray(ingredients)||!ingredients.length||ingredients.length>40){toast("Lista ingredienti non valida.");return}
  let added=0;
  for(const entry of ingredients){
-  const name=safeText(entry?.name,90),amount=Number(entry?.quantity)||1;
+  const rawAmount=entry?.quantity;
+  const numericAmount=typeof rawAmount==="number"||(typeof rawAmount==="string"&&/^\d+(?:\.\d+)?$/.test(rawAmount.trim()));
+  const amountLabel=!numericAmount&&rawAmount?safeText(rawAmount,24):"";
+  const name=safeText(String(entry?.name||"")+(amountLabel?" "+amountLabel:""),90);
   if(!name)continue;
-  const quantity=Math.max(1,Math.min(99,amount));
+  const quantity=numericAmount?Math.max(1,Math.min(99,Number(rawAmount)||1)):1;
   const existing=state.list.find(item=>item.name.toLocaleLowerCase("it")===name.toLocaleLowerCase("it"));
   if(existing){existing.quantity=Math.min(99,(existing.quantity||1)+quantity);existing.checked=false}
   else state.list.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random(),name,quantity,checked:false});
