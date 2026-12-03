@@ -12,13 +12,15 @@ export async function onRequestGet({ request }) {
   }
   const upstream = new URL("https://www.prezzinvista.it/api/v1/offers");
   upstream.searchParams.set("query", query);
-  upstream.searchParams.set("city", city);\n  upstream.searchParams.set("sort", "price");\n  upstream.searchParams.set("limit", "25");
+  upstream.searchParams.set("city", city);
+  upstream.searchParams.set("sort", "price");
+  upstream.searchParams.set("limit", "25");
   try {
     const response = await fetch(upstream.toString(), {
       headers: { "Accept": "application/json", "User-Agent": "SpesaMeno/0.1 (Italian grocery price comparison)" },
       cf: { cacheTtl: 900, cacheEverything: true }
     });
-    if (!response.ok) return json({ error: "source_unavailable", message: "La fonte delle offerte non è momentaneamente disponibile. Riprova più tardi." }, 502, { "Cache-Control": "no-store" });
+    if (!response.ok) return json({ error: "source_unavailable", message: response.status === 429 ? "Troppe ricerche in poco tempo. Riprova tra un minuto." : "La fonte delle offerte non è momentaneamente disponibile. Riprova più tardi." }, response.status === 429 ? 429 : 502, { "Cache-Control": "no-store" });
     const data = await response.json();
     return json({ ...data, source: "Prezzi in Vista", retrieved_at: new Date().toISOString() });
   } catch {
