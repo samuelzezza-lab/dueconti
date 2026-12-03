@@ -82,11 +82,13 @@
     if(!keepPrevious || !lastStores.length) list.replaceChildren();
     initMap(position);say("Cerco i supermercati nei dintorni…");showMapNote("");
     try{
-      const radius=Number(radiusInput.value)||5000;
-      const response=await fetch("/api/stores?lat="+encodeURIComponent(position.lat)+"&lon="+encodeURIComponent(position.lon)+"&radius="+radius,{cache:"no-store"});
+      const selectedRadius=Number(radiusInput.value)||5000;
+      const radius=[2000,5000,10000,15000].includes(selectedRadius)?selectedRadius:5000;
+      const response=await fetch("/api/stores?lat="+encodeURIComponent(position.lat)+"&lon="+encodeURIComponent(position.lon)+"&radius="+radius,{cache:"no-store",signal:AbortSignal.timeout(15000)});
+      if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("response");
       const data=await response.json();
-      if(!response.ok)throw new Error(data.message||"Non è stato possibile caricare i negozi.");
-      renderStores(data.stores||[]);
+      if(!response.ok||!data||typeof data!=="object")throw new Error("stores");
+      renderStores(data.stores);
       const time=data.retrieved_at?new Date(data.retrieved_at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"";
       if(data.fallback){
         say("Mostro "+(data.count||0)+" punti vendita salvati in precedenza. Dati non aggiornati: "+(data.fallback_message||"fonte temporaneamente non disponibile"),"warning",true);
@@ -94,7 +96,7 @@
         say((data.count||0)+" punti vendita trovati · OpenStreetMap"+(time?" · aggiornati alle "+time:""),"success");
       }
       setTimeout(()=>map.invalidateSize(),120);
-    }catch(error){
+    }catch{
       const hasPrevious=previousStores.length>0 && previousPosition;
       if(hasPrevious){initMap(previousPosition);renderStores(previousStores);setTimeout(()=>map.invalidateSize(),120);}
       say("Ricerca temporaneamente non disponibile."+(hasPrevious?" Ho mantenuto sulla mappa e nell’elenco i risultati dell’ultima ricerca riuscita.":" Puoi riprovare o cambiare località."),"error",true);
@@ -113,15 +115,16 @@
     },{enableHighAccuracy:true,timeout:12000,maximumAge:300000});
   };
   const searchPlace=async()=>{
-    const q=cityInput.value.trim();lastAction=searchPlace;
-    if(q.length<2){say("Scrivi una città o un indirizzo.","error",true);return;}
+    const raw=cityInput.value.trim(),q=cleanText(raw,100);lastAction=searchPlace;
+    if(q.length<2||/[<>]/.test(raw)){say("Scrivi una città o un indirizzo valido (massimo 100 caratteri).","error",true);cityInput.focus();return;}
     say("Cerco la località…");
     try{
-      const response=await fetch("/api/geocode?q="+encodeURIComponent(q));
+      const response=await fetch("/api/geocode?q="+encodeURIComponent(q),{signal:AbortSignal.timeout(10000)});
+      if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("response");
       const data=await response.json();
-      if(!response.ok)throw new Error(data.message||"Località non trovata.");
-      await loadStores({lat:data.lat,lon:data.lon});
-    }catch(error){say(error.message||"Ricerca non disponibile. Riprova.","error",true);}
+      if(!response.ok||!Number.isFinite(Number(data.lat))||!Number.isFinite(Number(data.lon))||Math.abs(Number(data.lat))>90||Math.abs(Number(data.lon))>180)throw new Error("geocode");
+      await loadStores({lat:Number(data.lat),lon:Number(data.lon)});
+    }catch{say("Ricerca della località non disponibile. Controlla il testo e riprova.","error",true);}
   };
   retryBtn.addEventListener("click",()=>{if(lastAction)lastAction();else if(activePosition)loadStores(activePosition);else say("Cerca prima una città oppure usa la tua posizione.","error");});
   locateBtn.addEventListener("click",locate);searchBtn.addEventListener("click",searchPlace);
