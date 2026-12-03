@@ -10,10 +10,12 @@ const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(b
 
 async function nearbyStores(request) {
   const url = new URL(request.url);
-  const lat = Number(url.searchParams.get("lat"));
-  const lon = Number(url.searchParams.get("lon"));
+  const rawLat = url.searchParams.get("lat");
+  const rawLon = url.searchParams.get("lon");
+  const lat = Number(rawLat);
+  const lon = Number(rawLon);
   const radius = Math.min(15000, Math.max(500, Number(url.searchParams.get("radius")) || 5000));
-  if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
+  if (rawLat === null || rawLon === null || !Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
     return json({ error: "invalid_coordinates", message: "Posizione non valida." }, 400, { "Cache-Control": "no-store" });
   }
   const query = `[out:json][timeout:20];(nwr["shop"~"supermarket|hypermarket|convenience|discount|grocery"](around:${radius},${lat},${lon}););out center tags;`;
