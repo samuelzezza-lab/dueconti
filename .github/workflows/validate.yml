@@ -51,6 +51,7 @@ jobs:
           grep -q 'run_worker_first' wrangler.toml
           grep -q '/consigli-faq\*' wrangler.toml
           grep -q '/guide-etichette-scadenze\*' wrangler.toml
+          grep -q '/quanto-costa-il-piatto\\*' wrangler.toml
           for page in chi-siamo come-funziona contatti privacy-policy cookie-policy termini-e-condizioni guide guide-prezzo-al-chilo guide-spesa-settimanale guide-discount-supermercati guide-etichette-scadenze consigli-faq quanto-costa-il-piatto; do grep -q "$page" worker.js || exit 1; done
           grep -q '/api/offers' src/app.js
           grep -q 'prezzinvista.it/api/v1/offers' worker.js
@@ -76,8 +77,8 @@ jobs:
           }
           for (const file of fs.readdirSync('src').filter(name => name.endsWith('.html'))) {
             const html = fs.readFileSync('src/' + file, 'utf8');
-            if (!/<h1\\b/.test(html)) throw new Error('Titolo principale mancante: ' + file);
-            if (/lorem ipsum|confronta1\\s+prezzi/i.test(html)) throw new Error('Testo segnaposto o refuso in ' + file);
+            if (!html.includes('<h1')) throw new Error('Titolo principale mancante: ' + file);
+            if (/lorem ipsum/i.test(html) || html.includes('confronta1')) throw new Error('Testo segnaposto o refuso in ' + file);
           }
           console.log('Pagine, titoli, refusi e link interni: OK');
           NODE
