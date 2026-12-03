@@ -3,13 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f6f7f2">
-  <meta name="description" content="Confronta offerte e prezzi della spesa, crea la tua lista e scopri dove conviene comprare. Gratis, senza registrazione.">
+  <meta name="theme-color" content="#f5f8f2">
+  <meta name="description" content="Confronta le offerte dei supermercati, organizza la lista della spesa e scopri dove conviene comprare. Gratis e senza registrazione.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="SpesaMeno — La spesa, al prezzo giusto">
-  <meta property="og:description" content="Confronta le offerte dei supermercati, crea la lista della spesa e risparmia con prezzi e fonti verificabili.">
-  <title>SpesaMeno — La spesa, al prezzo giusto</title>
+  <meta property="og:title" content="SpesaMeno — La spesa più conveniente, vicino a te">
+  <meta property="og:description" content="Confronta le offerte, crea il tuo carrello e organizza la spesa in modo semplice.">
+  <title>SpesaMeno — La spesa più conveniente, vicino a te</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
   <script src="/app.js" defer></script>
 </head>
@@ -17,13 +20,11 @@
   <a class="skip-link" href="#main">Vai al contenuto</a>
   <header class="topbar">
     <div class="shell nav">
-      <a class="brand" href="/" aria-label="SpesaMeno, home"><span class="brand-mark">S</span><span>spesa<span class="brand-accent">meno</span></span></a>
+      <a class="brand" href="/" aria-label="SpesaMeno, home"><span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 10.5h18l-1.6 16H8.6L7 10.5Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 11V8a5 5 0 0 1 10 0v3M12 17l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>spesa<span class="brand-accent">meno</span></span></a>
       <nav aria-label="Navigazione principale">
-        <a href="#come-funziona">Come funziona</a>
-        <a href="#fonti">Fonti e prezzi</a>
-        <a href="#lista">La mia lista</a>
+        <a href="#confronta">Confronta prezzi</a><a href="#lista">Il mio carrello</a><a href="#offerte">Offerte</a><a href="#negozi">Supermercati</a><a href="#budget">Budget</a>
       </nav>
-      <a class="nav-cta" href="#confronta">Confronta la spesa <span aria-hidden="true">↗</span></a>
+      <div class="nav-side"><span class="location-pill"><span>⌖</span> Torino</span><a class="nav-cta" href="#confronta">Inizia ora <span aria-hidden="true">↗</span></a></div>
       <button class="menu-toggle" type="button" aria-label="Apri navigazione" aria-expanded="false">☰</button>
     </div>
   </header>
@@ -32,84 +33,72 @@
     <section class="hero">
       <div class="shell hero-grid">
         <div class="hero-copy">
-          <div class="eyebrow"><span class="eyebrow-dot"></span> La spesa intelligente, finalmente semplice</div>
-          <h1>La stessa spesa.<br><span>Molto meno.</span></h1>
-          <p class="hero-lead">Confronta offerte e prezzi dei supermercati vicino a te. Crea la tua lista e scegli dove conviene davvero fare la spesa.</p>
-          <div class="hero-actions">
-            <a class="primary-btn" href="#confronta">Inizia a confrontare <span aria-hidden="true">→</span></a>
-            <span class="no-account"><span aria-hidden="true">✓</span> Gratis · Senza registrazione</span>
-          </div>
-          <div class="hero-proof"><span class="proof-avatars"><i>F</i><i>U</i><i>€</i></span><span>Per fuorisede, famiglie e chi vuole spendere meglio.</span></div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> La spesa intelligente, ogni settimana</div>
+          <h1>La spesa più economica, <span>sempre a portata di mano.</span></h1>
+          <p class="hero-lead">Confronta i prezzi dei supermercati, trova le offerte migliori e scopri dove conviene fare la tua spesa.</p>
+          <form id="search-form" class="hero-search">
+            <label class="sr-only" for="query">Cerca un prodotto</label><span class="search-glass">⌕</span>
+            <input id="query" name="query" placeholder="Cerca pasta, latte, caffè..." minlength="2" maxlength="70" required>
+            <label class="sr-only" for="city">La tua città</label><input id="city" name="city" value="Torino" placeholder="Città" required>
+            <button type="submit" class="search-btn"><span>Confronta</span><b>→</b></button>
+          </form>
+          <div class="hero-meta"><span><i>✓</i> Gratis per tutti</span><span><i>✓</i> Senza registrazione</span><span><i>✓</i> Prezzi con fonte</span></div>
+          <div class="popular-searches"><span>Più cercati:</span><button type="button" data-query="pasta">Pasta</button><button type="button" data-query="latte">Latte</button><button type="button" data-query="olio">Olio</button><button type="button" data-query="caffè">Caffè</button></div>
         </div>
-        <div class="hero-visual" aria-label="Illustrazione di una lista della spesa e di un carrello">
-          <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
-          <div class="receipt-card">
-            <div class="receipt-top"><span>LA TUA SPESA</span><span class="receipt-live"><i></i> CONFRONTO</span></div>
-            <div class="receipt-product"><span class="food-icon">🍝</span><span><b>Pasta</b><small>1 kg · prodotto</small></span><strong>—</strong></div>
-            <div class="receipt-product"><span class="food-icon">🥛</span><span><b>Latte</b><small>1 litro · prodotto</small></span><strong>—</strong></div>
-            <div class="receipt-product"><span class="food-icon">🥚</span><span><b>Uova</b><small>6 pezzi · prodotto</small></span><strong>—</strong></div>
-            <div class="receipt-divider"></div>
-            <div class="receipt-total"><span>Prezzi da confrontare</span><b>↓</b></div>
-            <div class="receipt-note">Nessun prezzo inventato.<br>Solo dati con fonte e data.</div>
-          </div>
-          <div class="floating-tag tag-top"><span>✦</span> Risparmia sulla spesa</div>
-          <div class="floating-tag tag-bottom"><span>✓</span> Prezzi trasparenti</div>
-          <div class="hero-sparkle sparkle-one">✳</div><div class="hero-sparkle sparkle-two">✦</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="search-section" id="confronta">
-      <div class="shell">
-        <div class="section-kicker">IL COMPARATORE</div>
-        <div class="section-heading-row">
-          <div><h2>Da dove iniziamo?</h2><p>Cerca un prodotto e scopri le offerte disponibili nella tua città.</p></div>
-          <div class="live-label"><span></span> Ricerca offerte online</div>
-        </div>
-        <form id="search-form" class="search-panel">
-          <label class="search-field city-field"><span>La tua città</span><div class="field-control"><span aria-hidden="true">⌖</span><input id="city" name="city" value="Torino" autocomplete="address-level2" placeholder="Es. Torino" required></div></label>
-          <label class="search-field product-field"><span>Cosa stai cercando?</span><div class="field-control"><span aria-hidden="true">⌕</span><input id="query" name="query" placeholder="Es. pasta, latte, caffè..." minlength="2" maxlength="70" required></div></label>
-          <button class="search-btn" type="submit"><span>Trova offerte</span><b aria-hidden="true">→</b></button>
-        </form>
-        <div class="popular-searches"><span>Prova:</span><button type="button" data-query="pasta">Pasta</button><button type="button" data-query="latte">Latte</button><button type="button" data-query="caffè">Caffè</button><button type="button" data-query="olio">Olio</button>
-        </div>
-        <div class="results-area" id="results" aria-live="polite">
-          <div class="empty-state"><div class="empty-icon">⌕</div><b>Le offerte partono da qui</b><p>Inserisci un prodotto e una città. Ti mostreremo le offerte trovate, con fonte e validità.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="list-section" id="lista">
-      <div class="shell list-grid">
-        <div><div class="section-kicker">LA TUA SPESA</div><h2>La lista, senza<br>perdere il filo.</h2><p class="section-description">Aggiungi i prodotti che ti servono mentre cerchi le offerte. La tua lista resta su questo dispositivo: nessun account necessario.</p><div class="list-actions"><button class="secondary-btn" id="clear-list" type="button">Svuota lista</button><button class="text-btn" id="copy-list" type="button">Copia la lista ↗</button></div></div>
-        <div class="shopping-list-card"><div class="list-card-head"><div><span class="list-icon">✓</span><b>Lista della spesa</b></div><span id="list-count" class="count-pill">0 prodotti</span></div><form id="add-form" class="add-form"><input id="manual-item" maxlength="90" placeholder="Aggiungi un prodotto..." aria-label="Nuovo prodotto"><button type="submit" aria-label="Aggiungi prodotto">+</button></form><ul id="shopping-list" class="shopping-items"><li class="list-empty">La tua lista è vuota. Cerca un prodotto e aggiungilo.</li></ul><div class="list-card-foot"><span>La lista è salvata solo su questo dispositivo.</span><span aria-hidden="true">♡</span></div></div>
-      </div>
-    </section>
-
-    <section class="how-section" id="come-funziona">
-      <div class="shell">
-        <div class="section-kicker">SEMPLICE, DAVVERO</div><div class="section-heading-row"><div><h2>Tre passi. Una spesa più furba.</h2><p>Niente registrazione, niente complicazioni.</p></div></div>
-        <div class="steps-grid">
-          <article class="step-card"><span class="step-number">01</span><div class="step-icon">⌕</div><h3>Cerca quello che ti serve</h3><p>Scrivi un prodotto e indica la città in cui fai la spesa.</p></article>
-          <article class="step-card"><span class="step-number">02</span><div class="step-icon">⇄</div><h3>Confronta le offerte</h3><p>Guarda prezzi pubblicati, formati, negozi e date di validità.</p></article>
-          <article class="step-card"><span class="step-number">03</span><div class="step-icon">✓</div><h3>Organizza la tua lista</h3><p>Salva i prodotti che ti servono e prepara la prossima spesa.</p></article>
+        <div class="hero-art" aria-label="Illustrazione di una ragazza che fa la spesa con una borsa e uno smartphone">
+          <div class="art-blob"></div><div class="art-sun"></div><div class="art-leaf leaf-a">✳</div><div class="art-leaf leaf-b">✦</div>
+          <div class="market-shelf shelf-one"><i></i><i></i><i></i><i></i><i></i></div><div class="market-shelf shelf-two"><i></i><i></i><i></i><i></i></div>
+          <svg class="shopper-illustration" viewBox="0 0 520 470" role="img" aria-label="Ragazza sorridente con capelli castani, maglia verde, borsa della spesa e telefono">
+            <ellipse cx="273" cy="438" rx="173" ry="17" fill="#dbe7d4"/>
+            <path d="M142 408c-8-45 8-83 40-105l72-27 90 19c36 17 58 54 54 113H142Z" fill="#f3a56e"/>
+            <path d="M200 292c-24 23-38 62-38 116h218c0-57-23-97-55-119l-62-15-63 18Z" fill="#f6fbf1"/>
+            <path d="M199 302c14-23 39-39 65-42l49 13c24 9 44 31 52 57l-35 22-18-39-22 76h-62l-16-75-22 31-31-15Z" fill="#2f8059"/>
+            <path d="M247 257v47c0 18 42 21 51 0v-48" fill="#d99368"/>
+            <path d="M206 141c-4-55 28-91 79-91 49 0 80 37 74 97l-11 71c-7 48-40 77-75 77-39 0-68-35-73-79l-6-75Z" fill="#573b31"/>
+            <path d="M215 133c3-39 28-65 68-65 42 0 64 30 63 71l-4 72c-3 40-30 70-65 70-34 0-59-31-62-71l-4-77Z" fill="#e9b38c"/>
+            <path d="M207 143c-6-47 20-91 73-98 43-6 79 21 86 66-17-8-28-25-32-43-18 25-53 40-93 40-8 13-18 25-34 35Z" fill="#604338"/>
+            <path d="M214 155c-13 4-18 19-12 34 5 12 13 16 21 14M340 154c12 3 17 17 12 32-4 12-12 17-20 15" fill="#e9b38c"/>
+            <path d="M247 166q12-8 23 0M299 165q12-8 23 0" fill="none" stroke="#573b31" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="260" cy="177" rx="3.5" ry="5" fill="#44332e"/><ellipse cx="311" cy="177" rx="3.5" ry="5" fill="#44332e"/>
+            <path d="M276 191q7 6 13 0M267 211q17 17 36-1" fill="none" stroke="#a65e50" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M203 304c-26 20-52 51-61 83l-25-8c3-49 35-92 75-108l11 33Z" fill="#e9b38c"/>
+            <path d="M350 305c26 9 48 36 58 68l-22 15c-20-19-39-35-59-40l23-43Z" fill="#e9b38c"/>
+            <path d="M112 375c-13 1-24 9-27 22-2 8 6 15 15 12l31-13-19-21Z" fill="#e9b38c"/>
+            <path d="M385 380c8 2 17 9 21 19 3 8-4 15-12 13l-25-9 16-23Z" fill="#e9b38c"/>
+            <path d="M97 400h75l-5 34H92c-8 0-12-8-8-15l13-19ZM347 400h72l14 23c4 7-1 14-9 14h-77v-37Z" fill="#e6a16c"/>
+            <path d="M100 432h68M349 432h74" stroke="#fff1df" stroke-width="5" stroke-linecap="round"/>
+            <path d="M118 352c-4 28 1 54 9 71h73l-6-75-76 4Z" fill="#d2a44c"/>
+            <path d="M121 351h77l-8 77h-70l-5-77Z" fill="#e8b957"/>
+            <path d="M132 352c0-31 13-48 30-48s29 17 29 48" fill="none" stroke="#b98432" stroke-width="8" stroke-linecap="round"/>
+            <path d="M132 371h54" stroke="#f8d78a" stroke-width="5" stroke-linecap="round"/>
+            <path d="M142 342c-8-16-6-25 3-32 9-7 21-1 23 10 2-12 14-18 24-10 10 9 5 23-4 33" fill="#78a75b"/>
+            <path d="M166 342c-6-16 0-27 10-29 12-2 18 9 15 22" fill="#8bb76a"/>
+            <rect x="375" y="315" width="49" height="81" rx="9" transform="rotate(-8 375 315)" fill="#253b30"/>
+            <rect x="380" y="321" width="39" height="66" rx="5" transform="rotate(-8 380 321)" fill="#e8f4dc"/>
+            <rect x="387" y="331" width="24" height="34" rx="3" transform="rotate(-8 387 331)" fill="#a9d18c"/>
+            <path d="m391 350 6 6 11-15" fill="none" stroke="#34764e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M399 385h5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div class="float-card float-offer"><span class="float-icon">%</span><div><b>Offerte vicine a te</b><small>Confrontale in un attimo</small></div></div>
+          <div class="float-card float-bag"><span class="float-icon">✓</span><div><b>La tua lista</b><small>Tutto sotto controllo</small></div></div>
         </div>
       </div>
     </section>
 
-    <section class="sources-section" id="fonti">
-      <div class="shell sources-grid">
-        <div><div class="section-kicker">TRASPARENZA PRIMA DI TUTTO</div><h2>Un prezzo vale<br>solo se sai da dove arriva.</h2><p class="section-description">Non mostriamo prezzi inventati o presentati come certi quando non lo sono. Ogni risultato deve indicare la fonte, la data di rilevazione e le condizioni dell'offerta.</p><a class="source-link" href="https://www.prezzinvista.it/" target="_blank" rel="noopener noreferrer">Scopri la fonte delle offerte <span>↗</span></a></div>
-        <div class="source-points"><article><span>01</span><div><b>Offerte da volantini</b><p>Promozioni pubblicate dalle catene e relative date di validità.</p></div></article><article><span>02</span><div><b>Prezzi con data</b><p>Un prezzo non è “in tempo reale” se non è stato verificato in tempo reale.</p></div></article><article><span>03</span><div><b>Confronti corretti</b><p>Marca, formato e quantità devono essere chiari per evitare paragoni ingannevoli.</p></div></article></div>
-      </div>
-    </section>
+    <section class="quick-links"><div class="shell quick-grid"><a href="#offerte"><span class="quick-icon">%</span><span><b>Offerte del momento</b><small>Scopri le promozioni</small></span><i>↗</i></a><a href="#confronta"><span class="quick-icon">⌕</span><span><b>Confronta prodotti</b><small>Trova il prezzo migliore</small></span><i>↗</i></a><a href="#negozi"><span class="quick-icon">⌖</span><span><b>Supermercati vicini</b><small>Trova i punti vendita</small></span><i>↗</i></a><a href="#budget"><span class="quick-icon">€</span><span><b>Organizza il budget</b><small>Pianifica la settimana</small></span><i>↗</i></a></div></section>
 
-    <section class="audience-section">
-      <div class="shell audience-grid"><div><div class="section-kicker">PENSATO PER LA VITA REALE</div><h2>Per chi vuole arrivare a fine mese con qualcosa in più.</h2></div><div class="audience-tags"><span>🎓 Fuorisede</span><span>🏠 Coinquilini</span><span>🛒 Famiglie</span><span>💶 Budget limitati</span><span>🥦 Spesa settimanale</span></div></div>
-    </section>
+    <section class="results-section" id="confronta"><div class="shell"><div class="section-top"><div><div class="section-kicker">CONFRONTO PREZZI</div><h2>Trova il prezzo giusto.</h2><p>Le offerte disponibili, con punto vendita, fonte e validità.</p></div><a class="subtle-link" href="#fonti">Come verifichiamo i prezzi ↗</a></div><div class="results-area" id="results"><div class="empty-state"><div class="empty-icon">⌕</div><b>La tua prossima ricerca parte qui</b><p>Cerca un prodotto dalla barra qui sopra per vedere le offerte disponibili nella tua città.</p></div></div></div></section>
+
+    <section class="features-section" id="offerte"><div class="shell"><div class="section-top"><div><div class="section-kicker">TUTTO IN UN SOLO POSTO</div><h2>Risparmiare diventa più semplice.</h2><p>Gli strumenti essenziali per organizzare la spesa, senza complicazioni.</p></div></div><div class="feature-grid"><article class="feature-card feature-green"><span class="feature-symbol">⇄</span><h3>Confronta i prezzi</h3><p>Metti a confronto le offerte disponibili per lo stesso prodotto e scegli con più consapevolezza.</p><a href="#confronta">Cerca un prodotto ↗</a></article><article class="feature-card"><span class="feature-symbol">🛒</span><h3>Prepara il carrello</h3><p>Raccogli in un'unica lista tutto quello che ti serve per la prossima spesa.</p><a href="#lista">Apri la tua lista ↗</a></article><article class="feature-card"><span class="feature-symbol">€</span><h3>Tieni d'occhio il budget</h3><p>Stabilisci un limite settimanale e pianifica gli acquisti senza perdere il controllo.</p><a href="#budget">Organizza il budget ↗</a></article></div></div></section>
+
+    <section class="list-section" id="lista"><div class="shell list-grid"><div><div class="section-kicker">IL TUO CARRELLO</div><h2>La tua lista.<br>La tua spesa.</h2><p class="section-description">Aggiungi i prodotti mentre cerchi le offerte. La lista resta salvata su questo dispositivo, senza bisogno di creare un account.</p><div class="list-actions"><button class="secondary-btn" id="clear-list" type="button">Svuota lista</button><button class="text-btn" id="copy-list" type="button">Copia la lista ↗</button></div></div><div class="shopping-list-card"><div class="list-card-head"><div><span class="list-icon">✓</span><b>Lista della spesa</b></div><span id="list-count" class="count-pill">0 prodotti</span></div><form id="add-form" class="add-form"><input id="manual-item" maxlength="90" placeholder="Aggiungi un prodotto..." aria-label="Nuovo prodotto"><button type="submit" aria-label="Aggiungi prodotto">+</button></form><ul id="shopping-list" class="shopping-items"><li class="list-empty">La tua lista è vuota. Cerca un prodotto e aggiungilo.</li></ul><div class="list-card-foot"><span>Salvata solo su questo dispositivo.</span><span>♡</span></div></div></div></section>
+
+    <section class="budget-section" id="budget"><div class="shell budget-grid"><div><div class="section-kicker">IL TUO BUDGET</div><h2>La spesa sotto controllo.</h2><p>Decidi quanto vuoi spendere questa settimana e tieni a mente il tuo obiettivo mentre prepari la lista.</p><a class="primary-btn" href="#lista">Prepara la lista <span>→</span></a></div><div class="budget-card"><div class="budget-card-top"><span>OBIETTIVO SETTIMANALE</span><span class="budget-coin">€</span></div><div class="budget-amount">Il tuo budget</div><p>Una spesa organizzata comincia da un piano semplice.</p><div class="budget-line"><span></span></div><div class="budget-foot"><span>Imposta un limite realistico</span><b>Una settimana alla volta</b></div></div></div></section>
+
+    <section class="sources-section" id="fonti"><div class="shell sources-grid"><div><div class="section-kicker">TRASPARENZA PRIMA DI TUTTO</div><h2>Un prezzo vale solo se sai da dove arriva.</h2><p class="section-description">Non mostriamo prezzi inventati o presentati come certi quando non lo sono. I risultati devono indicare fonte, data e condizioni dell'offerta.</p><a class="source-link" href="https://www.prezzinvista.it/" target="_blank" rel="noopener noreferrer">Scopri la fonte delle offerte <span>↗</span></a></div><div class="source-points"><article><span>01</span><div><b>Offerte da volantini</b><p>Promozioni pubblicate dalle catene e relative date di validità.</p></div></article><article><span>02</span><div><b>Prezzi con data</b><p>Un prezzo non è “in tempo reale” se non è stato verificato in tempo reale.</p></div></article><article><span>03</span><div><b>Confronti corretti</b><p>Marca, formato e quantità devono essere chiari per evitare paragoni ingannevoli.</p></div></article></div></div></section>
+
+    <section class="stores-section" id="negozi"><div class="shell stores-inner"><div><div class="section-kicker">VICINO A TE</div><h2>La spesa, più vicina.</h2><p>Stiamo preparando gli strumenti per trovare e confrontare i punti vendita nella tua zona.</p></div><div class="stores-placeholder"><span>⌖</span><b>La mappa dei supermercati</b><small>In arrivo quando i dati dei punti vendita saranno verificati.</small></div></div></section>
   </main>
-
   <footer class="footer"><div class="shell footer-main"><a class="brand footer-brand" href="/"><span class="brand-mark">S</span><span>spesa<span class="brand-accent">meno</span></span></a><p>La spesa, al prezzo giusto.</p><div class="footer-links"><a href="/privacy">Privacy</a><a href="/termini">Termini</a><a href="mailto:contatti@spesameno.it">Contatti</a></div></div><div class="shell footer-bottom"><span>© <span id="year"></span> SpesaMeno</span><span>I prezzi e le offerte possono variare: verifica sempre le condizioni presso il punto vendita.</span></div></footer>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-</body>
-</html>
+</body></html>
