@@ -34,7 +34,7 @@
       const now = Date.now();
       const matches = snapshots.filter(entry => entry && Array.isArray(entry.stores) && entry.stores.length &&
         Number.isFinite(Number(entry.savedAt)) && now - Number(entry.savedAt) < 30 * 24 * 60 * 60 * 1000 &&
-        Number(entry.radius) >= radius &&
+        Number(entry.radius) > 0 &&
         (cityKey ? entry.cityKey === cityKey : entry.positionSource === "device" && entry.position &&
           distance(position, entry.position) <= 1));
       matches.sort((a,b) => Number(b.savedAt) - Number(a.savedAt));
@@ -74,7 +74,7 @@
         attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>'
       });
       let tileErrors=0;
-      tileLayer.on("tileerror",()=>{tileErrors++;showMapNote("Alcune immagini della mappa non si caricano. I negozi e le indicazioni restano disponibili nell’elenco. Premi Riprova ora per aggiornare la mappa.");say("La mappa cartografica ha un problema temporaneo; puoi comunque usare l’elenco dei negozi.","warning",true);lastAction=()=>{tileLayer.redraw();if(activePosition)loadStores(activePosition);};});
+      tileLayer.on("tileerror",()=>{tileErrors++;showMapNote("Alcune immagini della mappa non si caricano. I negozi e le indicazioni restano disponibili nell’elenco. Premi Riprova ora per aggiornare la mappa.");say("La mappa cartografica ha un problema temporaneo; puoi comunque usare l’elenco dei negozi.","warning",true);lastAction=()=>{tileLayer.redraw();if(activePosition)loadStores(activePosition,{source:activePositionSource});};});
       tileLayer.on("tileload",()=>{if(tileErrors){tileErrors=0;showMapNote("");}});
       tileLayer.addTo(map);
       markers=L.layerGroup().addTo(map);
@@ -146,7 +146,7 @@
       const data=await response.json();
       if(!response.ok||!data||typeof data!=="object"||!Array.isArray(data.stores))throw new Error("stores");
       if(data.fallback){
-        if(data.stores.length)renderStores(data.stores,{persist:false,radius});
+        if(data.stores.length){renderStores(data.stores,{persist:false,radius});lastStoresCity=normalizeLocality(city);}
         const cachedAt=data.cached_at?new Date(data.cached_at).toLocaleString("it-IT"):"data non disponibile";
         say("Elenco salvato da OpenStreetMap · "+(data.count||0)+" punti vendita · ultimo aggiornamento: "+cachedAt+". Tocca Riprova per aggiornare.","warning",true);
       }else if(data.stores.length){
