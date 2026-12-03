@@ -94,72 +94,167 @@ function normalizeOffer(item) {
   return out;
 }
 
-async function nearbyStores(request) {
-  const url = new URL(request.url);
-  const rawLat = url.searchParams.get("lat"), rawLon = url.searchParams.get("lon");
-  const lat = finite(rawLat, -90, 90), lon = finite(rawLon, -180, 180);
-  const radius = Math.min(15000, Math.max(500, finite(url.searchParams.get("radius"), 500, 15000) || 5000));
-  if (lat === null || lon === null) return json({ error: "invalid_coordinates", message: "Posizione non valida." }, 400, { "Cache-Control": "no-store" });
+const STORE_CACHE_TTL_SECONDS = 12 * 60 * 60;
 
-  const query = `[out:json][timeout:12];(nwr["shop"~"supermarket|hypermarket|convenience|discount|grocery"](around:${radius},${lat},${lon}););out center tags;`;
-  const cache = caches.default;
-  const cacheKey = new Request("https://spesafacile-cache.invalid/stores/" + lat.toFixed(3) + "/" + lon.toFixed(3) + "/" + radius);
-  let stale = null;
-  try { stale = await cache.match(cacheKey); } catch {}
+function storeCacheKey(lat, lon, radius, city) {
+  const locality = normalizeCachePart(city || "");
+  const zone = locality ? "city/" + encodeURIComponent(locality) : "coords/" + lat.toFixed(3) + "/" + lon.toFixed(3);
+  return new Request("https://spesafacile-cache.invalid/stores/" + zone + "/" + radius);
+}
+
+function normalizeGoogleStore(place) {
+  if (!place || typeof place !== "object") return null;
+  const lat = finite(place.location?.latitude, -90, 90);
+  const lon = finite(place.location?.longitude, -180, 180);
+  if (lat === null || lon === null) return null;
+  const name = cleanText(place.displayName?.text || "", 120);
+  if (!name) return null;
+  const types = Array.isArray(place.types) ? place.types.map(x => cleanText(x, 50)).filter(Boolean) : [];
+  const type = cleanText(place.primaryType || types.find(x => /supermarket|grocery|food|convenience_store/i.test(x)) || "supermarket", 50);
+  return {
+    id: cleanText(place.id || "google-" + lat.toFixed(5) + "-" + lon.toFixed(5), 160),
+    name,
+    brand: name,
+    type,
+    lat, lon,
+    address: cleanText(place.formattedAddress || "", 250),
+    opening_hours: "",
+    osm_url: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(lat + "," + lon),
+    source: "Google Places"
+  };
+}
+
+function normalizeCachedStore(s) {
+  if (!s || typeof s !== "object") return null;
+  const lat = finite(s.lat, -90, 90), lon = finite(s.lon, -180, 180);
+  if (lat === null || lon === null) return null;
+  return {
+    id: cleanText(s.id, 160), name: cleanText(s.name, 120) || "Supermercato",
+    brand: cleanText(s.brand, 100), type: cleanText(s.type, 50),
+    address: cleanText(s.address, 250), opening_hours: cleanText(s.opening_hours, 180),
+    lat, lon, osm_url: safeExternalUrl(s.osm_url), source: cleanText(s.source, 40)
+  };
+}
+
+async function fetchGoogleStores(env, lat, lon, radius, city) {
+  const apiKey = typeof env?.GOOGLE_PLACES_API_KEY === "string" ? env.GOOGLE_PLACES_API_KEY.trim() : "";
+  if (!apiKey) return null;
+  const textQuery = city ? "supermercati e negozi di alimentari a " + city : "supermercati e negozi di alimentari";
+  const body = {
+    textQuery,
+    maxResultCount: 20,
+    languageCode: "it",
+    regionCode: "IT",
+    locationBias: { circle: { center: { latitude: lat, longitude: lon }, radius: radius } }
+  };
+  try {
+    const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": apiKey,
+        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.primaryType,places.types"
+      },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(9000)
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (!data || !Array.isArray(data.places)) return null;
+    return data.places.map(normalizeGoogleStore).filter(Boolean);
+  } catch { return null; }
+}
+
+async function fetchOsmStores(lat, lon, radius) {
+  const query = "[out:json][timeout:12];(nwr[\"shop\"~\"supermarket|hypermarket|convenience|discount|grocery\"](around:" + radius + "," + lat + "," + lon + "););out center tags;";
   const endpoints = [
     "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
     "https://overpass.private.coffee/api/interpreter"
   ];
   for (const endpoint of [...endpoints, endpoints[0]]) {
-      try {
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Accept": "application/json" },
-          body: "data=" + encodeURIComponent(query),
-          signal: AbortSignal.timeout(8000)
-        });
-        if (!response.ok) continue;
-        const data = await response.json();
-        if (!data || !Array.isArray(data.elements)) continue;
-        const stores = data.elements.slice(0, 500).map(normalizeStore).filter(Boolean);
-        if (!stores.length && data.elements.length) continue;
-        const retrievedAt = new Date().toISOString();
-        const payload = { stores, count: stores.length, radius_m: radius, source: "OpenStreetMap", retrieved_at: retrievedAt, cached_at: Date.now() };
-        if (stores.length) {
-          const result = json(payload, 200, { "Cache-Control": "public, max-age=86400, s-maxage=604800" });
-          try { await cache.put(cacheKey, result.clone()); } catch {}
-        }
-        return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Store-Source": "live" });
-      } catch {}
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Accept": "application/json" },
+        body: "data=" + encodeURIComponent(query),
+        signal: AbortSignal.timeout(8000)
+      });
+      if (!response.ok) continue;
+      const data = await response.json();
+      if (!data || !Array.isArray(data.elements)) continue;
+      const stores = data.elements.slice(0, 500).map(normalizeStore).filter(Boolean)
+        .map(store => ({ ...store, source: "OpenStreetMap" }));
+      if (stores.length) return stores;
+      if (data.elements.length === 0) return [];
+    } catch {}
   }
+  return null;
+}
+
+async function nearbyStores(request, env) {
+  const url = new URL(request.url);
+  const lat = finite(url.searchParams.get("lat"), -90, 90);
+  const lon = finite(url.searchParams.get("lon"), -180, 180);
+  const radius = Math.min(15000, Math.max(500, finite(url.searchParams.get("radius"), 500, 15000) || 5000));
+  const city = cleanText(url.searchParams.get("city") || "", 100);
+  if (lat === null || lon === null) return json({ error: "invalid_coordinates", message: "Posizione non valida." }, 400, { "Cache-Control": "no-store" });
+
+  const cache = caches.default;
+  const cacheKey = storeCacheKey(lat, lon, radius, city);
+  let stale = null;
+  try { stale = await cache.match(cacheKey); } catch {}
+  if (stale) {
+    try {
+      const previous = await stale.clone().json();
+      const age = Date.now() - Number(previous.cached_at || 0);
+      if (age >= 0 && age < STORE_CACHE_TTL_SECONDS * 1000 && Array.isArray(previous.stores) && previous.stores.length) {
+        return json({ ...previous, cache_hit: true, cache_age_seconds: Math.floor(age / 1000) }, 200, {
+          "Cache-Control": "no-store", "X-SpesaFacile-Store-Cache": "HIT"
+        });
+      }
+    } catch {}
+  }
+
+  const googleStores = await fetchGoogleStores(env, lat, lon, radius, city);
+  if (googleStores?.length) {
+    const payload = {
+      stores: googleStores.slice(0, 100), count: Math.min(googleStores.length, 100),
+      radius_m: radius, source: "Google Places", retrieved_at: new Date().toISOString(), cached_at: Date.now()
+    };
+    try {
+      await cache.put(cacheKey, json(payload, 200, { "Cache-Control": "public, max-age=" + STORE_CACHE_TTL_SECONDS }).clone());
+    } catch {}
+    return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Store-Source": "Google Places" });
+  }
+
+  const osmStores = await fetchOsmStores(lat, lon, radius);
+  if (osmStores?.length) {
+    const payload = {
+      stores: osmStores.slice(0, 500), count: Math.min(osmStores.length, 500),
+      radius_m: radius, source: "OpenStreetMap", fallback: true,
+      retrieved_at: new Date().toISOString(), cached_at: Date.now()
+    };
+    try {
+      await cache.put(cacheKey, json(payload, 200, { "Cache-Control": "public, max-age=" + STORE_CACHE_TTL_SECONDS }).clone());
+    } catch {}
+    return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Store-Source": "OpenStreetMap" });
+  }
+
   if (stale) {
     try {
       const previous = await stale.json();
-      const stores = Array.isArray(previous.stores) ? previous.stores.map(s => {
-        if (!s || typeof s !== "object") return null;
-        const store = {
-          id: cleanText(s.id, 80),
-          name: cleanText(s.name, 120) || "Supermercato",
-          brand: cleanText(s.brand, 100),
-          type: cleanText(s.type, 40),
-          address: cleanText(s.address, 250),
-          opening_hours: cleanText(s.opening_hours, 180),
-          lat: finite(s.lat, -90, 90),
-          lon: finite(s.lon, -180, 180),
-          osm_url: safeExternalUrl(s.osm_url)
-        };
-        return store.lat !== null && store.lon !== null ? store : null;
-      }).filter(Boolean) : [];
+      const stores = Array.isArray(previous.stores) ? previous.stores.map(normalizeCachedStore).filter(Boolean) : [];
       if (stores.length) return json({
-        stores, count: stores.length, radius_m: radius, source: "OpenStreetMap",
-        fallback: true, cached_at: Number(previous.cached_at) || null,
-        retrieved_at: previous.retrieved_at || null,
-        fallback_message: "Il servizio di ricerca non risponde: mostriamo gli ultimi punti vendita salvati, che potrebbero non essere aggiornati."
+        ...previous, stores, count: stores.length, fallback: true,
+        cached_at: Number(previous.cached_at) || null,
+        fallback_message: "Mostriamo gli ultimi punti vendita disponibili."
       }, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Fallback": "1" });
     } catch {}
   }
-  return json({ error: "stores_unavailable", message: "Il servizio dei punti vendita non risponde in questo momento. Riprova tra poco." }, 502, { "Cache-Control": "no-store" });
+  return json({ stores: [], count: 0, radius_m: radius, source: "none", fallback: true }, 200, {
+    "Cache-Control": "no-store", "X-SpesaFacile-Fallback": "1"
+  });
 }
 
 async function geocode(request) {
@@ -262,7 +357,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     let response;
-    if (url.pathname === "/api/stores" && request.method === "GET") response = await nearbyStores(request);
+    if (url.pathname === "/api/stores" && request.method === "GET") response = await nearbyStores(request, env);
     else if (url.pathname === "/api/geocode" && request.method === "GET") response = await geocode(request);
     else if (url.pathname === "/api/offers") {
       if (request.method !== "GET") response = json({ error: "method_not_allowed" }, 405, { "Allow": "GET", "Cache-Control": "no-store" });
