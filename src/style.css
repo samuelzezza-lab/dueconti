@@ -309,3 +309,9 @@ body{font-size:16px}
   .photo-welcome h1{max-width:100%;font-size:clamp(28px,7vw,36px)}
   .photo-welcome p{max-width:100%;color:#344b3b}
 }
+
+/* Contact form feedback and mobile consent panel */
+.contact-status{min-height:1.5em;margin:4px 0 0;padding:10px 12px;border-radius:8px;background:#f0f7f0;color:#245b35;font-size:14px;line-height:1.5}
+.contact-form input:focus,.contact-form select:focus,.contact-form textarea:focus{outline:3px solid rgba(22,131,75,.18);border-color:#16834b}
+.contact-form .privacy-check a{display:inline}
+@media(max-width:600px){.cookie-banner{max-height:48vh;overflow-y:auto}.cookie-settings{overflow-y:auto;align-items:start}.cookie-settings-card{margin:auto 0}}
