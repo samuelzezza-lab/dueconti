@@ -86,10 +86,23 @@ function normalizeProductText(value){return String(value||"").normalize("NFD").r
 function offerName(item){return String(val(item,["name","product_name","title","product","description"])||"")}
 function classifyOfferMatch(item,query){
  const q=normalizeProductText(query),name=normalizeProductText(offerName(item));
- if(!q||!name||!name.includes(q))return "other";
- if(/\b(tortellini|ravioli|pasta|sugo|biscotti|patatine|snack|piatto pronto|pizza|cracker|grissini|taralli|salsa|crema|gelato|yogurt|bevanda|barretta|risotto|lasagne|gnocchi)\b/.test(q))return "primary";
+ if(!q||!name)return "other";
+ const escaped=q.replace(/[.*+?^\${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s+");
+ const exact=new RegExp("(^|\\b)"+escaped+"($|\\b)","i");
+ if(!exact.test(name))return "other";
+ const category=normalizeProductText(val(item,["category","category_name","department","family","product_category"])||"");
+ const foodQuery=/\b(caffe|caffe macinato|caffe in grani|arance|arancia|uva|mele|pere|banane|fragole|pomodori|patate|carote|insalata)\b/.test(q);
+ if(foodQuery){
+  const nonFoodObject=/\b(tazzin[ae]|tazzinette|tazze|bicchier[ei]|ciotol[ae]|scodelle|piatt[io]|stoviglie|posate|vasi|contenitori|arredamento|decorazioni|decorazione|tovagli[ae]|tovaglioli|portacandele|soprammobili|cuscini|tessili|profum[oi]|deodoranti|detergenti|shampoo|saponi|creme|cosmetici|candela|candele|diffusori|accessori)\b/;
+  const flavorOrColor=/(?:\bcolor[ei]?\s+|\bcolore\s+|\bprofumo\s+di\s+|\bal\s+profumo\s+di\s+|\bgusto\s+|\baroma\s+)(?:uva|arancia|arance|caffe)\b/;
+  if(nonFoodObject.test(name)||flavorOrColor.test(name))return "other";
+  if(/\b(arance|arancia)\b/.test(q)&&/\b(aranciata|bibita|gassata|soft drink|soda|succo|nettare)\b/.test(name))return "other";
+  if(/\buva\b/.test(q)&&/\b(color|colore|polvere|malva)\b/.test(name))return "other";
+  if(/\bcaffe\b/.test(q)&&/\b(tazzina|tazza|macchina da caffe|moka|capsule vuote|portacapsule)\b/.test(name)&&!(/\b(caffe macinato|caffe in grani|caffe solubile|miscela di caffe)\b/.test(name)))return "other";
+  if(category&&/\b(non alimentare|casa|arredo|arredamento|casalinghi|cura persona|profumeria)\b/.test(category))return "other";
+ }
  const at=name.indexOf(q),before=name.slice(0,at).trim().split(" ");
- const connectors=["al","allo","alla","alle","agli","ai","all","a","del","dello","della","delle","degli","dei","di","con","gusto","sapore","aroma","aromatizzato","aromatizzata","ripieno","ripiena","ripieni","ripiene"];
+ const connectors=["al","allo","alla","alle","agli","ai","all","a","del","dello","della","delle","degli","dei","di","con","gusto","sapore","aroma","aromatizzato","aromatizzata","ripieno","ripiena","ripieni","ripiene","profumo","profumata","profumato"];
  return connectors.includes(before[before.length-1])?"secondary":"primary";
 }
 function sortOfferMatches(items,query){const rank={primary:0,secondary:1,other:2},price=item=>parsePrice(val(item,["price_eur","price","offer_price","current_price","amount","bestPrice"]));return items.slice().sort((a,b)=>rank[classifyOfferMatch(a,query)]-rank[classifyOfferMatch(b,query)]||(price(a)??Infinity)-(price(b)??Infinity)||offerName(a).localeCompare(offerName(b),"it"))}
@@ -181,7 +194,7 @@ function renderOffers(items,query,city,data,filtered=false){
   card.append(icon,info,actions);grid.append(card);
  });
  target.append(grid);if(unitRanking.hasIncomparable){const note=document.createElement("p");note.className="unit-compare-note";note.textContent="Attenzione: alcuni formati si misurano in modo diverso (per esempio kg e pezzi). Non li confrontiamo tra loro.";target.append(note)}};
- const primaryItems=items.filter(item=>classifyOfferMatch(item,query)!=="secondary");
+ const primaryItems=items.filter(item=>classifyOfferMatch(item,query)==="primary");
  const secondaryItems=items.filter(item=>classifyOfferMatch(item,query)==="secondary");
  if(primaryItems.length)appendOfferCards(root,primaryItems);
  if(secondaryItems.length){const secondary=document.createElement("section");secondary.className="secondary-offers";const heading=document.createElement("h3");heading.textContent="Altri risultati che citano “"+query+"”";const explain=document.createElement("p");explain.textContent="Qui trovi prodotti in cui il termine cercato compare come condimento, gusto o ripieno, non come prodotto principale.";secondary.append(heading,explain);if($("#offer-show-secondary")?.checked!==false)appendOfferCards(secondary,secondaryItems);else{const hidden=document.createElement("p");hidden.className="results-note";hidden.textContent=secondaryItems.length+" risultati secondari nascosti dal filtro.";secondary.append(hidden)}root.append(secondary)}
@@ -278,14 +291,22 @@ function renderBasketComparison(groups,items,city,failed){
   estimateRows.append(li);
  });
  estimate.append(estimateRows);
- if(pricedCount===items.length){
+ const allHaveValidOfficialMatch=items.every(item=>groups.some(group=>group.byItem?.has(item.id)));
+ if(pricedCount>0){
   const total=document.createElement("strong");total.className="basket-multi-total";total.textContent=money(estimateTotal);estimate.insertBefore(total,estimateRows);
-  const noteText=document.createElement("p");noteText.textContent="Totale indicativo completo. "+manualCount+" "+(manualCount===1?"prezzo proviene":"prezzi provengono")+" da inserimenti o segnalazioni locali.";estimate.append(noteText);
+  const noteText=document.createElement("p");
+  if(allHaveValidOfficialMatch){
+   noteText.textContent="Totale indicativo completo: tutti i prodotti hanno un'offerta pertinente di Prezzi in Vista. "+manualCount+" "+(manualCount===1?"prezzo aggiuntivo proviene":"prezzi aggiuntivi provengono")+" da inserimenti o segnalazioni locali.";
+  }else{
+   const missing=items.filter(item=>!groups.some(group=>group.byItem?.has(item.id))).map(item=>item.name);
+   noteText.textContent="Totale parziale indicativo: "+pricedCount+" prodotti su "+items.length+" hanno un prezzo disponibile. Da verificare / nessuna offerta pertinente trovata per: "+missing.join(", ")+". I prezzi inseriti da te non trasformano un abbinamento mancante in un'offerta verificata.";
+  }
+  estimate.append(noteText);
  }else{
-  const noteText=document.createElement("p");noteText.textContent="Prezzi disponibili per "+pricedCount+" prodotti su "+items.length+". Il totale completo apparirà quando ogni prodotto avrà un prezzo.";estimate.append(noteText);
+  const noteText=document.createElement("p");noteText.textContent="Nessun prezzo pertinente disponibile. Da verificare / nessuna offerta pertinente trovata per i prodotti del carrello.";estimate.append(noteText);
  }
  root.append(estimate);
- const note=document.createElement("p");note.className="basket-compare-note";note.textContent="Attenzione: le offerte vengono abbinate tramite la ricerca testuale, non tramite codice a barre. Escludiamo dal confronto i risultati in cui il prodotto cercato compare soltanto come gusto, condimento o ripieno (per esempio tortellini al parmigiano). Marca, formato e quantità potrebbero non essere identici: controlla ogni riga prima di considerare definitivo il totale. Il confronto è per insegna/punto vendita indicato dalla fonte e non garantisce disponibilità nel negozio fisico.";root.append(note);
+ const note=document.createElement("p");note.className="basket-compare-note";note.textContent="Attenzione: abbiniamo i prodotti usando nome e categoria, non il solo richiamo di una parola. Escludiamo oggetti non alimentari, colori/profumi e bevande quando cerchi il frutto (per esempio tazzine per caffè, aranciata per arance e ciotole color uva per uva). I totali completi includono solo offerte pertinenti trovate per tutti i prodotti; controlla comunque marca, formato e disponibilità.";root.append(note);
  if(failed){const warn=document.createElement("p");warn.className="basket-compare-note";warn.textContent=failed+" ricerche non hanno risposto correttamente.";root.append(warn)}
 }
 async function compareBasket(){
@@ -304,7 +325,7 @@ async function compareBasket(){
     try{
      const url=new URL(API_BASE,location.origin);url.searchParams.set("query",item.name);url.searchParams.set("city",city);
      const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(12000)});if(!response.ok||!response.headers.get("content-type")?.includes("application/json"))throw new Error("source");
-     const data=await response.json();const offers=getItems(data).filter(offer=>classifyOfferMatch(offer,item.name)!=="secondary");
+     const data=await response.json();const offers=getItems(data).filter(offer=>classifyOfferMatch(offer,item.name)==="primary");
      offers.forEach(offer=>{
       const rawPrice=val(offer,["price_eur","price","offer_price","current_price","amount","bestPrice"]),price=parsePrice(rawPrice);
       const retailer=String(val(offer,["store","supermarket","retailer","chain","brand_store"])||"").trim();
