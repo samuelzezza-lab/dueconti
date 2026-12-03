@@ -684,3 +684,17 @@ html,body{max-width:100%;overflow-x:hidden}
  .offer-secondary-toggle{min-height:44px}
 }
 @media(min-width:651px){.basket-mobile-summary{display:none!important}.basket-price-rows li{min-width:0}}
+
+
+/* Lista pronta per l'uso quotidiano e per la condivisione */
+.list-empty{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:20px 14px}
+.list-empty p{margin:0;color:#35483b;font-size:16px;line-height:1.5}
+.load-example-list{min-height:46px;padding:10px 16px;border:0;border-radius:10px;background:#075f32;color:#fff;font-size:15px;font-weight:800;cursor:pointer}
+#copy-list{min-height:44px;padding:10px 14px;border:1px solid #176f3d;border-radius:9px;background:#f2faf3;color:#075f32;font-size:14px;font-weight:800}
+@media(max-width:650px){
+ .list-empty{align-items:stretch}
+ .load-example-list,#copy-list{width:100%;min-height:48px;font-size:16px}
+ .list-card-foot{display:grid;grid-template-columns:1fr;gap:10px}
+ .basket-item>label input[type=checkbox]{width:22px;height:22px;min-width:22px;min-height:22px;accent-color:#087333}
+ .basket-item label.checked span{text-decoration:line-through;color:#66776a}
+}
