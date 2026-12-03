@@ -194,6 +194,11 @@ jobs:
             if (!app.includes(feature)) throw new Error('Visualizzazione trasparente Open Prices mancante: ' + feature);
           }
           for (const feature of ['GOOGLE_PLACES_API_KEY','places.googleapis.com/v1/places:searchText','X-Goog-FieldMask','places.formattedAddress','STORE_CACHE_TTL_SECONDS','fetchOsmStores']) if (!worker.includes(feature)) throw new Error('Integrazione Google Places/fallback mancante: ' + feature);
+          for (const feature of ['async function storesByBrand','BRAND_STORE_CACHE_TTL_SECONDS','brandStoreMatches','brandStoreCacheKey','overpass.private.coffee','/api/stores-by-brand','area.searchArea','nominatim.openstreetmap.org/search']) if (!worker.includes(feature)) throw new Error('Ricerca supermercati per insegna/zona mancante: ' + feature);
+          for (const feature of ['id="store-brand"','id="store-brand-search"']) if (!read('src/supermercati.html').includes(feature)) throw new Error('Controlli ricerca insegna mancanti: ' + feature);
+          for (const feature of ['const searchBrand=async','/api/stores-by-brand','requestedBrand','brandSearchBtn']) if (!stores.includes(feature)) throw new Error('Collegamento ricerca insegna alla mappa mancante: ' + feature);
+          if (!app.includes('Cerca questa insegna sulla mappa') || !app.includes('&brand=')) throw new Error('Link offerta verso la ricerca della relativa insegna mancante');
+
           if (app.includes('GOOGLE_PLACES_API_KEY') || stores.includes('GOOGLE_PLACES_API_KEY')) throw new Error('La chiave Google non deve comparire nel frontend');
           if (!stores.includes('&city=') || !stores.includes('24 * 60 * 60 * 1000')) throw new Error('Ricerca città o cache locale 24h mancante');
           if (!stores.includes('Indicazioni stradali') || !stores.includes('marker.on("click"')) throw new Error('Mappa, indicazioni o sincronizzazione elenco mancanti');
