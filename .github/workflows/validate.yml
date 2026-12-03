@@ -174,8 +174,8 @@ jobs:
           for (const file of fs.readdirSync('src').filter(name => name.endsWith('.html'))) {
             const html = fs.readFileSync('src/' + file, 'utf8');
             if (html.includes('SpesaMeno')) throw new Error('Brand precedente ancora visibile in ' + file);
-            for (const match of html.matchAll(/<a\\b[^>]*target=["']_blank["'][^>]*>/gi)) {
-              if (!/\\brel=["'][^"']*noopener[^"']*noreferrer|noreferrer[^"']*noopener/.test(match[0])) {
+            for (const match of html.matchAll(/<a\b[^>]*target=["']_blank["'][^>]*>/gi)) {
+              if (!/\brel=["'][^"']*noopener[^"']*noreferrer|noreferrer[^"']*noopener/.test(match[0])) {
                 throw new Error('Link esterno senza noopener noreferrer in ' + file + ': ' + match[0]);
               }
             }
