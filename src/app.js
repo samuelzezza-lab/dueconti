@@ -92,7 +92,7 @@ function applyOfferFilters(){
 function normalizeLocality(value){return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ")}
 function distanceBetween(a,b){const rad=n=>n*Math.PI/180,r=6371,dLat=rad(b.lat-a.lat),dLon=rad(b.lon-a.lon),x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2;return 2*r*Math.asin(Math.sqrt(x))}
 function findOfferStoreLocation(item,chain,city){
- const direct=val(item,["store_address","retailer_address","branch_address","outlet_address","address"]);
+ const direct=val(item,["store_address","retailer_address","branch_address","outlet_address","address","store_location"]);
  const directCity=val(item,["store_city","municipality","city"]);
  if(direct)return {text:[direct,directCity].filter(Boolean).join(" · "),kind:"source"};
  let saved;
@@ -130,8 +130,8 @@ function renderOffers(items,query,city,data,filtered=false){
   const info=document.createElement("div");info.className="offer-info";const h=document.createElement("h3");h.textContent=val(item,["name","product_name","title","product","description"])||"Prodotto";
   const size=val(item,["size","format","formatted_size"]),brand=val(item,["brand","marca"]);const meta=document.createElement("div");meta.className="offer-meta";meta.textContent=[brand,size].filter(Boolean).join(" · ")||"Formato non specificato";
   const rawPrice=val(item,["price_eur","price","offer_price","current_price","amount","bestPrice"]);const price=document.createElement("div");price.className="offer-price";price.textContent=money(rawPrice);const unit= parseUnitMeasure(size);const numericPrice=parsePrice(rawPrice);const unitLine=document.createElement("div");unitLine.className="offer-unit-price";if(unit&&numericPrice!==null)unitLine.textContent=money(numericPrice/unit.amount)+"/"+unit.unit;
-  const store=document.createElement("div");store.className="offer-store";const storeName=val(item,["chain","retailer","store","supermarket","brand_store"])||"Punto vendita non specificato";store.textContent=storeName;
-  const storeLocation=document.createElement("div");storeLocation.className="offer-store-location";const locationInfo=findOfferStoreLocation(item,storeName,city);storeLocation.textContent=locationInfo.text;if(locationInfo.kind==="osm")storeLocation.textContent+=" · OpenStreetMap";
+  const store=document.createElement("div");store.className="offer-store";const storeName=val(item,["chain","retailer","retailer_name","store","store_name","supermarket","brand_store"])||"Punto vendita non specificato";store.textContent=storeName;
+  const storeLocation=document.createElement("div");storeLocation.className="offer-store-location";const locationInfo=findOfferStoreLocation(item,storeName,city);const locationText=document.createElement("span");locationText.textContent=locationInfo.text+(locationInfo.kind==="osm"?" · OpenStreetMap":"");storeLocation.append(locationText);if(locationInfo.kind==="map"){const mapLink=document.createElement("a");mapLink.href="/supermercati.html?city="+encodeURIComponent(city||"");mapLink.textContent="Apri mappa";mapLink.className="offer-map-link";storeLocation.append(" · ",mapLink);}
   const validity=document.createElement("div");validity.className="offer-validity";const date=val(item,["valid_until","end_date","expires_at","validity","date_to"]);validity.textContent=date?"Validità: "+date:"Verifica la validità sul volantino";
   info.append(h,meta,price);if(unitLine.textContent)info.append(unitLine);info.append(store,storeLocation,validity);
   const actions=document.createElement("div");actions.className="offer-actions";const badge=document.createElement("span");badge.className="source-badge";badge.textContent="OFFERTA";
