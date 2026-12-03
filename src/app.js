@@ -208,7 +208,7 @@ function appendPriceFallbackCard(target,query,city,normalData){
   const price=document.createElement("input");price.type="number";price.min="0.01";price.max="10000";price.step="0.01";price.inputMode="decimal";price.placeholder="Prezzo €";price.setAttribute("aria-label","Prezzo normale in euro per "+query);
   const retailer=document.createElement("input");retailer.type="text";retailer.maxLength=100;retailer.placeholder="Negozio (facoltativo)";retailer.setAttribute("aria-label","Negozio per "+query);
   const save=document.createElement("button");save.type="button";save.textContent="Salva prezzo";
-  save.addEventListener("click",()=>{if(!saveUserPrice(query,city,retailer.value,price.value,"manual")){toast("Inserisci un prezzo valido tra 0,01 € e 10.000 €.");price.focus();return}toast("Prezzo salvato su questo dispositivo.");appendPriceFallbackCard(target,query,city,null)});
+  save.addEventListener("click",()=>{if(!saveUserPrice(query,city,retailer.value,price.value,"manual")){toast("Inserisci un prezzo valido tra 0,01 € e 10.000 €.");price.focus();return}toast("Prezzo salvato su questo dispositivo.");article.remove();appendPriceFallbackCard(target,query,city,null)});
   fields.append(price,retailer,save);info.append(title,name,meta,fields);article.append(info);target.append(article);return;
  }
  info.append(title,name,amount,meta);
@@ -272,9 +272,7 @@ async function search(form){
  if(pvFailed)data.pv_unavailable=true;
  renderOffers(items,query,city,data);
  if(pvFailed&&data.open_prices?.normal_price){const note=document.createElement("p");note.className="results-note";note.textContent="Prezzi in Vista non è momentaneamente disponibile: mostriamo il dato normale di Open Prices.";root.prepend(note)}
- finallySearch: {
-  if(button){button.disabled=false;const label=$("span",button);if(label)label.textContent=form.closest("body")?.dataset.page==="confronta"?"Confronta":"Trova offerte"}
- }
+ if(button){button.disabled=false;const label=$("span",button);if(label)label.textContent=form.closest("body")?.dataset.page==="confronta"?"Confronta":"Trova offerte"}
 }
 function renderBasketComparison(groups,items,city,failed,normalPrices=new Map()){
  const root=$("#basket-comparison");if(!root)return;root.replaceChildren();
@@ -304,7 +302,7 @@ function renderBasketComparison(groups,items,city,failed,normalPrices=new Map())
  const intro=document.createElement("div");intro.className="basket-compare-summary";
  const heading=document.createElement("h2");heading.textContent="Ecco dove puoi risparmiare";
  const sub=document.createElement("p");sub.textContent="Confronto delle offerte trovate per "+items.length+" prodotti a "+city+". Le quantità del tuo carrello sono incluse.";intro.append(heading,sub);root.append(intro);
- if(!complete.length&& !partial.length){const empty=document.createElement("div");empty.className="empty-state";const emptyTitle=document.createElement("b");emptyTitle.textContent="Nessuna offerta ufficiale trovata";empty.append(emptyTitle);const p=document.createElement("p");p.textContent="Puoi completare il confronto inserendo i prezzi che leggi nel negozio. Saranno indicati separatamente e non confusi con le offerte di Prezzi in Vista.";empty.append(p);root.append(empty)}
+ if(!complete.length&& !partial.length){const empty=document.createElement("div");empty.className="empty-state";const emptyTitle=document.createElement("b");emptyTitle.textContent="Nessuna offerta ufficiale trovata";empty.append(emptyTitle);const p=document.createElement("p");p.textContent="Se disponibile, il prezzo normale di Open Prices viene mostrato separatamente dalle offerte. In alternativa puoi inserire un prezzo letto in negozio: resterà indicato come prezzo locale.";empty.append(p);root.append(empty)}
  if(complete.length>0){
   const best=complete[0],highest=complete[complete.length-1];
   complete.forEach((g,index)=>{
