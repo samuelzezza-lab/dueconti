@@ -115,6 +115,30 @@ jobs:
           if (home.includes('share-spesameno-btn') || app.includes('basket-share-button') || app.includes('shareButton')) throw new Error('È rimasta una vecchia azione di condivisione non approvata');
           if (!offers.includes('id="offer-category"') || !offers.includes('id="offer-sort"') || !offers.includes('id="offer-show-secondary"')) throw new Error('Filtri offerte mancanti');
           for (const feature of ['function parseUnitMeasure','function unitPriceInfo','function bestUnitOffers','Più conveniente al ','unit-compare-note','basket-unit-price']) { if (!app.includes(feature)) throw new Error('Calcolo prezzo unitario/convenienza mancante: ' + feature); }
+          const vm = require('node:vm');
+          const start = app.indexOf('function parseUnitMeasure(');
+          const end = app.indexOf('function normalizeProductText(', start);
+          if (start < 0 || end < 0) throw new Error('Impossibile isolare il calcolatore per i test');
+          const sandbox = {
+            val: (o, keys) => { for (const key of keys) if (o?.[key] !== undefined && o[key] !== null && o[key] !== '') return o[key]; return ''; },
+            parsePrice: value => { if (typeof value === 'number') return Number.isFinite(value) && value >= 0 ? value : null; if (typeof value !== 'string') return null; let raw=value.replace(/[^0-9,.-]/g,''); if(raw.includes(',')&&raw.includes('.'))raw=raw.replace(/\\./g,'').replace(',','.'); else if(raw.includes(','))raw=raw.replace(',','.'); const n=Number(raw); return Number.isFinite(n)&&n>=0&&n<=100000?n:null; },
+            money: value => String(value)
+          };
+          vm.createContext(sandbox);
+          vm.runInContext(app.slice(start,end), sandbox);
+          const potatoes1kg = sandbox.unitPriceInfo({size:'1 kg',price:'1,00'});
+          const potatoes500g = sandbox.unitPriceInfo({size:'500 g',price:'0,55'});
+          if (potatoes1kg?.unit !== 'kg' || Math.abs(potatoes1kg.price - 1) > 1e-9) throw new Error('Test patate 1 kg fallito');
+          if (potatoes500g?.unit !== 'kg' || Math.abs(potatoes500g.price - 1.1) > 1e-9) throw new Error('Test patate 500 g fallito');
+          if (!(potatoes1kg.price < potatoes500g.price)) throw new Error('Il formato da 1 kg deve risultare più conveniente');
+          const milk = sandbox.unitPriceInfo({size:'500 ml',price:'0,80'});
+          const pack = sandbox.unitPriceInfo({size:'2 x 500 g',price:'1,40'});
+          const pieces = sandbox.unitPriceInfo({size:'6 pezzi',price:'1,80'});
+          if (milk?.unit !== 'l' || Math.abs(milk.price - 1.6) > 1e-9) throw new Error('Test conversione ml/l fallito');
+          if (pack?.unit !== 'kg' || Math.abs(pack.price - 1.4) > 1e-9) throw new Error('Test confezione multipla fallito');
+          if (pieces?.unit !== 'pz' || Math.abs(pieces.price - 0.3) > 1e-9) throw new Error('Test prezzo per pezzo fallito');
+          if (sandbox.unitPriceInfo({size:'0 g',price:'1,00'}) !== null || sandbox.unitPriceInfo({size:'-500 g',price:'1,00'}) !== null) throw new Error('Validazione quantità non valida fallita');
+          console.log('Prezzo unitario: patate 1 kg = 1,00 €/kg; 500 g = 1,10 €/kg; conversioni ml/l, confezioni multiple, pezzi e input non validi: OK');
           for (const feature of ['function applyOfferFilters','function classifyOfferMatch','function sortOfferMatches','Altri risultati che citano','tortellini al parmigiano','Fonte: Prezzi in Vista','Segnala prezzo','Spesa divisa: prezzo più basso per ogni prodotto']) {
             if (!app.includes(feature)) throw new Error('Funzione offerte/carrello mancante: ' + feature);
           }
