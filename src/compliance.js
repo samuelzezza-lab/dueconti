@@ -42,7 +42,7 @@
   const params=new URLSearchParams(location.search);
   if(params.get("tipo")==="Segnalazione prezzo"&&subject){
    subject.value="Segnalazione prezzo";
-   const details=[["Prodotto",cleanField(params.get("prodotto"),140)],["Negozio",cleanField(params.get("negozio"),100)],["Prezzo mostrato",cleanField(params.get("prezzo"),50)]].filter(([,v])=>v).map(([k,v])=>k+": "+v).join("\n");
+   const rawPrice=cleanField(params.get("prezzo"),50);const priceNumber=Number(rawPrice.replace(/[^0-9,.-]/g,"").replace(/\./g,"").replace(",", "."));const safePrice=rawPrice&&Number.isFinite(priceNumber)&&priceNumber>=0&&priceNumber<=10000&&/^[€\s0-9,.-]+$/.test(rawPrice)?rawPrice:"";\n   const details=[["Prodotto",cleanField(params.get("prodotto"),140)],["Negozio",cleanField(params.get("negozio"),100)],["Prezzo mostrato",safePrice]].filter(([,v])=>v).map(([k,v])=>k+": "+v).join("\n");
    if(message&&!message.value)message.value=("Vorrei segnalare un possibile errore in un'offerta.\n"+details+"\n\nLa mia correzione o nota: ").slice(0,2000);
   }
   const trap=document.createElement("div");
