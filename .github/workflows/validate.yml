@@ -144,7 +144,7 @@ jobs:
           }
           if (!worker.includes('fallback: true') || !worker.includes('cache.put(cacheKey')) throw new Error('Cache e fallback offerte non configurati');
           for (const feature of ['GOOGLE_PLACES_API_KEY','places.googleapis.com/v1/places:searchText','X-Goog-FieldMask','places.formattedAddress','STORE_CACHE_TTL_SECONDS','fetchOsmStores']) if (!worker.includes(feature)) throw new Error('Integrazione Google Places/fallback mancante: ' + feature);
-          if (worker.includes('GOOGLE_PLACES_API_KEY') && /src\\//.test(worker)) throw new Error('Riferimento frontend alla chiave Google non consentito');
+          if (app.includes('GOOGLE_PLACES_API_KEY') || stores.includes('GOOGLE_PLACES_API_KEY')) throw new Error('La chiave Google non deve comparire nel frontend');
           if (!stores.includes('&city=') || !stores.includes('24 * 60 * 60 * 1000')) throw new Error('Ricerca città o cache locale 24h mancante');
           if (!stores.includes('Indicazioni stradali') || !stores.includes('marker.on("click"')) throw new Error('Mappa, indicazioni o sincronizzazione elenco mancanti');
           if (!plate.includes('value="induction">Induzione') || !plate.includes('value="oven">Forno elettrico') || !plate.includes('value="airfryer">Friggitrice ad aria')) throw new Error('Metodo di cottura mancante');
