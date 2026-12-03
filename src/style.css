@@ -204,3 +204,27 @@ body{font-size:16px}
 .stores-list{display:grid;gap:9px}.store-result{padding:13px;border:1px solid #e9eee9;border-radius:10px}.store-result-heading{display:flex;justify-content:space-between;gap:8px;color:#2a4031;font-size:14px}.store-result-heading span{color:#16834b;font-weight:800;white-space:nowrap}.store-result p{margin:6px 0 10px;color:#7e8b81;font-size:12px}.store-result-actions{display:flex;align-items:center;gap:13px}.store-result-actions button{padding:0;border:0;background:transparent;color:#16834b;font-size:12px;font-weight:800;cursor:pointer}.store-result-actions a{color:#7b897e;font-size:11px;text-decoration:none}.stores-empty{padding:22px 10px;color:#89958b;font-size:13px;line-height:1.6}.stores-attribution{margin-top:13px;color:#879389;font-size:11px;line-height:1.6}.stores-attribution a{color:#16834b}
 @media(max-width:850px){.stores-layout{grid-template-columns:1fr}#store-map{height:390px}.stores-results-panel{max-height:none}}
 @media(max-width:600px){.stores-controls{padding:14px}.stores-input-row{flex-direction:column}.stores-input-row button,.stores-locate{width:100%}.radius-control{width:100%}.radius-control select{width:100%}#store-map{height:340px;min-height:300px}.stores-results-heading{align-items:flex-start;flex-direction:column}}
+
+/* Shopping basket and full-basket price comparison */
+.basket-item{gap:12px!important}.basket-item>label{flex:1;min-width:0}.basket-item>label span{overflow-wrap:anywhere}
+.basket-item-tools{display:flex;align-items:center;gap:12px}.basket-item-tools input[type=number]{width:64px;height:38px;padding:0 7px;border:1px solid #dfe8df;border-radius:8px;color:#294333;text-align:center;font-weight:700}
+.basket-compare-box{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:13px;margin-top:22px;padding:21px;border:1px solid #dceade;border-radius:13px;background:linear-gradient(135deg,#f3faf3,#fff)}
+.basket-compare-box h2{margin:5px 0;color:#19452d;font:800 21px var(--display)}.basket-compare-box p{margin:0;color:#738278;font-size:13px;line-height:1.6}
+.basket-city-field{display:flex;flex-direction:column;gap:6px;align-self:end;color:#637368;font-size:11px;font-weight:800}
+.basket-city-field input{width:100%;height:44px;padding:0 11px;border:1px solid #dce7dc;border-radius:8px;background:#fff;color:#284333;font:600 14px var(--font)}
+.basket-compare-button{grid-column:1/-1;min-height:54px;border:0;border-radius:9px;background:#16834b;color:white;font-size:16px;font-weight:800;cursor:pointer}
+.basket-compare-button:hover{background:#116b3c}.basket-compare-button:disabled{opacity:.6;cursor:wait}
+.basket-comparison{grid-column:1/-1;display:grid;gap:12px}
+.basket-compare-summary h2{margin:5px 0;color:#1c422d;font:800 21px var(--display)}.basket-compare-summary p{margin:0;color:#7b897f;font-size:12px}
+.basket-store-card{padding:16px;border:1px solid #e3ebe3;border-radius:11px;background:#fff}
+.basket-store-best{border:2px solid #3a9a60;background:#fbfefb}
+.basket-store-top{display:flex;align-items:center;justify-content:space-between;gap:12px}.basket-store-top h3{margin:0;color:#294332;font-size:16px}.basket-store-top>strong{color:#16834b;font-size:23px;white-space:nowrap}
+.basket-store-count{margin:4px 0 10px;color:#829087;font-size:11px}
+.basket-price-rows{display:grid;gap:7px;margin:0;padding:10px 0;list-style:none;border-top:1px solid #edf1ed}
+.basket-price-rows li{display:flex;justify-content:space-between;gap:12px;color:#66766b;font-size:12px}.basket-price-rows li span{min-width:0}.basket-price-rows li b{color:#314a39;white-space:nowrap}
+.basket-best-tag{display:inline-block;margin-top:7px;padding:6px 9px;border-radius:20px;background:#e8f5eb;color:#187545;font-size:10px;font-weight:800}
+.basket-saving{margin:8px 0 0;color:#16834b;font-size:12px;font-weight:800}
+.basket-partial-title{margin:12px 0 0;color:#536657;font-size:14px}
+.basket-partial-card{padding:13px;border:1px solid #e9eee9;border-radius:9px;background:#fff}.basket-partial-card b{color:#405345;font-size:13px}.basket-partial-card p{margin:4px 0 0;color:#849087;font-size:11px}
+.basket-compare-note{margin:3px 0 0;color:#879389;font-size:11px;line-height:1.65}
+@media(max-width:650px){.basket-compare-box{grid-template-columns:1fr;padding:16px}.basket-city-field{align-self:stretch}.basket-compare-button{grid-column:auto}.basket-comparison{grid-column:auto}.basket-store-top>strong{font-size:20px}.basket-price-rows li{font-size:11px}}
