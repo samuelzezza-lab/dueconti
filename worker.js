@@ -126,9 +126,14 @@ async function nearbyStores(request) {
         if (!stores.length && data.elements.length) continue;
         const retrievedAt = new Date().toISOString();
         const payload = { stores, count: stores.length, radius_m: radius, source: "OpenStreetMap", retrieved_at: retrievedAt, cached_at: Date.now() };
-        if (stores.length) {\n          const result = json(payload, 200, { "Cache-Control": "public, max-age=86400, s-maxage=604800" });\n          try { await cache.put(cacheKey, result.clone()); } catch {}\n        }
+        if (stores.length) {
+          const result = json(payload, 200, { "Cache-Control": "public, max-age=86400, s-maxage=604800" });
+          try { await cache.put(cacheKey, result.clone()); } catch {}
+        }
         return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Store-Source": "live" });
-      } catch {}\n  }\n  if (stale) {
+      } catch {}
+  }
+  if (stale) {
     try {
       const previous = await stale.json();
       const stores = Array.isArray(previous.stores) ? previous.stores.map(s => {
