@@ -240,3 +240,25 @@ body{font-size:16px}
 .basket-howto article p{margin:0;color:#6d7e71;font-size:13px;line-height:1.65}
 .basket-howto-note{grid-column:1/-1;margin:2px 8px 0;padding:12px 14px;border-radius:9px;background:#f4f7f2;color:#647468;font-size:12px;line-height:1.7}
 @media(max-width:700px){.basket-howto{grid-template-columns:1fr;padding:13px;gap:8px}.basket-howto article{padding:8px 5px}.basket-howto-note{grid-column:auto;margin:2px 0 0}}
+
+
+/* Hero fotografico reale: mamma e bambina mentre fanno la spesa */
+.photo-welcome{
+  min-height:250px;
+  padding:26px 24px;
+  border-radius:18px;
+  overflow:hidden;
+  background-color:#e8f0e5;
+  background-image:
+    linear-gradient(90deg,rgba(248,251,246,.98) 0%,rgba(248,251,246,.91) 34%,rgba(248,251,246,.60) 56%,rgba(248,251,246,.04) 100%),
+    url("https://images.pexels.com/photos/9706141/pexels-photo-9706141.jpeg?auto=compress&cs=tinysrgb&w=1800");
+  background-size:cover;
+  background-position:center 42%;
+  background-repeat:no-repeat;
+}
+.photo-welcome h1,.photo-welcome p,.photo-welcome .eyebrow{position:relative;z-index:1}
+.photo-welcome h1{max-width:620px}
+.photo-welcome p{max-width:520px;color:#405849;font-size:16px;line-height:1.6}
+@media(max-width:650px){
+  .photo-welcome{min-height:230px;padding:20px 16px;background-image:linear-gradient(90deg,rgba(248,251,246,.94) 0%,rgba(248,251,246,.84) 55%,rgba(248,251,246,.42) 100%),url("https://images.pexels.com/photos/9706141/pexels-photo-9706141.jpeg?auto=compress&cs=tinysrgb&w=1100");background-position:center 42%}
+}
