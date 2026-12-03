@@ -131,7 +131,7 @@ async function offers(request) {
 
     const data = await response.json();
     const result = json({ ...data, source: "Prezzi in Vista", retrieved_at: new Date().toISOString() });
-    await cache.put(cacheKey, result.clone());
+    try { await cache.put(cacheKey, result.clone()); } catch {}
     return result;
   } catch {
     const fallback = await staleFallback();
