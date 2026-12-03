@@ -231,3 +231,12 @@ body{font-size:16px}
 
 .basket-share-button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin-top:11px;padding:0 15px;border:1px solid #cfe3d2;border-radius:8px;background:#fff;color:#167747;font-size:12px;font-weight:800;cursor:pointer}
 .basket-share-button:hover{background:#edf7ef}
+
+
+/* Istruzioni chiare per la funzione Confronta carrello */
+.basket-howto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 18px;padding:17px;border:1px solid #e2ebe2;border-radius:14px;background:#fff}
+.basket-howto article{padding:5px 8px}
+.basket-howto article b{display:block;margin-bottom:7px;color:#234b32;font-size:15px}
+.basket-howto article p{margin:0;color:#6d7e71;font-size:13px;line-height:1.65}
+.basket-howto-note{grid-column:1/-1;margin:2px 8px 0;padding:12px 14px;border-radius:9px;background:#f4f7f2;color:#647468;font-size:12px;line-height:1.7}
+@media(max-width:700px){.basket-howto{grid-template-columns:1fr;padding:13px;gap:8px}.basket-howto article{padding:8px 5px}.basket-howto-note{grid-column:auto;margin:2px 0 0}}
