@@ -9,7 +9,7 @@
   const radiusInput = document.getElementById("store-radius");
   const retryBtn = document.getElementById("stores-retry");
   const mapNote = document.getElementById("stores-map-note");
-  let map, markers, userMarker, activePosition, lastAction = null, lastStores = [], tileLayer;
+  let map, markers, userMarker, activePosition, activePositionSource = "unknown", lastAction = null, lastStores = [], tileLayer;
   const say = (message, kind = "", retry = false) => {
     status.textContent = message;
     status.className = "stores-status" + (kind ? " " + kind : "");
@@ -52,6 +52,15 @@
       const empty=document.createElement("p");empty.className="stores-empty";empty.textContent="Nessun supermercato trovato in questo raggio. Prova ad allargarlo.";list.append(empty);return;
     }
     stores.forEach(s=>s.distanceKm=distance(activePosition,s)); stores.sort((a,b)=>a.distanceKm-b.distanceKm);
+    try {
+      localStorage.setItem("spesafacile-store-map-v1", JSON.stringify({
+        city: activePositionSource === "city" ? cleanText(cityInput.value, 100) : "",
+        position: { lat: activePosition.lat, lon: activePosition.lon },
+        positionSource: activePositionSource,
+        savedAt: Date.now(),
+        stores: stores.slice(0, 250).map(({ id, name, brand, address, lat, lon, osm_url }) => ({ id, name, brand, address, lat, lon, osm_url }))
+      }));
+    } catch {}
     stores.forEach(store=>{
       const marker=L.marker([store.lat,store.lon]).addTo(markers);
       const popup=document.createElement("div"),title=document.createElement("strong"),detail=document.createElement("div"),route=document.createElement("a");
@@ -75,12 +84,12 @@
       marker.on("click",()=>card.scrollIntoView({behavior:"smooth",block:"nearest"}));list.append(card);
     });
   };
-  const loadStores=async (position, {keepPrevious=true}={})=>{
+  const loadStores=async (position, {keepPrevious=true,source="city"}={})=>{
     const previousPosition=activePosition;
     const previousStores=lastStores.slice();
     lastAction=()=>loadStores(position);
     if(!keepPrevious || !lastStores.length) list.replaceChildren();
-    initMap(position);say("Cerco i supermercati nei dintorni…");showMapNote("");
+    activePositionSource=source;initMap(position);say("Cerco i supermercati nei dintorni…");showMapNote("");
     try{
       const selectedRadius=Number(radiusInput.value)||5000;
       const radius=[2000,5000,10000,15000].includes(selectedRadius)?selectedRadius:5000;
@@ -98,7 +107,7 @@
       setTimeout(()=>map.invalidateSize(),120);
     }catch{
       const hasPrevious=previousStores.length>0 && previousPosition;
-      if(hasPrevious){initMap(previousPosition);renderStores(previousStores);setTimeout(()=>map.invalidateSize(),120);}
+      if(hasPrevious){activePositionSource=activePositionSource;initMap(previousPosition);renderStores(previousStores);setTimeout(()=>map.invalidateSize(),120);}
       say("Ricerca temporaneamente non disponibile."+(hasPrevious?" Ho mantenuto sulla mappa e nell’elenco i risultati dell’ultima ricerca riuscita.":" Puoi riprovare o cambiare località."),"error",true);
       if(!hasPrevious){
         const note=document.createElement("p");note.className="stores-empty";note.textContent="Non è stato possibile recuperare nuovi punti vendita. Riprova tra poco oppure cerca un’altra città.";list.replaceChildren(note);
@@ -109,7 +118,7 @@
     lastAction=locate;
     if(!navigator.geolocation){say("Questo dispositivo non supporta la posizione. Cerca una città o un indirizzo.","error",true);return;}
     say("Attendo il permesso per usare la tua posizione…");
-    navigator.geolocation.getCurrentPosition(p=>loadStores({lat:p.coords.latitude,lon:p.coords.longitude}),e=>{
+    navigator.geolocation.getCurrentPosition(p=>{cityInput.value="";loadStores({lat:p.coords.latitude,lon:p.coords.longitude},{source:"device"});},e=>{
       const message=e.code===1?"Permesso negato: non abbiamo accesso alla tua posizione. Puoi cercare manualmente una città o un indirizzo.":"Posizione non disponibile o richiesta scaduta. Cerca manualmente una città o un indirizzo.";
       say(message,"error",true);
     },{enableHighAccuracy:true,timeout:12000,maximumAge:300000});
@@ -123,7 +132,7 @@
       if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("response");
       const data=await response.json();
       if(!response.ok||!Number.isFinite(Number(data.lat))||!Number.isFinite(Number(data.lon))||Math.abs(Number(data.lat))>90||Math.abs(Number(data.lon))>180)throw new Error("geocode");
-      await loadStores({lat:Number(data.lat),lon:Number(data.lon)});
+      cityInput.value=q;await loadStores({lat:Number(data.lat),lon:Number(data.lon)},{source:"city"});
     }catch{say("Ricerca della località non disponibile. Controlla il testo e riprova.","error",true);}
   };
   retryBtn.addEventListener("click",()=>{if(lastAction)lastAction();else if(activePosition)loadStores(activePosition);else say("Cerca prima una città oppure usa la tua posizione.","error");});
