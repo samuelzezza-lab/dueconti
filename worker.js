@@ -303,6 +303,141 @@ function normalizeCachePart(value) {
     .toLocaleLowerCase("it").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
 }
 
+
+const OPEN_PRICES_CACHE_TTL_SECONDS = 12 * 60 * 60;
+
+const OPEN_PRICES_CATEGORY_TAGS = {
+  latte: "en:milks", pasta: "en:pastas", olio: "en:olive-oils",
+  riso: "en:rices", uova: "en:eggs", pane: "en:breads",
+  mele: "en:apples", mela: "en:apples", banana: "en:bananas",
+  banane: "en:bananas", acqua: "en:waters", yogurt: "en:yogurts",
+  burro: "en:butters", pomodori: "en:tomatoes", patate: "en:potatoes",
+  caffe: "en:coffees", formaggio: "en:cheeses"
+};
+
+function normalizeOpenPrice(item, expectedType) {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return null;
+  const price = finite(item.price, 0.01, 100000);
+  const currency = cleanText(item.currency, 8).toUpperCase();
+  const date = cleanText(item.date, 10);
+  const parsedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(date) ? Date.parse(date + "T00:00:00Z") : NaN;
+  const now = Date.now();
+  if (price === null || currency !== "EUR" || item.price_is_discounted !== false ||
+      !Number.isFinite(parsedDate) || parsedDate > now || parsedDate < now - 730 * 86400000 ||
+      (item.type && item.type !== expectedType)) return null;
+
+  const location = item.location && typeof item.location === "object" ? item.location : {};
+  const country = cleanText(location.osm_address_country_code || "", 8).toLowerCase();
+  if (country && country !== "it") return null;
+  const product = item.product && typeof item.product === "object" ? item.product : {};
+  const productName = cleanText(item.product_name || product.product_name || "", 140);
+  const category = cleanText(item.category_tag || "", 100);
+  const pricePer = cleanText(item.price_per || "", 30);
+  const store = cleanText(location.osm_name || location.osm_display_name || "", 120);
+  const city = cleanText(location.osm_address_city || "", 80);
+  const unitMap = { KILOGRAM: "kg", LITER: "l", UNIT: "pezzo", GRAM: "g", MILLILITER: "ml" };
+  return {
+    price,
+    currency,
+    date,
+    product_name: productName,
+    category_tag: category,
+    price_per: pricePer,
+    unit_label: unitMap[pricePer.toUpperCase()] || pricePer,
+    store,
+    city,
+    type: expectedType,
+    source: "Open Prices"
+  };
+}
+
+async function requestOpenPrices(query, type, categoryTag = "") {
+  const upstream = new URL("https://prices.openfoodfacts.org/api/v1/prices");
+  upstream.searchParams.set("type", type);
+  upstream.searchParams.set("currency", "EUR");
+  upstream.searchParams.set("price_is_discounted", "false");
+  upstream.searchParams.set("location__osm_address_country_code", "it");
+  upstream.searchParams.set("duplicate_of__isnull", "true");
+  upstream.searchParams.set("ordering", "-date");
+  upstream.searchParams.set("size", "100");
+  if (type === "PRODUCT") upstream.searchParams.set("product_name", query);
+  else if (categoryTag) upstream.searchParams.set("category_tag", categoryTag);
+  else return [];
+
+  const response = await fetch(upstream.toString(), {
+    headers: { "Accept": "application/json", "User-Agent": "SpesaFacile/1.0 (Open Prices public price lookup)" },
+    signal: AbortSignal.timeout(5000)
+  });
+  if (!response.ok) return [];
+  const data = await response.json();
+  const rows = extractOffers(data);
+  return rows.map(item => normalizeOpenPrice(item, type)).filter(Boolean);
+}
+
+async function openPrices(request) {
+  const incoming = new URL(request.url);
+  const query = cleanText(incoming.searchParams.get("query") || "", 70);
+  const city = cleanText(incoming.searchParams.get("city") || "", 60);
+  if (query.length < 2 || /[<>]/.test(query + city)) {
+    return json({ normal_price: null, source: "Open Prices", unavailable: true }, 200, { "Cache-Control": "no-store" });
+  }
+
+  const queryKey = normalizeCachePart(query);
+  const cityKey = normalizeCachePart(city) || "__generico__";
+  const cacheKey = new Request("https://spesafacile-cache.invalid/open-prices/" +
+    encodeURIComponent(queryKey) + "/" + encodeURIComponent(cityKey));
+  const cache = caches.default;
+  try {
+    const cached = await cache.match(cacheKey);
+    if (cached) {
+      const storedAt = Number(cached.headers.get("X-SpesaFacile-Open-Prices-Cached-At"));
+      const age = (Date.now() - storedAt) / 1000;
+      if (Number.isFinite(storedAt) && age >= 0 && age < OPEN_PRICES_CACHE_TTL_SECONDS) {
+        const payload = await cached.json();
+        return json({ ...payload, cache_hit: true, cache_age_seconds: Math.floor(age) }, 200, {
+          "Cache-Control": "no-store", "X-SpesaFacile-Open-Prices-Cache": "HIT"
+        });
+      }
+      await cache.delete(cacheKey);
+    }
+  } catch {}
+
+  let rows = [];
+  let matchType = "product";
+  try {
+    rows = await requestOpenPrices(query, "PRODUCT");
+    if (!rows.length) {
+      const categoryTag = OPEN_PRICES_CATEGORY_TAGS[queryKey];
+      if (categoryTag) {
+        rows = await requestOpenPrices(query, "CATEGORY", categoryTag);
+        if (rows.length) matchType = "category";
+      }
+    }
+  } catch {
+    rows = [];
+  }
+
+  const cityNorm = normalizeCachePart(city);
+  const cityRows = cityNorm ? rows.filter(row => normalizeCachePart(row.city) === cityNorm) : [];
+  const candidates = cityRows.length ? cityRows : rows;
+  candidates.sort((a, b) => b.date.localeCompare(a.date) || a.price - b.price);
+  const normalPrice = candidates[0] || null;
+  const payload = {
+    normal_price: normalPrice,
+    source: "Open Prices",
+    match_type: normalPrice ? matchType : null,
+    locality_match: cityRows.length > 0 ? "city" : (normalPrice ? "Italy" : null),
+    retrieved_at: new Date().toISOString()
+  };
+  const storedAt = Date.now();
+  const cacheResponse = json(payload, 200, {
+    "Cache-Control": "public, max-age=" + OPEN_PRICES_CACHE_TTL_SECONDS,
+    "X-SpesaFacile-Open-Prices-Cached-At": String(storedAt)
+  });
+  try { await cache.put(cacheKey, cacheResponse.clone()); } catch {}
+  return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Open-Prices-Cache": "MISS" });
+}
+
 async function offers(request) {
   const incoming = new URL(request.url);
   const query = cleanText(incoming.searchParams.get("query") || "", 70);
