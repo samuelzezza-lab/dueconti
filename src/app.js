@@ -278,7 +278,7 @@ async function search(form){
  if(button){button.disabled=false;const label=$("span",button);if(label)label.textContent=form.closest("body")?.dataset.page==="confronta"?"Confronta":"Trova offerte"}
 }
 function renderBasketComparison(groups,items,city,failed,normalPrices=new Map()){
- const root=$("#basket-comparison");if(!root)return;root.replaceChildren();
+ const root=$("#basket-comparison");if(!root)return;root.replaceChildren();document.querySelector("#basket-mobile-summary")?.remove();
  const quantity=item=>Math.max(1,Number(item.quantity)||1);
  const localPrice=(item,store="")=>userPriceRecords().filter(x=>x.productKey===normalizeProductText(item.name)&&x.cityKey===normalizeProductText(city)&&(!x.retailer||!store||x.retailerKey===normalizeProductText(store))).sort((a,b)=>a.price-b.price||Date.parse(b.createdAt)-Date.parse(a.createdAt))[0]||null;
  const normalPrice=item=>{const row=normalPrices?.get(item.id);if(!row)return null;const unit=String(row.unit_label||"").toLocaleLowerCase("it");return !unit||unit==="pezzo"?row:null};
@@ -371,6 +371,10 @@ function renderBasketComparison(groups,items,city,failed,normalPrices=new Map())
  if(partial.length){const title=document.createElement("h3");title.className="basket-partial-title";title.textContent="Altre alternative";root.append(title);partial.forEach((g,index)=>root.append(renderGroupCard(g,index,true)))}
  const note=document.createElement("p");note.className="basket-compare-note";note.textContent="I subtotali parziali includono soltanto i prodotti con un prezzo utilizzabile. Ogni voce indica fonte e data quando disponibili, negozio e formato; i prezzi al kg/litro senza peso o volume della confezione non vengono sommati come prezzo del prodotto. Controlla marca, quantità e disponibilità prima dell'acquisto.";root.append(note);
  if(failed){const warn=document.createElement("p");warn.className="basket-compare-note";warn.textContent=failed+" ricerche non hanno risposto correttamente.";root.append(warn)}
+ const mobileSummary=document.createElement("div");mobileSummary.id="basket-mobile-summary";mobileSummary.className="basket-mobile-summary";
+ const mobileText=document.createElement("span");mobileText.textContent="Spesa divisa · "+money(multiTotal)+" · "+multiCovered+" di "+items.length+" prodotti";
+ const mobileAction=document.createElement("button");mobileAction.type="button";mobileAction.textContent="Vedi confronto";mobileAction.addEventListener("click",()=>root.scrollIntoView({behavior:"smooth",block:"start"}));
+ mobileSummary.append(mobileText,mobileAction);document.body.append(mobileSummary);
 }
 async function compareBasket(){
  const root=$("#basket-comparison"),button=$("#compare-basket"),city=validSearch($("#basket-city")?.value,2,60);
