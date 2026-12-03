@@ -366,7 +366,7 @@ async function requestOpenPrices(query, type, categoryTag = "") {
 
   const response = await fetch(upstream.toString(), {
     headers: { "Accept": "application/json", "User-Agent": "SpesaFacile/1.0 (Open Prices public price lookup)" },
-    signal: AbortSignal.timeout(5000)
+    signal: AbortSignal.timeout(3500)
   });
   if (!response.ok) return [];
   const data = await response.json();
