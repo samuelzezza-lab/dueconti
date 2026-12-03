@@ -9,7 +9,7 @@
   const radiusInput = document.getElementById("store-radius");
   const retryBtn = document.getElementById("stores-retry");
   const mapNote = document.getElementById("stores-map-note");
-  let map, markers, userMarker, activePosition, activePositionSource = "unknown", lastAction = null, lastStores = [], tileLayer;
+  let map, markers, userMarker, activePosition, activePositionSource = "unknown", lastAction = null, lastStores = [], tileLayer;\n  const localStoresKey = "spesafacile-store-cache-v1";
   const say = (message, kind = "", retry = false) => {
     status.textContent = message;
     status.className = "stores-status" + (kind ? " " + kind : "");
@@ -24,6 +24,46 @@
     return { ...store, name: cleanText(store.name, 120) || "Supermercato", brand: cleanText(store.brand, 100), address: cleanText(store.address, 250), opening_hours: cleanText(store.opening_hours, 180), lat: Number(store.lat), lon: Number(store.lon), osm_url: osmUrl || "https://www.openstreetmap.org/" };
   };
   const distance = (a, b) => { const r=6371, rad=n=>n*Math.PI/180, dLat=rad(b.lat-a.lat), dLon=rad(b.lon-a.lon), x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2; return 2*r*Math.asin(Math.sqrt(x)); };
+  const normalizeLocality = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g, " ").trim().replace(/\\s+/g, " ");
+  const readLocalStoreSnapshot = (position, city, radius) => {
+    try {
+      const snapshots = JSON.parse(localStorage.getItem(localStoresKey) || "[]");
+      if (!Array.isArray(snapshots)) return null;
+      const cityKey = normalizeLocality(city);
+      const now = Date.now();
+      const matches = snapshots.filter(entry => entry && Array.isArray(entry.stores) && entry.stores.length &&
+        Number.isFinite(Number(entry.savedAt)) && now - Number(entry.savedAt) < 30 * 24 * 60 * 60 * 1000 &&
+        Number(entry.radius) >= radius &&
+        (cityKey ? entry.cityKey === cityKey : entry.positionSource === "device" && entry.position &&
+          distance(position, entry.position) <= 1));
+      matches.sort((a,b) => Number(b.savedAt) - Number(a.savedAt));
+      const entry = matches[0];
+      if (!entry) return null;
+      const stores = entry.stores.map(normalizeStore).filter(Boolean);
+      return stores.length ? { ...entry, stores } : null;
+    } catch { return null; }
+  };
+  const saveLocalStoreSnapshot = (stores, position, radius) => {
+    const city = activePositionSource === "city" ? cleanText(cityInput.value, 100) : "";
+    const cityKey = normalizeLocality(city);
+    const snapshot = {
+      city, cityKey, position: { lat: position.lat, lon: position.lon },
+      positionSource: activePositionSource, radius, savedAt: Date.now(),
+      stores: stores.slice(0, 250).map(({ id, name, brand, address, lat, lon, osm_url, type, opening_hours }) =>
+        ({ id, name, brand, address, lat, lon, osm_url, type, opening_hours }))
+    };
+    try {
+      const current = JSON.parse(localStorage.getItem(localStoresKey) || "[]");
+      const rows = Array.isArray(current) ? current.filter(x => !(x && x.cityKey === cityKey &&
+        (cityKey || x.positionSource === activePositionSource))) : [];
+      rows.push(snapshot);
+      localStorage.setItem(localStoresKey, JSON.stringify(rows.slice(-12)));
+      localStorage.setItem("spesafacile-store-map-v1", JSON.stringify({
+        city, position: snapshot.position, positionSource: activePositionSource,
+        savedAt: snapshot.savedAt, stores: snapshot.stores
+      }));
+    } catch {}
+  };
   const showMapNote = message => { mapNote.hidden = !message; mapNote.textContent = message || ""; };
   const initMap = position => {
     if (!map) {
@@ -45,23 +85,14 @@
     userMarker=L.circleMarker([position.lat,position.lon],{radius:9,color:"#fff",weight:3,fillColor:"#16834b",fillOpacity:1}).addTo(map).bindPopup("Posizione di ricerca");
     activePosition=position;
   };
-  const renderStores = stores => {
+  const renderStores = (stores, { persist = true, radius = Number(radiusInput.value) || 5000 } = {}) => {
     list.replaceChildren();
     lastStores=stores.slice();
     if(!stores.length){
       const empty=document.createElement("p");empty.className="stores-empty";empty.textContent="Nessun supermercato trovato in questo raggio. Prova ad allargarlo.";list.append(empty);return;
     }
     stores.forEach(s=>s.distanceKm=distance(activePosition,s)); stores.sort((a,b)=>a.distanceKm-b.distanceKm);
-    try {
-      localStorage.setItem("spesafacile-store-map-v1", JSON.stringify({
-        city: activePositionSource === "city" ? cleanText(cityInput.value, 100) : "",
-        position: { lat: activePosition.lat, lon: activePosition.lon },
-        positionSource: activePositionSource,
-        savedAt: Date.now(),
-        stores: stores.slice(0, 250).map(({ id, name, brand, address, lat, lon, osm_url }) => ({ id, name, brand, address, lat, lon, osm_url }))
-      }));
-    } catch {}
-    stores.forEach(store=>{
+    if (persist && activePosition) saveLocalStoreSnapshot(stores, activePosition, radius);\n    stores.forEach(store=>{
       const marker=L.marker([store.lat,store.lon]).addTo(markers);
       const popup=document.createElement("div"),title=document.createElement("strong"),detail=document.createElement("div"),route=document.createElement("a");
       title.textContent=store.name;
@@ -87,31 +118,59 @@
   const loadStores=async (position, {keepPrevious=true,source="city"}={})=>{
     const previousPosition=activePosition;
     const previousStores=lastStores.slice();
-    lastAction=()=>loadStores(position);
-    if(!keepPrevious || !lastStores.length) list.replaceChildren();
-    activePositionSource=source;initMap(position);say("Cerco i supermercati nei dintorni…");showMapNote("");
+    lastAction=()=>loadStores(position,{source});
+    activePositionSource=source;
+    const selectedRadius=Number(radiusInput.value)||5000;
+    const radius=[2000,5000,10000,15000].includes(selectedRadius)?selectedRadius:5000;
+    const city=source==="city"?cleanText(cityInput.value,100):"";
+    const localSnapshot=readLocalStoreSnapshot(position,city,radius);
+    initMap(position);
+    if(localSnapshot){
+      renderStores(localSnapshot.stores,{persist:false,radius});
+      const savedAt=localSnapshot.savedAt?new Date(localSnapshot.savedAt).toLocaleString("it-IT"):"data non disponibile";
+      say("Elenco salvato · "+localSnapshot.stores.length+" punti vendita · aggiornato il "+savedAt+". Provo a recuperare dati più recenti.","warning",true);
+    }else if(previousStores.length && previousPosition && keepPrevious){
+      initMap(previousPosition);renderStores(previousStores,{persist:false,radius});
+      initMap(position);
+      say("Mantengo visibili i risultati precedenti mentre cerco i negozi per la nuova località…","warning",true);
+    }else{
+      say("Cerco i supermercati nei dintorni…");
+    }
+    showMapNote("");
     try{
-      const selectedRadius=Number(radiusInput.value)||5000;
-      const radius=[2000,5000,10000,15000].includes(selectedRadius)?selectedRadius:5000;
-      const response=await fetch("/api/stores?lat="+encodeURIComponent(position.lat)+"&lon="+encodeURIComponent(position.lon)+"&radius="+radius,{cache:"no-store",signal:AbortSignal.timeout(15000)});
+      const response=await fetch("/api/stores?lat="+encodeURIComponent(position.lat)+"&lon="+encodeURIComponent(position.lon)+"&radius="+radius,{cache:"no-store",signal:AbortSignal.timeout(40000)});
       if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("response");
       const data=await response.json();
-      if(!response.ok||!data||typeof data!=="object")throw new Error("stores");
-      renderStores(data.stores);
-      const time=data.retrieved_at?new Date(data.retrieved_at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"";
+      if(!response.ok||!data||typeof data!=="object"||!Array.isArray(data.stores))throw new Error("stores");
       if(data.fallback){
-        say("Mostro "+(data.count||0)+" punti vendita salvati in precedenza. Dati non aggiornati: "+(data.fallback_message||"fonte temporaneamente non disponibile"),"warning",true);
-      }else{
+        if(data.stores.length)renderStores(data.stores,{persist:false,radius});
+        const cachedAt=data.cached_at?new Date(data.cached_at).toLocaleString("it-IT"):"data non disponibile";
+        say("Elenco salvato da OpenStreetMap · "+(data.count||0)+" punti vendita · ultimo aggiornamento: "+cachedAt+". Tocca Riprova per aggiornare.","warning",true);
+      }else if(data.stores.length){
+        renderStores(data.stores,{persist:true,radius});
+        const time=data.retrieved_at?new Date(data.retrieved_at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"";
         say((data.count||0)+" punti vendita trovati · OpenStreetMap"+(time?" · aggiornati alle "+time:""),"success");
+      }else if(localSnapshot || previousStores.length){
+        say("Nessun nuovo punto vendita restituito. Mantengo l’elenco salvato: puoi allargare il raggio o riprovare.","warning",true);
+      }else{
+        renderStores([],{persist:false,radius});
+        say("Nessun punto vendita trovato nel raggio selezionato. Prova ad allargarlo o riprova.","warning",true);
       }
       setTimeout(()=>map.invalidateSize(),120);
     }catch{
-      const hasPrevious=previousStores.length>0 && previousPosition;
-      if(hasPrevious){activePositionSource=activePositionSource;initMap(previousPosition);renderStores(previousStores);setTimeout(()=>map.invalidateSize(),120);}
-      say("Ricerca temporaneamente non disponibile."+(hasPrevious?" Ho mantenuto sulla mappa e nell’elenco i risultati dell’ultima ricerca riuscita.":" Puoi riprovare o cambiare località."),"error",true);
-      if(!hasPrevious){
-        const note=document.createElement("p");note.className="stores-empty";note.textContent="Non è stato possibile recuperare nuovi punti vendita. Riprova tra poco oppure cerca un’altra città.";list.replaceChildren(note);
+      const fallbackStores=localSnapshot?.stores?.length?localSnapshot.stores:previousStores;
+      const fallbackPosition=localSnapshot?position:(previousPosition||position);
+      if(fallbackStores.length){
+        initMap(fallbackPosition);
+        renderStores(fallbackStores,{persist:false,radius});
+        const sourceLabel=localSnapshot?"Elenco locale salvato":"Ultimo elenco della sessione";
+        say(sourceLabel+" · "+fallbackStores.length+" punti vendita. Il servizio esterno non risponde: tocca Riprova per aggiornare.","warning",true);
+        showMapNote("Stai visualizzando dati salvati, non un aggiornamento in tempo reale. Controlla indirizzi e disponibilità prima di partire.");
+      }else{
+        say("Il servizio esterno non risponde e non ci sono ancora risultati salvati per questa località. Tocca Riprova o cambia città.","error",true);
+        const note=document.createElement("p");note.className="stores-empty";note.textContent="Non abbiamo ancora un elenco salvato per questa zona. Puoi riprovare: la ricerca usa più server OpenStreetMap in sequenza.";list.replaceChildren(note);
       }
+      setTimeout(()=>map.invalidateSize(),120);
     }
   };
   const locate=()=>{
