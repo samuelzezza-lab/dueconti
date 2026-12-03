@@ -158,7 +158,8 @@ export default {
       "guide-spesa-settimanale",
       "guide-discount-supermercati",
       "guide-etichette-scadenze",
-      "consigli-faq"
+      "consigli-faq",
+      "quanto-costa-il-piatto"
     ]);
     let cleanPath = url.pathname;
     while (cleanPath.length > 1 && cleanPath.endsWith("/")) cleanPath = cleanPath.slice(0, -1);
