@@ -15,7 +15,7 @@
     status.className = "stores-status" + (kind ? " " + kind : "");
     retryBtn.hidden = !retry;
   };
-  const cleanText = (value, max = 180) => typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\\s+/g, " ").trim().slice(0, max) : "";
+  const cleanText = (value, max = 180) => typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : "";
   const validPoint = value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)) && Math.abs(Number(value)) <= 180;
   const normalizeStore = store => {
     if (!store || typeof store !== "object" || !validPoint(store.lat) || !validPoint(store.lon) || Math.abs(Number(store.lat)) > 90) return null;
