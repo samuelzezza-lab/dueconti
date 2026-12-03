@@ -698,3 +698,26 @@ html,body{max-width:100%;overflow-x:hidden}
  .basket-item>label input[type=checkbox]{width:22px;height:22px;min-width:22px;min-height:22px;accent-color:#087333}
  .basket-item label.checked span{text-decoration:line-through;color:#66776a}
 }
+
+
+/* Ricette & Consigli: lettura editoriale e ingredienti collegati al carrello */
+.editorial-content.recipe-article{max-width:860px;margin-inline:auto}
+.recipe-article p,.recipe-article li{font-size:16px;line-height:1.75}
+.recipe-article h2{margin-top:30px;line-height:1.3}
+.recipe-facts{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0;padding:14px;border:1px solid #dce9dd;border-radius:12px;background:#f5faf5}
+.recipe-facts span{padding:5px 9px;border-radius:8px;background:#fff;color:#254631;font-size:14px}
+.recipe-ingredients{margin:30px 0 12px;padding:20px;border:1px solid #cfe2d1;border-radius:16px;background:#f4faf4}
+.recipe-ingredients h2{margin:0 0 8px}
+.recipe-ingredients ul{padding-left:22px}
+.recipe-add-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 18px;border:0;border-radius:10px;background:#075f32;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+.recipe-add-button:hover{background:#064b2e}
+.recipe-cart-hint{margin:10px 0 0;font-weight:700}
+.recipe-cart-hint a{color:#075f32}
+.editorial-content .guide-index a{min-height:74px}
+@media(max-width:650px){
+ .recipe-article{padding-inline:14px}
+ .recipe-article p,.recipe-article li{font-size:16px}
+ .recipe-facts{display:grid;grid-template-columns:1fr;gap:6px}
+ .recipe-add-button{width:100%;min-height:50px}
+ .recipe-ingredients{padding:15px}
+}
