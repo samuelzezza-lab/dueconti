@@ -278,6 +278,120 @@ async function nearbyStores(request, env) {
   });
 }
 
+
+const BRAND_STORE_CACHE_TTL_SECONDS = 12 * 60 * 60;
+
+function normalizeBrandMatch(value) {
+  return normalizeCachePart(value).replace(/\b(s\.?r\.?l\.?|s\.?p\.?a\.?|italia|italy)\b/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function brandStoreMatches(store, requestedBrand) {
+  const wanted = normalizeBrandMatch(requestedBrand);
+  if (!wanted) return false;
+  const candidates = [store.brand, store.name].map(normalizeBrandMatch).filter(Boolean);
+  return candidates.some(candidate => candidate === wanted ||
+    candidate.startsWith(wanted + " ") || candidate.includes(" " + wanted + " ") ||
+    candidate.endsWith(" " + wanted));
+}
+
+function brandStoreCacheKey(brand, city) {
+  return new Request("https://spesafacile-cache.invalid/stores-by-brand/" +
+    encodeURIComponent(normalizeCachePart(city)) + "/" +
+    encodeURIComponent(normalizeBrandMatch(brand)));
+}
+
+async function storesByBrand(request) {
+  const url = new URL(request.url);
+  const brand = cleanText(url.searchParams.get("brand") || "", 80);
+  const city = cleanText(url.searchParams.get("city") || "", 100);
+  if (brand.length < 2 || city.length < 2 || /[<>]/.test(brand + city)) {
+    return json({ error: "invalid_search", message: "Inserisci un'insegna e una città valide." }, 400, { "Cache-Control": "no-store" });
+  }
+  const key = brandStoreCacheKey(brand, city);
+  const cache = caches.default;
+  try {
+    const cached = await cache.match(key);
+    if (cached) {
+      const payload = await cached.json();
+      const age = Date.now() - Number(payload.cached_at || 0);
+      if (age >= 0 && age < BRAND_STORE_CACHE_TTL_SECONDS * 1000 && Array.isArray(payload.stores)) {
+        return json({ ...payload, cache_hit: true, cache_age_seconds: Math.floor(age / 1000) }, 200, {
+          "Cache-Control": "no-store", "X-SpesaFacile-Store-Cache": "HIT"
+        });
+      }
+    }
+  } catch {}
+
+  try {
+    const target = new URL("https://nominatim.openstreetmap.org/search");
+    target.searchParams.set("q", city + ", Italia");
+    target.searchParams.set("format", "jsonv2");
+    target.searchParams.set("addressdetails", "1");
+    target.searchParams.set("limit", "5");
+    const geoResponse = await fetch(target, {
+      headers: { "Accept": "application/json", "User-Agent": "SpesaFacile/1.0 (store search)" },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!geoResponse.ok) throw new Error("geocode");
+    const places = await geoResponse.json();
+    if (!Array.isArray(places) || !places.length) {
+      return json({ error: "city_not_found", message: "Non abbiamo trovato questa città." }, 404, { "Cache-Control": "no-store" });
+    }
+    const place = places.find(item => item.osm_type === "relation" || item.osm_type === "way");
+    if (!place) {
+      return json({ error: "area_not_found", message: "Non troviamo il confine amministrativo della città. Prova con il nome del comune." }, 422, { "Cache-Control": "no-store" });
+    }
+    const osmId = Number(place.osm_id);
+    if (!Number.isSafeInteger(osmId) || osmId <= 0) throw new Error("area_id");
+    const areaId = osmId + (place.osm_type === "relation" ? 3600000000 : 2400000000);
+    const escaped = brand.replace(/[.*+?^$(){}|[\]\\]/g, "\\async function geocode(request) {");
+    const shopFilter = '["shop"~"supermarket|hypermarket|convenience|discount|grocery"]';
+    const brandFilter = '["brand"~"' + escaped + '",i]';
+    const nameFilter = '["name"~"' + escaped + '",i]';
+    const operatorFilter = '["operator"~"' + escaped + '",i]';
+    const query = '[out:json][timeout:20];area(' + areaId + ')->.searchArea;(nwr' + shopFilter + brandFilter + '(area.searchArea);nwr' + shopFilter + nameFilter + '(area.searchArea);nwr' + shopFilter + operatorFilter + '(area.searchArea););out center tags 5000;';
+    const endpoints = [
+      "https://overpass-api.de/api/interpreter",
+      "https://overpass.kumi.systems/api/interpreter",
+      "https://overpass.private.coffee/api/interpreter"
+    ];
+    let elements = null;
+    for (const endpoint of endpoints) {
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Accept": "application/json" },
+          body: "data=" + encodeURIComponent(query),
+          signal: AbortSignal.timeout(12000)
+        });
+        if (!response.ok) continue;
+        const data = await response.json();
+        if (Array.isArray(data?.elements)) { elements = data.elements; break; }
+      } catch {}
+    }
+    if (!elements) throw new Error("overpass");
+    const unique = new Map();
+    for (const item of elements.slice(0, 5000)) {
+      const store = normalizeStore(item);
+      if (!store || !brandStoreMatches(store, brand)) continue;
+      store.source = "OpenStreetMap";
+      const identity = store.id || store.lat.toFixed(5) + "," + store.lon.toFixed(5);
+      if (!unique.has(identity)) unique.set(identity, store);
+    }
+    const stores = [...unique.values()].slice(0, 250);
+    const payload = {
+      stores, count: stores.length, brand, city,
+      source: "OpenStreetMap", retrieved_at: new Date().toISOString(), cached_at: Date.now()
+    };
+    try {
+      await cache.put(key, json(payload, 200, { "Cache-Control": "public, max-age=600" }).clone());
+    } catch {}
+    return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Store-Source": "OpenStreetMap" });
+  } catch {
+    return json({ error: "store_search_unavailable", message: "La ricerca dei punti vendita non è disponibile in questo momento. Riprova tra poco." }, 502, { "Cache-Control": "no-store" });
+  }
+}
+
 async function geocode(request) {
   const q = cleanText(new URL(request.url).searchParams.get("q") || "", 100);
   if (q.length < 2 || /[<>]/.test(q)) return json({ error: "invalid_query", message: "Inserisci una città o un indirizzo valido." }, 400, { "Cache-Control": "no-store" });
@@ -561,6 +675,7 @@ export default {
     const url = new URL(request.url);
     let response;
     if (url.pathname === "/api/stores" && request.method === "GET") response = await nearbyStores(request, env);
+    else if (url.pathname === "/api/stores-by-brand" && request.method === "GET") response = await storesByBrand(request);
     else if (url.pathname === "/api/geocode" && request.method === "GET") response = await geocode(request);
     else if (url.pathname === "/api/open-prices" && request.method === "GET") response = await openPrices(request);
     else if (url.pathname === "/api/offers") {
