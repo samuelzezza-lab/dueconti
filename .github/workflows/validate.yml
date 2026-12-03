@@ -237,7 +237,7 @@ jobs:
             if (!worker.includes(feature)) throw new Error('Fallback/retry Overpass mancante: ' + feature);
           }
 
-          for (const feature of ['spesafacile-user-prices-v1', 'saveUserPrice', 'getSavedUserPrice', 'Prezzo inserito da te', 'Segnalato da te', 'Totale con prezzi disponibili']) {
+          for (const feature of ['spesafacile-user-prices-v1', 'saveUserPrice', 'getSavedUserPrice', 'Prezzo inserito da te', 'Segnalato da te', 'Spesa divisa: prezzo più basso per ogni prodotto']) {
             if (!app.includes(feature)) throw new Error('Secondo canale prezzi nel carrello mancante: ' + feature);
           }
           for (const feature of ['reported-price-fields', 'reported_product', 'reported_city', 'reported_price']) {
