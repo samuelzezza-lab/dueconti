@@ -295,7 +295,7 @@ function brandStoreMatches(store, requestedBrand) {
 }
 
 function brandStoreCacheKey(brand, city) {
-  return new Request("https://spesafacile-cache.invalid/stores-by-brand/" +
+  return new Request("https://spesafacile-cache.invalid/stores-by-brand-v2/" +
     encodeURIComponent(normalizeCachePart(city)) + "/" +
     encodeURIComponent(normalizeBrandMatch(brand)));
 }
@@ -362,54 +362,6 @@ async function storesByBrand(request, env) {
     return json({ stores: [], count: 0, brand, city, source: "Google Maps", fallback: true, fallback_url: fallbackUrl }, 200, {
       "Cache-Control": "no-store", "X-SpesaFacile-Fallback": "Google-Maps"
     });
-  }
-}
-
-async function geocode(request) {");
-    const shopFilter = '["shop"~"supermarket|hypermarket|convenience|discount|grocery"]';
-    const brandFilter = '["brand"~"' + escaped + '",i]';
-    const nameFilter = '["name"~"' + escaped + '",i]';
-    const operatorFilter = '["operator"~"' + escaped + '",i]';
-    const query = '[out:json][timeout:20];area(' + areaId + ')->.searchArea;(nwr' + shopFilter + brandFilter + '(area.searchArea);nwr' + shopFilter + nameFilter + '(area.searchArea);nwr' + shopFilter + operatorFilter + '(area.searchArea););out center tags 5000;';
-    const endpoints = [
-      "https://overpass-api.de/api/interpreter",
-      "https://overpass.kumi.systems/api/interpreter",
-      "https://overpass.private.coffee/api/interpreter"
-    ];
-    let elements = null;
-    for (const endpoint of endpoints) {
-      try {
-        const response = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "Accept": "application/json" },
-          body: "data=" + encodeURIComponent(query),
-          signal: AbortSignal.timeout(12000)
-        });
-        if (!response.ok) continue;
-        const data = await response.json();
-        if (Array.isArray(data?.elements)) { elements = data.elements; break; }
-      } catch {}
-    }
-    if (!elements) throw new Error("overpass");
-    const unique = new Map();
-    for (const item of elements.slice(0, 5000)) {
-      const store = normalizeStore(item);
-      if (!store || !brandStoreMatches(store, brand)) continue;
-      store.source = "OpenStreetMap";
-      const identity = store.id || store.lat.toFixed(5) + "," + store.lon.toFixed(5);
-      if (!unique.has(identity)) unique.set(identity, store);
-    }
-    const stores = [...unique.values()].slice(0, 250);
-    const payload = {
-      stores, count: stores.length, brand, city,
-      source: "OpenStreetMap", retrieved_at: new Date().toISOString(), cached_at: Date.now()
-    };
-    try {
-      await cache.put(key, json(payload, 200, { "Cache-Control": "public, max-age=600" }).clone());
-    } catch {}
-    return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Store-Source": "OpenStreetMap" });
-  } catch {
-    return json({ error: "store_search_unavailable", message: "La ricerca dei punti vendita non è disponibile in questo momento. Riprova tra poco." }, 502, { "Cache-Control": "no-store" });
   }
 }
 
