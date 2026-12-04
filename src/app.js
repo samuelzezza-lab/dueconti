@@ -176,6 +176,8 @@ function parseUnitMeasure(size){
  return {amount,unit};
 }
 function unitPriceInfo(item){
+ const supplied=Number(item?.unit_price),suppliedLabel=String(item?.unit_price_label||item?.unit_label||"").toLocaleLowerCase("it");
+ if(Number.isFinite(supplied)&&supplied>0){const unit=suppliedLabel.includes("/kg")||suppliedLabel.includes("€/kg")?"kg":suppliedLabel.includes("/l")||suppliedLabel.includes("€/l")?"l":suppliedLabel.includes("pezzo")||suppliedLabel.includes("/pz")?"pz":"";if(unit)return {amount:1,unit,price:supplied}}
  const size=val(item,["size","format","formatted_size","weight","volume","quantity_description"]);
  const measure=parseUnitMeasure(size),price=parsePrice(val(item,["price_eur","price","offer_price","current_price","amount","bestPrice"]));
  if(!measure||price===null||price<=0||!Number.isFinite(price/measure.amount))return null;
@@ -312,7 +314,7 @@ function appendPriceFallbackCard(target,query,city,normalData){
  save.addEventListener("click",()=>{if(!saveUserPrice(query,city,retailer.value,price.value,"manual",format.value)){toast("Inserisci un prezzo valido tra 0,01 € e 10.000 €.");price.focus();return}toast("Prezzo locale salvato su questo dispositivo.");article.remove();appendPriceFallbackCard(target,query,city,normalData)});
  fields.append(price,retailer,format,save);info.append(fields);
  const actions=document.createElement("div");actions.className="offer-actions";
- const badge=document.createElement("span");badge.className="source-badge";badge.textContent=normal?"PREZZO NORMALE":(saved?"PREZZO LOCALE":"INSERIMENTO MANUALE");
+ const badge=document.createElement("span");badge.className="source-badge"+(normal?" source-badge-neutral":"");badge.textContent=normal?"PREZZO NORMALE":(saved?"PREZZO LOCALE":"INSERIMENTO MANUALE");
  const add=document.createElement("button");add.type="button";add.className="add-offer";add.textContent="+ Carrello";add.addEventListener("click",()=>addItem(query));
  const report=document.createElement("button");report.type="button";report.className="offer-report-button";report.textContent="Segnala prezzo";report.addEventListener("click",()=>openPriceReportModal(query,city,saved?.retailer||normal?.store||"",saved?.price||normal?.price||"",saved?.format||normal?.format||""));
  actions.append(badge,add,report);article.append(info,actions);target.append(article);
