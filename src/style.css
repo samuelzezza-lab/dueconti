@@ -875,3 +875,7 @@ body[data-page="offerte"] .offer-secondary-toggle{grid-column:1/-1}
  body[data-page="offerte"] .workspace{padding-top:14px}
  body[data-page="offerte"] .offer-filter-row{grid-template-columns:1fr}
 }
+
+.offers-page-title{margin:0 0 12px}
+.offers-page-title h1{margin:0;color:#0f172a;font-size:clamp(23px,2.4vw,30px);letter-spacing:-.7px}
+.offers-page-title p{margin:4px 0 0;color:#475569;font-size:13px}
