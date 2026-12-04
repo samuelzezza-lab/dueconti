@@ -59,10 +59,10 @@
    return;
   }
   try{
-   const ref=document.referrer?new URL(document.referrer):null;
-   if(history.length>1&&ref&&ref.origin===location.origin){history.back();return}
+   if(history.length>1){history.back();return}
   }catch{}
-  location.assign("/");
+  if(location.pathname!=="/")location.assign("/");
+  else back.disabled=true;
  });
  document.body.append(back);
  const navStyle=document.createElement("style");
