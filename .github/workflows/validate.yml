@@ -244,6 +244,15 @@ jobs:
             if (!app.includes(feature)) throw new Error('Gerarchia card prodotto mancante: ' + feature);
           }
           if (!stores.includes('L.markerClusterGroup') || !stores.includes('(" "+normalizeLocality([store.brand,store.name].filter(Boolean).join(" "))+" ").includes(" "+brandKey+" ")')) throw new Error('Clustering o filtro rigoroso per insegna mancante');
+          for (const feature of ['const BRAND_STORE_CACHE_TTL_SECONDS = 45 * 60','maxResultCount: 20','!brandStoreMatches({ name }, brand)']) {
+            if (!worker.includes(feature)) throw new Error('Cache Google Places o filtro insegna lato Worker mancante: ' + feature);
+          }
+          for (const feature of ['const brandCacheTtl = 45 * 60 * 1000','spesafacile-brand-store-cache-v1','setTimeout(searchBrand,350)','setTimeout(()=>{if(cleanText(brandInput?.value||"",80).length>=2)searchBrand();else searchPlace();},350)','distance(center, store) <= radius / 1000','.sort((a, b) => a.distanceKm - b.distanceKm)','lastBrandSearchState','showStoreSkeleton','/api/geocode?q=']) {
+            if (!stores.includes(feature)) throw new Error('Cache locale, debounce o filtro raggio punti vendita mancante: ' + feature);
+          }
+          for (const feature of ['.store-skeleton','store-skeleton-shimmer']) {
+            if (!read('src/style.css').includes(feature)) throw new Error('Skeleton caricamento mappa mancante: ' + feature);
+          }
           if (!storePage.includes('leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js') || !storePage.includes('MarkerCluster.Default.css')) throw new Error('Asset Leaflet MarkerCluster mancanti');
           if (!compliance.includes('body{padding-top:68px!important}') || !compliance.includes('position:fixed;top:12px;left:12px;z-index:1001')) throw new Error('Fascia superiore e pulsante Indietro non allineati');
           console.log('Home, offerte, carrello, mappa, calcolatore, contatti, cookie e guide: OK');
