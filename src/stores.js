@@ -28,6 +28,58 @@
   };
   const distance = (a, b) => { const r=6371, rad=n=>n*Math.PI/180, dLat=rad(b.lat-a.lat), dLon=rad(b.lon-a.lon), x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2; return 2*r*Math.asin(Math.sqrt(x)); };
   const normalizeLocality = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
+  const brandCacheKey = "spesafacile-brand-store-cache-v1";
+  const brandCacheTtl = 45 * 60 * 1000;
+  const brandMemoryCache = new Map();
+  let lastBrandSearchState = null, cityDebounce = null, brandDebounce = null;
+  const readBrandCache = key => {
+    const memory = brandMemoryCache.get(key);
+    if (memory && Date.now() - memory.savedAt < brandCacheTtl) return memory;
+    try {
+      const rows = JSON.parse(localStorage.getItem(brandCacheKey) || "{}");
+      const entry = rows && rows[key];
+      if (entry && Array.isArray(entry.stores) && Date.now() - Number(entry.savedAt) < brandCacheTtl) {
+        brandMemoryCache.set(key, entry);
+        return entry;
+      }
+    } catch {}
+    return null;
+  };
+  const saveBrandCache = (key, entry) => {
+    brandMemoryCache.set(key, entry);
+    try {
+      const rows = JSON.parse(localStorage.getItem(brandCacheKey) || "{}");
+      const safeRows = rows && typeof rows === "object" ? rows : {};
+      for (const [savedKey, saved] of Object.entries(safeRows)) if (!saved || Date.now() - Number(saved.savedAt) >= brandCacheTtl) delete safeRows[savedKey];
+      safeRows[key] = entry;
+      const keys = Object.keys(safeRows);
+      for (const oldKey of keys.slice(0, Math.max(0, keys.length - 12))) delete safeRows[oldKey];
+      localStorage.setItem(brandCacheKey, JSON.stringify(safeRows));
+    } catch {}
+  };
+  const filterBrandStores = (rawStores, center, radius, brand) => {
+    const brandKey = normalizeLocality(brand);
+    return rawStores.map(normalizeStore).filter(Boolean).filter(store => {
+      const nameKey = normalizeLocality(store.name);
+      const storeBrandKey = normalizeLocality(store.brand);
+      const matchesBrand = (" " + nameKey + " ").includes(" " + brandKey + " ") ||
+        (" " + storeBrandKey + " ").includes(" " + brandKey + " ");
+      return matchesBrand && distance(center, store) <= radius / 1000;
+    }).map(store => ({ ...store, distanceKm: distance(center, store) }))
+      .sort((a, b) => a.distanceKm - b.distanceKm);
+  };
+  const showStoreSkeleton = () => {
+    list.replaceChildren();
+    for (let i = 0; i < 3; i++) {
+      const row = document.createElement("div");
+      row.className = "store-skeleton";
+      const line = document.createElement("span");
+      const subline = document.createElement("i");
+      const secondLine = document.createElement("i");
+      row.append(line, subline, secondLine);
+      list.append(row);
+    }
+  };
   const readLocalStoreSnapshot = (position, city, radius) => {
     try {
       const snapshots = JSON.parse(localStorage.getItem(localStoresKey) || "[]");
@@ -208,37 +260,83 @@
     lastAction=searchBrand;
     if(brand.length<2){say("Inserisci il nome dell'insegna da cercare.","error",true);brandInput?.focus();return;}
     if(city.length<2){say("Inserisci prima la città in cui cercare l'insegna.","error",true);cityInput.focus();return;}
+    const brandKey=normalizeLocality(brand),cityKey=normalizeLocality(city);
+    const cacheKey=brandKey+"|"+cityKey;
     const fallbackUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent((brand+" "+city).trim());
-    say("Cerco "+brand+" in "+city+" con Google Maps…");
+    const cached=readBrandCache(cacheKey);
+    let center=cached?.center;
+    if(!center && activePosition && activePositionSource==="city" && lastStoresCity===cityKey) center={lat:activePosition.lat,lon:activePosition.lon};
+    const applyResults=(rawStores,centerPosition,{fromCache=false,retrievedAt=""}={})=>{
+      const matches=filterBrandStores(rawStores,centerPosition,Number(radiusInput.value)||5000,brand);
+      activePositionSource="city";
+      activePosition=centerPosition;
+      initMap(centerPosition);
+      lastBrandSearchState={brand,city,cityKey,center:centerPosition,stores:rawStores.slice(),retrievedAt};
+      lastStoresCity=cityKey;
+      renderStores(matches,{persist:false,radius:Number(radiusInput.value)||5000});
+      if(matches.length===1) map.setView([matches[0].lat,matches[0].lon],15);
+      else if(matches.length>1) map.fitBounds(L.latLngBounds(matches.map(store=>[store.lat,store.lon])),{padding:[24,24],maxZoom:15});
+      const range=Number(radiusInput.value)/1000;
+      say(matches.length
+        ? matches.length+" punti vendita "+brand+" entro "+String(range).replace(".",",")+" km · "+(fromCache?"cache locale":"Google Places")+(retrievedAt?" · aggiornati alle "+new Date(retrievedAt).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"")
+        : "Nessun punto vendita "+brand+" entro "+String(range).replace(".",",")+" km. Prova ad allargare il raggio.",
+        matches.length?"success":"warning",true);
+      setTimeout(()=>map.invalidateSize(),120);
+    };
+    if(cached?.center && Array.isArray(cached.stores)){
+      applyResults(cached.stores,cached.center,{fromCache:true,retrievedAt:cached.retrievedAt});
+      return;
+    }
+    const hadResults=lastStores.length>0;
+    if(!hadResults) showStoreSkeleton();
+    say("Cerco "+brand+" in "+city+"…");
     showMapNote("");
     try{
+      if(!center){
+        const geoResponse=await fetch("/api/geocode?q="+encodeURIComponent(city),{cache:"no-store",signal:AbortSignal.timeout(10000)});
+        if(!geoResponse.headers.get("content-type")?.includes("application/json"))throw new Error("geocode-response");
+        const geo=await geoResponse.json();
+        if(!geoResponse.ok||!Number.isFinite(Number(geo.lat))||!Number.isFinite(Number(geo.lon)))throw new Error("geocode");
+        center={lat:Number(geo.lat),lon:Number(geo.lon)};
+      }
       const response=await fetch("/api/stores-by-brand?brand="+encodeURIComponent(brand)+"&city="+encodeURIComponent(city),{cache:"no-store",signal:AbortSignal.timeout(15000)});
       if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("response");
       const data=await response.json();
-      if(data?.fallback||!response.ok){window.location.assign(data?.fallback_url||fallbackUrl);return;}
-      const brandKey=normalizeLocality(brand);
-      const matchingStores=(Array.isArray(data.stores)?data.stores:[]).map(normalizeStore).filter(Boolean).filter(store=>(" "+normalizeLocality([store.brand,store.name].filter(Boolean).join(" "))+" ").includes(" "+brandKey+" "));
-      if(!matchingStores.length){say("Nessun punto vendita dell’insegna "+brand+" trovato a "+city+". Prova a verificare il nome o la città.","warning",true);renderStores([],{persist:false});return;}
-      const first=matchingStores[0],position={lat:Number(first.lat),lon:Number(first.lon)};
-      if(!Number.isFinite(position.lat)||!Number.isFinite(position.lon)){window.location.assign(fallbackUrl);return;}
-      activePositionSource="city";initMap(position);
-      renderStores(matchingStores,{persist:false});
-      const bounds=L.latLngBounds(matchingStores.map(store=>[store.lat,store.lon]));
-      map.fitBounds(bounds,{padding:[24,24],maxZoom:14});
-      lastStoresCity=normalizeLocality(city);
-      const time=data.retrieved_at?new Date(data.retrieved_at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"";
-      say(matchingStores.length+" punti vendita "+brand+" trovati a "+city+" · Google Places"+(data.cache_hit?" · cache":"")+(time?" · aggiornati alle "+time:""),"success");
-      setTimeout(()=>map.invalidateSize(),120);
+      if(data?.fallback||!response.ok)throw new Error("places");
+      const rawStores=(Array.isArray(data.stores)?data.stores:[]).map(normalizeStore).filter(Boolean);
+      const entry={savedAt:Date.now(),center,stores:rawStores,retrievedAt:data.retrieved_at||""};
+      saveBrandCache(cacheKey,entry);
+      applyResults(rawStores,center,{retrievedAt:data.retrieved_at||""});
     }catch{
-      window.location.assign(fallbackUrl);
+      const latest=readBrandCache(cacheKey);
+      if(latest?.center && Array.isArray(latest.stores)) applyResults(latest.stores,latest.center,{fromCache:true,retrievedAt:latest.retrievedAt});
+      else {
+        if(!hadResults) list.replaceChildren();
+        say("Ricerca non disponibile al momento. Controlla la città o riprova tra poco.", "error", true);
+        showMapNote("Puoi riprovare senza perdere i criteri di ricerca.");
+      }
     }
   };
 
   retryBtn.addEventListener("click",()=>{if(lastAction)lastAction();else if(activePosition)loadStores(activePosition);else say("Cerca prima una città oppure usa la tua posizione.","error");});
-  locateBtn.addEventListener("click",locate);searchBtn.addEventListener("click",searchPlace);brandSearchBtn?.addEventListener("click",searchBrand);
-  brandInput?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchBrand();}});
-  cityInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();searchPlace();}});
-  radiusInput.addEventListener("change",()=>{if(activePosition)loadStores(activePosition);});
+  locateBtn.addEventListener("click",locate);
+  searchBtn.addEventListener("click",()=>{clearTimeout(cityDebounce);searchPlace();});
+  brandSearchBtn?.addEventListener("click",()=>{clearTimeout(brandDebounce);searchBrand();});
+  brandInput?.addEventListener("input",()=>{clearTimeout(brandDebounce);if(cleanText(brandInput.value,80).length>=2&&cleanText(cityInput.value,100).length>=2)brandDebounce=setTimeout(searchBrand,350);});
+  cityInput.addEventListener("input",()=>{clearTimeout(cityDebounce);if(cleanText(cityInput.value,100).length>=2)cityDebounce=setTimeout(()=>{if(cleanText(brandInput?.value||"",80).length>=2)searchBrand();else searchPlace();},350);});
+  brandInput?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(brandDebounce);searchBrand();}});
+  cityInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(cityDebounce);if(cleanText(brandInput?.value||"",80).length>=2)searchBrand();else searchPlace();}});
+  radiusInput.addEventListener("change",()=>{
+    if(lastBrandSearchState){
+      const state=lastBrandSearchState;
+      const matches=filterBrandStores(state.stores,state.center,Number(radiusInput.value)||5000,state.brand);
+      activePosition=state.center;activePositionSource="city";initMap(state.center);renderStores(matches,{persist:false,radius:Number(radiusInput.value)||5000});
+      if(matches.length===1)map.setView([matches[0].lat,matches[0].lon],15);
+      else if(matches.length>1)map.fitBounds(L.latLngBounds(matches.map(store=>[store.lat,store.lon])),{padding:[24,24],maxZoom:15});
+      say(matches.length?matches.length+" punti vendita "+state.brand+" entro "+(Number(radiusInput.value)/1000)+" km · cache locale":"Nessun punto vendita "+state.brand+" entro "+(Number(radiusInput.value)/1000)+" km. Prova ad allargare il raggio.",matches.length?"success":"warning",true);
+      setTimeout(()=>map.invalidateSize(),120);
+    }else if(activePosition)loadStores(activePosition);
+  });
   const year=document.getElementById("year");if(year)year.textContent=String(new Date().getFullYear());
   if(window.L){initMap({lat:42.5,lon:12.5});map.setZoom(5);say("Scegli una città oppure usa la tua posizione per trovare i negozi vicini.");const params=new URLSearchParams(location.search),requestedCity=params.get("city"),requestedBrand=params.get("brand");if(requestedBrand&&brandInput){brandInput.value=cleanText(requestedBrand,80);if(requestedCity){cityInput.value=cleanText(requestedCity,100);searchBrand();}else{say("Inserisci la città per cercare "+brandInput.value+".");cityInput.focus();}}else if(requestedCity){cityInput.value=cleanText(requestedCity,100);searchPlace();}}
   else {say("La libreria della mappa non è disponibile. L’elenco dei negozi potrà essere caricato dopo una nuova ricerca.","error",true);}
