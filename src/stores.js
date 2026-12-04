@@ -217,7 +217,7 @@
       const data=await response.json();
       if(data?.fallback||!response.ok){window.location.assign(data?.fallback_url||fallbackUrl);return;}
       const brandKey=normalizeLocality(brand);
-      const matchingStores=(Array.isArray(data.stores)?data.stores:[]).map(normalizeStore).filter(Boolean).filter(store=>normalizeLocality([store.brand,store.name].filter(Boolean).join(" ")).includes(brandKey));
+      const matchingStores=(Array.isArray(data.stores)?data.stores:[]).map(normalizeStore).filter(Boolean).filter(store=>(" "+normalizeLocality([store.brand,store.name].filter(Boolean).join(" "))+" ").includes(" "+brandKey+" "));
       if(!matchingStores.length){say("Nessun punto vendita dell’insegna "+brand+" trovato a "+city+". Prova a verificare il nome o la città.","warning",true);renderStores([],{persist:false});return;}
       const first=matchingStores[0],position={lat:Number(first.lat),lon:Number(first.lon)};
       if(!Number.isFinite(position.lat)||!Number.isFinite(position.lon)){window.location.assign(fallbackUrl);return;}
