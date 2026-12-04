@@ -213,8 +213,8 @@ jobs:
           for (const feature of ['async function storesByBrand(request, env)','BRAND_STORE_CACHE_TTL_SECONDS','brandStoreCacheKey','GOOGLE_MAPS_API_KEY','places.googleMapsUri','fallback_url','/api/stores-by-brand']) if (!worker.includes(feature)) throw new Error('Ricerca supermercati per insegna/zona mancante: ' + feature);
           if (worker.slice(worker.indexOf('async function storesByBrand(request, env)'), worker.indexOf('async function geocode(request)')).includes('overpass') || worker.slice(worker.indexOf('async function storesByBrand(request, env)'), worker.indexOf('async function geocode(request)')).includes('nominatim')) throw new Error('La ricerca per insegna deve usare solo Google Places');
           if (!worker.includes('^[\\p{L}\\p{N}\\s&.') || !stores.includes('map.fitBounds(L.latLngBounds')) throw new Error('Validazione insegna o centratura mappa non configurata');
-          for (const feature of ['id="store-brand"','id="store-brand-search"']) if (!read('src/supermercati.html').includes(feature)) throw new Error('Controlli ricerca insegna mancanti: ' + feature);
-          for (const feature of ['const searchBrand=async','/api/stores-by-brand','requestedBrand','brandSearchBtn']) if (!stores.includes(feature)) throw new Error('Collegamento ricerca insegna alla mappa mancante: ' + feature);
+          for (const feature of ['id="store-brand"','id="stores-search-form"','id="stores-confirm"']) if (!read('src/supermercati.html').includes(feature)) throw new Error('Controlli ricerca unificata mancanti: ' + feature);
+          for (const feature of ['const searchBrand=async','/api/stores-by-brand','requestedBrand','searchForm.addEventListener("submit"']) if (!stores.includes(feature)) throw new Error('Collegamento ricerca insegna alla mappa mancante: ' + feature);
           if (!app.includes('Cerca questa insegna sulla mappa') || !app.includes('&brand=')) throw new Error('Link offerta verso la ricerca della relativa insegna mancante');
 
           if (app.includes('GOOGLE_PLACES_API_KEY') || stores.includes('GOOGLE_PLACES_API_KEY')) throw new Error('La chiave Google non deve comparire nel frontend');
@@ -244,11 +244,11 @@ jobs:
             if (!app.includes(feature)) throw new Error('Gerarchia card prodotto mancante: ' + feature);
           }
           if (!stores.includes('L.markerClusterGroup') || !stores.includes('const matchesBrand = (" " + nameKey + " ").includes(" " + brandKey + " ");')) throw new Error('Clustering o filtro rigoroso per insegna mancante');
-          if (!worker.includes('const coordinateMatch = city.match') || !worker.includes('locationBias: { circle:') || !stores.includes('const coordinateSearch=city.length<2&&!!activePosition') || !stores.includes('const searchArea=city||((activePosition.lat.toFixed(4))+","+(activePosition.lon.toFixed(4)))')) throw new Error('Cache e ricerca insegna tramite coordinate non configurate');
+          if (!worker.includes('const coordinateMatch = city.match') || !worker.includes('locationBias: { circle:') || !stores.includes('const coordinateSearch=city.length<2&&!!activePosition') || !stores.includes('const searchArea=city||((activePosition.lat.toFixed(5))+","+(activePosition.lon.toFixed(5)))')) throw new Error('Cache e ricerca insegna tramite coordinate non configurate');
           for (const feature of ['const BRAND_STORE_CACHE_TTL_SECONDS = 45 * 60','maxResultCount: 20','!brandStoreMatches({ name }, brand)']) {
             if (!worker.includes(feature)) throw new Error('Cache Google Places o filtro insegna lato Worker mancante: ' + feature);
           }
-          for (const feature of ['const brandCacheTtl = 45 * 60 * 1000','spesafacile-brand-store-cache-v1','setTimeout(searchBrand,350)','setTimeout(()=>{if(cleanText(brandInput?.value||"",80).length>=2)searchBrand();else searchPlace();},350)','distance(center, store) <= radius / 1000','.sort((a, b) => a.distanceKm - b.distanceKm)','lastBrandSearchState','showStoreSkeleton','/api/geocode?q=']) {
+          for (const feature of ['const brandCacheTtl = 45 * 60 * 1000','spesafacile-brand-store-cache-v1','distance(center, store) <= radius / 1000','.sort((a, b) => a.distanceKm - b.distanceKm)','lastBrandSearchState','showStoreSkeleton','/api/geocode?q=','/api/geocode-suggest?q=','searchForm.requestSubmit()']) {
             if (!stores.includes(feature)) throw new Error('Cache locale, debounce o filtro raggio punti vendita mancante: ' + feature);
           }
           for (const feature of ['.store-skeleton','store-skeleton-shimmer']) {
