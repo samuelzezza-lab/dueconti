@@ -44,6 +44,8 @@ jobs:
           test -s src/guide-spesa-settimanale.html
           test -s src/guide-discount-supermercati.html
           test -s src/guide-etichette-scadenze.html
+          test -s src/guida-raccolta-differenziata.html
+          test -s src/guida-imballaggi-riciclo.html
           test -s src/consigli-faq.html
           test -s src/ricette-cene-fuorisede.html
           test -s src/guida-frigo-anti-spreco.html
@@ -60,7 +62,7 @@ jobs:
         run: |
           node <<'NODE'
           const fs = require('node:fs');
-          const routes = new Set(['chi-siamo','come-funziona','contatti','privacy-policy','cookie-policy','termini-e-condizioni','guide','guide-prezzo-al-chilo','guide-spesa-settimanale','guide-discount-supermercati','guide-etichette-scadenze','consigli-faq','ricette-cene-fuorisede','guida-frigo-anti-spreco','schiscetta-economica','dispensa-salva-cena','fonti','quanto-costa-il-piatto']);
+          const routes = new Set(['chi-siamo','come-funziona','contatti','privacy-policy','cookie-policy','termini-e-condizioni','guide','guide-prezzo-al-chilo','guide-spesa-settimanale','guide-discount-supermercati','guide-etichette-scadenze','guida-raccolta-differenziata','guida-imballaggi-riciclo','consigli-faq','ricette-cene-fuorisede','guida-frigo-anti-spreco','schiscetta-economica','dispensa-salva-cena','fonti','quanto-costa-il-piatto']);
           const files = fs.readdirSync('src').filter(name => name.endsWith('.html') && !['privacy.html','termini.html'].includes(name));
           for (const file of files) {
             const html = fs.readFileSync('src/' + file, 'utf8');
@@ -111,6 +113,8 @@ jobs:
           const compliance = read('src/compliance.js');
           const plate = read('src/quanto-costa-il-piatto.html');
           const plateJs = read('src/piatto.js');
+          for (const file of ['guida-raccolta-differenziata.html','guida-imballaggi-riciclo.html']) { const page=read('src/'+file); if ((page.match(/<h2>/g)||[]).length < 7 || !page.includes('Fonti') || !page.includes('target="_blank"') || page.length < 7000) throw new Error('Guida ambientale incompleta o senza fonti: '+file); }
+          if (!read('src/guide.html').includes('/guida-raccolta-differenziata') || !read('src/guide.html').includes('/guida-imballaggi-riciclo')) throw new Error('Le nuove guide non sono raggiungibili dall’indice editoriale');
           for (const file of ['ricette-cene-fuorisede.html','guida-frigo-anti-spreco.html','schiscetta-economica.html','dispensa-salva-cena.html']) { const page=read('src/'+file); if (!page.includes('Ingredienti necessari') || !page.includes('data-add-ingredients') || !page.includes('<h1')) throw new Error('Contenuto ricetta o CTA ingredienti mancante: '+file); }
           const cards = (home.match(/class="feature-card/g) || []).length;
           if (cards !== 4) throw new Error('La Home deve avere esattamente quattro riquadri cliccabili; trovati: ' + cards);
