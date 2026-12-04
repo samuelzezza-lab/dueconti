@@ -835,3 +835,16 @@ body[data-page="home"] .content-heading{margin-top:24px}
 .store-skeleton i:nth-child(3){width:45%}
 @keyframes store-skeleton-shimmer{0%{background-position:100% 0}100%{background-position:-120% 0}}
 @media(prefers-reduced-motion:reduce){.store-skeleton span,.store-skeleton i{animation:none}}
+
+
+/* Keep the fixed back control clear of the SpesaFacile brand and breadcrumb. */
+@media(min-width:651px){
+ .sidebar{padding-left:clamp(150px,12vw,176px)}
+ .app-topbar{padding-left:clamp(168px,13vw,190px)}
+}
+@media(max-width:1100px) and (min-width:651px){
+ .sidebar{padding-left:150px}
+}
+@media(max-width:650px){
+ .app-topbar{padding-left:158px!important}
+}
