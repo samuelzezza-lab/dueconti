@@ -44,6 +44,13 @@ async function loadPage(url,{push=true,restoreScroll=false}={}){
    for(const attr of [...document.body.attributes])document.body.removeAttribute(attr.name);
    for(const attr of [...next.body.attributes])document.body.setAttribute(attr.name,attr.value);
    document.body.innerHTML=next.body.innerHTML;
+   const reportParams=new URLSearchParams(finalUrl.search),contactForm=document.querySelector("#contact-form");
+   if(contactForm&&reportParams.get("tipo")==="Segnalazione prezzo"){
+    const subject=contactForm.querySelector('[name="subject"]'),fields=document.querySelector("#reported-price-fields");
+    if(subject){subject.value="Segnalazione prezzo";subject.dispatchEvent(new Event("change",{bubbles:true}))}
+    if(fields){fields.hidden=false;for(const [field,param] of [["reported_product","prodotto"],["reported_city","citta"],["reported_retailer","negozio"],["reported_price","prezzo"]]){const input=fields.querySelector('[name="'+field+'"]');if(input&&reportParams.has(param))input.value=reportParams.get(param)}}
+    const message=contactForm.querySelector('[name="message"]');if(message&&!message.value)message.value="Vorrei segnalare un possibile prezzo non aggiornato per questo ingrediente.";
+   }
    persistent.forEach(node=>document.body.append(node));
    const scrim=document.createElement("button");scrim.type="button";scrim.className="nav-scrim";scrim.setAttribute("aria-label","Chiudi il menu");document.body.append(scrim);
    if(push){history.pushState({spa:true},"",finalUrl.href);spaStack.push(finalUrl.pathname+finalUrl.search+finalUrl.hash);saveStack()}
@@ -100,7 +107,16 @@ document.addEventListener("submit",event=>{
   const data=new FormData(form),name=String(data.get("name")||"").trim(),email=String(data.get("email")||"").trim(),subject=String(data.get("subject")||"Altro"),message=String(data.get("message")||"").trim(),status=document.querySelector("#contact-status");
   if(name.length<2||!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(email)||message.length<5){if(status)status.textContent="Controlla nome, email e messaggio.";return}
   if(String(data.get("website")||"").trim()){if(status)status.textContent="Invio non riuscito. Controlla i campi.";return}
-  const body="Nome: "+name+"\nEmail: "+email+"\n\n"+message;
+  let reportDetails="";
+  if(subject==="Segnalazione prezzo"){
+   const product=String(data.get("reported_product")||"").trim(),city=String(data.get("reported_city")||"").trim(),retailer=String(data.get("reported_retailer")||"").trim(),price=Number(String(data.get("reported_price")||"").replace(",","."));
+   if(product.length<2||city.length<2||!Number.isFinite(price)||price<=0||price>10000){if(status)status.textContent="Per segnalare un prezzo inserisci prodotto, città e importo valido.";return;}
+   const normalize=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+   const record={product,productKey:normalize(product),city,cityKey:normalize(city),retailer,retailerKey:normalize(retailer)||"__senza_insegna__",price:Math.round(price*100)/100,source:"reported",createdAt:new Date().toISOString()};
+   try{const existing=JSON.parse(localStorage.getItem("spesafacile-user-prices-v1")||"[]"),cutoff=Date.now()-30*86400000,rows=(Array.isArray(existing)?existing:[]).filter(x=>x&&Date.parse(x.createdAt)>=cutoff&&!(x.productKey===record.productKey&&x.cityKey===record.cityKey&&(x.retailerKey||"__senza_insegna__")===record.retailerKey));rows.push(record);localStorage.setItem("spesafacile-user-prices-v1",JSON.stringify(rows.slice(-200)))}catch{}
+   reportDetails="\n\nPrezzo segnalato: "+product+" | "+city+(retailer?" | "+retailer:"")+" | "+new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(record.price);
+  }
+  const body="Nome: "+name+"\nEmail: "+email+"\n\n"+message+reportDetails;
   if(status)status.textContent="Si aprirà il tuo programma email per completare l’invio.";
   location.href="mailto:contatti@spesameno.it?subject="+encodeURIComponent("[SpesaFacile] "+subject)+"&body="+encodeURIComponent(body);return;
  }
