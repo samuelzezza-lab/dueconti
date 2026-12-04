@@ -108,11 +108,11 @@ jobs:
           const robots=fs.readFileSync('src/robots.txt','utf8');
           const sitemap=fs.readFileSync('src/sitemap.xml','utf8');
           if(!robots.includes('Disallow: /api/')||!robots.includes('https://prezzospesa.it/sitemap.xml'))throw new Error('robots.txt non configurato correttamente');
-          const sitemapUrls=[...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map(m=>m[1]);
+          const sitemapUrls=sitemap.split('<loc>').slice(1).map(item=>item.split('</loc>')[0]);
           if(sitemapUrls.length<20||new Set(sitemapUrls).size!==sitemapUrls.length)throw new Error('Sitemap incompleta o con URL duplicati');
           if(sitemapUrls.some(url=>!url.startsWith('https://prezzospesa.it/')))throw new Error('Sitemap con dominio o protocollo errato');
           for(const file of files){const html=fs.readFileSync('src/'+file,'utf8');const canonical=html.match(/<link rel="canonical" href="([^"]+)"/);if(canonical&&!sitemapUrls.includes(canonical[1]))throw new Error('Canonical non presente nella sitemap: '+file+' -> '+canonical[1]);}
-          if(sitemapUrls.some(url=>/\\/(privacy|termini)(\\.html)?$/.test(url)))throw new Error('Sitemap contiene URL legali duplicati o legacy');
+          if(sitemapUrls.some(url=>url.endsWith('/privacy')||url.endsWith('/privacy.html')||url.endsWith('/termini')||url.endsWith('/termini.html')))throw new Error('Sitemap contiene URL legali duplicati o legacy');
           console.log('Pagine, titoli, refusi, canonical, robots e sitemap: OK');
           NODE
 
