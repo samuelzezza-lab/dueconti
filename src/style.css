@@ -898,3 +898,26 @@ body[data-page="offerte"] .offer-secondary-toggle{grid-column:1/-1}
 .store-place-suggestion:hover,.store-place-suggestion:focus{background:#eef7ef;outline:0}
 @media(max-width:900px){.stores-search-form{grid-template-columns:repeat(2,minmax(0,1fr))}.stores-search-form .stores-place-field{grid-column:1/-1}.stores-confirm{width:100%}}
 @media(max-width:600px){.stores-search-form{grid-template-columns:1fr;padding:14px;gap:11px}.stores-search-form .stores-place-field{grid-column:auto}.stores-search-form .radius-control{width:100%}.stores-confirm{width:100%;height:48px}}
+
+/* Spesa Sotto Casa — Home one-tap nearby offers */
+.nearby-deals-panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 22px;align-items:center;margin:0 0 25px;padding:24px;border:1px solid #cfe5d3;border-radius:18px;background:linear-gradient(120deg,#f0faf1,#fbfdf9);box-shadow:0 8px 24px rgba(34,75,43,.06)}
+.nearby-deals-kicker{font-size:11px;font-weight:800;letter-spacing:1.1px;color:#176b3e}
+.nearby-deals-copy h2{margin:5px 0 6px;font-size:clamp(21px,2.4vw,27px);color:#183d27}
+.nearby-deals-copy p{margin:0;color:#52675a;line-height:1.5;font-size:14px}
+.nearby-deals-actions{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:255px}
+.nearby-radius{display:flex;align-items:center;gap:7px;justify-content:flex-end;font-size:12px;color:#52675a}
+.nearby-radius button{border:1px solid #cbd9ce;border-radius:999px;background:#fff;color:#31543b;padding:7px 12px;font-weight:700;cursor:pointer}
+.nearby-radius button[aria-pressed=true]{background:#dcefe0;border-color:#38834d;color:#14532d}
+.nearby-deals-start{min-height:50px;border:0;border-radius:11px;padding:12px 16px;background:#16803c;color:white;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(22,128,60,.18)}
+.nearby-deals-start span{margin-left:8px}.nearby-deals-start:disabled{opacity:.65;cursor:wait}
+.nearby-deals-status{grid-column:1/-1;margin:0;color:#5a6c5e;font-size:12px;line-height:1.5}
+.nearby-deals-status a{color:#176b3e;font-weight:700}
+.nearby-deals-results{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.nearby-deals-summary,.nearby-deals-empty,.nearby-deals-loading{grid-column:1/-1;margin:0;color:#42594a;font-size:13px}
+.nearby-deal-card{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;padding:14px;border:1px solid #e0e9e1;border-radius:12px;background:#fff}
+.nearby-deal-card h3{margin:0;color:#243b2b;font-size:14px;line-height:1.35}
+.nearby-deal-card strong{font-size:21px;color:#176b3e}
+.nearby-deal-card p,.nearby-deal-card small{margin:0;color:#627064;font-size:12px;line-height:1.4}
+.nearby-deal-kind{align-self:flex-start;border-radius:999px;background:#edf5ee;color:#28633a;padding:4px 8px;font-size:10px;font-weight:800}
+@media(max-width:750px){.nearby-deals-panel{grid-template-columns:1fr;padding:18px;gap:12px}.nearby-deals-actions{min-width:0}.nearby-radius{justify-content:flex-start}.nearby-deals-start{width:100%;min-height:54px;font-size:15px}.nearby-deals-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){.nearby-deals-results{grid-template-columns:1fr}.nearby-deal-card{padding:13px}}
