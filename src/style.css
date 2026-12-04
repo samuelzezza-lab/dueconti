@@ -879,3 +879,22 @@ body[data-page="offerte"] .offer-secondary-toggle{grid-column:1/-1}
 .offers-page-title{margin:0 0 12px}
 .offers-page-title h1{margin:0;color:#0f172a;font-size:clamp(23px,2.4vw,30px);letter-spacing:-.7px}
 .offers-page-title p{margin:4px 0 0;color:#475569;font-size:13px}
+
+
+/* Unified supermarket search and fast locality suggestions */
+.stores-search-form{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(120px,.55fr) auto;align-items:end;gap:14px;padding:18px;background:#fff;border:1px solid #e1e9e2;border-radius:16px;box-shadow:0 5px 20px rgba(24,56,35,.045)}
+.stores-search-form .stores-search-row{display:grid;gap:7px;min-width:0}
+.stores-search-form .stores-search-row label,.stores-search-form .radius-control>span{font-size:13px;font-weight:800;color:#294332}
+.stores-search-form input,.stores-search-form select{width:100%;height:46px;min-width:0;padding:0 12px;border:1px solid #d5e0d7;border-radius:10px;background:#fff;color:#203b2a;font:inherit;font-size:14px}
+.stores-search-form input:focus,.stores-search-form select:focus{outline:3px solid rgba(22,131,75,.16);border-color:#16834b}
+.stores-place-field{position:relative}
+.stores-locate{justify-self:start;margin-top:3px;padding:6px 0;border:0;background:transparent;color:#087a3d;font-size:12px;font-weight:800;cursor:pointer}
+.stores-search-form .radius-control{display:grid;gap:7px;width:auto;margin:0}
+.stores-confirm{height:46px;padding:0 18px;border:0;border-radius:10px;background:#138447;color:#fff;font-size:14px;font-weight:850;white-space:nowrap;cursor:pointer;box-shadow:0 3px 8px rgba(19,132,71,.18)}
+.stores-confirm:hover{background:#0d713a}
+.store-place-suggestions{position:absolute;z-index:1002;top:calc(100% - 24px);left:0;right:0;display:grid;max-height:260px;overflow:auto;padding:5px;border:1px solid #dce6de;border-radius:11px;background:#fff;box-shadow:0 12px 28px rgba(20,45,28,.15)}
+.store-place-suggestions[hidden]{display:none}
+.store-place-suggestion{padding:10px 11px;border:0;border-radius:7px;background:#fff;color:#263b2c;text-align:left;font-size:13px;line-height:1.35;cursor:pointer}
+.store-place-suggestion:hover,.store-place-suggestion:focus{background:#eef7ef;outline:0}
+@media(max-width:900px){.stores-search-form{grid-template-columns:repeat(2,minmax(0,1fr))}.stores-search-form .stores-place-field{grid-column:1/-1}.stores-confirm{width:100%}}
+@media(max-width:600px){.stores-search-form{grid-template-columns:1fr;padding:14px;gap:11px}.stores-search-form .stores-place-field{grid-column:auto}.stores-search-form .radius-control{width:100%}.stores-confirm{width:100%;height:48px}}
