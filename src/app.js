@@ -213,8 +213,8 @@ function offerName(item){return String(val(item,["name","product_name","title","
 function classifyOfferMatch(item,query){
  const q=normalizeProductText(query),name=normalizeProductText(offerName(item));
  if(!q||!name)return "other";
- const variants=q==="olio extravergine"?[q,"olio extra vergine"]:[q];
- const matchedQuery=variants.find(variant=>{const escaped=variant.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s+");return new RegExp("(^|\\b)"+escaped+"($|\\b)","i").test(name)});
+ const escaped=q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s+");
+ const matchedQuery=new RegExp("(^|\\b)"+escaped+"($|\\b)","i").test(name)?q:"";
  if(!matchedQuery)return "other";
  const category=normalizeProductText(val(item,["category","category_name","department","family","product_category"])||"");
  const foodQuery=/\b(caffe|caffe macinato|caffe in grani|arance|arancia|uva|mele|pere|banane|fragole|pomodori|patate|carote|insalata)\b/.test(q);
@@ -342,7 +342,6 @@ function renderOffers(items,query,city,data,filtered=false){
  if(data.typical_price?.price_eur!=null){const b=document.createElement("div");b.className="benchmark-card";const label=document.createElement("span");label.textContent="PREZZO TIPICO NEI VOLANTINI";const amount=document.createElement("strong");amount.textContent=money(data.typical_price.price_eur)+(data.typical_price.per?" / "+data.typical_price.per:"");b.append(label,amount);root.append(b)}
  if(!items.length){const empty=document.createElement("div");empty.className="empty-state";const strong=document.createElement("b");strong.textContent=hasAnyResults?"Nessun risultato corrisponde ai filtri selezionati":"Non abbiamo trovato prezzi per questa ricerca";const p=document.createElement("p");p.textContent=hasAnyResults?"Modifica o rimuovi i filtri per visualizzare i prezzi già trovati.":"Puoi segnalare un prezzo normale o un'offerta per questa zona.";empty.append(strong,p);root.append(empty)}
  if(!hasAnyResults)appendPriceFallbackCard(root,query,city,data.open_prices||null);
- else{const normalReport=document.createElement("button");normalReport.type="button";normalReport.className="normal-price-report-shortcut";normalReport.textContent="+ Segnala un prezzo normale";normalReport.addEventListener("click",()=>openPriceReportModal(query,city));root.append(normalReport);}
  const appendOfferCards=(target,entries)=>{const grid=document.createElement("div");grid.className="offer-grid result-grid";const unitRanking=bestUnitOffers(entries);
  entries.slice(0,40).forEach(item=>{
   const card=document.createElement("article");card.className="offer-card";const icon=document.createElement("div");icon.className="offer-icon";icon.textContent="▧";
@@ -376,6 +375,7 @@ function renderOffers(items,query,city,data,filtered=false){
  if(otherItems.length){const other=document.createElement("section");other.className="secondary-offers";const heading=document.createElement("h3");heading.textContent="Altri risultati della fonte";const explain=document.createElement("p");explain.textContent="Questi risultati sono restituiti dalle fonti, ma il nome non coincide in modo esatto con la ricerca: controlla il prodotto prima di confrontarlo.";other.append(heading,explain);appendOfferCards(other,otherItems);root.append(other)}
 
  const note=document.createElement("p");note.className="results-note";note.textContent="Prezzi e disponibilità possono variare per punto vendita. Verifica sempre fonte, date e condizioni prima dell'acquisto.";root.append(note);
+ if(hasAnyResults){const normalReport=document.createElement("button");normalReport.type="button";normalReport.className="normal-price-report-shortcut";normalReport.textContent="+ Segnala un prezzo";normalReport.addEventListener("click",()=>openPriceReportModal(query,city));root.append(normalReport)}
 }
 async function search(form){
  const query=validSearch($("#query",form)?.value,2,70),city=validSearch($("#city",form)?.value,2,60),button=$(".search-btn",form),root=$("#results");
