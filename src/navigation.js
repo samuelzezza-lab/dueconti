@@ -72,7 +72,8 @@ async function loadPage(url,{push=true,restoreScroll=false}={}){
   return true;
  }catch(error){
   if(error?.name==="AbortError")return false;
-  announce(navigator.onLine?"Non è stato possibile aprire questa pagina. Riprova tra poco.":"Sei offline: la pagina attuale e i dati salvati sono rimasti disponibili.");
+  if(!navigator.onLine){announce("Sei offline: la pagina attuale e i dati salvati sono rimasti disponibili.");return false}
+  location.href=target.href;
   return false;
  }
 }
