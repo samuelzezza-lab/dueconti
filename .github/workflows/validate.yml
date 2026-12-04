@@ -243,7 +243,7 @@ jobs:
           for (const feature of ['store.classList.add("offer-store-badge")','unitLine.classList.add("offer-unit-pill")','offer-card-map','+ Carrello']) {
             if (!app.includes(feature)) throw new Error('Gerarchia card prodotto mancante: ' + feature);
           }
-          if (!stores.includes('L.markerClusterGroup') || !stores.includes('normalizeLocality([store.brand,store.name].filter(Boolean).join(" ")).includes(brandKey)')) throw new Error('Clustering o filtro rigoroso per insegna mancante');
+          if (!stores.includes('L.markerClusterGroup') || !stores.includes('(" "+normalizeLocality([store.brand,store.name].filter(Boolean).join(" "))+" ").includes(" "+brandKey+" ")')) throw new Error('Clustering o filtro rigoroso per insegna mancante');
           if (!storePage.includes('leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js') || !storePage.includes('MarkerCluster.Default.css')) throw new Error('Asset Leaflet MarkerCluster mancanti');
           if (!compliance.includes('body{padding-top:68px!important}') || !compliance.includes('position:fixed;top:12px;left:12px;z-index:1001')) throw new Error('Fascia superiore e pulsante Indietro non allineati');
           console.log('Home, offerte, carrello, mappa, calcolatore, contatti, cookie e guide: OK');
