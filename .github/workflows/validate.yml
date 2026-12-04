@@ -23,6 +23,8 @@ jobs:
         run: npm run build
       - name: Controlla sintassi JavaScript
         run: node --check worker.js && node --check src/app.js && node --check src/stores.js && node --check src/compliance.js && node --check src/piatto.js
+      - name: Test deterministici calcolatore ricette
+        run: node tests/recipe-calculator.test.cjs
       - name: Verifica struttura
         run: |
           test -s worker.js
