@@ -22,4 +22,12 @@ const dish=core.calcolaPiatto({nomePiatto:"Pasta",budget:"3,00",ingredienti:[{no
 assert(dish.statoBudget==="dentro"&&close(dish.differenza,2.5),"budget con virgola e differenza devono essere calcolati correttamente");
 assert(core.calcolaCostoIngrediente({nome:"pasta",quantita:0,unita:"g"},{})===null,"quantità zero deve essere rifiutata");
 assert(core.measure("2 x 500 g").amount===1000,"confezione multipla deve essere normalizzata");
-console.log("Recipe calculator core: unità, fallback, prezzi manuali, stime e budget OK");
+const kg=core.calcolaCostoIngrediente({nome:"pasta",quantita:0.15,unita:"kg"},{offerte:[{name:"Pasta",price_eur:2,size:"1 kg",tipo_prezzo:"offerta"}]});
+assert(kg.fonte==="offerta"&&close(kg.costoEsatto,.3),"0,15 kg deve equivalere a 150 g");
+const liters=core.calcolaCostoIngrediente({nome:"latte",quantita:0.25,unita:"l"},{offerte:[{name:"Latte",price_eur:1.6,size:"1 l",tipo_prezzo:"offerta"}]});
+assert(liters.fonte==="offerta"&&close(liters.costoEsatto,.4),"0,25 l deve equivalere a 250 ml");
+const free=core.calcolaCostoIngrediente({nome:"ortaggi dell’orto",quantita:0,unita:"kg"},{ });
+assert(free===null,"quantità zero deve essere rifiutata anche in kg");
+const zeroManual=core.calcolaCostoIngrediente({nome:"raccolto proprio",quantita:1,unita:"pz",prezzoUtente:"0,00"},{ });
+assert(zeroManual.fonte==="tuo_prezzo"&&close(zeroManual.costoEsatto,0),"un prezzo manuale zero valido deve restare un tuo prezzo");
+console.log("Recipe calculator core: unità g/kg/ml/l/pz, fallback, prezzi manuali, stime e budget OK");
