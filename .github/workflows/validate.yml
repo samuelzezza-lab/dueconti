@@ -185,18 +185,21 @@ jobs:
             const actual = matchSandbox.classifyOfferMatch({ name }, query);
             if (actual !== expected) throw new Error('Filtro anti-falso abbinamento: "' + name + '" per "' + query + '" atteso ' + expected + ', ottenuto ' + actual);
           }
-          for (const feature of ['function renderBasketComparison','Totale parziale · ','Manca prezzo per: ','Aggiungi prezzo','normalPrice(item)','Fonte: Prezzi in Vista','function fetchOpenPricesFallback']) { if (!app.includes(feature)) throw new Error('Nuova visualizzazione dei totali parziali/prezzi mancanti assente: ' + feature); }
+          for (const feature of ['function renderBasketComparison','Totale parziale · ','Manca prezzo per: ','Aggiungi prezzo','normalPrice(item)','Rilevato il ','function fetchOpenPricesFallback']) { if (!app.includes(feature)) throw new Error('Nuova visualizzazione dei totali parziali/prezzi mancanti assente: ' + feature); }
           if (!app.includes('classifyOfferMatch(offer,item.name)==="primary"')) throw new Error('Il carrello deve usare solo offerte pertinenti primarie');
           for (const feature of ['const openPricesPromise=fetchOpenPricesFallback(query,city)','Promise.all([pvPromise,openPricesPromise])','url.searchParams.set("query",query)','const reportedRows=reportedPriceOffers(query,city)','const hasAnyResults=filtered?state.lastOffers.length>0:items.length>0','if(!hasAnyResults)appendPriceFallbackCard','normal-price-report-shortcut','+ Segnala un prezzo','Altri risultati della fonte']) {
             if (!app.includes(feature)) throw new Error('Ricerca parallela o visualizzazione offerte completa mancante: ' + feature);
           }
+          if (app.includes('Fonte: Prezzi in Vista') || app.includes('Fonte: Open Prices') || app.includes('textContent="Fonte:')) throw new Error('Le schede prodotto e il carrello non devono mostrare etichette fonte');
+          if (!app.includes('Come raccogliamo i prezzi · Fonti') || !read('src/fonti.html').includes('Nota di trasparenza')) throw new Error('Sezione Fonti e link dai risultati mancanti');
+          if (!read('src/fonti.html').includes('Google Maps') || !read('src/fonti.html').includes('OpenStreetMap') || !read('src/fonti.html').includes('Open Prices / Open Food Facts') || !read('src/fonti.html').includes('Prezzi in Vista') || !read('src/fonti.html').includes('Segnalazioni degli utenti')) throw new Error('Descrizione delle fonti incompleta');
           if (app.includes('Cerco prima le offerte e, se non ci sono, un prezzo normale')) throw new Error('La ricerca non deve più essere sequenziale');
           if (app.includes('q==="olio extravergine"') || app.includes('olio extra vergine')) throw new Error('La ricerca non deve contenere eccezioni specifiche per un singolo prodotto');
           if (!app.includes('if(hasAnyResults){const normalReport=document.createElement("button")') || !app.includes('normalReport.textContent="+ Segnala un prezzo"')) throw new Error('Il pulsante discreto deve comparire in fondo solo quando esistono risultati');
           if (!worker.includes('upstream.searchParams.set("query", query)')) throw new Error('La query originale non viene inoltrata a Prezzi in Vista');
           console.log('Ricerca simultanea delle fonti, query originale Prezzi in Vista, fallback solo con zero risultati e segnalazione discreta: OK');
           console.log('Filtro anti-falso abbinamento: tazzine, aranciata, ciotole/colori e profumi esclusi; alimenti pertinenti mantenuti: OK');
-          for (const feature of ['function applyOfferFilters','function classifyOfferMatch','function sortOfferMatches','Altri risultati che citano','I subtotali parziali includono soltanto','Fonte: Prezzi in Vista','Segnala prezzo','Spesa divisa: prezzo più basso per ogni prodotto']) {
+          for (const feature of ['function applyOfferFilters','function classifyOfferMatch','function sortOfferMatches','Altri risultati che citano','I subtotali parziali includono soltanto','Rilevato il ','Segnala prezzo','Spesa divisa: prezzo più basso per ogni prodotto']) {
             if (!app.includes(feature)) throw new Error('Funzione offerte/carrello mancante: ' + feature);
           }
           if (!worker.includes('fallback: true') || !worker.includes('cache.put(cacheKey')) throw new Error('Cache e fallback offerte non configurati');
