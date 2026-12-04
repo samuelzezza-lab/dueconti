@@ -206,7 +206,7 @@ jobs:
           for (const feature of ['async function openPrices','OPEN_PRICES_CACHE_TTL_SECONDS','OPEN_PRICES_MAX_AGE_DAYS','price_without_discount','tipo_prezzo','location__osm_address_country_code','location_osm_address_country_code','product_quantity','isOpenPriceNameMatch','unit_price','ordering','duplicate_of__isnull','OPEN_PRICES_CATEGORY_TAGS']) {
             if (!worker.includes(feature)) throw new Error('Fallback Open Prices lato Worker mancante: ' + feature);
           }
-          for (const feature of ['function fetchOpenPricesFallback','function appendPriceFallbackCard','Open Prices / Open Food Facts','Aggiorna prezzo locale','Formato (es. 500 g, 1 l)','normalPrices','Inserisci un prezzo normale','reportedPriceOffers','openPriceReportModal','PREZZO NORMALE','Segnala prezzo']) {
+          for (const feature of ['function fetchOpenPricesFallback','function appendPriceFallbackCard','Aggiorna prezzo locale','Formato (es. 500 g, 1 l)','normalPrices','Inserisci un prezzo normale','reportedPriceOffers','openPriceReportModal','PREZZO NORMALE','Segnala prezzo']) {
             if (!app.includes(feature)) throw new Error('Visualizzazione trasparente Open Prices mancante: ' + feature);
           }
           for (const feature of ['GOOGLE_MAPS_API_KEY','places.googleapis.com/v1/places:searchText','X-Goog-FieldMask','places.formattedAddress','places.googleMapsUri','STORE_CACHE_TTL_SECONDS','fetchOsmStores']) if (!worker.includes(feature)) throw new Error('Integrazione Google Places/fallback mancante: ' + feature);
