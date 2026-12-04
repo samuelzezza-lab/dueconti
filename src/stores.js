@@ -22,9 +22,9 @@
   const validPoint = value => value !== null && value !== undefined && value !== "" && Number.isFinite(Number(value)) && Math.abs(Number(value)) <= 180;
   const normalizeStore = store => {
     if (!store || typeof store !== "object" || !validPoint(store.lat) || !validPoint(store.lon) || Math.abs(Number(store.lat)) > 90) return null;
-    let osmUrl = "";
-    try { const parsed = new URL(String(store.osm_url || "")); if (parsed.protocol === "https:" && parsed.hostname === "www.openstreetmap.org" && /^\/(node|way|relation)\/\d+$/.test(parsed.pathname)) osmUrl = parsed.href; } catch {}
-    return { ...store, name: cleanText(store.name, 120) || "Supermercato", brand: cleanText(store.brand, 100), address: cleanText(store.address, 250), opening_hours: cleanText(store.opening_hours, 180), lat: Number(store.lat), lon: Number(store.lon), osm_url: osmUrl || "https://www.openstreetmap.org/" };
+    let googleMapsUri = "";
+    try { const parsed = new URL(String(store.googleMapsUri || "")); if (parsed.protocol === "https:" && (parsed.hostname === "www.google.com" || parsed.hostname === "maps.google.com" || parsed.hostname === "google.com")) googleMapsUri = parsed.href; } catch {}
+    return { ...store, name: cleanText(store.name, 120) || "Supermercato", brand: cleanText(store.brand, 100), address: cleanText(store.address, 250), opening_hours: cleanText(store.opening_hours, 180), lat: Number(store.lat), lon: Number(store.lon), googleMapsUri };
   };
   const distance = (a, b) => { const r=6371, rad=n=>n*Math.PI/180, dLat=rad(b.lat-a.lat), dLon=rad(b.lon-a.lon), x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2; return 2*r*Math.asin(Math.sqrt(x)); };
   const normalizeLocality = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
@@ -113,8 +113,8 @@
       const actions=document.createElement("div");actions.className="store-result-actions";
       const show=document.createElement("button");show.type="button";show.textContent="Vedi sulla mappa";show.addEventListener("click",()=>{map.setView([store.lat,store.lon],17);marker.openPopup();});
       const directions=document.createElement("a");directions.href=route.href;directions.target="_blank";directions.rel="noopener noreferrer";directions.textContent="Indicazioni stradali ↗";
-      const osm=document.createElement("a");osm.href=store.osm_url;osm.target="_blank";osm.rel="noopener noreferrer";osm.textContent="Dati OpenStreetMap ↗";
-      actions.append(show,directions,osm);card.append(heading,address,hours,actions);
+      const maps=document.createElement("a");maps.href=store.googleMapsUri||("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(store.name+" "+store.address));maps.target="_blank";maps.rel="noopener noreferrer";maps.textContent="Apri su Google Maps ↗";
+      actions.append(show,directions,maps);card.append(heading,address,hours,actions);
       card.addEventListener("mouseenter",()=>marker.openPopup());card.addEventListener("focusin",()=>marker.openPopup());
       marker.on("click",()=>card.scrollIntoView({behavior:"smooth",block:"nearest"}));list.append(card);
     });
@@ -208,34 +208,27 @@
     lastAction=searchBrand;
     if(brand.length<2){say("Inserisci il nome dell'insegna da cercare.","error",true);brandInput?.focus();return;}
     if(city.length<2){say("Inserisci prima la città in cui cercare l'insegna.","error",true);cityInput.focus();return;}
-    say("Cerco "+brand+" in "+city+" su OpenStreetMap…");
+    const fallbackUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent((brand+" "+city).trim());
+    say("Cerco "+brand+" in "+city+" con Google Maps…");
     showMapNote("");
     try{
-      const geoResponse=await fetch("/api/geocode?q="+encodeURIComponent(city),{cache:"no-store",signal:AbortSignal.timeout(10000)});
-      if(!geoResponse.headers.get("content-type")?.includes("application/json"))throw new Error("geocode");
-      const geo=await geoResponse.json();
-      if(!geoResponse.ok||!Number.isFinite(Number(geo.lat))||!Number.isFinite(Number(geo.lon)))throw new Error("geocode");
-      const position={lat:Number(geo.lat),lon:Number(geo.lon)};
-      activePositionSource="city";initMap(position);
-      const response=await fetch("/api/stores-by-brand?brand="+encodeURIComponent(brand)+"&city="+encodeURIComponent(city),{cache:"no-store",signal:AbortSignal.timeout(45000)});
+      const response=await fetch("/api/stores-by-brand?brand="+encodeURIComponent(brand)+"&city="+encodeURIComponent(city),{cache:"no-store",signal:AbortSignal.timeout(15000)});
       if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("response");
       const data=await response.json();
-      if(!response.ok)throw new Error(data?.message||"Ricerca non disponibile");
-      if(!Array.isArray(data.stores))throw new Error("risultati non validi");
+      if(data?.fallback||!response.ok){window.location.assign(data?.fallback_url||fallbackUrl);return;}
+      if(!Array.isArray(data.stores)||!data.stores.length){window.location.assign(fallbackUrl);return;}
+      const first=data.stores[0],position={lat:Number(first.lat),lon:Number(first.lon)};
+      if(!Number.isFinite(position.lat)||!Number.isFinite(position.lon)){window.location.assign(fallbackUrl);return;}
+      activePositionSource="city";initMap(position);
       renderStores(data.stores,{persist:false});
-      if(data.stores.length){const bounds=L.latLngBounds(data.stores.map(store=>[store.lat,store.lon]));map.fitBounds(bounds,{padding:[24,24],maxZoom:14});}
+      const bounds=L.latLngBounds(data.stores.map(store=>[store.lat,store.lon]));
+      map.fitBounds(bounds,{padding:[24,24],maxZoom:14});
       lastStoresCity=normalizeLocality(city);
-      if(data.stores.length){
-        const time=data.retrieved_at?new Date(data.retrieved_at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"";
-        say(data.count+" punti vendita "+brand+" trovati a "+city+" · OpenStreetMap"+(data.cache_hit?" · cache":"")+(time?" · aggiornati alle "+time:""),"success");
-      }else{
-        const empty=document.createElement("p");empty.className="stores-empty";empty.textContent="Non abbiamo trovato punti vendita identificati come "+brand+" a "+city+". I dati OpenStreetMap possono essere incompleti.";list.replaceChildren(empty);
-        say("Nessun punto vendita "+brand+" trovato a "+city+". Prova un nome alternativo dell'insegna o controlla la città.","warning",true);
-      }
+      const time=data.retrieved_at?new Date(data.retrieved_at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"";
+      say(data.count+" punti vendita "+brand+" trovati a "+city+" · Google Places"+(data.cache_hit?" · cache":"")+(time?" · aggiornati alle "+time:""),"success");
       setTimeout(()=>map.invalidateSize(),120);
-    }catch(error){
-      const message=error instanceof Error&&error.message&&error.message!=="geocode"&&error.message!=="response"?cleanText(error.message,180):"La ricerca dell'insegna non è disponibile. Controlla la città e riprova.";
-      say(message,"error",true);
+    }catch{
+      window.location.assign(fallbackUrl);
     }
   };
 
