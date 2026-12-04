@@ -61,9 +61,7 @@
     const brandKey = normalizeLocality(brand);
     return rawStores.map(normalizeStore).filter(Boolean).filter(store => {
       const nameKey = normalizeLocality(store.name);
-      const storeBrandKey = normalizeLocality(store.brand);
-      const matchesBrand = (" " + nameKey + " ").includes(" " + brandKey + " ") ||
-        (" " + storeBrandKey + " ").includes(" " + brandKey + " ");
+      const matchesBrand = (" " + nameKey + " ").includes(" " + brandKey + " ");
       return matchesBrand && distance(center, store) <= radius / 1000;
     }).map(store => ({ ...store, distanceKm: distance(center, store) }))
       .sort((a, b) => a.distanceKm - b.distanceKm);
