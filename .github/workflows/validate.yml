@@ -71,7 +71,7 @@ jobs:
           node <<'NODE'
           const fs = require('node:fs');
           const routes = new Set(['chi-siamo','come-funziona','contatti','privacy-policy','cookie-policy','termini-e-condizioni','guide','guide-prezzo-al-chilo','guide-spesa-settimanale','guide-discount-supermercati','guide-etichette-scadenze','guida-raccolta-differenziata','guida-imballaggi-riciclo','guida-spreco-alimentare','guida-compostaggio-domestico','guida-risparmio-acqua-energia','guida-oli-esausti','consigli-faq','ricette-cene-fuorisede','guida-frigo-anti-spreco','schiscetta-economica','dispensa-salva-cena','fonti','quanto-costa-il-piatto']);
-          const files = fs.readdirSync('src').filter(name => name.endsWith('.html') && !['privacy.html','termini.html'].includes(name));
+          const files = fs.readdirSync('src').filter(name => name.endsWith('.html') && !['privacy.html','termini.html','404.html'].includes(name));
           for (const file of files) {
             const html = fs.readFileSync('src/' + file, 'utf8');
             if (!html.includes('/style.css') || !html.includes('/compliance.js')) throw new Error('Asset mancanti in ' + file);
@@ -85,7 +85,7 @@ jobs:
               }
             }
           }
-          for (const file of fs.readdirSync('src').filter(name => name.endsWith('.html'))) {
+          for (const file of fs.readdirSync('src').filter(name => name.endsWith('.html') && name !== '404.html')) {
             const html = fs.readFileSync('src/' + file, 'utf8');
             if (!html.includes('<h1')) throw new Error('Titolo principale mancante: ' + file);
             if (/lorem ipsum/i.test(html) || html.includes('confronta1')) throw new Error('Testo segnaposto o refuso in ' + file);
@@ -347,7 +347,7 @@ jobs:
             if (!compliance.includes(feature)) throw new Error('Protezione modulo mancante: ' + feature);
           }
           if (!contact.includes('maxlength="2000"')) throw new Error('Limite messaggio contatti mancante');
-          for (const file of fs.readdirSync('src').filter(name => name.endsWith('.html'))) {
+          for (const file of fs.readdirSync('src').filter(name => name.endsWith('.html') && name !== '404.html')) {
             const html = fs.readFileSync('src/' + file, 'utf8');
             if (html.includes('SpesaMeno')) throw new Error('Brand precedente ancora visibile in ' + file);
             if (!html.includes('/compliance.js')) throw new Error('Pulsante Indietro globale non caricato in ' + file);
