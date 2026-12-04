@@ -218,7 +218,7 @@ jobs:
           if (!app.includes('Cerca questa insegna sulla mappa') || !app.includes('&brand=')) throw new Error('Link offerta verso la ricerca della relativa insegna mancante');
 
           if (app.includes('GOOGLE_PLACES_API_KEY') || stores.includes('GOOGLE_PLACES_API_KEY')) throw new Error('La chiave Google non deve comparire nel frontend');
-          if (!stores.includes('&city=') || !stores.includes('24 * 60 * 60 * 1000') || !stores.includes('window.location.assign(fallbackUrl)') || !stores.includes('googleMapsUri')) throw new Error('Ricerca città o cache locale 24h mancante');
+          if (!stores.includes('&city=') || !stores.includes('24 * 60 * 60 * 1000') || !stores.includes('readBrandCache(cacheKey)') || !stores.includes('googleMapsUri')) throw new Error('Ricerca città o cache locale 24h mancante');
           if (!stores.includes('Indicazioni stradali') || !stores.includes('marker.on("click"')) throw new Error('Mappa, indicazioni o sincronizzazione elenco mancanti');
           if (!plate.includes('value="induction">Induzione') || !plate.includes('value="oven">Forno elettrico') || !plate.includes('value="airfryer">Friggitrice ad aria')) throw new Error('Metodo di cottura mancante');
           if (!plateJs.includes('ingredients-total') || !plateJs.includes('cooking-total') || !plateJs.includes('dish-total')) throw new Error('Calcoli riepilogo piatto incompleti');
