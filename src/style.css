@@ -984,3 +984,6 @@ body[data-page="offerte"] .offer-secondary-toggle{grid-column:1/-1}
  .recipe-result-row{gap:8px;padding:10px}
  .recipe-line-cost{font-size:14px}
 }
+
+.basket-saving-note{margin:0 0 10px;color:#27633b;font-size:12px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
+@media(max-width:650px){.basket-saving-note{font-size:12px}}
