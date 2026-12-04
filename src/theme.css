@@ -112,3 +112,15 @@ h1,h2,h3,h4{font-family:var(--display)}
 /* Pulsante Indietro: discreto, non un blocco separato */
 .spesafacile-back{top:14px!important;left:auto!important;right:auto!important;box-shadow:none!important;border-color:var(--sf-line)!important;border-radius:10px!important;background:var(--sf-surface)!important;color:var(--sf-brand-strong)!important;font-weight:700!important}
 .spesafacile-back:hover{background:var(--sf-brand-soft)!important;border-color:var(--sf-brand)!important}
+
+/* Banner cookie: barra piena in basso, contenuto centrato e nessuna copertura del testo */
+.cookie-banner{left:0!important;right:0!important;top:auto!important;bottom:0!important;transform:none!important;width:100%!important;max-width:none!important;border-radius:0!important;border:0!important;border-top:1px solid var(--sf-line)!important;box-shadow:0 -10px 30px rgba(16,40,28,.12)!important;padding:14px max(24px,calc(50% - 540px))!important}
+.cookie-banner p{flex:1 1 380px}
+@media (max-width:760px){.cookie-banner{padding:14px 16px!important;width:100%!important;bottom:0!important}.cookie-banner .cookie-actions{width:100%!important}}
+
+/* Pulsante Indietro: dentro la barra superiore, non sopra il logo; nascosto in home */
+.spesafacile-back--inline{position:static!important;top:auto!important;left:auto!important;right:auto!important;flex:0 0 auto;align-self:center;margin:0 12px 0 0!important;padding:8px 14px!important;min-height:40px!important;box-shadow:none!important;border-radius:10px!important}
+.spesafacile-back[hidden]{display:none!important}
+@media (max-width:650px){.spesafacile-back--inline{font-size:0!important;padding:8px 12px!important;min-width:44px;justify-content:center}.spesafacile-back--inline::before{content:"←";font-size:18px;font-weight:700}}
+@media (min-width:901px) and (max-width:1440px){.side-nav{gap:2px!important}.side-nav .side-link{font-size:13px!important;padding-inline:9px!important}}
+@media (max-width:650px){.breadcrumb{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}
