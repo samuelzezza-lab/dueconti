@@ -293,7 +293,7 @@ jobs:
           const app = fs.readFileSync('src/app.js', 'utf8');
           const stores = fs.readFileSync('src/stores.js', 'utf8');
           const compliance = fs.readFileSync('src/compliance.js', 'utf8');
-          for (const feature of ['spesafacile-navigation-v1','spesafacile-navigation-snapshots-v1','className="spesafacile-back"','position:fixed;top:12px;left:12px;z-index:1001','window.addEventListener("pagehide",saveCurrent)','dialog.close()','history.length>1','location.assign("/")','scrollY','requestSubmit()']) {
+          for (const feature of ['spesafacile-navigation-v1','spesafacile-navigation-snapshots-v1','className="spesafacile-back"','position:fixed;top:12px;left:12px;z-index:1001','window.addEventListener("pagehide",saveCurrent)','dialog.close()','history.length>1','window.prezzoSpesaBack','window.prezzoSpesaNavigate','scrollY','requestSubmit()']) {
             if (!compliance.includes(feature)) throw new Error('Navigazione Indietro globale o ripristino stato mancante: ' + feature);
           }
           const contact = fs.readFileSync('src/contatti.html', 'utf8');
