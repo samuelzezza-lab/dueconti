@@ -1014,3 +1014,37 @@ html,body{max-width:100%;overflow-x:clip}
 @keyframes ps-view-out{to{opacity:.92}}
 @keyframes ps-view-in{from{opacity:.92}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+
+
+/* Partner e sponsorizzazioni: moduli separati, mai parte dei totali o delle classifiche */
+.partner-slot,.partner-local-card,.partner-sponsored-feed{min-width:0;max-width:100%;margin:14px 0;padding:14px;border:1px solid #dfe9e1;border-radius:14px;background:#f8fbf8;overflow-wrap:anywhere}
+.partner-slot{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.partner-badge{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:4px 8px;border-radius:6px;background:#e8f2e9;color:#285d39;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.partner-slot-title{display:block;color:var(--ink);font-size:15px;line-height:1.35}
+.partner-slot-copy{margin:0;color:var(--muted);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.partner-link,.partner-offer-link{display:inline-flex;align-items:center;justify-content:center;max-width:100%;min-height:38px;padding:8px 12px;border:1px solid #cbdccc;border-radius:9px;color:#145b30;background:#fff;font-size:13px;font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+.partner-offer-link{margin:4px 0}
+.partner-sponsored-feed{display:grid;gap:10px;background:transparent;padding:0;border:0}
+.partner-section-title{margin:0;font-size:16px}
+.partner-sponsored-card{border-color:#dfe9e1;background:#f8fbf8}
+.partner-price-label{display:block;color:var(--muted);font-size:12px}
+.partner-local-card{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.partner-local-type{font-size:12px;color:var(--muted)}
+.partner-recipe-slots,.partner-basket-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0;margin-top:12px}
+.partner-recipe-slots:empty,.partner-basket-slots:empty{display:none}
+.partner-recipe-slots .partner-slot,.partner-basket-slots .partner-slot{margin:0;height:100%}
+.commercial-disclosure{flex-basis:100%;width:100%;margin:10px 0 0;color:var(--muted);font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.ad-slot-shell{display:none;min-width:0;max-width:100%;margin:18px 0;overflow:hidden}
+.ad-slot-shell.ad-slot-reserved{display:block;min-height:280px;contain:layout paint;content-visibility:auto}
+@media(max-width:650px){
+ .partner-recipe-slots,.partner-basket-slots{grid-template-columns:minmax(0,1fr)}
+ .partner-slot,.partner-local-card,.partner-sponsored-feed{padding:12px}
+ .partner-link,.partner-offer-link{width:100%;text-align:center;white-space:normal}
+ .partner-sponsored-card .offer-actions{min-width:0;max-width:100%;flex-wrap:wrap}
+ .commercial-disclosure{font-size:10px}
+}
+@media(min-width:360px) and (max-width:430px){
+ .partner-slot,.partner-local-card,.partner-sponsored-feed{min-width:0;width:100%}
+ .partner-sponsored-card,.partner-sponsored-card .offer-info{min-width:0;max-width:100%}
+ .partner-sponsored-card h3,.partner-slot-copy{overflow-wrap:anywhere}
+}
