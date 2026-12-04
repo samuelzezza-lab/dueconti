@@ -433,6 +433,7 @@ function renderBasketComparison(groups,items,city,failed,normalPrices=new Map())
   right.textContent=money(offer.price*quantity(item));li.append(left,right);
   const meta=document.createElement("small");meta.className="basket-unit-price";meta.textContent=(offer.date?"Rilevato il "+offer.date:"Data non indicata")+(store?" · "+store:"");li.append(meta);
   if(offer.unitInfo){const unit=document.createElement("small");unit.className="basket-unit-price";unit.textContent=formatUnitPrice(offer.unitInfo);li.append(unit)}
+  window.PrezzoSpesaPartners?.appendOfferLink(li,{name:item.name});
   list.append(li);
  };
  const appendNormalRow=(list,item,normal)=>{
