@@ -26,8 +26,8 @@ for (const slot of Object.values(defaults.AFFILIATE_SLOTS)) {
   assert.equal(slot.enabled, false, "all affiliate slots must start disabled");
   for (const partner of slot.partners) assert.equal(partner.enabled, false, "example partners must start disabled");
 }
-assert.deepEqual(defaults.SPONSORED_OFFERS, []);
-assert.deepEqual(defaults.LOCAL_PARTNERS, []);
+assert.equal(defaults.SPONSORED_OFFERS.length, 0);
+assert.equal(defaults.LOCAL_PARTNERS.length, 0);
 assert.equal(defaults.DISPLAY_ADS.enabled, false);
 
 const configured = {
