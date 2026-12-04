@@ -343,7 +343,7 @@ async function storesByBrand(request, env) {
       },
       body: JSON.stringify({
         textQuery: query, languageCode: "it", regionCode: "IT", maxResultCount: 20,
-        ...(coordinateSearch ? { locationBias: { circle: { center: { latitude: coordinateLat, longitude: coordinateLon }, radius: 15000 } } } : {})
+        ...(coordinateSearch ? { locationBias: { circle: { center: { latitude: coordinateLat, longitude: coordinateLon }, radius: 20000 } } } : {})
       }),
       signal: AbortSignal.timeout(10000)
     });
@@ -387,6 +387,28 @@ async function geocode(request) {
     return json({ lat, lon, label: cleanText(results[0].display_name, 240), source: "OpenStreetMap" }, 200, { "Cache-Control": "public, max-age=3600, s-maxage=86400" });
   } catch {
     return json({ error: "geocode_unavailable", message: "Ricerca della località non disponibile. Riprova." }, 502, { "Cache-Control": "no-store" });
+  }
+}
+
+async function geocodeSuggest(request) {
+  const q = cleanText(new URL(request.url).searchParams.get("q") || "", 100);
+  if (q.length < 3 || /[<>]/.test(q)) return json({ suggestions: [] }, 200, { "Cache-Control": "no-store" });
+  try {
+    const target = new URL("https://photon.komoot.io/api/");
+    target.searchParams.set("q", q); target.searchParams.set("limit", "6"); target.searchParams.set("lang", "it");
+    const response = await fetch(target, { headers: { "Accept": "application/json", "User-Agent": "SpesaFacile/1.0 (location suggestions)" }, signal: AbortSignal.timeout(7000) });
+    if (!response.ok) throw new Error("upstream");
+    const data = await response.json();
+    const suggestions = (Array.isArray(data?.features) ? data.features : []).map(feature => {
+      const coords = feature?.geometry?.coordinates || [];
+      const lon = finite(coords[0], -180, 180), lat = finite(coords[1], -90, 90);
+      const p = feature?.properties || {};
+      const label = cleanText([p.name,p.street,p.housenumber,p.postcode,p.city||p.locality||p.town||p.village,p.state].filter(Boolean).join(", "),240);
+      return lat === null || lon === null || !label ? null : { lat, lon, label };
+    }).filter(Boolean);
+    return json({ suggestions }, 200, { "Cache-Control": "public, max-age=300, s-maxage=900" });
+  } catch {
+    return json({ suggestions: [] }, 200, { "Cache-Control": "no-store" });
   }
 }
 
@@ -667,6 +689,7 @@ export default {
     if (url.pathname === "/api/stores" && request.method === "GET") response = await nearbyStores(request, env);
     else if (url.pathname === "/api/stores-by-brand" && request.method === "GET") response = await storesByBrand(request, env);
     else if (url.pathname === "/api/geocode" && request.method === "GET") response = await geocode(request);
+    else if (url.pathname === "/api/geocode-suggest" && request.method === "GET") response = await geocodeSuggest(request);
     else if (url.pathname === "/api/open-prices" && request.method === "GET") response = await openPrices(request);
     else if (url.pathname === "/api/offers") {
       if (request.method !== "GET") response = json({ error: "method_not_allowed" }, 405, { "Allow": "GET", "Cache-Control": "no-store" });
