@@ -240,7 +240,7 @@ jobs:
           for (const feature of ['background:#fff','border:1px solid #e2e8f0','border-radius:14px','0 2px 8px rgba(0,0,0,.04)','.offer-store-badge','.offer-unit-pill','.offer-card-map','.spesafacile-back']) {
             if (!visual.includes(feature)) throw new Error('Restyling card/header mancante: ' + feature);
           }
-          for (const feature of ['store.classList.add("offer-store-badge")','unitLine.classList.add("offer-unit-pill")','offer-card-map','+ Carrello']) {
+          for (const feature of ['store.classList.add("offer-store-badge")','unitLine.classList.add(unitRanking.best.has(item)?"offer-unit-pill":"offer-unit-pill-neutral")','offer-card-map','+ Carrello']) {
             if (!app.includes(feature)) throw new Error('Gerarchia card prodotto mancante: ' + feature);
           }
           if (!stores.includes('L.markerClusterGroup') || !stores.includes('(" "+normalizeLocality([store.brand,store.name].filter(Boolean).join(" "))+" ").includes(" "+brandKey+" ")')) throw new Error('Clustering o filtro rigoroso per insegna mancante');
