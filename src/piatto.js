@@ -6,6 +6,7 @@ const clean=s=>String(s??"").replace(/[\u0000-\u001f\u007f<>]/g,"").trim().slice
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
 const parseNumber=value=>{if(typeof value==="number")return Number.isFinite(value)?value:null;if(value===null||value===undefined)return null;let s=String(value).trim().replace(/[^\d,.-]/g,"");if(!s)return null;if(s.includes(",")&&s.includes("."))s=s.replace(/\./g,"").replace(",",".");else s=s.replace(",",".");const n=Number(s);return Number.isFinite(n)?n:null};
 const parsePrice=value=>{const n=parseNumber(value);return n!==null&&n>0&&n<100000?n:null};
+const parseManualPrice=value=>{const n=parseNumber(value);return n!==null&&n>=0&&n<100000?n:null};
 const val=(o,keys)=>{for(const k of keys)if(o?.[k]!==undefined&&o[k]!==null&&o[k]!=="")return o[k];return""};
 const getItems=data=>{if(Array.isArray(data))return data;if(!data||typeof data!=="object")return[];for(const k of ["offers","prices","results","items","data"])if(Array.isArray(data[k]))return data[k];return[]};
 const storageKey="prezzospesa-recipe-v2",cacheKey="prezzospesa-recipe-price-cache-v1";
@@ -73,7 +74,7 @@ function resultRow(ingredient,candidate,source,detail){
 function calcolaCostoIngrediente(ingrediente,catalogo={}){
  const q=parseNumber(ingrediente.quantita??ingrediente.quantity),u=ingrediente.unita||ingrediente.unit;
  if(!clean(ingrediente.nome||ingrediente.name)||!unitBase(q,u))return null;
- const manual=parsePrice(ingrediente.prezzoUtente??ingrediente.userPrice);
+ const manualRaw=ingrediente.prezzoUtente??ingrediente.userPrice;const manual=String(manualRaw??"").trim()===""?null:parseManualPrice(manualRaw);
  if(manual!==null)return resultRow(ingrediente,{item:{},}, "tuo_prezzo","Prezzo inserito da te");
  const query=ingrediente.nome||ingrediente.name;
  for(const [key,source] of [["offerte","offerta"],["prezzi","prezzo_standard"]]){
@@ -102,20 +103,20 @@ function renderInputs(){
   const line=document.createElement("div");line.className="recipe-ingredient-row";
   line.append(field("Ingrediente",row.name,"text",{maxlength:90,placeholder:"Es. pasta, passata, basilico…",list:"recipe-suggestions",required:true},v=>{row.name=clean(v);saveState()}));
   line.append(field("Quantità",row.quantity,"text",{inputmode:"decimal",placeholder:"150",required:true,autocomplete:"off"},v=>{row.quantity=v;saveState()}));
-  const unitWrap=document.createElement("label");unitWrap.className="recipe-field recipe-unit-field";const label=document.createElement("span");label.textContent="Unità";const select=document.createElement("select");[["g","g"],["ml","ml"],["pz","pz"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;select.append(o)});select.value=row.unit;select.addEventListener("change",()=>{row.unit=select.value;saveState()});unitWrap.append(label,select);line.append(unitWrap);
+  const unitWrap=document.createElement("label");unitWrap.className="recipe-field recipe-unit-field";const label=document.createElement("span");label.textContent="Unità";const select=document.createElement("select");[["g","g"],["kg","kg"],["ml","ml"],["l","l"],["pz","pz"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;select.append(o)});select.value=row.unit;select.addEventListener("change",()=>{row.unit=select.value;saveState()});unitWrap.append(label,select);line.append(unitWrap);
   const remove=document.createElement("button");remove.type="button";remove.className="recipe-remove";remove.setAttribute("aria-label","Rimuovi ingrediente "+(row.name||""));remove.textContent="×";remove.addEventListener("click",()=>{rows=rows.filter(x=>x.id!==row.id);renderInputs();saveState()});line.append(remove);
   const manual=document.createElement("label");manual.className="recipe-field recipe-user-price";const mlabel=document.createElement("span");mlabel.textContent="Tuo prezzo per questa quantità (€) · facoltativo";const minput=document.createElement("input");minput.type="text";minput.inputMode="decimal";minput.placeholder="Lascia vuoto per il prezzo automatico";minput.value=row.userPrice||"";minput.addEventListener("input",()=>{row.userPrice=minput.value;saveState()});manual.append(mlabel,minput);line.append(manual);root.append(line);
  });
 }
 async function fetchJSON(url){
  const key=url;const cached=cache.get(key);if(cached)return cached;
- try{const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(6500)});if(!response.ok)return null;const data=await response.json();cache.set(key,data);writeCache();return data}catch{return null}
+ try{const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(3000)});if(!response.ok)return null;const data=await response.json();cache.set(key,data);writeCache();return data}catch{return null}
 }
 async function fetchIngredientCatalog(name){
  const q=new URLSearchParams({query:name}),key=norm(name);const cached=cache.get("catalog:"+key);if(cached)return cached;
  const [offersData,pricesData]=await Promise.all([fetchJSON("/api/offers?"+q),fetchJSON("/api/open-prices?"+q)]);
  const offers=getItems(offersData).map(x=>({...x,tipo_prezzo:"offerta"})),prices=getItems(pricesData);
- const catalog={offerte:offers,prezzi};cache.set("catalog:"+key,catalog);return catalog;
+ const catalog={offerte:offers,prezzi:getItems(pricesData)};cache.set("catalog:"+key,catalog);writeCache();return catalog;
 }
 async function withLimit(items,limit,fn){const out=new Array(items.length);let next=0;await Promise.all(Array.from({length:Math.min(limit,items.length)},async()=>{while(next<items.length){const i=next++;try{out[i]=await fn(items[i])}catch{out[i]=null}}}));return out}
 function cookingEstimate(method,minutes){
@@ -149,7 +150,7 @@ async function calculate(event){
  saveState();busy=true;button.disabled=true;const original=button.textContent;button.textContent="Calcolo…";const status=$("#recipe-status");if(status)status.textContent=navigator.onLine?"Aggiorno i prezzi disponibili; le stime restano utilizzabili.":"Offline: uso i prezzi salvati e le stime locali.";
  try{
   const catalogByName=new Map();const names=[...new Set(ingredients.map(x=>norm(x.nome)))];
-  const loaded=await withLimit(names,3,async name=>({name,catalog:await fetchIngredientCatalog(ingredients.find(x=>norm(x.nome)===name).nome)}));loaded.forEach(x=>{if(x)catalogByName.set(x.name,x.catalog)});
+  const loaded=await withLimit(names,8,async name=>({name,catalog:await fetchIngredientCatalog(ingredients.find(x=>norm(x.nome)===name).nome)}));loaded.forEach(x=>{if(x)catalogByName.set(x.name,x.catalog)});
   const enriched=ingredients.map(ingredient=>{const catalog=catalogByName.get(norm(ingredient.nome))||{};return calcolaCostoIngrediente(ingredient,catalog)});
   const result=calcolaPiatto({nomePiatto:$("#recipe-name").value,budget,ingredienti:ingredients.map((x,i)=>({...x,prezzoUtente:x.prezzoUtente}))},{});
   result.righe=enriched;result.totaleEsatto=enriched.reduce((s,x)=>s+x.costoEsatto,0);result.totaleFormattato=money(result.totaleEsatto);result.conteggiFonti={offerta:0,prezzo_standard:0,equivalente:0,stima:0,tuo_prezzo:0};enriched.forEach(x=>result.conteggiFonti[x.fonte]++);
