@@ -233,6 +233,19 @@ jobs:
           for (const feature of ['function normalizePriceRecord','insegna','zona_o_citta','nome_prodotto','prezzo_unitario','tipo_prezzo','scadenza_offerta','data_rilevazione','sourceText.includes("Open Prices")']) if (!app.includes(feature)) throw new Error('Modello dati prezzo normalizzato incompleto: ' + feature);
           for (const feature of ['price_without_discount','tipo_prezzo: discounted ? "offerta" : "normale"','product_code','prezzo_unitario: unitInfo?.amount']) if (!worker.includes(feature)) throw new Error('Classificazione Open Prices incompleta: ' + feature);
           if (!app.includes('dialog.showModal()') || !app.includes('Salva e mostra il prezzo') || !app.includes('Scadenza offerta (facoltativa)') || !app.includes('window') && !app.includes('price-report-dialog')) throw new Error('Modale segnalazione prezzo mancante');
+          const visual = read('src/style.css');
+          const storePage = read('src/supermercati.html');
+          if (!home.includes('BENVENUTO SU SPESAFACILE') || home.includes('BENVENUTO SU SPESAMENO')) throw new Error('Branding Hero SpesaFacile non aggiornato');
+          if (home.includes('Un aiuto concreto, gratuito per tutti') || !home.includes('Inserisci città o CAP, es. Torino')) throw new Error('Home: banner ridondante o placeholder città errato');
+          for (const feature of ['background:#fff','border:1px solid #e2e8f0','border-radius:14px','0 2px 8px rgba(0,0,0,.04)','.offer-store-badge','.offer-unit-pill','.offer-card-map','.spesafacile-back']) {
+            if (!visual.includes(feature)) throw new Error('Restyling card/header mancante: ' + feature);
+          }
+          for (const feature of ['store.classList.add("offer-store-badge")','unitLine.classList.add("offer-unit-pill")','offer-card-map','+ Carrello']) {
+            if (!app.includes(feature)) throw new Error('Gerarchia card prodotto mancante: ' + feature);
+          }
+          if (!stores.includes('L.markerClusterGroup') || !stores.includes('normalizeLocality([store.brand,store.name].filter(Boolean).join(" ")).includes(brandKey)')) throw new Error('Clustering o filtro rigoroso per insegna mancante');
+          if (!storePage.includes('leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js') || !storePage.includes('MarkerCluster.Default.css')) throw new Error('Asset Leaflet MarkerCluster mancanti');
+          if (!compliance.includes('body{padding-top:68px!important}') || !compliance.includes('position:fixed;top:12px;left:12px;z-index:1001')) throw new Error('Fascia superiore e pulsante Indietro non allineati');
           console.log('Home, offerte, carrello, mappa, calcolatore, contatti, cookie e guide: OK');
           NODE
       - name: Verifica riferimenti agli asset
