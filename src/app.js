@@ -547,6 +547,7 @@ document.querySelectorAll("#search-form").forEach(form=>{const city=$("#city",fo
 document.querySelectorAll("[data-query]").forEach(button=>button.addEventListener("click",()=>{const input=$("#query");if(input){input.value=button.dataset.query}const form=$("#search-form");if(document.body.dataset.page==="home"){const params=new URLSearchParams({query:button.dataset.query}),city=validSearch($("#city",form)?.value,0,60);if(city)params.set("city",city);location.href="/offerte.html?"+params.toString()}else if(form)form.requestSubmit()}));
 const offerParams=new URLSearchParams(location.search);
 if(document.body.dataset.page==="offerte"){
+ updateOfferCategoryOptions();
  const queryParam=validSearch(offerParams.get("query"),2,70),cityParam=validSearch(offerParams.get("city"),0,60),categoryParam=offerParams.get("category")||"";
  if($("#query")&&queryParam)$("#query").value=queryParam;
  if($("#city")&&cityParam)$("#city").value=cityParam;
