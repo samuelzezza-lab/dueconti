@@ -141,3 +141,15 @@ h1,h2,h3,h4{font-family:var(--display)}
 /* Calcolatore: nessun riquadro vuoto prima del calcolo */
 #recipe-results[hidden],.recipe-result-summary:empty{display:none!important}
 .recipe-result-summary:empty+.recipe-result-detail{margin-top:0}
+
+/* Pagina 404 */
+.not-found-page{min-height:100vh;margin:0;background:var(--sf-bg)}
+.not-found{max-width:620px;margin:0 auto;padding:12vh 20px 40px;text-align:center;color:var(--sf-ink)}
+.not-found .brand{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:22px;text-decoration:none;color:var(--sf-ink);margin-bottom:28px}
+.not-found .brand-mark{width:40px;height:40px;border-radius:12px;background:var(--sf-brand);color:#fff;display:inline-grid;place-items:center;font-weight:800}
+.not-found .brand-accent{color:var(--sf-brand)}
+.not-found h1{font-family:var(--display);font-size:clamp(28px,5vw,40px);margin:8px 0 12px;letter-spacing:-.02em}
+.not-found p{color:var(--sf-muted);font-size:16px;line-height:1.55}
+.not-found-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+.not-found-actions a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:12px;font-weight:700;text-decoration:none;border:1px solid var(--sf-line);background:#fff;color:var(--sf-brand-strong)}
+.not-found-actions a.search-btn{background:var(--sf-brand);color:#fff;border-color:var(--sf-brand)}
