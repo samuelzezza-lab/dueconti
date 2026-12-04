@@ -987,3 +987,30 @@ body[data-page="offerte"] .offer-secondary-toggle{grid-column:1/-1}
 
 .basket-saving-note{margin:0 0 10px;color:#27633b;font-size:12px;font-weight:700;line-height:1.45;overflow-wrap:anywhere}
 @media(max-width:650px){.basket-saving-note{font-size:12px}}
+
+
+/* Layout stabile su viewport stretti e transizioni tra viste senza flash */
+html,body{max-width:100%;overflow-x:clip}
+.app-layout,.main-column,.workspace,.recipe-calculator,.recipe-input-panel,.recipe-result-detail,.recipe-result-summary{min-width:0;max-width:100%}
+.recipe-ingredient-row>*{min-width:0}
+.recipe-ingredient-row input,.recipe-ingredient-row select{max-width:100%;min-width:0}
+.recipe-result-row{display:flex;justify-content:space-between;gap:12px;min-width:0}
+.recipe-result-main{min-width:0;flex:1 1 auto;overflow-wrap:anywhere}
+.recipe-result-main small{display:block;overflow-wrap:anywhere}
+.recipe-line-cost{flex:0 0 auto;white-space:nowrap}
+@media(max-width:430px){
+ .recipe-top-fields{grid-template-columns:minmax(0,1fr)}
+ .recipe-ingredient-row{grid-template-columns:minmax(0,1fr) 68px 54px 30px;gap:6px}
+ .recipe-user-price{grid-column:1/-1}
+ .recipe-cooking-fields{grid-template-columns:minmax(0,1fr)}
+ .recipe-cooking-fields .recipe-field:last-child{grid-column:auto}
+ .recipe-result-row{align-items:flex-start}
+ .recipe-result-main{font-size:13px}
+ .recipe-line-cost{font-size:14px}
+ .nearby-deals-actions,.basket-store-top{min-width:0;flex-wrap:wrap}
+}
+::view-transition-old(root){animation:ps-view-out .12s ease both}
+::view-transition-new(root){animation:ps-view-in .16s ease both}
+@keyframes ps-view-out{to{opacity:.92}}
+@keyframes ps-view-in{from{opacity:.92}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
