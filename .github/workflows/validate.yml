@@ -244,6 +244,9 @@ jobs:
           const app = fs.readFileSync('src/app.js', 'utf8');
           const stores = fs.readFileSync('src/stores.js', 'utf8');
           const compliance = fs.readFileSync('src/compliance.js', 'utf8');
+          for (const feature of ['spesafacile-navigation-v1','spesafacile-navigation-snapshots-v1','className="spesafacile-back"','position:fixed;top:12px;left:12px;z-index:1000','window.addEventListener("pagehide",saveCurrent)','dialog.close()','history.length>1','location.assign("/")','scrollY','requestSubmit()']) {
+            if (!compliance.includes(feature)) throw new Error('Navigazione Indietro globale o ripristino stato mancante: ' + feature);
+          }
           const contact = fs.readFileSync('src/contatti.html', 'utf8');
           for (const feature of ['spesafacile-store-cache-v1', 'readLocalStoreSnapshot', 'saveLocalStoreSnapshot', 'Elenco locale salvato', 'Riprova per aggiornare']) {
             if (!stores.includes(feature)) throw new Error('Fallback locale supermercati mancante: ' + feature);
@@ -287,6 +290,7 @@ jobs:
           for (const file of fs.readdirSync('src').filter(name => name.endsWith('.html'))) {
             const html = fs.readFileSync('src/' + file, 'utf8');
             if (html.includes('SpesaMeno')) throw new Error('Brand precedente ancora visibile in ' + file);
+            if (!html.includes('/compliance.js')) throw new Error('Pulsante Indietro globale non caricato in ' + file);
             for (const match of html.matchAll(/<a\b[^>]*target=["']_blank["'][^>]*>/gi)) {
               if (!/\brel=["'][^"']*noopener[^"']*noreferrer|noreferrer[^"']*noopener/.test(match[0])) {
                 throw new Error('Link esterno senza noopener noreferrer in ' + file + ': ' + match[0]);
