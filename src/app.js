@@ -101,6 +101,17 @@ function getSavedUserPrice(product,city){
  return userPriceRecords().filter(x=>x.productKey===p&&x.cityKey===c).sort((a,b)=>a.price-b.price||Date.parse(b.createdAt)-Date.parse(a.createdAt))[0]||null;
 }
 function userPriceDate(value){return new Intl.DateTimeFormat("it-IT",{day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(value))}
+function normalizePriceRecord(item,city,defaultSource="Prezzi in Vista"){
+ const rawPrice=val(item,["price_eur","price","prezzo","offer_price","current_price","amount","bestPrice"]),price=parsePrice(rawPrice);
+ const discounted=parsePrice(item?.price_without_discount);
+ const tipo=item?.tipo_prezzo==="offerta"||(!item?.tipo_prezzo&&discounted!==null&&price!==null&&discounted>price)?"offerta":(item?.tipo_prezzo==="normale"?"normale":(defaultSource==="Prezzi in Vista"?"offerta":"normale"));
+ const format=safeText(val(item,["size","format","formatted_size","formato"]),80),unit=unitPriceInfo(item)|| (format&&price?(()=>{const m=parseUnitMeasure(format);return m?{price:price/m.amount,unit:m.unit}:null})():null);
+ const expiry=tipo==="offerta"?(item?.scadenza_offerta||val(item,["valid_until","end_date","expires_at","validity","date_to"])||null):null;
+ const fonte=safeText(item?.fonte||item?.source||defaultSource,60);
+ const date=item?.data_rilevazione||item?.date||item?.retrieved_at||new Date().toISOString();
+ const insegna=safeText(item?.insegna||item?.chain||item?.retailer||item?.store||item?.store_name||"",140)||"Insegna non indicata";
+ return {...item,insegna,zona_o_citta:safeText(item?.zona_o_citta||item?.store_city||item?.city||city,80)||"Località non indicata",nome_prodotto:safeText(item?.nome_prodotto||item?.name||item?.product_name||"",140),ean:safeText(item?.ean||item?.barcode||item?.product_code||"",32)||null,formato:format||null,prezzo:price,prezzo_unitario:unit?.price??null,tipo_prezzo:tipo,scadenza_offerta:expiry,fonte,data_rilevazione:date,price_eur:price,price,format,size:format,chain:insegna,source:fonte};
+}
 function reportedPriceOffers(query,city){
  const q=normalizeProductText(query),c=normalizeProductText(city);
  return userPriceRecords().filter(row=>row.productKey===q&&row.cityKey===c).map(row=>({
@@ -380,7 +391,8 @@ async function search(form){
  data.open_prices=openData||{normal_price:null,prices:[]};
  const openRows=Array.isArray(openData?.prices)?openData.prices:[];
  const reportedRows=reportedPriceOffers(query,city);
- const combined=[...items,...openRows,...reportedRows];
+ const combined=[...items.map(item=>normalizePriceRecord(item,city,"Prezzi in Vista")),...openRows.map(item=>normalizePriceRecord(item,city,"Open Prices")),...reportedRows.map(item=>normalizePriceRecord(item,city,"Segnalazione utente"))];
+ data.total=combined.length;
  if(pvFailed)data.pv_unavailable=true;
  renderOffers(combined,query,city,data);
  if(pvFailed&&data.open_prices?.normal_price){const note=document.createElement("p");note.className="results-note";note.textContent="Prezzi in Vista non è momentaneamente disponibile: mostriamo il dato normale di Open Prices.";root.prepend(note)}
