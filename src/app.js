@@ -54,9 +54,9 @@ function renderList(){
   tools.append(qty,remove);li.append(label,tools);root.append(li);
  });
 }
-async function fetchOpenPricesFallback(query,city){
+async function fetchOpenPricesFallback(query,city,ean=""){
  try{
-  const url=new URL(OPEN_PRICES_API,location.origin);url.searchParams.set("query",query);if(city)url.searchParams.set("city",city);
+  const url=new URL(OPEN_PRICES_API,location.origin);url.searchParams.set("query",query);if(city)url.searchParams.set("city",city);if(ean)url.searchParams.set("ean",ean);
   const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(8500)});
   if(!response.ok||!response.headers.get("content-type")?.includes("application/json"))return null;
   const data=await response.json(),rows=Array.isArray(data?.prices)?data.prices:(data?.normal_price?[data.normal_price]:[]);
@@ -87,7 +87,7 @@ function userPriceRecords(){
  }catch{return[]}
 }
 function saveUserPrice(product,city,retailer,rawPrice,source="manual",rawFormat="",options={}){
- const name=safeText(product,90),area=safeText(city,60),store=safeText(retailer,140),format=safeText(rawFormat,80),price=Number(String(rawPrice).replace(",","."));
+ const name=safeText(product,90),area=safeText(city,60)||"Località non indicata",store=safeText(retailer,140)||"Insegna non indicata",format=safeText(rawFormat,80),price=Number(String(rawPrice).replace(",","."));
  const tipo=options.tipo_prezzo==="offerta"?"offerta":"normale",ean=safeText(options.ean||"",32).replace(/[^0-9]/g,""),expiry=tipo==="offerta"&&options.scadenza_offerta?String(options.scadenza_offerta).slice(0,10):null;
  if(name.length<2||area.length<2||store.length<2||/[<>]/.test(String(product)+String(city)+String(retailer)+String(rawFormat))||!Number.isFinite(price)||price<=0||price>10000||!/^\d{1,5}(?:[.,]\d{1,2})?$/.test(String(rawPrice).trim())||(ean&&!/^\d{8,14}$/.test(ean)))return false;
  const measure=parseUnitMeasure(format),unitPrice=measure?Math.round((price/measure.amount)*10000)/10000:null,now=new Date().toISOString();
@@ -217,7 +217,8 @@ function classifyOfferMatch(item,query){
  const connectors=["al","allo","alla","alle","agli","ai","all","a","del","dello","della","delle","degli","dei","di","con","gusto","sapore","aroma","aromatizzato","aromatizzata","ripieno","ripiena","ripieni","ripiene","profumo","profumata","profumato"];
  return connectors.includes(before[before.length-1])?"secondary":"primary";
 }
-function sortOfferMatches(items,query){const rank={primary:0,secondary:1,other:2},price=item=>parsePrice(val(item,["price_eur","price","offer_price","current_price","amount","bestPrice"]));return items.slice().sort((a,b)=>rank[classifyOfferMatch(a,query)]-rank[classifyOfferMatch(b,query)]||(price(a)??Infinity)-(price(b)??Infinity)||offerName(a).localeCompare(offerName(b),"it"))}
+function comparePriceConvenience(a,b){const ua=unitPriceInfo(a),ub=unitPriceInfo(b),pa=parsePrice(val(a,["price_eur","price","offer_price","current_price","amount","bestPrice"])),pb=parsePrice(val(b,["price_eur","price","offer_price","current_price","amount","bestPrice"]));if(ua&&ub&&ua.unit===ub.unit&&Math.abs(ua.price-ub.price)>0.000001)return ua.price-ub.price;return (pa??Infinity)-(pb??Infinity)}
+function sortOfferMatches(items,query){const rank={primary:0,secondary:1,other:2};return items.slice().sort((a,b)=>rank[classifyOfferMatch(a,query)]-rank[classifyOfferMatch(b,query)]||comparePriceConvenience(a,b)||offerName(a).localeCompare(offerName(b),"it"))}
 function offerCategory(item){
  const explicit=String(val(item,["category","category_name","department","family","product_category"])||"").trim();
  if(explicit)return explicit;
@@ -249,8 +250,8 @@ function applyOfferFilters(){
  items.sort((a,b)=>{
   const relevance=rank[classifyOfferMatch(a,state.lastQuery)]-rank[classifyOfferMatch(b,state.lastQuery)];
   if(relevance)return relevance;
-  if(sort==="price-asc")return (price(a)??Infinity)-(price(b)??Infinity);
-  if(sort==="price-desc")return (price(b)??-Infinity)-(price(a)??-Infinity);
+  if(sort==="price-asc")return comparePriceConvenience(a,b);
+  if(sort==="price-desc")return comparePriceConvenience(b,a);
   return offerName(a).localeCompare(offerName(b),"it");
  });
  renderOffers(items,state.lastQuery,state.lastCity,state.lastData,true);
@@ -372,7 +373,8 @@ async function search(form){
   if(payload&&typeof payload==="object"&&!Array.isArray(payload))data=payload;
  }catch{pvFailed=true}
  const items=getItems(data);
- const openData=await fetchOpenPricesFallback(query,city);
+ const ean=String(val(items.find(item=>classifyOfferMatch(item,query)==="primary")||{},["ean","barcode","product_code","code"])||"").replace(/[^0-9]/g,"");
+ const openData=await fetchOpenPricesFallback(query,city,ean);
  data.open_prices=openData||{normal_price:null,prices:[]};
  const openRows=Array.isArray(openData?.prices)?openData.prices:[];
  const reportedRows=reportedPriceOffers(query,city);
