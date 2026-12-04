@@ -359,7 +359,7 @@ function renderOffers(items,query,city,data,filtered=false){
   validity.textContent=tipo==="offerta"?(validEnd?"OFFERTA · fino al "+validEnd:"OFFERTA · scadenza non indicata")+" · Rilevato il "+rilevatoDate:"Prezzo normale · Rilevato il "+rilevatoDate;
   store.classList.add("offer-store-badge");info.append(store,h,meta,price);if(unitLine.textContent){unitLine.classList.add(unitRanking.best.has(item)?"offer-unit-pill":"offer-unit-pill-neutral");info.append(unitLine)}info.append(storeLocation,validity);
   const actions=document.createElement("div");actions.className="offer-actions";const badge=document.createElement("span");badge.className="source-badge"+(tipo==="normale"?" source-badge-neutral":"");badge.textContent=tipo==="offerta"?"OFFERTA":"PREZZO NORMALE";
-  const mapAction=document.createElement("a");mapAction.className="offer-card-map";mapAction.href="/supermercati.html?city="+encodeURIComponent(city||"")+(storeName!=="Punto vendita non specificato"?"&brand="+encodeURIComponent(storeName):"");mapAction.textContent="📍 Apri mappa";const add=document.createElement("button");add.type="button";add.className="add-offer";add.textContent="+ Carrello";add.addEventListener("click",()=>addItem(h.textContent+(size?" "+size:"")));actions.append(badge,mapAction,add);
+  const mapAction=document.createElement("a");mapAction.className="offer-card-map";mapAction.href="/supermercati.html?city="+encodeURIComponent(city||"")+(storeName!=="Punto vendita non specificato"?"&brand="+encodeURIComponent(storeName):"");mapAction.textContent="📍 Apri mappa";const add=document.createElement("button");add.type="button";add.className="add-offer";add.textContent="+ Carrello";add.addEventListener("click",()=>addItem(h.textContent+(size?" "+size:"")));actions.append(badge,mapAction,add);window.PrezzoSpesaPartners?.appendOfferLink(actions,item);
   const report=document.createElement("button");report.type="button";report.className="offer-report-button";report.textContent="Segnala prezzo";report.addEventListener("click",()=>openPriceReportModal(h.textContent,city,storeName,rawPrice,size));actions.append(report);
   card.append(icon,info,actions);grid.append(card);
  });
@@ -372,7 +372,7 @@ function renderOffers(items,query,city,data,filtered=false){
  if(otherItems.length){const other=document.createElement("section");other.className="secondary-offers";const heading=document.createElement("h3");heading.textContent="Altri risultati della fonte";const explain=document.createElement("p");explain.textContent="Questi risultati sono restituiti dalle fonti, ma il nome non coincide in modo esatto con la ricerca: controlla il prodotto prima di confrontarlo.";other.append(heading,explain);appendOfferCards(other,otherItems);root.append(other)}
 
  const note=document.createElement("p");note.className="results-note";note.textContent="Prezzi e disponibilità possono variare per punto vendita. Verifica sempre fonte, date e condizioni prima dell'acquisto.";root.append(note);
- if(hasAnyResults){const normalReport=document.createElement("button");normalReport.type="button";normalReport.className="normal-price-report-shortcut";normalReport.textContent="+ Segnala un prezzo";normalReport.addEventListener("click",()=>openPriceReportModal(query,city));root.append(normalReport)}const sourcesLink=document.createElement("a");sourcesLink.className="results-sources-link";sourcesLink.href="/fonti";sourcesLink.textContent="Come raccogliamo i prezzi · Fonti";root.append(sourcesLink);
+ if(hasAnyResults){const normalReport=document.createElement("button");normalReport.type="button";normalReport.className="normal-price-report-shortcut";normalReport.textContent="+ Segnala un prezzo";normalReport.addEventListener("click",()=>openPriceReportModal(query,city));root.append(normalReport)}const sourcesLink=document.createElement("a");sourcesLink.className="results-sources-link";sourcesLink.href="/fonti";sourcesLink.textContent="Come raccogliamo i prezzi · Fonti";root.append(sourcesLink);window.PrezzoSpesaPartners?.appendSponsoredOffers(root);
 }
 async function search(form){
  const query=validSearch($("#query",form)?.value,2,70),city=validSearch($("#city",form)?.value,2,60),button=$(".search-btn",form),root=$("#results");
@@ -510,6 +510,7 @@ function renderBasketComparison(groups,items,city,failed,normalPrices=new Map())
  if(partial.length){const title=document.createElement("h3");title.className="basket-partial-title";title.textContent="Altre alternative";root.append(title);partial.forEach((g,index)=>root.append(renderGroupCard(g,index,true)))}
  const note=document.createElement("p");note.className="basket-compare-note";note.textContent="I subtotali parziali includono soltanto i prodotti con un prezzo utilizzabile. Le voci mostrano la data di rilevazione quando disponibile, il negozio e il formato; i prezzi al kg/litro senza peso o volume della confezione non vengono sommati come prezzo del prodotto. Controlla marca, quantità e disponibilità prima dell'acquisto.";root.append(note);
  if(failed){const warn=document.createElement("p");warn.className="basket-compare-note";warn.textContent=failed+" ricerche non hanno risposto correttamente.";root.append(warn)}
+ window.PrezzoSpesaPartners?.appendBasketSlots(root,city);
  state.lastBasketShare=["📍 Confronto a "+city,"Spesa divisa: "+money(multiTotal)+" ("+multiCovered+" di "+items.length+" prodotti coperti)"].concat(groupTotals.filter(g=>g.covered>0).slice(0,5).map(g=>g.name+": "+money(g.total)+" · "+g.covered+"/"+items.length+" prodotti")).join("\n");
  const mobileSummary=document.createElement("div");mobileSummary.id="basket-mobile-summary";mobileSummary.className="basket-mobile-summary";
  const mobileText=document.createElement("span");mobileText.textContent="Spesa divisa · "+money(multiTotal)+" · "+multiCovered+" di "+items.length+" prodotti";
@@ -567,8 +568,28 @@ function nearbyStoreForOffer(offer,stores){const chain=nearbyBrandKey(val(offer,
 function nearbyCacheRead(key){try{const saved=JSON.parse(localStorage.getItem(nearbyDealsCacheKey)||"null");return saved&&saved.key===key&&Date.now()-saved.savedAt<15*60*1000?saved.data:null}catch{return null}}
 function nearbyCacheWrite(key,data){try{localStorage.setItem(nearbyDealsCacheKey,JSON.stringify({key,savedAt:Date.now(),data}))}catch{}}
 function nearbySetStatus(message,link=true){const status=$("#nearby-deals-status");if(!status)return;status.replaceChildren(document.createTextNode(message+" "));if(link){const a=document.createElement("a");a.href="/supermercati.html";a.textContent="Scegli una località manualmente";status.append(a)}}
-function nearbyRenderResults(data){const root=$("#nearby-deals-results");if(!root)return;root.hidden=false;root.replaceChildren();const summary=document.createElement("div");summary.className="nearby-deals-summary";summary.textContent=data.stores.length+" punti vendita entro "+(data.radius/1000)+" km · "+data.city;root.append(summary);if(!data.rows.length){const empty=document.createElement("p");empty.className="nearby-deals-empty";empty.textContent="Non abbiamo trovato offerte associate ai punti vendita rilevati in questa zona. Puoi consultare tutti i negozi vicini o cercare un prodotto.";root.append(empty);const link=document.createElement("a");link.href="/supermercati.html";link.textContent="Vedi supermercati vicini →";root.append(link);return}
-data.rows.slice(0,12).forEach(row=>{const card=document.createElement("article");card.className="nearby-deal-card";const title=document.createElement("h3");title.textContent=row.name||"Prodotto";const price=document.createElement("strong");price.textContent=money(row.price);const meta=document.createElement("p");meta.textContent=row.store.name+" · "+row.store.distanceKm.toFixed(1).replace(".",",")+" km · "+(row.size||"Formato non indicato");card.append(title,price,meta);if(row.unitInfo){const unit=document.createElement("small");unit.textContent=formatUnitPrice(row.unitInfo);card.append(unit)}const kind=document.createElement("span");kind.className="nearby-deal-kind";kind.textContent=row.kind==="offerta"?"Offerta":"Prezzo rilevato";card.append(kind);root.append(card)})}
+function nearbyRenderResults(data){
+ const root=$("#nearby-deals-results");if(!root)return;
+ root.hidden=false;root.replaceChildren();
+ const summary=document.createElement("div");summary.className="nearby-deals-summary";
+ summary.textContent=data.stores.length+" punti vendita entro "+(data.radius/1000)+" km · "+data.city;root.append(summary);
+ if(!data.rows.length){
+  const empty=document.createElement("p");empty.className="nearby-deals-empty";
+  empty.textContent="Non abbiamo trovato offerte associate ai punti vendita rilevati in questa zona. Puoi consultare tutti i negozi vicini o cercare un prodotto.";root.append(empty);
+  const link=document.createElement("a");link.href="/supermercati.html";link.textContent="Vedi supermercati vicini →";root.append(link);
+  window.PrezzoSpesaPartners?.appendLocalPartner(root,data.city);return;
+ }
+ data.rows.slice(0,12).forEach(row=>{
+  const card=document.createElement("article");card.className="nearby-deal-card";
+  const title=document.createElement("h3");title.textContent=row.name||"Prodotto";
+  const price=document.createElement("strong");price.textContent=money(row.price);
+  const meta=document.createElement("p");meta.textContent=row.store.name+" · "+row.store.distanceKm.toFixed(1).replace(".",",")+" km · "+(row.size||"Formato non indicato");
+  card.append(title,price,meta);
+  if(row.unitInfo){const unit=document.createElement("small");unit.textContent=formatUnitPrice(row.unitInfo);card.append(unit)}
+  const kind=document.createElement("span");kind.className="nearby-deal-kind";kind.textContent=row.kind==="offerta"?"Offerta":"Prezzo rilevato";card.append(kind);root.append(card);
+ });
+ window.PrezzoSpesaPartners?.appendLocalPartner(root,data.city);
+}
 async function nearbyFetchLocation(){
  try{const response=await fetch("/api/location",{headers:{Accept:"application/json"},signal:AbortSignal.timeout(3500)});if(response.ok){const data=await response.json();if(data.city)return safeText(data.city,60)}}catch{}
  try{return safeText(localStorage.getItem(cityKey)||$("#basket-city")?.value||"",60)}catch{return ""}
