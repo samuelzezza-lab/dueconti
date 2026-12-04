@@ -452,11 +452,12 @@ function isOpenPriceNameMatch(productName, query) {
 function normalizeOpenPrice(item, expectedType, query) {
   if (!item || typeof item !== "object" || Array.isArray(item)) return null;
   const price = finite(item.price, 0.01, 100000);
+  const originalPrice = finite(item.price_without_discount, 0, 100000);
   const currency = cleanText(item.currency, 8).toUpperCase();
   const date = cleanText(item.date, 10);
   const parsedDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? Date.parse(date + "T00:00:00Z") : NaN;
   const now = Date.now();
-  if (price === null || currency !== "EUR" || item.price_is_discounted !== false ||
+  if (price === null || currency !== "EUR" ||
       !Number.isFinite(parsedDate) || parsedDate > now ||
       parsedDate < now - OPEN_PRICES_MAX_AGE_DAYS * 86400000 ||
       (item.type && item.type !== expectedType) ||
@@ -467,11 +468,9 @@ function normalizeOpenPrice(item, expectedType, query) {
   const category = cleanText(item.category_tag || "", 100);
   if (expectedType === "PRODUCT" && !isOpenPriceNameMatch(productName, query)) return null;
   if (expectedType === "CATEGORY" && category !== OPEN_PRICES_CATEGORY_TAGS[normalizeCachePart(query)]) return null;
-
   const country = cleanText(item.location_osm_address_country_code ||
     item.location?.osm_address_country_code || item.location?.country_code || "", 8).toLowerCase();
   if (country !== "it") return null;
-
   const store = cleanText(item.location_osm_name || item.location_osm_brand ||
     item.location_osm_display_name || item.location?.osm_name || item.location?.osm_display_name || "", 120);
   const city = cleanText(item.location_osm_address_city || item.location?.osm_address_city || "", 80);
@@ -479,11 +478,16 @@ function normalizeOpenPrice(item, expectedType, query) {
   const pricePer = cleanText(item.price_per || "", 30).toUpperCase();
   const unitLabels = { KILOGRAM: "€/kg", LITER: "€/l", UNIT: "€/confezione", GRAM: "€/kg", MILLILITER: "€/l" };
   const unitInfo = openPriceUnitInfo(price, pricePer, format);
+  const discounted = originalPrice !== null && originalPrice > price;
   return {
-    price, currency, date, product_name: productName, category_tag: category,
+    price, price_without_discount: originalPrice, currency, date,
+    product_name: productName, category_tag: category,
     price_per: pricePer, unit_label: unitLabels[pricePer] || "",
     format, unit_price: unitInfo?.amount ?? null, unit_price_label: unitInfo?.label || "",
-    store, city, type: expectedType, source: "Open Prices"
+    store, city, ean: cleanText(item.product_code || item.code || product.code || "", 32),
+    tipo_prezzo: discounted ? "offerta" : "normale",
+    scadenza_offerta: null, fonte: "Open Prices",
+    type: expectedType, source: "Open Prices"
   };
 }
 
@@ -491,12 +495,12 @@ async function requestOpenPrices(query, type, categoryTag = "") {
   const upstream = new URL("https://prices.openfoodfacts.org/api/v1/prices");
   upstream.searchParams.set("type", type);
   upstream.searchParams.set("currency", "EUR");
-  upstream.searchParams.set("price_is_discounted", "false");
+  // Recupera sia prezzi normali sia rilevazioni scontate: la tipologia viene determinata da price_without_discount.
   upstream.searchParams.set("location__osm_address_country_code", "it");
   upstream.searchParams.set("duplicate_of__isnull", "true");
   upstream.searchParams.set("ordering", "-date");
   upstream.searchParams.set("size", "100");
-  if (type === "PRODUCT") upstream.searchParams.set("product_name", query);
+  if (type === "PRODUCT") { upstream.searchParams.set("product_name", query); }
   else if (categoryTag) upstream.searchParams.set("category_tag", categoryTag);
   else return [];
 
@@ -513,14 +517,14 @@ async function openPrices(request) {
   const incoming = new URL(request.url);
   const query = cleanText(incoming.searchParams.get("query") || "", 70);
   const city = cleanText(incoming.searchParams.get("city") || "", 60);
-  if (query.length < 2 || /[<>]/.test(query + city)) {
-    return json({ normal_price: null, source: "Open Prices", unavailable: true }, 200, { "Cache-Control": "no-store" });
+  const ean = cleanText(incoming.searchParams.get("ean") || "", 32).replace(/[^0-9]/g, "");
+  if (query.length < 2 || /[<>]/.test(query + city) || (ean && !/^\d{8,14}$/.test(ean))) {
+    return json({ prices: [], normal_price: null, offer_prices: [], source: "Open Prices", unavailable: true }, 200, { "Cache-Control": "no-store" });
   }
-
   const queryKey = normalizeCachePart(query);
   const cityKey = normalizeCachePart(city) || "__generico__";
-  const cacheKey = new Request("https://spesafacile-cache.invalid/open-prices/" +
-    encodeURIComponent(queryKey) + "/" + encodeURIComponent(cityKey));
+  const cacheKey = new Request("https://spesafacile-cache.invalid/open-prices-v2/" +
+    encodeURIComponent(queryKey) + "/" + encodeURIComponent(cityKey) + "/" + encodeURIComponent(ean || "no-ean"));
   const cache = caches.default;
   try {
     const cached = await cache.match(cacheKey);
@@ -536,7 +540,6 @@ async function openPrices(request) {
       await cache.delete(cacheKey);
     }
   } catch {}
-
   let rows = [];
   let matchType = "product";
   try {
@@ -551,16 +554,18 @@ async function openPrices(request) {
       }
     }
   } catch { rows = []; }
-
+  if (ean) rows = rows.filter(row => row.ean === ean);
   const cityNorm = normalizeCachePart(city);
   const cityRows = cityNorm ? rows.filter(row => normalizeCachePart(row.city) === cityNorm) : [];
   const candidates = cityRows.length ? cityRows : rows;
   candidates.sort((a, b) => b.date.localeCompare(a.date) || a.price - b.price);
-  const normalPrice = candidates[0] || null;
+  const limited = candidates.slice(0, 12);
+  const normalPrice = limited.find(row => row.tipo_prezzo === "normale") || null;
+  const offerPrices = limited.filter(row => row.tipo_prezzo === "offerta");
   const payload = {
-    normal_price: normalPrice, source: "Open Prices",
-    match_type: normalPrice ? matchType : null,
-    locality_match: cityRows.length ? "city" : (normalPrice ? "Italy" : null),
+    prices: limited, normal_price: normalPrice, offer_prices: offerPrices,
+    source: "Open Prices", match_type: normalPrice ? matchType : null,
+    locality_match: cityRows.length ? "city" : (limited.length ? "Italy" : null),
     retrieved_at: new Date().toISOString()
   };
   const storedAt = Date.now();
