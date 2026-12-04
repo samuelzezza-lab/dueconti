@@ -79,7 +79,7 @@
       tileLayer.on("tileerror",()=>{tileErrors++;showMapNote("Alcune immagini della mappa non si caricano. I negozi e le indicazioni restano disponibili nell’elenco. Premi Riprova ora per aggiornare la mappa.");say("La mappa cartografica ha un problema temporaneo; puoi comunque usare l’elenco dei negozi.","warning",true);lastAction=()=>{tileLayer.redraw();if(activePosition)loadStores(activePosition,{source:activePositionSource});};});
       tileLayer.on("tileload",()=>{if(tileErrors){tileErrors=0;showMapNote("");}});
       tileLayer.addTo(map);
-      markers=L.layerGroup().addTo(map);
+      markers=typeof L.markerClusterGroup==="function"?L.markerClusterGroup({showCoverageOnHover:false,spiderfyOnMaxZoom:true,chunkedLoading:true}):L.layerGroup();markers.addTo(map);
     } else {
       map.setView([position.lat,position.lon],14);
       markers.clearLayers();
@@ -216,16 +216,18 @@
       if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("response");
       const data=await response.json();
       if(data?.fallback||!response.ok){window.location.assign(data?.fallback_url||fallbackUrl);return;}
-      if(!Array.isArray(data.stores)||!data.stores.length){window.location.assign(fallbackUrl);return;}
-      const first=data.stores[0],position={lat:Number(first.lat),lon:Number(first.lon)};
+      const brandKey=normalizeLocality(brand);
+      const matchingStores=(Array.isArray(data.stores)?data.stores:[]).map(normalizeStore).filter(Boolean).filter(store=>normalizeLocality([store.brand,store.name].filter(Boolean).join(" ")).includes(brandKey));
+      if(!matchingStores.length){say("Nessun punto vendita dell’insegna "+brand+" trovato a "+city+". Prova a verificare il nome o la città.","warning",true);renderStores([],{persist:false});return;}
+      const first=matchingStores[0],position={lat:Number(first.lat),lon:Number(first.lon)};
       if(!Number.isFinite(position.lat)||!Number.isFinite(position.lon)){window.location.assign(fallbackUrl);return;}
       activePositionSource="city";initMap(position);
-      renderStores(data.stores,{persist:false});
-      const bounds=L.latLngBounds(data.stores.map(store=>[store.lat,store.lon]));
+      renderStores(matchingStores,{persist:false});
+      const bounds=L.latLngBounds(matchingStores.map(store=>[store.lat,store.lon]));
       map.fitBounds(bounds,{padding:[24,24],maxZoom:14});
       lastStoresCity=normalizeLocality(city);
       const time=data.retrieved_at?new Date(data.retrieved_at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"";
-      say(data.count+" punti vendita "+brand+" trovati a "+city+" · Google Places"+(data.cache_hit?" · cache":"")+(time?" · aggiornati alle "+time:""),"success");
+      say(matchingStores.length+" punti vendita "+brand+" trovati a "+city+" · Google Places"+(data.cache_hit?" · cache":"")+(time?" · aggiornati alle "+time:""),"success");
       setTimeout(()=>map.invalidateSize(),120);
     }catch{
       window.location.assign(fallbackUrl);
