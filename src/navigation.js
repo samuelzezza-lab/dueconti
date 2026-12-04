@@ -2,7 +2,7 @@
 "use strict";
 if(window.__prezzoSpesaNavigationInstalled)return;
 window.__prezzoSpesaNavigationInstalled=true;
-let sequence=0,controller=null;
+let sequence=0,controller=null;\nconst stackKey="prezzospesa-spa-history-v1";\nlet spaStack=[];\ntry{spaStack=JSON.parse(sessionStorage.getItem(stackKey)||"[]")}catch{}\nif(!Array.isArray(spaStack))spaStack=[];\nconst initial=location.pathname+location.search+location.hash;if(!spaStack.length||spaStack[spaStack.length-1]!==initial)spaStack.push(initial);\nconst saveStack=()=>{try{sessionStorage.setItem(stackKey,JSON.stringify(spaStack.slice(-50)))}catch{}};saveStack();
 function announce(message){
  let node=document.getElementById("spa-navigation-status");
  if(!node){node=document.createElement("p");node.id="spa-navigation-status";node.setAttribute("role","status");node.setAttribute("aria-live","polite");node.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;margin:0;padding:10px 14px;border-radius:10px;background:#173d29;color:#fff;font:500 14px/1.4 system-ui;box-shadow:0 4px 18px #0002";document.body.append(node)}
@@ -38,7 +38,7 @@ async function loadPage(url,{push=true,restoreScroll=false}={}){
   };
   if(document.startViewTransition)await document.startViewTransition(apply).finished;else apply();
   if(!restoreScroll)window.scrollTo({top:0,behavior:"instant"});
-  const scripts=[...next.querySelectorAll("script[src]")].map(s=>new URL(s.getAttribute("src"),finalUrl).href).filter(src=>new URL(src).origin===location.origin&&!src.includes("/navigation.js"));
+  const scripts=[...next.querySelectorAll("script[src]")].map(s=>new URL(s.getAttribute("src"),finalUrl).href).filter(src=>new URL(src).origin===location.origin&&!src.includes("/navigation.js")&&!src.includes("/compliance.js"));
   for(const src of [...new Set(scripts)]){
    if(current!==sequence)return false;
    await new Promise(resolve=>{
@@ -68,8 +68,8 @@ document.addEventListener("click",event=>{
  event.preventDefault();
  loadPage(url.href,{push:true});
 });
-window.addEventListener("popstate",()=>loadPage(location.href,{push:false,restoreScroll:true}));
-document.addEventListener("submit",event=>{
+window.addEventListener("popstate",()=>{const current=location.pathname+location.search+location.hash;const index=spaStack.lastIndexOf(current);spaStack=index>=0?spaStack.slice(0,index+1):[...spaStack.slice(-49),current];saveStack();loadPage(location.href,{push:false,restoreScroll:true})});
+document.addEventListener("change",event=>{if(event.target?.matches?.("#contact-form [name=subject]")){const fields=document.querySelector("#reported-price-fields");if(fields)fields.hidden=event.target.value!=="Segnalazione prezzo";}});\ndocument.addEventListener("submit",event=>{
  if(event.defaultPrevented)return;
  const form=event.target;
  if(!(form instanceof HTMLFormElement))return;
