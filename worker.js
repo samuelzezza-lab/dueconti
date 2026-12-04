@@ -323,7 +323,7 @@ async function storesByBrand(request, env) {
       }
     }
   } catch {}
-  const apiKey = typeof env?.GOOGLE_MAPS_API_KEY === "string" ? env.GOOGLE_MAPS_API_KEY.trim() : "";
+  const apiKey = typeof env?.GOOGLE_MAPS_API_KEY === "string" && env.GOOGLE_MAPS_API_KEY.trim() ? env.GOOGLE_MAPS_API_KEY.trim() : (typeof env?.GOOGLE_PLACES_API_KEY === "string" ? env.GOOGLE_PLACES_API_KEY.trim() : "");
   if (!apiKey) {
     return json({ stores: [], count: 0, brand, city, source: "Google Maps", fallback: true, fallback_url: fallbackUrl }, 200, {
       "Cache-Control": "no-store", "X-SpesaFacile-Fallback": "Google-Maps"
