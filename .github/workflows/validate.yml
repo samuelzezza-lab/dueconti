@@ -214,6 +214,9 @@ jobs:
             const html = read(file);
             if ((html.match(/<h2\b/g) || []).length < 3) throw new Error('Contenuto guida/FAQ incompleto: ' + file);
           }
+          for (const feature of ['function normalizePriceRecord','insegna','zona_o_citta','nome_prodotto','prezzo_unitario','tipo_prezzo','scadenza_offerta','data_rilevazione','sourceText.includes("Open Prices")']) if (!app.includes(feature)) throw new Error('Modello dati prezzo normalizzato incompleto: ' + feature);
+          for (const feature of ['price_without_discount','tipo_prezzo: discounted ? "offerta" : "normale"','product_code','prezzo_unitario: unitInfo?.amount']) if (!worker.includes(feature)) throw new Error('Classificazione Open Prices incompleta: ' + feature);
+          if (!app.includes('dialog.showModal()') || !app.includes('Salva e mostra il prezzo') || !app.includes('Scadenza offerta (facoltativa)') || !app.includes('window') && !app.includes('price-report-dialog')) throw new Error('Modale segnalazione prezzo mancante');
           console.log('Home, offerte, carrello, mappa, calcolatore, contatti, cookie e guide: OK');
           NODE
       - name: Verifica riferimenti agli asset
