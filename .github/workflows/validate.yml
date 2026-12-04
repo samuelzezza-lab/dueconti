@@ -349,6 +349,19 @@ jobs:
           NODE
 
 
+      - name: Verifica calcolatore ricette libere e budget
+        run: |
+          node <<'NODE'
+          const fs=require('node:fs');
+          const html=fs.readFileSync('src/quanto-costa-il-piatto.html','utf8');
+          const js=fs.readFileSync('src/piatto.js','utf8');
+          const css=fs.readFileSync('src/style.css','utf8');
+          for(const token of ['id="recipe-name"','id="recipe-budget"','id="recipe-ingredients"','id="recipe-add"','id="recipe-calculate"','id="recipe-results"','id="recipe-budget-tips"'])if(!html.includes(token))throw new Error('Campo o risultato ricetta mancante: '+token);
+          for(const token of ['/api/offers?','/api/open-prices?','Offerta','Prezzo standard','Equivalente','Stima','Rientra nel budget','Fuori budget di','Segnala prezzo','unitCost','amount<=0'])if(!js.includes(token))throw new Error('Calcolatore o fallback prezzo mancante: '+token);
+          for(const token of ['recipe-ingredient-row','recipe-budget-card','recipe-result-row','@media(max-width:650px)'])if(!css.includes(token))throw new Error('Stile responsive ricetta mancante: '+token);
+          if(js.includes('innerHTML'))throw new Error('Rendering HTML non sicuro nel calcolatore');
+          NODE
+
       - name: Verifica Spesa Sotto Casa in Home
         run: |
           node <<'NODE'
