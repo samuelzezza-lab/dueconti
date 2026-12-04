@@ -18,11 +18,10 @@
  const captureView=()=>{
   const snapshots=readSession(snapshotKey,{});
   const fields={};
-  document.querySelectorAll("input[id],select[id],textarea[id],input[name],select[name],textarea[name]").forEach((el,index)=>{
-   if(el.type==="password"||el.type==="file")return;
-   const key=el.id||el.name+"_"+index;
+  for(const key of ["query","city","offer-category","offer-sort","offer-show-secondary","store-place","store-brand","store-radius","basket-city"]){
+   const el=document.getElementById(key);if(!el)continue;
    fields[key]={value:el.value,checked:el.type==="checkbox"||el.type==="radio"?el.checked:undefined};
-  });
+  }
   snapshots[current]={scrollX:window.scrollX,scrollY:window.scrollY,fields};
   writeSession(snapshotKey,snapshots);
  };
