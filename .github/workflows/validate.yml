@@ -244,6 +244,7 @@ jobs:
             if (!app.includes(feature)) throw new Error('Gerarchia card prodotto mancante: ' + feature);
           }
           if (!stores.includes('L.markerClusterGroup') || !stores.includes('const matchesBrand = (" " + nameKey + " ").includes(" " + brandKey + " ");')) throw new Error('Clustering o filtro rigoroso per insegna mancante');
+          if (!worker.includes('const coordinateMatch = city.match') || !worker.includes('locationBias: { circle:') || !stores.includes('const coordinateSearch=city.length<2&&!!activePosition') || !stores.includes('const searchArea=city||((activePosition.lat.toFixed(4))+","+(activePosition.lon.toFixed(4)))')) throw new Error('Cache e ricerca insegna tramite coordinate non configurate');
           for (const feature of ['const BRAND_STORE_CACHE_TTL_SECONDS = 45 * 60','maxResultCount: 20','!brandStoreMatches({ name }, brand)']) {
             if (!worker.includes(feature)) throw new Error('Cache Google Places o filtro insegna lato Worker mancante: ' + feature);
           }
