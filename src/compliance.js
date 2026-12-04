@@ -66,7 +66,7 @@
  });
  document.body.append(back);
  const navStyle=document.createElement("style");
- navStyle.textContent=".spesafacile-back{position:fixed;top:12px;left:12px;z-index:1000;min-width:40px;min-height:40px;padding:9px 14px;border:1px solid #cbd9ce;border-radius:999px;background:#fff;color:#203d2a;box-shadow:0 3px 14px rgba(20,45,28,.16);font:700 14px/1.2 system-ui,sans-serif;cursor:pointer}.spesafacile-back:focus-visible{outline:3px solid #16834b;outline-offset:3px}body{padding-top:56px!important}@media(max-width:650px){.spesafacile-back{min-width:44px;min-height:44px;padding:10px 14px;font-size:15px}}";
+ navStyle.textContent=".spesafacile-back{position:fixed;top:12px;left:12px;z-index:1001;min-width:40px;min-height:40px;padding:9px 14px;border:1px solid #cbd9ce;border-radius:999px;background:#fff;color:#203d2a;box-shadow:0 3px 14px rgba(20,45,28,.16);font:700 14px/1.2 system-ui,sans-serif;cursor:pointer}.spesafacile-back:focus-visible{outline:3px solid #16834b;outline-offset:3px}body{padding-top:68px!important}@media(max-width:650px){.spesafacile-back{min-width:44px;min-height:44px;padding:10px 14px;font-size:15px}}";
  document.head.append(navStyle);
 
  const key="spesameno-consent-v1";
