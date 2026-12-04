@@ -66,7 +66,7 @@ function estimate(ingredient){
 }
 function resultRow(ingredient,candidate,source,detail){
  const q=parseNumber(ingredient.quantita??ingredient.quantity),u=ingredient.unita||ingredient.unit,base=unitBase(q,u);
- const cost=source==="tuo_prezzo"?parsePrice(ingredient.prezzoUtente??ingredient.userPrice):(candidate?unitCost(candidate.item,q,u):estimate(ingredient));
+ const cost=source==="tuo_prezzo"?parseManualPrice(ingredient.prezzoUtente??ingredient.userPrice):(candidate?unitCost(candidate.item,q,u):estimate(ingredient));
  const safe=Number.isFinite(cost)&&cost>=0?cost:(estimate(ingredient)??0);
  const map={offerta:"Offerta",prezzo_standard:"Prezzo standard",equivalente:"Equivalente",stima:"Stima","tuo_prezzo":"Tuo prezzo"};
  return {nome:clean(ingredient.nome||ingredient.name),quantita:q,unita:u,costoEsatto:safe,costoFormattato:money(safe),fonte:source,etichetta:map[source]||"Stima",dettaglioFonte:detail||"",id:ingredient.id};
