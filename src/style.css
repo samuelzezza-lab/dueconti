@@ -744,3 +744,83 @@ html,body{max-width:100%;overflow-x:hidden}
 @media(max-width:650px){.normal-price-report-shortcut{min-height:44px;width:auto;max-width:100%}}
 
 .results-sources-link{display:inline-block;margin:12px 0 4px;color:#52705b;font-size:12px;font-weight:700;text-decoration:underline;text-decoration-color:#c8d8ca;text-underline-offset:3px}.results-sources-link:hover{color:#087a32}
+
+
+/* Visual refresh — SpesaFacile */
+:root{--app-ink:#0f172a;--app-muted:#475569;--app-border:#e2e8f0;--app-green:#087a35}
+body{background:#f4f6f4;color:#0f172a}
+.app-layout{margin-top:-68px}
+.app-topbar{padding-left:clamp(128px,10vw,150px);background:#fff;box-shadow:0 1px 0 rgba(15,23,42,.04)}
+.workspace{padding-top:28px}
+.welcome-row{margin-bottom:18px}
+.welcome-row h1{color:#0f172a;letter-spacing:-1.3px}
+.welcome-row h1 span{color:#087a35}
+.welcome-row p{color:#475569}
+body[data-page="home"] .workspace{padding-top:24px}
+body[data-page="home"] .welcome-row{align-items:center;margin-bottom:16px}
+body[data-page="home"] .welcome-row h1{margin:5px 0;font-size:clamp(26px,2.7vw,35px)}
+body[data-page="home"] .welcome-row p{font-size:13px}
+body[data-page="home"] .search-panel{padding:22px;border-color:#dbe4dc;border-radius:16px;box-shadow:0 8px 26px rgba(15,23,42,.045)}
+body[data-page="home"] .search-panel-heading{margin-bottom:14px}
+body[data-page="home"] .content-heading{margin-top:24px}
+.search-panel h2,.list-main-head h2{color:#0f172a}
+.main-search>input,.city-field,.offer-filter-row select{border-color:#cbd5e1}
+.main-search>input,.city-field input{color:#0f172a}
+.search-btn{background:#087a35}
+.search-btn:hover{background:#06632c}
+.search-suggestions button{border-color:#dbe3eb;color:#334155;background:#fff}
+.offer-card{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:10px;
+ padding:18px;border:1px solid #e2e8f0;border-radius:14px;
+ background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.04);
+ color:#0f172a;transition:box-shadow .16s,border-color .16s,transform .16s
+}
+.offer-card:hover{border-color:#cbd5e1;box-shadow:0 7px 20px rgba(15,23,42,.07);transform:translateY(-1px)}
+.offer-icon{display:none}
+.offer-info{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:4px}
+.offer-store-badge{
+ display:inline-flex;align-items:center;max-width:100%;margin:0 0 2px;padding:5px 11px;
+ border-radius:999px;background:#172b23;color:#fff;font-size:11px;font-weight:800;
+ line-height:1.2;overflow-wrap:anywhere
+}
+.offer-info h3{
+ display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+ margin:1px 0 0;color:#0f172a;font:800 16px/1.35 var(--display);letter-spacing:-.2px
+}
+.offer-meta{color:#475569;font-size:13px;font-weight:600}
+.offer-price{margin:5px 0 0;color:#0f172a;font-size:24px;font-weight:850;line-height:1.2;letter-spacing:-.5px}
+.offer-unit-price{color:#334155;font-size:13px;font-weight:750}
+.offer-unit-pill{display:inline-flex;align-items:center;gap:6px;margin:2px 0 3px;padding:6px 10px;border-radius:999px;background:#ecfdf3;color:#087a35;font-size:12px;font-weight:800}
+.unit-best-tag{display:inline-flex;align-items:center;padding:3px 7px;border-radius:999px;background:#087a35;color:#fff;font-size:10px;font-weight:800}
+.offer-store-location{color:#475569;font-size:12px;line-height:1.45}
+.offer-validity{color:#475569;font-size:11px;font-weight:650}
+.offer-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:5px;padding-top:10px;border-top:1px solid #edf1f5}
+.source-badge{order:3;margin-right:auto;padding:5px 9px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:10px;font-weight:800}
+.add-offer{order:1;margin:0;min-height:44px;padding:10px 16px;border:0;border-radius:10px;background:#087a35;color:#fff;font-size:13px;font-weight:850;cursor:pointer}
+.add-offer:hover{background:#06632c}
+.offer-card-map{order:2;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#334155;font-size:12px;font-weight:750;text-decoration:none}
+.offer-card-map:hover{background:#f8fafc;border-color:#94a3b8}
+.offer-report-button{min-height:44px}
+.result-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.results-head b{color:#0f172a}
+.results-head span,.results-note{color:#475569}
+.stores-controls,.stores-results-panel{border-color:#e2e8f0;background:#fff}
+.store-result{border-color:#e2e8f0;background:#fff}
+.spesafacile-back{top:12px!important;left:12px!important;z-index:1001!important;min-height:44px!important;padding:10px 15px!important;border:1px solid #d5dee7!important;border-radius:12px!important;background:#fff!important;color:#0f172a!important;box-shadow:0 2px 8px rgba(15,23,42,.10)!important;font:750 14px/1.2 var(--font)!important}
+.app-topbar{padding-left:clamp(128px,10vw,150px)}
+@media(max-width:900px){.result-grid{grid-template-columns:1fr}}
+@media(max-width:650px){
+ .app-layout{margin-top:-68px}
+ .app-topbar{padding-left:122px;height:60px}
+ .workspace{padding:22px 16px 24px}
+ body[data-page="home"] .workspace{padding-top:20px}
+ body[data-page="home"] .welcome-row{margin-bottom:12px}
+ body[data-page="home"] .welcome-row h1{font-size:26px}
+ body[data-page="home"] .welcome-row p{font-size:12px}
+ .search-panel{padding:16px}
+ .offer-card{padding:15px}
+ .offer-actions{gap:7px}
+ .add-offer{flex:1}
+ .offer-card-map{flex:1}
+ .source-badge{margin-right:0}
+}
