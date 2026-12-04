@@ -213,9 +213,9 @@ function offerName(item){return String(val(item,["name","product_name","title","
 function classifyOfferMatch(item,query){
  const q=normalizeProductText(query),name=normalizeProductText(offerName(item));
  if(!q||!name)return "other";
- const escaped=q.replace(/[.*+?^\${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s+");
- const exact=new RegExp("(^|\\b)"+escaped+"($|\\b)","i");
- if(!exact.test(name))return "other";
+ const variants=q==="olio extravergine"?[q,"olio extra vergine"]:[q];
+ const matchedQuery=variants.find(variant=>{const escaped=variant.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s+");return new RegExp("(^|\\b)"+escaped+"($|\\b)","i").test(name)});
+ if(!matchedQuery)return "other";
  const category=normalizeProductText(val(item,["category","category_name","department","family","product_category"])||"");
  const foodQuery=/\b(caffe|caffe macinato|caffe in grani|arance|arancia|uva|mele|pere|banane|fragole|pomodori|patate|carote|insalata)\b/.test(q);
  if(foodQuery){
@@ -227,7 +227,7 @@ function classifyOfferMatch(item,query){
   if(/\bcaffe\b/.test(q)&&/\b(tazzina|tazza|macchina da caffe|moka|capsule vuote|portacapsule)\b/.test(name)&&!(/\b(caffe macinato|caffe in grani|caffe solubile|miscela di caffe)\b/.test(name)))return "other";
   if(category&&/\b(non alimentare|casa|arredo|arredamento|casalinghi|cura persona|profumeria)\b/.test(category))return "other";
  }
- const at=name.indexOf(q),before=name.slice(0,at).trim().split(" ");
+ const at=name.indexOf(matchedQuery),before=name.slice(0,at).trim().split(" ");
  const connectors=["al","allo","alla","alle","agli","ai","all","a","del","dello","della","delle","degli","dei","di","con","gusto","sapore","aroma","aromatizzato","aromatizzata","ripieno","ripiena","ripieni","ripiene","profumo","profumata","profumato"];
  return connectors.includes(before[before.length-1])?"secondary":"primary";
 }
