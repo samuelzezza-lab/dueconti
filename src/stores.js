@@ -177,7 +177,7 @@
     lastAction=()=>loadStores(position,{source});
     activePositionSource=source;
     const selectedRadius=Number(radiusInput.value)||5000;
-    const radius=[2000,5000,10000,15000].includes(selectedRadius)?selectedRadius:5000;
+    const radius=[2000,5000,10000,20000].includes(selectedRadius)?selectedRadius:5000;
     const city=source==="city"?cleanText(cityInput.value,100):"";
     const localSnapshot=readLocalStoreSnapshot(position,city,radius);
     initMap(position);
@@ -291,7 +291,7 @@
     const cached=readBrandCache(cacheKey);
     let center=cached?.center;
     if(!center && coordinateSearch) center={lat:activePosition.lat,lon:activePosition.lon};
-    if(!center && activePosition && activePositionSource==="city" && lastStoresCity===cityKey) center={lat:activePosition.lat,lon:activePosition.lon};
+    if(!center && activePosition && activePositionSource==="city") center={lat:activePosition.lat,lon:activePosition.lon};
     const applyResults=(rawStores,centerPosition,{fromCache=false,retrievedAt=""}={})=>{
       const matches=filterBrandStores(rawStores,centerPosition,Number(radiusInput.value)||5000,brand);
       activePositionSource="city";
