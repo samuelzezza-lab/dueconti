@@ -824,3 +824,5 @@ body[data-page="home"] .content-heading{margin-top:24px}
  .offer-card-map{flex:1}
  .source-badge{margin-right:0}
 }
+
+.offer-unit-pill-neutral{display:inline-flex;align-items:center;margin:2px 0 3px;padding:6px 10px;border-radius:999px;background:#f1f5f9;color:#334155;font-size:12px;font-weight:750}
