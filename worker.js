@@ -304,8 +304,12 @@ async function storesByBrand(request, env) {
   const url = new URL(request.url);
   const brand = cleanText(url.searchParams.get("brand") || "", 80);
   const city = cleanText(url.searchParams.get("city") || "", 100);
-  const query = (brand + " " + city).trim();
-  const fallbackUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
+  const coordinateMatch = city.match(/^(-?\\d{1,2}(?:\\.\\d+)?),\\s*(-?\\d{1,3}(?:\\.\\d+)?)$/);
+  const coordinateLat = coordinateMatch ? finite(coordinateMatch[1], -90, 90) : null;
+  const coordinateLon = coordinateMatch ? finite(coordinateMatch[2], -180, 180) : null;
+  const coordinateSearch = coordinateLat !== null && coordinateLon !== null;
+  const query = coordinateSearch ? brand : (brand + " " + city).trim();
+  const fallbackUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent((brand + " " + city).trim());
   if (brand.length < 2 || city.length < 2 || !/^[\p{L}\p{N}\s&.'’-]{2,80}$/u.test(brand) || /[<>]/.test(city)) {
     return json({ error: "invalid_search", message: "Inserisci un'insegna e una città valide." }, 400, { "Cache-Control": "no-store" });
   }
@@ -337,7 +341,10 @@ async function storesByBrand(request, env) {
         "X-Goog-Api-Key": apiKey,
         "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.googleMapsUri"
       },
-      body: JSON.stringify({ textQuery: query, languageCode: "it", regionCode: "IT", maxResultCount: 20 }),
+      body: JSON.stringify({
+        textQuery: query, languageCode: "it", regionCode: "IT", maxResultCount: 20,
+        ...(coordinateSearch ? { locationBias: { circle: { center: { latitude: coordinateLat, longitude: coordinateLon }, radius: 15000 } } } : {})
+      }),
       signal: AbortSignal.timeout(10000)
     });
     if (!response.ok) throw new Error("Google Places HTTP " + response.status);
