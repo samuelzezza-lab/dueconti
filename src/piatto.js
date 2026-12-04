@@ -113,9 +113,9 @@ async function fetchJSON(url){
  try{const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(3000)});if(!response.ok)return null;const data=await response.json();cache.set(key,data);writeCache();return data}catch{return null}
 }
 async function fetchIngredientCatalog(name){
- const q=new URLSearchParams({query:name}),key=norm(name);const cached=cache.get("catalog:"+key);if(cached)return cached;
+ let city="";try{city=localStorage.getItem("spesameno-city-v1")||""}catch{}const q=new URLSearchParams({query:name});if(city)q.set("city",city);const key=norm(name)+"|"+norm(city);const cached=cache.get("catalog:"+key);if(cached)return cached;
  const [offersData,pricesData]=await Promise.all([fetchJSON("/api/offers?"+q),fetchJSON("/api/open-prices?"+q)]);
- const offers=getItems(offersData).map(x=>({...x,tipo_prezzo:"offerta"})),prices=getItems(pricesData);
+ const offers=getItems(offersData).map(x=>({...x,tipo_prezzo:"offerta"}));
  const catalog={offerte:offers,prezzi:getItems(pricesData)};cache.set("catalog:"+key,catalog);writeCache();return catalog;
 }
 async function withLimit(items,limit,fn){const out=new Array(items.length);let next=0;await Promise.all(Array.from({length:Math.min(limit,items.length)},async()=>{while(next<items.length){const i=next++;try{out[i]=await fn(items[i])}catch{out[i]=null}}}));return out}
