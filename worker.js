@@ -390,6 +390,9 @@ async function geocode(request) {
   }
 }
 
+
+async function reverseGeocode(request){const url=new URL(request.url);const lat=finite(url.searchParams.get("lat"),-90,90),lon=finite(url.searchParams.get("lon"),-180,180);if(lat===null||lon===null)return json({error:"invalid_coordinates"},400,{"Cache-Control":"no-store"});try{const target=new URL("https://nominatim.openstreetmap.org/reverse");target.searchParams.set("lat",String(lat));target.searchParams.set("lon",String(lon));target.searchParams.set("format","jsonv2");target.searchParams.set("zoom","10");const response=await fetch(target,{headers:{"Accept":"application/json","User-Agent":"SpesaFacile/1.0 (nearby grocery discovery)"},signal:AbortSignal.timeout(7000)});if(!response.ok)throw new Error("upstream");const data=await response.json(),address=data?.address||{};const city=cleanText(address.city||address.town||address.village||address.municipality||address.county||"",60);if(!city)throw new Error("no_city");return json({city,label:cleanText(data.display_name||city,240)},200,{"Cache-Control":"public, max-age=3600, s-maxage=86400"})}catch{return json({error:"reverse_geocode_unavailable"},502,{"Cache-Control":"no-store"})}}
+
 async function geocodeSuggest(request) {
   const q = cleanText(new URL(request.url).searchParams.get("q") || "", 100);
   if (q.length < 3 || /[<>]/.test(q)) return json({ suggestions: [] }, 200, { "Cache-Control": "no-store" });
@@ -690,6 +693,7 @@ export default {
     else if (url.pathname === "/api/stores-by-brand" && request.method === "GET") response = await storesByBrand(request, env);
     else if (url.pathname === "/api/geocode" && request.method === "GET") response = await geocode(request);
     else if (url.pathname === "/api/geocode-suggest" && request.method === "GET") response = await geocodeSuggest(request);
+    else if (url.pathname === "/api/reverse-geocode" && request.method === "GET") response = await reverseGeocode(request);
     else if (url.pathname === "/api/open-prices" && request.method === "GET") response = await openPrices(request);
     else if (url.pathname === "/api/offers") {
       if (request.method !== "GET") response = json({ error: "method_not_allowed" }, 405, { "Allow": "GET", "Cache-Control": "no-store" });
