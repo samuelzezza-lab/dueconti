@@ -576,7 +576,7 @@ async function runNearbyDeals(position,cityHint=""){
  const root=$("#nearby-deals-results"),button=$("#nearby-deals-start");if(nearbyDealsState.busy)return;nearbyDealsState.busy=true;if(button){button.disabled=true;button.textContent="Cerco prezzi vicini…"}nearbySetStatus("Sto individuando i negozi e confrontando le offerte nella tua zona.",false);if(root){root.hidden=false;root.replaceChildren();const loading=document.createElement("p");loading.className="nearby-deals-loading";loading.textContent="Ricerca in corso…";root.append(loading)}
  try{
   const lat=Number(position?.coords?.latitude),lon=Number(position?.coords?.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lon))throw new Error("coordinates");
-  const radius=nearbyDealsState.radius,key=[lat.toFixed(2),lon.toFixed(2)].join(":");let cached=nearbyCacheRead(key);
+  const radius=nearbyDealsState.radius,key=[lat.toFixed(2),lon.toFixed(2)].join(":");let cached=nearbyCacheRead(key);if(cached&&!cached.city&&cityHint)cached.city=cityHint;
   if(!cached){
    const reverseUrl=new URL("/api/reverse-geocode",location.origin);reverseUrl.searchParams.set("lat",lat);reverseUrl.searchParams.set("lon",lon);
    const storesUrl=new URL("/api/stores",location.origin);storesUrl.searchParams.set("lat",lat);storesUrl.searchParams.set("lon",lon);storesUrl.searchParams.set("radius",5000);
