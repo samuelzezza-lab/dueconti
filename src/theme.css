@@ -99,3 +99,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--sf-brand)}
 .photo-welcome{min-height:0!important;background:linear-gradient(120deg,#ffffff 0%,#f1f8f3 55%,#e3f2e8 100%)!important;border:1px solid var(--sf-line);padding:34px 36px!important;box-shadow:var(--sf-shadow)}
 @media (max-width:760px){.photo-welcome{padding:24px 20px!important}}
 h1,h2,h3,h4{font-family:var(--display)}
+
+/* Banner cookie: barra compatta in basso invece di un riquadro che copre la pagina */
+.cookie-banner{left:50%!important;right:auto!important;top:auto!important;bottom:16px!important;transform:translateX(-50%)!important;width:min(1080px,calc(100% - 32px))!important;max-height:none!important;overflow:visible!important;display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:14px 22px!important;padding:16px 20px!important;border-radius:16px!important;border:1px solid var(--sf-line)!important;box-shadow:0 14px 40px rgba(16,40,28,.18)!important;background:#fff!important}
+.cookie-banner>*{margin:0!important}
+.cookie-banner h2,.cookie-banner h3,.cookie-banner strong{font-size:15px!important}
+.cookie-banner p{font-size:13px!important;line-height:1.5!important;color:var(--sf-muted)!important;flex:1 1 420px}
+.cookie-banner .cookie-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-left:auto!important}
+.cookie-banner button{min-height:40px!important;padding:0 16px!important;border-radius:10px!important}
+@media (max-width:760px){.cookie-banner{bottom:10px!important;width:calc(100% - 20px)!important;padding:14px!important}.cookie-banner .cookie-actions{width:100%!important;margin-left:0!important}.cookie-banner .cookie-actions button{flex:1 1 auto}}
+
+/* Pulsante Indietro: discreto, non un blocco separato */
+.spesafacile-back{top:14px!important;left:auto!important;right:auto!important;box-shadow:none!important;border-color:var(--sf-line)!important;border-radius:10px!important;background:var(--sf-surface)!important;color:var(--sf-brand-strong)!important;font-weight:700!important}
+.spesafacile-back:hover{background:var(--sf-brand-soft)!important;border-color:var(--sf-brand)!important}
