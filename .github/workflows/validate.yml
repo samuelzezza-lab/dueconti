@@ -340,3 +340,19 @@ jobs:
           console.log('Validazione input, API, moduli, header e link esterni: OK');
           NODE
 
+
+      - name: Verifica Home dashboard e pagina offerte
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const home = fs.readFileSync('src/index.html', 'utf8');
+          const offers = fs.readFileSync('src/offerte.html', 'utf8');
+          const app = fs.readFileSync('src/app.js', 'utf8');
+          if (home.includes('home-results') || home.includes('Pronto a trovare il prezzo giusto')) throw new Error('La Home contiene ancora risultati o empty state duplicati');
+          if ((home.match(/class="feature-card/g) || []).length !== 4) throw new Error('La Home deve avere quattro card rapide');
+          for (const category of ['Latticini e Uova','Pasta e Riso','Olio e Condimenti','Colazione e Caffè','Dispensa','Casa e Igiene']) if (!home.includes(category)) throw new Error('Categoria Home mancante: ' + category);
+          if (offers.includes('photo-welcome')) throw new Error('Hero fotografica duplicata nella pagina offerte');
+          if (!offers.includes('id="offer-price-type"')) throw new Error('Filtro tipo prezzo mancante');
+          if (!app.includes('location.href="/offerte.html?"+params.toString()')) throw new Error('La ricerca Home non passa alla pagina offerte');
+          if (!app.includes('requestAnimationFrame(()=>$("#search-form")?.requestSubmit())')) throw new Error('La pagina offerte non avvia automaticamente la ricerca da URL');
+          NODE
