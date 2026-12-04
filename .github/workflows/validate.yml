@@ -167,6 +167,8 @@ jobs:
           vm.createContext(matchSandbox);
           vm.runInContext(app.slice(classifyStart, classifyEnd), matchSandbox);
           const matchCases = [
+            ['Olio extravergine di oliva 1 l', 'olio extravergine', 'primary'],
+            ['Olio extra vergine di oliva 750 ml', 'olio extravergine', 'primary'],
             ['Casalingo Tazzina caffè Natale', 'caffe', 'other'],
             ['CASADO ARANCIATA ZERO', 'arance', 'other'],
             ['JYSK Ciotola MALIK color uva polvere', 'uva', 'other'],
@@ -182,6 +184,12 @@ jobs:
           }
           for (const feature of ['function renderBasketComparison','Totale parziale · ','Manca prezzo per: ','Aggiungi prezzo','normalPrice(item)','Fonte: Prezzi in Vista','function fetchOpenPricesFallback']) { if (!app.includes(feature)) throw new Error('Nuova visualizzazione dei totali parziali/prezzi mancanti assente: ' + feature); }
           if (!app.includes('classifyOfferMatch(offer,item.name)==="primary"')) throw new Error('Il carrello deve usare solo offerte pertinenti primarie');
+          for (const feature of ['const openPricesPromise=fetchOpenPricesFallback(query,city)','Promise.all([pvPromise,openPricesPromise])','url.searchParams.set("query",query)','const reportedRows=reportedPriceOffers(query,city)','const hasAnyResults=filtered?state.lastOffers.length>0:items.length>0','if(!hasAnyResults)appendPriceFallbackCard','normal-price-report-shortcut','Altri risultati della fonte']) {
+            if (!app.includes(feature)) throw new Error('Ricerca parallela o visualizzazione offerte completa mancante: ' + feature);
+          }
+          if (app.includes('Cerco prima le offerte e, se non ci sono, un prezzo normale')) throw new Error('La ricerca non deve più essere sequenziale');
+          if (!worker.includes('upstream.searchParams.set("query", query)')) throw new Error('La query originale non viene inoltrata a Prezzi in Vista');
+          console.log('Ricerca simultanea delle fonti, query originale Prezzi in Vista, fallback solo con zero risultati e segnalazione discreta: OK');
           console.log('Filtro anti-falso abbinamento: tazzine, aranciata, ciotole/colori e profumi esclusi; alimenti pertinenti mantenuti: OK');
           for (const feature of ['function applyOfferFilters','function classifyOfferMatch','function sortOfferMatches','Altri risultati che citano','I subtotali parziali includono soltanto','Fonte: Prezzi in Vista','Segnala prezzo','Spesa divisa: prezzo più basso per ogni prodotto']) {
             if (!app.includes(feature)) throw new Error('Funzione offerte/carrello mancante: ' + feature);
