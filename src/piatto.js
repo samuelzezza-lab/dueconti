@@ -49,10 +49,11 @@ function unitCost(item,requested,unit){
  return Number.isFinite(cost)&&cost>=0?cost:null;
 }
 function score(item,query){const name=norm(val(item,["name","product_name","title","product","description"])),q=norm(query);if(!name||!q)return 0;if(name===q)return 5;if(name.startsWith(q+" ")||name.includes(" "+q+" "))return 4;if(q.split(" ").every(w=>name.includes(w)))return 3;if(name.includes(q))return 2;return 0}
-function activeOffer(item){if(item.tipo_prezzo!=="offerta"&&item.is_offer!==true&&item.discounted!==true)return false;const expiry=val(item,["scadenza_offerta","valid_until","end_date","expires_at","date_to"]);return !expiry||!Number.isFinite(Date.parse(expiry))||Date.parse(expiry)>=Date.now()}
+function isOfferRecord(item){return item.tipo_prezzo==="offerta"||item.is_offer===true||item.discounted===true}
+function activeOffer(item){if(!isOfferRecord(item))return false;const expiry=val(item,["scadenza_offerta","valid_until","end_date","expires_at","date_to"]);return !expiry||!Number.isFinite(Date.parse(expiry))||Date.parse(expiry)>=Date.now()}
 function bestMatch(items,query,unit,kind){
  const candidates=items.map(item=>({item,score:score(item,query),cost:unitCost(item,1,unit)})).filter(x=>x.score>0&&x.cost!==null);
- const filtered=candidates.filter(x=>kind==="offerta"?activeOffer(x.item):!activeOffer(x.item));
+ const filtered=candidates.filter(x=>kind==="offerta"?activeOffer(x.item):kind==="any"?true:!isOfferRecord(x.item));
  filtered.sort((a,b)=>a.cost-b.cost||b.score-a.score);return filtered[0]||null;
 }
 function equivalents(name){const n=norm(name);const groups=[[/passata|polpa|pelati|salsa di pomodoro/,"passata di pomodoro"],[/pasta|spaghetti|penne|fusilli|rigatoni/,"pasta"],[/riso|risotto/,"riso"],[/olio extravergine|olio evo|olio di oliva/,"olio"],[/parmigiano|grana|formaggio grattugiato/,"formaggio grattugiato"],[/latte intero|latte parzialmente scremato|latte scremato/,"latte"],[/uova|uovo/,"uova"],[/zucchine|carote|patate|cipolla|verdure/,"verdure"]];const g=groups.find(([re])=>re.test(n));return g?[g[1]]:[]}
@@ -78,7 +79,7 @@ function calcolaCostoIngrediente(ingrediente,catalogo={}){
  for(const [key,source] of [["offerte","offerta"],["prezzi","prezzo_standard"]]){
   const found=bestMatch(catalogo[key]||[],query,u,source);if(found)return resultRow(ingrediente,found,source,val(found.item,["name","product_name","title"])+" · "+val(found.item,["chain","store","retailer","source"]));
  }
- for(const equivalent of equivalents(query)){const found=bestMatch([...(catalogo.offerte||[]),...(catalogo.prezzi||[])],equivalent,u,"prezzo_standard");if(found)return resultRow(ingrediente,found,"equivalente",val(found.item,["name","product_name","title"])||equivalent)}
+ for(const equivalent of equivalents(query)){const equivalentPool=[...(catalogo.offerte||[]),...(catalogo.prezzi||[])];const found=bestMatch(equivalentPool,equivalent,u,"offerta")||bestMatch(equivalentPool,equivalent,u,"prezzo_standard");if(found)return resultRow(ingrediente,found,"equivalente",val(found.item,["name","product_name","title"])||equivalent)}
  return resultRow(ingrediente,null,"stima","Valore medio indicativo di categoria");
 }
 function calcolaPiatto({nomePiatto="",budget=null,ingredienti=[]},catalogo={}){
