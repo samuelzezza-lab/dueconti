@@ -137,3 +137,7 @@ h1,h2,h3,h4{font-family:var(--display)}
 .footer a:hover,.footer button:hover{color:#fff!important}
 .footer p,.footer-main>p{color:#cfe3d4!important}
 @media (max-width:650px){.footer,.app-footer{padding-left:20px!important;padding-right:20px!important}.footer-main>p{margin-top:6px}}
+
+/* Calcolatore: nessun riquadro vuoto prima del calcolo */
+#recipe-results[hidden],.recipe-result-summary:empty{display:none!important}
+.recipe-result-summary:empty+.recipe-result-detail{margin-top:0}
