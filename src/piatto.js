@@ -1,94 +1,42 @@
 (()=> {
 "use strict";
 const $=s=>document.querySelector(s);
-const presets={
- pasta:{name:"Pasta",unit:"g",price:1.70,priceUnit:"kg"},
- riso:{name:"Riso",unit:"g",price:2.40,priceUnit:"kg"},
- olio:{name:"Olio extravergine",unit:"ml",price:8.40,priceUnit:"l"},
- passata:{name:"Passata di pomodoro",unit:"g",price:1.80,priceUnit:"kg"},
- formaggio:{name:"Formaggio grattugiato",unit:"g",price:13.00,priceUnit:"kg"},
- sale:{name:"Sale",unit:"g",price:0.60,priceUnit:"kg"},
- pepe:{name:"Pepe",unit:"g",price:28.00,priceUnit:"kg"},
- uova:{name:"Uova",unit:"porzioni",price:0.35,priceUnit:"porzione"},
- latte:{name:"Latte",unit:"ml",price:1.60,priceUnit:"l"},
- burro:{name:"Burro",unit:"g",price:10.00,priceUnit:"kg"},
- verdure:{name:"Verdure miste",unit:"g",price:3.00,priceUnit:"kg"},
- altro:{name:"Altro ingrediente",unit:"g",price:2.00,priceUnit:"kg"}
-};
-const cooking={
- gas:{label:"Gas",power:0.12,powerLabel:"Consumo medio (Smc/ora)",tariff:1.20,tariffLabel:"Costo del gas (€/Smc)",help:"Valore iniziale indicativo per un fornello acceso a fiamma media. Il consumo reale cambia con il bruciatore e la regolazione della fiamma."},
- induction:{label:"Piano a induzione",power:1.8,powerLabel:"Potenza media (kW)",tariff:0.30,tariffLabel:"Costo elettricità (€/kWh)",help:"Valore iniziale indicativo. La potenza effettiva dipende dal livello scelto, dalla pentola e dal piano."},
- oven:{label:"Forno elettrico",power:2.2,powerLabel:"Potenza media (kW)",tariff:0.30,tariffLabel:"Costo elettricità (€/kWh)",help:"Il calcolo considera i minuti indicati. Se il forno richiede preriscaldamento, aggiungi quei minuti al tempo di utilizzo."},
- airfryer:{label:"Friggitrice ad aria",power:1.4,powerLabel:"Potenza media (kW)",tariff:0.30,tariffLabel:"Costo elettricità (€/kWh)",help:"Valore iniziale indicativo. Controlla la potenza riportata sulla targhetta del tuo apparecchio."}
-};
-let rows=[],nextId=1;
-const fmt=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Number.isFinite(n)?n:0);
-const num=(v,max=100000)=>{const n=Number(String(v).replace(",","."));return Number.isFinite(n)?Math.min(max,Math.max(0,n)):0};
-function addRow(key){
- const p=presets[key]||presets.altro;
- rows.push({id:nextId++,name:p.name,unit:p.unit,price:p.price,priceUnit:p.priceUnit,quantity:key==="pasta"?100:key==="passata"?80:key==="olio"?10:key==="formaggio"?15:key==="uova"?1:key==="latte"?100:key==="burro"?10:key==="sale"?2:key==="pepe"?1:key==="verdure"?100:100});
- renderRows();
-}
-function rowCost(row){
- const quantity=num(row.quantity,100000),price=num(row.price,1000);
- if(row.unit==="porzioni")return quantity*price;
- return quantity*price/(row.unit==="g"?1000:1000);
-}
-function makeField(label,type,value,attrs,onChange){
- const wrap=document.createElement("label");wrap.className="ingredient-field";const text=document.createElement("span");text.textContent=label;
- const input=document.createElement("input");input.type=type;input.value=String(value);input.required=true;
- Object.entries(attrs||{}).forEach(([k,v])=>input.setAttribute(k,String(v)));
- input.addEventListener("input",()=>onChange(input.value));wrap.append(text,input);return wrap;
-}
-function renderRows(){
- const root=$("#ingredient-list");root.replaceChildren();
- if(!rows.length){const p=document.createElement("p");p.className="plate-empty";p.textContent="Non hai ancora aggiunto ingredienti. Scegli un ingrediente dal menu qui sotto.";root.append(p)}
- rows.forEach(row=>{
-  const card=document.createElement("article");card.className="ingredient-row";
-  const top=document.createElement("div");top.className="ingredient-row-top";
-  const name=document.createElement("input");name.type="text";name.maxLength=60;name.value=row.name;name.setAttribute("aria-label","Nome ingrediente");name.addEventListener("input",()=>{const clean=name.value.replace(/[\u0000-\u001f\u007f<>]/g,"").slice(0,60);if(name.value!==clean)name.value=clean;row.name=clean;calculate()});
-  const remove=document.createElement("button");remove.type="button";remove.className="ingredient-remove";remove.textContent="Rimuovi";remove.setAttribute("aria-label","Rimuovi "+row.name);remove.addEventListener("click",()=>{rows=rows.filter(x=>x.id!==row.id);renderRows()});
-  top.append(name,remove);
-  const fields=document.createElement("div");fields.className="ingredient-fields";
-  fields.append(makeField("Quantità", "number",row.quantity,{min:"0",max:"100000",step:"any",inputmode:"decimal"},v=>{row.quantity=v;calculate()}));
-  const unitWrap=document.createElement("label");unitWrap.className="ingredient-field";const unitLabel=document.createElement("span");unitLabel.textContent="Unità";const unit=document.createElement("select");
-  [["g","grammi"],["ml","millilitri"],["porzioni","porzioni"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=l;unit.append(o)});unit.value=row.unit;unit.addEventListener("change",()=>{row.unit=unit.value;renderRows()});unitWrap.append(unitLabel,unit);fields.append(unitWrap);
-  fields.append(makeField(row.unit==="porzioni"?"Prezzo per porzione (€)":row.unit==="ml"?"Prezzo al litro (€)":"Prezzo al kg (€)","number",row.price,{min:"0",max:"1000",step:"0.01",inputmode:"decimal"},v=>{row.price=v;calculate()}));
-  const cost=document.createElement("div");cost.className="ingredient-cost";const costLabel=document.createElement("span");costLabel.textContent="Costo ingrediente";const costValue=document.createElement("strong");costValue.textContent=fmt(rowCost(row));cost.append(costLabel,costValue);
-  const note=document.createElement("p");note.className="ingredient-row-note";note.textContent=row.unit==="porzioni"?"Inserisci il prezzo per una porzione.":"Inserisci il prezzo per kg o per litro, come riportato sul cartellino.";card.append(top,fields,cost,note);root.append(card);
- });
- calculate();
-}
-function updateMethod(){
- const method=cooking[$("#cook-method").value]?$("#cook-method").value:"gas",c=cooking[method];
- $("#power-label").querySelector("span")?.remove();
- const powerLabel=$("#power-label");powerLabel.firstChild.textContent=c.powerLabel;
- $("#energy-price-label").firstChild.textContent=c.tariffLabel;
- $("#cook-power").value=String(c.power);$("#energy-price").value=String(c.tariff);
- $("#cook-method-help").textContent=c.help;
- calculate();
-}
-function calculate(){
- const ingredients=rows.reduce((s,r)=>s+rowCost(r),0);
- const method=$("#cook-method").value,c=cooking[method];
- const minutes=Math.max(0,num($("#cook-minutes").value));
- const power=Math.max(0,num($("#cook-power").value));
- const tariff=Math.max(0,num($("#energy-price").value));
- const servings=Math.max(1,Math.min(50,Math.round(num($("#servings").value,50)||1)));
- const cookingCost=method==="gas"?(power*minutes/60*tariff):(power*minutes/60*tariff);
- const total=ingredients+cookingCost;
- $("#ingredients-total").textContent=fmt(ingredients);
- $("#cooking-total").textContent=fmt(cookingCost);
- $("#dish-total").textContent=fmt(total);
- $("#serving-total").textContent=fmt(total/servings);
- $("#calculation-detail").textContent=method==="gas"
- ? "Gas: "+power.toLocaleString("it-IT")+" Smc/ora × "+minutes+" minuti ÷ 60 × "+fmt(tariff)+"/Smc."
- : "Elettricità: "+power.toLocaleString("it-IT")+" kW × "+minutes+" minuti ÷ 60 × "+fmt(tariff)+"/kWh.";
- $("#ingredient-list").querySelectorAll(".ingredient-row").forEach((el,i)=>{const strong=el.querySelector(".ingredient-cost strong");if(strong&&rows[i])strong.textContent=fmt(rowCost(rows[i]))});
-}
-$("#add-ingredient").addEventListener("click",()=>{addRow($("#ingredient-preset").value)});
-$("#cook-method").addEventListener("change",updateMethod);
-["#cook-minutes","#cook-power","#energy-price","#servings"].forEach(sel=>$(sel).addEventListener("input",calculate));
-$("#reset-plate").addEventListener("click",()=>{rows=[];addRow("pasta");addRow("passata");addRow("olio");addRow("formaggio");$("#cook-method").value="gas";$("#cook-minutes").value="15";$("#servings").value="2";updateMethod();$("#ingredient-preset").value="pasta"});
-addRow("pasta");addRow("passata");addRow("olio");addRow("formaggio");updateMethod();
+const money=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(Number.isFinite(n)?n:0);
+const clean=s=>String(s??"").replace(/[\\u0000-\\u001f\\u007f<>]/g,"").trim().slice(0,90);
+const norm=s=>String(s||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const parsePrice=value=>{if(typeof value==="number")return Number.isFinite(value)&&value>0?value:null;if(typeof value!=="string")return null;let s=value.replace(/[^0-9,.-]/g,"");if(s.includes(",")&&s.includes("."))s=s.replace(/\\./g,"").replace(",",".");else s=s.replace(",",".");const n=Number(s);return Number.isFinite(n)&&n>0&&n<100000?n:null};
+const val=(o,keys)=>{for(const k of keys)if(o?.[k]!==undefined&&o[k]!==null&&o[k]!=="")return o[k];return""};
+const getItems=data=>{if(Array.isArray(data))return data;if(!data||typeof data!=="object")return[];for(const k of ["offers","prices","results","items","data"])if(Array.isArray(data[k]))return data[k];return[]};
+const fallbackRates=[
+{keys:/pasta|spaghetti|penne|fusilli|riso|cereali|farina/,unit:"kg",rate:2.1},
+{keys:/passata|pomodoro|pelati|salsa|concentrato/,unit:"kg",rate:2.4},
+{keys:/olio|aceto|latte|panna|bevanda|succo/,unit:"l",rate:2.2},
+{keys:/formaggio|parmigiano|grana|mozzarella/,unit:"kg",rate:12},
+{keys:/uova|uovo/,unit:"pz",rate:.32},
+{keys:/carne|pollo|tacchino|manzo|pesce|tonno/,unit:"kg",rate:11},
+{keys:/verdura|zucchine|carote|patate|cipolla|pomodori|insalata/,unit:"kg",rate:3},
+{keys:/frutta|mele|banana|arance|limone/,unit:"kg",rate:3},
+{keys:/burro|margarina/,unit:"kg",rate:10},
+{keys:/sale|zucchero|spezie|pepe/,unit:"kg",rate:3}
+];
+const rows=[];let nextId=1;
+function addRow(name="",quantity="",unit="g"){rows.push({id:nextId++,name,quantity,unit});renderInputs()}
+function field(label,value,type,attrs,onInput){const wrap=document.createElement("label");wrap.className="recipe-field";const span=document.createElement("span");span.textContent=label;const input=document.createElement("input");input.type=type;input.value=value;Object.entries(attrs||{}).forEach(([k,v])=>input.setAttribute(k,String(v)));input.addEventListener("input",()=>onInput(input.value));wrap.append(span,input);return wrap}
+function renderInputs(){const root=$("#recipe-ingredients");root.replaceChildren();if(!rows.length){const empty=document.createElement("p");empty.className="recipe-empty";empty.textContent="Aggiungi il primo ingrediente per iniziare.";root.append(empty)}rows.forEach(row=>{const line=document.createElement("div");line.className="recipe-ingredient-row";line.append(field("Ingrediente",row.name,"text",{maxlength:90,placeholder:"Es. pasta, passata, basilico…",list:"recipe-suggestions",required:true},v=>row.name=clean(v)));line.append(field("Quantità",row.quantity,"number",{min:"0.001",max:"100000",step:"any",inputmode:"decimal",placeholder:"150",required:true},v=>row.quantity=v));const unitWrap=document.createElement("label");unitWrap.className="recipe-field recipe-unit-field";const label=document.createElement("span");label.textContent="Unità";const select=document.createElement("select");[["g","g"],["ml","ml"],["pz","pz"]].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;select.append(o)});select.value=row.unit;select.addEventListener("change",()=>row.unit=select.value);unitWrap.append(label,select);line.append(unitWrap);const remove=document.createElement("button");remove.type="button";remove.className="recipe-remove";remove.setAttribute("aria-label","Rimuovi ingrediente "+(row.name||""));remove.textContent="×";remove.addEventListener("click",()=>{const i=rows.findIndex(x=>x.id===row.id);if(i>=0)rows.splice(i,1);renderInputs()});line.append(remove);root.append(line)})}
+function measure(text){const s=String(text||"").toLowerCase().replace(",",".");let m=s.match(/(\\d+(?:\\.\\d+)?)\\s*(kg|g|gr|grammi|l|lt|litri|ml|millilitri|pz|pezzi|unita|unità|uova|x)\\b/);if(!m){const multi=s.match(/(\\d+)\\s*[x×]\\s*(\\d+(?:\\.\\d+)?)\\s*(g|gr|ml|kg|l)\\b/);if(multi)return {amount:Number(multi[1])*Number(multi[2])*(multi[3]==="kg"||multi[3]==="l"?1000:1),unit:multi[3]==="kg"?"kg":multi[3]==="l"?"l":multi[3]==="ml"?"l":"kg"}}if(!m)return null;const n=Number(m[1]),u=m[2];if(!Number.isFinite(n)||n<=0)return null;if(["kg","g","gr","grammi"].includes(u))return {amount:u==="kg"?n:n/1000,unit:"kg"};if(["l","lt","litri","ml","millilitri"].includes(u))return {amount:["ml","millilitri"].includes(u)?n/1000:n,unit:"l"};return {amount:n,unit:"pz"}}
+function rowCost(price,pack,requested,unit){if(!Number.isFinite(price)||price<=0||!Number.isFinite(pack)||pack<=0||!Number.isFinite(requested)||requested<=0)return null;return price*requested/pack}
+function matchScore(item,query){const name=norm(val(item,["name","product_name","title","product","description"]));const q=norm(query);if(!name||!q)return 0;if(name===q)return 5;if(name.startsWith(q+" ")||name.includes(" "+q+" "))return 4;if(q.split(" ").every(w=>name.includes(w)))return 3;if(name.includes(q))return 2;return 0}
+function isActiveOffer(item,source){if(item.tipo_prezzo!=="offerta")return false;const expiry=val(item,["scadenza_offerta","valid_until","end_date","expires_at","date_to"]);if(expiry&&Date.parse(expiry)<Date.now())return false;if(source==="Open Prices"){const date=Date.parse(val(item,["date","data_rilevazione"])||"");if(!Number.isFinite(date)||Date.now()-date>14*86400000)return false}return true}
+function packFor(item,requestedUnit){const format=val(item,["size","format","formatted_size","formato","quantity_description","weight","volume"]);const m=measure(format);if(m&&m.unit===requestedUnit)return m;const supplied=Number(item.unit_price??item.prezzo_unitario),label=String(item.unit_price_label||item.unit_label||"").toLowerCase();if(Number.isFinite(supplied)&&supplied>0){const u=label.includes("/kg")?"kg":label.includes("/l")?"l":label.includes("/pz")||label.includes("pezzo")?"pz":"";if(u===requestedUnit)return {amount:1,unit:u,unitPrice:supplied}}return null}
+function unitCost(item,requested,unit){const price=parsePrice(val(item,["price_eur","price","offer_price","current_price","amount","bestPrice","prezzo"]));if(price===null)return null;const pack=packFor(item,unit);if(pack?.unitPrice)return price===null?null:requested*pack.unitPrice;if(!pack)return null;return rowCost(price,pack.amount,requested,unit)}
+function findBest(items,query,unit,source){const matches=items.map(item=>({item,score:matchScore(item,query)})).filter(x=>x.score>0);const candidates=matches.map(({item,score})=>{const price=unitCost(item,1,unit);return {item,score,price,pack:packFor(item,unit)}}).filter(x=>x.price!==null);if(!candidates.length)return null;const offers=candidates.filter(x=>isActiveOffer(x.item,source));const standard=candidates.filter(x=>x.item.tipo_prezzo!=="offerta"||!isActiveOffer(x.item,source));const pool=offers.length?offers:standard;if(!pool.length)return null;pool.sort((a,b)=>a.price-b.price||b.score-a.score);return {item:pool[0].item,unitPrice:pool[0].price,source:offers.length?"Offerta":"Prezzo standard",score:pool[0].score,origin:source}}
+async function fetchJSON(url){try{const r=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(9000)});if(!r.ok)return null;return await r.json()}catch{return null}}
+async function lookupIngredient(row){const name=clean(row.name),quantity=Number(String(row.quantity).replace(",",".")),unit=row.unit;if(!name||!Number.isFinite(quantity)||quantity<=0||quantity>100000)throw new Error("Controlla ingrediente e quantità: "+(name||"riga senza nome"));const query=new URLSearchParams({query:name});const [offersData,pricesData]=await Promise.all([fetchJSON("/api/offers?"+query),fetchJSON("/api/open-prices?"+query)]);const offers=getItems(offersData),prices=getItems(pricesData);const bestOffer=findBest(offers.concat(prices),name,unit,"Prezzi in Vista")&&findBest(offers,name,unit,"Prezzi in Vista");const bestOpen=findBest(prices,name,unit,"Open Prices");const real=bestOffer?.source==="Offerta"?bestOffer:bestOpen?.source==="Offerta"?bestOpen:bestOffer||bestOpen;if(real){const item=real.item;return {id:row.id,name,quantity,unit,cost:unitCost(item,quantity,unit),origin:real.source,product:val(item,["name","product_name","title","product"])||name,reference:val(item,["chain","store","retailer","fonte","source"])||real.origin,format:val(item,["size","format","formatted_size","formato"])||"",unitPrice:real.unitPrice}}const equivalentQueries=equivalents(name);if(equivalentQueries.length){for(const eq of equivalentQueries){const q=new URLSearchParams({query:eq});const [a,b]=await Promise.all([fetchJSON("/api/offers?"+q),fetchJSON("/api/open-prices?"+q)]);const equivalent=findBest(getItems(a).concat(getItems(b)),eq,unit,"Prezzi in Vista");if(equivalent){const cost=unitCost(equivalent.item,quantity,unit);if(cost!==null)return {id:row.id,name,quantity,unit,cost,origin:"Equivalente",product:val(equivalent.item,["name","product_name","title"])||eq,reference:val(equivalent.item,["chain","store","retailer","source"])||"Prezzo equivalente",format:val(equivalent.item,["size","format","formatted_size","formato"])||"",unitPrice:equivalent.unitPrice}}}}const fallback=fallbackRates.find(x=>x.keys.test(norm(name)));const unitRate=fallback&&fallback.unit===(unit==="g"?"kg":unit==="ml"?"l":"pz")?fallback.rate:unit==="g"?3.5:unit==="ml"?2.2:.35;const cost=unit==="g"?quantity/1000*unitRate:unit==="ml"?quantity/1000*unitRate:quantity*unitRate;return {id:row.id,name,quantity,unit,cost,origin:"Stima",product:name,reference:"Valore medio indicativo di categoria",unitPrice:unitRate}}
+function equivalents(name){const n=norm(name);const groups=[[/passata|polpa|pelati|salsa di pomodoro/,"passata di pomodoro"],[/pasta|spaghetti|penne|fusilli|rigatoni/,"pasta"],[/riso|risotto/,"riso"],[/olio extravergine|olio evo|olio di oliva/,"olio"],[/parmigiano|grana|formaggio grattugiato/,"formaggio grattugiato"],[/latte intero|latte parzialmente scremato|latte scremato/,"latte"],[/uova|uovo/,"uova"],[/zucchine|carote|patate|cipolla|verdure/,"verdure"]];const g=groups.find(([re])=>re.test(n));return g?[g[1]]:[]}
+function renderResults(results,budget,recipeName){const root=$("#recipe-results"),summary=$("#recipe-result-summary"),list=$("#recipe-result-rows"),tips=$("#recipe-budget-tips");root.hidden=false;summary.replaceChildren();list.replaceChildren();tips.replaceChildren();const total=results.reduce((s,r)=>s+r.cost,0),counts={"Offerta":0,"Prezzo standard":0,"Equivalente":0,"Stima":0};results.forEach(r=>counts[r.origin]++);const top=document.createElement("div");top.className="recipe-total-card";const title=document.createElement("span");title.textContent=recipeName||"Costo della ricetta";const label=document.createElement("small");label.textContent="TOTALE PIATTO";const amount=document.createElement("strong");amount.textContent=money(total);top.append(title,label,amount);const budgetCard=document.createElement("div");budgetCard.className="recipe-budget-card "+(budget===null?"no-budget":total<=budget?"within-budget":"over-budget");const btitle=document.createElement("strong");const btext=document.createElement("span");if(budget===null){btitle.textContent="Budget non impostato";btext.textContent="Inserisci un budget per confrontare il totale."}else if(total<=budget){btitle.textContent="Rientra nel budget";btext.textContent="Ti restano "+money(budget-total)+" su "+money(budget)+"."}else{btitle.textContent="Fuori budget di "+money(total-budget);btext.textContent="Il budget è "+money(budget)+", il costo stimato è "+money(total)+"."}budgetCard.append(btitle,btext);summary.append(top,budgetCard);$("#recipe-source-counts").textContent=counts["Offerta"]+" in offerta · "+counts["Prezzo standard"]+" a prezzo standard · "+counts["Equivalente"]+" equivalenti · "+counts["Stima"]+" stime";results.forEach(r=>{const card=document.createElement("article");card.className="recipe-result-row";const left=document.createElement("div");left.className="recipe-result-main";const name=document.createElement("strong");name.textContent=r.name+" — "+r.quantity.toLocaleString("it-IT")+" "+r.unit;const badge=document.createElement("span");badge.className="recipe-origin origin-"+norm(r.origin).replace(/ /g,"-");badge.textContent=r.origin;const reference=document.createElement("small");reference.textContent=r.reference+(r.format?" · "+r.format:"");left.append(name,badge,reference);const right=document.createElement("strong");right.className="recipe-line-cost";right.textContent=money(r.cost);card.append(left,right);if(r.origin==="Stima"||!r.reference){const report=document.createElement("a");report.href="/contatti";report.className="recipe-report-link";report.textContent="Segnala prezzo";left.append(report)}list.append(card)});if(budget!==null&&total>budget){tips.hidden=false;const h=document.createElement("strong");h.textContent="Come rientrare nel budget";const p=document.createElement("p");p.textContent="Prova a ridurre la quantità degli ingredienti più costosi, scegliere un formato convenienza o un prodotto in offerta. In alternativa, aumenta il budget di "+money(total-budget)+".";tips.append(h,p)}else tips.hidden=true}
+async function calculate(event){event?.preventDefault();const button=$("#recipe-calculate");if(!rows.length){alert("Aggiungi almeno un ingrediente.");return}if(rows.some(r=>!clean(r.name)||!Number.isFinite(Number(String(r.quantity).replace(",",".")))||Number(String(r.quantity).replace(",","."))<=0)){alert("Inserisci nome e quantità valide per ogni ingrediente.");return}const budgetRaw=$("#recipe-budget").value.trim().replace(",",".");const budget=budgetRaw===""?null:Number(budgetRaw);if(budget!==null&&(!Number.isFinite(budget)||budget<0||budget>100000)){alert("Inserisci un budget valido in euro.");return}button.disabled=true;button.textContent="Calcolo in corso…";const root=$("#recipe-results");root.hidden=false;$("#recipe-result-rows").textContent="Sto confrontando offerte e prezzi disponibili…";try{const results=await Promise.all(rows.map(lookupIngredient));renderResults(results,budget,clean($("#recipe-name").value))}catch(error){alert(error.message||"Controlla i dati inseriti e riprova.");root.hidden=true}finally{button.disabled=false;button.textContent="Calcola costo del piatto →"}}
+$("#recipe-add").addEventListener("click",()=>{addRow();$("#recipe-ingredients input")?.focus()});
+$("#recipe-form").addEventListener("submit",calculate);
+const suggestions=document.createElement("datalist");suggestions.id="recipe-suggestions";["Pasta","Spaghetti","Riso","Passata di pomodoro","Pomodori pelati","Olio extravergine","Formaggio grattugiato","Parmigiano","Uova","Latte","Burro","Farina","Patate","Zucchine","Carote","Cipolla","Pollo","Tonno","Sale","Pepe","Basilico"].forEach(x=>{const o=document.createElement("option");o.value=x;suggestions.append(o)});document.body.append(suggestions);
+addRow("Pasta","150","g");addRow("Passata di pomodoro","100","g");addRow("Olio extravergine","10","ml");
 })();
