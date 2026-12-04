@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Calcola quanto costa preparare un piatto: ingredienti, quantità, gas o elettricità e costo per porzione.">
+<meta name="description" content="Calcola il costo di ricette libere e confrontalo con il tuo budget, usando offerte, prezzi standard e stime trasparenti.">
 <meta name="theme-color" content="#f5f7f4">
 <title>Quanto costa il piatto — SpesaFacile</title>
 <link rel="stylesheet" href="/style.css">
@@ -19,56 +19,30 @@
 <header class="app-topbar"><button class="mobile-menu menu-toggle" type="button" aria-label="Apri menu" aria-expanded="false">☰</button><div class="breadcrumb"><a href="/">SpesaFacile</a> <span>/</span> Quanto costa il piatto</div></header>
 <main class="workspace legal-workspace">
 <section class="plate-intro">
-<div class="eyebrow">IL COSTO DELLA TUA RICETTA</div>
-<h1>Quanto costa il piatto?</h1>
-<p>Scegli le quantità e come cucini: ti diciamo il costo degli ingredienti più l'energia usata.</p>
+<div class="eyebrow">RICETTE LIBERE E BUDGET</div>
+<h1>Quanto costa il mio piatto?</h1>
+<p>Componi qualsiasi ricetta, indica le quantità e scopri quanto costa. Confrontiamo offerte, prezzi standard e stime dichiarate.</p>
 </section>
-<section class="plate-layout" aria-label="Calcolatore del costo del piatto">
-<div class="plate-main">
-<section class="plate-panel">
-<div class="plate-panel-title"><span class="plate-step">1</span><div><h2>Gli ingredienti</h2><p>Aggiungi quello che usi e indica la quantità della ricetta.</p></div></div>
-<div class="plate-price-note">I prezzi già compilati sono esempi modificabili, non offerte in tempo reale. Controlla il prezzo al kg o al litro sul cartellino del negozio.</div>
-<div id="ingredient-list" class="ingredient-list" aria-live="polite"></div>
-<div class="ingredient-add-row">
-<label for="ingredient-preset">Aggiungi un ingrediente</label>
-<div class="ingredient-add-controls">
-<select id="ingredient-preset">
-<option value="pasta">Pasta</option><option value="riso">Riso</option><option value="olio">Olio extravergine</option><option value="passata">Passata di pomodoro</option><option value="formaggio">Formaggio grattugiato</option><option value="sale">Sale</option><option value="pepe">Pepe</option><option value="uova">Uova</option><option value="latte">Latte</option><option value="burro">Burro</option><option value="verdure">Verdure</option><option value="altro">Altro ingrediente</option>
-</select>
-<button type="button" class="plate-secondary-btn" id="add-ingredient">+ Aggiungi</button>
+<section class="recipe-calculator" aria-label="Calcolatore ricetta e budget">
+<form id="recipe-form" class="recipe-input-panel">
+<div class="recipe-heading"><div><span class="plate-step">1</span><div><h2>La tua ricetta</h2><p>Puoi inventare un piatto o inserire una ricetta che prepari spesso.</p></div></div></div>
+<div class="recipe-top-fields">
+<label>Nome del piatto <span>(facoltativo)</span><input id="recipe-name" type="text" maxlength="80" placeholder="Es. Pasta al sugo, piatto inventato…"></label>
+<label>Budget (€)<input id="recipe-budget" type="text" inputmode="decimal" placeholder="Es. 3,00" autocomplete="off"></label>
 </div>
-</div>
+<div class="recipe-ingredients-head"><h3>Ingredienti</h3><span>Quantità per tutta la ricetta</span></div>
+<div id="recipe-ingredients" class="recipe-ingredients" aria-live="polite"></div>
+<div class="recipe-controls"><button type="button" id="recipe-add" class="plate-secondary-btn">+ Aggiungi ingrediente</button><button type="submit" id="recipe-calculate" class="recipe-calculate-btn">Calcola costo del piatto <span>→</span></button></div>
+<p class="recipe-input-note">Inserisci quantità in g, ml o pz. I prezzi sono normalizzati alla quantità richiesta; quando non troviamo un dato reale, lo indichiamo come stima.</p>
+</form>
+<section id="recipe-results" class="recipe-results" aria-live="polite" hidden>
+<div class="recipe-result-summary" id="recipe-result-summary"></div>
+<div class="recipe-result-detail"><div class="recipe-detail-heading"><h2>Dettaglio ingredienti</h2><span id="recipe-source-counts"></span></div><div id="recipe-result-rows" class="recipe-result-rows"></div></div>
+<div id="recipe-budget-tips" class="recipe-budget-tips" hidden></div>
+<p class="recipe-transparency">I prezzi dipendono dalla disponibilità e dalla qualità dei dati ricevuti. Un'offerta può avere condizioni o scadenze specifiche; verifica sempre formato, negozio e data prima dell'acquisto. Le stime non sono prezzi rilevati.</p>
 </section>
-<section class="plate-panel">
-<div class="plate-panel-title"><span class="plate-step">2</span><div><h2>Come lo cucini?</h2><p>Scegli l'apparecchio e il tempo di cottura.</p></div></div>
-<div class="plate-cooking-grid">
-<label>Metodo di cottura<select id="cook-method"><option value="gas">Gas</option><option value="induction">Induzione</option><option value="oven">Forno elettrico</option><option value="airfryer">Friggitrice ad aria</option></select></label>
-<label>Tempo di cottura (minuti)<input id="cook-minutes" type="number" min="1" max="600" step="1" value="15" inputmode="numeric"></label>
-<label id="power-label">Consumo medio (Smc/ora)<input id="cook-power" type="number" min="0.001" max="20" step="0.01" value="0.12" inputmode="decimal"></label>
-<label id="energy-price-label">Costo del gas (€/Smc)<input id="energy-price" type="number" min="0" max="20" step="0.01" value="1.20" inputmode="decimal"></label>
-</div>
-<p class="plate-help" id="cook-method-help">Valore iniziale indicativo: il consumo reale dipende dalla fiamma e dal fornello. Puoi modificarlo.</p>
 </section>
-<section class="plate-panel">
-<div class="plate-panel-title"><span class="plate-step">3</span><div><h2>Quante porzioni prepari?</h2><p>Il totale resta uguale; qui calcoliamo anche il costo per persona.</p></div></div>
-<label class="servings-field">Numero di porzioni<input id="servings" type="number" min="1" max="50" value="2" step="1" inputmode="numeric"></label>
-</section>
-</div>
-<aside class="plate-summary" aria-live="polite">
-<div class="plate-summary-kicker">IL CONTO DELLA RICETTA</div>
-<h2>Quanto spendi</h2>
-<div class="plate-total-line"><span>Ingredienti</span><strong id="ingredients-total">€ 0,00</strong></div>
-<div class="plate-total-line"><span>Cottura stimata</span><strong id="cooking-total">€ 0,00</strong></div>
-<div class="plate-total-main"><span>Costo totale del piatto</span><strong id="dish-total">€ 0,00</strong></div>
-<div class="plate-per-serving"><span>Costo per porzione</span><strong id="serving-total">€ 0,00</strong></div>
-<p class="plate-formula" id="calculation-detail">Aggiungi gli ingredienti per iniziare.</p>
-<button type="button" class="plate-reset-btn" id="reset-plate">Ricomincia</button>
-</aside>
-</section>
-<section class="plate-disclaimer">
-<strong>Una stima, non il prezzo esatto.</strong>
-<p>Il risultato dipende dal prezzo che inserisci, dalla quantità realmente usata, dalla fiamma o temperatura, dal tempo di preriscaldamento, dall'efficienza dell'apparecchio e dalla tariffa indicata in bolletta. I consumi medi sono valori iniziali orientativi: puoi modificarli. Il calcolo non include acqua, eventuali condimenti non inseriti o altri costi.</p>
-</section>
+<section class="plate-disclaimer"><strong>Come stimiamo il costo</strong><p>Per ogni ingrediente cerchiamo prima un'offerta disponibile, poi un prezzo standard. Se manca il prodotto specifico proviamo un equivalente della stessa categoria; in assenza di dati reali mostriamo una stima indicativa. Il costo è proporzionale alla quantità inserita e non rappresenta una disponibilità garantita nel tuo supermercato.</p></section>
 <section class="plate-more">
 <h2>Altri modi per risparmiare in cucina</h2>
 <a href="/guide-etichette-scadenze">Conserva meglio gli alimenti e riduci gli sprechi →</a>
