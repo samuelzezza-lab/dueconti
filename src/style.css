@@ -737,3 +737,8 @@ html,body{max-width:100%;overflow-x:hidden}
 .price-report-error{margin:0;color:#b42318;font-size:12px}
 .price-report-submit{min-height:46px;border:0;border-radius:12px;background:#137a35;color:#fff;font-size:14px;font-weight:800;cursor:pointer}
 @media(max-width:650px){.price-report-modal{width:calc(100vw - 20px);max-height:90dvh;border-radius:16px}.price-report-form{padding:15px;gap:10px}.offer-report-button{min-height:44px}}
+
+.normal-price-report-shortcut{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin:10px 0 16px;padding:8px 13px;border:1px solid var(--border,#d8e2da);border-radius:999px;background:transparent;color:var(--text,#203d2a);font:600 13px/1.2 inherit;cursor:pointer}
+.normal-price-report-shortcut:hover{background:rgba(40,120,70,.07)}
+.normal-price-report-shortcut:focus-visible{outline:3px solid #16834b;outline-offset:3px}
+@media(max-width:650px){.normal-price-report-shortcut{min-height:44px;width:auto;max-width:100%}}
