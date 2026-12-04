@@ -113,12 +113,12 @@ jobs:
           const plateJs = read('src/piatto.js');
           for (const file of ['ricette-cene-fuorisede.html','guida-frigo-anti-spreco.html','schiscetta-economica.html','dispensa-salva-cena.html']) { const page=read('src/'+file); if (!page.includes('Ingredienti necessari') || !page.includes('data-add-ingredients') || !page.includes('<h1')) throw new Error('Contenuto ricetta o CTA ingredienti mancante: '+file); }
           const cards = (home.match(/class="feature-card/g) || []).length;
-          if (cards !== 5) throw new Error('La Home deve avere esattamente cinque riquadri cliccabili; trovati: ' + cards);
-          for (const label of ['Confronta prezzi e offerte','Supermercati vicini','Lista della spesa','Quanto costa il piatto','Ricette &amp; Consigli']) {
+          if (cards !== 4) throw new Error('La Home deve avere esattamente quattro riquadri cliccabili; trovati: ' + cards);
+          for (const label of ['Offerte &amp; Prezzi','Supermercati vicini','Lista della spesa','Quanto costa il piatto']) {
             if (!home.includes(label)) throw new Error('Riquadro Home mancante: ' + label);
           }
           if (home.includes('share-spesameno-btn') || app.includes('basket-share-button') || app.includes('shareButton')) throw new Error('È rimasta una vecchia azione di condivisione non approvata');
-          if (!offers.includes('id="offer-category"') || !offers.includes('id="offer-sort"') || !offers.includes('id="offer-show-secondary"')) throw new Error('Filtri offerte mancanti');
+          if (!offers.includes('id="offer-category"') || !offers.includes('id="offer-sort"') || !offers.includes('id="offer-price-type"') || !offers.includes('id="offer-show-secondary"')) throw new Error('Filtri offerte mancanti');
           for (const feature of ['function addRecipeIngredients','document.querySelectorAll("[data-add-ingredients]")','function parseUnitMeasure','function unitPriceInfo','function bestUnitOffers','Più conveniente al ','unit-compare-note','basket-unit-price']) { if (!app.includes(feature)) throw new Error('Calcolo prezzo unitario/convenienza mancante: ' + feature); }
           const vm = require('node:vm');
           const start = app.indexOf('function parseUnitMeasure(');
