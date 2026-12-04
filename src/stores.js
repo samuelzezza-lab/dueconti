@@ -31,7 +31,7 @@
   const brandCacheKey = "spesafacile-brand-store-cache-v1";
   const brandCacheTtl = 45 * 60 * 1000;
   const brandMemoryCache = new Map();
-  let lastBrandSearchState = null, cityDebounce = null, brandDebounce = null;
+  let lastBrandSearchState = null, cityDebounce = null, brandDebounce = null, brandSearchSequence = 0;
   const readBrandCache = key => {
     const memory = brandMemoryCache.get(key);
     if (memory && Date.now() - memory.savedAt < brandCacheTtl) return memory;
@@ -254,6 +254,7 @@
   };
 
   const searchBrand=async()=>{
+    const sequence=++brandSearchSequence;
     const brand=cleanText(brandInput?.value||"",80),city=cleanText(cityInput.value,100);
     lastAction=searchBrand;
     if(brand.length<2){say("Inserisci il nome dell'insegna da cercare.","error",true);brandInput?.focus();return;}
@@ -294,18 +295,21 @@
         const geoResponse=await fetch("/api/geocode?q="+encodeURIComponent(city),{cache:"no-store",signal:AbortSignal.timeout(10000)});
         if(!geoResponse.headers.get("content-type")?.includes("application/json"))throw new Error("geocode-response");
         const geo=await geoResponse.json();
+        if(sequence!==brandSearchSequence)return;
         if(!geoResponse.ok||!Number.isFinite(Number(geo.lat))||!Number.isFinite(Number(geo.lon)))throw new Error("geocode");
         center={lat:Number(geo.lat),lon:Number(geo.lon)};
       }
       const response=await fetch("/api/stores-by-brand?brand="+encodeURIComponent(brand)+"&city="+encodeURIComponent(city),{cache:"no-store",signal:AbortSignal.timeout(15000)});
       if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("response");
       const data=await response.json();
+      if(sequence!==brandSearchSequence)return;
       if(data?.fallback||!response.ok)throw new Error("places");
       const rawStores=(Array.isArray(data.stores)?data.stores:[]).map(normalizeStore).filter(Boolean);
       const entry={savedAt:Date.now(),center,stores:rawStores,retrievedAt:data.retrieved_at||""};
       saveBrandCache(cacheKey,entry);
       applyResults(rawStores,center,{retrievedAt:data.retrieved_at||""});
     }catch{
+      if(sequence!==brandSearchSequence)return;
       const latest=readBrandCache(cacheKey);
       if(latest?.center && Array.isArray(latest.stores)) applyResults(latest.stores,latest.center,{fromCache:true,retrievedAt:latest.retrievedAt});
       else {
