@@ -4,9 +4,11 @@
   const status = document.getElementById("stores-status");
   const list = document.getElementById("stores-list");
   const cityInput = document.getElementById("store-place");
-  const searchBtn = document.getElementById("store-search");
+  const searchForm = document.getElementById("stores-search-form");
+  const suggestions = document.getElementById("store-place-suggestions");
+  const confirmBtn = document.getElementById("stores-confirm");
   const brandInput = document.getElementById("store-brand");
-  const brandSearchBtn = document.getElementById("store-brand-search");
+  let selectedPlace = null, suggestionTimer = null, suggestionSequence = 0;
   const locateBtn = document.getElementById("store-locate");
   const radiusInput = document.getElementById("store-radius");
   const retryBtn = document.getElementById("stores-retry");
@@ -31,7 +33,7 @@
   const brandCacheKey = "spesafacile-brand-store-cache-v1";
   const brandCacheTtl = 45 * 60 * 1000;
   const brandMemoryCache = new Map();
-  let lastBrandSearchState = null, cityDebounce = null, brandDebounce = null, brandSearchSequence = 0;
+  let lastBrandSearchState = null, brandSearchSequence = 0;
   const readBrandCache = key => {
     const memory = brandMemoryCache.get(key);
     if (memory && Date.now() - memory.savedAt < brandCacheTtl) return memory;
@@ -235,22 +237,44 @@
     lastAction=locate;
     if(!navigator.geolocation){say("Questo dispositivo non supporta la posizione. Cerca una città o un indirizzo.","error",true);return;}
     say("Attendo il permesso per usare la tua posizione…");
-    navigator.geolocation.getCurrentPosition(p=>{cityInput.value="";loadStores({lat:p.coords.latitude,lon:p.coords.longitude},{source:"device"});},e=>{
+    navigator.geolocation.getCurrentPosition(p=>{
+      activePosition={lat:p.coords.latitude,lon:p.coords.longitude};activePositionSource="device";selectedPlace=null;cityInput.value="";
+      suggestions.hidden=true;cityInput.setAttribute("aria-expanded","false");
+      say("Posizione acquisita. Inserisci l'insegna e premi «Conferma scelta».","success");
+    },e=>{
       const message=e.code===1?"Permesso negato: non abbiamo accesso alla tua posizione. Puoi cercare manualmente una città o un indirizzo.":"Posizione non disponibile o richiesta scaduta. Cerca manualmente una città o un indirizzo.";
       say(message,"error",true);
     },{enableHighAccuracy:true,timeout:12000,maximumAge:300000});
   };
-  const searchPlace=async()=>{
-    const raw=cityInput.value.trim(),q=cleanText(raw,100);lastAction=searchPlace;
-    if(q.length<2||/[<>]/.test(raw)){say("Scrivi una città o un indirizzo valido (massimo 100 caratteri).","error",true);cityInput.focus();return;}
-    say("Cerco la località…");
+  const renderPlaceSuggestions=items=>{
+    suggestions.replaceChildren();
+    items.forEach(item=>{
+      const button=document.createElement("button");button.type="button";button.className="store-place-suggestion";button.setAttribute("role","option");
+      button.textContent=item.label;button.addEventListener("click",()=>{
+        selectedPlace={lat:Number(item.lat),lon:Number(item.lon),label:item.label};cityInput.value=item.label;
+        suggestions.hidden=true;cityInput.setAttribute("aria-expanded","false");cityInput.focus();
+      });suggestions.append(button);
+    });
+    suggestions.hidden=!items.length;cityInput.setAttribute("aria-expanded",items.length?"true":"false");
+  };
+  const fetchPlaceSuggestions=async query=>{
+    const sequence=++suggestionSequence;
     try{
-      const response=await fetch("/api/geocode?q="+encodeURIComponent(q),{signal:AbortSignal.timeout(10000)});
-      if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("response");
-      const data=await response.json();
-      if(!response.ok||!Number.isFinite(Number(data.lat))||!Number.isFinite(Number(data.lon))||Math.abs(Number(data.lat))>90||Math.abs(Number(data.lon))>180)throw new Error("geocode");
-      cityInput.value=q;await loadStores({lat:Number(data.lat),lon:Number(data.lon)},{source:"city"});
-    }catch{say("Ricerca della località non disponibile. Controlla il testo e riprova.","error",true);}
+      const response=await fetch("/api/geocode-suggest?q="+encodeURIComponent(query),{signal:AbortSignal.timeout(7000)});
+      if(!response.ok||!response.headers.get("content-type")?.includes("application/json"))return;
+      const data=await response.json();if(sequence!==suggestionSequence)return;
+      renderPlaceSuggestions(Array.isArray(data.suggestions)?data.suggestions:[]);
+    }catch{if(sequence===suggestionSequence)renderPlaceSuggestions([]);}
+  };
+  const resolvePlace=async()=>{
+    const query=cleanText(cityInput.value,100);
+    if(query.length<2||/[<>]/.test(cityInput.value)){say("Scrivi una città o un indirizzo valido.","error",true);cityInput.focus();return null;}
+    if(selectedPlace&&normalizeLocality(selectedPlace.label)===normalizeLocality(query))return selectedPlace;
+    const response=await fetch("/api/geocode?q="+encodeURIComponent(query),{signal:AbortSignal.timeout(10000)});
+    if(!response.ok||!response.headers.get("content-type")?.includes("application/json"))throw new Error("geocode");
+    const data=await response.json();
+    if(!Number.isFinite(Number(data.lat))||!Number.isFinite(Number(data.lon)))throw new Error("geocode");
+    selectedPlace={lat:Number(data.lat),lon:Number(data.lon),label:data.label||query};return selectedPlace;
   };
 
   const searchBrand=async()=>{
@@ -260,7 +284,7 @@
     if(brand.length<2){say("Inserisci il nome dell'insegna da cercare.","error",true);brandInput?.focus();return;}
     if(city.length<2&&!activePosition){say("Inserisci una città oppure usa prima la tua posizione.","error",true);cityInput.focus();return;}
     const coordinateSearch=city.length<2&&!!activePosition;
-    const searchArea=city||((activePosition.lat.toFixed(4))+","+(activePosition.lon.toFixed(4)));
+    const searchArea=city||((activePosition.lat.toFixed(5))+","+(activePosition.lon.toFixed(5)));
     const brandKey=normalizeLocality(brand),cityKey=normalizeLocality(searchArea);
     const cacheKey=brandKey+"|"+cityKey;
     const fallbackUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent((brand+" "+searchArea).trim());
@@ -302,7 +326,10 @@
         if(!geoResponse.ok||!Number.isFinite(Number(geo.lat))||!Number.isFinite(Number(geo.lon)))throw new Error("geocode");
         center={lat:Number(geo.lat),lon:Number(geo.lon)};
       }
-      const response=await fetch("/api/stores-by-brand?brand="+encodeURIComponent(brand)+"&city="+encodeURIComponent(searchArea),{cache:"no-store",signal:AbortSignal.timeout(15000)});
+      const placesCenter=center||activePosition;
+      if(!placesCenter)throw new Error("center");
+      const placesArea=placesCenter.lat.toFixed(5)+","+placesCenter.lon.toFixed(5);
+      const response=await fetch("/api/stores-by-brand?brand="+encodeURIComponent(brand)+"&city="+encodeURIComponent(placesArea),{cache:"no-store",signal:AbortSignal.timeout(15000)});
       if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("response");
       const data=await response.json();
       if(sequence!==brandSearchSequence)return;
@@ -323,14 +350,28 @@
     }
   };
 
-  retryBtn.addEventListener("click",()=>{if(lastAction)lastAction();else if(activePosition)loadStores(activePosition);else say("Cerca prima una città oppure usa la tua posizione.","error");});
+  retryBtn.addEventListener("click",()=>{if(lastAction)lastAction();else if(activePosition)loadStores(activePosition);else say("Scegli una città oppure usa la tua posizione.","error");});
   locateBtn.addEventListener("click",locate);
-  searchBtn.addEventListener("click",()=>{clearTimeout(cityDebounce);searchPlace();});
-  brandSearchBtn?.addEventListener("click",()=>{clearTimeout(brandDebounce);searchBrand();});
-  brandInput?.addEventListener("input",()=>{clearTimeout(brandDebounce);if(cleanText(brandInput.value,80).length>=2&&(cleanText(cityInput.value,100).length>=2||activePosition))brandDebounce=setTimeout(searchBrand,350);});
-  cityInput.addEventListener("input",()=>{clearTimeout(cityDebounce);if(cleanText(cityInput.value,100).length>=2)cityDebounce=setTimeout(()=>{if(cleanText(brandInput?.value||"",80).length>=2)searchBrand();else searchPlace();},350);});
-  brandInput?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(brandDebounce);searchBrand();}});
-  cityInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(cityDebounce);if(cleanText(brandInput?.value||"",80).length>=2)searchBrand();else searchPlace();}});
+  searchForm.addEventListener("submit",async event=>{
+    event.preventDefault();suggestions.hidden=true;cityInput.setAttribute("aria-expanded","false");
+    const brand=cleanText(brandInput.value,80);
+    if(brand.length<2){say("Inserisci il nome del supermercato o dell'insegna.","error",true);brandInput.focus();return;}
+    if(cleanText(cityInput.value,100).length>=2){
+      say("Confermo la località…");
+      try{const place=await resolvePlace();if(!place)return;activePosition={lat:place.lat,lon:place.lon};activePositionSource="city";await searchBrand();}
+      catch{say("Località non trovata. Scegli un suggerimento o controlla l'indirizzo.","error",true);}
+    }else if(activePosition&&activePositionSource==="device"){await searchBrand();}
+    else{say("Scegli una città o un indirizzo, oppure usa la tua posizione.","error",true);cityInput.focus();}
+  });
+  cityInput.addEventListener("input",()=>{
+    selectedPlace=null;clearTimeout(suggestionTimer);const query=cleanText(cityInput.value,100);
+    if(query.length<3){renderPlaceSuggestions([]);return;}
+    suggestionTimer=setTimeout(()=>fetchPlaceSuggestions(query),350);
+  });
+  cityInput.addEventListener("focus",()=>{if(suggestions.childElementCount)suggestions.hidden=false;});
+  document.addEventListener("click",event=>{if(!event.target.closest(".stores-place-field")){suggestions.hidden=true;cityInput.setAttribute("aria-expanded","false");}});
+  cityInput.addEventListener("keydown",event=>{if(event.key==="Escape"){suggestions.hidden=true;cityInput.setAttribute("aria-expanded","false");}});
+  brandInput.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();searchForm.requestSubmit();}});
   radiusInput.addEventListener("change",()=>{
     if(lastBrandSearchState){
       const state=lastBrandSearchState;
@@ -343,6 +384,6 @@
     }else if(activePosition)loadStores(activePosition);
   });
   const year=document.getElementById("year");if(year)year.textContent=String(new Date().getFullYear());
-  if(window.L){initMap({lat:42.5,lon:12.5});map.setZoom(5);say("Scegli una città oppure usa la tua posizione per trovare i negozi vicini.");const params=new URLSearchParams(location.search),requestedCity=params.get("city"),requestedBrand=params.get("brand");if(requestedBrand&&brandInput){brandInput.value=cleanText(requestedBrand,80);if(requestedCity){cityInput.value=cleanText(requestedCity,100);searchBrand();}else{say("Inserisci la città per cercare "+brandInput.value+".");cityInput.focus();}}else if(requestedCity){cityInput.value=cleanText(requestedCity,100);searchPlace();}}
+  if(window.L){initMap({lat:42.5,lon:12.5});map.setZoom(5);say("Scegli una città o usa la tua posizione, indica l'insegna e conferma.");const params=new URLSearchParams(location.search),requestedCity=params.get("city"),requestedBrand=params.get("brand");if(requestedBrand&&brandInput){brandInput.value=cleanText(requestedBrand,80);if(requestedCity){cityInput.value=cleanText(requestedCity,100);searchForm.requestSubmit();}else{say("Scegli una città per cercare "+brandInput.value+".");cityInput.focus();}}}
   else {say("La libreria della mappa non è disponibile. L’elenco dei negozi potrà essere caricato dopo una nuova ricerca.","error",true);}
 })();
