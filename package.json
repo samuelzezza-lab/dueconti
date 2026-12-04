@@ -4,6 +4,6 @@
   "private": true,
   "description": "Sito statico SpesaFacile su Cloudflare Workers",
   "scripts": {
-    "build": "node --check worker.js && node --check src/app.js && node --check src/stores.js && node --check src/piatto.js && node --check src/compliance.js && node --check src/navigation.js"
+    "build": "node --check worker.js && node --check src/app.js && node --check src/stores.js && node --check src/piatto.js && node --check src/partners.js && node --check src/compliance.js && node --check src/navigation.js && node tests/partners.test.cjs"
   }
 }
