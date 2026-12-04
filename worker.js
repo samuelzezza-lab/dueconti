@@ -372,6 +372,12 @@ async function storesByBrand(request, env) {
   }
 }
 
+function requestLocation(request) {
+  const cf = request.cf || {};
+  const city = cleanText(cf.city || "", 60);
+  return json({ city, region: cleanText(cf.region || "", 60), country: cleanText(cf.country || "", 2), postalCode: cleanText(cf.postalCode || "", 12), source: city ? "cloudflare-ip" : "unavailable" }, 200, { "Cache-Control": "private, no-store" });
+}
+
 async function geocode(request) {
   const q = cleanText(new URL(request.url).searchParams.get("q") || "", 100);
   if (q.length < 2 || /[<>]/.test(q)) return json({ error: "invalid_query", message: "Inserisci una città o un indirizzo valido." }, 400, { "Cache-Control": "no-store" });
@@ -692,6 +698,7 @@ export default {
     if (url.pathname === "/api/stores" && request.method === "GET") response = await nearbyStores(request, env);
     else if (url.pathname === "/api/stores-by-brand" && request.method === "GET") response = await storesByBrand(request, env);
     else if (url.pathname === "/api/geocode" && request.method === "GET") response = await geocode(request);
+    else if (url.pathname === "/api/location" && request.method === "GET") response = requestLocation(request);
     else if (url.pathname === "/api/geocode-suggest" && request.method === "GET") response = await geocodeSuggest(request);
     else if (url.pathname === "/api/reverse-geocode" && request.method === "GET") response = await reverseGeocode(request);
     else if (url.pathname === "/api/open-prices" && request.method === "GET") response = await openPrices(request);
