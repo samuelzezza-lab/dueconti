@@ -61,5 +61,5 @@ assert.match(plate, /appendRecipeSlots\(summary/);
 assert.match(css, /@media\(min-width:360px\) and \(max-width:430px\)/);
 assert.match(source, /requestIdleCallback/);
 assert.match(source, /navigator\.onLine/);
-assert.match(source, /rel="sponsored noopener noreferrer"/);
+assert.match(source, /link\.rel="sponsored noopener noreferrer"/);
 console.log("Partner slots, opt-in defaults, safe links, page hooks and mobile rules: OK");
