@@ -234,33 +234,32 @@ function classifyOfferMatch(item,query){
 function comparePriceConvenience(a,b){const ua=unitPriceInfo(a),ub=unitPriceInfo(b),pa=parsePrice(val(a,["price_eur","price","offer_price","current_price","amount","bestPrice"])),pb=parsePrice(val(b,["price_eur","price","offer_price","current_price","amount","bestPrice"]));if(ua&&ub&&ua.unit===ub.unit&&Math.abs(ua.price-ub.price)>0.000001)return ua.price-ub.price;return (pa??Infinity)-(pb??Infinity)}
 function sortOfferMatches(items,query){const rank={primary:0,secondary:1,other:2};return items.slice().sort((a,b)=>rank[classifyOfferMatch(a,query)]-rank[classifyOfferMatch(b,query)]||comparePriceConvenience(a,b)||offerName(a).localeCompare(offerName(b),"it"))}
 function offerCategory(item){
- const explicit=String(val(item,["category","category_name","department","family","product_category"])||"").trim();
- if(explicit)return explicit;
- const name=String(val(item,["name","product_name","title","product","description"])||"").toLocaleLowerCase("it");
+ const text=normalizeProductText([
+  val(item,["category","category_name","department","family","product_category"]),
+  val(item,["name","product_name","title","product","description"])
+ ].filter(Boolean).join(" "));
  const groups=[
-  ["Bevande",/acqua|succo|succhi|bibita|cola|aranciata|birra|vino|bevanda|caff[eè]|t[eè] /],
-  ["Latte, uova e yogurt",/latte|uova|yogurt|burro|panna|mozzarella|ricotta/],
-  ["Pasta, riso e dispensa",/pasta|riso|farina|olio|passata|pomodoro|legumi|fagioli|ceci|lenticchie|zucchero|sale|conserva|biscotti/],
-  ["Carne e pesce",/carne|pollo|manzo|suino|pesce|salmone|tonno fresco|prosciutto/],
-  ["Frutta e verdura",/frutta|verdura|mele|pere|banane|insalata|zucchine|pomodori|patate|carote/],
-  ["Cura della casa",/detersivo|detergente|ammorbidente|candeggina|sgrassatore|carta igienica|carta casa|spugne/],
-  ["Cura della persona",/shampoo|bagnoschiuma|dentifricio|sapone|deodorante|crema|rasoio|assorbenti/],
-  ["Colazione e dolci",/merendine|torta|cioccolato|marmellata|confettura|cornetto|cereali|fette biscottate/]
+  ["Latticini e Uova",/latte|uova|yogurt|burro|panna|mozzarella|ricotta|formagg|mascarpone|kefir/],
+  ["Pasta e Riso",/pasta|riso|cous cous|gnocchi|lasagn|spaghetti|penne/],
+  ["Olio e Condimenti",/olio|aceto|maionese|ketchup|senape|salsa|pesto|condimento|sughi|spezie/],
+  ["Colazione e Caffè",/caffe|cappuccino|the|te |biscott|cereali|marmellata|confettura|fette biscottate|merendine|cornetto|brioche|crema spalmabile/],
+  ["Casa e Igiene",/detersiv|detergent|ammorbidente|candeggina|sgrassatore|carta igienica|carta casa|spugne|shampoo|bagnoschiuma|dentifricio|sapone|deodorante|crema|rasoio|assorbenti/],
+  ["Dispensa",/farina|passata|pomodoro|legumi|fagioli|ceci|lenticchie|zucchero|sale|conserva|tonno|scatol|riso soffiato|cracker|snack/]
  ];
- return groups.find(([,pattern])=>pattern.test(name))?.[0]||"Altro";
+ return groups.find(([,pattern])=>pattern.test(text))?.[0]||"Altre categorie";
 }
 function updateOfferCategoryOptions(){
  const select=$("#offer-category");if(!select)return;
- const previous=select.value,categories=[...new Set(state.lastOffers.map(offerCategory))].sort((a,b)=>a.localeCompare(b,"it"));
+ const previous=select.value;
+ const categories=["Latticini e Uova","Pasta e Riso","Olio e Condimenti","Colazione e Caffè","Dispensa","Casa e Igiene","Altre categorie"];
  select.replaceChildren(new Option("Tutte le categorie",""));
  categories.forEach(category=>select.add(new Option(category,category)));
  if(categories.includes(previous))select.value=previous;
 }
 function applyOfferFilters(){
- const category=$("#offer-category")?.value||"",sort=$("#offer-sort")?.value||"price-asc";
- const price=item=>parsePrice(val(item,["price_eur","price","offer_price","current_price","amount","bestPrice"]));
+ const category=$("#offer-category")?.value||"",sort=$("#offer-sort")?.value||"price-asc",type=$("#offer-price-type")?.value||"";
  const rank={primary:0,secondary:1,other:2};
- let items=state.lastOffers.filter(item=>!category||offerCategory(item)===category);
+ let items=state.lastOffers.filter(item=>(!category||offerCategory(item)===category)&&(!type||item.tipo_prezzo===type));
  items.sort((a,b)=>{
   const relevance=rank[classifyOfferMatch(a,state.lastQuery)]-rank[classifyOfferMatch(b,state.lastQuery)];
   if(relevance)return relevance;
@@ -544,14 +543,22 @@ async function compareBasket(){
   renderBasketComparison(normalized,items,city,failed,normalPrices);
  }finally{state.comparing=false;if(button){button.disabled=false;button.textContent="Confronta carrello →"}}
 }
-document.querySelectorAll("#search-form").forEach(form=>{const city=$("#city",form);if(city){try{city.value=localStorage.getItem(cityKey)||""}catch{}city.addEventListener("change",()=>{try{localStorage.setItem(cityKey,city.value.trim())}catch{}})}form.addEventListener("submit",e=>{e.preventDefault();search(form)})});
-document.querySelectorAll("[data-query]").forEach(button=>button.addEventListener("click",()=>{const input=$("#query");if(input){input.value=button.dataset.query;input.focus()}const form=$("#search-form");if(form&&document.body.dataset.page!=="home")form.requestSubmit()}));
+document.querySelectorAll("#search-form").forEach(form=>{const city=$("#city",form);if(city){try{city.value=localStorage.getItem(cityKey)||""}catch{}city.addEventListener("change",()=>{try{localStorage.setItem(cityKey,city.value.trim())}catch{}})}form.addEventListener("submit",e=>{e.preventDefault();if(document.body.dataset.page==="home"){const query=validSearch($("#query",form)?.value,2,70),locality=validSearch($("#city",form)?.value,0,60);if(!query){toast("Inserisci un prodotto da cercare.");$("#query",form)?.focus();return}const params=new URLSearchParams({query});if(locality)params.set("city",locality);location.href="/offerte.html?"+params.toString();return}search(form)})});
+document.querySelectorAll("[data-query]").forEach(button=>button.addEventListener("click",()=>{const input=$("#query");if(input){input.value=button.dataset.query}const form=$("#search-form");if(document.body.dataset.page==="home"){const params=new URLSearchParams({query:button.dataset.query}),city=validSearch($("#city",form)?.value,0,60);if(city)params.set("city",city);location.href="/offerte.html?"+params.toString()}else if(form)form.requestSubmit()}));
+const offerParams=new URLSearchParams(location.search);
+if(document.body.dataset.page==="offerte"){
+ const queryParam=validSearch(offerParams.get("query"),2,70),cityParam=validSearch(offerParams.get("city"),0,60),categoryParam=offerParams.get("category")||"";
+ if($("#query")&&queryParam)$("#query").value=queryParam;
+ if($("#city")&&cityParam)$("#city").value=cityParam;
+ if($("#offer-category"))$("#offer-category").value=categoryParam;
+ if(queryParam)requestAnimationFrame(()=>$("#search-form")?.requestSubmit());
+}
 document.querySelectorAll("[data-add-ingredients]").forEach(button=>button.addEventListener("click",()=>addRecipeIngredients(button.dataset.addIngredients)));
 const addForm=$("#add-form");if(addForm)addForm.addEventListener("submit",e=>{e.preventDefault();const input=$("#manual-item");addItem(input?.value);if(input){input.value="";input.focus()}});
 const clear=$("#clear-list");if(clear)clear.addEventListener("click",()=>{state.list=[];saveList();renderList();toast("Carrello svuotato.")});
 const copy=$("#copy-list");if(copy)copy.addEventListener("click",async()=>{if(!state.list.length){toast("Il carrello è vuoto.");return}const lines=["🛒 LA MIA SPESA",""];state.list.forEach(x=>lines.push((x.checked?"☑ ":"☐ ")+x.name+" × "+(x.quantity||1)));if(state.lastBasketShare)lines.push("",state.lastBasketShare);else lines.push("","Prezzi da confrontare su SpesaFacile.");const text=lines.join("\n");try{await navigator.clipboard.writeText(text);toast("Lista pronta da incollare su WhatsApp.")}catch{const area=document.createElement("textarea");area.value=text;area.setAttribute("readonly","");area.style.position="fixed";area.style.opacity="0";document.body.append(area);area.select();const ok=document.execCommand("copy");area.remove();toast(ok?"Lista copiata.":"Copia non disponibile su questo browser.")}});
 const compareButton=$("#compare-basket");if(compareButton)compareButton.addEventListener("click",compareBasket);
-const categoryFilter=$("#offer-category"),sortFilter=$("#offer-sort"),secondaryFilter=$("#offer-show-secondary");if(categoryFilter)categoryFilter.addEventListener("change",applyOfferFilters);if(sortFilter)sortFilter.addEventListener("change",applyOfferFilters);if(secondaryFilter)secondaryFilter.addEventListener("change",applyOfferFilters);
+const categoryFilter=$("#offer-category"),sortFilter=$("#offer-sort"),secondaryFilter=$("#offer-show-secondary"),priceTypeFilter=$("#offer-price-type");if(categoryFilter)categoryFilter.addEventListener("change",applyOfferFilters);if(sortFilter)sortFilter.addEventListener("change",applyOfferFilters);if(secondaryFilter)secondaryFilter.addEventListener("change",applyOfferFilters);if(priceTypeFilter)priceTypeFilter.addEventListener("change",applyOfferFilters);
 const basketCity=$("#basket-city");if(basketCity){try{basketCity.value=localStorage.getItem(cityKey)||""}catch{}basketCity.addEventListener("change",()=>{try{localStorage.setItem(cityKey,basketCity.value.trim())}catch{}})}
 const menu=$(".menu-toggle"),sidebar=$(".sidebar");if(menu&&sidebar)menu.addEventListener("click",()=>{const open=menu.getAttribute("aria-expanded")!=="true";menu.setAttribute("aria-expanded",String(open));menu.textContent=open?"×":"☰";sidebar.classList.toggle("sidebar-open",open)});
 
