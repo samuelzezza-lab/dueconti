@@ -279,7 +279,7 @@ async function nearbyStores(request, env) {
 }
 
 
-const BRAND_STORE_CACHE_TTL_SECONDS = 12 * 60 * 60;
+const BRAND_STORE_CACHE_TTL_SECONDS = 45 * 60;
 
 function normalizeBrandMatch(value) {
   return normalizeCachePart(value).replace(/\b(s\.?r\.?l\.?|s\.?p\.?a\.?|italia|italy)\b/g, " ").replace(/\s+/g, " ").trim();
@@ -337,7 +337,7 @@ async function storesByBrand(request, env) {
         "X-Goog-Api-Key": apiKey,
         "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.googleMapsUri"
       },
-      body: JSON.stringify({ textQuery: query, languageCode: "it", regionCode: "IT", maxResultCount: 10 }),
+      body: JSON.stringify({ textQuery: query, languageCode: "it", regionCode: "IT", maxResultCount: 20 }),
       signal: AbortSignal.timeout(10000)
     });
     if (!response.ok) throw new Error("Google Places HTTP " + response.status);
@@ -346,8 +346,8 @@ async function storesByBrand(request, env) {
     const stores = places.map(place => {
       const lat = finite(place?.location?.latitude, -90, 90);
       const lon = finite(place?.location?.longitude, -180, 180);
-      const name = cleanText(place?.displayName?.text || brand, 120);
-      if (lat === null || lon === null || !name) return null;
+      const name = cleanText(place?.displayName?.text || "", 120);
+      if (lat === null || lon === null || !name || !brandStoreMatches({ name }, brand)) return null;
       return {
         id: cleanText(place?.id || "", 160), name, brand, type: "supermarket",
         address: cleanText(place?.formattedAddress || "", 250), lat, lon,
