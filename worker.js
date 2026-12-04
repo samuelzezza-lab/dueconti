@@ -137,7 +137,7 @@ function normalizeCachedStore(s) {
 }
 
 async function fetchGoogleStores(env, lat, lon, radius, city) {
-  const apiKey = typeof env?.GOOGLE_PLACES_API_KEY === "string" ? env.GOOGLE_PLACES_API_KEY.trim() : "";
+  const apiKey = typeof env?.GOOGLE_MAPS_API_KEY === "string" && env.GOOGLE_MAPS_API_KEY.trim() ? env.GOOGLE_MAPS_API_KEY.trim() : (typeof env?.GOOGLE_PLACES_API_KEY === "string" ? env.GOOGLE_PLACES_API_KEY.trim() : "");
   if (!apiKey) return null;
 
   // Places Text Search limita ogni singola richiesta a 20 risultati.
@@ -300,10 +300,12 @@ function brandStoreCacheKey(brand, city) {
     encodeURIComponent(normalizeBrandMatch(brand)));
 }
 
-async function storesByBrand(request) {
+async function storesByBrand(request, env) {
   const url = new URL(request.url);
   const brand = cleanText(url.searchParams.get("brand") || "", 80);
   const city = cleanText(url.searchParams.get("city") || "", 100);
+  const query = (brand + " " + city).trim();
+  const fallbackUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(query);
   if (brand.length < 2 || city.length < 2 || !/^[\p{L}\p{N}\s&.'’-]{2,80}$/u.test(brand) || /[<>]/.test(city)) {
     return json({ error: "invalid_search", message: "Inserisci un'insegna e una città valide." }, 400, { "Cache-Control": "no-store" });
   }
@@ -321,30 +323,49 @@ async function storesByBrand(request) {
       }
     }
   } catch {}
-
-  try {
-    const target = new URL("https://nominatim.openstreetmap.org/search");
-    target.searchParams.set("q", city + ", Italia");
-    target.searchParams.set("format", "jsonv2");
-    target.searchParams.set("addressdetails", "1");
-    target.searchParams.set("limit", "5");
-    const geoResponse = await fetch(target, {
-      headers: { "Accept": "application/json", "User-Agent": "SpesaFacile/1.0 (store search)" },
-      signal: AbortSignal.timeout(8000)
+  const apiKey = typeof env?.GOOGLE_MAPS_API_KEY === "string" ? env.GOOGLE_MAPS_API_KEY.trim() : "";
+  if (!apiKey) {
+    return json({ stores: [], count: 0, brand, city, source: "Google Maps", fallback: true, fallback_url: fallbackUrl }, 200, {
+      "Cache-Control": "no-store", "X-SpesaFacile-Fallback": "Google-Maps"
     });
-    if (!geoResponse.ok) throw new Error("geocode");
-    const places = await geoResponse.json();
-    if (!Array.isArray(places) || !places.length) {
-      return json({ error: "city_not_found", message: "Non abbiamo trovato questa città." }, 404, { "Cache-Control": "no-store" });
-    }
-    const place = places.find(item => item.osm_type === "relation" || item.osm_type === "way");
-    if (!place) {
-      return json({ error: "area_not_found", message: "Non troviamo il confine amministrativo della città. Prova con il nome del comune." }, 422, { "Cache-Control": "no-store" });
-    }
-    const osmId = Number(place.osm_id);
-    if (!Number.isSafeInteger(osmId) || osmId <= 0) throw new Error("area_id");
-    const areaId = osmId + (place.osm_type === "relation" ? 3600000000 : 2400000000);
-    const escaped = brand.replace(/[.*+?^$(){}|[\]\\]/g, "\\async function geocode(request) {");
+  }
+  try {
+    const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": apiKey,
+        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.googleMapsUri"
+      },
+      body: JSON.stringify({ textQuery: query, languageCode: "it", regionCode: "IT", maxResultCount: 10 }),
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!response.ok) throw new Error("Google Places HTTP " + response.status);
+    const data = await response.json();
+    const places = Array.isArray(data?.places) ? data.places : [];
+    const stores = places.map(place => {
+      const lat = finite(place?.location?.latitude, -90, 90);
+      const lon = finite(place?.location?.longitude, -180, 180);
+      const name = cleanText(place?.displayName?.text || brand, 120);
+      if (lat === null || lon === null || !name) return null;
+      return {
+        id: cleanText(place?.id || "", 160), name, brand, type: "supermarket",
+        address: cleanText(place?.formattedAddress || "", 250), lat, lon,
+        googleMapsUri: safeExternalUrl(place?.googleMapsUri) || fallbackUrl,
+        source: "Google Places"
+      };
+    }).filter(Boolean);
+    const payload = { stores, count: stores.length, brand, city, source: "Google Places", retrieved_at: new Date().toISOString(), cached_at: Date.now() };
+    if (stores.length) { try { await cache.put(key, json(payload, 200, { "Cache-Control": "public, max-age=600" }).clone()); } catch {} }
+    return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Store-Source": "Google Places" });
+  } catch {
+    return json({ stores: [], count: 0, brand, city, source: "Google Maps", fallback: true, fallback_url: fallbackUrl }, 200, {
+      "Cache-Control": "no-store", "X-SpesaFacile-Fallback": "Google-Maps"
+    });
+  }
+}
+
+async function geocode(request) {");
     const shopFilter = '["shop"~"supermarket|hypermarket|convenience|discount|grocery"]';
     const brandFilter = '["brand"~"' + escaped + '",i]';
     const nameFilter = '["name"~"' + escaped + '",i]';
@@ -675,7 +696,7 @@ export default {
     const url = new URL(request.url);
     let response;
     if (url.pathname === "/api/stores" && request.method === "GET") response = await nearbyStores(request, env);
-    else if (url.pathname === "/api/stores-by-brand" && request.method === "GET") response = await storesByBrand(request);
+    else if (url.pathname === "/api/stores-by-brand" && request.method === "GET") response = await storesByBrand(request, env);
     else if (url.pathname === "/api/geocode" && request.method === "GET") response = await geocode(request);
     else if (url.pathname === "/api/open-prices" && request.method === "GET") response = await openPrices(request);
     else if (url.pathname === "/api/offers") {
