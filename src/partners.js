@@ -11,7 +11,11 @@
     {id:"amazon-fresh",name:"Amazon Fresh",enabled:false,badge:"Affiliazione",url:"",cta:"Vai al negozio",matchTerms:[]},
     {id:"amazon-dispensa",name:"Amazon · Dispensa",enabled:false,badge:"Affiliazione",url:"",cta:"Scopri la dispensa",matchTerms:[]}
    ]},
-   "basket":{enabled:false,title:"Un'altra soluzione per la spesa",description:"Servizi di spesa online e consegna a domicilio.",partners:[]},
+   "basket":{enabled:false,title:"Un'altra soluzione per la spesa",description:"Servizi di spesa online e consegna a domicilio.",partners:[
+    {id:"carrefour-basket",name:"Carrefour",enabled:false,badge:"Affiliazione",url:"",cta:"Vai al negozio",matchTerms:[]},
+    {id:"everli-basket",name:"Everli",enabled:false,badge:"Affiliazione",url:"",cta:"Vai al servizio",matchTerms:[]},
+    {id:"glovo-basket",name:"Glovo",enabled:false,badge:"Affiliazione",url:"",cta:"Vai al servizio",matchTerms:[]}
+   ]},
    "recipe-box":{enabled:false,title:"Ingredienti già dosati a casa",description:"Una possibile alternativa per organizzare la preparazione del piatto.",showWhenWithinBudget:false,partners:[
     {id:"hellofresh",name:"HelloFresh",enabled:false,badge:"Partner",url:"",cta:"Scopri il servizio",matchTerms:[]}
    ]},
@@ -19,7 +23,11 @@
     {id:"efficient-cookware",name:"Pentole ed elettrodomestici efficienti",enabled:false,badge:"Affiliazione",url:"",cta:"Scopri i prodotti",matchTerms:[]},
     {id:"energy-saving",name:"Risparmio luce e gas",enabled:false,badge:"Partner",url:"",cta:"Scopri l'offerta",matchTerms:[]}
    ]},
-   "cashback":{enabled:false,title:"Altri modi per risparmiare",description:"Scopri eventuali servizi di cashback o buoni spesa.",partners:[]}
+   "cashback":{enabled:false,title:"Altri modi per risparmiare",description:"Scopri eventuali servizi di cashback, buoni pasto o app per la spesa.",partners:[
+    {id:"cashback-app",name:"App cashback supermercato",enabled:false,badge:"Partner",url:"",cta:"Scopri l'app",matchTerms:[]},
+    {id:"meal-vouchers",name:"Buoni pasto digitali",enabled:false,badge:"Partner",url:"",cta:"Scopri il servizio",matchTerms:[]},
+    {id:"savings-app",name:"App risparmio spesa",enabled:false,badge:"Partner",url:"",cta:"Scopri l'app",matchTerms:[]}
+   ]}
   },
   SPONSORED_OFFERS:[],
   LOCAL_PARTNERS:[],
