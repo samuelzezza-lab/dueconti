@@ -721,3 +721,19 @@ html,body{max-width:100%;overflow-x:hidden}
  .recipe-add-button{width:100%;min-height:50px}
  .recipe-ingredients{padding:15px}
 }
+
+.source-badge-neutral{background:#f0f2ef;color:#536257}
+.offer-report-button{padding:7px 11px;border:1px solid var(--line);border-radius:20px;background:#fff;color:#245a38;font-size:11px;font-weight:750;cursor:pointer;min-height:36px}
+.price-report-modal{width:min(94vw,480px);max-width:480px;max-height:88dvh;overflow:auto;border:1px solid var(--line);border-radius:18px;padding:0;background:#fff;color:var(--ink);box-shadow:0 24px 80px #10201538}
+.price-report-modal::backdrop{background:#14231dcc;backdrop-filter:blur(3px)}
+.price-report-form{display:grid;gap:12px;padding:18px}
+.price-report-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.price-report-head h2{margin:0;font-size:19px}
+.price-report-close{width:38px;height:38px;border:0;border-radius:50%;background:#f1f4f0;font-size:24px;cursor:pointer}
+.price-report-form label{display:grid;gap:5px;color:#425349;font-size:12px;font-weight:700}
+.price-report-form input,.price-report-form select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:16px;background:#fff;color:#1c2a21}
+.price-report-form input[readonly]{background:#f5f7f4;color:#536257}
+.price-report-preview{margin:0;padding:10px 12px;border-radius:10px;background:#f3f8f0;color:#315d3b;font-size:12px}
+.price-report-error{margin:0;color:#b42318;font-size:12px}
+.price-report-submit{min-height:46px;border:0;border-radius:12px;background:#137a35;color:#fff;font-size:14px;font-weight:800;cursor:pointer}
+@media(max-width:650px){.price-report-modal{width:calc(100vw - 20px);max-height:90dvh;border-radius:16px}.price-report-form{padding:15px;gap:10px}.offer-report-button{min-height:44px}}
