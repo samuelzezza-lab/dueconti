@@ -55,6 +55,7 @@ const plate = fs.readFileSync("src/piatto.js", "utf8");
 const css = fs.readFileSync("src/style.css", "utf8");
 assert.match(app, /appendSponsoredOffers\(root\)/);
 assert.match(app, /appendOfferLink\(actions,item\)/);
+assert.match(app, /appendOfferLink\(li,\{name:item\.name\}\)/);
 assert.match(app, /appendBasketSlots\(root,city\)/);
 assert.match(app, /appendLocalPartner\(root,data\.city\)/);
 assert.match(plate, /appendRecipeSlots\(summary/);
