@@ -114,7 +114,7 @@ function normalizePriceRecord(item,city,defaultSource="Prezzi in Vista"){
 }
 function reportedPriceOffers(query,city){
  const q=normalizeProductText(query),c=normalizeProductText(city);
- return userPriceRecords().filter(row=>row.productKey===q&&row.cityKey===c).map(row=>({
+ return userPriceRecords().filter(row=>row.cityKey===c&&classifyOfferMatch({name:row.nome_prodotto},query)!=="other").map(row=>({
   name:row.nome_prodotto,price_eur:row.prezzo,price:row.prezzo,size:row.formato||"",format:row.formato||"",
   chain:row.insegna,retailer:row.insegna,store_address:row.punto_vendita_indirizzo||"",
   tipo_prezzo:row.tipo_prezzo,scadenza_offerta:row.scadenza_offerta,
@@ -123,6 +123,7 @@ function reportedPriceOffers(query,city){
  }));
 }
 function openPriceReportModal(product,city,retailer="",prefillPrice="",prefillFormat=""){
+ const searchQuery=state.lastQuery||product;
  const existing=document.querySelector("#price-report-dialog");if(existing)existing.remove();
  const dialog=document.createElement("dialog");dialog.id="price-report-dialog";dialog.className="price-report-modal";
  const form=document.createElement("form");form.method="dialog";form.className="price-report-form";
@@ -159,7 +160,7 @@ function openPriceReportModal(product,city,retailer="",prefillPrice="",prefillFo
   if(!saveUserPrice(name.value,zone.value,store,num.toFixed(2),"reported",fmt,{tipo_prezzo:type.value,scadenza_offerta:expiry.value||null,ean:ean.value})){error.textContent="Controlla insegna, città e prezzo: non è stato possibile salvare.";return}
   const newRows=reportedPriceOffers(name.value,zone.value);
   const newRow=newRows[newRows.length-1];
-  if(newRow){const combined=[...state.lastOffers.filter(row=>!(row.fonte==="Segnalazione utente"&&normalizeProductText(row.name)===normalizeProductText(newRow.name)&&normalizeProductText(row.chain)===normalizeProductText(newRow.chain))),newRow];renderOffers(combined,name.value,zone.value,state.lastData||{});}
+  if(newRow){const combined=[...state.lastOffers.filter(row=>!(row.fonte==="Segnalazione utente"&&normalizeProductText(row.name)===normalizeProductText(newRow.name)&&normalizeProductText(row.chain)===normalizeProductText(newRow.chain))),newRow];renderOffers(combined,searchQuery,zone.value,state.lastData||{});}
   dialog.close();dialog.remove();toast("Prezzo segnalato e aggiunto subito ai risultati. Salvato su questo dispositivo.");
  });
  dialog.append(form);document.body.append(dialog);
