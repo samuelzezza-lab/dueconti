@@ -41,6 +41,8 @@ jobs:
           test -s src/privacy-policy.html
           test -s src/cookie-policy.html
           test -s src/termini-e-condizioni.html
+          test -s src/robots.txt
+          test -s src/sitemap.xml
           test -s src/guide.html
           test -s src/guide-prezzo-al-chilo.html
           test -s src/guide-spesa-settimanale.html
@@ -101,8 +103,17 @@ jobs:
             if (/value="Torino"/i.test(html)) throw new Error('Località preimpostata senza scelta utente in ' + file);
           }
           const redirects = fs.readFileSync('src/_redirects', 'utf8');
-          for (const route of ['/confronta.html /offerte.html','/fonti.html /come-funziona']) if (!redirects.includes(route)) throw new Error('Reindirizzamento mancante: ' + route);
-          console.log('Pagine, titoli, refusi e link interni: OK');
+          if (!redirects.includes('/confronta.html /offerte.html')) throw new Error('Reindirizzamento mancante: /confronta.html');
+          if (redirects.includes('/fonti /come-funziona') || redirects.includes('/fonti.html /come-funziona')) throw new Error('La pagina Fonti deve restare accessibile con il suo URL dedicato');
+          const robots=fs.readFileSync('src/robots.txt','utf8');
+          const sitemap=fs.readFileSync('src/sitemap.xml','utf8');
+          if(!robots.includes('Disallow: /api/')||!robots.includes('https://prezzospesa.it/sitemap.xml'))throw new Error('robots.txt non configurato correttamente');
+          const sitemapUrls=[...sitemap.matchAll(/<loc>(.*?)<\\/loc>/g)].map(m=>m[1]);
+          if(sitemapUrls.length<20||new Set(sitemapUrls).size!==sitemapUrls.length)throw new Error('Sitemap incompleta o con URL duplicati');
+          if(sitemapUrls.some(url=>!url.startsWith('https://prezzospesa.it/')))throw new Error('Sitemap con dominio o protocollo errato');
+          for(const file of files){const html=fs.readFileSync('src/'+file,'utf8');const canonical=html.match(/<link rel="canonical" href="([^"]+)"/);if(canonical&&!sitemapUrls.includes(canonical[1]))throw new Error('Canonical non presente nella sitemap: '+file+' -> '+canonical[1]);}
+          if(sitemapUrls.some(url=>/\\/(privacy|termini)(\\.html)?$/.test(url)))throw new Error('Sitemap contiene URL legali duplicati o legacy');
+          console.log('Pagine, titoli, refusi, canonical, robots e sitemap: OK');
           NODE
 
       - name: Verifica funzionalità richieste
