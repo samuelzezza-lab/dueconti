@@ -50,7 +50,9 @@
   if(dialog){dialog.close();return}
   const cookieSettings=document.querySelector(".cookie-settings");
   if(cookieSettings){cookieSettings.remove();return}
-  if(window.prezzoSpesaBack){window.prezzoSpesaBack();return;}\n  if(history.length>1){history.back();return;}\n  if(window.prezzoSpesaNavigate)window.prezzoSpesaNavigate("/",{push:true});\n
+  if(window.prezzoSpesaBack){window.prezzoSpesaBack();return;}
+  if(history.length>1){history.back();return;}
+  if(window.prezzoSpesaNavigate)window.prezzoSpesaNavigate("/",{push:true});
  });
  document.body.append(back);
  const navStyle=document.createElement("style");
