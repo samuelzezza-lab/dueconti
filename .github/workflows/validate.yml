@@ -390,7 +390,7 @@ jobs:
           for (const category of ['Latticini e Uova','Pasta e Riso','Olio e Condimenti','Colazione e Caffè','Dispensa','Casa e Igiene']) if (!home.includes(category)) throw new Error('Categoria Home mancante: ' + category);
           if (offers.includes('photo-welcome')) throw new Error('Hero fotografica duplicata nella pagina offerte');
           if (!offers.includes('id="offer-price-type"')) throw new Error('Filtro tipo prezzo mancante');
-          if (!app.includes('location.href="/offerte.html?"+params.toString()')) throw new Error('La ricerca Home non passa alla pagina offerte');
+          if (!app.includes('window.prezzoSpesaNavigate("/offerte.html?"+params.toString(),{push:true})')) throw new Error('La ricerca Home non usa la navigazione senza reload verso le offerte');
           if (!app.includes('requestAnimationFrame(()=>$("#search-form")?.requestSubmit())')) throw new Error('La pagina offerte non avvia automaticamente la ricerca da URL');
           NODE
 
