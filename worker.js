@@ -491,7 +491,7 @@ function normalizeOpenPrice(item, expectedType, query) {
   };
 }
 
-async function requestOpenPrices(query, type, categoryTag = "") {
+async function requestOpenPrices(query, type, categoryTag = "", ean = "") {
   const upstream = new URL("https://prices.openfoodfacts.org/api/v1/prices");
   upstream.searchParams.set("type", type);
   upstream.searchParams.set("currency", "EUR");
@@ -500,7 +500,7 @@ async function requestOpenPrices(query, type, categoryTag = "") {
   upstream.searchParams.set("duplicate_of__isnull", "true");
   upstream.searchParams.set("ordering", "-date");
   upstream.searchParams.set("size", "100");
-  if (type === "PRODUCT") { upstream.searchParams.set("product_name", query); }
+  if (type === "PRODUCT") { upstream.searchParams.set("product_name", query); if (ean) upstream.searchParams.set("product_code", ean); }
   else if (categoryTag) upstream.searchParams.set("category_tag", categoryTag);
   else return [];
 
@@ -544,7 +544,7 @@ async function openPrices(request) {
   let matchType = "product";
   try {
     const productNames = [...new Set([query, query.charAt(0).toLocaleUpperCase("it") + query.slice(1).toLocaleLowerCase("it")])];
-    const productResults = await Promise.allSettled(productNames.map(name => requestOpenPrices(name, "PRODUCT")));
+    const productResults = await Promise.allSettled(productNames.map(name => requestOpenPrices(name, "PRODUCT", "", ean)));
     rows = productResults.flatMap(result => result.status === "fulfilled" ? result.value : []);
     if (!rows.length) {
       const categoryTag = OPEN_PRICES_CATEGORY_TAGS[queryKey];
