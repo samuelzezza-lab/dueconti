@@ -136,12 +136,15 @@
   if(!ads?.enabled||!navigator.onLine||typeof window.PREZZOSPESA_AD_ADAPTER!=="function")return;
   const slots=[...document.querySelectorAll("[data-ad-slot]")].filter(el=>ads.slots?.[el.dataset.adSlot]?.enabled===true);
   if(!slots.length)return;
+  /* Reserve the exact space before requesting any creative: no late height insertion. */
+  slots.forEach(el=>{
+   const slot=ads.slots[el.dataset.adSlot];
+   el.classList.add("ad-slot-reserved");
+   el.style.minHeight=Math.max(200,Math.min(600,Number(slot.minHeight)||280))+"px";
+  });
   const load=()=>{
    if(!navigator.onLine||document.visibilityState==="hidden")return;
    slots.forEach(el=>{
-    const slot=ads.slots[el.dataset.adSlot];
-    el.classList.add("ad-slot-reserved");
-    el.style.minHeight=Math.max(200,Math.min(600,Number(slot.minHeight)||280))+"px";
     try{window.PREZZOSPESA_AD_ADAPTER({element:el,slot:el.dataset.adSlot})}catch{}
    });
   };
