@@ -135,7 +135,7 @@ function openPriceReportModal(product,city,retailer="",prefillPrice="",prefillFo
  const name=field("Prodotto","text",product,true);name.readOnly=true;
  const zone=field("Zona / città","text",city||state.lastCity||"",true,"Es. Torino");
  const retailerInput=field("Insegna","text",retailer,true,"Es. Coop, Lidl, Esselunga");
- const address=field("Punto vendita / indirizzo (facoltativo)","text",retailer||"");
+ const address=field("Punto vendita / indirizzo (facoltativo)","text","");
  const price=field("Prezzo (€)","text",prefillPrice,true,"Es. 1,29");price.inputMode="decimal";price.pattern="\\d{1,5}([.,]\\d{1,2})?";
  const typeLabel=document.createElement("label");typeLabel.textContent="Tipo";
  const type=document.createElement("select");type.required=true;type.add(new Option("Prezzo normale","normale"));type.add(new Option("In offerta","offerta"));typeLabel.append(type);form.append(typeLabel);
