@@ -258,12 +258,15 @@
     const brand=cleanText(brandInput?.value||"",80),city=cleanText(cityInput.value,100);
     lastAction=searchBrand;
     if(brand.length<2){say("Inserisci il nome dell'insegna da cercare.","error",true);brandInput?.focus();return;}
-    if(city.length<2){say("Inserisci prima la città in cui cercare l'insegna.","error",true);cityInput.focus();return;}
-    const brandKey=normalizeLocality(brand),cityKey=normalizeLocality(city);
+    if(city.length<2&&!activePosition){say("Inserisci una città oppure usa prima la tua posizione.","error",true);cityInput.focus();return;}
+    const coordinateSearch=city.length<2&&!!activePosition;
+    const searchArea=city||((activePosition.lat.toFixed(4))+","+(activePosition.lon.toFixed(4)));
+    const brandKey=normalizeLocality(brand),cityKey=normalizeLocality(searchArea);
     const cacheKey=brandKey+"|"+cityKey;
-    const fallbackUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent((brand+" "+city).trim());
+    const fallbackUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent((brand+" "+searchArea).trim());
     const cached=readBrandCache(cacheKey);
     let center=cached?.center;
+    if(!center && coordinateSearch) center={lat:activePosition.lat,lon:activePosition.lon};
     if(!center && activePosition && activePositionSource==="city" && lastStoresCity===cityKey) center={lat:activePosition.lat,lon:activePosition.lon};
     const applyResults=(rawStores,centerPosition,{fromCache=false,retrievedAt=""}={})=>{
       const matches=filterBrandStores(rawStores,centerPosition,Number(radiusInput.value)||5000,brand);
@@ -288,18 +291,18 @@
     }
     const hadResults=lastStores.length>0;
     if(!hadResults) showStoreSkeleton();
-    say("Cerco "+brand+" in "+city+"…");
+    say("Cerco "+brand+" in "+searchArea+"…");
     showMapNote("");
     try{
       if(!center){
-        const geoResponse=await fetch("/api/geocode?q="+encodeURIComponent(city),{cache:"no-store",signal:AbortSignal.timeout(10000)});
+        const geoResponse=await fetch("/api/geocode?q="+encodeURIComponent(searchArea),{cache:"no-store",signal:AbortSignal.timeout(10000)});
         if(!geoResponse.headers.get("content-type")?.includes("application/json"))throw new Error("geocode-response");
         const geo=await geoResponse.json();
         if(sequence!==brandSearchSequence)return;
         if(!geoResponse.ok||!Number.isFinite(Number(geo.lat))||!Number.isFinite(Number(geo.lon)))throw new Error("geocode");
         center={lat:Number(geo.lat),lon:Number(geo.lon)};
       }
-      const response=await fetch("/api/stores-by-brand?brand="+encodeURIComponent(brand)+"&city="+encodeURIComponent(city),{cache:"no-store",signal:AbortSignal.timeout(15000)});
+      const response=await fetch("/api/stores-by-brand?brand="+encodeURIComponent(brand)+"&city="+encodeURIComponent(searchArea),{cache:"no-store",signal:AbortSignal.timeout(15000)});
       if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("response");
       const data=await response.json();
       if(sequence!==brandSearchSequence)return;
@@ -324,7 +327,7 @@
   locateBtn.addEventListener("click",locate);
   searchBtn.addEventListener("click",()=>{clearTimeout(cityDebounce);searchPlace();});
   brandSearchBtn?.addEventListener("click",()=>{clearTimeout(brandDebounce);searchBrand();});
-  brandInput?.addEventListener("input",()=>{clearTimeout(brandDebounce);if(cleanText(brandInput.value,80).length>=2&&cleanText(cityInput.value,100).length>=2)brandDebounce=setTimeout(searchBrand,350);});
+  brandInput?.addEventListener("input",()=>{clearTimeout(brandDebounce);if(cleanText(brandInput.value,80).length>=2&&(cleanText(cityInput.value,100).length>=2||activePosition))brandDebounce=setTimeout(searchBrand,350);});
   cityInput.addEventListener("input",()=>{clearTimeout(cityDebounce);if(cleanText(cityInput.value,100).length>=2)cityDebounce=setTimeout(()=>{if(cleanText(brandInput?.value||"",80).length>=2)searchBrand();else searchPlace();},350);});
   brandInput?.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(brandDebounce);searchBrand();}});
   cityInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(cityDebounce);if(cleanText(brandInput?.value||"",80).length>=2)searchBrand();else searchPlace();}});
