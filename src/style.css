@@ -742,3 +742,5 @@ html,body{max-width:100%;overflow-x:hidden}
 .normal-price-report-shortcut:hover{background:rgba(40,120,70,.07)}
 .normal-price-report-shortcut:focus-visible{outline:3px solid #16834b;outline-offset:3px}
 @media(max-width:650px){.normal-price-report-shortcut{min-height:44px;width:auto;max-width:100%}}
+
+.results-sources-link{display:inline-block;margin:12px 0 4px;color:#52705b;font-size:12px;font-weight:700;text-decoration:underline;text-decoration-color:#c8d8ca;text-underline-offset:3px}.results-sources-link:hover{color:#087a32}
