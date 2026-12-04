@@ -228,8 +228,8 @@ jobs:
           if (app.includes('GOOGLE_PLACES_API_KEY') || stores.includes('GOOGLE_PLACES_API_KEY')) throw new Error('La chiave Google non deve comparire nel frontend');
           if (!stores.includes('&city=') || !stores.includes('24 * 60 * 60 * 1000') || !stores.includes('readBrandCache(cacheKey)') || !stores.includes('googleMapsUri')) throw new Error('Ricerca città o cache locale 24h mancante');
           if (!stores.includes('Indicazioni stradali') || !stores.includes('marker.on("click"')) throw new Error('Mappa, indicazioni o sincronizzazione elenco mancanti');
-          if (!plate.includes('value="induction">Induzione') || !plate.includes('value="oven">Forno elettrico') || !plate.includes('value="airfryer">Friggitrice ad aria')) throw new Error('Metodo di cottura mancante');
-          if (!plateJs.includes('ingredients-total') || !plateJs.includes('cooking-total') || !plateJs.includes('dish-total')) throw new Error('Calcoli riepilogo piatto incompleti');
+          for (const feature of ['id="recipe-name"','id="recipe-budget"','id="recipe-ingredients"','id="recipe-add"','id="recipe-calculate"','id="recipe-results"']) if (!plate.includes(feature)) throw new Error('Calcolatore ricette libere incompleto: ' + feature);
+          for (const feature of ['/api/offers?','/api/open-prices?','Offerta','Prezzo standard','Equivalente','Stima','Rientra nel budget','Fuori budget di']) if (!plateJs.includes(feature)) throw new Error('Ricerca prezzi e confronto budget incompleti: ' + feature);
           const privacy = contact.match(/<input[^>]*type="checkbox"[^>]*name="privacy"[^>]*>/);
           if (!privacy || /\bchecked\b/.test(privacy[0])) throw new Error('Il consenso privacy deve essere non preselezionato');
           if (!contact.includes('id="contact-status"') || !compliance.includes('mailto:contatti@spesameno.it')) throw new Error('Modulo contatti o conferma email mancante');
@@ -357,7 +357,7 @@ jobs:
           const js=fs.readFileSync('src/piatto.js','utf8');
           const css=fs.readFileSync('src/style.css','utf8');
           for(const token of ['id="recipe-name"','id="recipe-budget"','id="recipe-ingredients"','id="recipe-add"','id="recipe-calculate"','id="recipe-results"','id="recipe-budget-tips"'])if(!html.includes(token))throw new Error('Campo o risultato ricetta mancante: '+token);
-          for(const token of ['/api/offers?','/api/open-prices?','Offerta','Prezzo standard','Equivalente','Stima','Rientra nel budget','Fuori budget di','Segnala prezzo','unitCost','amount<=0'])if(!js.includes(token))throw new Error('Calcolatore o fallback prezzo mancante: '+token);
+          for(const token of ['/api/offers?','/api/open-prices?','Offerta','Prezzo standard','Equivalente','Stima','Rientra nel budget','Fuori budget di','Segnala prezzo','unitCost','baseQuantity','requestedUnit'])if(!js.includes(token))throw new Error('Calcolatore o fallback prezzo mancante: '+token);
           for(const token of ['recipe-ingredient-row','recipe-budget-card','recipe-result-row','@media(max-width:650px)'])if(!css.includes(token))throw new Error('Stile responsive ricetta mancante: '+token);
           if(js.includes('innerHTML'))throw new Error('Rendering HTML non sicuro nel calcolatore');
           NODE
