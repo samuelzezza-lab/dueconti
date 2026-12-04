@@ -422,6 +422,8 @@ function openPriceUnitInfo(price, pricePer, format) {
   if (basis === "MILLILITER") return { amount: price * 1000, label: "€/l" };
   if (basis !== "UNIT" || !format) return null;
   const normalized = String(format).toLowerCase().replace(",", ".").replace(/×/g, "x");
+  const pieces = normalized.match(/(\\d+(?:\\.\\d+)?)\\s*(?:pezzi?|pz|unit[aà])\\b/i);
+  if (pieces && Number(pieces[1]) > 0) return { amount: price / Number(pieces[1]), label: "€/pz" };
   let match = normalized.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(kg|g|l|lt|ml)\b/i);
   let quantity, unit;
   if (match) { quantity = Number(match[1]) * Number(match[2]); unit = match[3].toLowerCase(); }
@@ -485,8 +487,11 @@ function normalizeOpenPrice(item, expectedType, query) {
     price_per: pricePer, unit_label: unitLabels[pricePer] || "",
     format, unit_price: unitInfo?.amount ?? null, unit_price_label: unitInfo?.label || "",
     store, city, ean: cleanText(item.product_code || item.code || product.code || "", 32),
+    insegna: store || "Insegna non indicata", zona_o_citta: city || "Località non indicata",
+    nome_prodotto: productName, formato: format || null, prezzo: price,
+    prezzo_unitario: unitInfo?.amount ?? null,
     tipo_prezzo: discounted ? "offerta" : "normale",
-    scadenza_offerta: null, fonte: "Open Prices",
+    scadenza_offerta: null, fonte: "Open Prices", data_rilevazione: date,
     type: expectedType, source: "Open Prices"
   };
 }
