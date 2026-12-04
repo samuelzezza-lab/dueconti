@@ -37,7 +37,7 @@ function packFor(item,requestedUnit){
  const format=val(item,["size","format","formatted_size","formato","quantity_description","weight","volume","product_quantity","pack_size"]);
  const parsed=measure(format);if(parsed&&parsed.family===wanted)return parsed;
  const supplied=parsePrice(item.unit_price??item.prezzo_unitario),label=String(item.unit_price_label||item.unit_label||item.price_per_unit||"").toLowerCase();
- if(supplied){const u=label.includes("/kg")||label.includes("kg")?"kg":label.includes("/l")||label.includes("litro")?"l":label.includes("/pz")||label.includes("pezzo")?"pz":"";const base=u?unitBase(1,u):null;if(base?.family===wanted)return {...base,unitPrice:supplied}}
+ if(supplied){const u=label.includes("/kg")||label.includes("kg")?"kg":label.includes("/l")||label.includes("litro")?"l":label.includes("/pz")||label.includes("pezzo")?"pz":"";const base=u?unitBase(1,u):null;if(base?.family===wanted)return {...base,unitPrice:supplied/(u==="kg"||u==="l"?1000:1)}}
  return null;
 }
 function unitCost(item,requested,unit){
@@ -64,7 +64,7 @@ function estimate(ingredient){
 }
 function resultRow(ingredient,candidate,source,detail){
  const q=parseNumber(ingredient.quantita??ingredient.quantity),u=ingredient.unita||ingredient.unit,base=unitBase(q,u);
- const cost=candidate?unitCost(candidate.item,q,u):estimate(ingredient);
+ const cost=source==="tuo_prezzo"?parsePrice(ingredient.prezzoUtente??ingredient.userPrice):(candidate?unitCost(candidate.item,q,u):estimate(ingredient));
  const safe=Number.isFinite(cost)&&cost>=0?cost:(estimate(ingredient)??0);
  const map={offerta:"Offerta",prezzo_standard:"Prezzo standard",equivalente:"Equivalente",stima:"Stima","tuo_prezzo":"Tuo prezzo"};
  return {nome:clean(ingredient.nome||ingredient.name),quantita:q,unita:u,costoEsatto:safe,costoFormattato:money(safe),fonte:source,etichetta:map[source]||"Stima",dettaglioFonte:detail||"",id:ingredient.id};
