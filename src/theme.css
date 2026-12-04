@@ -124,3 +124,16 @@ h1,h2,h3,h4{font-family:var(--display)}
 @media (max-width:650px){.spesafacile-back--inline{font-size:0!important;padding:8px 12px!important;min-width:44px;justify-content:center}.spesafacile-back--inline::before{content:"←";font-size:18px;font-weight:700}}
 @media (min-width:901px) and (max-width:1440px){.side-nav{gap:2px!important}.side-nav .side-link{font-size:13px!important;padding-inline:9px!important}}
 @media (max-width:650px){.breadcrumb{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}
+
+/* Contrasto: card verde nella home (la regola di style.css era più specifica) */
+.feature-card.feature-green{background:linear-gradient(160deg,var(--sf-brand) 0%,var(--sf-brand-strong) 100%)!important;border-color:transparent!important}
+.feature-card.feature-green h3,.feature-card.feature-green p,.feature-card.feature-green .feature-overline{color:#fff!important}
+.feature-card.feature-green .feature-symbol{background:rgba(255,255,255,.16)!important;color:#fff!important}
+.feature-card.feature-green .feature-arrow,.feature-card.feature-green a{color:#fff!important}
+
+/* Contrasto: footer scuro, tutti i link e i pulsanti leggibili */
+.footer,.app-footer{background:var(--sf-brand-strong)!important;color:#e6f1e8!important}
+.footer a,.app-footer a,.footer button,.app-footer button,.footer .cookie-preferences-trigger,.app-footer .cookie-preferences-trigger{color:#e6f1e8!important;text-decoration-color:rgba(230,241,232,.6)}
+.footer a:hover,.footer button:hover{color:#fff!important}
+.footer p,.footer-main>p{color:#cfe3d4!important}
+@media (max-width:650px){.footer,.app-footer{padding-left:20px!important;padding-right:20px!important}.footer-main>p{margin-top:6px}}
