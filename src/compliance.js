@@ -1,4 +1,14 @@
 (()=> {
+ const addCommercialDisclosure=()=>{
+  const footer=document.querySelector(".app-footer");
+  if(!footer||footer.querySelector(".commercial-disclosure"))return;
+  const note=document.createElement("p");
+  note.className="commercial-disclosure";
+  note.textContent="Trasparenza: alcuni link presenti su PrezzoSpesa sono link di affiliazione o contenuti sponsorizzati; possiamo ricevere una commissione senza alcun costo aggiuntivo per te.";
+  footer.append(note);
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addCommercialDisclosure,{once:true});else addCommercialDisclosure();
+
 
  // Navigazione interna: stack per sessione e ripristino di ricerca, filtri e scroll.
  const navKey="spesafacile-navigation-v1";
