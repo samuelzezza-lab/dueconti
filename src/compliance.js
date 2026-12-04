@@ -50,19 +50,9 @@
   if(dialog){dialog.close();return}
   const cookieSettings=document.querySelector(".cookie-settings");
   if(cookieSettings){cookieSettings.remove();return}
-  saveCurrent();
-  if(navStack.length>1){
-   navStack.pop();
-   const previous=navStack[navStack.length-1]||"/";
-   writeSession(navKey,navStack);
-   location.assign(previous);
-   return;
-  }
-  try{
-   if(history.length>1){history.back();return}
-  }catch{}
-  if(location.pathname!=="/")location.assign("/");
-  else back.disabled=true;
+  if(window.prezzoSpesaBack){window.prezzoSpesaBack();return;}
+  if(history.length>1){history.back();return;}
+  if(window.prezzoSpesaNavigate)window.prezzoSpesaNavigate("/",{push:true});
  });
  document.body.append(back);
  const navStyle=document.createElement("style");
