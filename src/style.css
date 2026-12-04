@@ -864,6 +864,7 @@ body[data-page="home"] .home-four-grid .feature-card{min-height:170px}
 body[data-page="offerte"] .workspace{padding-top:20px}
 body[data-page="offerte"] .search-panel{margin-top:0}
 body[data-page="offerte"] .offer-filter-row{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+body[data-page="offerte"] .offer-secondary-toggle{grid-column:1/-1}
 @media(max-width:900px){body[data-page="home"] .home-four-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){
  body[data-page="home"] .home-four-grid{grid-template-columns:1fr}
