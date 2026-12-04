@@ -32,12 +32,28 @@
 </div>
 <div class="recipe-ingredients-head"><h3>Ingredienti</h3><span>Quantità per tutta la ricetta</span></div>
 <div id="recipe-ingredients" class="recipe-ingredients" aria-live="polite"></div>
+<section class="recipe-cooking-panel" aria-labelledby="recipe-cooking-title">
+<h3 id="recipe-cooking-title">Costo di cottura <span>(facoltativo)</span></h3>
+<div class="recipe-cooking-fields">
+<label class="recipe-field">Metodo
+<select id="recipe-cook-method"><option value="none">Nessuna · non conteggiare</option><option value="gas">Fornello a gas</option><option value="induction">Piano a induzione</option><option value="oven">Forno elettrico</option></select>
+</label>
+<label class="recipe-field">Minuti di cottura
+<input id="recipe-cook-minutes" type="text" inputmode="decimal" value="15" placeholder="15">
+</label>
+<label class="recipe-field">Tuo costo di cottura (€) · facoltativo
+<input id="recipe-cook-cost" type="text" inputmode="decimal" placeholder="Sovrascrivi la stima">
+</label>
+</div>
+<p class="recipe-cooking-note">Se non inserisci un costo personale, stimiamo il consumo: gas 1,05 €/Smc, elettricità 0,31 €/kWh e potenza media indicativa per ciascun metodo.</p>
+</section>
 <div class="recipe-controls"><button type="button" id="recipe-add" class="plate-secondary-btn">+ Aggiungi ingrediente</button><button type="submit" id="recipe-calculate" class="recipe-calculate-btn">Calcola costo del piatto <span>→</span></button></div>
+<p id="recipe-status" class="recipe-status" role="status" aria-live="polite"></p>
 <p class="recipe-input-note">Inserisci quantità in g, ml o pz. I prezzi sono normalizzati alla quantità richiesta; quando non troviamo un dato reale, lo indichiamo come stima.</p>
 </form>
 <section id="recipe-results" class="recipe-results" aria-live="polite" hidden>
 <div class="recipe-result-summary" id="recipe-result-summary"></div>
-<div class="recipe-result-detail"><div class="recipe-detail-heading"><h2>Dettaglio ingredienti</h2><span id="recipe-source-counts"></span></div><div id="recipe-result-rows" class="recipe-result-rows"></div></div>
+<div class="recipe-result-detail"><div class="recipe-detail-heading"><h2>Dettaglio ingredienti e cottura</h2><span id="recipe-source-counts"></span></div><div id="recipe-result-rows" class="recipe-result-rows"></div></div>
 <div id="recipe-budget-tips" class="recipe-budget-tips" hidden></div>
 <p class="recipe-transparency">I prezzi dipendono dalla disponibilità e dalla qualità dei dati ricevuti. Un'offerta può avere condizioni o scadenze specifiche; verifica sempre formato, negozio e data prima dell'acquisto. Le stime non sono prezzi rilevati.</p>
 </section>
