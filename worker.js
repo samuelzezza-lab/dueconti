@@ -356,7 +356,7 @@ async function storesByBrand(request, env) {
       };
     }).filter(Boolean);
     const payload = { stores, count: stores.length, brand, city, source: "Google Places", retrieved_at: new Date().toISOString(), cached_at: Date.now() };
-    if (stores.length) { try { await cache.put(key, json(payload, 200, { "Cache-Control": "public, max-age=600" }).clone()); } catch {} }
+    try { await cache.put(key, json(payload, 200, { "Cache-Control": "public, max-age=2700" }).clone()); } catch {}
     return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Store-Source": "Google Places" });
   } catch {
     return json({ stores: [], count: 0, brand, city, source: "Google Maps", fallback: true, fallback_url: fallbackUrl }, 200, {
