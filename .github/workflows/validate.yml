@@ -243,7 +243,7 @@ jobs:
           for (const feature of ['store.classList.add("offer-store-badge")','unitLine.classList.add(unitRanking.best.has(item)?"offer-unit-pill":"offer-unit-pill-neutral")','offer-card-map','+ Carrello']) {
             if (!app.includes(feature)) throw new Error('Gerarchia card prodotto mancante: ' + feature);
           }
-          if (!stores.includes('L.markerClusterGroup') || !stores.includes('(" "+nameKey+" ").includes(" "+brandKey+" ")')) throw new Error('Clustering o filtro rigoroso per insegna mancante');
+          if (!stores.includes('L.markerClusterGroup') || !stores.includes('const matchesBrand = (" " + nameKey + " ").includes(" " + brandKey + " ");')) throw new Error('Clustering o filtro rigoroso per insegna mancante');
           for (const feature of ['const BRAND_STORE_CACHE_TTL_SECONDS = 45 * 60','maxResultCount: 20','!brandStoreMatches({ name }, brand)']) {
             if (!worker.includes(feature)) throw new Error('Cache Google Places o filtro insegna lato Worker mancante: ' + feature);
           }
