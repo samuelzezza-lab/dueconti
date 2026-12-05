@@ -201,10 +201,10 @@ function bestUnitOffers(entries){
 function normalizeProductText(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ")}
 function offerName(item){return String(val(item,["name","product_name","title","product","description"])||"")}
 function classifyOfferMatch(item,query){
- const parsed=window.PrezzoSpesaProductUtils?.parseRequest?.(query)||{query,measure:null};
+ const parsed=window.PrezzoSpesaProductUtils?.parseRequest?.(query)||{query:String(query||"").replace(/\s*(?:\d+(?:[.,]\d+)?\s*x\s*)?\d+(?:[.,]\d+)?\s*(?:kg|g|gr|ml|cl|l|lt|litro|litri|pz|pezzi|unita|unità)\b/ig," ").trim()||query,measure:null};
  const q=normalizeProductText(parsed.query),name=normalizeProductText([offerName(item),val(item,["brand","marca"])].filter(Boolean).join(" "));
  if(!q||!name)return "other";
- const score=window.PrezzoSpesaProductUtils?.matchScore?.(parsed.query,[offerName(item),val(item,["brand","marca"])].filter(Boolean).join(" "))||0;
+ const candidateText=[offerName(item),val(item,["brand","marca"])].filter(Boolean).join(" ");const score=window.PrezzoSpesaProductUtils?.matchScore?window.PrezzoSpesaProductUtils.matchScore(parsed.query,candidateText):(()=>{const stem=t=>t.length>5?t.replace(/[ieao]$/,""):t;const wanted=q.split(" ").filter(Boolean).map(stem),available=name.split(" ").filter(Boolean).map(stem);return wanted.some(t=>available.some(x=>x===t||x.startsWith(t)||t.startsWith(x)))?2:0})();
  if(score<=0)return "other";
  const category=normalizeProductText(val(item,["category","category_name","department","family","product_category"])||"");
  const foodQuery=/\b(caffe|arance|arancia|uva|mele|pere|banane|fragole|pomodori|patate|carote|insalata|latte|pasta|mozzarella)\b/.test(q);
