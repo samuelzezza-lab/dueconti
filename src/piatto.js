@@ -37,7 +37,7 @@ function packFor(item,requestedUnit){
  const format=val(item,["size","format","formatted_size","formato","quantita","quantity_description","weight","volume","product_quantity","pack_size"]);
  const parsed=measure(format);if(parsed&&parsed.family===wanted)return parsed;
  let supplied=parsePrice(item.unit_price??item.prezzo_unitario??item.prezzoUnitario),label=String(item.unit_price_label||item.unit_label||item.price_per_unit||item.prezzo_unitario_label||item.unit_price||"").toLowerCase();
- if(!supplied){const conditions=String(val(item,["conditions","condizioni","offer_conditions"])||"");const match=conditions.match(/(\\d+(?:[.,]\\d+)?)\\s*€?\\s*(?:al|\\/)\\s*(kg|l|litro|pz|pezzo)/i)||conditions.match(/(?:al|\\/)\\s*(kg|l|litro|pz|pezzo)\\s*(\\d+(?:[.,]\\d+)?)/i);if(match){supplied=parsePrice(match[1]||match[2]);label=String(match[2]||match[1])}}
+ if(!supplied){const conditions=String(val(item,["conditions","condizioni","offer_conditions"])||"");const match=conditions.match(/(\d+(?:[.,]\d+)?)\s*€?\s*(?:al|\/)\s*(kg|l|litro|pz|pezzo)/i)||conditions.match(/(?:al|\/)\s*(kg|l|litro|pz|pezzo)\s*(\d+(?:[.,]\d+)?)/i);if(match){const firstIsUnit=/^(kg|l|litro|pz|pezzo)$/i.test(match[1]);supplied=parsePrice(firstIsUnit?match[2]:match[1]);label=String(firstIsUnit?match[1]:match[2])}}
  if(supplied){const u=label.includes("kg")?"kg":label.includes("/l")||label.includes("litro")?"l":label.includes("/pz")||label.includes("pezzo")||label.includes("pz")?"pz":"";const base=u?unitBase(1,u):null;if(base?.family===wanted)return {...base,unitPrice:supplied/(u==="kg"||u==="l"?1000:1)}}
  return null;
 }
