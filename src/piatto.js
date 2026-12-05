@@ -27,8 +27,8 @@ const unitBase=(n,u)=>{const f=unitFamily(u);if(!f||!Number.isFinite(n)||n<=0)re
 function measure(text){
  const shared=window.PrezzoSpesaProductUtils?.parseMeasure?.(text);
  if(shared){const family=shared.unit==="kg"?"peso":shared.unit==="l"?"volume":"pezzi";return {family,amount:family==="peso"||family==="volume"?shared.amount*1000:shared.amount,unit:family==="peso"?"g":family==="volume"?"ml":"pz"}}
- const s=String(text||"").toLowerCase().replace(/,/g,".").replace(/\\s+/g," ").trim();
- const m=s.match(/(\\d+(?:\\.\\d+)?)\\s*(kg|g|gr|ml|cl|l|lt|litro|litri|pz|pezzi|unita|unità)\\b/);if(!m)return null;
+ const s=String(text||"").toLowerCase().replace(/,/g,".").replace(/\s+/g," ").trim();
+ const m=s.match(/(\d+(?:\.\d+)?)\s*(kg|g|gr|ml|cl|l|lt|litro|litri|pz|pezzi|unita|unità)\b/);if(!m)return null;
  let n=Number(m[1]),u=m[2];if(u==="kg")return unitBase(n,"kg");if(["g","gr"].includes(u))return unitBase(n,"g");if(["l","lt","litro","litri"].includes(u))return unitBase(n,"l");if(u==="cl")return unitBase(n*10,"ml");if(u==="ml")return unitBase(n,"ml");return unitBase(n,"pz");
 }
 function packFor(item,requestedUnit){
