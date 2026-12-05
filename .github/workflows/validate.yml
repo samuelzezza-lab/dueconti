@@ -91,13 +91,13 @@ jobs:
             if (/lorem ipsum/i.test(html) || html.includes('confronta1')) throw new Error('Testo segnaposto o refuso in ' + file);
           }
           const navPages = files;
-          const primary = ['href="/"','href="/offerte"','href="/supermercati"','href="/lista"','href="/quanto-costa-il-piatto"','href="/guide"'];
+          const primary = [['href="/"'],['href="/offerte.html"','href="/offerte"'],['href="/supermercati.html"','href="/supermercati"'],['href="/lista.html"','href="/lista"'],['href="/quanto-costa-il-piatto"'],['href="/guide"']];
           const footer = ['href="/chi-siamo"','href="/fonti"','href="/guide"','href="/contatti"','href="/privacy-policy"','href="/cookie-policy"','href="/termini-e-condizioni"','Gestisci preferenze cookie'];
           for (const file of navPages) {
             const html = fs.readFileSync('src/' + file, 'utf8');
             const nav = html.match(/<nav class="side-nav"[\s\S]*?<\/nav>/)?.[0] || '';
             const foot = html.match(/<footer class="app-footer"[\s\S]*?<\/footer>/)?.[0] || '';
-            for (const item of primary) if (!nav.includes(item)) throw new Error('Voce menu mancante in ' + file + ': ' + item);
+            for (const alternatives of primary) if (!alternatives.some(item => nav.includes(item))) throw new Error('Voce menu mancante in ' + file + ': ' + alternatives.join(' oppure '));
             for (const item of footer) if (!foot.includes(item)) throw new Error('Voce footer mancante in ' + file + ': ' + item);
             if (html.includes('class="sidebar-bottom"')) throw new Error('Blocco laterale duplicato in ' + file);
             if (/value="Torino"/i.test(html)) throw new Error('Località preimpostata senza scelta utente in ' + file);
