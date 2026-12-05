@@ -382,7 +382,7 @@ async function storesByBrand(request, env) {
           });
           data = await response.json().catch(() => ({}));
         } catch {
-          googleIssues.push({ status: "NETWORK_ERROR", http_status: 0 });
+          googleIssues.push({ status: "NETWORK_ERROR", http_status: 0, message: "Connessione a Google Places non riuscita." });
           break;
         }
         googlePages++;
@@ -393,7 +393,7 @@ async function storesByBrand(request, env) {
             : rawStatus === "PERMISSION_DENIED" || rawStatus === "REQUEST_DENIED" || response.status === 401 || response.status === 403
               ? "REQUEST_DENIED"
               : rawStatus || (response.status >= 500 ? "GOOGLE_UNAVAILABLE" : "HTTP_ERROR");
-          googleIssues.push({ status, http_status: response.status });
+          googleIssues.push({ status, http_status: response.status, message: cleanText(data?.error?.message || "", 180) });
           break;
         }
         const places = Array.isArray(data?.places) ? data.places : [];
@@ -434,7 +434,7 @@ async function storesByBrand(request, env) {
     googleResults = [...unique.values()].filter(store => store.source === "Google Places").length;
   }
   const googleStatus = !apiKey ? "API_KEY_MISSING"
-    : googleResults ? "OK"
+    : googleResults ? (googleIssues.length ? "PARTIAL_RESULTS" : "OK")
       : googleIssues[0]?.status || "ZERO_RESULTS";
   let source = googleResults ? "Google Places" : "OpenStreetMap";
   if (coordinateSearch) {
@@ -459,7 +459,7 @@ async function storesByBrand(request, env) {
     return json({
       stores: [], count: 0, brand, city, source: apiKey ? "Google Places / OpenStreetMap" : "OpenStreetMap",
       fallback: true, fallback_url: fallbackUrl, google_status: googleStatus,
-      google_http_status: googleIssues[0]?.http_status || null, google_pages: googlePages
+      google_http_status: googleIssues[0]?.http_status || null, google_error_status: googleIssues[0]?.status || null, google_error_message: googleIssues[0]?.message || "", google_pages: googlePages
     }, 200, { "Cache-Control": "no-store", "X-SpesaPrezzo-Fallback": "1" });
   }
   if (coordinateSearch) stores = stores.filter(store => {
