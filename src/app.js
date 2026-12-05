@@ -104,14 +104,14 @@ function getSavedUserPrice(product,city){
 function userPriceDate(value){return new Intl.DateTimeFormat("it-IT",{day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(value))}
 function normalizePriceRecord(item,city,defaultSource="Prezzi in Vista"){
  const rawPrice=val(item,["price_eur","price","prezzo","offer_price","current_price","amount","bestPrice"]),price=parsePrice(rawPrice);
- const discounted=parsePrice(item?.price_without_discount);
+ const discounted=parsePrice(val(item,["price_without_discount","prezzo_precedente","prezzoPrecedente","previous_price","original_price","was_price","prezzo_originale"]));
  const tipo=item?.tipo_prezzo==="offerta"||(!item?.tipo_prezzo&&discounted!==null&&price!==null&&discounted>price)?"offerta":(item?.tipo_prezzo==="normale"?"normale":(defaultSource==="Prezzi in Vista"?"offerta":"normale"));
- const format=safeText(val(item,["size","format","formatted_size","formato"]),80),unit=unitPriceInfo(item)|| (format&&price?(()=>{const m=parseUnitMeasure(format);return m?{price:price/m.amount,unit:m.unit}:null})():null);
- const expiry=tipo==="offerta"?(item?.scadenza_offerta||val(item,["valid_until","end_date","expires_at","validity","date_to"])||null):null;
+ const format=safeText(val(item,["size","format","formatted_size","formato","quantita","quantity_description"]),100),unit=unitPriceInfo(item)|| (format&&price?(()=>{const m=parseUnitMeasure(format);return m?{price:price/m.amount,unit:m.unit}:null})():null);
+ const expiry=tipo==="offerta"?(item?.scadenza_offerta||val(item,["valid_until","end_date","expires_at","validity","date_to","validita","scadenza"])||null):null;
  const sourceText=String(item?.fonte||item?.source||defaultSource);const fonte=sourceText.includes("Open Prices")?"Open Prices":sourceText.includes("Segnalazione")?"Segnalazione utente":"Prezzi in Vista";
  const date=item?.data_rilevazione||item?.date||item?.retrieved_at||new Date().toISOString();
- const insegna=safeText(item?.insegna||item?.chain||item?.retailer||item?.store||item?.store_name||"",140)||"Insegna non indicata";
- return {...item,insegna,zona_o_citta:safeText(item?.zona_o_citta||item?.store_city||item?.city||city,80)||"Località non indicata",nome_prodotto:safeText(item?.nome_prodotto||item?.name||item?.product_name||"",140),ean:safeText(item?.ean||item?.barcode||item?.product_code||"",32)||null,formato:format||null,prezzo:price,prezzo_unitario:unit?.price??null,tipo_prezzo:tipo,scadenza_offerta:expiry,fonte,data_rilevazione:date,price_eur:price,price,format,size:format,chain:insegna,source:fonte};
+ const insegna=safeText(item?.insegna||item?.chain||item?.retailer||item?.store||item?.store_name||item?.supermarket||item?.supermercato||"",140)||"Insegna non indicata";
+ return {...item,insegna,zona_o_citta:safeText(item?.zona_o_citta||item?.store_city||item?.city||city,80)||"Località non indicata",nome_prodotto:safeText(item?.nome_prodotto||item?.nome||item?.name||item?.titolo||item?.title||item?.product_name||"",140),ean:safeText(item?.ean||item?.barcode||item?.product_code||"",32)||null,formato:format||null,prezzo:price,prezzo_unitario:unit?.price??parsePrice(val(item,["unit_price","prezzo_unitario","prezzoUnitario"])),prezzo_precedente:discounted,condizioni:val(item,["conditions","condizioni","offer_conditions"])||null,prezzo_unitario_label:val(item,["unit_price_label","unit_label","prezzo_unitario_label"])||null,tipo_prezzo:tipo,scadenza_offerta:expiry,fonte,data_rilevazione:date,price_eur:price,price,format,size:format,chain:insegna,source:fonte};
 }
 function reportedPriceOffers(query,city){
  const q=normalizeProductText(query),c=normalizeProductText(city);
@@ -170,23 +170,12 @@ function openPriceReportModal(product,city,retailer="",prefillPrice="",prefillFo
 }
 function money(v){const n=typeof v==="number"?v:parsePrice(v);return n===null?"Prezzo non indicato":new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(n)}
 function parseUnitMeasure(size){
- const text=String(size??"").toLocaleLowerCase("it").replace(/,/g,".").replace(/×/g,"x").replace(/\s+/g," ").trim();
- if(!text||text.length>120||/-\s*\d/.test(text))return null;
- let m=text.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(kg|chilogrammo|chilogrammi|chilogrammi?|gr|g|lt|litro|litri|ml|millilitro|millilitri|l)\b/i),amount,unit;
- if(m){amount=Number(m[1])*Number(m[2]);unit=m[3].toLowerCase()}else{
-  m=text.match(/(\d+(?:\.\d+)?)\s*(kg|chilogrammo|chilogrammi|chilogrammi?|gr|g|lt|litro|litri|ml|millilitro|millilitri|l)\b/i);
-  if(m){amount=Number(m[1]);unit=m[2].toLowerCase()}else{
-   m=text.match(/(\d+(?:\.\d+)?)\s*(pezzi?|pz|unit[aà])\b/i);
-   if(!m)return null;amount=Number(m[1]);unit="pz";
-  }
- }
- if(!Number.isFinite(amount)||amount<=0||amount>1000000)return null;
- if(["g","gr"].includes(unit)){amount/=1000;unit="kg"}
- else if(["ml","millilitro","millilitri"].includes(unit)){amount/=1000;unit="l"}
- else if(["lt","litro","litri"].includes(unit))unit="l";
- else if(["chilogrammo","chilogrammi"].includes(unit))unit="kg";
- else if(["pezzo","pezzi","unità"].includes(unit))unit="pz";
- return {amount,unit};
+ const shared=window.PrezzoSpesaProductUtils?.parseMeasure?.(size);
+ if(shared)return {amount:shared.amount,unit:shared.unit};
+ const text=String(size??"").toLocaleLowerCase("it").replace(/,/g,".").replace(/\\s+/g," ").trim();
+ const m=text.match(/(\\d+(?:\\.\\d+)?)\\s*(kg|g|gr|ml|cl|l|lt|litro|litri|pz)\\b/i);if(!m)return null;
+ let amount=Number(m[1]),unit=m[2].toLowerCase();if(["g","gr"].includes(unit)){amount/=1000;unit="kg"}else if(["ml","cl"].includes(unit)){amount/=unit==="cl"?100:1000;unit="l"}else if(["lt","litro","litri"].includes(unit))unit="l";
+ return Number.isFinite(amount)&&amount>0?{amount,unit}:null;
 }
 function unitPriceInfo(item){
  const supplied=Number(item?.unit_price),suppliedLabel=String(item?.unit_price_label||item?.unit_label||"").toLocaleLowerCase("it");
@@ -212,23 +201,22 @@ function bestUnitOffers(entries){
 function normalizeProductText(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ")}
 function offerName(item){return String(val(item,["name","product_name","title","product","description"])||"")}
 function classifyOfferMatch(item,query){
- const q=normalizeProductText(query),name=normalizeProductText(offerName(item));
+ const parsed=window.PrezzoSpesaProductUtils?.parseRequest?.(query)||{query,measure:null};
+ const q=normalizeProductText(parsed.query),name=normalizeProductText([offerName(item),val(item,["brand","marca"])].filter(Boolean).join(" "));
  if(!q||!name)return "other";
- const escaped=q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s+");
- const matchedQuery=new RegExp("(^|\\b)"+escaped+"($|\\b)","i").test(name)?q:"";
- if(!matchedQuery)return "other";
+ const score=window.PrezzoSpesaProductUtils?.matchScore?.(parsed.query,[offerName(item),val(item,["brand","marca"])].filter(Boolean).join(" "))||0;
+ if(score<=0)return "other";
  const category=normalizeProductText(val(item,["category","category_name","department","family","product_category"])||"");
- const foodQuery=/\b(caffe|caffe macinato|caffe in grani|arance|arancia|uva|mele|pere|banane|fragole|pomodori|patate|carote|insalata)\b/.test(q);
+ const foodQuery=/\\b(caffe|arance|arancia|uva|mele|pere|banane|fragole|pomodori|patate|carote|insalata|latte|pasta|mozzarella)\\b/.test(q);
  if(foodQuery){
-  const nonFoodObject=/\b(tazzin[ae]|tazzinette|tazze|bicchier[ei]|ciotol[ae]|scodelle|piatt[io]|stoviglie|posate|vasi|contenitori|arredamento|decorazioni|decorazione|tovagli[ae]|tovaglioli|portacandele|soprammobili|cuscini|tessili|profum[oi]|deodoranti|detergenti|shampoo|saponi|creme|cosmetici|candela|candele|diffusori|accessori)\b/;
-  const flavorOrColor=/(?:\bcolor[ei]?\s+|\bcolore\s+|\bprofumo\s+di\s+|\bal\s+profumo\s+di\s+|\bgusto\s+|\baroma\s+)(?:uva|arancia|arance|caffe)\b/;
+  const nonFoodObject=/\\b(tazzin[ae]|tazzinette|tazze|bicchier[ei]|ciotol[ae]|scodelle|piatt[io]|stoviglie|posate|vasi|contenitori|arredamento|decorazioni|decorazione|tovagli[ae]|tovaglioli|portacandele|soprammobili|cuscini|tessili|profum[oi]|deodoranti|detergenti|shampoo|saponi|creme|cosmetici|candela|candele|diffusori|accessori)\\b/;
+  const flavorOrColor=/(?:\\bcolor[ei]?\\s+|\\bcolore\\s+|\\bprofumo\\s+di\\s+|\\bal\\s+profumo\\s+di\\s+|\\bgusto\\s+|\\baroma\\s+)(?:uva|arancia|arance|caffe)\\b/;
   if(nonFoodObject.test(name)||flavorOrColor.test(name))return "other";
-  if(/\b(arance|arancia)\b/.test(q)&&/\b(aranciata|bibita|gassata|soft drink|soda|succo|nettare)\b/.test(name))return "other";
-  if(/\buva\b/.test(q)&&/\b(color|colore|polvere|malva)\b/.test(name))return "other";
-  if(/\bcaffe\b/.test(q)&&/\b(tazzina|tazza|macchina da caffe|moka|capsule vuote|portacapsule)\b/.test(name)&&!(/\b(caffe macinato|caffe in grani|caffe solubile|miscela di caffe)\b/.test(name)))return "other";
-  if(category&&/\b(non alimentare|casa|arredo|arredamento|casalinghi|cura persona|profumeria)\b/.test(category))return "other";
+  if(/\\b(arance|arancia)\\b/.test(q)&&/\\b(aranciata|bibita|gassata|soft drink|soda|succo|nettare)\\b/.test(name))return "other";
+  if(/\\buva\\b/.test(q)&&/\\b(color|colore|polvere|malva)\\b/.test(name))return "other";
+  if(category&&/\\b(non alimentare|casa|arredo|arredamento|casalinghi|cura persona|profumeria)\\b/.test(category))return "other";
  }
- const at=name.indexOf(matchedQuery),before=name.slice(0,at).trim().split(" ");
+ const first=q.split(" ")[0],at=name.indexOf(first),before=name.slice(0,at).trim().split(" ");
  const connectors=["al","allo","alla","alle","agli","ai","all","a","del","dello","della","delle","degli","dei","di","con","gusto","sapore","aroma","aromatizzato","aromatizzata","ripieno","ripiena","ripieni","ripiene","profumo","profumata","profumato"];
  return connectors.includes(before[before.length-1])?"secondary":"primary";
 }
@@ -353,7 +341,7 @@ function renderOffers(items,query,city,data,filtered=false){
   const tipo=item.tipo_prezzo==="normale"?"normale":"offerta";
   const rilevato=item.data_rilevazione||item.date||data.updated_at||data.retrieved_at;
   const rilevatoDate=rilevato&&Number.isFinite(new Date(rilevato).getTime())?new Date(rilevato).toLocaleDateString("it-IT"):"data non indicata";
-  const expiry=item.scadenza_offerta||val(item,["valid_until","end_date","expires_at","validity","date_to"]);
+  const expiry=item.scadenza_offerta||val(item,["valid_until","end_date","expires_at","validity","date_to","validita","scadenza"]);
   const endDate=expiry?new Date(expiry):null;
   const validEnd=endDate&&Number.isFinite(endDate.getTime())?endDate.toLocaleDateString("it-IT",{day:"2-digit",month:"2-digit"}):"";
   const validity=document.createElement("div");validity.className="offer-validity";
