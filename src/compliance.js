@@ -153,7 +153,7 @@
     reportDetails="\n\nPrezzo segnalato: "+product+" | "+city+(retailer?" | "+retailer:"")+" | "+new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(record.price);
    }
    const body="Nome: "+name+"\nEmail: "+email+"\n\n"+bodyText+reportDetails;
-   const href="mailto:contatti@spesameno.it?subject="+encodeURIComponent("[SpesaFacile] "+request)+"&body="+encodeURIComponent(body);
+   const href="mailto:contatti@spesameno.it?subject="+encodeURIComponent("[PrezzoSpesa] "+request)+"&body="+encodeURIComponent(body);
    fail("Modulo verificato: si aprirà il tuo programma email. "+(request==="Segnalazione prezzo"?(localPriceSaved?"Il prezzo è stato salvato solo su questo dispositivo. ":"La bozza email resta disponibile, ma non è stato possibile salvare il prezzo localmente. "):"")+"Per inviare la richiesta, premi Invia nel programma di posta. Il sito non riceve direttamente il modulo.");
    location.href=href;
   });
