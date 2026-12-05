@@ -289,9 +289,7 @@ function brandStoreMatches(store, requestedBrand) {
   const wanted = normalizeBrandMatch(requestedBrand);
   if (!wanted) return false;
   const candidates = [store.brand, store.name].map(normalizeBrandMatch).filter(Boolean);
-  return candidates.some(candidate => candidate === wanted ||
-    candidate.startsWith(wanted + " ") || candidate.includes(" " + wanted + " ") ||
-    candidate.endsWith(" " + wanted));
+  return candidates.some(candidate => candidate.includes(wanted));
 }
 
 function brandStoreCacheKey(brand, city) {
@@ -382,12 +380,19 @@ async function storesByBrand(request, env) {
       }
     } catch {}
   }
-  let stores = [...unique.values()];
   let source = "Google Places";
-  if (!stores.length && coordinateSearch) {
+  if (coordinateSearch) {
     const osmStores = await fetchOsmBrandStores(centerLat, centerLon, radius, brand);
-    if (osmStores?.length) { stores = osmStores; source = "OpenStreetMap"; }
+    if (osmStores?.length) {
+      for (const store of osmStores) {
+        const identity = [store.lat.toFixed(5), store.lon.toFixed(5), normalizeCachePart(store.address)].join("|");
+        if (!unique.has(identity)) unique.set(identity, store);
+      }
+      if (!unique.size) source = "OpenStreetMap";
+      else if ([...unique.values()].some(store => store.source === "OpenStreetMap")) source = "Google Places + OpenStreetMap";
+    }
   }
+  let stores = [...unique.values()];
   if (!stores.length) {
     return json({ stores: [], count: 0, brand, city, source: apiKey ? "Google Places / OpenStreetMap" : "OpenStreetMap", fallback: true, fallback_url: fallbackUrl }, 200, { "Cache-Control": "no-store", "X-SpesaPrezzo-Fallback": "1" });
   }
