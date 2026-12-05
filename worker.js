@@ -293,7 +293,7 @@ function brandStoreMatches(store, requestedBrand) {
 }
 
 function brandStoreCacheKey(brand, city) {
-  return new Request("https://spesafacile-cache.invalid/stores-by-brand-v5/" +
+  return new Request("https://spesafacile-cache.invalid/stores-by-brand-v6/" +
     encodeURIComponent(normalizeCachePart(city)) + "/" +
     encodeURIComponent(normalizeBrandMatch(brand)));
 }
