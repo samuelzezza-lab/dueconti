@@ -30,7 +30,7 @@
   };
   const distance = (a, b) => { const r=6371, rad=n=>n*Math.PI/180, dLat=rad(b.lat-a.lat), dLon=rad(b.lon-a.lon), x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2; return 2*r*Math.asin(Math.sqrt(x)); };
   const normalizeLocality = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
-  const brandCacheKey = "prezzospesa-brand-store-cache-v3";
+  const brandCacheKey = "prezzospesa-brand-store-cache-v4";
   const brandCacheTtl = 45 * 60 * 1000;
   const brandMemoryCache = new Map();
   let lastBrandSearchState = null, brandSearchSequence = 0;
