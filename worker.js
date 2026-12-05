@@ -293,7 +293,7 @@ function brandStoreMatches(store, requestedBrand) {
 }
 
 function brandStoreCacheKey(brand, city) {
-  return new Request("https://spesafacile-cache.invalid/stores-by-brand-v4/" +
+  return new Request("https://spesafacile-cache.invalid/stores-by-brand-v5/" +
     encodeURIComponent(normalizeCachePart(city)) + "/" +
     encodeURIComponent(normalizeBrandMatch(brand)));
 }
@@ -345,51 +345,105 @@ async function storesByBrand(request, env) {
       }
     }
   } catch {}
-  const apiKey = typeof env?.GOOGLE_MAPS_API_KEY === "string" && env.GOOGLE_MAPS_API_KEY.trim() ? env.GOOGLE_MAPS_API_KEY.trim() : (typeof env?.GOOGLE_PLACES_API_KEY === "string" ? env.GOOGLE_PLACES_API_KEY.trim() : "");
+  const apiKey = typeof env?.GOOGLE_MAPS_API_KEY === "string" && env.GOOGLE_MAPS_API_KEY.trim()
+    ? env.GOOGLE_MAPS_API_KEY.trim()
+    : (typeof env?.GOOGLE_PLACES_API_KEY === "string" ? env.GOOGLE_PLACES_API_KEY.trim() : "");
   const unique = new Map();
+  const googleIssues = [];
+  let googlePages = 0;
+  let googleResults = 0;
   if (apiKey) {
     const area = locality ? " " + locality : "";
-    const queries = [...new Set([(brand + area).trim(), (brand + " supermercati" + area).trim(), (brand + " discount" + area).trim()])];
+    const queries = [...new Set([
+      (brand + area).trim(),
+      (brand + " supermercati" + area).trim(),
+      (brand + " discount" + area).trim(),
+      (brand + " punti vendita" + area).trim()
+    ])];
     const pages = await Promise.allSettled(queries.map(async textQuery => {
       const found = [];
       let pageToken = "";
-      for (let page = 0; page < 2; page++) {
-        const body = { textQuery, languageCode: "it", regionCode: "IT", maxResultCount: 20 };
+      for (let page = 0; page < 3; page++) {
+        const body = { textQuery, languageCode: "it", regionCode: "IT", pageSize: 20, rankPreference: "DISTANCE" };
         if (coordinateSearch) body.locationBias = { circle: { center: { latitude: centerLat, longitude: centerLon }, radius: Math.min(50000, radius) } };
         if (pageToken) body.pageToken = pageToken;
-        const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "X-Goog-Api-Key": apiKey, "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.primaryType,places.types,places.googleMapsUri,nextPageToken" },
-          body: JSON.stringify(body), signal: AbortSignal.timeout(8000)
-        });
-        if (!response.ok) break;
-        const data = await response.json();
-        if (Array.isArray(data?.places)) found.push(...data.places);
+        let response;
+        let data = {};
+        try {
+          response = await fetch("https://places.googleapis.com/v1/places:searchText", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "X-Goog-Api-Key": apiKey,
+              "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.primaryType,places.types,nextPageToken"
+            },
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(10000)
+          });
+          data = await response.json().catch(() => ({}));
+        } catch {
+          googleIssues.push({ status: "NETWORK_ERROR", http_status: 0 });
+          break;
+        }
+        googlePages++;
+        if (!response.ok || data?.error) {
+          const rawStatus = cleanText(data?.error?.status || data?.status || "", 60).toUpperCase();
+          const status = rawStatus === "RESOURCE_EXHAUSTED" || response.status === 429
+            ? "OVER_QUERY_LIMIT"
+            : rawStatus === "PERMISSION_DENIED" || rawStatus === "REQUEST_DENIED" || response.status === 401 || response.status === 403
+              ? "REQUEST_DENIED"
+              : rawStatus || (response.status >= 500 ? "GOOGLE_UNAVAILABLE" : "HTTP_ERROR");
+          googleIssues.push({ status, http_status: response.status });
+          break;
+        }
+        const places = Array.isArray(data?.places) ? data.places : [];
+        found.push(...places);
         pageToken = cleanText(data?.nextPageToken || "", 500);
         if (!pageToken) break;
       }
       return found;
     }));
-    for (const page of pages) {
-      if (page.status !== "fulfilled") continue;
-      for (const place of page.value) {
-        const latValue = finite(place?.location?.latitude, -90, 90), lonValue = finite(place?.location?.longitude, -180, 180);
+    for (const result of pages) {
+      if (result.status !== "fulfilled") {
+        googleIssues.push({ status: "NETWORK_ERROR", http_status: 0 });
+        continue;
+      }
+      for (const place of result.value) {
+        const latValue = finite(place?.location?.latitude, -90, 90);
+        const lonValue = finite(place?.location?.longitude, -180, 180);
         const name = cleanText(place?.displayName?.text || "", 120);
-        const placeTypes = [place?.primaryType, ...(Array.isArray(place?.types) ? place.types : [])].filter(Boolean).join(" ").toLocaleLowerCase("it");
-        if (latValue === null || lonValue === null || !name || /electric_vehicle|charging_station|gas_station|parking/i.test(placeTypes) || !brandStoreMatches({ name, brand: place?.brand?.text || "" }, brand)) continue;
+        const placeTypes = [place?.primaryType, ...(Array.isArray(place?.types) ? place.types : [])]
+          .filter(Boolean).join(" ").toLocaleLowerCase("it");
+        if (latValue === null || lonValue === null || !name ||
+            /electric_vehicle|charging_station|gas_station|parking/i.test(placeTypes) ||
+            !brandStoreMatches({ name, brand: place?.brand?.text || "" }, brand)) continue;
         const address = cleanText(place?.formattedAddress || "", 250);
-        const store = { id: cleanText(place?.id || "", 160), name, brand, type: cleanText(place?.primaryType || "supermarket", 50), address, lat: latValue, lon: lonValue, googleMapsUri: safeExternalUrl(place?.googleMapsUri) || fallbackUrl, source: "Google Places" };
-        const identity = [store.lat.toFixed(5), store.lon.toFixed(5), normalizeCachePart(address)].join("|");
+        const store = {
+          id: cleanText(place?.id || "", 160), name, brand,
+          type: cleanText(place?.primaryType || "supermarket", 50),
+          address, lat: latValue, lon: lonValue,
+          googleMapsUri: safeExternalUrl(place?.googleMapsUri) || fallbackUrl,
+          source: "Google Places"
+        };
+        const identity = store.id
+          ? "place:" + store.id
+          : [store.lat.toFixed(5), store.lon.toFixed(5), normalizeCachePart(address)].join("|");
         if (!unique.has(identity)) unique.set(identity, store);
       }
     }
+    googleResults = [...unique.values()].filter(store => store.source === "Google Places").length;
   }
-  let source = "Google Places";
+  const googleStatus = !apiKey ? "API_KEY_MISSING"
+    : googleResults ? "OK"
+      : googleIssues[0]?.status || "ZERO_RESULTS";
+  let source = googleResults ? "Google Places" : "OpenStreetMap";
   if (coordinateSearch) {
     const osmStores = await fetchOsmBrandStores(centerLat, centerLon, radius, brand);
     if (osmStores?.length) {
       for (const store of osmStores) {
-        const identity = [store.lat.toFixed(5), store.lon.toFixed(5), normalizeCachePart(store.address)].join("|");
+        const identity = store.id && store.source !== "OpenStreetMap"
+          ? "place:" + store.id
+          : [store.lat.toFixed(5), store.lon.toFixed(5), normalizeCachePart(store.address)].join("|");
         if (!unique.has(identity)) unique.set(identity, store);
       }
       if (!unique.size) source = "OpenStreetMap";
@@ -398,7 +452,11 @@ async function storesByBrand(request, env) {
   }
   let stores = [...unique.values()];
   if (!stores.length) {
-    return json({ stores: [], count: 0, brand, city, source: apiKey ? "Google Places / OpenStreetMap" : "OpenStreetMap", fallback: true, fallback_url: fallbackUrl }, 200, { "Cache-Control": "no-store", "X-SpesaPrezzo-Fallback": "1" });
+    return json({
+      stores: [], count: 0, brand, city, source: apiKey ? "Google Places / OpenStreetMap" : "OpenStreetMap",
+      fallback: true, fallback_url: fallbackUrl, google_status: googleStatus,
+      google_http_status: googleIssues[0]?.http_status || null, google_pages: googlePages
+    }, 200, { "Cache-Control": "no-store", "X-SpesaPrezzo-Fallback": "1" });
   }
   if (coordinateSearch) stores = stores.filter(store => {
     const dLat = (store.lat - centerLat) * Math.PI / 180, dLon = (store.lon - centerLon) * Math.PI / 180;
@@ -410,7 +468,11 @@ async function storesByBrand(request, env) {
     const dist=s=>{const p=Math.PI/180,d1=(s.lat-centerLat)*p,d2=(s.lon-centerLon)*p,x=Math.sin(d1/2)**2+Math.cos(centerLat*p)*Math.cos(s.lat*p)*Math.sin(d2/2)**2;return 12742*Math.asin(Math.sqrt(x));};
     return dist(a)-dist(b);
   });
-  const payload = { stores, count: stores.length, brand, city, source, retrieved_at: new Date().toISOString(), cached_at: Date.now(), radius_m: radius };
+  const payload = {
+    stores, count: stores.length, brand, city, source, google_status: googleStatus,
+    google_http_status: googleIssues[0]?.http_status || null, google_pages: googlePages,
+    retrieved_at: new Date().toISOString(), cached_at: Date.now(), radius_m: radius
+  };
   try { await cache.put(key, json(payload, 200, { "Cache-Control": "public, max-age=2700" }).clone()); } catch {}
   return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaPrezzo-Store-Source": source });
 }
