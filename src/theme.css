@@ -131,11 +131,11 @@ h1,h2,h3,h4{font-family:var(--display)}
 .feature-card.feature-green .feature-symbol{background:rgba(255,255,255,.16)!important;color:#fff!important}
 .feature-card.feature-green .feature-arrow,.feature-card.feature-green a{color:#fff!important}
 
-/* Contrasto: footer scuro, tutti i link e i pulsanti leggibili */
-.footer,.app-footer{background:var(--sf-brand-strong)!important;color:#e6f1e8!important}
-.footer a,.app-footer a,.footer button,.app-footer button,.footer .cookie-preferences-trigger,.app-footer .cookie-preferences-trigger{color:#e6f1e8!important;text-decoration-color:rgba(230,241,232,.6)}
-.footer a:hover,.footer button:hover{color:#fff!important}
-.footer p,.footer-main>p{color:#cfe3d4!important}
+/* Footer PrezzoSpesa: contrasto elevato per privacy, cookie e termini */
+.footer,.app-footer{background:#f1f5f1!important;color:#24372a!important;border-top:1px solid #d5dfd6!important}
+.footer a,.app-footer a,.footer button,.app-footer button,.footer .cookie-preferences-trigger,.app-footer .cookie-preferences-trigger{color:#24372a!important;text-decoration-color:#65766a!important}
+.footer a:hover,.app-footer a:hover,.footer button:hover,.app-footer button:hover{color:#08743c!important}
+.footer p,.footer-main>p{color:#46594b!important}
 @media (max-width:650px){.footer,.app-footer{padding-left:20px!important;padding-right:20px!important}.footer-main>p{margin-top:6px}}
 
 /* Calcolatore: nessun riquadro vuoto prima del calcolo */
