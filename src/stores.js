@@ -309,7 +309,7 @@
       else if(matches.length>1) map.fitBounds(L.latLngBounds(matches.map(store=>[store.lat,store.lon])),{padding:[24,24],maxZoom:15});
       const range=Number(radiusInput.value)||50000;
       say(matches.length
-        ? matches.length+" punti vendita "+brand+" entro "+(range>=50000?"in tutta la città e dintorni":"entro "+String(range/1000).replace(".",",")+" km")+" · "+(fromCache?"cache locale":"fonti disponibili")+(retrievedAt?" · aggiornati alle "+new Date(retrievedAt).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"")
+        ? matches.length+" punti vendita "+brand+" "+(range>=50000?"in città e dintorni":"entro "+String(range/1000).replace(".",",")+" km")+" · "+(fromCache?"cache locale":"fonti disponibili")+(retrievedAt?" · aggiornati alle "+new Date(retrievedAt).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"")
         : "Nessun punto vendita "+brand+" "+(range>=50000?"nell’area selezionata":"entro "+String(range/1000).replace(".",",")+" km")+". Prova a verificare la località.",
         matches.length?"success":"warning",true);
       setTimeout(()=>map.invalidateSize(),120);
