@@ -375,7 +375,8 @@ async function storesByBrand(request, env) {
       for (const place of page.value) {
         const latValue = finite(place?.location?.latitude, -90, 90), lonValue = finite(place?.location?.longitude, -180, 180);
         const name = cleanText(place?.displayName?.text || "", 120);
-        if (latValue === null || lonValue === null || !name || !brandStoreMatches({ name, brand: place?.brand?.text || "" }, brand)) continue;
+        const placeTypes = [place?.primaryType, ...(Array.isArray(place?.types) ? place.types : [])].filter(Boolean).join(" ").toLocaleLowerCase("it");
+        if (latValue === null || lonValue === null || !name || /electric_vehicle|charging_station|gas_station|parking/i.test(placeTypes) || !brandStoreMatches({ name, brand: place?.brand?.text || "" }, brand)) continue;
         const address = cleanText(place?.formattedAddress || "", 250);
         const store = { id: cleanText(place?.id || "", 160), name, brand, type: cleanText(place?.primaryType || "supermarket", 50), address, lat: latValue, lon: lonValue, googleMapsUri: safeExternalUrl(place?.googleMapsUri) || fallbackUrl, source: "Google Places" };
         const identity = [store.lat.toFixed(5), store.lon.toFixed(5), normalizeCachePart(address)].join("|");
