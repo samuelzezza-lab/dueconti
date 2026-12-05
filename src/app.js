@@ -407,8 +407,12 @@ function renderBasketComparison(groups,items,city,failed,normalPrices=new Map(),
  const root=$("#basket-comparison");if(!root)return;root.replaceChildren();document.querySelector("#basket-mobile-summary")?.remove();
  const quantity=item=>Math.max(1,Number(item.quantity)||1);
  const localPrice=(item,store="")=>userPriceRecords().filter(x=>x.productKey===normalizeProductText(item.name)&&x.cityKey===normalizeProductText(city)&&(!x.retailer||!store||x.retailerKey===normalizeProductText(store))).sort((a,b)=>a.price-b.price||Date.parse(b.createdAt)-Date.parse(a.createdAt))[0]||null;
- const normalPrice=item=>{
-   const row=normalPrices?.get(item.id);if(!row)return null;
+ const normalPrice=(item,store="")=>{
+   const source=normalPrices?.get(item.id);if(!source)return null;
+   const retailer=String(source.store||source.chain||source.retailer||"").trim();
+   if(store&&(!retailer||normalizeProductText(retailer)!==normalizeProductText(store)))return null;
+   const row={...source,store:retailer,date:source.date||source.data_rilevazione,city:source.city||source.store_city,format:source.format||source.size,price:Number(source.price??source.price_eur)};
+   if(!Number.isFinite(row.price)||row.price<=0)return null;
    const label=String(row.unit_label||row.unit_price_label||"").toLocaleLowerCase("it");
    if(!label||label.includes("confezione"))return row;
    const basis=label.includes("/kg")||label.includes("€/kg")?"kg":label.includes("/l")||label.includes("€/l")?"l":label.includes("/pz")||label.includes("pezzo")?"pz":"";
@@ -453,7 +457,7 @@ function renderBasketComparison(groups,items,city,failed,normalPrices=new Map(),
   items.forEach(item=>{
    const offer=g.byItem?.get(item.id);
    if(offer){total+=offer.price*Math.max(1,Number(offer.packCount)||quantity(item));covered++;offerCount++;rows.push({item,type:"offer",offer});return}
-   const normal=normalPrice(item);
+   const normal=normalPrice(item,g.name);
    if(normal){total+=Number(normal.price)*quantity(item);covered++;normalCount++;rows.push({item,type:"normal",normal});return}
    const saved=localPrice(item,g.name);
    if(saved){total+=saved.price*quantity(item);covered++;localCount++;rows.push({item,type:"local",saved});return}
