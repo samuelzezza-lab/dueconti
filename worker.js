@@ -441,13 +441,17 @@ async function storesByBrand(request, env) {
     const osmStores = await fetchOsmBrandStores(centerLat, centerLon, radius, brand);
     if (osmStores?.length) {
       for (const store of osmStores) {
-        const identity = store.id && store.source !== "OpenStreetMap"
-          ? "place:" + store.id
-          : [store.lat.toFixed(5), store.lon.toFixed(5), normalizeCachePart(store.address)].join("|");
-        if (!unique.has(identity)) unique.set(identity, store);
+        const locationIdentity = [store.lat.toFixed(5), store.lon.toFixed(5), normalizeCachePart(store.address)].join("|");
+        const alreadyFromGoogle = [...unique.values()].some(existing =>
+          existing.source === "Google Places" &&
+          [existing.lat.toFixed(5), existing.lon.toFixed(5), normalizeCachePart(existing.address)].join("|") === locationIdentity
+        );
+        if (alreadyFromGoogle) continue;
+        if (!unique.has(locationIdentity)) unique.set(locationIdentity, store);
       }
-      if (!unique.size) source = "OpenStreetMap";
-      else if ([...unique.values()].some(store => store.source === "OpenStreetMap")) source = "Google Places + OpenStreetMap";
+      if ([...unique.values()].some(store => store.source === "OpenStreetMap")) {
+        source = googleResults ? "Google Places + OpenStreetMap" : "OpenStreetMap";
+      }
     }
   }
   let stores = [...unique.values()];
