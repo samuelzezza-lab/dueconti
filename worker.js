@@ -73,24 +73,41 @@ function normalizeOffer(item) {
   const out = {};
   const textFields = {
     name: 180, product_name: 180, title: 180, product: 180, description: 240,
-    size: 80, format: 80, formatted_size: 80, brand: 100, marca: 100,
-    chain: 100, retailer: 100, retailer_name: 100, store: 100, store_name: 100, supermarket: 100, brand_store: 100,
+    nome: 180, titolo: 180, brand: 100, marca: 100,
+    size: 100, format: 100, formatted_size: 100, formato: 100, quantita: 80, quantity: 80, quantity_description: 120, unit: 30, unita: 30,
+    chain: 100, retailer: 100, retailer_name: 100, store: 100, store_name: 100, supermarket: 100, insegna: 100, supermercato: 100, brand_store: 100,
     address: 240, store_address: 240, retailer_address: 240, branch_address: 240, outlet_address: 240, store_location: 180, store_city: 100, municipality: 100, city: 100,
-    valid_until: 60, end_date: 60, expires_at: 60, validity: 60, date_to: 60,
+    valid_until: 60, end_date: 60, expires_at: 60, validity: 60, date_to: 60, validita: 100, scadenza: 60,
+    conditions: 240, condition: 240, condizioni: 240, loyalty_card: 120, card_required: 80, offer_conditions: 240,
+    unit_price_label: 50, unit_label: 50, price_per_unit: 50, prezzo_unitario_label: 50,
     category: 80, category_name: 80, department: 80, family: 80, product_category: 80
   };
   for (const [key, max] of Object.entries(textFields)) {
-    if (typeof item[key] === "string") out[key] = cleanText(item[key], max);
+    const value = item[key];
+    if (typeof value === "string" || typeof value === "number") out[key] = cleanText(String(value), max);
+    else if (Array.isArray(value) && ["conditions", "condizioni", "offer_conditions"].includes(key)) out[key] = value.slice(0, 8).map(x => cleanText(String(x), 80)).filter(Boolean);
   }
-  for (const key of ["price_eur", "price", "offer_price", "current_price", "amount", "bestPrice"]) {
+  const numericFields = ["price_eur","price","prezzo","offer_price","current_price","amount","bestPrice","price_without_discount","original_price","previous_price","was_price","prezzo_precedente","prezzo_originale","unit_price","prezzo_unitario","prezzoUnitario"];
+  for (const key of numericFields) {
     const value = item[key];
     if (typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100000) out[key] = value;
-    else if (typeof value === "string" && value.length <= 40 && /^[\s€$0-9.,]+$/.test(value)) out[key] = value.trim();
+    else if (typeof value === "string" && value.length <= 40 && /^[\\s€$0-9.,]+$/.test(value)) out[key] = value.trim();
   }
   for (const key of ["url", "link", "source_url"]) {
     const url = safeExternalUrl(item[key]);
     if (url) out[key] = url;
   }
+  // Canonical aliases keep the upstream PrezziInVista vocabulary available to all clients.
+  out.name = out.name || out.product_name || out.title || out.nome || out.titolo || "";
+  out.title = out.title || out.titolo || out.name;
+  out.brand = out.brand || out.marca || "";
+  out.store = out.store || out.supermarket || out.insegna || out.supermercato || out.chain || out.retailer || "";
+  out.size = out.size || out.format || out.formato || out.quantity_description || out.quantita || "";
+  out.price_eur = out.price_eur ?? out.price ?? out.prezzo ?? out.offer_price ?? out.current_price ?? out.amount ?? out.bestPrice ?? null;
+  out.price_without_discount = out.price_without_discount ?? out.prezzo_precedente ?? out.prezzo_originale ?? out.previous_price ?? out.original_price ?? out.was_price ?? null;
+  out.unit_price = out.unit_price ?? out.prezzo_unitario ?? out.prezzoUnitario ?? null;
+  out.conditions = out.conditions ?? out.condizioni ?? out.offer_conditions ?? null;
+  out.valid_until = out.valid_until || out.validita || out.scadenza || out.end_date || out.expires_at || null;
   return out;
 }
 
