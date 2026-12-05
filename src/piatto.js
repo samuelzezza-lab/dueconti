@@ -36,7 +36,7 @@ function packFor(item,requestedUnit){
  const wanted=unitFamily(requestedUnit);if(!wanted)return null;
  const format=val(item,["size","format","formatted_size","formato","quantita","quantity_description","weight","volume","product_quantity","pack_size"]);
  const parsed=measure(format);if(parsed&&parsed.family===wanted)return parsed;
- const supplied=parsePrice(item.unit_price??item.prezzo_unitario??item.prezzoUnitario),label=String(item.unit_price_label||item.unit_label||item.price_per_unit||item.prezzo_unitario_label||"").toLowerCase();
+ const supplied=parsePrice(item.unit_price??item.prezzo_unitario??item.prezzoUnitario),label=String(item.unit_price_label||item.unit_label||item.price_per_unit||item.prezzo_unitario_label||item.unit_price||"").toLowerCase();
  if(supplied){const u=label.includes("/kg")||label.includes("kg")?"kg":label.includes("/l")||label.includes("litro")?"l":label.includes("/pz")||label.includes("pezzo")?"pz":"";const base=u?unitBase(1,u):null;if(base?.family===wanted)return {...base,unitPrice:supplied/(u==="kg"||u==="l"?1000:1)}}
  return null;
 }
