@@ -87,11 +87,11 @@ function normalizeOffer(item) {
     if (typeof value === "string" || typeof value === "number") out[key] = cleanText(String(value), max);
     else if (Array.isArray(value) && ["conditions", "condizioni", "offer_conditions"].includes(key)) out[key] = value.slice(0, 8).map(x => cleanText(String(x), 80)).filter(Boolean);
   }
-  const numericFields = ["price_eur","price","prezzo","offer_price","current_price","amount","bestPrice","price_without_discount","original_price","previous_price","was_price","prezzo_precedente","prezzo_originale","unit_price","prezzo_unitario","prezzoUnitario"];
+  const numericFields = ["price_eur","price","prezzo","offer_price","current_price","amount","bestPrice","price_without_discount","original_price","previous_price","was_price","prezzo_precedente","prezzoPrecedente","prezzo_originale","unit_price","prezzo_unitario","prezzoUnitario"];
   for (const key of numericFields) {
     const value = item[key];
     if (typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100000) out[key] = value;
-    else if (typeof value === "string" && value.length <= 40 && /^[\\s€$0-9.,]+$/.test(value)) out[key] = value.trim();
+    else if (typeof value === "string" && value.length <= 40 && /^[\s€$0-9.,]+$/.test(value)) out[key] = value.trim();
   }
   for (const key of ["url", "link", "source_url"]) {
     const url = safeExternalUrl(item[key]);
