@@ -30,7 +30,7 @@
   };
   const distance = (a, b) => { const r=6371, rad=n=>n*Math.PI/180, dLat=rad(b.lat-a.lat), dLon=rad(b.lon-a.lon), x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2; return 2*r*Math.asin(Math.sqrt(x)); };
   const normalizeLocality = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
-  const brandCacheKey = "spesafacile-brand-store-cache-v1";
+  const brandCacheKey = "prezzospesa-brand-store-cache-v2";
   const brandCacheTtl = 45 * 60 * 1000;
   const brandMemoryCache = new Map();
   let lastBrandSearchState = null, brandSearchSequence = 0;
@@ -61,10 +61,15 @@
   };
   const filterBrandStores = (rawStores, center, radius, brand) => {
     const brandKey = normalizeLocality(brand);
+    const identities = new Set();
     return rawStores.map(normalizeStore).filter(Boolean).filter(store => {
-      const nameKey = normalizeLocality(store.name);
-      const matchesBrand = (" " + nameKey + " ").includes(" " + brandKey + " ");
-      return matchesBrand && distance(center, store) <= radius / 1000;
+      const nameKey = normalizeLocality(store.name), storeBrand = normalizeLocality(store.brand);
+      const matchesBrand = nameKey.includes(brandKey) || storeBrand.includes(brandKey);
+      if (!matchesBrand || distance(center, store) > radius / 1000) return false;
+      const identity = [store.lat.toFixed(5), store.lon.toFixed(5), normalizeLocality(store.address)].join("|");
+      if (identities.has(identity)) return false;
+      identities.add(identity);
+      return true;
     }).map(store => ({ ...store, distanceKm: distance(center, store) }))
       .sort((a, b) => a.distanceKm - b.distanceKm);
   };
@@ -176,8 +181,8 @@
     const previousStores=lastStores.slice();
     lastAction=()=>loadStores(position,{source});
     activePositionSource=source;
-    const selectedRadius=Number(radiusInput.value)||5000;
-    const radius=[2000,5000,10000,20000].includes(selectedRadius)?selectedRadius:5000;
+    const selectedRadius=Number(radiusInput.value)||50000;
+    const radius=[2000,5000,10000,20000,50000].includes(selectedRadius)?selectedRadius:50000;
     const city=source==="city"?cleanText(cityInput.value,100):"";
     const localSnapshot=readLocalStoreSnapshot(position,city,radius);
     initMap(position);
@@ -286,7 +291,7 @@
     const coordinateSearch=city.length<2&&!!activePosition;
     const searchArea=city||((activePosition.lat.toFixed(5))+","+(activePosition.lon.toFixed(5)));
     const brandKey=normalizeLocality(brand),cityKey=normalizeLocality(searchArea);
-    const cacheKey=brandKey+"|"+cityKey;
+    const cacheKey=brandKey+"|"+cityKey+"|"+(Number(radiusInput.value)||50000);
     const fallbackUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent((brand+" "+searchArea).trim());
     const cached=readBrandCache(cacheKey);
     let center=cached?.center;
@@ -302,10 +307,10 @@
       renderStores(matches,{persist:false,radius:Number(radiusInput.value)||5000});
       if(matches.length===1) map.setView([matches[0].lat,matches[0].lon],15);
       else if(matches.length>1) map.fitBounds(L.latLngBounds(matches.map(store=>[store.lat,store.lon])),{padding:[24,24],maxZoom:15});
-      const range=Number(radiusInput.value)/1000;
+      const range=Number(radiusInput.value)||50000;
       say(matches.length
-        ? matches.length+" punti vendita "+brand+" entro "+String(range).replace(".",",")+" km · "+(fromCache?"cache locale":"Google Places")+(retrievedAt?" · aggiornati alle "+new Date(retrievedAt).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"")
-        : "Nessun punto vendita "+brand+" entro "+String(range).replace(".",",")+" km. Prova ad allargare il raggio.",
+        ? matches.length+" punti vendita "+brand+" entro "+(range>=50000?"in tutta la città e dintorni":"entro "+String(range/1000).replace(".",",")+" km")+" · "+(fromCache?"cache locale":"fonti disponibili")+(retrievedAt?" · aggiornati alle "+new Date(retrievedAt).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"")
+        : "Nessun punto vendita "+brand+" "+(range>=50000?"nell’area selezionata":"entro "+String(range/1000).replace(".",",")+" km")+". Prova a verificare la località.",
         matches.length?"success":"warning",true);
       setTimeout(()=>map.invalidateSize(),120);
     };
@@ -329,7 +334,8 @@
       const placesCenter=center||activePosition;
       if(!placesCenter)throw new Error("center");
       const placesArea=placesCenter.lat.toFixed(5)+","+placesCenter.lon.toFixed(5);
-      const response=await fetch("/api/stores-by-brand?brand="+encodeURIComponent(brand)+"&city="+encodeURIComponent(placesArea),{cache:"no-store",signal:AbortSignal.timeout(15000)});
+      const selectedRadius=Number(radiusInput.value)||50000;
+      const response=await fetch("/api/stores-by-brand?brand="+encodeURIComponent(brand)+"&city="+encodeURIComponent(city||searchArea)+"&lat="+encodeURIComponent(placesCenter.lat)+"&lon="+encodeURIComponent(placesCenter.lon)+"&radius="+encodeURIComponent(selectedRadius),{cache:"no-store",signal:AbortSignal.timeout(55000)});
       if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("response");
       const data=await response.json();
       if(sequence!==brandSearchSequence)return;
