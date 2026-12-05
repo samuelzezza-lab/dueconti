@@ -175,7 +175,7 @@ function parseUnitMeasure(size){
  const text=String(size??"").toLocaleLowerCase("it").replace(/,/g,".").replace(/\s+/g," ").trim();
  const multi=text.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(kg|g|gr|ml|cl|l|lt|litro|litri|pz)\b/i);
  const m=multi||text.match(/(\d+(?:\.\d+)?)\s*(kg|g|gr|ml|cl|l|lt|litro|litri|pz)\b/i);if(!m)return null;
- let amount=multi?Number(m[1])*Number(m[2]):Number(m[1]),unit=(multi?m[3]:m[2]).toLowerCase();if(["g","gr"].includes(unit)){amount/=1000;unit="kg"}else if(["ml","cl"].includes(unit)){amount/=unit==="cl"?100:1000;unit="l"}else if(["lt","litro","litri"].includes(unit))unit="l";
+ let amount=multi?Number(m[1])*Number(m[2]):Number(m[1]),unit=(multi?m[3]:m[2]).toLowerCase();if(["g","gr"].includes(unit)){amount/=1000;unit="kg"}else if(["ml","cl"].includes(unit)){amount/=unit==="cl"?100:1000;unit="l"}else if(["lt","litro","litri"].includes(unit))unit="l";else if(["pezzo","pezzi","unita","unità"].includes(unit))unit="pz";
  return Number.isFinite(amount)&&amount>0?{amount,unit}:null;
 }
 function unitPriceInfo(item){
