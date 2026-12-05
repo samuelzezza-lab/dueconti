@@ -48,7 +48,14 @@ function unitCost(item,requested,unit){
  const cost=pack.unitPrice?baseQuantity*pack.unitPrice:price*baseQuantity/pack.amount;
  return Number.isFinite(cost)&&cost>=0?cost:null;
 }
-function score(item,query){const parsed=window.PrezzoSpesaProductUtils?.parseRequest?.(query)||{query};const name=val(item,["name","nome","product_name","title","titolo","product","description"])+" "+val(item,["brand","marca"]);return window.PrezzoSpesaProductUtils?.matchScore?.(parsed.query,name)||0}
+function score(item,query){
+ const parsed=window.PrezzoSpesaProductUtils?.parseRequest?.(query)||{query:String(query||"").replace(/\\s*(?:\\d+(?:[.,]\\d+)?\\s*x\\s*)?\\d+(?:[.,]\\d+)?\\s*(?:kg|g|gr|ml|cl|l|lt|litro|litri|pz|pezzi|unita|unità)\\b/ig," ").trim()};
+ const name=val(item,["name","nome","product_name","title","titolo","product","description"])+" "+val(item,["brand","marca"]);
+ if(window.PrezzoSpesaProductUtils?.matchScore)return window.PrezzoSpesaProductUtils.matchScore(parsed.query,name);
+ const q=norm(parsed.query).split(" ").filter(Boolean),n=norm(name).split(" ").filter(Boolean);if(!q.length||!n.length)return 0;
+ const hits=q.filter(t=>n.some(x=>x===t||x.startsWith(t)||t.startsWith(x))).length;
+ return hits===q.length?5:hits>0?2:0;
+}
 function isOfferRecord(item){return item.tipo_prezzo==="offerta"||item.is_offer===true||item.discounted===true}
 function activeOffer(item){if(!isOfferRecord(item))return false;const expiry=val(item,["scadenza_offerta","valid_until","end_date","expires_at","date_to","validita","scadenza"]);return !expiry||!Number.isFinite(Date.parse(expiry))||Date.parse(expiry)>=Date.now()}
 function bestMatch(items,query,unit,kind){
@@ -112,7 +119,7 @@ async function fetchJSON(url){
  try{const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(3000)});if(!response.ok)return null;const data=await response.json();cache.set(key,data);writeCache();return data}catch{return null}
 }
 async function fetchIngredientCatalog(name){
- let city="";try{city=localStorage.getItem("spesameno-city-v1")||""}catch{}const parsed=window.PrezzoSpesaProductUtils?.parseRequest?.(name)||{query:name};const q=new URLSearchParams({query:parsed.query});if(city)q.set("city",city);const key=norm(name)+"|"+norm(city);const cached=cache.get("catalog:"+key);if(cached)return cached;
+ let city="";try{city=localStorage.getItem("spesameno-city-v1")||""}catch{}const parsed=window.PrezzoSpesaProductUtils?.parseRequest?.(name)||{query:String(name||"").replace(/\\s*(?:\\d+(?:[.,]\\d+)?\\s*x\\s*)?\\d+(?:[.,]\\d+)?\\s*(?:kg|g|gr|ml|cl|l|lt|litro|litri|pz|pezzi|unita|unità)\\b/ig," ").trim()||name};const q=new URLSearchParams({query:parsed.query});if(city)q.set("city",city);const key=norm(name)+"|"+norm(city);const cached=cache.get("catalog:"+key);if(cached)return cached;
  const [offersData,pricesData]=await Promise.all([fetchJSON("/api/offers?"+q),fetchJSON("/api/open-prices?"+q)]);
  const offers=getItems(offersData).map(x=>({...x,tipo_prezzo:"offerta"}));
  const catalog={offerte:offers,prezzi:getItems(pricesData)};cache.set("catalog:"+key,catalog);writeCache();return catalog;
