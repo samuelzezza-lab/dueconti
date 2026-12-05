@@ -223,14 +223,14 @@ function classifyOfferMatch(item,query){
 function productEquivalentQueries(query){
  const q=normalizeProductText((window.PrezzoSpesaProductUtils?.parseRequest?.(query)||{query}).query);
  const rules=[
-  [/\\b(passata|polpa|pelati|salsa di pomodoro)\\b/,"passata di pomodoro"],
-  [/\\b(spaghetti|penne|fusilli|rigatoni|maccheroni)\\b/,"pasta"],
-  [/\\b(risotto)\\b/,"riso"],
-  [/\\b(olio extravergine|olio evo|olio di oliva)\\b/,"olio"],
-  [/\\b(parmigiano|grana padano)\\b/,"formaggio grattugiato"],
-  [/\\b(latte intero|latte scremato|latte parzialmente scremato)\\b/,"latte"],
-  [/\\b(pomodori freschi|pomodori)\\b/,"passata di pomodoro"],
-  [/\\b(zucchine|carote|patate|cipolla)\\b/,"verdure"]
+  [/\b(passata|polpa|pelati|salsa di pomodoro)\b/,"passata di pomodoro"],
+  [/\b(spaghetti|penne|fusilli|rigatoni|maccheroni)\b/,"pasta"],
+  [/\b(risotto)\b/,"riso"],
+  [/\b(olio extravergine|olio evo|olio di oliva)\b/,"olio"],
+  [/\b(parmigiano|grana padano)\b/,"formaggio grattugiato"],
+  [/\b(latte intero|latte scremato|latte parzialmente scremato)\b/,"latte"],
+  [/\b(pomodori freschi|pomodori)\b/,"passata di pomodoro"],
+  [/\b(zucchine|carote|patate|cipolla)\b/,"verdure"]
  ];
  const found=rules.find(([pattern])=>pattern.test(q))?.[1];
  return found&&normalizeProductText(found)!==q?[found]:[];
@@ -442,7 +442,7 @@ function renderBasketComparison(groups,items,city,failed,normalPrices=new Map(),
   const li=document.createElement("li"),left=document.createElement("span"),right=document.createElement("b");
   const packs=Math.max(1,Number(offer.packCount)||quantity(item));left.textContent=item.name+" × "+quantity(item)+(packs!==quantity(item)?" · "+packs+" confezioni":"")+" · "+(offer.productName||item.name)+(offer.size?" ("+offer.size+")":" · prezzo confezione · formato non indicato");
   right.textContent=money(offer.price*Math.max(1,Number(offer.packCount)||quantity(item)));li.append(left,right);
-  const meta=document.createElement("small");meta.className="basket-unit-price";meta.textContent="Offerta PrezziInVista"+(offer.date?" · valida fino al "+offer.date:"")+(store?" · "+store:"");li.append(meta);
+  const meta=document.createElement("small");meta.className="basket-unit-price";meta.textContent=(offer.matchType==="equivalent"?"Equivalente PrezziInVista":"Offerta PrezziInVista")+(offer.date?" · valida fino al "+offer.date:"")+(store?" · "+store:"");li.append(meta);
   if(offer.previousPrice!==null&&offer.previousPrice!==undefined){const prev=document.createElement("small");prev.className="basket-unit-price";prev.textContent="Prezzo precedente: "+money(offer.previousPrice);li.append(prev)}
   if(offer.unitInfo){const unit=document.createElement("small");unit.className="basket-unit-price";unit.textContent="Prezzo unitario: "+formatUnitPrice(offer.unitInfo);li.append(unit)}else if(offer.unitPrice){const unit=document.createElement("small");unit.className="basket-unit-price";unit.textContent="Prezzo unitario: "+money(offer.unitPrice);li.append(unit)}
   if(offer.conditions){const conditions=document.createElement("small");conditions.className="basket-unit-price";conditions.textContent="Condizioni: "+(Array.isArray(offer.conditions)?offer.conditions.join(" · "):offer.conditions);li.append(conditions)}
@@ -461,18 +461,19 @@ function renderBasketComparison(groups,items,city,failed,normalPrices=new Map(),
   const meta=document.createElement("small");meta.className="basket-unit-price";meta.textContent=(saved.source==="reported"?"Segnalato da te":"Prezzo inserito da te")+" · "+userPriceDate(saved.createdAt)+(saved.format?" · "+saved.format:" · formato non indicato");li.append(left,right,meta);list.append(li);
  };
  const groupTotals=groups.map(g=>{
-  let total=0,covered=0,offerCount=0,normalCount=0,localCount=0,estimatedCount=0,rows=[];
+  let total=0,covered=0,offerCount=0,normalCount=0,equivalentCount=0,localCount=0,estimatedCount=0,rows=[];
   items.forEach(item=>{
    const offer=g.byItem?.get(item.id);
    if(offer){total+=offer.price*Math.max(1,Number(offer.packCount)||quantity(item));covered++;offerCount++;rows.push({item,type:"offer",offer});return}
    const normal=normalPrice(item,g.name);
    if(normal){total+=Number(normal.price)*quantity(item);covered++;normalCount++;rows.push({item,type:"normal",normal});return}
+   const equivalent=g.equivalentByItem?.get(item.id);if(equivalent){total+=equivalent.price*Math.max(1,Number(equivalent.packCount)||quantity(item));covered++;equivalentCount++;rows.push({item,type:"equivalent",offer:equivalent});return}
    const saved=localPrice(item,g.name);
    if(saved){total+=saved.price*quantity(item);covered++;localCount++;rows.push({item,type:"local",saved});return}
    const estimate=estimates?.get(item.id);if(estimate&&Number.isFinite(estimate.packPrice)&&estimate.packPrice>0){total+=estimate.packPrice*quantity(item);covered++;estimatedCount++;rows.push({item,type:"estimate",estimate});return}
    rows.push({item,type:"missing"});
   });
-  return {...g,total,covered,offerCount,normalCount,localCount,estimatedCount,displayRows:rows};
+  return {...g,total,covered,offerCount,normalCount,equivalentCount,localCount,estimatedCount,displayRows:rows};
  }).sort((a,b)=>b.covered-a.covered||a.total-b.total||a.name.localeCompare(b.name,"it"));
  const complete=groupTotals.filter(g=>g.covered===items.length);
  const bestCompleteTotal=complete.length?Math.min(...complete.map(g=>g.total)):null;
@@ -480,13 +481,15 @@ function renderBasketComparison(groups,items,city,failed,normalPrices=new Map(),
  const multi=document.createElement("article");multi.className="basket-store-card basket-multi-store";
  const multiTitle=document.createElement("h3");multiTitle.textContent="Spesa divisa: prezzo più basso per ogni prodotto";multi.append(multiTitle);
  const multiList=document.createElement("ul");multiList.className="basket-price-rows";
- let multiTotal=0,multiCovered=0,multiOffer=0,multiNormal=0,multiLocal=0,multiEstimated=0;const multiMissing=[];
+ let multiTotal=0,multiCovered=0,multiOffer=0,multiNormal=0,multiEquivalent=0,multiLocal=0,multiEstimated=0;const multiMissing=[];
  items.forEach(item=>{
   const choices=groups.map(group=>({store:group.name,offer:group.byItem?.get(item.id)})).filter(x=>x.offer).sort((a,b)=>a.offer.price*(a.offer.packCount||quantity(item))-b.offer.price*(b.offer.packCount||quantity(item)));
   const li=document.createElement("li");
   if(choices.length){const choice=choices[0];appendOfferRow(multiList,item,choice.offer,choice.store);multiTotal+=choice.offer.price*Math.max(1,Number(choice.offer.packCount)||quantity(item));multiCovered++;multiOffer++;return}
   const normal=normalPrice(item);
   if(normal){appendNormalRow(multiList,item,normal);multiTotal+=Number(normal.price)*quantity(item);multiCovered++;multiNormal++;return}
+  const equivalentChoices=groups.map(group=>({store:group.name,offer:group.equivalentByItem?.get(item.id)})).filter(x=>x.offer).sort((a,b)=>a.offer.price*(a.offer.packCount||quantity(item))-b.offer.price*(b.offer.packCount||quantity(item)));
+  if(equivalentChoices.length){const choice=equivalentChoices[0];appendOfferRow(multiList,item,choice.offer,choice.store);multiTotal+=choice.offer.price*Math.max(1,Number(choice.offer.packCount)||quantity(item));multiCovered++;multiEquivalent++;return}
   const saved=localPrice(item);
   if(saved){appendLocalRow(multiList,item,saved);multiTotal+=saved.price*quantity(item);multiCovered++;multiLocal++;return}
   const estimate=estimates?.get(item.id);if(estimate&&Number.isFinite(estimate.packPrice)&&estimate.packPrice>0){const left=document.createElement("span"),right=document.createElement("b"),meta=document.createElement("small");left.textContent=item.name+" × "+quantity(item)+" · Stima indicativa";right.textContent=money(estimate.packPrice*quantity(item));meta.className="basket-unit-price";meta.textContent="Stima da prezzo tipico disponibile · non attribuita a uno specifico supermercato";li.append(left,right,meta);multiList.append(li);multiTotal+=estimate.packPrice*quantity(item);multiCovered++;multiEstimated++;return}
@@ -494,7 +497,7 @@ function renderBasketComparison(groups,items,city,failed,normalPrices=new Map(),
   li.append(makeManualControls(item,"",()=>renderBasketComparison(groups,items,city,failed,normalPrices)));multiList.append(li);multiMissing.push(item.name);
  });
  const multiAmount=document.createElement("strong");multiAmount.className="basket-multi-total";multiAmount.textContent=money(multiTotal);
- const multiCount=document.createElement("p");multiCount.className="basket-store-count";multiCount.textContent=(multiCovered===items.length?"Totale indicativo completo":"Totale parziale · "+multiCovered+" prodotti su "+items.length)+" · "+multiOffer+" offerte"+(multiNormal?" + "+multiNormal+" prezzi normali":"")+(multiLocal?" + "+multiLocal+" prezzi locali":"")+(multiEstimated?" + "+multiEstimated+" stime":"");
+ const multiCount=document.createElement("p");multiCount.className="basket-store-count";multiCount.textContent=(multiCovered===items.length?"Totale indicativo completo":"Totale parziale · "+multiCovered+" prodotti su "+items.length)+" · "+multiOffer+" offerte"+(multiNormal?" + "+multiNormal+" prezzi normali":"")+(multiEquivalent?" + "+multiEquivalent+" equivalenti":"")+(multiLocal?" + "+multiLocal+" prezzi locali":"")+(multiEstimated?" + "+multiEstimated+" stime":"");
  multi.append(multiAmount,multiCount,multiList);
  if(multiMissing.length){const missing=document.createElement("p");missing.className="basket-missing-products";missing.textContent="Manca prezzo per: "+multiMissing.join(", ");multi.append(missing)}
  const multiNote=document.createElement("p");multiNote.className="basket-compare-note";multiNote.textContent="Combinazione teorica dei prezzi più convenienti per prodotto. Può richiedere più punti vendita e non include spostamenti, parcheggio o tempo.";multi.append(multiNote);
@@ -506,11 +509,12 @@ function renderBasketComparison(groups,items,city,failed,normalPrices=new Map(),
  const renderGroupCard=(g,index,isPartial)=>{
   const card=document.createElement("article");card.className="basket-store-card"+(isPartial?" basket-partial-card":"")+(index===0&&!isPartial?" basket-store-best":"");
   const top=document.createElement("div");top.className="basket-store-top";const name=document.createElement("h3");name.textContent=g.name;const total=document.createElement("strong");total.textContent=money(g.total);top.append(name,total);card.append(top);
-  const count=document.createElement("p");count.className="basket-store-count";count.textContent=(g.covered===items.length?"Totale indicativo completo":"Totale parziale · "+g.covered+" prodotti su "+items.length)+" · "+g.offerCount+" offerte"+(g.normalCount?" + "+g.normalCount+" prezzi normali":"")+(g.localCount?" + "+g.localCount+" prezzi locali":"")+(g.estimatedCount?" + "+g.estimatedCount+" stime":"");card.append(count);
+  const count=document.createElement("p");count.className="basket-store-count";count.textContent=(g.covered===items.length?"Totale indicativo completo":"Totale parziale · "+g.covered+" prodotti su "+items.length)+" · "+g.offerCount+" offerte PrezziInVista"+(g.normalCount?" + "+g.normalCount+" prezzi normali":"")+(g.equivalentCount?" + "+g.equivalentCount+" equivalenti":"")+(g.localCount?" + "+g.localCount+" prezzi locali":"")+(g.estimatedCount?" + "+g.estimatedCount+" stime":"");card.append(count);
   if(!isPartial&&bestCompleteTotal!==null){const saving=document.createElement("p");saving.className="basket-saving-note";saving.textContent=Math.abs(g.total-bestCompleteTotal)<0.005?"È il carrello completo più conveniente.":"Costa "+money(g.total-bestCompleteTotal)+" in più rispetto al carrello più conveniente.";card.append(saving)}
   const rows=document.createElement("ul");rows.className="basket-price-rows";
   g.displayRows.forEach(entry=>{
    if(entry.type==="offer")appendOfferRow(rows,entry.item,entry.offer,g.name);
+   else if(entry.type==="equivalent")appendOfferRow(rows,entry.item,entry.offer,g.name);
    else if(entry.type==="normal")appendNormalRow(rows,entry.item,entry.normal);
    else if(entry.type==="local")appendLocalRow(rows,entry.item,entry.saved);
    else if(entry.type==="estimate"){const li=document.createElement("li"),left=document.createElement("span"),right=document.createElement("b"),meta=document.createElement("small");left.textContent=entry.item.name+" × "+quantity(entry.item);right.textContent=money(entry.estimate.packPrice*quantity(entry.item));meta.className="basket-unit-price";meta.textContent="Stima indicativa · non è un prezzo rilevato presso "+g.name;li.append(left,right,meta);rows.append(li)}
