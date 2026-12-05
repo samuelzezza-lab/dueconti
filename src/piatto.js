@@ -49,7 +49,7 @@ function unitCost(item,requested,unit){
  return Number.isFinite(cost)&&cost>=0?cost:null;
 }
 function score(item,query){
- const parsed=window.PrezzoSpesaProductUtils?.parseRequest?.(query)||{query:String(query||"").replace(/\\s*(?:\\d+(?:[.,]\\d+)?\\s*x\\s*)?\\d+(?:[.,]\\d+)?\\s*(?:kg|g|gr|ml|cl|l|lt|litro|litri|pz|pezzi|unita|unità)\\b/ig," ").trim()};
+ const parsed=window.PrezzoSpesaProductUtils?.parseRequest?.(query)||{query:String(query||"").replace(/\s*(?:\d+(?:[.,]\d+)?\s*x\s*)?\d+(?:[.,]\d+)?\s*(?:kg|g|gr|ml|cl|l|lt|litro|litri|pz|pezzi|unita|unità)\b/ig," ").trim()};
  const name=val(item,["name","nome","product_name","title","titolo","product","description"])+" "+val(item,["brand","marca"]);
  if(window.PrezzoSpesaProductUtils?.matchScore)return window.PrezzoSpesaProductUtils.matchScore(parsed.query,name);
  const q=norm(parsed.query).split(" ").filter(Boolean),n=norm(name).split(" ").filter(Boolean);if(!q.length||!n.length)return 0;
