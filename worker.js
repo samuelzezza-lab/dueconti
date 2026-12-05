@@ -375,7 +375,7 @@ async function storesByBrand(request, env) {
             headers: {
               "Content-Type": "application/json",
               "X-Goog-Api-Key": apiKey,
-              "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.primaryType,places.types,nextPageToken"
+              "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.primaryType,places.types,places.googleMapsUri,nextPageToken"
             },
             body: JSON.stringify(body),
             signal: AbortSignal.timeout(10000)
