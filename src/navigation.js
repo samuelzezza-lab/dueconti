@@ -120,7 +120,7 @@ document.addEventListener("submit",event=>{
   }
   const body="Nome: "+name+"\nEmail: "+email+"\n\n"+message+reportDetails;
   if(status)status.textContent="Si aprirà il tuo programma email per completare l’invio.";
-  location.href="mailto:contatti@spesameno.it?subject="+encodeURIComponent("[SpesaFacile] "+subject)+"&body="+encodeURIComponent(body);return;
+  location.href="mailto:contatti@spesameno.it?subject="+encodeURIComponent("[PrezzoSpesa] "+subject)+"&body="+encodeURIComponent(body);return;
  }
  const method=(form.method||"get").toLowerCase(),action=new URL(form.action||location.href,location.href);
  if(method!=="get"||!isInternal(action))return;
