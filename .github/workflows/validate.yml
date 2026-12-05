@@ -419,7 +419,7 @@ jobs:
           if(!js.includes('searchForm.addEventListener("submit"')||!js.includes('searchForm.requestSubmit()'))throw new Error('Conferma o Invio non avviano la ricerca unificata');
           if(!js.includes('placesArea=placesCenter.lat.toFixed(5)+","+placesCenter.lon.toFixed(5)'))throw new Error('Ricerca insegna non centrata sulla località scelta');
           if(!js.includes('.sort((a, b) => a.distanceKm - b.distanceKm)'))throw new Error('Ordinamento per distanza mancante');
-          if(!worker.includes('async function geocodeSuggest')||!worker.includes('radius: 20000'))throw new Error('Autocompletamento o area di ricerca Places non configurati');
+          if(!worker.includes('async function geocodeSuggest')||!worker.includes('radius: Math.min(50000, radius)'))throw new Error('Autocompletamento o area di ricerca Places non configurati');
           NODE
 
       - name: Verifica navigazione senza reload e fallback ricette
