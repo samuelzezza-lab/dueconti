@@ -80,7 +80,7 @@ jobs:
               if (!path || path.startsWith('api/')) continue;
               if (path.endsWith('.html') || path.endsWith('.css') || path.endsWith('.js') || path.endsWith('.svg')) {
                 if (!fs.existsSync('src/' + path)) throw new Error('Link a file inesistente in ' + file + ': /' + path);
-              } else if (!routes.has(path) && !['privacy','termini'].includes(path)) {
+              } else if (!routes.has(path) && !['privacy','termini'].includes(path) && !fs.existsSync('src/' + path + '.html')) {
                 throw new Error('Route editoriale non registrata in ' + file + ': /' + path);
               }
             }
@@ -91,7 +91,7 @@ jobs:
             if (/lorem ipsum/i.test(html) || html.includes('confronta1')) throw new Error('Testo segnaposto o refuso in ' + file);
           }
           const navPages = files;
-          const primary = ['href="/"','href="/offerte.html"','href="/supermercati.html"','href="/lista.html"','href="/quanto-costa-il-piatto"','href="/guide"'];
+          const primary = ['href="/"','href="/offerte"','href="/supermercati"','href="/lista"','href="/quanto-costa-il-piatto"','href="/guide"'];
           const footer = ['href="/chi-siamo"','href="/fonti"','href="/guide"','href="/contatti"','href="/privacy-policy"','href="/cookie-policy"','href="/termini-e-condizioni"','Gestisci preferenze cookie'];
           for (const file of navPages) {
             const html = fs.readFileSync('src/' + file, 'utf8');
