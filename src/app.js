@@ -564,7 +564,10 @@ async function compareBasket(){
        }catch{failed++;return[]}})(),
        fetchOpenPricesFallback(item.name,city)
       ]);
-      if(fallback?.normal_prices?.length||fallback?.normal_price)normalPrices.set(item.id,fallback.normal_prices?.length?fallback.normal_prices:fallback.normal_price);
+      if(fallback?.normal_prices?.length||fallback?.normal_price){
+       const standardRows=fallback.normal_prices?.length?fallback.normal_prices:[fallback.normal_price];normalPrices.set(item.id,standardRows);
+       standardRows.forEach(row=>{const retailer=String(val(row,["store","supermarket","retailer","chain","brand_store"])||"").trim();if(!retailer)return;const key=retailer.toLocaleLowerCase("it");if(!groups.has(key))groups.set(key,{name:retailer,byItem:new Map(),rows:[],total:0})});
+      }
       const allOffers=[...offers];
       allOffers.forEach(offer=>{
        const rawPrice=val(offer,["price_eur","price","offer_price","current_price","amount","bestPrice"]),price=parsePrice(rawPrice);
