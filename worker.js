@@ -304,7 +304,7 @@ async function fetchOsmBrandStores(lat, lon, radius, brand) {
   const endpoints = ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
   for (const endpoint of endpoints) {
     try {
-      const response = await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8","Accept":"application/json"},body:"data="+encodeURIComponent(query),signal:AbortSignal.timeout(22000)});
+      const response = await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8","Accept":"application/json"},body:"data="+encodeURIComponent(query),signal:AbortSignal.timeout(12000)});
       if(!response.ok)continue;
       const data=await response.json();
       if(!Array.isArray(data?.elements))continue;
@@ -350,35 +350,38 @@ async function storesByBrand(request, env) {
   if (apiKey) {
     const area = locality ? " " + locality : "";
     const queries = [...new Set([(brand + area).trim(), (brand + " supermercati" + area).trim(), (brand + " discount" + area).trim()])];
-    try {
-      for (const textQuery of queries) {
-        let pageToken = "";
-        for (let page = 0; page < 3; page++) {
-          const body = { textQuery, languageCode: "it", regionCode: "IT", maxResultCount: 20 };
-          if (coordinateSearch) body.locationBias = { circle: { center: { latitude: centerLat, longitude: centerLon }, radius: Math.min(50000, radius) } };
-          if (pageToken) body.pageToken = pageToken;
-          const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "X-Goog-Api-Key": apiKey, "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.primaryType,places.types,nextPageToken" },
-            body: JSON.stringify(body), signal: AbortSignal.timeout(10000)
-          });
-          if (!response.ok) break;
-          const data = await response.json();
-          const places = Array.isArray(data?.places) ? data.places : [];
-          for (const place of places) {
-            const latValue = finite(place?.location?.latitude, -90, 90), lonValue = finite(place?.location?.longitude, -180, 180);
-            const name = cleanText(place?.displayName?.text || "", 120);
-            if (latValue === null || lonValue === null || !name || !brandStoreMatches({ name, brand: place?.brand?.text || "" }, brand)) continue;
-            const address = cleanText(place?.formattedAddress || "", 250);
-            const store = { id: cleanText(place?.id || "", 160), name, brand, type: cleanText(place?.primaryType || "supermarket", 50), address, lat: latValue, lon: lonValue, googleMapsUri: safeExternalUrl(place?.googleMapsUri) || fallbackUrl, source: "Google Places" };
-            const identity = [store.lat.toFixed(5), store.lon.toFixed(5), normalizeCachePart(address)].join("|");
-            if (!unique.has(identity)) unique.set(identity, store);
-          }
-          pageToken = cleanText(data?.nextPageToken || "", 500);
-          if (!pageToken) break;
-        }
+    const pages = await Promise.allSettled(queries.map(async textQuery => {
+      const found = [];
+      let pageToken = "";
+      for (let page = 0; page < 2; page++) {
+        const body = { textQuery, languageCode: "it", regionCode: "IT", maxResultCount: 20 };
+        if (coordinateSearch) body.locationBias = { circle: { center: { latitude: centerLat, longitude: centerLon }, radius: Math.min(50000, radius) } };
+        if (pageToken) body.pageToken = pageToken;
+        const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Goog-Api-Key": apiKey, "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.primaryType,places.types,nextPageToken" },
+          body: JSON.stringify(body), signal: AbortSignal.timeout(8000)
+        });
+        if (!response.ok) break;
+        const data = await response.json();
+        if (Array.isArray(data?.places)) found.push(...data.places);
+        pageToken = cleanText(data?.nextPageToken || "", 500);
+        if (!pageToken) break;
       }
-    } catch {}
+      return found;
+    }));
+    for (const page of pages) {
+      if (page.status !== "fulfilled") continue;
+      for (const place of page.value) {
+        const latValue = finite(place?.location?.latitude, -90, 90), lonValue = finite(place?.location?.longitude, -180, 180);
+        const name = cleanText(place?.displayName?.text || "", 120);
+        if (latValue === null || lonValue === null || !name || !brandStoreMatches({ name, brand: place?.brand?.text || "" }, brand)) continue;
+        const address = cleanText(place?.formattedAddress || "", 250);
+        const store = { id: cleanText(place?.id || "", 160), name, brand, type: cleanText(place?.primaryType || "supermarket", 50), address, lat: latValue, lon: lonValue, googleMapsUri: safeExternalUrl(place?.googleMapsUri) || fallbackUrl, source: "Google Places" };
+        const identity = [store.lat.toFixed(5), store.lon.toFixed(5), normalizeCachePart(address)].join("|");
+        if (!unique.has(identity)) unique.set(identity, store);
+      }
+    }
   }
   let source = "Google Places";
   if (coordinateSearch) {
