@@ -300,20 +300,42 @@ function brandStoreCacheKey(brand, city) {
     encodeURIComponent(normalizeBrandMatch(brand)));
 }
 
+async function fetchOsmBrandStores(lat, lon, radius, brand) {
+  const escaped = brand.replace(/[.*+?^$()|[\]\\]/g, "\\$&");
+  const query = '[out:json][timeout:20];(nwr["shop"~"supermarket|hypermarket|convenience|discount|grocery",i]["name"~"' + escaped + '",i](around:' + radius + ',' + lat + ',' + lon + ');nwr["shop"~"supermarket|hypermarket|convenience|discount|grocery",i]["brand"~"' + escaped + '",i](around:' + radius + ',' + lat + ',' + lon + ');nwr["shop"~"supermarket|hypermarket|convenience|discount|grocery",i]["operator"~"' + escaped + '",i](around:' + radius + ',' + lat + ',' + lon + '););out center tags;';
+  const endpoints = ["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
+  for (const endpoint of endpoints) {
+    try {
+      const response = await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded;charset=UTF-8","Accept":"application/json"},body:"data="+encodeURIComponent(query),signal:AbortSignal.timeout(22000)});
+      if(!response.ok)continue;
+      const data=await response.json();
+      if(!Array.isArray(data?.elements))continue;
+      const stores=data.elements.map(normalizeStore).filter(Boolean).filter(store=>brandStoreMatches(store,brand)).map(store=>({...store,source:"OpenStreetMap"}));
+      const unique=new Map();
+      for(const store of stores){const identity=store.id||[store.lat.toFixed(5),store.lon.toFixed(5),normalizeCachePart(store.address)].join("|");if(!unique.has(identity))unique.set(identity,store);}
+      return [...unique.values()];
+    }catch{}
+  }
+  return null;
+}
+
 async function storesByBrand(request, env) {
   const url = new URL(request.url);
   const brand = cleanText(url.searchParams.get("brand") || "", 80);
   const city = cleanText(url.searchParams.get("city") || "", 100);
-  const coordinateMatch = city.match(/^(-?\\d{1,2}(?:\\.\\d+)?),\\s*(-?\\d{1,3}(?:\\.\\d+)?)$/);
-  const coordinateLat = coordinateMatch ? finite(coordinateMatch[1], -90, 90) : null;
-  const coordinateLon = coordinateMatch ? finite(coordinateMatch[2], -180, 180) : null;
-  const coordinateSearch = coordinateLat !== null && coordinateLon !== null;
-  const query = coordinateSearch ? brand : (brand + " " + city).trim();
+  const lat = finite(url.searchParams.get("lat"), -90, 90);
+  const lon = finite(url.searchParams.get("lon"), -180, 180);
+  const radius = Math.min(50000, Math.max(2000, finite(url.searchParams.get("radius"), 2000, 50000) || 50000));
+  const coordinateMatch = city.match(/^(-?\d{1,2}(?:\.\d+)?),\s*(-?\d{1,3}(?:\.\d+)?)$/);
+  const centerLat = lat ?? (coordinateMatch ? finite(coordinateMatch[1], -90, 90) : null);
+  const centerLon = lon ?? (coordinateMatch ? finite(coordinateMatch[2], -180, 180) : null);
+  const coordinateSearch = centerLat !== null && centerLon !== null;
+  const locality = coordinateMatch ? "" : city;
   const fallbackUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent((brand + " " + city).trim());
   if (brand.length < 2 || city.length < 2 || !/^[\p{L}\p{N}\s&.'’-]{2,80}$/u.test(brand) || /[<>]/.test(city)) {
     return json({ error: "invalid_search", message: "Inserisci un'insegna e una città valide." }, 400, { "Cache-Control": "no-store" });
   }
-  const key = brandStoreCacheKey(brand, city);
+  const key = brandStoreCacheKey(brand, city + "|" + radius);
   const cache = caches.default;
   try {
     const cached = await cache.match(key);
@@ -321,57 +343,68 @@ async function storesByBrand(request, env) {
       const payload = await cached.json();
       const age = Date.now() - Number(payload.cached_at || 0);
       if (age >= 0 && age < BRAND_STORE_CACHE_TTL_SECONDS * 1000 && Array.isArray(payload.stores)) {
-        return json({ ...payload, cache_hit: true, cache_age_seconds: Math.floor(age / 1000) }, 200, {
-          "Cache-Control": "no-store", "X-SpesaFacile-Store-Cache": "HIT"
-        });
+        return json({ ...payload, cache_hit: true, cache_age_seconds: Math.floor(age / 1000) }, 200, { "Cache-Control": "no-store", "X-SpesaPrezzo-Store-Cache": "HIT" });
       }
     }
   } catch {}
   const apiKey = typeof env?.GOOGLE_MAPS_API_KEY === "string" && env.GOOGLE_MAPS_API_KEY.trim() ? env.GOOGLE_MAPS_API_KEY.trim() : (typeof env?.GOOGLE_PLACES_API_KEY === "string" ? env.GOOGLE_PLACES_API_KEY.trim() : "");
-  if (!apiKey) {
-    return json({ stores: [], count: 0, brand, city, source: "Google Maps", fallback: true, fallback_url: fallbackUrl }, 200, {
-      "Cache-Control": "no-store", "X-SpesaFacile-Fallback": "Google-Maps"
-    });
+  const unique = new Map();
+  if (apiKey) {
+    const area = locality ? " " + locality : "";
+    const queries = [...new Set([(brand + area).trim(), (brand + " supermercati" + area).trim(), (brand + " discount" + area).trim()])];
+    try {
+      for (const textQuery of queries) {
+        let pageToken = "";
+        for (let page = 0; page < 3; page++) {
+          const body = { textQuery, languageCode: "it", regionCode: "IT", maxResultCount: 20 };
+          if (coordinateSearch) body.locationBias = { circle: { center: { latitude: centerLat, longitude: centerLon }, radius: Math.min(50000, radius) } };
+          if (pageToken) body.pageToken = pageToken;
+          const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-Goog-Api-Key": apiKey, "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.primaryType,places.types,nextPageToken" },
+            body: JSON.stringify(body), signal: AbortSignal.timeout(10000)
+          });
+          if (!response.ok) break;
+          const data = await response.json();
+          const places = Array.isArray(data?.places) ? data.places : [];
+          for (const place of places) {
+            const latValue = finite(place?.location?.latitude, -90, 90), lonValue = finite(place?.location?.longitude, -180, 180);
+            const name = cleanText(place?.displayName?.text || "", 120);
+            if (latValue === null || lonValue === null || !name || !brandStoreMatches({ name, brand: place?.brand?.text || "" }, brand)) continue;
+            const address = cleanText(place?.formattedAddress || "", 250);
+            const store = { id: cleanText(place?.id || "", 160), name, brand, type: cleanText(place?.primaryType || "supermarket", 50), address, lat: latValue, lon: lonValue, googleMapsUri: safeExternalUrl(place?.googleMapsUri) || fallbackUrl, source: "Google Places" };
+            const identity = [store.lat.toFixed(5), store.lon.toFixed(5), normalizeCachePart(address)].join("|");
+            if (!unique.has(identity)) unique.set(identity, store);
+          }
+          pageToken = cleanText(data?.nextPageToken || "", 500);
+          if (!pageToken) break;
+        }
+      }
+    } catch {}
   }
-  try {
-    const response = await fetch("https://places.googleapis.com/v1/places:searchText", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Goog-Api-Key": apiKey,
-        "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.location,places.googleMapsUri"
-      },
-      body: JSON.stringify({
-        textQuery: query, languageCode: "it", regionCode: "IT", maxResultCount: 20,
-        ...(coordinateSearch ? { locationBias: { circle: { center: { latitude: coordinateLat, longitude: coordinateLon }, radius: 20000 } } } : {})
-      }),
-      signal: AbortSignal.timeout(10000)
-    });
-    if (!response.ok) throw new Error("Google Places HTTP " + response.status);
-    const data = await response.json();
-    const places = Array.isArray(data?.places) ? data.places : [];
-    const stores = places.map(place => {
-      const lat = finite(place?.location?.latitude, -90, 90);
-      const lon = finite(place?.location?.longitude, -180, 180);
-      const name = cleanText(place?.displayName?.text || "", 120);
-      if (lat === null || lon === null || !name || !brandStoreMatches({ name }, brand)) return null;
-      return {
-        id: cleanText(place?.id || "", 160), name, brand, type: "supermarket",
-        address: cleanText(place?.formattedAddress || "", 250), lat, lon,
-        googleMapsUri: safeExternalUrl(place?.googleMapsUri) || fallbackUrl,
-        source: "Google Places"
-      };
-    }).filter(Boolean);
-    const payload = { stores, count: stores.length, brand, city, source: "Google Places", retrieved_at: new Date().toISOString(), cached_at: Date.now() };
-    try { await cache.put(key, json(payload, 200, { "Cache-Control": "public, max-age=2700" }).clone()); } catch {}
-    return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaFacile-Store-Source": "Google Places" });
-  } catch {
-    return json({ stores: [], count: 0, brand, city, source: "Google Maps", fallback: true, fallback_url: fallbackUrl }, 200, {
-      "Cache-Control": "no-store", "X-SpesaFacile-Fallback": "Google-Maps"
-    });
+  let stores = [...unique.values()];
+  let source = "Google Places";
+  if (!stores.length && coordinateSearch) {
+    const osmStores = await fetchOsmBrandStores(centerLat, centerLon, radius, brand);
+    if (osmStores?.length) { stores = osmStores; source = "OpenStreetMap"; }
   }
+  if (!stores.length) {
+    return json({ stores: [], count: 0, brand, city, source: apiKey ? "Google Places / OpenStreetMap" : "OpenStreetMap", fallback: true, fallback_url: fallbackUrl }, 200, { "Cache-Control": "no-store", "X-SpesaPrezzo-Fallback": "1" });
+  }
+  if (coordinateSearch) stores = stores.filter(store => {
+    const dLat = (store.lat - centerLat) * Math.PI / 180, dLon = (store.lon - centerLon) * Math.PI / 180;
+    const a = Math.sin(dLat/2)**2 + Math.cos(centerLat*Math.PI/180)*Math.cos(store.lat*Math.PI/180)*Math.sin(dLon/2)**2;
+    return 6371 * 2 * Math.asin(Math.sqrt(a)) <= radius / 1000;
+  });
+  stores.sort((a,b)=>{
+    if(!coordinateSearch)return a.name.localeCompare(b.name,"it");
+    const dist=s=>{const p=Math.PI/180,d1=(s.lat-centerLat)*p,d2=(s.lon-centerLon)*p,x=Math.sin(d1/2)**2+Math.cos(centerLat*p)*Math.cos(s.lat*p)*Math.sin(d2/2)**2;return 12742*Math.asin(Math.sqrt(x));};
+    return dist(a)-dist(b);
+  });
+  const payload = { stores, count: stores.length, brand, city, source, retrieved_at: new Date().toISOString(), cached_at: Date.now(), radius_m: radius };
+  try { await cache.put(key, json(payload, 200, { "Cache-Control": "public, max-age=2700" }).clone()); } catch {}
+  return json(payload, 200, { "Cache-Control": "no-store", "X-SpesaPrezzo-Store-Source": source });
 }
-
 function requestLocation(request) {
   const cf = request.cf || {};
   const city = cleanText(cf.city || "", 60);
