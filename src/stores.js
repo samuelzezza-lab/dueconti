@@ -368,7 +368,10 @@
       const entry={savedAt:Date.now(),center,stores:rawStores,retrievedAt:data.retrieved_at||""};
       saveBrandCache(cacheKey,entry);
       applyResults(rawStores,center,{retrievedAt:data.retrieved_at||""});
-      if(data.google_status && !["OK","ZERO_RESULTS"].includes(data.google_status) && data.source==="OpenStreetMap") {
+      if(data.google_status==="PARTIAL_RESULTS") {
+        say(rawStores.length+" punti vendita trovati · Google Places ha restituito risultati parziali"+(data.google_http_status?" (HTTP "+data.google_http_status+")":"")+". Alcuni risultati potrebbero mancare.","warning",true);
+        if(data.google_error_message)showMapNote("Dettaglio Google Places: "+cleanText(data.google_error_message,180));
+      } else if(data.google_status && !["OK","ZERO_RESULTS"].includes(data.google_status) && data.source==="OpenStreetMap") {
         say(rawStores.length+" punti vendita trovati tramite OpenStreetMap · Google Places: "+data.google_status+(data.google_http_status?" (HTTP "+data.google_http_status+")":""),"warning",true);
       }
     }catch(error){
