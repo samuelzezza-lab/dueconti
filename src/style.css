@@ -1014,3 +1014,66 @@ html,body{max-width:100%;overflow-x:clip}
 @keyframes ps-view-out{to{opacity:.92}}
 @keyframes ps-view-in{from{opacity:.92}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+
+
+/* Mobile refinement: barra superiore leggibile, menu sempre raggiungibile e contenuti senza tagli. */
+@media(max-width:650px){
+  .app-layout{margin-top:0!important}
+  .app-topbar{
+    position:sticky;top:0;z-index:41;height:60px!important;
+    display:flex;align-items:center;gap:11px;
+    padding:0 14px!important;
+  }
+  .mobile-menu{
+    display:grid!important;place-items:center;flex:0 0 44px;
+    width:44px;height:44px;min-height:44px;
+    padding:0;border:1px solid #dce8df;border-radius:11px;
+    background:#edf5ee;color:#084f2b;font-size:22px;line-height:1;
+  }
+  .breadcrumb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sidebar{
+    top:60px!important;bottom:0!important;height:calc(100dvh - 60px)!important;
+    width:min(320px,88vw)!important;z-index:40!important;
+    padding:20px 16px!important;gap:10px!important;
+  }
+  .sidebar .brand{padding:0 8px 12px!important}
+  .side-nav{gap:5px!important}
+  .side-link{min-height:48px!important;padding:10px 12px!important;font-size:15px!important}
+  .workspace{padding:20px 14px calc(28px + env(safe-area-inset-bottom))!important}
+  .photo-welcome{padding:20px 16px!important;border-radius:14px}
+  .welcome-row{gap:12px!important}
+  .welcome-row h1{font-size:clamp(25px,7vw,32px)!important;line-height:1.16}
+  .welcome-row p{font-size:14px!important;line-height:1.5}
+  .search-panel,.list-main-card,.recipe-input-panel,.recipe-result-detail,.recipe-result-summary{padding:15px!important}
+  .result-grid,.home-four-grid,.home-category-grid,.home-primary-grid,.nearby-deals-results{grid-template-columns:minmax(0,1fr)!important}
+  .offer-card,.feature-card,.nearby-deal-card,.store-result{min-width:0;max-width:100%}
+  .offer-actions{align-items:stretch}
+  .offer-actions>*{max-width:100%}
+  .stores-layout{grid-template-columns:minmax(0,1fr)!important}
+  #store-map{width:100%;min-height:280px!important}
+  .stores-results-panel{min-width:0}
+  .stores-status-row{align-items:flex-start}
+  .stores-status{min-width:0;overflow-wrap:anywhere}
+  body[data-page="lista"] .workspace{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+  .list-workspace{grid-template-columns:minmax(0,1fr)!important;gap:14px}
+  .list-main-card,.basket-compare-box,.list-aside{min-width:0;max-width:100%}
+  .basket-city-field input,.list-add-form input{width:100%;min-width:0;font-size:16px}
+  .basket-mobile-summary{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));}
+  .recipe-top-fields,.recipe-cooking-fields{grid-template-columns:minmax(0,1fr)!important}
+  .recipe-cooking-fields .recipe-field:last-child{grid-column:auto!important}
+  .recipe-ingredient-row{grid-template-columns:minmax(0,1fr) 68px 54px 32px!important;gap:6px!important}
+  .recipe-ingredient-row>*{min-width:0}
+  .recipe-ingredient-row input,.recipe-ingredient-row select{width:100%;min-width:0;font-size:16px}
+  .recipe-result-row{align-items:flex-start;gap:8px}
+  .recipe-line-cost{font-size:14px;white-space:nowrap}
+  .app-footer .footer-links{display:flex;flex-wrap:wrap;gap:10px 14px}
+}
+@media(max-width:380px){
+  .workspace{padding-left:12px!important;padding-right:12px!important}
+  .recipe-ingredient-row{grid-template-columns:minmax(0,1fr) 62px 50px 30px!important}
+  .recipe-ingredient-row label{font-size:11px}
+  .recipe-remove{width:30px}
+  .basket-mobile-summary{padding:9px 10px}
+  .basket-mobile-summary span{font-size:12px}
+  .basket-mobile-summary button{font-size:13px;padding-inline:10px}
+}
