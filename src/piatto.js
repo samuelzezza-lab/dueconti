@@ -43,7 +43,9 @@ function packFor(item,requestedUnit){
 function unitCost(item,requested,unit){
  const price=parsePrice(val(item,["price_eur","price","offer_price","current_price","amount","bestPrice","prezzo"]));
  const requestedBase=unitBase(requested,unit);if(price===null||!requestedBase)return null;
- const pack=packFor(item,unit);if(!pack)return price; // Formato assente: usa il prezzo confezione e lo dichiara nel dettaglio.
+ const rawFormat=val(item,["size","format","formatted_size","formato","quantita","quantity_description","weight","volume","product_quantity","pack_size"]),parsedFormat=measure(rawFormat),pack=packFor(item,unit);
+ if(!pack&&parsedFormat&&parsedFormat.family!==requestedBase.family)return null;
+ if(!pack)return price; // Formato assente: usa il prezzo confezione e lo dichiara nel dettaglio.
  if(pack.family!==requestedBase.family||pack.amount<=0)return null;
  const baseQuantity=requestedBase.amount;
  const cost=pack.unitPrice?baseQuantity*pack.unitPrice:price*baseQuantity/pack.amount;
