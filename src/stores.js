@@ -141,7 +141,7 @@
       tileLayer.on("tileerror",()=>{tileErrors++;showMapNote("Alcune immagini della mappa non si caricano. I negozi e le indicazioni restano disponibili nell’elenco. Premi Riprova ora per aggiornare la mappa.");say("La mappa cartografica ha un problema temporaneo; puoi comunque usare l’elenco dei negozi.","warning",true);lastAction=()=>{tileLayer.redraw();if(activePosition)loadStores(activePosition,{source:activePositionSource});};});
       tileLayer.on("tileload",()=>{if(tileErrors){tileErrors=0;showMapNote("");}});
       tileLayer.addTo(map);
-      markers=typeof L.markerClusterGroup==="function"?L.markerClusterGroup({showCoverageOnHover:false,spiderfyOnMaxZoom:true,chunkedLoading:true}):L.layerGroup();markers.addTo(map);
+      markers=typeof L.markerClusterGroup==="function"?L.markerClusterGroup({showCoverageOnHover:false,spiderfyOnMaxZoom:true,chunkedLoading:true,maxClusterRadius:40,disableClusteringAtZoom:12}):L.layerGroup();markers.addTo(map);
     } else {
       map.setView([position.lat,position.lon],14);
       markers.clearLayers();
