@@ -220,6 +220,21 @@ function classifyOfferMatch(item,query){
  const connectors=["al","allo","alla","alle","agli","ai","all","a","del","dello","della","delle","degli","dei","di","con","gusto","sapore","aroma","aromatizzato","aromatizzata","ripieno","ripiena","ripieni","ripiene","profumo","profumata","profumato"];
  return connectors.includes(before[before.length-1])?"secondary":"primary";
 }
+function productEquivalentQueries(query){
+ const q=normalizeProductText((window.PrezzoSpesaProductUtils?.parseRequest?.(query)||{query}).query);
+ const rules=[
+  [/\\b(passata|polpa|pelati|salsa di pomodoro)\\b/,"passata di pomodoro"],
+  [/\\b(spaghetti|penne|fusilli|rigatoni|maccheroni)\\b/,"pasta"],
+  [/\\b(risotto)\\b/,"riso"],
+  [/\\b(olio extravergine|olio evo|olio di oliva)\\b/,"olio"],
+  [/\\b(parmigiano|grana padano)\\b/,"formaggio grattugiato"],
+  [/\\b(latte intero|latte scremato|latte parzialmente scremato)\\b/,"latte"],
+  [/\\b(pomodori freschi|pomodori)\\b/,"passata di pomodoro"],
+  [/\\b(zucchine|carote|patate|cipolla)\\b/,"verdure"]
+ ];
+ const found=rules.find(([pattern])=>pattern.test(q))?.[1];
+ return found&&normalizeProductText(found)!==q?[found]:[];
+}
 function comparePriceConvenience(a,b){const ua=unitPriceInfo(a),ub=unitPriceInfo(b),pa=parsePrice(val(a,["price_eur","price","offer_price","current_price","amount","bestPrice"])),pb=parsePrice(val(b,["price_eur","price","offer_price","current_price","amount","bestPrice"]));if(ua&&ub&&ua.unit===ub.unit&&Math.abs(ua.price-ub.price)>0.000001)return ua.price-ub.price;return (pa??Infinity)-(pb??Infinity)}
 function sortOfferMatches(items,query){const rank={primary:0,secondary:1,other:2};return items.slice().sort((a,b)=>rank[classifyOfferMatch(a,query)]-rank[classifyOfferMatch(b,query)]||comparePriceConvenience(a,b)||offerName(a).localeCompare(offerName(b),"it"))}
 function offerCategory(item){
@@ -536,21 +551,26 @@ async function compareBasket(){
         const url=new URL(API_BASE,location.origin);const productRequest=window.PrezzoSpesaProductUtils?.parseRequest?.(item.name)||{query:item.name};url.searchParams.set("query",productRequest.query);url.searchParams.set("city",city);
         const response=await fetch(url,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(6500)});
         if(!response.ok||!response.headers.get("content-type")?.includes("application/json"))throw new Error("source");
-        const payload=await response.json();const typical=payload?.typical_price,required=parseUnitMeasure(item.name),per=String(typical?.per||"").toLocaleLowerCase("it");if(typical&&required&&((required.unit==="kg"&&per.includes("kg"))||(required.unit==="l"&&per.includes("l"))||(required.unit==="pz"&&(per.includes("pz")||per.includes("pez"))))){const unitAmount=parsePrice(typical.price_eur??typical.price);if(unitAmount!==null&&unitAmount>0)estimates.set(item.id,{packPrice:unitAmount*required.amount,unit:required.unit,source:"Prezzi in Vista"});}return getItems(payload).filter(offer=>classifyOfferMatch(offer,productRequest.query)==="primary"&&(parsePrice(val(offer,["price_eur","price","offer_price","current_price","amount","bestPrice"]))||0)>0);
+        const payload=await response.json();const typical=payload?.typical_price,required=parseUnitMeasure(item.name),per=String(typical?.per||"").toLocaleLowerCase("it");if(typical&&required&&((required.unit==="kg"&&per.includes("kg"))||(required.unit==="l"&&per.includes("l"))||(required.unit==="pz"&&(per.includes("pz")||per.includes("pez"))))){const unitAmount=parsePrice(typical.price_eur??typical.price);if(unitAmount!==null&&unitAmount>0)estimates.set(item.id,{packPrice:unitAmount*required.amount,unit:required.unit,source:"Prezzi in Vista"});}const primaryMatches=getItems(payload).filter(offer=>classifyOfferMatch(offer,productRequest.query)!=="other"&&(parsePrice(val(offer,["price_eur","price","offer_price","current_price","amount","bestPrice"]))||0)>0);
+        if(primaryMatches.length)return primaryMatches;
+        for(const equivalentQuery of productEquivalentQueries(item.name)){
+         try{const equivalentUrl=new URL(API_BASE,location.origin);equivalentUrl.searchParams.set("query",equivalentQuery);equivalentUrl.searchParams.set("city",city);const equivalentResponse=await fetch(equivalentUrl,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(5000)});if(!equivalentResponse.ok)continue;const equivalentPayload=await equivalentResponse.json();const matches=getItems(equivalentPayload).filter(offer=>classifyOfferMatch(offer,equivalentQuery)!=="other"&&(parsePrice(val(offer,["price_eur","price","offer_price","current_price","amount","bestPrice"]))||0)>0);if(matches.length)return matches.map(offer=>({...offer,_match_type:"equivalent",_equivalent_query:equivalentQuery}))}catch{}
+        }
+        return [];
        }catch{failed++;return[]}})(),
        fetchOpenPricesFallback(item.name,city)
       ]);
       if(fallback?.normal_prices?.length||fallback?.normal_price)normalPrices.set(item.id,fallback.normal_prices?.length?fallback.normal_prices:fallback.normal_price);
-      const allOffers=[...offers,...(fallback?.offer_prices||[])];
+      const allOffers=[...offers];
       allOffers.forEach(offer=>{
        const rawPrice=val(offer,["price_eur","price","offer_price","current_price","amount","bestPrice"]),price=parsePrice(rawPrice);
        const retailer=String(val(offer,["store","supermarket","retailer","chain","brand_store"])||"").trim();
        if(price===null||price<=0||!retailer)return;
        const key=retailer.toLocaleLowerCase("it");
        if(!groups.has(key))groups.set(key,{name:retailer,byItem:new Map(),rows:[],total:0});
-       const group=groups.get(key),productName=String(val(offer,["name","nome","product_name","title","titolo","product","description"])||item.name),rawSize=String(val(offer,["size","format","formatted_size","formato","quantita","quantity_description","weight","volume"])||""),requested=parseUnitMeasure(item.name),pack=parseUnitMeasure(rawSize)||parseUnitMeasure(productName),unitInfo=unitPriceInfo(offer),size=rawSize||(pack?(productName.match(/\\d+(?:[.,]\\d+)?\\s*(?:kg|g|gr|ml|cl|l|lt|litro|litri|pz|pezzi)/i)||[])[0]||"Formato dal titolo":""),packCount=requested&&pack&&requested.unit===pack.unit?Math.max(1,Math.ceil((requested.amount*quantity(item))/pack.amount)):quantity(item),calculatedPrice=!pack&&requested&&unitInfo?.unit===requested.unit?unitInfo.price*requested.amount:price,candidate={query:item.name,quantity:item.quantity||1,packCount,price:calculatedPrice,productName,size,date:(()=>{const raw=String(val(offer,["valid_until","validita","scadenza","date","valid_from","updated_at","created_at","offer_date"])||"");const parsed=Date.parse(raw);return Number.isFinite(parsed)?new Date(parsed).toLocaleDateString("it-IT"):""})(),unitInfo,previousPrice:parsePrice(val(offer,["price_without_discount","prezzo_precedente","prezzoPrecedente","previous_price","original_price","was_price"])),conditions:val(offer,["conditions","condizioni","offer_conditions","loyalty_card"])||"",unitPrice:parsePrice(val(offer,["unit_price","prezzo_unitario","prezzoUnitario"])),validity:val(offer,["valid_until","validita","scadenza","end_date"])||"",url:String(val(offer,["url","link","source_url"])||""),source:"PrezziInVista"};
-       const current=group.byItem.get(item.id);
-       if(!current||candidate.price*candidate.packCount<current.price*Math.max(1,Number(current.packCount)||quantity(item)))group.byItem.set(item.id,candidate);
+       const group=groups.get(key),productName=String(val(offer,["name","nome","product_name","title","titolo","product","description"])||item.name),rawSize=String(val(offer,["size","format","formatted_size","formato","quantita","quantity_description","weight","volume"])||""),requested=parseUnitMeasure(item.name),pack=parseUnitMeasure(rawSize)||parseUnitMeasure(productName),unitInfo=unitPriceInfo(offer),size=rawSize||(pack?(productName.match(/\\d+(?:[.,]\\d+)?\\s*(?:kg|g|gr|ml|cl|l|lt|litro|litri|pz|pezzi)/i)||[])[0]||"Formato dal titolo":""),packCount=requested&&pack&&requested.unit===pack.unit?Math.max(1,Math.ceil((requested.amount*quantity(item))/pack.amount)):quantity(item),calculatedPrice=!pack&&requested&&unitInfo?.unit===requested.unit?unitInfo.price*requested.amount:price,candidate={query:item.name,quantity:item.quantity||1,packCount,price:calculatedPrice,productName,size,date:(()=>{const raw=String(val(offer,["valid_until","validita","scadenza","date","valid_from","updated_at","created_at","offer_date"])||"");const parsed=Date.parse(raw);return Number.isFinite(parsed)?new Date(parsed).toLocaleDateString("it-IT"):""})(),unitInfo,previousPrice:parsePrice(val(offer,["price_without_discount","prezzo_precedente","prezzoPrecedente","previous_price","original_price","was_price"])),conditions:val(offer,["conditions","condizioni","offer_conditions","loyalty_card"])||"",unitPrice:parsePrice(val(offer,["unit_price","prezzo_unitario","prezzoUnitario"])),validity:val(offer,["valid_until","validita","scadenza","end_date"])||"",url:String(val(offer,["url","link","source_url"])||""),source:"PrezziInVista",matchType:offer._match_type==="equivalent"?"equivalent":"offer"};
+       const targetMap=candidate.matchType==="equivalent"?(group.equivalentByItem||(group.equivalentByItem=new Map())):group.byItem;const current=targetMap.get(item.id);
+       if(!current||candidate.price*candidate.packCount<current.price*Math.max(1,Number(current.packCount)||quantity(item)))targetMap.set(item.id,candidate);
        if(!group.unitCandidates)group.unitCandidates=new Map();const candidates=group.unitCandidates.get(item.id)||[];candidates.push(candidate);group.unitCandidates.set(item.id,candidates);
       });
      }catch{failed++}
