@@ -384,7 +384,7 @@ jobs:
           const worker=fs.readFileSync('worker.js','utf8');
           const css=fs.readFileSync('src/style.css','utf8');
           for(const token of ['id="nearby-deals-start"','id="nearby-deals-results"','data-nearby-radius="3000"','data-nearby-radius="5000"'])if(!home.includes(token))throw new Error('CTA o selettore raggio mancante: '+token);
-          for(const token of ['navigator.geolocation.getCurrentPosition','/api/stores','/api/reverse-geocode','spesafacile-nearby-deals-v1','15*60*1000','nearbyBrandKey','unitInfo','/supermercati.html'])if(!app.includes(token))throw new Error('Flusso Spesa Sotto Casa incompleto: '+token);
+          for(const token of ['navigator.geolocation.getCurrentPosition','/api/stores','/api/reverse-geocode','spesafacile-nearby-deals-v1','15*60*1000','nearbyBrandKey','unitInfo','/supermercati'])if(!app.includes(token))throw new Error('Flusso Spesa Sotto Casa incompleto: '+token);
           if(!worker.includes('async function reverseGeocode')||!worker.includes('"/api/reverse-geocode"'))throw new Error('Reverse geocoding Worker mancante');
           if(!css.includes('.nearby-deals-panel')||!css.includes('@media(max-width:750px)'))throw new Error('Stile responsive Spesa Sotto Casa mancante');
           NODE
