@@ -405,7 +405,7 @@ async function storesByBrand(request, env) {
     }));
     for (const result of pages) {
       if (result.status !== "fulfilled") {
-        googleIssues.push({ status: "NETWORK_ERROR", http_status: 0 });
+        googleIssues.push({ status: "NETWORK_ERROR", http_status: 0, message: "Connessione a Google Places non riuscita." });
         continue;
       }
       for (const place of result.value) {
@@ -474,7 +474,7 @@ async function storesByBrand(request, env) {
   });
   const payload = {
     stores, count: stores.length, brand, city, source, google_status: googleStatus,
-    google_http_status: googleIssues[0]?.http_status || null, google_pages: googlePages,
+    google_http_status: googleIssues[0]?.http_status || null, google_error_status: googleIssues[0]?.status || null, google_error_message: googleIssues[0]?.message || "", google_pages: googlePages,
     retrieved_at: new Date().toISOString(), cached_at: Date.now(), radius_m: radius
   };
   try { await cache.put(key, json(payload, 200, { "Cache-Control": "public, max-age=2700" }).clone()); } catch {}
