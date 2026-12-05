@@ -62,11 +62,16 @@
   const filterBrandStores = (rawStores, center, radius, brand) => {
     const brandKey = normalizeLocality(brand);
     const identities = new Set();
-    return rawStores.map(normalizeStore).filter(Boolean).filter(store => {
+    const normalized = rawStores.map(normalizeStore).filter(Boolean);
+    const googleLocations = new Set(normalized.filter(store => store.source === "Google Places")
+      .map(store => [store.lat.toFixed(5), store.lon.toFixed(5), normalizeLocality(store.address)].join("|")));
+    return normalized.filter(store => {
       const nameKey = normalizeLocality(store.name), storeBrand = normalizeLocality(store.brand);
       const matchesBrand = nameKey.includes(brandKey) || storeBrand.includes(brandKey);
       if (!matchesBrand || distance(center, store) > radius / 1000) return false;
-      const identity = store.id ? "id:" + store.id : [store.lat.toFixed(5), store.lon.toFixed(5), normalizeLocality(store.address)].join("|");
+      const locationKey = [store.lat.toFixed(5), store.lon.toFixed(5), normalizeLocality(store.address)].join("|");
+      if (store.source === "OpenStreetMap" && googleLocations.has(locationKey)) return false;
+      const identity = store.source === "Google Places" && store.id ? "place:" + store.id : locationKey;
       if (identities.has(identity)) return false;
       identities.add(identity);
       return true;
@@ -405,8 +410,8 @@
       const state=lastBrandSearchState;
       const matches=filterBrandStores(state.stores,state.center,Number(radiusInput.value)||5000,state.brand);
       activePosition=state.center;activePositionSource="city";initMap(state.center);renderStores(matches,{persist:false,radius:Number(radiusInput.value)||5000});
-      if(matches.length===1)map.setView([matches[0].lat,matches[0].lon],15);
-      else if(matches.length)map.fitBounds(L.latLngBounds([[state.center.lat,state.center.lon],...matches.map(store=>[store.lat,store.lon])]),{padding:[28,28],maxZoom:14});
+      if(matches.length)map.fitBounds(L.latLngBounds([[state.center.lat,state.center.lon],...matches.map(store=>[store.lat,store.lon])]),{padding:[28,28],maxZoom:14});
+      else map.setView([state.center.lat,state.center.lon],13);
       say(matches.length?matches.length+" punti vendita "+state.brand+" entro "+(Number(radiusInput.value)/1000)+" km · cache locale":"Nessun punto vendita "+state.brand+" entro "+(Number(radiusInput.value)/1000)+" km. Prova ad allargare il raggio.",matches.length?"success":"warning",true);
       setTimeout(()=>map.invalidateSize(),120);
     }else if(activePosition)loadStores(activePosition);
