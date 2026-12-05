@@ -371,13 +371,21 @@
       if(data.google_status && !["OK","ZERO_RESULTS"].includes(data.google_status) && data.source==="OpenStreetMap") {
         say(rawStores.length+" punti vendita trovati tramite OpenStreetMap · Google Places: "+data.google_status+(data.google_http_status?" (HTTP "+data.google_http_status+")":""),"warning",true);
       }
-    }catch{
+    }catch(error){
       if(sequence!==brandSearchSequence)return;
       const latest=readBrandCache(cacheKey);
       if(latest?.center && Array.isArray(latest.stores)) applyResults(latest.stores,latest.center,{fromCache:true,retrievedAt:latest.retrievedAt});
       else {
         if(!hadResults) list.replaceChildren();
-        say("Ricerca non disponibile al momento. Controlla la città o riprova tra poco.", "error", true);
+        const code=String(error?.message||"").toUpperCase();
+        const message=code==="HTTP_403"||code==="REQUEST_DENIED"
+          ? "Accesso a Google Places negato (HTTP 403). Verifica chiave API, abilitazione Places API (New) e restrizioni della chiave."
+          : code==="HTTP_429"||code==="OVER_QUERY_LIMIT"
+            ? "Limite Google Places raggiunto (HTTP 429). Riprova tra qualche minuto e controlla quote e fatturazione."
+            : code.startsWith("HTTP_5")
+              ? "Google Places non è disponibile in questo momento ("+code.replace("_"," ")+"). Riprova tra poco."
+              : "Ricerca non disponibile al momento. Controlla la città o riprova tra poco.";
+        say(message,"error",true);
         showMapNote("Puoi riprovare senza perdere i criteri di ricerca.");
       }
     }
