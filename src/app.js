@@ -172,8 +172,8 @@ function money(v){const n=typeof v==="number"?v:parsePrice(v);return n===null?"P
 function parseUnitMeasure(size){
  const shared=window.PrezzoSpesaProductUtils?.parseMeasure?.(size);
  if(shared)return {amount:shared.amount,unit:shared.unit};
- const text=String(size??"").toLocaleLowerCase("it").replace(/,/g,".").replace(/\\s+/g," ").trim();
- const m=text.match(/(\\d+(?:\\.\\d+)?)\\s*(kg|g|gr|ml|cl|l|lt|litro|litri|pz)\\b/i);if(!m)return null;
+ const text=String(size??"").toLocaleLowerCase("it").replace(/,/g,".").replace(/\s+/g," ").trim();
+ const m=text.match(/(\d+(?:\.\d+)?)\s*(kg|g|gr|ml|cl|l|lt|litro|litri|pz)\b/i);if(!m)return null;
  let amount=Number(m[1]),unit=m[2].toLowerCase();if(["g","gr"].includes(unit)){amount/=1000;unit="kg"}else if(["ml","cl"].includes(unit)){amount/=unit==="cl"?100:1000;unit="l"}else if(["lt","litro","litri"].includes(unit))unit="l";
  return Number.isFinite(amount)&&amount>0?{amount,unit}:null;
 }
@@ -207,14 +207,14 @@ function classifyOfferMatch(item,query){
  const score=window.PrezzoSpesaProductUtils?.matchScore?.(parsed.query,[offerName(item),val(item,["brand","marca"])].filter(Boolean).join(" "))||0;
  if(score<=0)return "other";
  const category=normalizeProductText(val(item,["category","category_name","department","family","product_category"])||"");
- const foodQuery=/\\b(caffe|arance|arancia|uva|mele|pere|banane|fragole|pomodori|patate|carote|insalata|latte|pasta|mozzarella)\\b/.test(q);
+ const foodQuery=/\b(caffe|arance|arancia|uva|mele|pere|banane|fragole|pomodori|patate|carote|insalata|latte|pasta|mozzarella)\b/.test(q);
  if(foodQuery){
-  const nonFoodObject=/\\b(tazzin[ae]|tazzinette|tazze|bicchier[ei]|ciotol[ae]|scodelle|piatt[io]|stoviglie|posate|vasi|contenitori|arredamento|decorazioni|decorazione|tovagli[ae]|tovaglioli|portacandele|soprammobili|cuscini|tessili|profum[oi]|deodoranti|detergenti|shampoo|saponi|creme|cosmetici|candela|candele|diffusori|accessori)\\b/;
-  const flavorOrColor=/(?:\\bcolor[ei]?\\s+|\\bcolore\\s+|\\bprofumo\\s+di\\s+|\\bal\\s+profumo\\s+di\\s+|\\bgusto\\s+|\\baroma\\s+)(?:uva|arancia|arance|caffe)\\b/;
+  const nonFoodObject=/\b(tazzin[ae]|tazzinette|tazze|bicchier[ei]|ciotol[ae]|scodelle|piatt[io]|stoviglie|posate|vasi|contenitori|arredamento|decorazioni|decorazione|tovagli[ae]|tovaglioli|portacandele|soprammobili|cuscini|tessili|profum[oi]|deodoranti|detergenti|shampoo|saponi|creme|cosmetici|candela|candele|diffusori|accessori)\b/;
+  const flavorOrColor=/(?:\bcolor[ei]?\s+|\bcolore\s+|\bprofumo\s+di\s+|\bal\s+profumo\s+di\s+|\bgusto\s+|\baroma\s+)(?:uva|arancia|arance|caffe)\b/;
   if(nonFoodObject.test(name)||flavorOrColor.test(name))return "other";
-  if(/\\b(arance|arancia)\\b/.test(q)&&/\\b(aranciata|bibita|gassata|soft drink|soda|succo|nettare)\\b/.test(name))return "other";
-  if(/\\buva\\b/.test(q)&&/\\b(color|colore|polvere|malva)\\b/.test(name))return "other";
-  if(category&&/\\b(non alimentare|casa|arredo|arredamento|casalinghi|cura persona|profumeria)\\b/.test(category))return "other";
+  if(/\b(arance|arancia)\b/.test(q)&&/\b(aranciata|bibita|gassata|soft drink|soda|succo|nettare)\b/.test(name))return "other";
+  if(/\buva\b/.test(q)&&/\b(color|colore|polvere|malva)\b/.test(name))return "other";
+  if(category&&/\b(non alimentare|casa|arredo|arredamento|casalinghi|cura persona|profumeria)\b/.test(category))return "other";
  }
  const first=q.split(" ")[0],at=name.indexOf(first),before=name.slice(0,at).trim().split(" ");
  const connectors=["al","allo","alla","alle","agli","ai","all","a","del","dello","della","delle","degli","dei","di","con","gusto","sapore","aroma","aromatizzato","aromatizzata","ripieno","ripiena","ripieni","ripiene","profumo","profumata","profumato"];
