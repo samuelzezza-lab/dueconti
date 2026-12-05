@@ -153,3 +153,14 @@ h1,h2,h3,h4{font-family:var(--display)}
 .not-found-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
 .not-found-actions a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:12px;font-weight:700;text-decoration:none;border:1px solid var(--sf-line);background:#fff;color:var(--sf-brand-strong)}
 .not-found-actions a.search-btn{background:var(--sf-brand);color:#fff;border-color:var(--sf-brand)}
+
+/* Elenco punti vendita: indirizzi lunghi e azioni sempre leggibili su mobile */
+.stores-results-panel,.stores-list,.store-result{min-width:0;max-width:100%}
+.store-result{overflow-wrap:anywhere}
+.store-result-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
+.store-result-heading strong{min-width:0;overflow-wrap:anywhere;word-break:normal}
+.store-result-heading span{flex:none;white-space:nowrap}
+.store-result p{overflow-wrap:anywhere;word-break:normal}
+.store-result-actions{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.store-result-actions a,.store-result-actions button{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:600px){.store-result-heading{gap:7px}.store-result-actions a,.store-result-actions button{font-size:12px}.stores-controls{min-width:0}.stores-search-row,.radius-control{min-width:0}}
