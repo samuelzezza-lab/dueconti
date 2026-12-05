@@ -835,23 +835,11 @@ export default {
     } else if (url.pathname.startsWith("/api/")) response = json({ error: "not_found" }, 404, { "Cache-Control": "no-store" });
     else response = await env.ASSETS.fetch(request);
     if (response.ok && (response.headers.get("content-type") || "").includes("text/html")) {
-      response = new HTMLRewriter()
-        .on("link[rel=\"stylesheet\"]", {
-          element(element) {
-            const href = element.getAttribute("href");
-            if (href === "/style.css") element.setAttribute("href", "/style.css?v=fc55f814");
-          }
-        })
-        .on("script[src=\"/stores.js\"]", {
-          element(element) {
-            element.setAttribute("src", "/stores.js?v=d5087b89");
-          }
-        })
-        .on("head", {
-          element(element) {
-            element.append('<script src="/navigation.js" defer></script>', { html: true });
-          }
-        }).transform(response);
+      response = new HTMLRewriter().on("head", {
+        element(element) {
+          element.append('<script src="/navigation.js" defer></script>', { html: true });
+        }
+      }).transform(response);
     }
     return secure(response);
   }
