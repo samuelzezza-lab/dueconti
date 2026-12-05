@@ -172,7 +172,7 @@ function money(v){const n=typeof v==="number"?v:parsePrice(v);return n===null?"P
 function parseUnitMeasure(size){
  const shared=globalThis.PrezzoSpesaProductUtils?.parseMeasure?.(size);
  if(shared)return {amount:shared.amount,unit:shared.unit};
- const text=String(size??"").toLocaleLowerCase("it").replace(/,/g,".").replace(/\s+/g," ").trim();
+ const text=String(size??"").toLocaleLowerCase("it").replace(/,/g,".").replace(/\s+/g," ").trim();if(/-\s*\d/.test(text))return null;
  const multi=text.match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(kg|g|gr|ml|cl|l|lt|litro|litri|pz|pezz[oi]|unita|unità)\b/i);
  const m=multi||text.match(/(\d+(?:\.\d+)?)\s*(kg|g|gr|ml|cl|l|lt|litro|litri|pz|pezz[oi]|unita|unità)\b/i);if(!m)return null;
  let amount=multi?Number(m[1])*Number(m[2]):Number(m[1]),unit=(multi?m[3]:m[2]).toLowerCase();if(["g","gr"].includes(unit)){amount/=1000;unit="kg"}else if(["ml","cl"].includes(unit)){amount/=unit==="cl"?100:1000;unit="l"}else if(["lt","litro","litri"].includes(unit))unit="l";else if(["pezzo","pezzi","unita","unità"].includes(unit))unit="pz";
