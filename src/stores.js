@@ -30,7 +30,7 @@
   };
   const distance = (a, b) => { const r=6371, rad=n=>n*Math.PI/180, dLat=rad(b.lat-a.lat), dLon=rad(b.lon-a.lon), x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLon/2)**2; return 2*r*Math.asin(Math.sqrt(x)); };
   const normalizeLocality = value => String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("it").replace(/[^a-z0-9]+/g, " ").trim().replace(/\s+/g, " ");
-  const brandCacheKey = "prezzospesa-brand-store-cache-v2";
+  const brandCacheKey = "prezzospesa-brand-store-cache-v3";
   const brandCacheTtl = 45 * 60 * 1000;
   const brandMemoryCache = new Map();
   let lastBrandSearchState = null, brandSearchSequence = 0;
@@ -66,7 +66,7 @@
       const nameKey = normalizeLocality(store.name), storeBrand = normalizeLocality(store.brand);
       const matchesBrand = nameKey.includes(brandKey) || storeBrand.includes(brandKey);
       if (!matchesBrand || distance(center, store) > radius / 1000) return false;
-      const identity = [store.lat.toFixed(5), store.lon.toFixed(5), normalizeLocality(store.address)].join("|");
+      const identity = store.id ? "id:" + store.id : [store.lat.toFixed(5), store.lon.toFixed(5), normalizeLocality(store.address)].join("|");
       if (identities.has(identity)) return false;
       identities.add(identity);
       return true;
@@ -157,7 +157,7 @@
       const marker=L.marker([store.lat,store.lon]).addTo(markers);
       const popup=document.createElement("div"),title=document.createElement("strong"),detail=document.createElement("div"),route=document.createElement("a");
       title.textContent=store.name;
-      detail.textContent=(store.brand ? store.brand+" · " : "")+(store.address||"Indirizzo non disponibile");
+      detail.textContent=(store.brand ? store.brand+" · " : "")+(store.address||"Indirizzo non disponibile")+" · "+(store.distanceKm<1?Math.round(store.distanceKm*1000)+" m":store.distanceKm.toFixed(1).replace(".",",")+" km");
       route.href="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(store.lat+","+store.lon);
       route.target="_blank";route.rel="noopener noreferrer";route.textContent="Indicazioni stradali";
       popup.append(title,detail,route);marker.bindPopup(popup);
@@ -305,8 +305,10 @@
       lastBrandSearchState={brand,city,cityKey,center:centerPosition,stores:rawStores.slice(),retrievedAt};
       lastStoresCity=cityKey;
       renderStores(matches,{persist:false,radius:Number(radiusInput.value)||5000});
-      if(matches.length===1) map.setView([matches[0].lat,matches[0].lon],15);
-      else if(matches.length>1) map.fitBounds(L.latLngBounds(matches.map(store=>[store.lat,store.lon])),{padding:[24,24],maxZoom:15});
+      if(matches.length) {
+        const bounds=L.latLngBounds([[centerPosition.lat,centerPosition.lon],...matches.map(store=>[store.lat,store.lon])]);
+        map.fitBounds(bounds,{padding:[28,28],maxZoom:14});
+      } else map.setView([centerPosition.lat,centerPosition.lon],13);
       const range=Number(radiusInput.value)||50000;
       say(matches.length
         ? matches.length+" punti vendita "+brand+" "+(range>=50000?"in città e dintorni":"entro "+String(range/1000).replace(".",",")+" km")+" · "+(fromCache?"cache locale":"fonti disponibili")+(retrievedAt?" · aggiornati alle "+new Date(retrievedAt).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"}):"")
@@ -339,11 +341,31 @@
       if(!response.headers.get("content-type")?.includes("application/json"))throw new Error("response");
       const data=await response.json();
       if(sequence!==brandSearchSequence)return;
-      if(data?.fallback||!response.ok)throw new Error("places");
+      if(!response.ok)throw new Error("HTTP_"+response.status);
+      if(data?.fallback && !Array.isArray(data.stores))throw new Error(data.google_status||"PLACES_ERROR");
       const rawStores=(Array.isArray(data.stores)?data.stores:[]).map(normalizeStore).filter(Boolean);
+      if(!rawStores.length) {
+        const googleStatus=cleanText(data.google_status||"ZERO_RESULTS",60).toUpperCase();
+        const messages={
+          REQUEST_DENIED:"Google ha rifiutato la chiave API. Controlla che Places API (New) sia abilitata e che la chiave consenta richieste server-to-server dal Worker.",
+          OVER_QUERY_LIMIT:"Google ha limitato temporaneamente le richieste. Riprova tra qualche minuto e controlla quote e fatturazione.",
+          ZERO_RESULTS:"Google e OpenStreetMap non hanno restituito punti vendita per questa insegna nell’area selezionata.",
+          API_KEY_MISSING:"La chiave Google Places non è configurata nel Worker.",
+          NETWORK_ERROR:"Google Places non è raggiungibile in questo momento."
+        };
+        const message=messages[googleStatus]||("Ricerca punti vendita non riuscita ("+googleStatus+(data.google_http_status?" · HTTP "+data.google_http_status:"")+").");
+        say(message,"warning",true);
+        list.replaceChildren();
+        const note=document.createElement("p");note.className="stores-empty";note.textContent=message;list.append(note);
+        showMapNote("Puoi riprovare oppure aprire la ricerca direttamente su Google Maps.");
+        return;
+      }
       const entry={savedAt:Date.now(),center,stores:rawStores,retrievedAt:data.retrieved_at||""};
       saveBrandCache(cacheKey,entry);
       applyResults(rawStores,center,{retrievedAt:data.retrieved_at||""});
+      if(data.google_status && !["OK","ZERO_RESULTS"].includes(data.google_status) && data.source==="OpenStreetMap") {
+        say(rawStores.length+" punti vendita trovati tramite OpenStreetMap · Google Places: "+data.google_status+(data.google_http_status?" (HTTP "+data.google_http_status+")":""),"warning",true);
+      }
     }catch{
       if(sequence!==brandSearchSequence)return;
       const latest=readBrandCache(cacheKey);
@@ -384,7 +406,7 @@
       const matches=filterBrandStores(state.stores,state.center,Number(radiusInput.value)||5000,state.brand);
       activePosition=state.center;activePositionSource="city";initMap(state.center);renderStores(matches,{persist:false,radius:Number(radiusInput.value)||5000});
       if(matches.length===1)map.setView([matches[0].lat,matches[0].lon],15);
-      else if(matches.length>1)map.fitBounds(L.latLngBounds(matches.map(store=>[store.lat,store.lon])),{padding:[24,24],maxZoom:15});
+      else if(matches.length)map.fitBounds(L.latLngBounds([[state.center.lat,state.center.lon],...matches.map(store=>[store.lat,store.lon])]),{padding:[28,28],maxZoom:14});
       say(matches.length?matches.length+" punti vendita "+state.brand+" entro "+(Number(radiusInput.value)/1000)+" km · cache locale":"Nessun punto vendita "+state.brand+" entro "+(Number(radiusInput.value)/1000)+" km. Prova ad allargare il raggio.",matches.length?"success":"warning",true);
       setTimeout(()=>map.invalidateSize(),120);
     }else if(activePosition)loadStores(activePosition);
