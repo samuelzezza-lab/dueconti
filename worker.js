@@ -91,7 +91,7 @@ function normalizeOffer(item) {
   for (const key of numericFields) {
     const value = item[key];
     if (typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100000) out[key] = value;
-    else if (typeof value === "string" && value.length <= 40 && /^[\s€$0-9.,]+$/.test(value)) out[key] = value.trim();
+    else if (typeof value === "string" && value.length <= 40 && (/^[\s€$0-9.,]+$/.test(value) || (["unit_price","prezzo_unitario","prezzoUnitario"].includes(key) && /(?:\/kg|\/l|\/pz|€/kg|€/l|€/pz|al kg|al litro)/i.test(value)))) out[key] = value.trim();
   }
   for (const key of ["loyalty_card", "card_required"]) if (typeof item[key] === "boolean") out[key] = item[key];
   for (const key of ["max_quantity", "max_pieces", "max_pezzi", "minimum_purchase", "discount_percent"]) { const value = Number(item[key]); if (Number.isFinite(value) && value >= 0 && value <= 100000) out[key] = value; }
