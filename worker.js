@@ -78,7 +78,7 @@ function normalizeOffer(item) {
     chain: 100, retailer: 100, retailer_name: 100, store: 100, store_name: 100, supermarket: 100, insegna: 100, supermercato: 100, brand_store: 100,
     address: 240, store_address: 240, retailer_address: 240, branch_address: 240, outlet_address: 240, store_location: 180, store_city: 100, municipality: 100, city: 100,
     valid_until: 60, end_date: 60, expires_at: 60, validity: 60, date_to: 60, validita: 100, scadenza: 60,
-    conditions: 240, condition: 240, condizioni: 240, loyalty_card: 120, card_required: 80, offer_conditions: 240,
+    conditions: 240, condition: 240, condizioni: 240, loyalty_card: 120, card_required: 80, offer_conditions: 240, promo_label: 120, offer_type: 60,
     unit_price_label: 50, unit_label: 50, price_per_unit: 50, prezzo_unitario_label: 50,
     category: 80, category_name: 80, department: 80, family: 80, product_category: 80
   };
@@ -93,6 +93,8 @@ function normalizeOffer(item) {
     if (typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100000) out[key] = value;
     else if (typeof value === "string" && value.length <= 40 && /^[\s€$0-9.,]+$/.test(value)) out[key] = value.trim();
   }
+  for (const key of ["loyalty_card", "card_required"]) if (typeof item[key] === "boolean") out[key] = item[key];
+  for (const key of ["max_quantity", "max_pieces", "max_pezzi", "minimum_purchase", "discount_percent"]) { const value = Number(item[key]); if (Number.isFinite(value) && value >= 0 && value <= 100000) out[key] = value; }
   for (const key of ["url", "link", "source_url"]) {
     const url = safeExternalUrl(item[key]);
     if (url) out[key] = url;
