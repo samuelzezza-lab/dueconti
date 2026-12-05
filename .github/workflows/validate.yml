@@ -269,7 +269,7 @@ jobs:
           for (const feature of ['const BRAND_STORE_CACHE_TTL_SECONDS = 45 * 60','pageSize: 20','!brandStoreMatches({ name, brand: place?.brand?.text || "" }, brand)']) {
             if (!worker.includes(feature)) throw new Error('Cache Google Places o filtro insegna lato Worker mancante: ' + feature);
           }
-          for (const feature of ['const brandCacheTtl = 45 * 60 * 1000','prezzospesa-brand-store-cache-v3','distance(center, store) > radius / 1000','.sort((a, b) => a.distanceKm - b.distanceKm)','lastBrandSearchState','showStoreSkeleton','/api/geocode?q=','/api/geocode-suggest?q=','searchForm.requestSubmit()']) {
+          for (const feature of ['const brandCacheTtl = 45 * 60 * 1000','prezzospesa-brand-store-cache-v4','distance(center, store) > radius / 1000','.sort((a, b) => a.distanceKm - b.distanceKm)','lastBrandSearchState','showStoreSkeleton','/api/geocode?q=','/api/geocode-suggest?q=','searchForm.requestSubmit()']) {
             if (!stores.includes(feature)) throw new Error('Cache locale, debounce o filtro raggio punti vendita mancante: ' + feature);
           }
           for (const feature of ['.store-skeleton','store-skeleton-shimmer']) {
