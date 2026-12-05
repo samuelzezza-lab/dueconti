@@ -108,7 +108,7 @@ function normalizeOffer(item) {
   out.price_eur = out.price_eur ?? out.price ?? out.prezzo ?? out.offer_price ?? out.current_price ?? out.amount ?? out.bestPrice ?? null;
   out.price_without_discount = out.price_without_discount ?? out.prezzo_precedente ?? out.prezzo_originale ?? out.previous_price ?? out.original_price ?? out.was_price ?? null;
   out.unit_price = out.unit_price ?? out.prezzo_unitario ?? out.prezzoUnitario ?? null;
-  out.conditions = out.conditions ?? out.condizioni ?? out.offer_conditions ?? null;
+  out.conditions = out.conditions ?? out.condizioni ?? out.offer_conditions ?? ((out.loyalty_card === true || out.card_required === true) ? "Carta fedeltà richiesta" : null);
   out.valid_until = out.valid_until || out.validita || out.scadenza || out.end_date || out.expires_at || null;
   return out;
 }
