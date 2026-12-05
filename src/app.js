@@ -184,8 +184,8 @@ function unitPriceInfo(item){
  const measure=parseUnitMeasure(size),price=parsePrice(val(item,["price_eur","price","offer_price","current_price","amount","bestPrice"]));
  if(measure&&price!==null&&price>0&&Number.isFinite(price/measure.amount))return {amount:measure.amount,unit:measure.unit,price:price/measure.amount};
  const conditionText=String(val(item,["conditions","condizioni","offer_conditions"])||"");
- const unitMatch=conditionText.match(/(\\d+(?:[.,]\\d+)?)\\s*€?\\s*(?:al|\\/)\\s*(kg|l|litro|pz|pezzo)/i)||conditionText.match(/(?:al|\\/)\\s*(kg|l|litro|pz|pezzo)\\s*(\\d+(?:[.,]\\d+)?)/i);
- if(unitMatch){const amount=parsePrice(unitMatch[1]||unitMatch[2]),unit=String(unitMatch[2]||unitMatch[1]).toLowerCase();if(amount&&amount>0)return {amount:1,unit:unit==="litro"?"l":unit==="pezzo"?"pz":unit,price:amount}}
+ const unitMatch=conditionText.match(/(\d+(?:[.,]\d+)?)\s*€?\s*(?:al|\/)\s*(kg|l|litro|pz|pezzo)/i)||conditionText.match(/(?:al|\/)\s*(kg|l|litro|pz|pezzo)\s*(\d+(?:[.,]\d+)?)/i);
+ if(unitMatch){const firstIsUnit=/^(kg|l|litro|pz|pezzo)$/i.test(unitMatch[1]),amount=parsePrice(firstIsUnit?unitMatch[2]:unitMatch[1]),unit=String(firstIsUnit?unitMatch[1]:unitMatch[2]).toLowerCase();if(amount&&amount>0)return {amount:1,unit:unit==="litro"?"l":unit==="pezzo"?"pz":unit,price:amount}}
  return null;
 }
 function isBetterBasketOffer(candidate,current){
