@@ -178,8 +178,8 @@ function parseUnitMeasure(size){
  return Number.isFinite(amount)&&amount>0?{amount,unit}:null;
 }
 function unitPriceInfo(item){
- const supplied=parsePrice(val(item,["unit_price","prezzo_unitario","prezzoUnitario"])),suppliedLabel=String(val(item,["unit_price_label","unit_label","prezzo_unitario_label","price_per_unit"])||"").toLocaleLowerCase("it");
- if(Number.isFinite(supplied)&&supplied>0){const unit=suppliedLabel.includes("/kg")||suppliedLabel.includes("€/kg")?"kg":suppliedLabel.includes("/l")||suppliedLabel.includes("€/l")?"l":suppliedLabel.includes("pezzo")||suppliedLabel.includes("/pz")?"pz":"";if(unit)return {amount:1,unit,price:supplied}}
+ const supplied=parsePrice(val(item,["unit_price","prezzo_unitario","prezzoUnitario"])),suppliedLabel=String(val(item,["unit_price_label","unit_label","prezzo_unitario_label","price_per_unit"])||item?.unit_price||"").toLocaleLowerCase("it");
+ if(Number.isFinite(supplied)&&supplied>0){const unit=suppliedLabel.includes("kg")?"kg":suppliedLabel.includes("/l")||suppliedLabel.includes("€/l")||suppliedLabel.includes("litro")?"l":suppliedLabel.includes("pezzo")||suppliedLabel.includes("/pz")||suppliedLabel.includes("pz")?"pz":"";if(unit)return {amount:1,unit,price:supplied}}
  const size=val(item,["size","format","formatted_size","weight","volume","quantity_description"]);
  const measure=parseUnitMeasure(size),price=parsePrice(val(item,["price_eur","price","offer_price","current_price","amount","bestPrice"]));
  if(!measure||price===null||price<=0||!Number.isFinite(price/measure.amount))return null;
