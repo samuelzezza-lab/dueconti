@@ -89,7 +89,7 @@ jobs:
           }
           if (!fs.existsSync('src/prezzi.html')) throw new Error('Alias legacy /prezzi mancante');
           for (const file of ['index.html','lista.html','offerte.html','supermercati.html','quanto-costa-il-piatto.html']) {
-            if (!fs.readFileSync('src/' + file, 'utf8').includes('src="/navigation.js"')) {
+            if (!fs.readFileSync('src/' + file, 'utf8').includes('src="/navigation.js?v=mobile-20261206-1"')) {
               throw new Error('Navigazione client non caricata in ' + file);
             }
           }
