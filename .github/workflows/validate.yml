@@ -472,5 +472,9 @@ jobs:
           if(!recipe.includes('prezzi:getItems(pricesData)')||recipe.includes('const catalog={offerte:offers,prezzi};'))throw new Error('Caricamento catalogo ricette non valido');
           if(!recipe.includes('["g","kg","ml","l","pz"]'))throw new Error('Ripristino delle unità di ricetta incompleto');
           if(!html.includes('<script src="/app.js" defer></script>'))throw new Error('La pagina ricetta non carica la navigazione condivisa');
-          console.log('Router SPA, form di ricerca, alias Worker e catalogo ricette: OK');
+          for(const token of ['pageMarkupCache','prefetchPage','apply();','window.scrollTo(0,0)'])if(!navigation.includes(token))throw new Error('Navigazione mobile rapida o prefetch mancante: '+token);
+          if(navigation.includes('document.startViewTransition'))throw new Error('La transizione animata blocca ancora il cambio schermata');
+          const mobileTheme=fs.readFileSync('src/theme.css','utf8');
+          for(const token of ['translate3d(0,0,0)','isolation:isolate','contain:layout paint style','safe-area-inset-bottom','overscroll-behavior-y:auto'])if(!mobileTheme.includes(token))throw new Error('Stabilità barra inferiore mobile mancante: '+token);
+          console.log('Router SPA, prefetch, cambio schermata immediato, barra mobile e catalogo ricette: OK');
           NODE
