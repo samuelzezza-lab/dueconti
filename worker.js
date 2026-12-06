@@ -852,13 +852,6 @@ export default {
         response = await env.ASSETS.fetch(request);
       }
     }
-    if (response.ok && (response.headers.get("content-type") || "").includes("text/html")) {
-      response = new HTMLRewriter().on("head", {
-        element(element) {
-          element.append('<script src="/navigation.js" defer></script>', { html: true });
-        }
-      }).transform(response);
-    }
     return secure(response);
   }
 };

@@ -62,7 +62,7 @@ jobs:
           test -s src/quanto-costa-il-piatto.html
           test -s src/piatto.js
           grep -q 'html_handling = "auto-trailing-slash"' wrangler.toml
-          grep -q 'run_worker_first = \["/api/\*"\]' wrangler.toml
+          grep -q 'run_worker_first = \["/api/\*", "/lista.html", "/supermercati.html", "/offerte.html", "/prezzi", "/prezzi.html"\]' wrangler.toml
           grep -q '/api/offers' src/app.js
           grep -q 'prezzinvista.it/api/v1/offers' worker.js
           grep -q 'assets.directory' README.md
@@ -82,6 +82,15 @@ jobs:
           for (const [workerAlias, navAlias] of aliases) {
             if (!worker.includes(workerAlias)) throw new Error('Alias Worker mancante: ' + workerAlias);
             if (!navigation.includes(navAlias)) throw new Error('Alias navigazione mancante: ' + navAlias);
+          }
+          const wrangler = fs.readFileSync('wrangler.toml', 'utf8');
+          for (const route of ['/lista.html','/supermercati.html','/offerte.html','/prezzi','/prezzi.html']) {
+            if (!wrangler.includes(route)) throw new Error('Route Worker non attivata: ' + route);
+          }
+          for (const file of ['index.html','lista.html','offerte.html','supermercati.html','quanto-costa-il-piatto.html']) {
+            if (!fs.readFileSync('src/' + file, 'utf8').includes('src="/navigation.js"')) {
+              throw new Error('Navigazione client non caricata in ' + file);
+            }
           }
           for (const page of ['lista.html','supermercati.html','offerte.html']) {
             if (!fs.existsSync('src/' + page)) throw new Error('Pagina principale mancante: ' + page);
