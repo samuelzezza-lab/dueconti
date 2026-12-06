@@ -18,7 +18,7 @@ function prefetchPage(value){
    if(!response.ok||!/^text\/html\b/i.test(response.headers.get("content-type")||""))throw new Error("Pagina non disponibile");
    return response.text();
   })
-  .catch(error=>{pageMarkupCache.delete(url.href);throw error});
+  .catch(()=>{pageMarkupCache.delete(url.href);return null});
  pageMarkupCache.set(url.href,task);
  while(pageMarkupCache.size>4)pageMarkupCache.delete(pageMarkupCache.keys().next().value);
 }
