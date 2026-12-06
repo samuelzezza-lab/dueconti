@@ -833,7 +833,25 @@ export default {
       if (request.method !== "GET") response = json({ error: "method_not_allowed" }, 405, { "Allow": "GET", "Cache-Control": "no-store" });
       else response = await offers(request);
     } else if (url.pathname.startsWith("/api/")) response = json({ error: "not_found" }, 404, { "Cache-Control": "no-store" });
-    else response = await env.ASSETS.fetch(request);
+    else {
+      // Normalize legacy page URLs before requesting static assets. This avoids
+      // relying on edge-level .html redirects for the app's primary sections.
+      const assetUrl = new URL(request.url);
+      const pageAliases = {
+        "/lista.html": "/lista",
+        "/supermercati.html": "/supermercati",
+        "/offerte.html": "/offerte",
+        "/prezzi": "/offerte",
+        "/prezzi.html": "/offerte"
+      };
+      const canonicalPath = pageAliases[assetUrl.pathname];
+      if (canonicalPath) {
+        assetUrl.pathname = canonicalPath;
+        response = await env.ASSETS.fetch(new Request(assetUrl.toString(), request));
+      } else {
+        response = await env.ASSETS.fetch(request);
+      }
+    }
     if (response.ok && (response.headers.get("content-type") || "").includes("text/html")) {
       response = new HTMLRewriter().on("head", {
         element(element) {
