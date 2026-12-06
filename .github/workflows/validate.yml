@@ -245,7 +245,7 @@ jobs:
           for (const feature of ['/api/offers?','/api/open-prices?','Offerta','Prezzo standard','Equivalente','Stima','Rientra nel budget','Fuori budget di']) if (!plateJs.includes(feature)) throw new Error('Ricerca prezzi e confronto budget incompleti: ' + feature);
           const privacy = contact.match(/<input[^>]*type="checkbox"[^>]*name="privacy"[^>]*>/);
           if (!privacy || /\bchecked\b/.test(privacy[0])) throw new Error('Il consenso privacy deve essere non preselezionato');
-          if (!contact.includes('id="contact-status"') || !compliance.includes('mailto:contatti@spesameno.it')) throw new Error('Modulo contatti o conferma email mancante');
+          if (!contact.includes('id="contact-status"') || !compliance.includes('mailto:prezzospesa@libero.it')) throw new Error('Modulo contatti o conferma email mancante');
           if (!compliance.includes('.cookie-preferences-trigger') || !compliance.includes('openSettings')) throw new Error('Gestione preferenze cookie mancante');
           for (const file of ['src/guide-prezzo-al-chilo.html','src/guide-spesa-settimanale.html','src/guide-discount-supermercati.html','src/guide-etichette-scadenze.html','src/consigli-faq.html']) {
             const html = read(file);
