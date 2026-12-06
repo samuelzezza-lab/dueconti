@@ -15,7 +15,7 @@ function prefetchPage(value){
  if(!isInternal(url)||url.pathname===location.pathname||pageMarkupCache.has(url.href))return;
  const task=fetch(url.href,{method:"GET",credentials:"same-origin",headers:{Accept:"text/html"}})
   .then(async response=>{
-   if(!response.ok||!/^text\\/html\\b/i.test(response.headers.get("content-type")||""))throw new Error("Pagina non disponibile");
+   if(!response.ok||!/^text\/html\b/i.test(response.headers.get("content-type")||""))throw new Error("Pagina non disponibile");
    return response.text();
   })
   .catch(error=>{pageMarkupCache.delete(url.href);throw error});
@@ -50,7 +50,7 @@ async function loadPage(url,{push=true,restoreScroll=false}={}){
   }
   if(!markup){
    const response=await fetch(target.href,{method:"GET",credentials:"same-origin",headers:{Accept:"text/html"},signal:controller.signal});
-   if(!response.ok||!/^text\\/html\\b/i.test(response.headers.get("content-type")||""))throw new Error("Pagina non disponibile");
+   if(!response.ok||!/^text\/html\b/i.test(response.headers.get("content-type")||""))throw new Error("Pagina non disponibile");
    const finalUrl=new URL(response.url||target.href);
    if(!isInternal(finalUrl))throw new Error("Destinazione esterna");
    markup=await response.text();
