@@ -195,3 +195,16 @@ h1,h2,h3,h4{font-family:var(--display)}
  .home-category-grid a{flex:0 0 auto!important;min-height:44px!important;padding:10px 14px!important;border-radius:999px!important;white-space:nowrap;font-size:14px!important;scroll-snap-align:start}
  .home-category-grid a span{flex:0 0 auto!important;font-size:14px!important}
 }
+
+/* ===== Direzione volantino: hero promozionale ===== */
+.photo-welcome{background:#ffd400!important;border:0!important;color:#111!important;position:relative;overflow:hidden;box-shadow:0 10px 30px rgba(17,17,17,.12)!important}
+.photo-welcome::before{content:"OFFERTE OGGI";position:absolute;right:18px;top:18px;z-index:1;width:92px;height:92px;border-radius:50%;background:#e30613;color:#fff;display:grid;place-items:center;text-align:center;font:900 12px/1.1 "DM Sans",system-ui,sans-serif;letter-spacing:.02em;transform:rotate(-8deg);box-shadow:0 6px 16px rgba(227,6,19,.35);padding:10px}
+.photo-welcome::after{content:"";position:absolute;right:-70px;bottom:-90px;width:240px;height:240px;border-radius:50%;background:#ffe45c;opacity:.7;pointer-events:none}
+.photo-welcome>*{position:relative;z-index:2}
+.photo-welcome .eyebrow{color:#111!important;background:transparent!important;letter-spacing:.14em!important}
+.photo-welcome h1{color:#111!important;font-weight:900!important;letter-spacing:-.025em!important}
+.photo-welcome h1 span{color:#e30613!important}
+.photo-welcome p{color:#3a3300!important;font-weight:600!important}
+.photo-welcome .date-chip{background:#111!important;color:#ffd400!important;border:0!important;font-weight:800!important;position:relative;z-index:2}
+@media (max-width:650px){.photo-welcome::before{width:76px;height:76px;font-size:10px;right:12px;top:12px}.photo-welcome h1{padding-right:70px}}
+@media (min-width:651px){.photo-welcome::before{top:auto!important;bottom:20px;right:24px;width:104px;height:104px;font-size:13px}}
