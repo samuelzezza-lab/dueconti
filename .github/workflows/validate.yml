@@ -66,6 +66,29 @@ jobs:
           grep -q '/api/offers' src/app.js
           grep -q 'prezzinvista.it/api/v1/offers' worker.js
           grep -q 'assets.directory' README.md
+      - name: Verifica alias delle pagine principali
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const worker = fs.readFileSync('worker.js', 'utf8');
+          const navigation = fs.readFileSync('src/navigation.js', 'utf8');
+          const aliases = [
+            ['"/lista.html": "/lista"', '"/lista.html":"/lista"'],
+            ['"/supermercati.html": "/supermercati"', '"/supermercati.html":"/supermercati"'],
+            ['"/offerte.html": "/offerte"', '"/offerte.html":"/offerte"'],
+            ['"/prezzi": "/offerte"', '"/prezzi":"/offerte"'],
+            ['"/prezzi.html": "/offerte"', '"/prezzi.html":"/offerte"']
+          ];
+          for (const [workerAlias, navAlias] of aliases) {
+            if (!worker.includes(workerAlias)) throw new Error('Alias Worker mancante: ' + workerAlias);
+            if (!navigation.includes(navAlias)) throw new Error('Alias navigazione mancante: ' + navAlias);
+          }
+          for (const page of ['lista.html','supermercati.html','offerte.html']) {
+            if (!fs.existsSync('src/' + page)) throw new Error('Pagina principale mancante: ' + page);
+          }
+          console.log('Alias URL delle pagine principali: OK');
+          NODE
+
       - name: Verifica link delle nuove sezioni
         run: |
           node <<'NODE'
