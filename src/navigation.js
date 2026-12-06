@@ -19,7 +19,10 @@ function announce(message){
 function isInternal(url){return url.origin===location.origin&&!url.pathname.startsWith("/api/")&&!url.pathname.includes("/cdn-cgi/")}
 async function loadPage(url,{push=true,restoreScroll=false}={}){
  const target=new URL(url,location.href);
- if(target.origin===location.origin&&["/offerte.html","/supermercati.html","/lista.html"].includes(target.pathname))target.pathname=target.pathname.slice(0,-5);
+ if(target.origin===location.origin){
+  const aliases={"/offerte.html":"/offerte","/supermercati.html":"/supermercati","/lista.html":"/lista","/prezzi":"/offerte","/prezzi.html":"/offerte"};
+  if(aliases[target.pathname])target.pathname=aliases[target.pathname];
+ }
  if(!isInternal(target))return false;
  if(controller)controller.abort();
  controller=new AbortController();
