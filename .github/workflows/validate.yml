@@ -476,5 +476,6 @@ jobs:
           if(navigation.includes('document.startViewTransition'))throw new Error('La transizione animata blocca ancora il cambio schermata');
           const mobileTheme=fs.readFileSync('src/theme.css','utf8');
           for(const token of ['translate3d(0,0,0)','isolation:isolate','contain:layout paint style','safe-area-inset-bottom','overscroll-behavior-y:auto'])if(!mobileTheme.includes(token))throw new Error('Stabilità barra inferiore mobile mancante: '+token);
+          if(!mobileTheme.includes('display:block!important;grid-template-columns:minmax(0,1fr)!important'))throw new Error('La griglia desktop lascia una colonna vuota su mobile');
           console.log('Router SPA, prefetch, cambio schermata immediato, barra mobile e catalogo ricette: OK');
           NODE
