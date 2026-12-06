@@ -466,9 +466,10 @@ jobs:
           if(!navigation.includes('history.pushState')||!navigation.includes('popstate')||!navigation.includes('credentials:"same-origin"'))throw new Error('Router SPA e ripristino cronologia mancanti');
           if(navigation.includes('location.reload')||navigation.includes('location.assign('))throw new Error('Il router contiene un reload o redirect interno');
           if(app.includes('location.href="/offerte.html?'))throw new Error('Ricerca interna ancora collegata a un full reload');
-          if(!worker.includes('new HTMLRewriter()')||!worker.includes('src="/navigation.js"'))throw new Error('Il Worker non abilita la navigazione su tutte le pagine HTML');
+          if(!worker.includes('pageAliases')||!worker.includes('"/lista.html": "/lista"')||!worker.includes('env.ASSETS.fetch(new Request(assetUrl.toString(), request))'))throw new Error('Il Worker non normalizza correttamente gli URL legacy');
+          for(const page of ['index.html','lista.html','offerte.html','supermercati.html','quanto-costa-il-piatto.html'])if(!fs.readFileSync('src/'+page,'utf8').includes('src="/navigation.js"'))throw new Error('Navigazione client mancante in '+page);
           if(!recipe.includes('prezzi:getItems(pricesData)')||recipe.includes('const catalog={offerte:offers,prezzi};'))throw new Error('Caricamento catalogo ricette non valido');
           if(!recipe.includes('["g","kg","ml","l","pz"]'))throw new Error('Ripristino delle unità di ricetta incompleto');
           if(!html.includes('<script src="/app.js" defer></script>'))throw new Error('La pagina ricetta non carica la navigazione condivisa');
-          console.log('Router SPA, form di ricerca, Worker HTMLRewriter e catalogo ricette: OK');
+          console.log('Router SPA, form di ricerca, alias Worker e catalogo ricette: OK');
           NODE
