@@ -259,7 +259,8 @@ h1,h2,h3,h4{font-family:var(--display)}
   overscroll-behavior-y:auto;
   -webkit-overflow-scrolling:touch;
  }
- .app-layout{min-height:100dvh;min-height:100vh}
+ .app-layout{display:block!important;grid-template-columns:minmax(0,1fr)!important;width:100%;min-height:100dvh;min-height:100vh}
+ .main-column{display:block;width:100%;max-width:100%;min-width:0}
  .sidebar{
   position:fixed!important;
   inset:auto 0 0 0!important;
