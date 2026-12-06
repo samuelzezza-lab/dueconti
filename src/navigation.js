@@ -3,6 +3,25 @@
 if(window.__prezzoSpesaNavigationInstalled)return;
 window.__prezzoSpesaNavigationInstalled=true;
 let sequence=0,controller=null;
+const pageMarkupCache=new Map();
+function normalizePageUrl(value){
+ const url=new URL(value,location.href);
+ const aliases={"/offerte.html":"/offerte","/supermercati.html":"/supermercati","/lista.html":"/lista","/prezzi":"/offerte","/prezzi.html":"/offerte"};
+ if(url.origin===location.origin&&aliases[url.pathname])url.pathname=aliases[url.pathname];
+ return url;
+}
+function prefetchPage(value){
+ const url=normalizePageUrl(value);
+ if(!isInternal(url)||url.pathname===location.pathname||pageMarkupCache.has(url.href))return;
+ const task=fetch(url.href,{method:"GET",credentials:"same-origin",headers:{Accept:"text/html"}})
+  .then(async response=>{
+   if(!response.ok||!/^text\\/html\\b/i.test(response.headers.get("content-type")||""))throw new Error("Pagina non disponibile");
+   return response.text();
+  })
+  .catch(error=>{pageMarkupCache.delete(url.href);throw error});
+ pageMarkupCache.set(url.href,task);
+ while(pageMarkupCache.size>4)pageMarkupCache.delete(pageMarkupCache.keys().next().value);
+}
 const stackKey="prezzospesa-spa-history-v1";
 let spaStack=[];
 try{spaStack=JSON.parse(sessionStorage.getItem(stackKey)||"[]")}catch{}
@@ -18,21 +37,25 @@ function announce(message){
 }
 function isInternal(url){return url.origin===location.origin&&!url.pathname.startsWith("/api/")&&!url.pathname.includes("/cdn-cgi/")}
 async function loadPage(url,{push=true,restoreScroll=false}={}){
- const target=new URL(url,location.href);
- if(target.origin===location.origin){
-  const aliases={"/offerte.html":"/offerte","/supermercati.html":"/supermercati","/lista.html":"/lista","/prezzi":"/offerte","/prezzi.html":"/offerte"};
-  if(aliases[target.pathname])target.pathname=aliases[target.pathname];
- }
+ const target=normalizePageUrl(url);
  if(!isInternal(target))return false;
  if(controller)controller.abort();
  controller=new AbortController();
  const current=++sequence;
  try{
-  const response=await fetch(target.href,{method:"GET",credentials:"same-origin",headers:{Accept:"text/html"},signal:controller.signal});
-  if(!response.ok||!/^text\/html\b/i.test(response.headers.get("content-type")||""))throw new Error("Pagina non disponibile");
-  const finalUrl=new URL(response.url||target.href);
-  if(!isInternal(finalUrl))throw new Error("Destinazione esterna");
-  const markup=await response.text();
+  let markup;
+  const cachedMarkup=pageMarkupCache.get(target.href);
+  if(cachedMarkup){
+   try{markup=await cachedMarkup;pageMarkupCache.delete(target.href)}catch{markup=null}
+  }
+  if(!markup){
+   const response=await fetch(target.href,{method:"GET",credentials:"same-origin",headers:{Accept:"text/html"},signal:controller.signal});
+   if(!response.ok||!/^text\\/html\\b/i.test(response.headers.get("content-type")||""))throw new Error("Pagina non disponibile");
+   const finalUrl=new URL(response.url||target.href);
+   if(!isInternal(finalUrl))throw new Error("Destinazione esterna");
+   markup=await response.text();
+  }
+  const finalUrl=target;
   const next=new DOMParser().parseFromString(markup,"text/html");
   if(!next.body||!next.querySelector("main"))throw new Error("Contenuto non valido");
   if(current!==sequence)return false;
@@ -59,8 +82,9 @@ async function loadPage(url,{push=true,restoreScroll=false}={}){
    const scrim=document.createElement("button");scrim.type="button";scrim.className="nav-scrim";scrim.setAttribute("aria-label","Chiudi il menu");document.body.append(scrim);
    if(push){history.pushState({spa:true},"",finalUrl.href);spaStack.push(finalUrl.pathname+finalUrl.search+finalUrl.hash);saveStack()}
   };
-  if(document.startViewTransition)await document.startViewTransition(apply).finished;else apply();
-  if(!restoreScroll)window.scrollTo({top:0,behavior:"instant"});
+  // Cambio immediato: niente animazione che blocca la schermata sui telefoni.
+  apply();
+  if(!restoreScroll)window.scrollTo(0,0);
   for(const src of [...new Set(scripts)]){
    if(current!==sequence)return false;
    await new Promise(resolve=>{
