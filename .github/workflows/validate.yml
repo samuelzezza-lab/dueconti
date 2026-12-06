@@ -87,6 +87,7 @@ jobs:
           for (const route of ['/lista.html','/supermercati.html','/offerte.html','/prezzi','/prezzi.html']) {
             if (!wrangler.includes(route)) throw new Error('Route Worker non attivata: ' + route);
           }
+          if (!fs.existsSync('src/prezzi.html')) throw new Error('Alias legacy /prezzi mancante');
           for (const file of ['index.html','lista.html','offerte.html','supermercati.html','quanto-costa-il-piatto.html']) {
             if (!fs.readFileSync('src/' + file, 'utf8').includes('src="/navigation.js"')) {
               throw new Error('Navigazione client non caricata in ' + file);
