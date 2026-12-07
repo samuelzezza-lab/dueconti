@@ -6,7 +6,6 @@ on:
       - "index.html"
       - "public/**"
       - "src/**"
-      - "articoli.json"
       - "dati-mercato.json"
       - "wrangler.toml"
       - "README.md"
@@ -23,19 +22,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Verifica asset statici e JSON
+      - name: Verifica asset statici e dati di mercato
         run: |
           test -s index.html
-          test -s articoli.json
           test -s dati-mercato.json
-          node -e "JSON.parse(require('fs').readFileSync('articoli.json','utf8'));JSON.parse(require('fs').readFileSync('dati-mercato.json','utf8'))"
-          node --check .github/scripts/aggiorna_news.mjs
+          test -s .github/scripts/aggiorna_dati.mjs
+          node -e "JSON.parse(require('fs').readFileSync('dati-mercato.json','utf8'))"
           node --check .github/scripts/aggiorna_dati.mjs
           node <<'NODE'
           const fs=require('fs');
           const html=fs.readFileSync('index.html','utf8');
-          for(const id of ['modulo-bollette','modulo-finanza','modulo-bonus','modulo-extra','modulo-cibo','modulo-agevolazioni','modulo-confronti','modulo-giornale']) if(!html.includes('id="'+id+'"')) throw Error('Scheda mancante: '+id);
-          if(!html.includes('fetch("./dati-mercato.json"')||!html.includes('fetch("./articoli.json"')) throw Error('Collegamento feed mancante');
+          for(const id of ['modulo-bollette','modulo-finanza','modulo-bonus','modulo-extra','modulo-cibo','modulo-agevolazioni','modulo-confronti']) if(!html.includes('id="'+id+'"')) throw Error('Scheda mancante: '+id);
+          if(html.includes('modulo-giornale')||html.includes('articoli.json')||html.includes('aggiorna_news')) throw Error('Il Giornale non è stato rimosso completamente');
+          if(!html.includes('fetch("./dati-mercato.json"')) throw Error('Collegamento dati di mercato mancante');
+          if((html.match(/PrezziInVista/g)||[]).length!==1) throw Error('PrezziInVista deve essere citata una sola volta');
           if(fs.readFileSync('src/index.html','utf8')!==html||fs.readFileSync('public/index.html','utf8')!==html) throw Error('Copie HTML non sincronizzate');
-          console.log('Preflight Cloudflare Pages: 8 schede, JSON, bot e copie HTML OK');
+          console.log('Preflight Cloudflare Pages: 7 modalità, dati di mercato e copie HTML OK');
           NODE
