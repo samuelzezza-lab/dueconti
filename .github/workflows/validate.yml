@@ -25,9 +25,9 @@ jobs:
           const fs=require('node:fs');
           const vm=require('node:vm');
           const html=fs.readFileSync('index.html','utf8');
-          const structural=html.replace(/<script\\b[\\s\\S]*?<\\/script>/gi,'').replace(/<style\\b[\\s\\S]*?<\\/style>/gi,'').replace(/<!--[\\s\\S]*?-->/g,'');
+          const structural=html.replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<style\b[\s\S]*?<\/style>/gi,'').replace(/<!--[\s\S]*?-->/g,'');
           const htmlStack=[],voidTags=new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
-          for(const match of structural.matchAll(/<\\/?([a-z][\\w:-]*)\\b[^>]*>/gi)){
+          for(const match of structural.matchAll(/<\/?([a-z][\w:-]*)\b[^>]*>/gi)){
             const token=match[0],tag=match[1].toLowerCase();
             if(token.startsWith('</')){const expected=htmlStack.pop();if(expected!==tag) throw Error('HTML non bilanciato: chiusura '+tag+', atteso '+expected);}
             else if(!voidTags.has(tag)&&!token.endsWith('/>')) htmlStack.push(tag);
