@@ -820,6 +820,16 @@ async function offers(request) {
 
 export default {
   async fetch(request, env) {
+    // PrezzoSpesa is intentionally offline while the domain is prepared for a new site.
+    // Return a completely empty white HTML document for every path and method.
+    return new Response("", {
+      status: 200,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow"
+      }
+    });
     const url = new URL(request.url);
     let response;
     if (url.pathname === "/api/stores" && request.method === "GET") response = await nearbyStores(request, env);
