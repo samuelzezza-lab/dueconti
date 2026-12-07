@@ -1,5 +1,4 @@
-(async () => {
-  if(window.__prezzoMapLibraryReady)await window.__prezzoMapLibraryReady;
+(() => {
   const mapRoot = document.getElementById("store-map");
   if (!mapRoot) return;
   const status = document.getElementById("stores-status");
@@ -436,4 +435,13 @@
   say("Scegli una città o usa la tua posizione, indica l'insegna e conferma.");
   const params=new URLSearchParams(location.search),requestedCity=params.get("city"),requestedBrand=params.get("brand");
   if(requestedBrand&&brandInput){brandInput.value=cleanText(requestedBrand,80);if(requestedCity){cityInput.value=cleanText(requestedCity,100);searchForm.requestSubmit();}else{say("Scegli una città per cercare "+brandInput.value+".");cityInput.focus();}}
+  if(window.__prezzoMapLibraryReady){
+    window.__prezzoMapLibraryReady.then(()=>{
+      if(!window.L)return;
+      if(!map)initMap(activePosition||{lat:42.5,lon:12.5});
+      if(!activePosition&&map)map.setZoom(5);
+      if(lastStores.length)renderStores(lastStores,{persist:false});
+      if(map)setTimeout(()=>map.invalidateSize(),120);
+    }).catch(()=>{});
+  }
 })();
