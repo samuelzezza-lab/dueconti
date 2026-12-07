@@ -243,13 +243,19 @@ document.querySelectorAll("[data-back-summary]").forEach(b=>b.addEventListener("
 document.getElementById("all-modules").addEventListener("change",e=>{if(e.target.checked){document.querySelectorAll(".module").forEach(m=>{m.hidden=false;m.classList.remove("hidden");m.setAttribute("aria-hidden","false")})}else selectModule(activeModule,false);save("rsi_all_modules",e.target.checked)});
 const cmpDefaults={"cmp-km":12000,"cmp-home":80,"cmp-ev-cons":17,"cmp-ice-cons":6.2,"cmp-home-price":.25,"cmp-public-price":.65,"cmp-fuel-price":1.8,"cmp-ev-extra":450,"cmp-ice-extra":850};
 const cmpFields=Object.keys(cmpDefaults);
+const cmpFuelDefaults={benzina:{name:"Benzina",price:1.8,consumption:6.2},gasolio:{name:"Gasolio",price:1.7,consumption:5.2},gpl:{name:"GPL",price:.75,consumption:8.5}};
+let marketValues={},fuelPriceManual=false;
 const cmpVal=id=>{const n=Number(document.getElementById(id).value);return Number.isFinite(n)?n:0};
 function calcCompare(){
  const km=Math.max(1000,Math.min(100000,cmpVal("cmp-km"))),home=Math.max(0,Math.min(100,cmpVal("cmp-home")))/100;
  const evKwh=km*Math.max(0,cmpVal("cmp-ev-cons"))/100;
  const avgKwh=cmpVal("cmp-home-price")*home+cmpVal("cmp-public-price")*(1-home);
  const ev=evKwh*avgKwh+cmpVal("cmp-ev-extra");
+ const fuelType=document.getElementById("cmp-fuel-type").value,fuelName=cmpFuelDefaults[fuelType]?.name||"Benzina";
  const ice=km*Math.max(0,cmpVal("cmp-ice-cons"))/100*cmpVal("cmp-fuel-price")+cmpVal("cmp-ice-extra");
+ document.getElementById("cmp-title").textContent="Auto Elettrica vs "+fuelName;
+ document.getElementById("cmp-thermal-total-label").textContent="Costo stimato auto "+fuelName.toLowerCase();
+ document.getElementById("cmp-thermal-100-label").textContent=fuelName+" · costo ogni 100 km";
  const fmt=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
  document.getElementById("cmp-ev-total").textContent=fmt(ev);
  document.getElementById("cmp-ice-total").textContent=fmt(ice);
@@ -257,19 +263,22 @@ function calcCompare(){
  document.getElementById("cmp-ev-100").textContent=fmt(ev/km*100);
  document.getElementById("cmp-ice-100").textContent=fmt(ice/km*100);
  document.getElementById("cmp-note").textContent=ice>=ev?"Con questi parametri l'elettrica costa meno nella gestione annuale, prima di considerare acquisto e svalutazione.":"Con questi parametri la benzina costa meno nella gestione annuale; verifica percorrenza, ricarica e prezzi effettivi.";
- save("rsi_compare_inputs",Object.fromEntries(cmpFields.map(id=>[id,document.getElementById(id).value])));
+ save("rsi_compare_inputs",Object.fromEntries(cmpFields.map(id=>[id,document.getElementById(id).value])));save("rsi_compare_fuel",document.getElementById("cmp-fuel-type").value);save("rsi_compare_fuel_price_manual",fuelPriceManual);
  return Math.max(0,ice-ev);
 }
 let compareAnnual=0;
 cmpFields.forEach(id=>document.getElementById(id).addEventListener("input",()=>{compareAnnual=calcCompare();all()}));
+function selectFuelType(type){if(!cmpFuelDefaults[type])return;document.getElementById("cmp-fuel-type").value=type;document.getElementById("cmp-ice-cons").value=cmpFuelDefaults[type].consumption;const live=marketValues[type]?.value;document.getElementById("cmp-fuel-price").value=Number.isFinite(Number(live))&&Number(live)>0?Number(live):cmpFuelDefaults[type].price;fuelPriceManual=false;compareAnnual=calcCompare();all()}
+document.getElementById("cmp-fuel-type").addEventListener("change",e=>selectFuelType(e.target.value));
+document.getElementById("cmp-fuel-price").addEventListener("input",()=>{fuelPriceManual=true;save("rsi_compare_fuel_price_manual",true)});
 document.getElementById("cmp-reset").addEventListener("click",()=>{Object.entries(cmpDefaults).forEach(([id,v])=>document.getElementById(id).value=v);compareAnnual=calcCompare();all()});
 async function loadMarket(){
  const status=document.getElementById("market-status"),stamp=document.getElementById("market-updated");
  try{
   const res=await fetch("./dati-mercato.json",{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);
-  const data=await res.json(),v=data.values||{};
+  const data=await res.json(),v=data.values||{};marketValues=v;
   const set=(id,obj)=>{if(obj&&Number.isFinite(Number(obj.value))&&Number(obj.value)>0)document.getElementById(id).value=Number(obj.value)};
-  set("cmp-fuel-price",v.benzina);
+  if(!fuelPriceManual){const selected=document.getElementById("cmp-fuel-type").value||"benzina";set("cmp-fuel-price",v[selected]);}
   if(v.colonnina?.value)set("cmp-public-price",v.colonnina);
   const date=data.updated_at?new Date(data.updated_at).toLocaleString("it-IT"):"data non disponibile";
   stamp.textContent="Ultimo aggiornamento: "+date+" · Fonte carburanti: "+(v.benzina?.source||"MIMIT")+" · energia: "+(v.pun?.source||"GME/ARERA")+". Puoi modificare tutti i prezzi.";
@@ -392,6 +401,7 @@ const originalResults=results;
 results=function(){originalResults();compareAnnual=calcCompare();all()};
 const savedCompare=load("rsi_compare_inputs",{});
 Object.entries({...cmpDefaults,...savedCompare}).forEach(([id,v])=>{if(document.getElementById(id))document.getElementById(id).value=v});
+document.getElementById("cmp-fuel-type").value=load("rsi_compare_fuel","benzina");fuelPriceManual=load("rsi_compare_fuel_price_manual",false);
 compareAnnual=calcCompare();renderCatalog();loadNews();loadMarket();selectModule(load("rsi_active_module","bollette"),false);
 </script>
 </body></html>
