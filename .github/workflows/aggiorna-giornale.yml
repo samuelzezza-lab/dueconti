@@ -1,0 +1,35 @@
+name: Aggiorna Giornale del Risparmio
+on:
+  schedule:
+    - cron: "25 5,11,17,23 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aggiorna-giornale
+  cancel-in-progress: false
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Aggiorna articoli RSS
+        run: node .github/scripts/aggiorna_news.mjs
+      - name: Commit solo se ci sono novità
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add articoli.json
+          if git diff --cached --quiet; then
+            echo "Nessuna modifica da pubblicare."
+          else
+            git commit -m "chore: aggiorna giornale del risparmio"
+            git push
+          fi
