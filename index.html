@@ -482,7 +482,7 @@ const catalogBases=[
 ["Acquisti","Ricondizionato vs nuovo","Prezzo, garanzia e durata residua","info"]
 ];
 const contexts=["profilo single","profilo coppia","famiglia di 3 persone","famiglia di 4 persone","uso occasionale","uso quotidiano","percorrenza 5.000 km/anno","percorrenza 10.000 km/anno","percorrenza 20.000 km/anno","orizzonte 5 anni"];
-let catalogItems=catalogBases.flatMap((b,i)=>contexts.map((c,j)=>({id:i+"-"+j,category:({"Trasporti":"Auto & Mobilità","Casa & Energia":"Casa & Energia","Finanza":"Banca & Carte","Spesa & Consumi":"Spesa & Casa","Telefonia & Digitale":"Abbonamenti & Servizi","Tempo libero":"Abbonamenti & Servizi","Servizi":"Abbonamenti & Servizi","Acquisti":"Spesa & Casa"})[b[0]]||"Abbonamenti & Servizi",title:b[1]+" · "+c,description:b[2],sim:b[3],rank:i*10+j})));
+let catalogItems=catalogBases.flatMap((b,i)=>contexts.map((c,j)=>({id:i+"-"+j,category:({"Trasporti":"Auto & Mobilità","Casa & Energia":"Casa & Energia","Finanza":"Banca & Carte","Spesa & Consumi":"Spesa & Casa","Telefonia & Digitale":"Abbonamenti & Servizi","Tempo libero":"Abbonamenti & Servizi","Servizi":"Abbonamenti & Servizi","Acquisti":"Spesa & Casa"})[b[0]]||"Abbonamenti & Servizi",title:b[1]+" · "+c,description:b[2],sim:b[3],rank:i*10+j}))).slice(0,500);
 let catalogPage=0,catalogFiltered=[];
 function renderCatalog(){
  const q=document.getElementById("catalog-search").value.trim().toLocaleLowerCase("it"),cat=document.getElementById("catalog-category").value,sort=document.getElementById("catalog-sort").value;
