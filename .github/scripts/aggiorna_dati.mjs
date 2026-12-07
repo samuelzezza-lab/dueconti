@@ -19,6 +19,56 @@ const values = { ...(previous.values || {}) };
 const valid = (n, min, max) => Number.isFinite(n) && n >= min && n <= max;
 const median = xs => { const a = xs.slice().sort((x,y)=>x-y), m=Math.floor(a.length/2); return a.length%2?a[m]:(a[m-1]+a[m])/2; };
 
+function parseCsvRow(line) {
+  const cells=[]; let value="", quoted=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch==='"' && line[i+1]==='"' && quoted){value+='"';i++;}
+    else if(ch==='"') quoted=!quoted;
+    else if(ch==="," && !quoted){cells.push(value);value="";}
+    else value+=ch;
+  }
+  cells.push(value); return cells;
+}
+let fuelFeedLoaded=false;
+try {
+  const response=await fetch("https://optenergy.it/dati/carburanti-italia-giornaliero.csv",{
+    headers:{accept:"text/csv,text/plain","user-agent":"RisparmioSubitoItaliaMarketBot/1.0"},
+    signal:AbortSignal.timeout(25000)
+  });
+  if(!response.ok) throw new Error("CSV carburanti HTTP "+response.status);
+  const csv=await response.text();
+  const lines=csv.trim().split(/\r?\n/);
+  const header=parseCsvRow(lines.shift()).map(x=>x.trim().toLowerCase());
+  const ix={date:header.indexOf("giorno"),fuel:header.indexOf("carburante"),median:header.indexOf("mediana"),unit:header.indexOf("unita")};
+  if(Object.values(ix).some(n=>n<0)) throw new Error("Intestazioni CSV non riconosciute");
+  const latest={};
+  const mapping={benzina:"benzina_self",gasolio:"gasolio_self",gpl:"gpl_servito"};
+  for(const line of lines){
+    const row=parseCsvRow(line);
+    const day=row[ix.date],fuel=row[ix.fuel],price=Number(String(row[ix.median]).replace(",","."));
+    if(!day || !valid(price,.2,4.5)) continue;
+    for(const [key,expected] of Object.entries(mapping)){
+      if(fuel!==expected) continue;
+      if(!latest[key] || day>latest[key].date) latest[key]={date:day,value:price,unit:row[ix.unit]};
+    }
+  }
+  for(const [key,item] of Object.entries(latest)){
+    const age=(Date.now()-new Date(item.date+"T12:00:00Z").getTime())/86400000;
+    if(!Number.isFinite(age)||age>7||age< -1) continue;
+    values[key]={value:Number(item.value.toFixed(3)),previous_value:values[key]?.value==null?null:Number(values[key].value),
+      unit:"€/L",source:"Elaborazione OptEnergy su dati MIMIT · IODL 2.0",
+      source_url:"https://optenergy.it/dati/",official_source_url:"https://carburanti.mise.gov.it/OssPrezziSearch/",
+      observations:null,updated_at:item.date,status:"ok",
+      method:"Mediana nazionale giornaliera aggregata da dati MIMIT; serie elaborata da OptEnergy, non pubblicazione ufficiale del Ministero."};
+  }
+  fuelFeedLoaded=Object.keys(latest).filter(k=>values[k]?.status==="ok").length>=2;
+  console.log("CSV giornaliero carburanti: ",Object.keys(latest).filter(k=>values[k]?.status==="ok").join(", ")||"nessun dato recente");
+} catch(error) {
+  console.warn("CSV aggregato non disponibile; provo l'endpoint MIMIT:",error.message);
+}
+
+
 function collectFuelRows(data, out = []) {
   if (!data || typeof data !== "object") return out;
   if (Array.isArray(data)) { for (const x of data) collectFuelRows(x, out); return out; }
@@ -39,6 +89,7 @@ async function fetchFuelRegion(region, fuel) {
   const json = await response.json();
   return collectFuelRows(json);
 }
+if (!fuelFeedLoaded) {
 for (const fuel of FUEL_TYPES) {
   const prices = [];
   for (const region of REGIONS) {
@@ -62,6 +113,7 @@ for (const fuel of FUEL_TYPES) {
     console.warn("Campione insufficiente per", fuel.label, ":", prices.length, "prezzi; mantengo il valore precedente.");
     if (values[fuel.key]) values[fuel.key] = { ...values[fuel.key], status: "stale" };
   }
+}
 }
 try {
   const response = await fetch(ENERGY_URL, { headers: { accept: "application/json", "user-agent": "RisparmioSubitoItaliaMarketBot/1.0" }, signal: AbortSignal.timeout(15000) });
