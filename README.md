@@ -21,7 +21,7 @@ L'applicazione comprende sette modalità: Bollette, Finanza, Bonus, Extra, Cibo,
 
 ## File principali
 
-- `index.html`: applicazione completa con sette modalità, dashboard, preset, confronti, catalogo da 500 voci e filtri offerte per città/insegna.
+- `index.html`: applicazione completa con sette modalità, dashboard, preset, confronti, catalogo di almeno 50 agevolazioni ufficiali e locali, 500 confronti in una sola pagina e filtri offerte per città/insegna.
 - `src/index.html` e `public/index.html`: copie sincronizzate dell'applicazione.
 - `dati-mercato.json`: snapshot validato dei dati di mercato.
 - `.github/scripts/aggiorna_dati.mjs`: aggiornamento e validazione di carburanti, PUN e PSV.
@@ -41,4 +41,4 @@ Sono inoltre indicate le fonti istituzionali ARERA, AGCOM, INPS, Agenzia delle E
 
 ## Note sui calcoli
 
-I valori dei simulatori sono ipotesi modificabili e non costituiscono preventivi, consulenza o riconoscimento automatico di bonus. I prezzi del mercato all'ingrosso non vengono confusi con le tariffe applicate ai clienti finali. Le schede informative del catalogo comparazioni non sono tutte simulatori: il confronto auto elettrica/benzina è quello attualmente parametrico.
+Il cruscotto non somma risparmi presunti: senza dati personali verificabili mostra 0 €. Le agevolazioni mostrano requisiti e importi ufficiali di riferimento, ma non stimano un diritto personale senza tutti i dati necessari. I confronti richiedono consumi e prezzi inseriti dall'utente; i prezzi di mercato sono usati solo se aggiornati e verificati. Il PUN/PSV all'ingrosso non viene trattato come tariffa domestica.
