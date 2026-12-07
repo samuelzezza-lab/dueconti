@@ -15,12 +15,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Verifica sintassi dei bot e JSON
+      - name: Verifica sintassi del bot e JSON di mercato
         run: |
-          node --check .github/scripts/aggiorna_news.mjs
           node --check .github/scripts/aggiorna_dati.mjs
-          node -e "JSON.parse(require('fs').readFileSync('articoli.json','utf8'));JSON.parse(require('fs').readFileSync('dati-mercato.json','utf8'))"
-      - name: Verifica HTML, otto schede, script e copie statiche
+          node -e "JSON.parse(require('fs').readFileSync('dati-mercato.json','utf8'))"
+      - name: Verifica HTML, sette modalità, script e copie statiche
         run: |
           node <<'NODE'
           const fs=require('node:fs');
@@ -30,17 +29,21 @@ jobs:
           const ids=[...html.matchAll(/\bid=["']([^"']+)["']/g)].map(x=>x[1]);
           const dup=ids.filter((id,i)=>ids.indexOf(id)!==i);
           if(dup.length) throw Error('ID HTML duplicati: '+[...new Set(dup)].join(', '));
-          for(const id of ['modulo-bollette','modulo-finanza','modulo-bonus','modulo-extra','modulo-cibo','modulo-agevolazioni','modulo-confronti','modulo-giornale']) if(!html.includes('id="'+id+'"')) throw Error('Scheda mancante: '+id);
-          for(const feature of ['Mostra tutte le schede','Copia Piano','Condividi su WhatsApp','Stampa / Salva PDF','PrezziInVista','catalogBases','contexts','fetch("./articoli.json"','fetch("./dati-mercato.json"']) if(!html.includes(feature)) throw Error('Funzione/requisito mancante: '+feature);
+          for(const id of ['modulo-bollette','modulo-finanza','modulo-bonus','modulo-extra','modulo-cibo','modulo-agevolazioni','modulo-confronti']) if(!html.includes('id="'+id+'"')) throw Error('Scheda mancante: '+id);
+          for(const forbidden of ['modulo-giornale','articoli.json','aggiorna_news','data-tab="giornale"','data-mobile="giornale"']) if(html.includes(forbidden)) throw Error('Riferimento Giornale residuo: '+forbidden);
+          for(const feature of ['id="offer-city"','id="offer-results-count"','Azzera filtri città/supermercato','+ Lista Spesa','Vai all’Offerta','previousModule','historyStack','data-back-module','data-open-sources','Fonti &amp; Metodo','PrezziInVista','catalogBases','contexts','fetch("./dati-mercato.json"']) if(!html.includes(feature)) throw Error('Funzione/requisito mancante: '+feature);
+          if((html.match(/PrezziInVista/g)||[]).length!==1) throw Error('PrezziInVista deve comparire una sola volta');
           const scripts=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)];
           let parsed=0;
           for(const [,attrs,body] of scripts){if((attrs||'').includes('application/ld+json'))continue;new vm.Script(body);parsed++;}
           if(parsed<2) throw Error('Script applicativi non trovati');
-          console.log('HTML, otto schede, navigazione, JSON, bot, 500 comparazioni e script JS: OK');
+          const bases=html.match(/const catalogBases=\[([\s\S]*?)\n\];/);
+          const contexts=html.match(/const contexts=\[([^\]]+)\]/);
+          if(!bases||!contexts) throw Error('Catalogo comparazioni non trovato');
+          console.log('HTML, 7 modalità, navigazione, filtri, 500 confronti, JSON e script JS: OK');
           NODE
       - name: Verifica configurazione Cloudflare Pages
         run: |
-          grep -q '^pages_build_output_dir = "\."$' wrangler.toml
+          grep -q '^pages_build_output_dir = "\\."$' wrangler.toml
           test -s index.html
-          test -s articoli.json
           test -s dati-mercato.json
