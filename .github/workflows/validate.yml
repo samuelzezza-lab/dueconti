@@ -33,7 +33,7 @@ jobs:
           for (const id of ['modulo-bollette','modulo-finanza','modulo-bonus','modulo-extra','modulo-cibo','fonti','newsletter-form','shopping-modal','offers-modal','tesoretto']) {
             if (!html.includes('id="' + id + '"')) throw new Error('Sezione mancante: ' + id);
           }
-          for (const feature of ['window.APP_CONFIG','function safe(','function esc(','function annuity(','function bollette(','function finanza(','function bonus(','function renderOffers(','function renderCart(','Copia Piano','Esporta JSON per GitHub','Copia per WhatsApp','Azzera filtri']) {
+          for (const feature of ['window.APP_CONFIG','function toSafeNumber(','function esc(','function annuity(','function bollette(','function finanza(','function bonus(','function renderOffers(','function renderCart(','Copia Piano','Esporta JSON per GitHub','Copia per WhatsApp','Azzera filtri']) {
             if (!html.includes(feature)) throw new Error('Funzione o requisito mancante: ' + feature);
           }
           if ((html.match(/id:"(?:olio|caffe|pasta|tonno|latte|passata|detersivo|antispreco)"/g) || []).length < 8) throw new Error('Offerte dimostrative insufficienti');
