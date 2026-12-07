@@ -262,7 +262,7 @@ function calcCompare(){
  document.getElementById("cmp-saving").textContent=(ice>=ev?"+ ":"− ")+fmt(Math.abs(ice-ev));
  document.getElementById("cmp-ev-100").textContent=fmt(ev/km*100);
  document.getElementById("cmp-ice-100").textContent=fmt(ice/km*100);
- document.getElementById("cmp-note").textContent=ice>=ev?"Con questi parametri l'elettrica costa meno nella gestione annuale, prima di considerare acquisto e svalutazione.":"Con questi parametri la benzina costa meno nella gestione annuale; verifica percorrenza, ricarica e prezzi effettivi.";
+ document.getElementById("cmp-note").textContent=ice>=ev?"Con questi parametri l'elettrica costa meno nella gestione annuale, prima di considerare acquisto e svalutazione.":"Con questi parametri "+fuelName.toLowerCase()+" costa meno nella gestione annuale; verifica percorrenza, ricarica e prezzi effettivi.";
  save("rsi_compare_inputs",Object.fromEntries(cmpFields.map(id=>[id,document.getElementById(id).value])));save("rsi_compare_fuel",document.getElementById("cmp-fuel-type").value);save("rsi_compare_fuel_price_manual",fuelPriceManual);
  return Math.max(0,ice-ev);
 }
@@ -271,7 +271,7 @@ cmpFields.forEach(id=>document.getElementById(id).addEventListener("input",()=>{
 function selectFuelType(type){if(!cmpFuelDefaults[type])return;document.getElementById("cmp-fuel-type").value=type;document.getElementById("cmp-ice-cons").value=cmpFuelDefaults[type].consumption;const live=marketValues[type]?.value;document.getElementById("cmp-fuel-price").value=Number.isFinite(Number(live))&&Number(live)>0?Number(live):cmpFuelDefaults[type].price;fuelPriceManual=false;compareAnnual=calcCompare();all()}
 document.getElementById("cmp-fuel-type").addEventListener("change",e=>selectFuelType(e.target.value));
 document.getElementById("cmp-fuel-price").addEventListener("input",()=>{fuelPriceManual=true;save("rsi_compare_fuel_price_manual",true)});
-document.getElementById("cmp-reset").addEventListener("click",()=>{Object.entries(cmpDefaults).forEach(([id,v])=>document.getElementById(id).value=v);compareAnnual=calcCompare();all()});
+document.getElementById("cmp-reset").addEventListener("click",()=>{Object.entries(cmpDefaults).forEach(([id,v])=>document.getElementById(id).value=v);document.getElementById("cmp-fuel-type").value="benzina";fuelPriceManual=false;const live=marketValues.benzina?.value;if(Number.isFinite(Number(live))&&Number(live)>0)document.getElementById("cmp-fuel-price").value=Number(live);compareAnnual=calcCompare();all()});
 async function loadMarket(){
  const status=document.getElementById("market-status"),stamp=document.getElementById("market-updated");
  try{
@@ -288,7 +288,7 @@ async function loadMarket(){
 }
 document.getElementById("cmp-market-refresh").addEventListener("click",loadMarket);
 const catalogBases=[
-["Trasporti","Auto elettrica vs auto benzina","Costo energia/carburante, manutenzione e percorrenza annua","ev"],
+["Trasporti","Auto elettrica vs auto benzina","Costo energia/carburante, manutenzione e percorrenza annua","benzina"],
 ["Trasporti","Auto elettrica vs auto diesel","Costo di ricarica e gasolio per chilometraggio annuo","gasolio"],
 ["Trasporti","Auto elettrica vs GPL","Costo di ricarica e GPL per chilometraggio annuo","gpl"],
 ["Trasporti","Auto ibrida vs benzina","Consumi reali, manutenzione e uso urbano","info"],
