@@ -288,3 +288,18 @@ h1,h2,h3,h4{font-family:var(--display)}
  .side-link::after{font-size:9px}
  .side-link>span{font-size:18px!important}
 }
+/* Desktop: navigazione su una sola riga da 961px in su (etichette e spazi più stretti sotto 1100px); sotto 960px va a tutta larghezza su due righe */
+@media (min-width:1001px){
+ .side-nav{flex-wrap:nowrap!important;gap:2px!important}
+ .side-nav .side-link{white-space:nowrap;flex:0 0 auto}
+}
+@media (min-width:1001px) and (max-width:1100px){
+ .side-nav .side-link{font-size:12px!important;padding-inline:5px!important;gap:4px!important}
+ .side-nav .side-link>span[aria-hidden="true"]{display:none}
+ .sidebar{gap:10px!important}
+}
+@media (min-width:901px) and (max-width:1000px){
+ .sidebar{flex-wrap:wrap;row-gap:10px}
+ .side-nav{flex:0 0 100%;width:100%;justify-content:center;flex-wrap:wrap!important;gap:4px!important}
+ .side-nav .side-link{font-size:12.5px!important;padding-inline:9px!important}
+}
