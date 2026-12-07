@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 const OUTPUT = new URL("../../dati-mercato.json", import.meta.url);
-const MIMIT_URL = process.env.MIMIT_CARBURANTI_URL || "https://carburanti.mise.gov.it/ospzSearch/ricerca/localita";
+const MIMIT_URL = process.env.MIMIT_CARBURANTI_URL || "https://carburanti.mise.gov.it/OssPrezziSearch/ricerca/localita";
 const ENERGY_URL = process.env.ENERGY_INDEX_URL || "https://energyindex.it/api/v1/today";
 const REGIONS = Array.from({ length: 20 }, (_, i) => i + 1);
 const FUEL_TYPES = [
@@ -85,7 +85,7 @@ const successCount = Object.values(values).filter(x => x?.status === "ok").lengt
 const output = {
   schema_version: 1,
   updated_at: now,
-  status: successCount ? "ok" : "stale",
+  status: successCount === Object.keys(values).length ? "ok" : successCount ? "partial" : "stale",
   note: "Valori di mercato indicativi. Prezzi carburanti da comunicazioni MIMIT; indici PUN/PSV tramite API pubblica Energy Index con attribuzione GME. Il PUN/PSV non è la tariffa finale al cliente.",
   values
 };
