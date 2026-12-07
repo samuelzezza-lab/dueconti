@@ -36,5 +36,6 @@ jobs:
             echo "Nessuna modifica da pubblicare."
           else
             git commit -m "chore: aggiorna giornale del risparmio"
+            git pull --rebase origin main
             git push
           fi
