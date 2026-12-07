@@ -40,13 +40,13 @@ jobs:
           const bases=html.match(/const catalogBases=\[([\s\S]*?)\n\];/);
           const contexts=html.match(/const contexts=\[([^\]]+)\]/);
           if(!bases||!contexts) throw Error('Catalogo comparazioni non trovato');
-          const ageStart=html.indexOf('const COSA_ITEMS=['),ageEnd=html.indexOf('\\n];\\nfunction ageBand',ageStart);
+          const ageStart=html.indexOf('const COSA_ITEMS=['),ageEnd=html.indexOf('function ageBand',ageStart);
           if(ageStart<0||ageEnd<0) throw Error('Catalogo agevolazioni assente');
           const ageBlock=html.slice(ageStart,ageEnd),ageIds=ageBlock.split('C("').slice(1).map(x=>x.split('"')[0]);
           if(ageIds.length<50||new Set(ageIds).size!==ageIds.length) throw Error('Catalogo agevolazioni: servono almeno 50 ID unici');
           for(const field of ['stimaAnnua:null','stimaTesto','requisiti','comeRichiederla','noteRegole','etaMin','etaMax','iseeMax','profili','tag']) if(!html.includes(field)) throw Error('Campo catalogo mancante: '+field);
           if(!html.includes('id="cosaEta-range" type="range" min="0" max="95"')||!html.includes('id="cosaAmbito"')||!html.includes('id="cosaFragilita"')) throw Error('Filtri età o agevolazioni incompleti');
-          const baseCount=bases[1].split('\\n').filter(line=>line.trim().startsWith('[')).length,ctxCount=vm.runInNewContext('['+contexts[1]+']').length;
+          const baseCount=bases[1].split(String.fromCharCode(10)).filter(line=>line.trim().startsWith('[')).length,ctxCount=vm.runInNewContext('['+contexts[1]+']').length;
           if(Math.min(baseCount*ctxCount,500)!==500||!html.includes('.slice(0,500)')) throw Error('Il catalogo confronti deve contenere 500 voci in una sola pagina');
           if(html.includes('catalog-prev')||html.includes('catalog-next')||html.includes('Pagina 1 di 17')) throw Error('Paginazione confronti ancora presente');
           if(!html.includes('const cmpDefaults={"cmp-km":""')||!html.includes('Nessun beneficio monetario sommato automaticamente')||!html.includes('Dato da inserire')) throw Error('Regola zero stime non rispettata');

@@ -36,7 +36,7 @@ jobs:
           if(html.includes('modulo-giornale')||html.includes('articoli.json')||html.includes('aggiorna_news')) throw Error('Il Giornale non è stato rimosso completamente');
           if(!html.includes('fetch("./dati-mercato.json"')) throw Error('Collegamento dati di mercato mancante');
           if((html.match(/PrezziInVista/g)||[]).length!==1) throw Error('PrezziInVista deve essere citata una sola volta');
-          const a=html.indexOf('const COSA_ITEMS=['),b=html.indexOf('\\n];\\nfunction ageBand',a);
+          const a=html.indexOf('const COSA_ITEMS=['),b=html.indexOf('function ageBand',a);
           const ageBlock=html.slice(a,b),ageIds=ageBlock.split('C("').slice(1).map(x=>x.split('"')[0]);
           if(ageIds.length<50||new Set(ageIds).size!==ageIds.length) throw Error('Catalogo agevolazioni incompleto o con ID duplicati');
           if(!html.includes('stimaAnnua:null')||!html.includes('id="cosaEta-range" type="range" min="0" max="95"')) throw Error('Dati agevolazioni non strutturati o filtro età mancante');
