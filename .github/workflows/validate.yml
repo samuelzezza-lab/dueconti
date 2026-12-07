@@ -44,6 +44,6 @@ jobs:
           NODE
       - name: Verifica configurazione Cloudflare Pages
         run: |
-          grep -q '^pages_build_output_dir = "\\."$' wrangler.toml
+          grep -Fq 'pages_build_output_dir = "."' wrangler.toml
           test -s index.html
           test -s dati-mercato.json
