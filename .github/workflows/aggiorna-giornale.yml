@@ -36,6 +36,12 @@ jobs:
             echo "Nessuna modifica da pubblicare."
           else
             git commit -m "chore: aggiorna giornale del risparmio"
-            git pull --rebase origin main
-            git push
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              git rebase origin/main
+              if git push origin HEAD:main; then exit 0; fi
+              sleep 2
+            done
+            echo "Push RSS non riuscito dopo 5 tentativi."
+            exit 1
           fi
