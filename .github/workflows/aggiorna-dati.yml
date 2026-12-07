@@ -1,5 +1,10 @@
 name: Aggiorna Dati Reali di Mercato
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/scripts/aggiorna_dati.mjs"
+      - ".github/workflows/aggiorna-dati.yml"
   schedule:
     - cron: "10 */6 * * *"
   workflow_dispatch:
