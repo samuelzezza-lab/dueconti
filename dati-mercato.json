@@ -53,7 +53,7 @@
     "psv": {
       "value": 0.09207,
       "previous_value": 0.09207,
-      "unit": "€/Smc",
+      "unit": "€/kWh",
       "source": "GME via Energy Index (API pubblica)",
       "source_url": "https://energyindex.it/it/api",
       "updated_at": "2026-12-07",
