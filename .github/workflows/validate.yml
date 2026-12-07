@@ -308,7 +308,7 @@ jobs:
           for (const feature of ['.store-skeleton','store-skeleton-shimmer']) {
             if (!read('src/style.css').includes(feature)) throw new Error('Skeleton caricamento mappa mancante: ' + feature);
           }
-          if (!storePage.includes('leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js') || !storePage.includes('MarkerCluster.Default.css')) throw new Error('Asset Leaflet MarkerCluster mancanti');
+          const mapLoader = read('src/map-loader.js'); if (!mapLoader.includes('leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js') || !mapLoader.includes('MarkerCluster.Default.css')) throw new Error('Fallback Leaflet MarkerCluster mancanti');
           if (!compliance.includes('body{padding-top:68px!important}') || !compliance.includes('position:fixed;top:12px;left:12px;z-index:1001')) throw new Error('Fascia superiore e pulsante Indietro non allineati');
           const mapLoader=read('src/map-loader.js');
           for(const feature of ['cdn.jsdelivr.net/npm/leaflet@1.9.4','cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4','window.__prezzoMapLibraryReady'])if(!mapLoader.includes(feature))throw new Error('Fallback libreria mappa mancante: '+feature);
