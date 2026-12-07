@@ -42,7 +42,7 @@ function categoryFor(text) {
   return ["Economia", "confronti"];
 }
 function extractItems(xml, feedUrl) {
-  const blocks = [...xml.matchAll(/<(item|entry)(?:\\s[^>]*)?>([\\s\\S]*?)<\\/\\1>/gi)].map(x => x[2]);
+  const blocks = [...xml.matchAll(/<(item|entry)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/gi)].map(x => x[2]);
   return blocks.map(block => {
     const title = clean(tag(block, "title"));
     let link = clean(tag(block, "link"));
