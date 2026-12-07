@@ -31,7 +31,7 @@ I bot committano i JSON solo quando cambiano i dati; prima del push fanno rebase
 ## Fonti e trasparenza
 
 - **Carburanti:** mediane giornaliere pubblicate da OptEnergy, elaborate sui dati aperti MIMIT (IODL 2.0). È un'elaborazione indipendente, non una pubblicazione ufficiale del Ministero. Fonte: [OptEnergy — dati aperti](https://optenergy.it/dati/) e [MIMIT — Osservaprezzi](https://carburanti.mise.gov.it/OssPrezziSearch/).
-- **Energia:** PUN e PSV tramite API pubblica Energy Index, con attribuzione della fonte GME. Il PUN/PSV sono indici all'ingrosso, non tariffe finali domestiche. Fonte: [Energy Index API](https://energyindex.it/it/api), [GME](https://gme.mercatoelettrico.org/it-it/Home) e [ARERA](https://www.arera.it/).
+- **Energia:** PUN e PSV tramite API pubblica Energy Index, con attribuzione della fonte GME. Il PUN/PSV sono indici all'ingrosso, non tariffe finali domestiche. Il riuso dei dati GME resta soggetto alle condizioni del GME: per un impiego commerciale/monetizzato va verificata l'eventuale autorizzazione richiesta. Fonte: [Energy Index API](https://energyindex.it/it/api), [GME](https://gme.mercatoelettrico.org/it-it/Home) e [ARERA](https://www.arera.it/).
 - **Notizie:** feed RSS pubblici; ogni scheda rimanda alla fonte originale. Il Giornale usa guide locali di riserva se i feed non sono raggiungibili e non presenta le guide come notizie in tempo reale.
 - **Offerte supermercati:** PrezziInVista è citata come fonte gratuita di riferimento. Non viene simulata né dichiarata alcuna integrazione API con PrezziInVista.
 
