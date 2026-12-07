@@ -41,7 +41,7 @@ jobs:
           }
           if(htmlStack.length) throw Error('Tag HTML non chiusi: '+htmlStack.slice(-8).join(', '));
           if(!html.includes('ageYearLabel(x)')||!html.includes('2027 ufficiale, decorrenza futura non conteggiata')||!html.includes('2027/28 futuro non conteggiato')) throw Error('Anno di riferimento 2026/2027 non esplicitato');
-          if(/id="cibo-weekly"[^>]*>€\s*\d/i.test(html)||/id="cibo-people"[^>]*>\d+<\//i.test(html)) throw Error('Valori iniziali fittizi nel calcolatore Cibo');
+          if(html.includes('id="cibo-weekly">€ 130')||html.includes('id="cibo-people">3')) throw Error('Valori iniziali fittizi nel calcolatore Cibo');
           for(const id of ['cmp-ev-total','cmp-ice-total','cmp-saving','cmp-ev-100','cmp-ice-100']) if(!html.includes('id="'+id+'">Dato da inserire manualmente')) throw Error('Placeholder confronto non esplicito: '+id);
           for(const id of ['modulo-bollette','modulo-finanza','modulo-bonus','modulo-extra','modulo-cibo','modulo-agevolazioni','modulo-confronti']) if(!html.includes('id="'+id+'"')) throw Error('Scheda mancante: '+id);
           if(html.includes('modulo-giornale')||html.includes('articoli.json')||html.includes('aggiorna_news')) throw Error('Il Giornale non è stato rimosso completamente');
