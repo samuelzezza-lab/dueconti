@@ -289,7 +289,8 @@ async function loadMarket(){
 document.getElementById("cmp-market-refresh").addEventListener("click",loadMarket);
 const catalogBases=[
 ["Trasporti","Auto elettrica vs auto benzina","Costo energia/carburante, manutenzione e percorrenza annua","ev"],
-["Trasporti","Auto elettrica vs auto diesel","Costo di ricarica e gasolio per chilometraggio annuo","ev"],
+["Trasporti","Auto elettrica vs auto diesel","Costo di ricarica e gasolio per chilometraggio annuo","gasolio"],
+["Trasporti","Auto elettrica vs GPL","Costo di ricarica e GPL per chilometraggio annuo","gpl"],
 ["Trasporti","Auto ibrida vs benzina","Consumi reali, manutenzione e uso urbano","info"],
 ["Trasporti","Auto GPL vs benzina","Costo carburante, impianto e manutenzione","info"],
 ["Trasporti","Auto nuova vs usata","Prezzo, svalutazione, garanzia e manutenzione","info"],
@@ -351,12 +352,12 @@ function renderCatalog(){
  const pages=Math.max(1,Math.ceil(catalogFiltered.length/30));catalogPage=Math.min(catalogPage,pages-1);
  document.getElementById("catalog-count").textContent=catalogFiltered.length+" confronti";
  document.getElementById("catalog-page").textContent="Pagina "+(catalogPage+1)+" di "+pages;
- document.getElementById("catalog-grid").innerHTML=catalogFiltered.slice(catalogPage*30,(catalogPage+1)*30).map(x=>'<article class="catalog-card"><span class="catalog-category">'+esc(x.category)+'</span><h4>'+esc(x.title)+'</h4><p>'+x.description+'</p>'+(x.sim==="ev"?'<button class="btn primary sm" data-load-compare="ev">Carica nel simulatore</button>':'<span class="market-meta">Scheda informativa · verifica i prezzi effettivi</span>')+'</article>').join("")||'<div class="empty">Nessun confronto trovato.</div>';
+ document.getElementById("catalog-grid").innerHTML=catalogFiltered.slice(catalogPage*30,(catalogPage+1)*30).map(x=>'<article class="catalog-card"><span class="catalog-category">'+esc(x.category)+'</span><h4>'+esc(x.title)+'</h4><p>'+x.description+'</p>'+(x.sim!=="info"?'<button class="btn primary sm" data-load-compare="'+x.sim+'">Carica nel simulatore</button>':'<span class="market-meta">Scheda informativa · verifica i prezzi effettivi</span>')+'</article>').join("")||'<div class="empty">Nessun confronto trovato.</div>';
 }
 ["catalog-search","catalog-category","catalog-sort"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{catalogPage=0;renderCatalog()}));
 document.getElementById("catalog-prev").addEventListener("click",()=>{catalogPage=Math.max(0,catalogPage-1);renderCatalog()});
 document.getElementById("catalog-next").addEventListener("click",()=>{catalogPage=Math.min(Math.ceil(catalogFiltered.length/30)-1,catalogPage+1);renderCatalog()});
-document.getElementById("catalog-grid").addEventListener("click",e=>{if(e.target.closest("[data-load-compare]")){selectModule("confronti",true);document.getElementById("cmp-km").focus()}});
+document.getElementById("catalog-grid").addEventListener("click",e=>{const b=e.target.closest("[data-load-compare]");if(b){selectModule("confronti",true);selectFuelType(b.dataset.loadCompare);document.getElementById("cmp-km").focus()}});
 const localNews=[
 {id:"guide-1",title:"Come leggere una bolletta luce e confrontare le offerte",category:"Energia",date:"2026-12-01",summary:"Le voci da controllare sono quota fissa, prezzo della materia energia, consumi, imposte e condizioni di rinnovo. Confronta offerte omogenee usando i consumi annui.",body:"Prima di cambiare fornitore, recupera i consumi annui e il codice POD. Confronta la spesa annua stimata, non soltanto il prezzo promozionale. Controlla durata del prezzo, quota fissa, servizi aggiuntivi e condizioni alla scadenza. Usa il Portale Offerte e le guide ARERA.",url:"https://www.arera.it/consumatori",module:"bollette"},
 {id:"guide-2",title:"ISEE e DSU: cosa preparare prima di richiedere un bonus",category:"Bonus & Fisco",date:"2026-12-01",summary:"La DSU raccoglie informazioni su nucleo familiare, redditi e patrimoni. Verifica scadenze e requisiti specifici della misura richiesta.",body:"L'ISEE non garantisce automaticamente l'accesso a ogni agevolazione. Le soglie e le condizioni possono differire tra misure e annualità. Consulta INPS e Agenzia delle Entrate, conserva le ricevute e non condividere credenziali con intermediari non verificati.",url:"https://www.inps.it/",module:"bonus"},
