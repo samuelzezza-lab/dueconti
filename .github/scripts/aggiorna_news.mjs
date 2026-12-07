@@ -1,4 +1,5 @@
 import { readFile, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 
 const OUTPUT = new URL("../../articoli.json", import.meta.url);
 const MAX_ITEMS = 50;
@@ -53,7 +54,7 @@ function extractItems(xml, feedUrl) {
     if (!title || !summary || !/^https:\/\//i.test(link)) return null;
     const date = Number.isNaN(parsedDate.getTime()) ? new Date().toISOString() : parsedDate.toISOString();
     const [category, module] = categoryFor(title + " " + summary);
-    const id = Buffer.from(link).toString("base64url").slice(0, 32);
+    const id = createHash("sha256").update(link).digest("hex").slice(0, 20);
     return { id, title, category, date, summary: summary.slice(0, 420), body: summary, url: link, module, feed: feedUrl };
   }).filter(Boolean);
 }
