@@ -76,20 +76,20 @@ main.wrap{padding-bottom:8rem}@media(min-width:1024px){main.wrap{padding-bottom:
 <div class="module-navline"><span class="module-badge">07 · CONFRONTI</span><button type="button" class="btn sm" data-back-summary>← Cambia scheda</button></div>
 <div class="module-head"><div><h2>07. Confronta i costi reali</h2><p>Simula auto elettrica e benzina con parametri modificabili e dati di mercato aggiornati automaticamente.</p></div><span class="market-status" id="market-status">Dati in caricamento</span></div>
 <div class="comparison-layout">
-<div class="panel"><h3>Auto Elettrica vs Benzina</h3>
+<div class="panel"><h3 id="cmp-title">Auto Elettrica vs Benzina</h3>
 <div class="field"><label for="cmp-km">Chilometri annui</label><input id="cmp-km" type="number" min="1000" max="100000" step="1000" value="12000"></div>
 <div class="field"><label for="cmp-home">Ricarica domestica (%)</label><input id="cmp-home" type="number" min="0" max="100" step="5" value="80"></div>
 <div class="field"><label for="cmp-ev-cons">Consumo elettrica · kWh/100 km</label><input id="cmp-ev-cons" type="number" min="8" max="40" step=".1" value="17"></div>
-<div class="field"><label for="cmp-ice-cons">Consumo benzina · L/100 km</label><input id="cmp-ice-cons" type="number" min="3" max="20" step=".1" value="6.2"></div>
+<div class="field"><label for="cmp-fuel-type">Carburante del confronto</label><select id="cmp-fuel-type"><option value="benzina">Benzina</option><option value="gasolio">Gasolio</option><option value="gpl">GPL</option></select></div><div class="field"><label for="cmp-ice-cons">Consumo carburante · L/100 km</label><input id="cmp-ice-cons" type="number" min="3" max="20" step=".1" value="6.2"></div>
 <div class="field"><label for="cmp-home-price">Energia casa · €/kWh</label><input id="cmp-home-price" type="number" min=".05" max="2" step=".001" value=".25"></div>
 <div class="field"><label for="cmp-public-price">Colonnina · €/kWh</label><input id="cmp-public-price" type="number" min=".05" max="3" step=".01" value=".65"></div>
-<div class="field"><label for="cmp-fuel-price">Benzina · €/L</label><input id="cmp-fuel-price" type="number" min=".5" max="4" step=".001" value="1.8"></div>
+<div class="field"><label for="cmp-fuel-price">Prezzo carburante · €/L</label><input id="cmp-fuel-price" type="number" min=".5" max="4" step=".001" value="1.8"></div>
 <div class="field"><label for="cmp-ev-extra">Extra annui elettrica · € (manutenzione/assicurazione)</label><input id="cmp-ev-extra" type="number" min="0" max="10000" step="10" value="450"></div>
 <div class="field"><label for="cmp-ice-extra">Extra annui benzina · € (manutenzione/assicurazione)</label><input id="cmp-ice-extra" type="number" min="0" max="10000" step="10" value="850"></div>
 <div class="cta"><button class="btn" id="cmp-reset">Ripristina valori</button><button class="btn soft" id="cmp-market-refresh">Aggiorna dati di mercato</button></div>
 <div id="market-updated" class="market-meta">Valori modificabili manualmente. Aggiornamento automatico via dati-mercato.json.</div><div id="market-indexes" class="market-meta">PUN Index GME e PSV: in attesa del primo aggiornamento. Gli indici all’ingrosso non sono la tariffa domestica finale.</div>
 </div>
-<div class="comparison-results"><h3>Risultato annuale</h3><div class="muted text-sm">Costo stimato auto elettrica</div><div class="comparison-value" id="cmp-ev-total">€ —</div><div class="muted text-sm">Costo stimato auto benzina</div><div class="comparison-value" id="cmp-ice-total">€ —</div><hr><div class="muted text-sm">Differenza annuale a favore dell'elettrica</div><div class="comparison-value" id="cmp-saving">€ —</div><div class="rowline"><span>Elettrica · costo ogni 100 km</span><b id="cmp-ev-100">—</b></div><div class="rowline"><span>Benzina · costo ogni 100 km</span><b id="cmp-ice-100">—</b></div><p id="cmp-note" class="notice">La stima non include acquisto, svalutazione, incentivi, finanziamento o costo di installazione della wallbox.</p>
+<div class="comparison-results"><h3>Risultato annuale</h3><div class="muted text-sm">Costo stimato auto elettrica</div><div class="comparison-value" id="cmp-ev-total">€ —</div><div class="muted text-sm" id="cmp-thermal-total-label">Costo stimato auto benzina</div><div class="comparison-value" id="cmp-ice-total">€ —</div><hr><div class="muted text-sm">Differenza annuale a favore dell'elettrica</div><div class="comparison-value" id="cmp-saving">€ —</div><div class="rowline"><span>Elettrica · costo ogni 100 km</span><b id="cmp-ev-100">—</b></div><div class="rowline"><span id="cmp-thermal-100-label">Benzina · costo ogni 100 km</span><b id="cmp-ice-100">—</b></div><p id="cmp-note" class="notice">La stima non include acquisto, svalutazione, incentivi, finanziamento o costo di installazione della wallbox.</p>
 <div class="method">Fonte prezzi: MIMIT per carburanti; PUN Index GME / ARERA per riferimenti energia. Il prezzo domestico effettivo dipende dal contratto e non coincide necessariamente con il PUN.</div>
 </div></div>
 <div class="panel" style="margin-top:16px"><div class="section-head"><div><h3>Catalogo delle 500 comparazioni più comuni</h3><p>Ricerca e filtri. Le schede informative sono consultabili; i confronti simulabili possono essere caricati nello strumento.</p></div><span class="count" id="catalog-count">500 confronti</span></div>
@@ -243,33 +243,42 @@ document.querySelectorAll("[data-back-summary]").forEach(b=>b.addEventListener("
 document.getElementById("all-modules").addEventListener("change",e=>{if(e.target.checked){document.querySelectorAll(".module").forEach(m=>{m.hidden=false;m.classList.remove("hidden");m.setAttribute("aria-hidden","false")})}else selectModule(activeModule,false);save("rsi_all_modules",e.target.checked)});
 const cmpDefaults={"cmp-km":12000,"cmp-home":80,"cmp-ev-cons":17,"cmp-ice-cons":6.2,"cmp-home-price":.25,"cmp-public-price":.65,"cmp-fuel-price":1.8,"cmp-ev-extra":450,"cmp-ice-extra":850};
 const cmpFields=Object.keys(cmpDefaults);
+const cmpFuelDefaults={benzina:{name:"Benzina",price:1.8,consumption:6.2},gasolio:{name:"Gasolio",price:1.7,consumption:5.2},gpl:{name:"GPL",price:.75,consumption:8.5}};
+let marketValues={},fuelPriceManual=false;
 const cmpVal=id=>{const n=Number(document.getElementById(id).value);return Number.isFinite(n)?n:0};
 function calcCompare(){
  const km=Math.max(1000,Math.min(100000,cmpVal("cmp-km"))),home=Math.max(0,Math.min(100,cmpVal("cmp-home")))/100;
  const evKwh=km*Math.max(0,cmpVal("cmp-ev-cons"))/100;
  const avgKwh=cmpVal("cmp-home-price")*home+cmpVal("cmp-public-price")*(1-home);
  const ev=evKwh*avgKwh+cmpVal("cmp-ev-extra");
+ const fuelType=document.getElementById("cmp-fuel-type").value,fuelName=cmpFuelDefaults[fuelType]?.name||"Benzina";
  const ice=km*Math.max(0,cmpVal("cmp-ice-cons"))/100*cmpVal("cmp-fuel-price")+cmpVal("cmp-ice-extra");
+ document.getElementById("cmp-title").textContent="Auto Elettrica vs "+fuelName;
+ document.getElementById("cmp-thermal-total-label").textContent="Costo stimato auto "+fuelName.toLowerCase();
+ document.getElementById("cmp-thermal-100-label").textContent=fuelName+" · costo ogni 100 km";
  const fmt=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n);
  document.getElementById("cmp-ev-total").textContent=fmt(ev);
  document.getElementById("cmp-ice-total").textContent=fmt(ice);
  document.getElementById("cmp-saving").textContent=(ice>=ev?"+ ":"− ")+fmt(Math.abs(ice-ev));
  document.getElementById("cmp-ev-100").textContent=fmt(ev/km*100);
  document.getElementById("cmp-ice-100").textContent=fmt(ice/km*100);
- document.getElementById("cmp-note").textContent=ice>=ev?"Con questi parametri l'elettrica costa meno nella gestione annuale, prima di considerare acquisto e svalutazione.":"Con questi parametri la benzina costa meno nella gestione annuale; verifica percorrenza, ricarica e prezzi effettivi.";
- save("rsi_compare_inputs",Object.fromEntries(cmpFields.map(id=>[id,document.getElementById(id).value])));
+ document.getElementById("cmp-note").textContent=ice>=ev?"Con questi parametri l'elettrica costa meno nella gestione annuale, prima di considerare acquisto e svalutazione.":"Con questi parametri "+fuelName.toLowerCase()+" costa meno nella gestione annuale; verifica percorrenza, ricarica e prezzi effettivi.";
+ save("rsi_compare_inputs",Object.fromEntries(cmpFields.map(id=>[id,document.getElementById(id).value])));save("rsi_compare_fuel",document.getElementById("cmp-fuel-type").value);save("rsi_compare_fuel_price_manual",fuelPriceManual);
  return Math.max(0,ice-ev);
 }
 let compareAnnual=0;
 cmpFields.forEach(id=>document.getElementById(id).addEventListener("input",()=>{compareAnnual=calcCompare();all()}));
-document.getElementById("cmp-reset").addEventListener("click",()=>{Object.entries(cmpDefaults).forEach(([id,v])=>document.getElementById(id).value=v);compareAnnual=calcCompare();all()});
+function selectFuelType(type){if(!cmpFuelDefaults[type])return;document.getElementById("cmp-fuel-type").value=type;document.getElementById("cmp-ice-cons").value=cmpFuelDefaults[type].consumption;const live=marketValues[type]?.value;document.getElementById("cmp-fuel-price").value=Number.isFinite(Number(live))&&Number(live)>0?Number(live):cmpFuelDefaults[type].price;fuelPriceManual=false;compareAnnual=calcCompare();all()}
+document.getElementById("cmp-fuel-type").addEventListener("change",e=>selectFuelType(e.target.value));
+document.getElementById("cmp-fuel-price").addEventListener("input",()=>{fuelPriceManual=true;save("rsi_compare_fuel_price_manual",true)});
+document.getElementById("cmp-reset").addEventListener("click",()=>{Object.entries(cmpDefaults).forEach(([id,v])=>document.getElementById(id).value=v);document.getElementById("cmp-fuel-type").value="benzina";fuelPriceManual=false;const live=marketValues.benzina?.value;if(Number.isFinite(Number(live))&&Number(live)>0)document.getElementById("cmp-fuel-price").value=Number(live);compareAnnual=calcCompare();all()});
 async function loadMarket(){
  const status=document.getElementById("market-status"),stamp=document.getElementById("market-updated");
  try{
   const res=await fetch("./dati-mercato.json",{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);
-  const data=await res.json(),v=data.values||{};
+  const data=await res.json(),v=data.values||{};marketValues=v;
   const set=(id,obj)=>{if(obj&&Number.isFinite(Number(obj.value))&&Number(obj.value)>0)document.getElementById(id).value=Number(obj.value)};
-  set("cmp-fuel-price",v.benzina);
+  if(!fuelPriceManual){const selected=document.getElementById("cmp-fuel-type").value||"benzina";set("cmp-fuel-price",v[selected]);}
   if(v.colonnina?.value)set("cmp-public-price",v.colonnina);
   const date=data.updated_at?new Date(data.updated_at).toLocaleString("it-IT"):"data non disponibile";
   stamp.textContent="Ultimo aggiornamento: "+date+" · Fonte carburanti: "+(v.benzina?.source||"MIMIT")+" · energia: "+(v.pun?.source||"GME/ARERA")+". Puoi modificare tutti i prezzi.";
@@ -279,8 +288,9 @@ async function loadMarket(){
 }
 document.getElementById("cmp-market-refresh").addEventListener("click",loadMarket);
 const catalogBases=[
-["Trasporti","Auto elettrica vs auto benzina","Costo energia/carburante, manutenzione e percorrenza annua","ev"],
-["Trasporti","Auto elettrica vs auto diesel","Costo di ricarica e gasolio per chilometraggio annuo","ev"],
+["Trasporti","Auto elettrica vs auto benzina","Costo energia/carburante, manutenzione e percorrenza annua","benzina"],
+["Trasporti","Auto elettrica vs auto diesel","Costo di ricarica e gasolio per chilometraggio annuo","gasolio"],
+["Trasporti","Auto elettrica vs GPL","Costo di ricarica e GPL per chilometraggio annuo","gpl"],
 ["Trasporti","Auto ibrida vs benzina","Consumi reali, manutenzione e uso urbano","info"],
 ["Trasporti","Auto GPL vs benzina","Costo carburante, impianto e manutenzione","info"],
 ["Trasporti","Auto nuova vs usata","Prezzo, svalutazione, garanzia e manutenzione","info"],
@@ -342,12 +352,12 @@ function renderCatalog(){
  const pages=Math.max(1,Math.ceil(catalogFiltered.length/30));catalogPage=Math.min(catalogPage,pages-1);
  document.getElementById("catalog-count").textContent=catalogFiltered.length+" confronti";
  document.getElementById("catalog-page").textContent="Pagina "+(catalogPage+1)+" di "+pages;
- document.getElementById("catalog-grid").innerHTML=catalogFiltered.slice(catalogPage*30,(catalogPage+1)*30).map(x=>'<article class="catalog-card"><span class="catalog-category">'+esc(x.category)+'</span><h4>'+esc(x.title)+'</h4><p>'+x.description+'</p>'+(x.sim==="ev"?'<button class="btn primary sm" data-load-compare="ev">Carica nel simulatore</button>':'<span class="market-meta">Scheda informativa · verifica i prezzi effettivi</span>')+'</article>').join("")||'<div class="empty">Nessun confronto trovato.</div>';
+ document.getElementById("catalog-grid").innerHTML=catalogFiltered.slice(catalogPage*30,(catalogPage+1)*30).map(x=>'<article class="catalog-card"><span class="catalog-category">'+esc(x.category)+'</span><h4>'+esc(x.title)+'</h4><p>'+x.description+'</p>'+(x.sim!=="info"?'<button class="btn primary sm" data-load-compare="'+x.sim+'">Carica nel simulatore</button>':'<span class="market-meta">Scheda informativa · verifica i prezzi effettivi</span>')+'</article>').join("")||'<div class="empty">Nessun confronto trovato.</div>';
 }
 ["catalog-search","catalog-category","catalog-sort"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{catalogPage=0;renderCatalog()}));
 document.getElementById("catalog-prev").addEventListener("click",()=>{catalogPage=Math.max(0,catalogPage-1);renderCatalog()});
 document.getElementById("catalog-next").addEventListener("click",()=>{catalogPage=Math.min(Math.ceil(catalogFiltered.length/30)-1,catalogPage+1);renderCatalog()});
-document.getElementById("catalog-grid").addEventListener("click",e=>{if(e.target.closest("[data-load-compare]")){selectModule("confronti",true);document.getElementById("cmp-km").focus()}});
+document.getElementById("catalog-grid").addEventListener("click",e=>{const b=e.target.closest("[data-load-compare]");if(b){selectModule("confronti",true);selectFuelType(b.dataset.loadCompare);document.getElementById("cmp-km").focus()}});
 const localNews=[
 {id:"guide-1",title:"Come leggere una bolletta luce e confrontare le offerte",category:"Energia",date:"2026-12-01",summary:"Le voci da controllare sono quota fissa, prezzo della materia energia, consumi, imposte e condizioni di rinnovo. Confronta offerte omogenee usando i consumi annui.",body:"Prima di cambiare fornitore, recupera i consumi annui e il codice POD. Confronta la spesa annua stimata, non soltanto il prezzo promozionale. Controlla durata del prezzo, quota fissa, servizi aggiuntivi e condizioni alla scadenza. Usa il Portale Offerte e le guide ARERA.",url:"https://www.arera.it/consumatori",module:"bollette"},
 {id:"guide-2",title:"ISEE e DSU: cosa preparare prima di richiedere un bonus",category:"Bonus & Fisco",date:"2026-12-01",summary:"La DSU raccoglie informazioni su nucleo familiare, redditi e patrimoni. Verifica scadenze e requisiti specifici della misura richiesta.",body:"L'ISEE non garantisce automaticamente l'accesso a ogni agevolazione. Le soglie e le condizioni possono differire tra misure e annualità. Consulta INPS e Agenzia delle Entrate, conserva le ricevute e non condividere credenziali con intermediari non verificati.",url:"https://www.inps.it/",module:"bonus"},
@@ -392,6 +402,7 @@ const originalResults=results;
 results=function(){originalResults();compareAnnual=calcCompare();all()};
 const savedCompare=load("rsi_compare_inputs",{});
 Object.entries({...cmpDefaults,...savedCompare}).forEach(([id,v])=>{if(document.getElementById(id))document.getElementById(id).value=v});
+document.getElementById("cmp-fuel-type").value=load("rsi_compare_fuel","benzina");fuelPriceManual=load("rsi_compare_fuel_price_manual",false);
 compareAnnual=calcCompare();renderCatalog();loadNews();loadMarket();selectModule(load("rsi_active_module","bollette"),false);
 </script>
 </body></html>
