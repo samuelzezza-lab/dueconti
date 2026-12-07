@@ -8,4 +8,4 @@ workers_dev = true
 directory = "./src"
 binding = "ASSETS"
 html_handling = "auto-trailing-slash"
-run_worker_first = ["/api/*", "/lista.html", "/supermercati.html", "/offerte.html", "/prezzi", "/prezzi.html"]
+run_worker_first = ["/*"]
