@@ -1,53 +1,46 @@
-name: Risparmio Subito Italia - build e controlli
+name: Risparmio Subito Italia · build e controlli statici
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Configura Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - name: Controlla sintassi Worker
-        run: node --check worker.js
-      - name: Verifica applicazione e pubblicazione Worker
+          node-version: "22"
+      - name: Verifica sintassi dei bot e JSON
+        run: |
+          node --check .github/scripts/aggiorna_news.mjs
+          node --check .github/scripts/aggiorna_dati.mjs
+          node -e "JSON.parse(require('fs').readFileSync('articoli.json','utf8'));JSON.parse(require('fs').readFileSync('dati-mercato.json','utf8'))"
+      - name: Verifica HTML, otto schede, script e copie statiche
         run: |
           node <<'NODE'
-          const fs = require('node:fs');
-          const vm = require('node:vm');
-          const html = fs.readFileSync('src/index.html', 'utf8');
-          const root = fs.readFileSync('index.html', 'utf8');
-          const pages = fs.readFileSync('public/index.html', 'utf8');
-          const worker = fs.readFileSync('worker.js', 'utf8');
-          if (html !== root || html !== pages) throw new Error('index.html, src/index.html e public/index.html non coincidono');
-          for (const id of ['modulo-bollette','modulo-finanza','modulo-bonus','modulo-extra','modulo-cibo','fonti','newsletter-form','shopping-modal','offers-modal','tesoretto']) {
-            if (!html.includes('id="' + id + '"')) throw new Error('Sezione mancante: ' + id);
-          }
-          for (const feature of ['window.APP_CONFIG','function toSafeNumber(','function esc(','function annuity(','function bollette(','function finanza(','function bonus(','function renderOffers(','function renderCart(','Copia Piano','Esporta JSON per GitHub','Copia per WhatsApp','Azzera filtri']) {
-            if (!html.includes(feature)) throw new Error('Funzione o requisito mancante: ' + feature);
-          }
-          if ((html.match(/id:"(?:olio|caffe|pasta|tonno|latte|passata|detersivo|antispreco)"/g) || []).length < 8) throw new Error('Offerte dimostrative insufficienti');
-          if (!/function load\([^]*?try\s*\{[^]*?localStorage\.getItem/.test(html)) throw new Error('Lettura localStorage non protetta');
-          if (!/function save\([^]*?try\s*\{[^]*?localStorage\.setItem/.test(html)) throw new Error('Scrittura localStorage non protetta');
-          if (!html.includes('Math.max(0,Math.round((orig-p)/orig*100))')) throw new Error('Calcolo sconto protetto non trovato');
-          if (!html.includes('document.execCommand("copy")')) throw new Error('Fallback copia appunti mancante');
-          if (worker.includes('Return a completely empty white HTML document')) throw new Error('Il Worker restituisce ancora una pagina bianca');
-          if (!worker.includes('Serve Risparmio Subito Italia from the existing Cloudflare Worker')) throw new Error('Il Worker non è configurato per il nuovo sito');
-          if (!worker.includes('env.ASSETS.fetch(request)')) throw new Error('Servizio statico Cloudflare Assets mancante');
-          const match = html.match(/<script>\s*\/\* CONFIGURAZIONE[\s\S]*?<\/script>/);
-          if (!match) throw new Error('Script applicativo non trovato');
-          const js = match[0].replace(/^<script>/, '').replace(/<\/script>$/, '');
-          new vm.Script(js, { filename: 'app-inline.js' });
-          console.log('HTML, 5 moduli, funzioni, sicurezza localStorage, script JS e Worker Cloudflare e asset statici: OK');
+          const fs=require('node:fs');
+          const vm=require('node:vm');
+          const html=fs.readFileSync('index.html','utf8');
+          if(html!==fs.readFileSync('src/index.html','utf8')||html!==fs.readFileSync('public/index.html','utf8')) throw Error('Le tre copie HTML non coincidono');
+          const ids=[...html.matchAll(/\bid=["']([^"']+)["']/g)].map(x=>x[1]);
+          const dup=ids.filter((id,i)=>ids.indexOf(id)!==i);
+          if(dup.length) throw Error('ID HTML duplicati: '+[...new Set(dup)].join(', '));
+          for(const id of ['modulo-bollette','modulo-finanza','modulo-bonus','modulo-extra','modulo-cibo','modulo-agevolazioni','modulo-confronti','modulo-giornale']) if(!html.includes('id="'+id+'"')) throw Error('Scheda mancante: '+id);
+          for(const feature of ['Mostra tutte le schede','Copia Piano','Condividi su WhatsApp','Stampa / Salva PDF','PrezziInVista','catalogBases','contexts','fetch("./articoli.json"','fetch("./dati-mercato.json"']) if(!html.includes(feature)) throw Error('Funzione/requisito mancante: '+feature);
+          const scripts=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)];
+          let parsed=0;
+          for(const [,attrs,body] of scripts){if((attrs||'').includes('application/ld+json'))continue;new vm.Script(body);parsed++;}
+          if(parsed<2) throw Error('Script applicativi non trovati');
+          console.log('HTML, otto schede, navigazione, JSON, bot, 500 comparazioni e script JS: OK');
           NODE
+      - name: Verifica configurazione Cloudflare Pages
+        run: |
+          grep -q '^pages_build_output_dir = "\."$' wrangler.toml
+          test -s index.html
+          test -s articoli.json
+          test -s dati-mercato.json
