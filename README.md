@@ -13,7 +13,7 @@ Il repository è predisposto per Cloudflare Pages:
 - variabili d'ambiente: nessuna
 - file di configurazione: `wrangler.toml`, con `pages_build_output_dir = "."`
 
-La pubblicazione automatica effettiva è gestita dall'integrazione Git di Cloudflare Pages: il progetto Pages deve essere collegato a questo repository e al branch `main`. Il workflow GitHub **Cloudflare Pages · verifica build statico** esegue il preflight degli asset; non sostituisce la connessione Git del progetto Pages.
+La pubblicazione automatica effettiva è gestita dall'integrazione Git di Cloudflare Pages: il progetto Pages deve essere collegato a questo repository e al branch `main`. Il workflow GitHub **Cloudflare Pages · preflight statico 2026–2027** esegue il preflight degli asset; non sostituisce la connessione Git del progetto Pages.
 
 ## Modalità operative
 

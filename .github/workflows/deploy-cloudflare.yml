@@ -1,4 +1,4 @@
-name: Cloudflare Pages · verifica build statico
+name: Cloudflare Pages · preflight statico 2026–2027
 on:
   push:
     branches: [main]
