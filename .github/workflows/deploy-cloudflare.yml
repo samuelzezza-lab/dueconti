@@ -51,7 +51,7 @@ jobs:
           if(ageIds.length<50||new Set(ageIds).size!==ageIds.length) throw Error('Catalogo agevolazioni incompleto o con ID duplicati');
           if(!html.includes('stimaAnnua:null')||!html.includes('id="cosaEta-range" type="range" min="0" max="95"')) throw Error('Dati agevolazioni non strutturati o filtro età mancante');
           if(!html.includes('.slice(0,500)')||html.includes('catalog-prev')||html.includes('catalog-next')) throw Error('Confronti non in una sola pagina da 500 voci');
-          if(!html.includes('const cmpDefaults={"cmp-km":""')||!html.includes('function compareIsReady')||!html.includes('Dato da inserire manualmente')) throw Error('Gestione dei dati mancanti non presente');
+          if(!html.includes('const cmpDefaults={"cmp-km":""')||!html.includes('const compareIsReady')||!html.includes('Dato da inserire manualmente')) throw Error('Gestione dei dati mancanti non presente');
           if(html.includes('C.offerteCibo')||html.includes('clone(C.offerteCibo)')||html.includes('originalResults();')||!html.includes('offers=load("rsi_offers_verified_2026",[])')) throw Error('Offerte dimostrative o calcoli presunti ancora attivi');
           if(!html.includes('benchmarks:{}')||html.includes('Stima orientativa:')||html.includes('benchmark configurati')) throw Error('Parametri di esempio ancora attivi');
           if(fs.readFileSync('src/index.html','utf8')!==html||fs.readFileSync('public/index.html','utf8')!==html) throw Error('Copie HTML non sincronizzate');
