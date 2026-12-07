@@ -1,36 +1,48 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-07T22:06:50.409Z",
+  "updated_at": "2026-12-07T22:09:27.262Z",
   "status": "ok",
   "note": "Valori di mercato indicativi. Prezzi carburanti da comunicazioni MIMIT; indici PUN/PSV tramite API pubblica Energy Index con attribuzione GME. Il PUN/PSV non è la tariffa finale al cliente.",
   "values": {
     "benzina": {
-      "value": null,
+      "value": 1.893,
       "previous_value": null,
       "unit": "€/L",
-      "source": "MIMIT · Osservaprezzi carburanti",
-      "source_url": "https://carburanti.mise.gov.it/ospzSearch/",
-      "status": "stale"
+      "source": "Elaborazione OptEnergy su dati MIMIT · IODL 2.0",
+      "source_url": "https://optenergy.it/dati/",
+      "official_source_url": "https://carburanti.mise.gov.it/OssPrezziSearch/",
+      "observations": null,
+      "updated_at": "2026-12-06",
+      "status": "ok",
+      "method": "Mediana nazionale giornaliera aggregata da dati MIMIT; serie elaborata da OptEnergy, non pubblicazione ufficiale del Ministero."
     },
     "gasolio": {
-      "value": null,
+      "value": 2.169,
       "previous_value": null,
       "unit": "€/L",
-      "source": "MIMIT · Osservaprezzi carburanti",
-      "source_url": "https://carburanti.mise.gov.it/ospzSearch/",
-      "status": "stale"
+      "source": "Elaborazione OptEnergy su dati MIMIT · IODL 2.0",
+      "source_url": "https://optenergy.it/dati/",
+      "official_source_url": "https://carburanti.mise.gov.it/OssPrezziSearch/",
+      "observations": null,
+      "updated_at": "2026-12-06",
+      "status": "ok",
+      "method": "Mediana nazionale giornaliera aggregata da dati MIMIT; serie elaborata da OptEnergy, non pubblicazione ufficiale del Ministero."
     },
     "gpl": {
-      "value": null,
+      "value": 0.849,
       "previous_value": null,
       "unit": "€/L",
-      "source": "MIMIT · Osservaprezzi carburanti",
-      "source_url": "https://carburanti.mise.gov.it/ospzSearch/",
-      "status": "stale"
+      "source": "Elaborazione OptEnergy su dati MIMIT · IODL 2.0",
+      "source_url": "https://optenergy.it/dati/",
+      "official_source_url": "https://carburanti.mise.gov.it/OssPrezziSearch/",
+      "observations": null,
+      "updated_at": "2026-12-06",
+      "status": "ok",
+      "method": "Mediana nazionale giornaliera aggregata da dati MIMIT; serie elaborata da OptEnergy, non pubblicazione ufficiale del Ministero."
     },
     "pun": {
       "value": 0.25272,
-      "previous_value": null,
+      "previous_value": 0.25272,
       "unit": "€/kWh",
       "source": "GME via Energy Index (API pubblica)",
       "source_url": "https://energyindex.it/it/api",
@@ -40,7 +52,7 @@
     },
     "psv": {
       "value": 0.09207,
-      "previous_value": null,
+      "previous_value": 0.09207,
       "unit": "€/Smc",
       "source": "GME via Energy Index (API pubblica)",
       "source_url": "https://energyindex.it/it/api",
