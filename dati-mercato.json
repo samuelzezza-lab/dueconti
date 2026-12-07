@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "updated_at": null,
+  "status": "pending",
+  "note": "In attesa del primo aggiornamento automatico. I valori PUN/PSV sono indici all'ingrosso e non tariffe domestiche.",
+  "values": {
+    "benzina": { "value": null, "previous_value": null, "unit": "€/L", "source": "MIMIT · Osservaprezzi carburanti", "source_url": "https://carburanti.mise.gov.it/ospzSearch/", "status": "pending" },
+    "gasolio": { "value": null, "previous_value": null, "unit": "€/L", "source": "MIMIT · Osservaprezzi carburanti", "source_url": "https://carburanti.mise.gov.it/ospzSearch/", "status": "pending" },
+    "gpl": { "value": null, "previous_value": null, "unit": "€/L", "source": "MIMIT · Osservaprezzi carburanti", "source_url": "https://carburanti.mise.gov.it/ospzSearch/", "status": "pending" },
+    "pun": { "value": null, "previous_value": null, "unit": "€/kWh", "source": "GME via Energy Index", "source_url": "https://energyindex.it/it/api", "status": "pending" },
+    "psv": { "value": null, "previous_value": null, "unit": "€/Smc", "source": "GME via Energy Index", "source_url": "https://energyindex.it/it/api", "status": "pending" }
+  }
+}
