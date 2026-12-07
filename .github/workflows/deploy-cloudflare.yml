@@ -9,6 +9,7 @@ on:
       - "articoli.json"
       - "dati-mercato.json"
       - "wrangler.toml"
+      - "README.md"
       - ".github/workflows/**"
       - ".github/scripts/**"
   workflow_dispatch:
