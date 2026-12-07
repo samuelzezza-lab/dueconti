@@ -583,7 +583,7 @@ all=function(){
  updateGuided(v);return v;
 };
 function ageTypeLabel(tipo){const t=String(tipo||"");if(t.startsWith("Pubblica"))return "Misura pubblica";if(t.startsWith("Fiscale"))return "Misura fiscale";if(t.startsWith("Locale"))return "Misura locale";if(t.startsWith("Regionale"))return "Misura regionale";if(t.startsWith("Commerciale"))return "Offerta commerciale";if(t.startsWith("Banca"))return "Servizio bancario";if(t.startsWith("AGCOM"))return "Misura regolatoria";return "Agevolazione";}
-const readAmount=id=>{const el=document.getElementById(id);if(!el)return null;const raw=String(el.value??"").trim();if(raw==="")return null;const n=Number(raw.replace(",","."));return Number.isFinite(n)&&n>=0?n:null;};
+const readAmount=id=>{const el=document.getElementById(id);if(!el)return null;const raw=String(el.value??"").trim();if(raw==="")return null;const n=Number(raw.replace(",","."));if(!Number.isFinite(n)||n<0)return null;const min=el.min!==""&&el.min!==undefined?Number(el.min):0,max=el.max!==""&&el.max!==undefined?Number(el.max):Infinity;if(n<min||n>max)return null;return n;};
 const euroText=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
 const missingText="Dato da inserire manualmente";
 const billPairs=[{name:"Luce",current:"luceMensile",alternative:"luceAlternativaMensile"},{name:"Gas",current:"gasMensile",alternative:"gasAlternativaMensile"},{name:"Fibra",current:"fibraMensile",alternative:"fibraAlternativaMensile"},{name:"Mobile",current:"mobileMensile",alternative:"mobileAlternativaMensile"}];
