@@ -141,7 +141,7 @@ const output = {
   note: "Valori di mercato indicativi. Prezzi carburanti da comunicazioni MIMIT; indici PUN/PSV tramite API pubblica Energy Index con attribuzione GME. Il PUN/PSV non è la tariffa finale al cliente.",
   values
 };
-const changed = Object.keys(values).some(key => Number(values[key]?.value) !== Number(previous.values?.[key]?.value) || values[key]?.unit !== previous.values?.[key]?.unit || values[key]?.source !== previous.values?.[key]?.source);
+const changed = Object.keys(values).some(key => Number(values[key]?.value) !== Number(previous.values?.[key]?.value) || values[key]?.unit !== previous.values?.[key]?.unit || values[key]?.source !== previous.values?.[key]?.source || values[key]?.status !== previous.values?.[key]?.status || values[key]?.updated_at !== previous.values?.[key]?.updated_at);
 if (changed || !previous.updated_at) {
   await writeFile(OUTPUT, JSON.stringify(output, null, 2) + "\n");
   console.log("dati-mercato.json scritto; valori aggiornati:", successCount, "/", Object.keys(values).length);
