@@ -21,7 +21,7 @@ L'applicazione comprende sette modalità: Bollette, Finanza, Bonus, Extra, Cibo,
 
 ## File principali
 
-- `index.html`: applicazione completa con sette modalità, dashboard, preset, confronti, catalogo di almeno 50 agevolazioni ufficiali e locali, 500 confronti in una sola pagina e filtri offerte per città/insegna.
+- `index.html`: applicazione completa con sette modalità, dashboard, preset, confronti, catalogo di 84 agevolazioni ufficiali e locali, 500 confronti in una sola pagina e filtri offerte per città/insegna.
 - `src/index.html` e `public/index.html`: copie sincronizzate dell'applicazione.
 - `dati-mercato.json`: snapshot validato dei dati di mercato.
 - `.github/scripts/aggiorna_dati.mjs`: aggiornamento e validazione di carburanti, PUN e PSV.
