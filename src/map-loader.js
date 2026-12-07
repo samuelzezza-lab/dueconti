@@ -30,7 +30,7 @@ window.__prezzoMapLibraryReady=(async()=>{
  if(!loaded||!window.L)return false;
  loadStyle(["https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css","https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css"]);
  loadStyle(["https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css","https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css","https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.Default.css"]);
- loadScript(["https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js","https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"]);
+ await loadScript(["https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js","https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js","https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"]);
  return true;
 })();
 })();
