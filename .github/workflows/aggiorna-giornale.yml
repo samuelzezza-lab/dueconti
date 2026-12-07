@@ -1,5 +1,10 @@
 name: Aggiorna Giornale del Risparmio
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/scripts/aggiorna_news.mjs"
+      - ".github/workflows/aggiorna-giornale.yml"
   schedule:
     - cron: "25 5,11,17,23 * * *"
   workflow_dispatch:
