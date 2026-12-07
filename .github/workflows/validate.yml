@@ -21,7 +21,7 @@ jobs:
           node-version: '22'
       - name: Controlla sintassi Worker
         run: node --check worker.js
-      - name: Verifica applicazione, duplicato root e protezione PrezzoSpesa
+      - name: Verifica applicazione e pubblicazione Worker
         run: |
           node <<'NODE'
           const fs = require('node:fs');
@@ -42,10 +42,12 @@ jobs:
           if (!/function save\([^]*?try\s*\{[^]*?localStorage\.setItem/.test(html)) throw new Error('Scrittura localStorage non protetta');
           if (!html.includes('Math.max(0,Math.round((orig-p)/orig*100))')) throw new Error('Calcolo sconto protetto non trovato');
           if (!html.includes('document.execCommand("copy")')) throw new Error('Fallback copia appunti mancante');
-          if (!worker.includes('Return a completely empty white HTML document')) throw new Error('La protezione Worker di PrezzoSpesa è stata rimossa');
+          if (worker.includes('Return a completely empty white HTML document')) throw new Error('Il Worker restituisce ancora una pagina bianca');
+          if (!worker.includes('Serve Risparmio Subito Italia from the existing Cloudflare Worker')) throw new Error('Il Worker non è configurato per il nuovo sito');
+          if (!worker.includes('env.ASSETS.fetch(request)')) throw new Error('Servizio statico Cloudflare Assets mancante');
           const match = html.match(/<script>\s*\/\* CONFIGURAZIONE[\s\S]*?<\/script>/);
           if (!match) throw new Error('Script applicativo non trovato');
           const js = match[0].replace(/^<script>/, '').replace(/<\/script>$/, '');
           new vm.Script(js, { filename: 'app-inline.js' });
-          console.log('HTML, 5 moduli, funzioni, sicurezza localStorage, script JS e pagina bianca Worker: OK');
+          console.log('HTML, 5 moduli, funzioni, sicurezza localStorage, script JS e Worker Cloudflare e asset statici: OK');
           NODE
