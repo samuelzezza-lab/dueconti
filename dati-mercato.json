@@ -1,13 +1,52 @@
 {
   "schema_version": 1,
-  "updated_at": null,
-  "status": "pending",
-  "note": "In attesa del primo aggiornamento automatico. I valori PUN/PSV sono indici all'ingrosso e non tariffe domestiche.",
+  "updated_at": "2026-12-07T22:06:50.409Z",
+  "status": "ok",
+  "note": "Valori di mercato indicativi. Prezzi carburanti da comunicazioni MIMIT; indici PUN/PSV tramite API pubblica Energy Index con attribuzione GME. Il PUN/PSV non è la tariffa finale al cliente.",
   "values": {
-    "benzina": { "value": null, "previous_value": null, "unit": "€/L", "source": "MIMIT · Osservaprezzi carburanti", "source_url": "https://carburanti.mise.gov.it/ospzSearch/", "status": "pending" },
-    "gasolio": { "value": null, "previous_value": null, "unit": "€/L", "source": "MIMIT · Osservaprezzi carburanti", "source_url": "https://carburanti.mise.gov.it/ospzSearch/", "status": "pending" },
-    "gpl": { "value": null, "previous_value": null, "unit": "€/L", "source": "MIMIT · Osservaprezzi carburanti", "source_url": "https://carburanti.mise.gov.it/ospzSearch/", "status": "pending" },
-    "pun": { "value": null, "previous_value": null, "unit": "€/kWh", "source": "GME via Energy Index", "source_url": "https://energyindex.it/it/api", "status": "pending" },
-    "psv": { "value": null, "previous_value": null, "unit": "€/Smc", "source": "GME via Energy Index", "source_url": "https://energyindex.it/it/api", "status": "pending" }
+    "benzina": {
+      "value": null,
+      "previous_value": null,
+      "unit": "€/L",
+      "source": "MIMIT · Osservaprezzi carburanti",
+      "source_url": "https://carburanti.mise.gov.it/ospzSearch/",
+      "status": "stale"
+    },
+    "gasolio": {
+      "value": null,
+      "previous_value": null,
+      "unit": "€/L",
+      "source": "MIMIT · Osservaprezzi carburanti",
+      "source_url": "https://carburanti.mise.gov.it/ospzSearch/",
+      "status": "stale"
+    },
+    "gpl": {
+      "value": null,
+      "previous_value": null,
+      "unit": "€/L",
+      "source": "MIMIT · Osservaprezzi carburanti",
+      "source_url": "https://carburanti.mise.gov.it/ospzSearch/",
+      "status": "stale"
+    },
+    "pun": {
+      "value": 0.25272,
+      "previous_value": null,
+      "unit": "€/kWh",
+      "source": "GME via Energy Index (API pubblica)",
+      "source_url": "https://energyindex.it/it/api",
+      "updated_at": "2026-12-07",
+      "status": "ok",
+      "method": "Indice di mercato all'ingrosso; non equivale alla tariffa domestica finale."
+    },
+    "psv": {
+      "value": 0.09207,
+      "previous_value": null,
+      "unit": "€/Smc",
+      "source": "GME via Energy Index (API pubblica)",
+      "source_url": "https://energyindex.it/it/api",
+      "updated_at": "2026-12-07",
+      "status": "ok",
+      "method": "Indice di mercato all'ingrosso; non equivale alla tariffa domestica finale."
+    }
   }
 }
