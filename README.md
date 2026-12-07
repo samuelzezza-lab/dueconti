@@ -42,3 +42,12 @@ Sono inoltre indicate le fonti istituzionali ARERA, AGCOM, INPS, Agenzia delle E
 ## Note sui calcoli
 
 Il cruscotto non somma risparmi presunti: senza dati personali verificabili mostra 0 €. Le agevolazioni mostrano requisiti e importi ufficiali di riferimento, ma non stimano un diritto personale senza tutti i dati necessari. I confronti richiedono consumi e prezzi inseriti dall'utente; i prezzi di mercato sono usati solo se aggiornati e verificati. Il PUN/PSV all'ingrosso non viene trattato come tariffa domestica.
+
+
+## Pagine editoriali, legali e pubblicità
+
+L'app include viste dedicate e raggiungibili dal menu **Info & Guide** e dal footer: Chi siamo, Guide pratiche, Privacy Policy, Cookie Policy e Termini & Condizioni. Il progetto è attribuito a **Samuel Zezza**. Prima della pubblicazione va sostituito il campo **EMAIL UFFICIALE DA CONFIGURARE** con un recapito reale e monitorato; non sono stati inventati indirizzi, numeri o dati fiscali.
+
+Le guide sono contenuti originali di orientamento su bollette, ISEE, spesa, mobilità e sicurezza. Le pagine legali descrivono i flussi attuali: dati dei calcolatori salvati nel browser, risorse CDN e hosting. Il modulo newsletter non attivo è stato rimosso per non raccogliere email senza un servizio di invio funzionante.
+
+**AdSense non è ancora integrato in questo commit.** Prima di attivare annunci occorre configurare una CMP idonea e certificata da Google, integrare i fornitori effettivi e aggiornare informativa privacy/cookie. Per gli annunci personalizzati in SEE, Regno Unito e Svizzera Google richiede una CMP certificata integrata con il TCF IAB. La presenza delle pagine informative non garantisce l'approvazione AdSense: Google valuta anche il sito pubblicato, il contenuto effettivo, la navigazione e il rispetto delle policy.

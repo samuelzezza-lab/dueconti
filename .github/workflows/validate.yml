@@ -33,6 +33,12 @@ jobs:
           for(const forbidden of ['modulo-giornale','articoli.json','aggiorna_news','data-tab="giornale"','data-mobile="giornale"']) if(html.includes(forbidden)) throw Error('Riferimento Giornale residuo: '+forbidden);
           for(const feature of ['id="offer-city"','id="offer-results-count"','Azzera filtri città/supermercato','+ Lista Spesa','Vai all’Offerta','previousModule','historyStack','data-back-module','data-open-sources','Fonti &amp; Metodo','PrezziInVista','catalogBases','contexts','fetch("./dati-mercato.json"']) if(!html.includes(feature)) throw Error('Funzione/requisito mancante: '+feature);
           if((html.match(/PrezziInVista/g)||[]).length!==1) throw Error('PrezziInVista deve comparire una sola volta');
+          for(const id of ['info-chi','info-guide','info-privacy','info-cookie','info-terms']) if(!html.includes('id="'+id+'"')) throw Error('Pagina editoriale/legale mancante: '+id);
+          if(!html.includes('Samuel Zezza')||!html.includes('EMAIL UFFICIALE DA CONFIGURARE')) throw Error('Identità editoriale o recapito da configurare mancante');
+          if(!html.includes('function openInfoPage(key,pushHistory=true)')||!html.includes('data-open-info')) throw Error('Navigazione delle pagine informative mancante');
+          if(!html.includes('Il file dati-mercato.json')||!html.includes('PUN e PSV sono indici all')) throw Error('Metodo del feed mercato non documentato');
+          if(html.includes('newsletter-form')||html.includes('rsi_newsletter')) throw Error('Modulo newsletter inattivo ancora presente');
+          if(/adsbygoogle|googlesyndication|ca-pub-/i.test(html)) throw Error('Tag AdSense inserito senza CMP e configurazione fornitori');
           const scripts=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)];
           let parsed=0;
           for(const [,attrs,body] of scripts){if((attrs||'').includes('application/ld+json'))continue;new vm.Script(body);parsed++;}

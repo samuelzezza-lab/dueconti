@@ -35,6 +35,11 @@ jobs:
           for(const id of ['modulo-bollette','modulo-finanza','modulo-bonus','modulo-extra','modulo-cibo','modulo-agevolazioni','modulo-confronti']) if(!html.includes('id="'+id+'"')) throw Error('Scheda mancante: '+id);
           if(html.includes('modulo-giornale')||html.includes('articoli.json')||html.includes('aggiorna_news')) throw Error('Il Giornale non è stato rimosso completamente');
           if(!html.includes('fetch("./dati-mercato.json"')) throw Error('Collegamento dati di mercato mancante');
+          for(const id of ['info-chi','info-guide','info-privacy','info-cookie','info-terms']) if(!html.includes('id="'+id+'"')) throw Error('Pagina informativa mancante: '+id);
+          if(!html.includes('Samuel Zezza')||!html.includes('EMAIL UFFICIALE DA CONFIGURARE')) throw Error('Titolare o contatto da configurare mancante');
+          if(!html.includes('Il file dati-mercato.json')) throw Error('Metodo del feed di mercato non documentato');
+          if(html.includes('newsletter-form')||html.includes('rsi_newsletter')) throw Error('Modulo newsletter inattivo ancora presente');
+          if(/adsbygoogle|googlesyndication|ca-pub-/i.test(html)) throw Error('Tag AdSense non consentito senza CMP e fornitori configurati');
           if((html.match(/PrezziInVista/g)||[]).length!==1) throw Error('PrezziInVista deve essere citata una sola volta');
           const a=html.indexOf('const COSA_ITEMS=['),b=html.indexOf('function ageBand',a);
           const ageBlock=html.slice(a,b),ageIds=ageBlock.split('ageItem("').slice(1).map(x=>x.split('"')[0]);
