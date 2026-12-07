@@ -57,7 +57,7 @@ for (const fuel of FUEL_TYPES) {
   }
   if (prices.length >= 10) {
     const value = Number(median(prices).toFixed(3));
-    values[fuel.key] = { value, previous_value: Number.isFinite(Number(values[fuel.key]?.value)) ? Number(values[fuel.key].value) : null, unit: fuel.unit, source: "MIMIT · Osservaprezzi carburanti", source_url: "https://carburanti.mise.gov.it/ospzSearch/", observations: prices.length, updated_at: now, status: "ok", method: "Mediana dei prezzi self-service comunicati dagli impianti, aggregata sulle regioni disponibili." };
+    values[fuel.key] = { value, previous_value: values[fuel.key]?.value == null ? null : Number(values[fuel.key].value), unit: fuel.unit, source: "MIMIT · Osservaprezzi carburanti", source_url: "https://carburanti.mise.gov.it/ospzSearch/", observations: prices.length, updated_at: now, status: "ok", method: "Mediana dei prezzi self-service comunicati dagli impianti, aggregata sulle regioni disponibili." };
   } else {
     console.warn("Campione insufficiente per", fuel.label, ":", prices.length, "prezzi; mantengo il valore precedente.");
     if (values[fuel.key]) values[fuel.key] = { ...values[fuel.key], status: "stale" };
@@ -75,7 +75,7 @@ try {
     const raw = indexes[key] || indexes[key.toLowerCase()];
     const n = Number(raw?.value);
     if (valid(n, min, max)) {
-      values[label] = { value: Number(n.toFixed(5)), previous_value: Number.isFinite(Number(values[label]?.value)) ? Number(values[label].value) : null, unit, source: "GME via Energy Index (API pubblica)", source_url: "https://energyindex.it/it/api", updated_at: raw.date || now, status: "ok", method: "Indice di mercato all'ingrosso; non equivale alla tariffa domestica finale." };
+      values[label] = { value: Number(n.toFixed(5)), previous_value: values[label]?.value == null ? null : Number(values[label].value), unit, source: "GME via Energy Index (API pubblica)", source_url: "https://energyindex.it/it/api", updated_at: raw.date || now, status: "ok", method: "Indice di mercato all'ingrosso; non equivale alla tariffa domestica finale." };
     } else if (values[label]) values[label] = { ...values[label], status: "stale" };
   }
 } catch (error) {
@@ -89,5 +89,10 @@ const output = {
   note: "Valori di mercato indicativi. Prezzi carburanti da comunicazioni MIMIT; indici PUN/PSV tramite API pubblica Energy Index con attribuzione GME. Il PUN/PSV non è la tariffa finale al cliente.",
   values
 };
-await writeFile(OUTPUT, JSON.stringify(output, null, 2) + "\n");
-console.log("dati-mercato.json scritto; valori aggiornati:", successCount, "/", Object.keys(values).length);
+const changed = Object.keys(values).some(key => Number(values[key]?.value) !== Number(previous.values?.[key]?.value));
+if (changed || !previous.updated_at) {
+  await writeFile(OUTPUT, JSON.stringify(output, null, 2) + "\n");
+  console.log("dati-mercato.json scritto; valori aggiornati:", successCount, "/", Object.keys(values).length);
+} else {
+  console.log("Nessuna variazione numerica: file lasciato invariato.");
+}
