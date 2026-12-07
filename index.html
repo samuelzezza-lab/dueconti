@@ -416,12 +416,12 @@ async function loadMarket(){
  try{
   const res=await fetch("./dati-mercato.json",{cache:"no-store"});if(!res.ok)throw Error("HTTP "+res.status);
   const data=await res.json(),v=data.values||{};marketValues=v;
-  const set=(id,obj)=>{if(obj&&Number.isFinite(Number(obj.value))&&Number(obj.value)>0)document.getElementById(id).value=Number(obj.value)};
+  const fresh=obj=>obj&&obj.status==="ok"&&obj.updated_at&&Number.isFinite(Date.parse(obj.updated_at))&&(Date.now()-Date.parse(obj.updated_at))<=7*86400000&&(Date.now()-Date.parse(obj.updated_at))>=-86400000;const set=(id,obj)=>{if(fresh(obj)&&Number.isFinite(Number(obj.value))&&Number(obj.value)>0)document.getElementById(id).value=Number(obj.value)};
   if(!fuelPriceManual){const selected=document.getElementById("cmp-fuel-type").value||"benzina";set("cmp-fuel-price",v[selected]);}
-  if(v.colonnina?.value)set("cmp-public-price",v.colonnina);
+  if(fresh(v.colonnina))set("cmp-public-price",v.colonnina);
   const date=data.updated_at?new Date(data.updated_at).toLocaleString("it-IT"):"data non disponibile";
   stamp.textContent="Ultimo aggiornamento: "+date+". Puoi modificare tutti i prezzi.";
-  const pun=v.pun?.value,psv=v.psv?.value;document.getElementById("market-indexes").textContent="Indice elettrico PUN: "+(Number.isFinite(Number(pun))?Number(pun).toLocaleString("it-IT",{style:"currency",currency:"EUR"})+"/kWh":"n.d.")+" · PSV: "+(Number.isFinite(Number(psv))?Number(psv).toLocaleString("it-IT",{minimumFractionDigits:3,maximumFractionDigits:3})+" €/kWh":"n.d.")+". Indici all’ingrosso, non tariffe finali.";status.textContent=data.status==="ok"?"Dati di mercato aggiornati":data.status==="partial"?"Aggiornamento parziale · ultimo dato valido":"Feed non disponibile · valori manuali";status.classList.toggle("live",data.status==="ok");
+  const pun=v.pun?.value,psv=v.psv?.value;document.getElementById("market-indexes").textContent="Indice elettrico PUN: "+(Number.isFinite(Number(pun))?Number(pun).toLocaleString("it-IT",{style:"currency",currency:"EUR"})+"/kWh":"n.d.")+" · PSV: "+(Number.isFinite(Number(psv))?Number(psv).toLocaleString("it-IT",{minimumFractionDigits:3,maximumFractionDigits:3})+" €/kWh":"n.d.")+". Indici all’ingrosso, non tariffe finali.";status.textContent=data.status==="ok"?"Dati di mercato aggiornati":data.status==="partial"?"Aggiornamento parziale · controlla le date": "Feed non disponibile · inserisci i prezzi";status.classList.toggle("live",data.status==="ok"&&Object.values(v).some(fresh));
  }catch(e){status.textContent="Feed non disponibile: uso i valori modificabili";stamp.textContent="Non è stato possibile leggere dati-mercato.json. I valori inseriti restano modificabili."}
  compareAnnual=calcCompare();all();
 }
