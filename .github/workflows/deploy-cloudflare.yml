@@ -43,6 +43,7 @@ jobs:
           if(!html.includes('.slice(0,500)')||html.includes('catalog-prev')||html.includes('catalog-next')) throw Error('Confronti non in una sola pagina da 500 voci');
           if(!html.includes('const cmpDefaults={"cmp-km":""')||!html.includes('Nessun beneficio monetario sommato automaticamente')) throw Error('Valori monetari predefiniti non azzerati');
           if(html.includes('C.offerteCibo')||html.includes('clone(C.offerteCibo)')||html.includes('originalResults();')||!html.includes('offers=load("rsi_offers_verified_2026",[])')) throw Error('Offerte dimostrative o calcoli presunti ancora attivi');
+          if(!html.includes('benchmarks:{}')||html.includes('Stima orientativa:')||html.includes('benchmark configurati')) throw Error('Parametri di esempio ancora attivi');
           if(fs.readFileSync('src/index.html','utf8')!==html||fs.readFileSync('public/index.html','utf8')!==html) throw Error('Copie HTML non sincronizzate');
           console.log('Preflight Cloudflare Pages: 7 modalità, '+ageIds.length+' misure, 500 confronti, dati mercato e copie HTML OK');
           NODE

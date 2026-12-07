@@ -51,6 +51,7 @@ jobs:
           if(html.includes('catalog-prev')||html.includes('catalog-next')||html.includes('Pagina 1 di 17')) throw Error('Paginazione confronti ancora presente');
           if(!html.includes('const cmpDefaults={"cmp-km":""')||!html.includes('Nessun beneficio monetario sommato automaticamente')||!html.includes('Dato da inserire')) throw Error('Regola zero stime non rispettata');
           if(html.includes('C.offerteCibo')||html.includes('clone(C.offerteCibo)')||html.includes('originalResults();')||!html.includes('offers=load("rsi_offers_verified_2026",[])')) throw Error('Offerte dimostrative o calcoli presunti ancora attivi');
+          if(!html.includes('benchmarks:{}')||html.includes('Stima orientativa:')||html.includes('benchmark configurati')) throw Error('Parametri di esempio ancora attivi');
           const market=JSON.parse(fs.readFileSync('dati-mercato.json','utf8'));
           if(!market.values||!['benzina','gasolio','gpl','pun','psv'].every(k=>Number(market.values[k]?.value)>0)) throw Error('Dati di mercato incompleti');
           console.log('OK: 7 modalità, '+ageIds.length+' misure agevolazioni, 500 confronti, zero valori presunti, mercato e script JS');
