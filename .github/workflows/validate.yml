@@ -28,8 +28,9 @@ jobs:
           const vm = require('node:vm');
           const html = fs.readFileSync('src/index.html', 'utf8');
           const root = fs.readFileSync('index.html', 'utf8');
+          const pages = fs.readFileSync('public/index.html', 'utf8');
           const worker = fs.readFileSync('worker.js', 'utf8');
-          if (html !== root) throw new Error('index.html root e src/index.html non coincidono');
+          if (html !== root || html !== pages) throw new Error('index.html, src/index.html e public/index.html non coincidono');
           for (const id of ['modulo-bollette','modulo-finanza','modulo-bonus','modulo-extra','modulo-cibo','fonti','newsletter-form','shopping-modal','offers-modal','tesoretto']) {
             if (!html.includes('id="' + id + '"')) throw new Error('Sezione mancante: ' + id);
           }
