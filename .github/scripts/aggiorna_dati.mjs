@@ -1,0 +1,93 @@
+import { readFile, writeFile } from "node:fs/promises";
+
+const OUTPUT = new URL("../../dati-mercato.json", import.meta.url);
+const MIMIT_URL = process.env.MIMIT_CARBURANTI_URL || "https://carburanti.mise.gov.it/ospzSearch/ricerca/localita";
+const ENERGY_URL = process.env.ENERGY_INDEX_URL || "https://energyindex.it/api/v1/today";
+const REGIONS = Array.from({ length: 20 }, (_, i) => i + 1);
+const FUEL_TYPES = [
+  { key: "benzina", code: "1-x", label: "Benzina", min: 0.8, max: 4.5, unit: "€/L" },
+  { key: "gasolio", code: "2-x", label: "Gasolio", min: 0.8, max: 4.5, unit: "€/L" },
+  { key: "gpl", code: "3-x", label: "GPL", min: 0.2, max: 2.5, unit: "€/L" }
+];
+const now = new Date().toISOString();
+const readPrevious = async () => {
+  try { return JSON.parse(await readFile(OUTPUT, "utf8")); }
+  catch { return { schema_version: 1, updated_at: null, status: "pending", values: {} }; }
+};
+const previous = await readPrevious();
+const values = { ...(previous.values || {}) };
+const valid = (n, min, max) => Number.isFinite(n) && n >= min && n <= max;
+const median = xs => { const a = xs.slice().sort((x,y)=>x-y), m=Math.floor(a.length/2); return a.length%2?a[m]:(a[m-1]+a[m])/2; };
+
+function collectFuelRows(data, out = []) {
+  if (!data || typeof data !== "object") return out;
+  if (Array.isArray(data)) { for (const x of data) collectFuelRows(x, out); return out; }
+  if (Array.isArray(data.carburanti)) {
+    for (const f of data.carburanti) out.push({ ...f, station: data.name || data.nome || "" });
+  }
+  for (const [k,v] of Object.entries(data)) if (k !== "carburanti" && v && typeof v === "object") collectFuelRows(v, out);
+  return out;
+}
+async function fetchFuelRegion(region, fuel) {
+  const body = new URLSearchParams({ region: String(region), carb: fuel.code, ordPrice: "asc" });
+  const response = await fetch(MIMIT_URL, {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded; charset=UTF-8", "accept": "application/json, text/plain, */*", "user-agent": "RisparmioSubitoItaliaMarketBot/1.0", "origin": "https://carburanti.mise.gov.it", "referer": "https://carburanti.mise.gov.it/ospzSearch/" },
+    body, signal: AbortSignal.timeout(18000)
+  });
+  if (!response.ok) throw new Error("MIMIT HTTP " + response.status);
+  const json = await response.json();
+  return collectFuelRows(json);
+}
+for (const fuel of FUEL_TYPES) {
+  const prices = [];
+  for (const region of REGIONS) {
+    try {
+      const rows = await fetchFuelRegion(region, fuel);
+      for (const row of rows) {
+        const name = String(row.carb || row.carburante || "").toLowerCase();
+        if (name && !name.includes(fuel.label.toLowerCase())) continue;
+        if (row.isSelf !== undefined && String(row.isSelf) !== "1") continue;
+        const price = Number(String(row.prezzo || row.price || "").replace(",", "."));
+        if (valid(price, fuel.min, fuel.max)) prices.push(price);
+      }
+    } catch (error) {
+      console.warn("MIMIT regione", region, fuel.label, error.message);
+    }
+  }
+  if (prices.length >= 10) {
+    const value = Number(median(prices).toFixed(3));
+    values[fuel.key] = { value, previous_value: Number.isFinite(Number(values[fuel.key]?.value)) ? Number(values[fuel.key].value) : null, unit: fuel.unit, source: "MIMIT · Osservaprezzi carburanti", source_url: "https://carburanti.mise.gov.it/ospzSearch/", observations: prices.length, updated_at: now, status: "ok", method: "Mediana dei prezzi self-service comunicati dagli impianti, aggregata sulle regioni disponibili." };
+  } else {
+    console.warn("Campione insufficiente per", fuel.label, ":", prices.length, "prezzi; mantengo il valore precedente.");
+    if (values[fuel.key]) values[fuel.key] = { ...values[fuel.key], status: "stale" };
+  }
+}
+try {
+  const response = await fetch(ENERGY_URL, { headers: { accept: "application/json", "user-agent": "RisparmioSubitoItaliaMarketBot/1.0" }, signal: AbortSignal.timeout(15000) });
+  if (!response.ok) throw new Error("Energy Index HTTP " + response.status);
+  const data = await response.json();
+  const indexes = data.values || data;
+  for (const [key, label, min, max, unit] of [
+    ["PUN", "pun", 0.01, 2, "€/kWh"],
+    ["PSV", "psv", 0.005, 2, "€/Smc"]
+  ]) {
+    const raw = indexes[key] || indexes[key.toLowerCase()];
+    const n = Number(raw?.value);
+    if (valid(n, min, max)) {
+      values[label] = { value: Number(n.toFixed(5)), previous_value: Number.isFinite(Number(values[label]?.value)) ? Number(values[label].value) : null, unit, source: "GME via Energy Index (API pubblica)", source_url: "https://energyindex.it/it/api", updated_at: raw.date || now, status: "ok", method: "Indice di mercato all'ingrosso; non equivale alla tariffa domestica finale." };
+    } else if (values[label]) values[label] = { ...values[label], status: "stale" };
+  }
+} catch (error) {
+  console.warn("Indici PUN/PSV non aggiornati:", error.message);
+}
+const successCount = Object.values(values).filter(x => x?.status === "ok").length;
+const output = {
+  schema_version: 1,
+  updated_at: now,
+  status: successCount ? "ok" : "stale",
+  note: "Valori di mercato indicativi. Prezzi carburanti da comunicazioni MIMIT; indici PUN/PSV tramite API pubblica Energy Index con attribuzione GME. Il PUN/PSV non è la tariffa finale al cliente.",
+  values
+};
+await writeFile(OUTPUT, JSON.stringify(output, null, 2) + "\n");
+console.log("dati-mercato.json scritto; valori aggiornati:", successCount, "/", Object.keys(values).length);
