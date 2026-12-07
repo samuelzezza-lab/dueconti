@@ -22,7 +22,7 @@ jobs:
       - name: Build Worker e sito statico
         run: npm run build
       - name: Controlla sintassi JavaScript
-        run: node --check worker.js && node --check src/app.js && node --check src/product-utils.js && node --check src/stores.js && node --check src/compliance.js && node --check src/piatto.js && node --check src/navigation.js
+        run: node --check worker.js && node --check src/app.js && node --check src/product-utils.js && node --check src/stores.js && node --check src/compliance.js && node --check src/piatto.js && node --check src/navigation.js && node --check src/map-loader.js
       - name: Test deterministici calcolatore ricette
         run: node tests/recipe-calculator.test.cjs
       - name: Verifica struttura
