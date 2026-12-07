@@ -41,12 +41,17 @@ jobs:
           if(html.includes('newsletter-form')||html.includes('rsi_newsletter')) throw Error('Modulo newsletter inattivo ancora presente');
           if(/adsbygoogle|googlesyndication|ca-pub-/i.test(html)) throw Error('Tag AdSense non consentito senza CMP e fornitori configurati');
           if((html.match(/PrezziInVista/g)||[]).length!==1) throw Error('PrezziInVista deve essere citata una sola volta');
+          const operational=html.slice(html.indexOf('id="modulo-bollette"'),html.indexOf('id="fonti"'));
+          if(/<a\\b[^>]*href=/i.test(operational)||operational.includes('PrezziInVista')) throw Error('Fonti o link dentro le modalità operative');
+          if(!html.includes('ageTypeLabel(x.tipo)')) throw Error('Etichette delle schede agevolazioni mostrano enti fonte');
+          if(/id="(?:grand-total|res-bollette|res-finanza|res-bonus|res-extra|res-cibo|res-cosa)"[^>]*>[^<]*€\\s*0/i.test(html)) throw Error('Placeholder monetario 0 euro presente');
+          for(const field of ['luceAlternativaMensile','contoOffertaAlternativaAnnuo','bonusImportoAnnuale','extraCompensiAnnui','spesaCiboAlternativaSettimanale','cosaImportoAnnuale']) if(!html.includes('id="'+field+'"')) throw Error('Campo per dato reale mancante: '+field);
           const a=html.indexOf('const COSA_ITEMS=['),b=html.indexOf('function ageBand',a);
           const ageBlock=html.slice(a,b),ageIds=ageBlock.split('ageItem("').slice(1).map(x=>x.split('"')[0]);
           if(ageIds.length<50||new Set(ageIds).size!==ageIds.length) throw Error('Catalogo agevolazioni incompleto o con ID duplicati');
           if(!html.includes('stimaAnnua:null')||!html.includes('id="cosaEta-range" type="range" min="0" max="95"')) throw Error('Dati agevolazioni non strutturati o filtro età mancante');
           if(!html.includes('.slice(0,500)')||html.includes('catalog-prev')||html.includes('catalog-next')) throw Error('Confronti non in una sola pagina da 500 voci');
-          if(!html.includes('const cmpDefaults={"cmp-km":""')||!html.includes('Nessun beneficio monetario sommato automaticamente')) throw Error('Valori monetari predefiniti non azzerati');
+          if(!html.includes('const cmpDefaults={"cmp-km":""')||!html.includes('function compareIsReady')||!html.includes('Dato da inserire manualmente')) throw Error('Gestione dei dati mancanti non presente');
           if(html.includes('C.offerteCibo')||html.includes('clone(C.offerteCibo)')||html.includes('originalResults();')||!html.includes('offers=load("rsi_offers_verified_2026",[])')) throw Error('Offerte dimostrative o calcoli presunti ancora attivi');
           if(!html.includes('benchmarks:{}')||html.includes('Stima orientativa:')||html.includes('benchmark configurati')) throw Error('Parametri di esempio ancora attivi');
           if(fs.readFileSync('src/index.html','utf8')!==html||fs.readFileSync('public/index.html','utf8')!==html) throw Error('Copie HTML non sincronizzate');

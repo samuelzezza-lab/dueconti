@@ -39,6 +39,11 @@ jobs:
           if(!html.includes('Il file dati-mercato.json')||!html.includes('PUN e PSV sono indici all')) throw Error('Metodo del feed mercato non documentato');
           if(html.includes('newsletter-form')||html.includes('rsi_newsletter')) throw Error('Modulo newsletter inattivo ancora presente');
           if(/adsbygoogle|googlesyndication|ca-pub-/i.test(html)) throw Error('Tag AdSense inserito senza CMP e configurazione fornitori');
+          const operational=html.slice(html.indexOf('id="modulo-bollette"'),html.indexOf('id="fonti"'));
+          if(/<a\\b[^>]*href=/i.test(operational)||operational.includes('PrezziInVista')) throw Error('Fonti o link dentro le modalità operative');
+          if(!html.includes('ageTypeLabel(x.tipo)')) throw Error('Etichette delle schede agevolazioni mostrano enti fonte');
+          if(/id="(?:grand-total|res-bollette|res-finanza|res-bonus|res-extra|res-cibo|res-cosa)"[^>]*>[^<]*€\\s*0/i.test(html)) throw Error('Placeholder monetario 0 euro presente');
+          for(const field of ['luceAlternativaMensile','contoOffertaAlternativaAnnuo','bonusImportoAnnuale','extraCompensiAnnui','spesaCiboAlternativaSettimanale','cosaImportoAnnuale']) if(!html.includes('id="'+field+'"')) throw Error('Campo per dato reale mancante: '+field);
           const scripts=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)];
           let parsed=0;
           for(const [,attrs,body] of scripts){if((attrs||'').includes('application/ld+json'))continue;new vm.Script(body);parsed++;}
@@ -55,7 +60,7 @@ jobs:
           const baseCount=bases[1].split(String.fromCharCode(10)).filter(line=>line.trim().startsWith('[')).length,ctxCount=vm.runInNewContext('['+contexts[1]+']').length;
           if(Math.min(baseCount*ctxCount,500)!==500||!html.includes('.slice(0,500)')) throw Error('Il catalogo confronti deve contenere 500 voci in una sola pagina');
           if(html.includes('catalog-prev')||html.includes('catalog-next')||html.includes('Pagina 1 di 17')) throw Error('Paginazione confronti ancora presente');
-          if(!html.includes('const cmpDefaults={"cmp-km":""')||!html.includes('Nessun beneficio monetario sommato automaticamente')||!html.includes('Dato da inserire')) throw Error('Regola zero stime non rispettata');
+          if(!html.includes('const cmpDefaults={"cmp-km":""')||!html.includes('function compareIsReady')||!html.includes('const pending=[]')||!html.includes('Dato da inserire manualmente')) throw Error('Regola dati mancanti / calcoli completi non rispettata');
           if(html.includes('C.offerteCibo')||html.includes('clone(C.offerteCibo)')||html.includes('originalResults();')||!html.includes('offers=load("rsi_offers_verified_2026",[])')) throw Error('Offerte dimostrative o calcoli presunti ancora attivi');
           if(!html.includes('benchmarks:{}')||html.includes('Stima orientativa:')||html.includes('benchmark configurati')) throw Error('Parametri di esempio ancora attivi');
           const market=JSON.parse(fs.readFileSync('dati-mercato.json','utf8'));
