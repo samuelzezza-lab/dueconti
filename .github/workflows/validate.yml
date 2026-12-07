@@ -31,7 +31,7 @@ jobs:
           if (!worker.includes('Return a completely empty white HTML document')) throw new Error('Il Worker non restituisce la pagina bianca');
           if (!worker.includes('"Content-Type": "text/html; charset=utf-8"')) throw new Error('Content-Type HTML mancante');
           if (!config.includes('run_worker_first = ["/*"]')) throw new Error('Non tutte le richieste passano dal Worker');
-          if (!/<body[^>]*>\\s*<\\/body>/i.test(html)) throw new Error('La homepage non è completamente vuota');
+          if (!html.includes('<body style="margin:0;min-height:100vh;background:#fff"></body>')) throw new Error('La homepage non è completamente vuota');
           if (!html.includes('background:#fff')) throw new Error('Sfondo bianco mancante');
           console.log('Pagina bianca, senza contenuti, servita su tutti i percorsi: OK');
           NODE
