@@ -310,7 +310,12 @@ jobs:
           }
           if (!storePage.includes('leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js') || !storePage.includes('MarkerCluster.Default.css')) throw new Error('Asset Leaflet MarkerCluster mancanti');
           if (!compliance.includes('body{padding-top:68px!important}') || !compliance.includes('position:fixed;top:12px;left:12px;z-index:1001')) throw new Error('Fascia superiore e pulsante Indietro non allineati');
-          console.log('Home, offerte, carrello, mappa, calcolatore, contatti, cookie e guide: OK');
+          const mapLoader=read('src/map-loader.js');
+          for(const feature of ['cdn.jsdelivr.net/npm/leaflet@1.9.4','cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4','window.__prezzoMapLibraryReady'])if(!mapLoader.includes(feature))throw new Error('Fallback libreria mappa mancante: '+feature);
+          for(const feature of ['window.__prezzoMapLibraryReady','if(!window.L)return false;','if(map&&window.L)','Vedi sulla mappa'])if(!stores.includes(feature))throw new Error('Elenco negozi non indipendente dalla mappa: '+feature);
+          if(stores.includes('La libreria della mappa non è disponibile'))throw new Error('Vecchio errore bloccante mappa ancora presente');
+          if(!worker.includes('env?.GOOGLE_MAPS_API_KEY'))throw new Error('Google Maps API server-side non configurata nel Worker');
+          console.log('Mappa resiliente, Google Places e elenco indipendente dalla libreria cartografica: OK');
           NODE
       - name: Verifica riferimenti agli asset
         run: |
