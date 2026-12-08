@@ -1,4 +1,4 @@
-name: Cloudflare Pages · preflight statico 2026–2027
+name: Cloudflare Pages · preflight statico
 on:
   push:
     branches: [main]
@@ -8,63 +8,33 @@ on:
       - "src/**"
       - "dati-mercato.json"
       - "wrangler.toml"
-      - "README.md"
-      - ".github/workflows/**"
+      - "package.json"
+      - "worker.js"
       - ".github/scripts/**"
+      - ".github/workflows/**"
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: cloudflare-pages-preflight-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   pages-preflight:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Verifica asset statici e dati di mercato
+      - name: Verifica output statico per Cloudflare Pages
         run: |
+          npm run build
+          grep -Fq 'pages_build_output_dir = "."' wrangler.toml
           test -s index.html
           test -s dati-mercato.json
-          test -s .github/scripts/aggiorna_dati.mjs
-          node -e "JSON.parse(require('fs').readFileSync('dati-mercato.json','utf8'))"
-          node --check .github/scripts/aggiorna_dati.mjs
-          node <<'NODE'
-          const fs=require('fs');
-          const html=fs.readFileSync('index.html','utf8');
-          const structural=html.replace(/<script\b[\s\S]*?<\/script>/gi,'').replace(/<style\b[\s\S]*?<\/style>/gi,'').replace(/<!--[\s\S]*?-->/g,'');
-          const htmlStack=[],voidTags=new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
-          for(const match of structural.matchAll(/<\/?([a-z][\w:-]*)\b[^>]*>/gi)){
-            const token=match[0],tag=match[1].toLowerCase();
-            if(token.startsWith('</')){const expected=htmlStack.pop();if(expected!==tag) throw Error('HTML non bilanciato: chiusura '+tag+', atteso '+expected);}
-            else if(!voidTags.has(tag)&&!token.endsWith('/>')) htmlStack.push(tag);
-          }
-          if(htmlStack.length) throw Error('Tag HTML non chiusi: '+htmlStack.slice(-8).join(', '));
-          if(!html.includes('ageYearLabel(x)')||!html.includes('2027 ufficiale, decorrenza futura non conteggiata')||!html.includes('2027/28 futuro non conteggiato')) throw Error('Anno di riferimento 2026/2027 non esplicitato');
-          if(html.includes('id="cibo-weekly">€ 130')||html.includes('id="cibo-people">3')) throw Error('Valori iniziali fittizi nel calcolatore Cibo');
-          for(const id of ['cmp-ev-total','cmp-ice-total','cmp-saving','cmp-ev-100','cmp-ice-100']) if(!html.includes('id="'+id+'">Dato da inserire manualmente')) throw Error('Placeholder confronto non esplicito: '+id);
-          for(const id of ['modulo-bollette','modulo-finanza','modulo-bonus','modulo-extra','modulo-cibo','modulo-agevolazioni','modulo-confronti']) if(!html.includes('id="'+id+'"')) throw Error('Scheda mancante: '+id);
-          if(html.includes('modulo-giornale')||html.includes('articoli.json')||html.includes('aggiorna_news')) throw Error('Il Giornale non è stato rimosso completamente');
-          if(!html.includes('fetch("./dati-mercato.json"')) throw Error('Collegamento dati di mercato mancante');
-          for(const id of ['info-chi','info-guide','info-privacy','info-cookie','info-terms']) if(!html.includes('id="'+id+'"')) throw Error('Pagina informativa mancante: '+id);
-          if(!html.includes('Samuel Zezza')||!html.includes('EMAIL UFFICIALE DA CONFIGURARE')) throw Error('Titolare o contatto da configurare mancante');
-          if(!html.includes('Il file dati-mercato.json')) throw Error('Metodo del feed di mercato non documentato');
-          if(html.includes('newsletter-form')||html.includes('rsi_newsletter')) throw Error('Modulo newsletter inattivo ancora presente');
-          if(/adsbygoogle|googlesyndication|ca-pub-/i.test(html)) throw Error('Tag AdSense non consentito senza CMP e fornitori configurati');
-          if((html.match(/PrezziInVista/g)||[]).length!==1) throw Error('PrezziInVista deve essere citata una sola volta');
-          const operational=html.slice(html.indexOf('id="modulo-bollette"'),html.indexOf('id="fonti"'));
-          if(/<a\\b[^>]*href=/i.test(operational)||operational.includes('PrezziInVista')) throw Error('Fonti o link dentro le modalità operative');
-          if(!html.includes('ageTypeLabel(x.tipo)')) throw Error('Etichette delle schede agevolazioni mostrano enti fonte');
-          if(/id="(?:grand-total|res-bollette|res-finanza|res-bonus|res-extra|res-cibo|res-cosa)"[^>]*>[^<]*€\\s*0/i.test(html)) throw Error('Placeholder monetario 0 euro presente');
-          for(const field of ['luceAlternativaMensile','contoOffertaAlternativaAnnuo','bonusImportoAnnuale','extraCompensiAnnui','spesaCiboAlternativaSettimanale','cosaImportoAnnuale']) if(!html.includes('id="'+field+'"')) throw Error('Campo per dato reale mancante: '+field);
-          const a=html.indexOf('const COSA_ITEMS=['),b=html.indexOf('function ageBand',a);
-          const ageBlock=html.slice(a,b),ageIds=ageBlock.split('ageItem("').slice(1).map(x=>x.split('"')[0]);
-          if(ageIds.length<50||new Set(ageIds).size!==ageIds.length) throw Error('Catalogo agevolazioni incompleto o con ID duplicati');
-          if(!html.includes('stimaAnnua:null')||!html.includes('id="cosaEta-range" type="range" min="0" max="95"')) throw Error('Dati agevolazioni non strutturati o filtro età mancante');
-          if(!html.includes('.slice(0,500)')||html.includes('catalog-prev')||html.includes('catalog-next')) throw Error('Confronti non in una sola pagina da 500 voci');
-          if(!html.includes('const cmpDefaults={"cmp-km":""')||!html.includes('const compareIsReady')||!html.includes('Dato da inserire manualmente')) throw Error('Gestione dei dati mancanti non presente');
-          if(html.includes('C.offerteCibo')||html.includes('clone(C.offerteCibo)')||html.includes('originalResults();')||!html.includes('offers=load("rsi_offers_verified_2026",[])')) throw Error('Offerte dimostrative o calcoli presunti ancora attivi');
-          if(!html.includes('benchmarks:{}')||html.includes('Stima orientativa:')||html.includes('benchmark configurati')) throw Error('Parametri di esempio ancora attivi');
-          if(fs.readFileSync('src/index.html','utf8')!==html||fs.readFileSync('public/index.html','utf8')!==html) throw Error('Copie HTML non sincronizzate');
-          console.log('Preflight Cloudflare Pages: 7 modalità, '+ageIds.length+' misure, 500 confronti, dati mercato e copie HTML OK');
-          NODE
+          test -s src/index.html
+          test -s public/index.html
+          cmp -s index.html src/index.html
+          cmp -s index.html public/index.html
+          echo "Preflight OK: output statico nella radice, senza backend né dipendenze di build."

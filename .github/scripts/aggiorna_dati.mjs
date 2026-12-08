@@ -11,8 +11,11 @@ const FUEL_TYPES = [
 ];
 const now = new Date().toISOString();
 const readPrevious = async () => {
-  try { return JSON.parse(await readFile(OUTPUT, "utf8")); }
-  catch { return { schema_version: 1, updated_at: null, status: "pending", values: {} }; }
+  const parsed = JSON.parse(await readFile(OUTPUT, "utf8"));
+  if (!parsed || typeof parsed !== "object" || !parsed.values || typeof parsed.values !== "object" || Array.isArray(parsed.values)) {
+    throw new Error("dati-mercato.json precedente non valido: interrompo senza sovrascriverlo.");
+  }
+  return parsed;
 };
 const previous = await readPrevious();
 const values = { ...(previous.values || {}) };
@@ -134,6 +137,10 @@ try {
   console.warn("Indici PUN/PSV non aggiornati:", error.message);
 }
 const successCount = Object.values(values).filter(x => x?.status === "ok").length;
+if (successCount === 0) {
+  console.warn("Nessuna fonte ha restituito dati validi: dati-mercato.json precedente preservato.");
+  process.exit(0);
+}
 const output = {
   schema_version: 1,
   updated_at: now,
