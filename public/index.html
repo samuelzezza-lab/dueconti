@@ -62,10 +62,64 @@ body.focus-mode main>#fonti.sources-active{display:block!important;min-height:ca
 body.focus-mode main>#info-view.info-active{display:block!important}
 @media(max-width:1023px){.info-menu-panel{position:fixed;right:12px;top:68px}.info-view.info-active{padding-bottom:calc(6rem + env(safe-area-inset-bottom))!important}.info-page{padding-left:0;padding-right:0}.info-page p,.info-page li{font-size:14px}}
 @media(max-width:700px){.info-menu summary{font-size:0;padding:9px 11px}.info-menu summary:after{content:"Info";font-size:13px}}
+
+/* Mobile-first performance and touch layer · Risparmio Subito Italia */
+html{scroll-behavior:auto}
+body{overflow-x:hidden;max-width:100%;font-variant-numeric:tabular-nums}
+main,section,article,.panel,.card,.offer,.catalog-card{min-width:0}
+button,input,select,textarea,a.btn,.tab,.profile-btn,.isee-choice{touch-action:manipulation}
+@media(max-width:1023px){
+ html{scroll-behavior:auto!important;scroll-padding-top:0!important}
+ body{overflow-x:hidden;overscroll-behavior-x:none;-webkit-text-size-adjust:100%}
+ .wrap{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ .top{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .card,.panel,.offer,.catalog-card,.measure-card,.cosa-item,.result,.comparison-results,.dash{box-shadow:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ main.wrap{padding-bottom:calc(6rem + env(safe-area-inset-bottom))!important}
+ .mobile{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(2,52px)!important;min-height:108px;padding:5px 8px calc(5px + env(safe-area-inset-bottom))!important;gap:2px!important;contain:layout paint}
+ .mobile button{min-width:0;min-height:48px!important;padding:4px 2px;white-space:normal;line-height:1.15}
+ button,.btn,a.btn,input,select,textarea,.tab,.profile-btn,.isee-choice,.checkline{min-height:44px}
+ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important;max-width:100%}
+ input[type=checkbox],input[type=radio]{width:22px;height:22px;flex:0 0 22px}
+ .offers,#modulo-extra .offers,.catalog-grid{grid-template-columns:minmax(0,1fr)!important}
+ .grid2,.comparison-layout,.two{grid-template-columns:minmax(0,1fr)!important}
+ .range-line{grid-template-columns:minmax(0,1fr) 100px}
+ .module-navline{align-items:center;flex-wrap:wrap}
+ .module-navline [data-back-module],#fonti [data-back-sources]{min-height:44px!important;padding:10px 14px!important;font-size:15px!important}
+ body.focus-mode .top,body.focus-mode>.mobile,body.focus-mode>nav.mobile{display:none!important}
+ body.focus-mode main.wrap{padding-bottom:calc(1.25rem + env(safe-area-inset-bottom))!important}
+ body.focus-mode main>.module.focus-active,body.focus-mode main>#fonti.sources-active{min-height:100svh;padding-top:max(12px,env(safe-area-inset-top))!important;padding-bottom:calc(1.5rem + env(safe-area-inset-bottom))!important;margin:0!important}
+ body.focus-mode main>.module.focus-active .module-navline{position:relative;z-index:1;margin-top:0;margin-bottom:12px}
+ body.focus-mode main>.module.focus-active [data-back-module],body.focus-mode main>#fonti.sources-active [data-back-sources]{min-height:44px!important}
+ .info-view.info-active{padding-bottom:calc(1.5rem + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:560px){
+ .hero{padding-top:18px}
+ .hero h1{font-size:clamp(27px,8vw,32px);line-height:1.12}
+ .hero p{font-size:15px;line-height:1.5}
+ .section{padding-top:18px;padding-bottom:24px}
+ .module-head h2{font-size:22px}
+ .panel{padding:14px}
+ .field{margin:12px 0}
+ .field label{font-size:14px}
+ .rowline{align-items:flex-start;flex-wrap:wrap}
+ .rowline>b{max-width:100%;overflow-wrap:anywhere}
+ .dash-total{font-size:32px}
+ .dash-row{grid-template-columns:62px minmax(0,1fr) 78px;gap:6px}
+ .tabs{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+ .tab{min-width:124px}
+ .catalog-card,.offer{padding:14px}
+ .filters{display:grid;grid-template-columns:minmax(0,1fr)}
+ .filters>*{width:100%;min-width:0}
+ .isee-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style></head>
 <body>
 <header class="top"><div class="wrap nav"><a class="brand" href="#inizio"><span class="logo">€</span><span>Risparmio Subito Italia<small style="display:block;font:700 10px Inter;color:#64748b">EDIZIONE 2026</small></span></a><nav class="links" role="tablist" aria-label="Modalità principali"><button type="button" data-tab="bollette" role="tab" aria-selected="true" aria-controls="modulo-bollette">Bollette</button><button type="button" data-tab="finanza" role="tab" aria-selected="false" aria-controls="modulo-finanza">Finanza</button><button type="button" data-tab="bonus" role="tab" aria-selected="false" aria-controls="modulo-bonus">Bonus</button><button type="button" data-tab="extra" role="tab" aria-selected="false" aria-controls="modulo-extra">Extra</button><button type="button" data-tab="cibo" role="tab" aria-selected="false" aria-controls="modulo-cibo">Cibo</button><button type="button" data-tab="cosa" role="tab" aria-selected="false" aria-controls="modulo-agevolazioni">Agevolazioni</button><button type="button" data-tab="confronti" role="tab" aria-selected="false" aria-controls="modulo-confronti">Confronti</button><button type="button" data-open-sources>Fonti &amp; Metodo</button></nav><div class="actions"><details class="info-menu"><summary class="btn">Info &amp; Guide</summary><div class="info-menu-panel"><button type="button" data-open-info="chi">Chi siamo</button><button type="button" data-open-info="guide">Guide pratiche</button><button type="button" data-open-info="privacy">Privacy</button><button type="button" data-open-info="cookie">Cookie</button><button type="button" data-open-info="terms">Termini</button></div></details><button class="btn" data-open="shopping">🛒 <span class="desktop">Lista Spesa</span> <b class="count" id="cart-count">0</b></button><button class="btn primary" data-scroll="tesoretto">Tesoretto</button><button class="btn" data-open="offers" title="Gestisci Offerte">⚙ <span class="desktop">Gestisci Offerte</span></button></div></div></header>
-<main id="inizio" class="wrap">
+<main id="inizio" class="wrap pb-24 lg:pb-12">
 <section class="hero"><div class="hero-grid"><div><span class="eyebrow">GRATUITO · SENZA REGISTRAZIONE · EDIZIONE 2026</span><h1>Controlla le agevolazioni e confronta i tuoi costi reali.</h1><p>Sette strumenti pratici per individuare margini di risparmio su bollette, finanza, bonus, extra-entrate, spesa, agevolazioni e confronti.</p><div class="steps"><span class="step">1. Inserisci dati reali</span><span class="step">2. Verifica i risultati</span><span class="step">3. Segui i prossimi passi</span></div><p class="notice">Nessun account necessario. I calcoli vengono eseguiti nel browser e i dati restano sul dispositivo.</p><div class="profile-presets"><span class="profile-label">PARTI DA UN PROFILO</span><div class="profile-buttons"><button type="button" class="profile-btn" data-preset="single">👤 Single / Fuori sede</button><button type="button" class="profile-btn" data-preset="couple">👥 Coppia</button><button type="button" class="profile-btn" data-preset="family">👨‍👩‍👧 Famiglia con figli</button></div></div></div>
 <aside class="card dash" id="tesoretto"><div class="flex justify-between items-center gap-3"><span class="eyebrow">IL TUO RISPARMIO VERIFICATO</span><button class="btn sm" id="dash-toggle" aria-expanded="true">Nascondi</button></div><div class="dash-total" id="grand-total">Dato da inserire manualmente</div><div class="muted text-sm" id="grand-month">7 voci da compilare · nessun importo presunto</div><div class="impact-card global-impact" id="impact-global">Dato da inserire manualmente: il totale include soltanto voci con dati completi e verificati.</div><div id="dash-bars"><div class="dash-row"><span>Bollette</span><div class="track"><div class="fill" id="bar-bollette"></div></div><span class="dash-value" id="val-bollette">Da compilare</span></div><div class="dash-row"><span>Finanza</span><div class="track"><div class="fill" id="bar-finanza"></div></div><span class="dash-value" id="val-finanza">Da compilare</span></div><div class="dash-row"><span>Bonus</span><div class="track"><div class="fill" id="bar-bonus"></div></div><span class="dash-value" id="val-bonus">Da compilare</span></div><div class="dash-row"><span>Extra</span><div class="track"><div class="fill" id="bar-extra"></div></div><span class="dash-value" id="val-extra">Da compilare</span></div><div class="dash-row"><span>Cibo</span><div class="track"><div class="fill" id="bar-cibo"></div></div><span class="dash-value" id="val-cibo">Da compilare</span></div><div class="dash-row"><span>Agevolazioni</span><div class="track"><div class="fill" id="bar-cosa"></div></div><span class="dash-value" id="val-cosa">Da compilare</span></div><div class="dash-row"><span>Confronti</span><div class="track"><div class="fill" id="bar-confronti"></div></div><span class="dash-value" id="val-confronti">Da compilare</span></div></div><div class="guided"><div class="guided-title">COME PROSEGUIRE</div><div id="guided-actions" class="guided-list"></div></div><div class="dash-actions"><button class="btn primary" id="copy-plan">Copia Piano</button><button class="btn soft" id="share-plan">Condividi su WhatsApp</button><button class="btn" id="print-plan">Stampa / Salva PDF</button><button class="btn" id="reset-all">Reset completo</button></div><p class="notice">Dati 2026; parametri 2027 solo se già ufficiali. Senza dati verificati il risultato è “Dato da inserire manualmente”; 0 € compare soltanto quando il calcolo completo restituisce davvero zero.</p></aside></div></section>
 <section class="section" id="strumenti"><div class="section-head"><div><h2>I tuoi 7 strumenti</h2><p>Modifica i valori: i risultati si aggiornano subito.</p></div><input type="checkbox" id="all-modules" class="hidden" aria-hidden="true" tabindex="-1"></div>
