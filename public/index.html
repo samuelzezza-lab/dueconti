@@ -48,9 +48,9 @@ main.wrap{padding-bottom:8rem}@media(min-width:1024px){main.wrap{padding-bottom:
 @media print{.mobile,.links,.actions,.catalog-tools,.pager,.btn,.tabs,.module-navline{display:none!important}.module[hidden]{display:none!important}.module{break-inside:avoid}.catalog-grid,.catalog-grid{grid-template-columns:1fr 1fr}}
 
 /* Vista dedicata a schermo intero: una sola modalità visibile per volta. */
-body.focus-mode main>.hero,body.focus-mode main>#strumenti,body.focus-mode main>#fonti:not(.sources-active),body.focus-mode main>section:not(.module):not(#fonti),body.focus-mode>.footer{display:none!important}
-body.focus-mode main>.module:not(.focus-active){display:none!important}
-body.focus-mode main>.module.focus-active{display:block!important;min-height:calc(100vh - 68px);margin:0;padding:20px 0 7rem}
+body.focus-mode main>.hero,body.focus-mode main>#fonti:not(.sources-active),body.focus-mode main>section:not(.module):not(#fonti):not(#strumenti),body.focus-mode>.footer{display:none!important}
+body.focus-mode main>#strumenti>.module:not(.focus-active){display:none!important}
+body.focus-mode main>#strumenti>.module.focus-active{display:block!important;min-height:calc(100vh - 68px);margin:0;padding:20px 0 7rem}
 body.focus-mode main>#fonti.sources-active{display:block!important;min-height:calc(100vh - 68px);padding:20px 0 7rem}
 .module-navline [data-back-module],#fonti [data-back-sources]{min-height:44px;min-width:44px;border-radius:12px;border:1px solid #CBD5E1;background:#fff;color:#0F172A;font-weight:600}
 .module-navline [data-back-module]:hover,#fonti [data-back-sources]:hover{background:#F1F5F9}
