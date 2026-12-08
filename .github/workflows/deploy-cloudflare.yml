@@ -1,4 +1,4 @@
-name: Cloudflare Pages · preflight statico
+name: Cloudflare Worker · preflight statico
 on:
   push:
     branches: [main]
@@ -16,10 +16,10 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: cloudflare-pages-preflight-${{ github.ref }}
+  group: cloudflare-worker-preflight-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  pages-preflight:
+  worker-preflight:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -27,14 +27,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Verifica output statico per Cloudflare Pages
+      - name: Verifica Worker, asset statici e build
         run: |
           npm run build
-          grep -Fq 'pages_build_output_dir = "."' wrangler.toml
-          test -s index.html
-          test -s dati-mercato.json
-          test -s src/index.html
+          grep -Fxq 'name = "fudget"' wrangler.toml
+          grep -Fxq 'main = "worker.js"' wrangler.toml
+          grep -Fxq 'directory = "./public/"' wrangler.toml
+          grep -Fxq 'binding = "ASSETS"' wrangler.toml
+          grep -Fxq 'run_worker_first = true' wrangler.toml
           test -s public/index.html
+          test -s public/dati-mercato.json
+          test -s worker.js
           cmp -s index.html src/index.html
           cmp -s index.html public/index.html
-          echo "Preflight OK: output statico nella radice, senza backend né dipendenze di build."
+          cmp -s dati-mercato.json public/dati-mercato.json
+          echo "Preflight Worker OK: entrypoint, binding ASSETS e app statica correttamente separata."

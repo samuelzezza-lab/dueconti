@@ -821,7 +821,7 @@ async function offers(request) {
 export default {
   async fetch(request, env) {
     // Serve Risparmio Subito Italia from the existing Cloudflare Worker and domain.
-    // Keep the existing API routes available; all non-API paths use the static app in ./src.
+    // Keep the existing API routes available; all non-API paths use the Risparmio Subito Italia assets in ./public.
     const url = new URL(request.url);
     let response;
     if (url.pathname === "/api/stores" && request.method === "GET") response = await nearbyStores(request, env);

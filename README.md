@@ -1,19 +1,20 @@
 # Risparmio Subito Italia — Edizione 2026
 
-Applicazione statica, senza backend a pagamento. I calcoli vengono eseguiti nel browser; preferenze e simulazioni restano nel `localStorage`.
+Applicazione di Risparmio Subito Italia (Edizione 2026), autore Samuel Zezza. L'interfaccia e i calcoli girano nel browser; preferenze e simulazioni restano nel `localStorage`.
 
-## Pubblicazione Cloudflare Pages
+## Pubblicazione Cloudflare Workers
 
-Il repository è predisposto per Cloudflare Pages:
+Il repository usa il Worker Cloudflare esistente `fudget` per mantenere le API compatibili e servire la nuova applicazione:
 
 - repository: `samuelzezza-lab/dueconti`
-- branch di produzione: `main`
-- comando di build: nessuno
-- directory di output: `.` (radice del repository)
-- variabili d'ambiente: nessuna
-- file di configurazione: `wrangler.toml`, con `pages_build_output_dir = "."`
+- branch: `main`
+- entrypoint Worker: `worker.js`
+- configurazione: `wrangler.toml` (`main = "worker.js"`)
+- asset statici pubblicati: `public/`
+- binding: `ASSETS`, usato da `worker.js` per servire le pagine statiche
+- `public/index.html` e `public/dati-mercato.json` sono il pacchetto web effettivamente servito dal Worker
 
-La pubblicazione automatica effettiva è gestita dall'integrazione Git di Cloudflare Pages: il progetto Pages deve essere collegato a questo repository e al branch `main`. Il workflow GitHub **Cloudflare Pages · preflight statico 2026–2027** esegue il preflight degli asset; non sostituisce la connessione Git del progetto Pages.
+Il Worker mantiene le route API esistenti e inoltra le altre richieste agli asset di Risparmio Subito Italia. Il workflow **Cloudflare Worker · preflight statico** verifica entrypoint, binding, file e sincronizzazione; il deploy effettivo è gestito dall'integrazione Cloudflare Workers Builds.
 
 ## Modalità operative
 
@@ -22,8 +23,8 @@ L'applicazione comprende sette modalità: Bollette, Finanza, Bonus, Extra, Cibo,
 ## File principali
 
 - `index.html`: applicazione completa con sette modalità, dashboard, preset, confronti, catalogo di 84 agevolazioni ufficiali e locali, 500 confronti in una sola pagina e filtri offerte per città/insegna.
-- `src/index.html` e `public/index.html`: copie sincronizzate dell'applicazione.
-- `dati-mercato.json`: snapshot validato dei dati di mercato.
+- `src/index.html` e `public/index.html`: copie sincronizzate dell'applicazione; `public/` è la directory servita dal Worker.
+- `dati-mercato.json`: snapshot validato dei dati di mercato; `public/dati-mercato.json` è la copia distribuita con la pagina.
 - `.github/scripts/aggiorna_dati.mjs`: aggiornamento e validazione di carburanti, PUN e PSV.
 - `.github/workflows/aggiorna-dati.yml`: aggiornamento dei dati ogni sei ore; eseguibile anche manualmente.
 - `.github/workflows/validate.yml`: controllo sintassi JavaScript, struttura HTML e funzionalità.
