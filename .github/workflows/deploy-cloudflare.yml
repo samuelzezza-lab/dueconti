@@ -1,8 +1,10 @@
 name: Radar Italia — Deploy Cloudflare
 
+# La pubblicazione di produzione viene gestita da Cloudflare Workers Builds,
+# collegato direttamente al repository GitHub. Questo workflow resta manuale
+# per evitare deploy falliti via GitHub Actions quando non sono configurati
+# i token API Cloudflare nel repository.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,20 +16,20 @@ concurrency:
 
 jobs:
   deploy:
-    name: Build and publish Cloudflare Worker
+    name: Deploy Cloudflare (manuale, richiede credenziali)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Verify Cloudflare credentials
+      - name: Verifica credenziali Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::Missing GitHub Actions secrets CLOUDFLARE_API_TOKEN and/or CLOUDFLARE_ACCOUNT_ID. No deployment was attempted."
+            echo "::error::Deploy GitHub Actions non configurato. Per la pubblicazione automatica usare Cloudflare Workers Builds collegato al repository."
             exit 1
           fi
 
