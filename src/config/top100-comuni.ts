@@ -11,6 +11,7 @@ export type TopComune = {
   aslCompetenti: string[];
   /** Strutture di ricovero con sede nel comune, non bacino di competenza. */
   struttureRicoveroPresenti: string[];
+  aziendeOspedalierePresenti?: string[];
   mappingStatus: "da_sincronizzare_da_anagrafe_ministeriale";
 };
 
