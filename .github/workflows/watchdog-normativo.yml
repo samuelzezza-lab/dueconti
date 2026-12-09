@@ -35,9 +35,12 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
 
       - name: Revalida cache Cloudflare dopo controlli riusciti
-        if: success() && secrets.CLOUDFLARE_REVALIDATE_URL != '' && secrets.REVALIDATE_SECRET != ''
         run: |
-          curl --fail-with-body --silent --show-error -X POST "$CLOUDFLARE_REVALIDATE_URL" -H "Authorization: Bearer $REVALIDATE_SECRET"
+          if [ -z "$CLOUDFLARE_REVALIDATE_URL" ] || [ -z "$REVALIDATE_SECRET" ]; then
+            echo "Revalidation skipped: GitHub secrets not configured."
+          else
+            curl --fail-with-body --silent --show-error -X POST "$CLOUDFLARE_REVALIDATE_URL" -H "Authorization: Bearer $REVALIDATE_SECRET"
+          fi
         env:
           CLOUDFLARE_REVALIDATE_URL: ${{ secrets.CLOUDFLARE_REVALIDATE_URL }}
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
