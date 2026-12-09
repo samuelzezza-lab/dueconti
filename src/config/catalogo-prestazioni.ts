@@ -6,7 +6,7 @@ export const CATALOGO_PRESTAZIONI: CatalogoPrestazione[] = [
     "tipo": "visita",
     "branca": "Psichiatria",
     "codiceNomenclatore": "94.19.1",
-    "codiceVerificato": true,
+    "codiceVerificato": false,
     "alias": [
       "visita psichiatrica",
       "prima visita psichiatrica"
@@ -54,7 +54,7 @@ export const CATALOGO_PRESTAZIONI: CatalogoPrestazione[] = [
     "tipo": "visita",
     "branca": "Cardiologia",
     "codiceNomenclatore": "89.7A.3",
-    "codiceVerificato": true,
+    "codiceVerificato": false,
     "alias": [
       "visita cardiologica con ecg",
       "prima visita cardiologica + ecg"
@@ -78,7 +78,7 @@ export const CATALOGO_PRESTAZIONI: CatalogoPrestazione[] = [
     "tipo": "visita",
     "branca": "Dermatologia",
     "codiceNomenclatore": "89.7A.7",
-    "codiceVerificato": true,
+    "codiceVerificato": false,
     "alias": [
       "visita dermatologica",
       "prima visita dermatologica"
@@ -174,7 +174,7 @@ export const CATALOGO_PRESTAZIONI: CatalogoPrestazione[] = [
     "tipo": "visita",
     "branca": "Oculistica",
     "codiceNomenclatore": "95.02",
-    "codiceVerificato": true,
+    "codiceVerificato": false,
     "alias": [
       "prima visita oculistica",
       "visita oculistica fundus oculi"
@@ -186,7 +186,7 @@ export const CATALOGO_PRESTAZIONI: CatalogoPrestazione[] = [
     "tipo": "visita",
     "branca": "Otorinolaringoiatria",
     "codiceNomenclatore": "89.7B.9",
-    "codiceVerificato": true,
+    "codiceVerificato": false,
     "alias": [
       "visita otorinolaringoiatrica",
       "prima visita otorino"
