@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 
 type Service = { id: string; nome: string; numero_operatori: number; numero_prezzi: number };
 type RadarEvent = {
@@ -87,7 +88,7 @@ export default function RadarConsole({ services }: { services: Service[] }) {
     return () => window.clearInterval(timer);
   }, [token, refresh]);
 
-  async function createMonitor(event: React.FormEvent<HTMLFormElement>) {
+  async function createMonitor(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setLoading(true); setError(""); setMessage(""); setNewToken("");
     try {
