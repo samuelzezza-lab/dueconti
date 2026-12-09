@@ -1,5 +1,17 @@
 export const dynamic = "force-dynamic";
-const privacyReady = Boolean(process.env.OPERATOR_PRIVACY_CONTROLLER && process.env.OPERATOR_PRIVACY_CONTACT && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(process.env.OPERATOR_PRIVACY_CONTACT) && Number.isInteger(Number(process.env.OPERATOR_PRIVACY_RETENTION_MONTHS)) && Number(process.env.OPERATOR_PRIVACY_RETENTION_MONTHS)>=1 && Number(process.env.OPERATOR_PRIVACY_RETENTION_MONTHS)<=60);\nexport const metadata = { title:"Informativa privacy", description:"Informazioni sul trattamento dei dati, sulle candidature degli operatori e sui diritti delle persone che utilizzano il servizio.", robots:{index:privacyReady,follow:true} };
+const privacyReady = Boolean(
+  process.env.OPERATOR_PRIVACY_CONTROLLER &&
+  process.env.OPERATOR_PRIVACY_CONTACT &&
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(process.env.OPERATOR_PRIVACY_CONTACT) &&
+  Number.isInteger(Number(process.env.OPERATOR_PRIVACY_RETENTION_MONTHS)) &&
+  Number(process.env.OPERATOR_PRIVACY_RETENTION_MONTHS) >= 1 &&
+  Number(process.env.OPERATOR_PRIVACY_RETENTION_MONTHS) <= 60
+);
+export const metadata = {
+  title: "Informativa privacy",
+  description: "Informazioni sul trattamento dei dati, sulle candidature degli operatori e sui diritti delle persone che utilizzano il servizio.",
+  robots: { index: privacyReady, follow: true },
+};
 
 export default function PrivacyPage() {
   const controller=process.env.OPERATOR_PRIVACY_CONTROLLER;
