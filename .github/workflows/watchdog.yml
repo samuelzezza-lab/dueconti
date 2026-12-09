@@ -20,6 +20,12 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
+      - name: Ricerca operatori nelle 100 città (OpenStreetMap, candidati non pubblici)
+        run: npm run discover:operators
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RADAR_DISCOVERY_BATCH_SIZE: "20"
       - name: Feed AGENAS, Ministero, portali regionali, INPS, ISTAT, Giustizia e Banca d'Italia
         run: npm run watchdog:feeds
         env:
