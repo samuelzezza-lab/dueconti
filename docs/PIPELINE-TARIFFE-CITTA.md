@@ -23,7 +23,7 @@ La lista non è una lista di capoluoghi: include i Comuni più popolosi anche qu
 
 Controllo in sola lettura del progetto Supabase attivo `eivmktaoxyynjhhwmeri`:
 - 6 categorie core attive.
-- 81 servizi attivi complessivi nel catalogo; i servizi delle categorie non-core non vanno esposti nella piattaforma.
+- 66 servizi attivi nelle sei categorie core; risultano inoltre 15 servizi attivi fuori perimetro, da non esporre nella piattaforma.
 - 11 operatori e 38 osservazioni prezzo, tutti associati a Sanità e al Comune di Torino.
 - 0 righe in `comuni_coordinate`: la geocodifica dei 100 Comuni è prevista dallo script ma non risulta ancora eseguita.
 - 6.140 offerte energia nella tabella dedicata `energia_offerte_open_data`; sono dati di offerte del mercato, non 6.140 operatori locali.
