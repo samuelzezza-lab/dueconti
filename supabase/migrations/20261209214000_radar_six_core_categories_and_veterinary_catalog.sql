@@ -22,6 +22,6 @@ cross join (values
  ('visita-veterinaria-domicilio','Visita veterinaria a domicilio','Confrontare zona, uscita, durata e prestazioni incluse.','{"zona":true,"uscita":true,"durata":true}'::jsonb),
  ('pronto-soccorso-veterinario','Pronto soccorso veterinario','Confrontare fascia oraria, triage e costi di accesso separatamente.','{"fascia_oraria":true,"triage":true,"accesso":true}'::jsonb),
  ('detartrasi-veterinaria','Detartrasi veterinaria','Confrontare anestesia, esami preoperatori e controlli inclusi.','{"anestesia":true,"esami_preoperatori":true,"controlli":true}'::jsonb)
-) as v(codice,nome,descrizione,attributi) on true
+) as v(codice,nome,descrizione,attributi)
 where c.codice='veterinari'
 and not exists (select 1 from public.servizi_catalogo s where s.categoria_id=c.id and s.codice=v.codice);
