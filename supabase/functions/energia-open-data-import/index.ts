@@ -3,7 +3,6 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 const OPEN_DATA_PAGE = "https://www.ilportaleofferte.it/portaleOfferte/it/open-data.page";
 const HOST = "www.ilportaleofferte.it";
-const NS = "http://www.acquirenteunico.it/schemas/SII_AU/OffertaRetail/01";
 const HEADERS = { "User-Agent": "RadarItalia/1.0 (+https://github.com/samuelzezza-lab/dueconti)", Accept: "text/html,application/xml" };
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 
