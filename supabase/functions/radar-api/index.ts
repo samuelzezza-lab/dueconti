@@ -46,6 +46,7 @@ Deno.serve(async (req: Request) => {
   const fingerprint = await sha256(ip + ":" + (Deno.env.get("RADAR_RATE_SALT") ?? "radar-public-v1"));
   const { error: rateInsertError } = await db.from("radar_api_requests").insert({ fingerprint });
   if (rateInsertError) return json({ error: "Impossibile verificare la richiesta." }, 503);
+  await db.from("radar_api_requests").delete().lt("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString());
   const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
   const { count } = await db.from("radar_api_requests").select("id", { count: "exact", head: true })
     .eq("fingerprint", fingerprint).gte("created_at", since);
@@ -64,6 +65,9 @@ Deno.serve(async (req: Request) => {
     if (!Number.isFinite(minDrop) || minDrop < 0 || minDrop > 100) return json({ error: "La soglia di ribasso non è valida." }, 400);
     const dateLimit = typeof body.data_limite === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.data_limite) ? body.data_limite : null;
 
+    const { data: listedService, error: listedError } = await db.from("v_radar_servizi_disponibili")
+      .select("id").eq("id", body.servizio_id).maybeSingle();
+    if (listedError || !listedService) return json({ error: "Il servizio non ha operatori verificati disponibili." }, 404);
     const { data: service, error: serviceError } = await db.from("servizi_catalogo")
       .select("id,categoria_id,nome,attivo").eq("id", body.servizio_id).eq("attivo", true).maybeSingle();
     if (serviceError || !service) return json({ error: "Il servizio selezionato non è disponibile." }, 404);
