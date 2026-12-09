@@ -1,7 +1,7 @@
 import {TOP100_COMUNI} from "../../src/config/top100-comuni";
 import {z} from "zod";
 const env=z.object({SUPABASE_URL:z.string().url(),SUPABASE_SERVICE_ROLE_KEY:z.string().min(20)}).parse(process.env);
-const slug=(s:string)=>s.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const slug=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const wait=(ms:number)=>new Promise(r=>setTimeout(r,ms));
 const out=[];
 for(const city of TOP100_COMUNI){
