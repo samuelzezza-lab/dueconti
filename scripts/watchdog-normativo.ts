@@ -3,7 +3,7 @@ import { FONTI_NORMATIVE_WATCH } from "../src/config/fonti-normative";
 import { z } from "zod";
 const env=z.object({NEXT_PUBLIC_SUPABASE_URL:z.string().url(),SUPABASE_SERVICE_ROLE_KEY:z.string().min(20)}).parse(process.env);
 const headers={apikey:env.SUPABASE_SERVICE_ROLE_KEY,authorization:"Bearer "+env.SUPABASE_SERVICE_ROLE_KEY,"content-type":"application/json",prefer:"resolution=ignore-duplicates,return=minimal"};
-async function db(path:string,init?:RequestInit){const r=await fetch(env.NEXT_PUBLIC_SUPABASE_URL+"/rest/v1/"+path,{...init,headers:{...headers,...(init?.headers||{})}});if(!r.ok)throw new Error("Supabase "+r.status+" "+(await r.text()).slice(0,250));return r;}
+async function db(path:string,init?:RequestInit){const r=await fetch(env.NEXT_PUBLIC_SUPABASE_URL+"/rest/v1/"+path,{...init,headers});if(!r.ok)throw new Error("Supabase "+r.status+" "+(await r.text()).slice(0,250));return r;}
 const schema=z.object({id:z.string(),ente:z.string(),url:z.string().url(),ambito:z.string()});
 const eventi=[];
 for(const raw of FONTI_NORMATIVE_WATCH){
