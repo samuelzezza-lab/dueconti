@@ -59,7 +59,7 @@ function components(xml:string) {
     }))
   }));
 }
-function normalizeOffer(xml:string,commodity:"E"|"G"|"D",sourceDate:string,sourceUrl:string,checksum:string) {
+function normalizeOffer(xml:string,commodity:"E"|"G"|"D",sourceDate:string,sourceUrl:string,checksum:string,sourceId:string) {
   const detail=block(xml,"DettaglioOfferta") ?? "";
   const zones=block(xml,"ZoneOfferta") ?? "";
   const contacts=block(detail,"Contatti") ?? "";
@@ -126,7 +126,7 @@ Deno.serve(async(req)=>{
       const checksum=await sha256(downloaded.bytes);
       const offerBlocks=allBlocks(downloaded.text,"offerta");
       if(!offerBlocks.length)throw new Error("XML senza nodi offerta per "+f.commodity);
-      const rows=offerBlocks.map(x=>normalizeOffer(x,f.commodity,f.date.slice(0,4)+"-"+f.date.slice(4,6)+"-"+f.date.slice(6,8),f.url,checksum))
+      const rows=offerBlocks.map(x=>normalizeOffer(x,f.commodity,f.date.slice(0,4)+"-"+f.date.slice(4,6)+"-"+f.date.slice(6,8),f.url,checksum,source.id))
         .filter(x=>x.codice_offerta&&x.partita_iva_venditore);
       for(let i=0;i<rows.length;i+=200){
         const {error}=await db.from("energia_offerte_open_data").upsert(rows.slice(i,i+200),{onConflict:"commodity,codice_offerta,partita_iva_venditore,data_fonte"});
