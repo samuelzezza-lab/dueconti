@@ -2,13 +2,13 @@ import SearchPrestazioni from "@/components/SearchPrestazioni";
 import LatestUpdates from "@/components/LatestUpdates";
 
 const sections = [
-  ["01","Sanità","Ospedali, cliniche, visite, esami e tempi d'attesa."],
-  ["02","Dentisti","Igiene, cure, impianti, ortodonzia e preventivi."],
-  ["03","Veterinari","Visite, vaccini, esami, interventi e urgenze."],
-  ["04","Auto","Revisioni, tagliandi, riparazioni e pneumatici."],
-  ["05","Casa","Idraulici, elettricisti, caldaie e manutenzione."],
-  ["06","Luce e gas","Tariffe, costi effettivi e condizioni contrattuali."],
-];
+  ["01","sanita","Sanità","Ospedali, cliniche, visite, esami e tempi d'attesa."],
+  ["02","dentisti","Dentisti","Igiene, cure, impianti, ortodonzia e preventivi."],
+  ["03","veterinari","Veterinari","Visite, vaccini, esami, interventi e urgenze."],
+  ["04","auto","Auto","Revisioni, tagliandi, riparazioni e pneumatici."],
+  ["05","casa","Casa","Idraulici, elettricisti, caldaie e manutenzione."],
+  ["06","energia","Luce e gas","Tariffe, costi effettivi e condizioni contrattuali."],
+] as const;
 
 export default function Home() {
   return <>
@@ -35,9 +35,9 @@ export default function Home() {
       </div>
       <div className="mt-8"><SearchPrestazioni/></div>
     </section>
-    <section className="wrap py-16">
+    <section id="categorie" className="wrap py-16">
       <p className="eyebrow">Le sei categorie principali</p><h2 className="mt-3 text-3xl font-extrabold tracking-tight">Sei aree, curate una per una</h2>
-      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{sections.map((x)=><a key={x[0]} href="/radar" className="panel group p-6 transition hover:-translate-y-0.5 hover:border-blue-200"><span className="text-xs font-black tracking-widest text-slate-400">{x[0]}</span><h3 className="mt-5 text-xl font-extrabold group-hover:text-blue-700">{x[1]}</h3><p className="mt-2 min-h-12 text-sm leading-6 text-slate-500">{x[2]}</p><p className="mt-5 text-sm font-bold text-blue-700">Esplora la categoria →</p></a>)}</div>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{sections.map((x)=><a key={x[1]} href={`/categorie/${x[1]}`} className="panel group p-6 transition hover:-translate-y-0.5 hover:border-blue-200"><span className="text-xs font-black tracking-widest text-slate-400">{x[0]}</span><h3 className="mt-5 text-xl font-extrabold group-hover:text-blue-700">{x[2]}</h3><p className="mt-2 min-h-12 text-sm leading-6 text-slate-500">{x[3]}</p><p className="mt-5 text-sm font-bold text-blue-700">Esplora la categoria →</p></a>)}</div>
     </section>
     <LatestUpdates/>
     <section className="wrap pb-16"><div className="rounded-2xl bg-slate-900 px-6 py-9 text-white md:flex md:items-center md:justify-between md:px-10"><div><p className="text-xs font-bold uppercase tracking-[.15em] text-blue-200">Sanità</p><h2 className="mt-3 text-2xl font-extrabold">Confronta i tempi della sanità pubblica</h2><p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">Consulta il confronto tra prestazioni e indicatori, con limiti e fonti sempre dichiarati.</p></div><a href="/confronto" className="mt-6 inline-flex min-h-12 items-center rounded-xl bg-white px-5 font-bold text-slate-900 md:mt-0">Vai al confronto →</a></div></section>
