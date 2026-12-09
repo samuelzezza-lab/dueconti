@@ -9,7 +9,14 @@
 5. Solo dopo la verifica si possono creare/aggiornare record in `operatori`, `sedi_operatori`, `operatori_categorie` e `operatori_servizi`.
 6. Prezzi e disponibilità sono record distinti in `osservazioni_prezzi` e `osservazioni_disponibilita`; non derivano automaticamente dall'approvazione dell'operatore.
 
-## Stato tecnico del modulo\n\n- La pagina e l'endpoint sono implementati; la raccolta è disattivata finché non sono configurati `OPERATOR_PRIVACY_CONTROLLER`, `OPERATOR_PRIVACY_CONTACT` e `OPERATOR_PRIVACY_RETENTION_MONTHS`.\n- La pagina `/privacy` mostra l'informativa generata con questi dati; l'email privacy deve essere valida e il periodo di conservazione deve essere compreso tra 1 e 60 mesi.\n- Il campo URL del listino/feed viene raccolto come riferimento da verificare. Non viene ancora scaricato o importato automaticamente: ogni connettore deve essere approvato, mappato e schedulato separatamente.\n- I documenti probatori e le candidature restano privati; l'accesso pubblico alle tabelle operative è limitato a colonne non sensibili.\n\n## Materiali accettati
+## Stato tecnico del modulo
+
+- La pagina e l'endpoint sono implementati; la raccolta è disattivata finché non sono configurati `OPERATOR_PRIVACY_CONTROLLER`, `OPERATOR_PRIVACY_CONTACT` e `OPERATOR_PRIVACY_RETENTION_MONTHS`.
+- La pagina `/privacy` mostra l'informativa generata con questi dati; l'email privacy deve essere valida e il periodo di conservazione deve essere compreso tra 1 e 60 mesi.
+- Il campo URL del listino/feed viene raccolto come riferimento da verificare. Non viene ancora scaricato o importato automaticamente: ogni connettore deve essere approvato, mappato e schedulato separatamente.
+- I documenti probatori e le candidature restano privati; l'accesso pubblico alle tabelle operative è limitato a colonne non sensibili.
+
+## Materiali accettati
 
 - Listino pubblico ufficiale con URL stabile e data/periodo di validità.
 - Feed CSV, JSON o XML con documentazione del formato.
