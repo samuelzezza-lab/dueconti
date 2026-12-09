@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: process.env.NEXT_PUBLIC_SITE_URL ? new URL(process.env.NEXT_PUBLIC_SITE_URL) : undefined,
   title: { default: "Radar Italia — Confronta prima di scegliere", template: "%s | Radar Italia" },
-  description: "Confronta prezzi, tempi e condizioni dei servizi essenziali in Italia. Dati documentati, fonti visibili e confronti gratuiti.",
+  description: "Confronta prezzi, tempi e condizioni in Italia. Attiva il Radar per monitorare ribassi e disponibilità verificate.",
   openGraph: { type: "website", locale: "it_IT", siteName: "Radar Italia", title: "Radar Italia — Confronta prima di scegliere", description: "Prezzi, tempi e condizioni dei servizi essenziali, con fonti e date verificabili." },
   robots: { index: true, follow: true },
 };
@@ -22,9 +22,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <a href="/categorie/dentisti" className="hover:text-blue-700">Dentisti</a>
           <a href="/categorie/banche" className="hover:text-blue-700">Banche</a>
           <a href="/categorie/energia" className="hover:text-blue-700">Energia</a>
+          <a href="/radar" className="hover:text-blue-700">Radar</a>
           <a href="/metodo" className="hover:text-blue-700">Fonti e metodo</a>
         </nav>
-        <a href="/categorie/sanita" className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-800">Confronta</a>
+        <a href="/radar" className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-blue-800">Attiva Radar</a>
       </div>
     </header>
     <main>{children}</main>
