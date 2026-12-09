@@ -36,7 +36,7 @@ La funzione richiede il JWT anonimo Supabase, usa la service role solo lato serv
 ## Scheduler e connettori
 - Supabase Cron richiama `radar-worker` ogni 5 minuti.
 - Il worker processa soltanto fonti abilitate, con stato verificato, connettore API/JSON e doppia conferma esplicita del riuso commerciale.
-- Il worker accetta solo HTTPS, host della fonte o host autorizzati, JSON e mapping dichiarato. Non effettua scraping HTML.
+- Il worker accetta solo HTTPS, host della fonte o host autorizzati, JSON e mapping dichiarato. Può acquisire prezzi, date di disponibilità e singoli slot (chiave esterna, inizio/fine e stato) da feed autorizzati. Non effettua scraping HTML.
 - Le 11 fonti già registrate sono disabilitate perché il riuso commerciale non è ancora stato valutato. Nessuna fonte viene interrogata automaticamente finché non viene autorizzata.
 
 ## Limiti reali dell'MVP
