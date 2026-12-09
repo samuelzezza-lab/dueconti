@@ -3,7 +3,7 @@
 ## Next.js su Cloudflare
 L'adapter ufficiale `@opennextjs/cloudflare` produce un Worker Cloudflare compatibile con Next.js App Router. La documentazione Cloudflare aggiornata al 12 ottobre 2026 indica OpenNext per mantenere app Next.js esistenti, ma raccomanda Workers (e vinext per nuovi progetti). **OpenNext SSR non va pubblicato come sito statico Pages**: la destinazione corretta per App Router SSR/ISR è Cloudflare Workers. Il dominio può essere gestito da Cloudflare; non configurare Vercel.
 
-Configurazione presente: `wrangler.jsonc`, `open-next.config.ts`, comandi `npm run cf:build`, `npm run preview`, `npm run deploy`. Prima del deploy collegare il progetto Cloudflare e impostare i segreti:
+Configurazione presente: `wrangler.toml`, comandi `npm run cf:build`, `npm run preview`, `npm run deploy`. Prima del deploy collegare il progetto Cloudflare e impostare i segreti:
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `SUPABASE_SERVICE_ROLE_KEY` (solo GitHub Actions/Worker secret, mai NEXT_PUBLIC)
 - `REVALIDATE_SECRET` (quando sarà attivato l'endpoint protetto)
