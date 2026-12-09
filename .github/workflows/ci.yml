@@ -6,10 +6,11 @@ on:
     branches: [main]
 permissions:
   contents: read
-# Non cancellare i controlli dei push su main: ogni commit deve avere un esito
-# completo. Le PR obsolete possono invece essere sostituite da verifiche più recenti.
+# Ogni push su main usa un gruppo distinto: GitHub mantiene al massimo un run
+# pendente per gruppo, quindi usare solo il branch farebbe cancellare i push in coda.
+# Le PR condividono invece il gruppo per numero e possono sostituire run obsoleti.
 concurrency:
-  group: radar-ci-${{ github.event.pull_request.number || github.ref }}
+  group: radar-ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
