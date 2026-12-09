@@ -45,7 +45,9 @@ async function fetchOverpass(query:string){
  throw new Error(lastError);
 }
 async function queryCity(city:typeof CITIES[number]){
- const name=city.nome.replace(/"/g,'\\"');
+ const aliases:Record<string,string>={"Reggio nell'Emilia":"Reggio Emilia"};
+ const osmName=aliases[city.nome]||city.nome;
+ const name=osmName.replace(/"/g,'\\"');
  const selectors=[
   'nwr["amenity"~"^(doctors|clinic|hospital|dentist|veterinary)$"]',
   'nwr["healthcare"~"^(doctor|clinic|centre|specialty|dentist|veterinary)$"]',
@@ -56,17 +58,10 @@ async function queryCity(city:typeof CITIES[number]){
  const areaQuery='[out:json][timeout:90]; rel["boundary"="administrative"]["admin_level"="8"]["name"="'+name+'"]->.city; .city map_to_area->.searchArea; (.city;'+selectors.map(s=>s+'(area.searchArea);').join('')+'); out center tags;';
  let elements=await fetchOverpass(areaQuery);
  let boundary=elements.find(el=>el.type==="relation"&&el.tags?.boundary==="administrative"&&el.tags?.admin_level==="8");
- const ignored=new Set(["nell","della","dello","delle","dell","del","dei","degli","di","da","dal","dalla","la","il","lo","san","santa"]);
- const pattern=city.nome.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").split(/[^a-z0-9]+/i).filter(part=>part.length>2&&!ignored.has(part.toLowerCase())).join(".*");
- if(!boundary){
-  const fuzzy='[out:json][timeout:60]; rel["boundary"="administrative"]["admin_level"="8"]["name"~"(?i)'+pattern+'"]->.city; .city map_to_area->.searchArea; (.city;'+selectors.map(s=>s+'(area.searchArea);').join('')+'); out center tags;';
-  elements=await fetchOverpass(fuzzy);
-  boundary=elements.find(el=>el.type==="relation"&&el.tags?.boundary==="administrative"&&el.tags?.admin_level==="8");
- }
  let center=boundary?.center||null;
  let scope="municipal_area";
  if(!boundary||!center){
-  const pointQuery='[out:json][timeout:30]; node["place"~"^(city|town)$"]["name"~"(?i)'+pattern+'"]; out;';
+  const pointQuery='[out:json][timeout:30]; node["place"~"^(city|town)$"]["name"="'+name+'"]; out;';
   const points=await fetchOverpass(pointQuery);
   const point=points.find(el=>el.type==="node"&&typeof el.lat==="number"&&typeof el.lon==="number");
   if(!point)throw new Error("Confine o centro comunale non trovato su OpenStreetMap: "+city.nome);
