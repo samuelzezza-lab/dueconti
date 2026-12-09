@@ -50,7 +50,7 @@ export default function EnergyOfferComparator({ offers: initialOffers }: { offer
   useEffect(() => {
     let cancelled = false;
     const params = new URLSearchParams({commodity,tipo_prezzo:offerType,offset:"0",limit:"30"});
-    setLoading(true); setLoadError(null);
+    setOffers([]); setTotalCount(0); setLoading(true); setLoadError(null);
     fetch("/api/energia/offerte?"+params.toString(),{cache:"no-store"})
       .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Caricamento offerte non riuscito."); return data as {offers:EnergyOfferData[];total:number}; })
       .then(data => { if (!cancelled) { setOffers(data.offers); setTotalCount(data.total); } })
@@ -78,7 +78,7 @@ export default function EnergyOfferComparator({ offers: initialOffers }: { offer
       const token = window.localStorage.getItem(storageKey(offer));
       if (token) saved[storageKey(offer)] = { token, status: "attivo", events: [] };
     }
-    if (Object.keys(saved).length) setMonitors(saved);
+    if (Object.keys(saved).length) setMonitors(current => ({...saved,...current}));
   }, [offers]);
 
   useEffect(() => {
