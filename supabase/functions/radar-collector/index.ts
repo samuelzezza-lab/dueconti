@@ -17,23 +17,51 @@ async function authorize(req:Request){
  if(error||!data?.token_hash)return false;
  return (await sha256(token))===data.token_hash;
 }
-async function geocode(city:typeof CITIES[number]){
- const {data:cached}=await db.from("comuni_coordinate").select("lat,lng,osm_relation_id").eq("codice_istat_comune",city.codiceIstatComune).limit(1).maybeSingle();
- if(cached)return {lat:Number(cached.lat),lon:Number(cached.lng),areaId:cached.osm_relation_id?3600000000+Number(cached.osm_relation_id):null};
- const q=encodeURIComponent(city.nome+", "+city.provincia+", Italia");
- const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&q="+q,{headers:{"user-agent":UA,accept:"application/json"},signal:AbortSignal.timeout(20000)});
- if(!r.ok)throw new Error("Nominatim HTTP "+r.status+" per "+city.nome);
- const rows=await r.json() as Array<{lat:string;lon:string;osm_type?:string;osm_id?:number}>;
- const match=rows[0];if(!match)throw new Error("Comune non trovato: "+city.nome);
- const relation=match.osm_type==="relation"&&match.osm_id?Number(match.osm_id):null;
+async function fetchOverpass(query:string){
+ const r=await fetch("https://overpass.private.coffee/api/interpreter",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded","user-agent":UA},body:new URLSearchParams({data:query}),signal:AbortSignal.timeout(120000)});
+ if(!r.ok)throw new Error("Overpass HTTP "+r.status);
+ const payload=await r.json() as {elements?:Array<{type:string;id:number;lat?:number;lon?:number;center?:{lat:number;lon:number};tags?:Record<string,string>}>};
+ return payload.elements||[];
+}
+async function queryCity(city:typeof CITIES[number]){
+ const name=city.nome.replace(/"/g,'\\"');
+ const selectors=[
+  'nwr["amenity"~"^(doctors|clinic|hospital|dentist|veterinary)$"]',
+  'nwr["healthcare"~"^(doctor|clinic|centre|specialty|dentist|veterinary)$"]',
+  'nwr["shop"~"^(car_repair|tyres)$"]',
+  'nwr["craft"~"^(car_repair|plumber|electrician|roofer|carpenter|painter|hvac)$"]',
+  'nwr["office"="energy_supplier"]'
+ ];
+ const areaQuery='[out:json][timeout:90]; rel["boundary"="administrative"]["admin_level"="8"]["name"="'+name+'"]->.city; .city map_to_area->.searchArea; (.city;'+selectors.map(s=>s+'(area.searchArea);').join('')+'); out center tags;';
+ let elements=await fetchOverpass(areaQuery);
+ let boundary=elements.find(el=>el.type==="relation"&&el.tags?.boundary==="administrative"&&el.tags?.admin_level==="8");
+ let center=boundary?.center||null;
+ let scope="municipal_area";
+ if(!boundary||!center){
+  const pointQuery='[out:json][timeout:30]; node["place"~"^(city|town)$"]["name"="'+name+'"]; out;';
+  const points=await fetchOverpass(pointQuery);
+  const point=points.find(el=>el.type==="node"&&typeof el.lat==="number"&&typeof el.lon==="number");
+  if(!point)throw new Error("Confine o centro comunale non trovato su OpenStreetMap: "+city.nome);
+  center={lat:point.lat!,lon:point.lon!};scope="7km_radius_fallback";
+  const aroundQuery='[out:json][timeout:90]; ('+selectors.map(s=>s+'(around:7000,'+center.lat+','+center.lon+');').join('')+'); out center tags;';
+  elements=await fetchOverpass(aroundQuery);
+ }else{
+  const candidates=elements.filter(el=>el.type!=="relation"||el.id!==boundary.id);
+  if(candidates.length===0){
+   scope="7km_radius_fallback";
+   const aroundQuery='[out:json][timeout:90]; ('+selectors.map(s=>s+'(around:7000,'+center.lat+','+center.lon+');').join('')+'); out center tags;';
+   elements=await fetchOverpass(aroundQuery);
+  }
+ }
+ const relationId=boundary?.id||null;
  const {error}=await db.from("comuni_coordinate").upsert({
   slug:slug(city.nome),nome:city.nome,provincia:city.provincia,regione:city.regione,codice_istat_comune:city.codiceIstatComune,
-  lat:Number(match.lat),lng:Number(match.lon),fonte:"OpenStreetMap Nominatim (geocodifica una tantum)",
-  fonte_url:"https://nominatim.openstreetmap.org/",verificato_il:new Date().toISOString(),osm_relation_id:relation
+  lat:center.lat,lng:center.lon,fonte:"OpenStreetMap (confine comunale o centro città)",
+  fonte_url:relationId?"https://www.openstreetmap.org/relation/"+relationId:"https://www.openstreetmap.org/",
+  verificato_il:new Date().toISOString(),osm_relation_id:relationId
  },{onConflict:"slug"});
  if(error)throw error;
- await wait(15000);
- return {lat:Number(match.lat),lon:Number(match.lon),areaId:relation?3600000000+relation:null};
+ return {elements:center&&scope==="municipal_area"?elements.filter(el=>el.type!=="relation"||el.id!==relationId):elements,scope};
 }
 function categoryTags(t:Record<string,string>){
  const out=new Set<string>();
@@ -69,10 +97,8 @@ async function discoverOperators(batchSize:number){
  let processed=0,found=0,upserted=0;const failures:string[]=[];
  for(const city of cities){
   try{
-   const point=await geocode(city);
-   let elements;
-   try{elements=await queryOSM(point);}
-   catch(e){if(!point.areaId)throw e;elements=await queryOSM({...point,areaId:null});}
+   const cityData=await queryCity(city);
+   const elements=cityData.elements;
    const candidates=elements.flatMap(el=>{
     const t=el.tags||{},name=(t.name||t["name:it"]||"").trim();if(!name)return [];
     const street=[t["addr:street"],t["addr:housenumber"]].filter(Boolean).join(" ");
@@ -81,7 +107,7 @@ async function discoverOperators(batchSize:number){
     return categoryTags(t).map(categoria=>({
      osm_type:el.type,osm_id:el.id,categoria,comune:city.nome,codice_istat_comune:city.codiceIstatComune,nome,
      indirizzo:address||null,cap:t["addr:postcode"]||null,sito_web:t.website||t["contact:website"]||null,
-     telefono:t.phone||t["contact:phone"]||null,lat:coords.lat??null,lng:coords.lng??null,osm_tags:t,
+     telefono:t.phone||t["contact:phone"]||null,lat:coords.lat??null,lng:coords.lng??null,osm_tags:{...t,__radar_scope:cityData.scope},
      fonte_url:"https://www.openstreetmap.org/"+el.type+"/"+el.id,fonte_licenza:"ODbL-1.0",
      attribuzione:"© OpenStreetMap contributors",ultima_rilevazione_il:new Date().toISOString()
     }));
