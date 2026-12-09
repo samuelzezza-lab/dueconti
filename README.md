@@ -11,7 +11,7 @@ Applicare le migrazioni 001, 002, 003, 004, 005, 006 e 007 in ordine. La migrazi
 Dopo le migrazioni, nella dashboard Supabase verificare che lo schema public esponga tramite Data API solo gli oggetti necessari al server: fonti, import_batch, watcher_latest e la funzione RPC apply_watch_snapshot. Le tabelle nuove non vengono esposte automaticamente sui progetti creati/aggiornati secondo le regole Data API introdotte nel 2026. Non esporre SUPABASE_SERVICE_ROLE_KEY al browser.
 
 ## Connettori
-Sono predisposti i moduli AGENAS/PNLA-PNE, open data regionali, Ministero della Salute, INPS, ISTAT, Giustizia e Banca d'Italia. CNDCEC resta on-demand: niente dump massivi dell'albo.
+Sono predisposti i moduli AGENAS/PNLA-PNE, open data regionali, Ministero della Salute, listini diretti delle strutture private, INPS, ISTAT, Giustizia e Banca d'Italia. CNDCEC resta on-demand: niente dump massivi dell'albo.
 Gli endpoint non sono precompilati: i siti istituzionali indicati non sono necessariamente feed/API. Configurare solo URL diretti CSV/JSON dopo verifica di licenza, robots.txt, formato e mappatura.
 
 Ogni feed usa record normalizzati con entity_key, target_table, payload, affidabilita, fonte_url e periodo_riferimento. L'etichetta ufficiale è riservata a fonti registrate e verificate. Stime e segnalazioni restano distinte. I dati per tribunali devono conservare la formula disposition time e la nota che è una stima; i dati nido devono dichiarare l'anno educativo; i dati PS sono indicatori ufficiali per struttura, senza classifiche qualitative.
@@ -19,7 +19,7 @@ Ogni feed usa record normalizzati con entity_key, target_table, payload, affidab
 ## Configurazione server
 Impostare NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY e CRON_SECRET. Per ogni fonte configurare RADAR_WATCHER_<NOME>_URL e RADAR_SOURCE_<NOME>_ID. La service role key non deve mai essere esposta al browser.
 
-Vercel Cron esegue il primo passaggio alle 04:00 UTC. Per il secondo passaggio alle 14:00 UTC, applicare manualmente scripts/schedule/watchdog.sql nel progetto Supabase: usa pg_cron, pg_net e Vault. URL e segreto sono salvati in Vault, mai nel repository. Gli orari sono UTC, non ora locale italiana.
+Vercel Cron esegue il primo passaggio alle 04:00 UTC. Per il secondo passaggio alle 14:00 UTC, abilitare Vault e applicare manualmente scripts/schedule/watchdog.sql nel progetto Supabase: usa pg_cron, pg_net e Vault. Il job Supabase invia POST alla stessa route, che accetta GET e POST. URL e segreto sono salvati in Vault, mai nel repository. Gli orari sono UTC, non ora locale italiana.
 
 I watcher sono sequenziali e isolati; un errore non interrompe gli altri. Le scritture dello snapshot, della proiezione e dello storico sono atomiche via RPC. La cache Next.js viene invalidata solo dopo commit. Gli errori e i checksum sono registrati in import_batch.
 

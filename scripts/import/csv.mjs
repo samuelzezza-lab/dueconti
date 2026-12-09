@@ -26,6 +26,14 @@ function parseCsv(text){
   if(!row.entity_key||!row.periodo_riferimento||!row.fonte_url.startsWith("https://"))throw new Error("Campi obbligatori o URL HTTPS mancanti alla riga "+(index+2));
   if(!["tempi_attesa","tariffe_ssn","prezzi_privati","indicatori","strutture","diritti","conti_bancari"].includes(row.target_table))throw new Error("target_table non ammesso alla riga "+(index+2));
   if(!["ufficiale","stimata","segnalata_utenti"].includes(row.affidabilita))throw new Error("affidabilita non valida alla riga "+(index+2));
+  if(row.target_table==="tempi_attesa"&&(!["U","B","D","P"].includes(String(payload.classe))||!["ex_ante","ex_post"].includes(String(payload.tipo_rilevazione))))throw new Error("Tempi di attesa: classe e tipo rilevazione obbligatori alla riga "+(index+2));
+  if(row.target_table==="prezzi_privati"&&row.affidabilita!=="ufficiale")throw new Error("Prezzi privati: ammessi solo listini ufficiali verificati alla riga "+(index+2));
+  if(row.target_table==="indicatori"){
+   const cat=String(payload.categoria||"").toLowerCase(),ind=String(payload.indicatore||"").toLowerCase(),note=String(payload.nota_metodologica||"").toLowerCase();
+   if((cat.includes("nido")||cat.includes("prima_infanzia"))&&!row.periodo_riferimento.toLowerCase().includes("anno educativo"))throw new Error("Indicare l'anno educativo per i nidi alla riga "+(index+2));
+   if((cat.includes("giustizia")||cat.includes("tribunal"))&&ind.includes("disposition time")&&(!note.includes("(pendenti / definiti) * 365")||!note.includes("stima")||!note.includes("non la durata media effettiva")))throw new Error("Disposition Time: formula e nota metodologica obbligatorie alla riga "+(index+2));
+   if((cat.includes("pronto")||ind.includes("pronto soccorso"))&&(payload.territorio_tipo!=="struttura"||payload.ranking===true))throw new Error("Pronto soccorso: solo indicatori per struttura, senza ranking, riga "+(index+2));
+  }
   const canonical={entity_key:row.entity_key,target_table:row.target_table,payload,periodo_riferimento:row.periodo_riferimento};
   return {...canonical,affidabilita:row.affidabilita,fonte_url:row.fonte_url,checksum:createHash("sha256").update(JSON.stringify(canonical)).digest("hex")};
  });
