@@ -31,8 +31,23 @@ alter table public.conti_bancari add column if not exists checksum text;
 alter table public.conti_bancari add column if not exists validita_da timestamptz not null default now();
 alter table public.conti_bancari add column if not exists validita_a timestamptz;
 
+drop policy if exists "read active prestations" on public.prestazioni;
+create policy "read current active prestations" on public.prestazioni for select to anon using(attivo and validita_a is null);
 drop policy if exists "read official or demo waiting data" on public.tempi_attesa;
-create policy "read official estimated or demo waiting data" on public.tempi_attesa for select to anon using(stato_dato in('ufficiale','stimato','demo'));
+drop policy if exists "read official estimated or demo waiting data" on public.tempi_attesa;
+create policy "read current official estimated or demo waiting data" on public.tempi_attesa for select to anon using(validita_a is null and stato_dato in('ufficiale','stimato','demo'));
+drop policy if exists "read tariffs" on public.tariffe_ssn;
+create policy "read current tariffs" on public.tariffe_ssn for select to anon using(validita_a is null);
+drop policy if exists "read structures" on public.strutture;
+create policy "read current structures" on public.strutture for select to anon using(validita_a is null);
+drop policy if exists "read approved prices only" on public.prezzi_privati;
+create policy "read current approved prices only" on public.prezzi_privati for select to anon using(approvato and validita_a is null);
+drop policy if exists "read verified rights only" on public.diritti;
+create policy "read current verified rights only" on public.diritti for select to anon using(verificato and validita_a is null);
+drop policy if exists "read public indicators" on public.indicatori;
+create policy "read current public indicators" on public.indicatori for select to anon using(validita_a is null and affidabilita in('ufficiale','stimata','demo'));
+drop policy if exists "read verified bank accounts" on public.conti_bancari;
+create policy "read current verified bank accounts" on public.conti_bancari for select to anon using(verificato and validita_a is null);
 alter table public.tempi_attesa drop constraint if exists tempi_attesa_rilevazione_unica;
 create unique index if not exists tempi_attesa_active_unique on public.tempi_attesa(prestazione_id,regione,classe,periodo,tipo_rilevazione,fonte_url) where validita_a is null;
 
@@ -89,7 +104,7 @@ begin
     values(target,old_row.id,entity,'periodo_riferimento',to_jsonb(old_row.periodo_riferimento),to_jsonb(period_value),p_source_id,source_url,checksum_value);
     changed_fields:=changed_fields+1;
    end if;
-   if old_row.projection_id is not null then execute format('update public.%I set validita_a=now() where id=$1',target) using old_row.projection_id; end if;
+   if old_row.projection_id is not null then if target='prestazioni' then update public.prestazioni set validita_a=now(),attivo=false where id=old_row.projection_id; else execute format('update public.%I set validita_a=now() where id=$1',target) using old_row.projection_id; end if; end if;
    update public.watcher_snapshots set validita_a=now() where id=old_row.id;
   end if;
   projection:=null;

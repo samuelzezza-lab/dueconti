@@ -5,7 +5,7 @@ export async function fetchOfficialFeed(urlText:string,domains:string[]){
  const url=new URL(urlText);
  if(url.protocol!=="https:"||!allowed(url.hostname,domains))throw new Error("URL non HTTPS o dominio fuori allowlist.");
  const robotsUrl=new URL("/robots.txt",url.origin);
- const robots=await fetch(robotsUrl,{headers:{"user-agent":USER_AGENT},signal:AbortSignal.timeout(10000),redirect:"error"});
+ const robots=await fetch(robotsUrl,{headers:{"user-agent":USER_AGENT},signal:AbortSignal.timeout(5000),redirect:"error"});
  let delayMs=1200;
  if(robots.ok){
   const lines=(await robots.text()).split(/\r?\n/);let applies=false;
@@ -16,7 +16,7 @@ export async function fetchOfficialFeed(urlText:string,domains:string[]){
   }
  }else if(robots.status!==404)throw new Error("robots.txt non verificabile: watcher sospeso.");
  await new Promise(resolve=>setTimeout(resolve,delayMs));
- const response=await fetch(url,{headers:{"user-agent":USER_AGENT,accept:"application/json, text/csv;q=0.9"},signal:AbortSignal.timeout(30000),redirect:"error",cache:"no-store"});
+ const response=await fetch(url,{headers:{"user-agent":USER_AGENT,accept:"application/json, text/csv;q=0.9"},signal:AbortSignal.timeout(15000),redirect:"error",cache:"no-store"});
  if(!response.ok)throw new Error("Fonte non disponibile: HTTP "+response.status);
  const contentType=(response.headers.get("content-type")||"").toLowerCase();
  if(!(contentType.includes("json")||contentType.includes("csv")||contentType.includes("text/plain")))throw new Error("Formato non ammesso: solo feed JSON/CSV, niente HTML o PDF.");
