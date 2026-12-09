@@ -53,21 +53,27 @@ export async function POST(request: NextRequest) {
     if (!recent.ok) throw new Error("Impossibile verificare il limite di invio.");
     if ((await recent.json() as unknown[]).length) return NextResponse.json({error:"Hai già inviato una candidatura con questa email. Attendi qualche minuto prima di riprovare."},{status:429});
 
-    const { fax: _honeypot, ...submission } = data;\n    const insert = await fetch(base + "/rest/v1/richieste_adesione_operatori",{
+    const insert = await fetch(base + "/rest/v1/richieste_adesione_operatori",{
       method:"POST",
       headers:{...headers,"content-type":"application/json",prefer:"return=minimal"},
       body:JSON.stringify({
-        ...data,
-        email,
+        categoria:data.categoria,
+        nome_attivita:data.nome_attivita,
         ragione_sociale:data.ragione_sociale || null,
         partita_iva:data.partita_iva || null,
+        referente:data.referente,
+        email,
         telefono:data.telefono || null,
         sito_web:data.sito_web || null,
+        comune:data.comune,
         provincia:data.provincia || null,
         indirizzo:data.indirizzo || null,
+        servizi_offerti:data.servizi_offerti,
         url_listino:data.url_listino || null,
         url_feed:data.url_feed || null,
         note_licenza:data.note_licenza || null,
+        dichiara_titolo_dati:true,
+        consente_contatto:true
       }),
       cache:"no-store",
     });
