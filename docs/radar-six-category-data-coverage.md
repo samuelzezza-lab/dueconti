@@ -11,10 +11,10 @@
 ## Stato per categoria
 
 | Categoria | Catalogo attuale | Operatori pubblicabili | Prezzi pubblicabili | Fonte di validazione / dati | Limite attuale |
-|---|---:|---:|---|---|
+|---|---:|---:|---|---|---|
 | Sanità | 32 servizi | 0 | 0 | Ministero Salute (dataset nazionale ASL e attività, IODL 2.0), AGENAS, Regione Piemonte, ASL e tariffari già registrati | Nel database esistono 5 operatori e 31 servizi associati, ma le fonti degli operatori risultano ancora `non_valutato` sul riuso commerciale: non sono esposti pubblicamente. Il dataset ASL del Ministero è riferito al 2022 (caricato/aggiornato il 21/05/2024): utile per contesto organizzativo aggregato, non per prezzi, sedi private o agende live. |
 | Dentisti | 9 servizi | 0 | 0 | FNOMCeO e OMCeO territoriali | FNOMCeO vieta il riuso commerciale dell'Albo. OMCeO Torino pubblica CSV di Albo aggiornati al 22/09/2026, ma la licenza/condizione di riuso commerciale del file va verificata e la copertura è solo provinciale. Nessun listino nazionale aperto. |
-| Veterinari | 10 servizi | 0 | 0 | FNOVI; Open Data Ministero Salute | Albo per verifica puntuale; i dataset ministeriali aperti riguardano anche prodotti e stabilimenti, ma non costituiscono un elenco nazionale completo di ambulatori con listini o disponibilità. |
+| Veterinari | 10 servizi | 0 | 0 | FNOVI — Anagrafe delle strutture veterinarie; FNOVI Albo; Open Data Ministero Salute | L'Anagrafe FNOVI dichiara di essere un servizio ufficiale georeferenziato, con strutture registrate e verifica dell'Ordine territoriale, aggiornato in tempo reale. È una fonte utile per la verifica e per indirizzare gli utenti alla ricerca originale; non è stata verificata una licenza che autorizzi l'estrazione e il riuso commerciale dei record in Radar Italia. I dataset ministeriali aperti su farmaci e distributori non sono un elenco di cliniche veterinarie né contengono listini o agende. |
 | Auto | 5 servizi | 0 | 0 | MIT — Officine Autorizzate dalla Motorizzazione | Dataset CC BY 4.0, ma ultimo aggiornamento verificato 04/03/2022 e frequenza irregolare. Riguarda officine autorizzate alle revisioni, non prezzi di tagliandi o riparazioni; non usarlo per dichiarare attività corrente senza ricontrollo. |
 | Casa | 4 servizi | 0 | 0 | Camere di Commercio e requisiti DM 37/08 | Le fonti verificate sono territoriali; manca un registro nazionale aperto e riutilizzabile di prezzi/slot. Non importare imprese da directory commerciali senza accordo. |
 | Luce e gas | 6 servizi | n/a (feed venditori ARERA) | 3.208 | ARERA / Acquirente Unico — Open Data XML | Importazione reale del 09/12/2026: 6.140 offerte (3.406 luce, 2.695 gas, 39 dual). Vista pubblica: 1.744 luce, 1.445 gas, 19 dual per clienti domestici, sottoscrivibili, recenti e valide. Job automatico giornaliero; licenza CC-BY 4.0. Il calcolatore stima solo la parte vendita delle offerte fisse monorarie e non la bolletta completa. È attivo il monitoraggio anonimo delle variazioni, con aggiornamento eventi ogni 60 secondi a pagina aperta, senza email o push. |
@@ -27,6 +27,7 @@
 - MIT, Officine Autorizzate dalla Motorizzazione (CC BY 4.0; aggiornamento del dataset consultato 04/03/2022): https://dati.mit.gov.it/catalog/dataset/officine-autorizzate-dalla-motorizzazione
 - FNOMCeO, Albo Unico Nazionale (termini: uso commerciale vietato): https://albounico.fnomceo.it/
 - OMCeO Torino, Open Data Albi professionali (CSV odontoiatri, aggiornamento dichiarato 22/09/2026; verificare i termini del singolo file): https://omceo-to.it/albi-professionali/
+- FNOVI, Anagrafe delle strutture veterinarie (consultazione pubblica; verifica territoriale dichiarata; nessun riuso massivo presunto): https://www.struttureveterinarie.it/
 - FNOVI, ricerca Albo veterinari: https://fnovi.it/albi-e-iscritti/ricerca-iscritti-per-ambiti-professionali
 - Ministero Salute, catalogo Open Data (Italian Open Data License v2.0; verificare ogni dataset): https://www.dati.salute.gov.it/?tag=Veterinari
 - Ministero della Salute, dataset nazionale «Strutture e attività ASL» (CSV/XML/JSON, Italian Open Data Licence v2.0; aggiornamento 21/05/2024, anno di riferimento 2022): https://www.dati.salute.gov.it/it/dataset/strutture-e-attivita-asl/ — il dataset contiene caratteristiche organizzative e indicatori aggregati delle ASL, non tariffe o disponibilità in tempo reale.
@@ -39,7 +40,7 @@
 4. Per auto acquisire il dataset MIT solo dopo controllo di aggiornamento; tenere separata l'autorizzazione alla revisione dai prezzi di manutenzione e riparazione.
 5. Per sanità distinguere liste d'attesa aggregate, tariffe ALPI e slot individuali; gli ultimi richiedono canali di prenotazione autorizzati. Non pubblicare le osservazioni attuali finché il riuso commerciale delle relative fonti non è confermato.
    - Il dataset Ministero «Strutture e attività ASL» può alimentare soltanto indicatori aggregati con anno di riferimento esplicito (2022); non usarlo per creare schede di strutture, prezzi o disponibilità.
-6. Per dentisti e veterinari usare gli albi solo per controlli puntuali consentiti; chiedere direttamente ai professionisti l'autorizzazione per schede, listini e feed. Gli open data OMCeO Torino non coprono il territorio nazionale.
+6. Per dentisti e veterinari usare gli albi e l'Anagrafe FNOVI per verifiche e consultazione puntuale secondo i rispettivi termini; chiedere direttamente ai professionisti l'autorizzazione per schede, listini e feed. Non copiare in blocco l'Anagrafe FNOVI senza licenza/accordo scritto.
 7. Per casa costruire la rete operatori attraverso adesione diretta e verifica documentale, non scraping di elenchi.
 8. Per energia, ogni nuova fotografia giornaliera confronta le condizioni con lo snapshot precedente e crea un evento solo per offerte monitorate; i token sono conservati come hash e gli IP solo come fingerprint hash.
 
