@@ -159,9 +159,12 @@ export default function RadarConsole({ services }: { services: Service[] }) {
             <p className="mt-2 text-sm leading-6 text-slate-600">Imposta il servizio, la zona e il limite che ti interessa. Il Radar registra solo cambiamenti basati su dati verificati.</p>
           </div>
           <div className="grid gap-4 md:grid-cols-2">
-            <label className="block text-sm font-bold text-slate-700 md:col-span-2">Prestazione sanitaria
-              <select className="field mt-2" value={serviceId} onChange={(e) => setServiceId(e.target.value)} required>
-                {services.map((service) => <option key={service.id} value={service.id}>{service.nome} · {service.numero_operatori} strutture</option>)}
+            <label className="block text-sm font-bold text-slate-700">Categoria
+              <select className="field mt-2" value={category} onChange={(e) => changeCategory(e.target.value)}>{CATEGORIES.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
+            </label>
+            <label className="block text-sm font-bold text-slate-700">Servizio
+              <select className="field mt-2" value={serviceId} onChange={(e) => setServiceId(e.target.value)} required disabled={!categoryServices.length}>
+                {categoryServices.map((service) => <option key={service.id} value={service.id}>{service.nome} · {service.numero_operatori} operatori verificati</option>)}
               </select>
             </label>
             <label className="block text-sm font-bold text-slate-700">Città
