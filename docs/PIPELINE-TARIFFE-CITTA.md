@@ -9,6 +9,12 @@ npm run seed:prestazioni
 ```
 Per il seed, registrare il nomenclatore ministeriale in `fonti` con `stato='verificata'` e licenza, quindi impostare `RADAR_NOMENCLATORE_SOURCE_ID`.
 
+## Copertura geografica nazionale
+
+L'importatore `scripts/import/tariffe-citta.ts` non applica più il filtro dei soli 100 Comuni più popolosi: accetta righe per qualsiasi Comune italiano, identificato dal codice ISTAT comunale a sei cifre. Il codice deve essere ricavato dall'elenco ISTAT vigente e conservato come testo, senza perdere eventuali zeri iniziali. La rimozione del limite geografico abilita l'import nazionale, ma non crea prezzi dove non esiste un listino verificato: ogni riga continua a richiedere fonte registrata, licenza documentata, URL coerente, documento con SHA-256 e verifica manuale.
+
+La copertura territoriale va misurata per combinazione Comune × prestazione × regime, non soltanto contando i Comuni presenti. I Comuni senza un listino valido restano esplicitamente senza prezzo rilevato. Il riferimento territoriale ufficiale da mantenere aggiornato è l'elenco ISTAT delle unità amministrative (7.894 Comuni al 21 febbraio 2026): https://www.istat.it/classificazione/codici-dei-comuni-delle-province-e-delle-regioni/.
+
 ## Catalogo
 `src/config/catalogo-prestazioni.ts` contiene 27 voci canoniche, alias normalizzati e codici nomenclatore. Un codice è marcato `codiceVerificato=true` solo se controllato in fonte istituzionale; le voci composte o non risolte hanno codice null/non verificato e non devono essere pubblicate come codice ufficiale. La prima visita e il controllo sono prestazioni distinte.
 
