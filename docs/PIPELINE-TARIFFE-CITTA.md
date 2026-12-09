@@ -9,6 +9,33 @@ npm run seed:prestazioni
 ```
 Per il seed, registrare il nomenclatore ministeriale in `fonti` con `stato='verificata'` e licenza, quindi impostare `RADAR_NOMENCLATORE_SOURCE_ID`.
 
+## Prima fase operativa: 100 Comuni più popolosi
+
+La prima fase di acquisizione usa esattamente i 100 Comuni più popolosi, ordinati per residenti stimati al 1° gennaio 2026. La configurazione `src/config/top100-comuni.ts` è stata rigenerata dai 7.894 record del file `piccoli-comuni-2019-2026.csv` di comunidb, elaborazione su dati ISTAT POSAS, licenza CC BY 4.0. Il file fornisce codice ISTAT a sei cifre, provincia, regione e residenti 2026; il valore 2026 è una stima e va mostrato come tale. Attribuzione: comunidb.it, elaborazione su dati ISTAT. I Comuni con territorio variato dal 2019 sono marcati nel campo `territorioVariato`.
+
+Fonte dati e licenza:
+- https://github.com/comunidb/popolazione-comuni-italiani
+- https://creativecommons.org/licenses/by/4.0/
+
+La lista non è una lista di capoluoghi: include i Comuni più popolosi anche quando non sono capoluoghi. Il codice ISTAT è la chiave territoriale primaria; non usare il solo nome del Comune per unire dataset, perché esistono omonimie e variazioni amministrative.
+
+### Regole di raccolta per le sei categorie
+
+| Categoria | Dati acquisibili nella prima fase | Regola di pubblicazione |
+|---|---|---|
+| Sanità | Anagrafiche ministeriali di strutture di ricovero/ASL; nomenclatori e tariffe SSN nazionali e regionali; listini privati pubblicati direttamente dagli operatori | Distinguere struttura, prestazione, tariffa SSN, ticket, ALPI e privato. Un dato ospedaliero non equivale a un elenco completo di studi medici. |
+| Dentisti | Strutture e studi da fonti locali/open data con licenza verificata; listini e prestazioni comunicati direttamente dagli studi | Non acquisire massivamente gli albi FNOMCeO se i termini escludono il riuso commerciale. Prezzi solo per prestazione specifica e sede specifica. |
+| Veterinari | Strutture da dataset locali riutilizzabili e adesione diretta degli operatori; listini pubblicati con diritti verificati | Non presumere che un elenco di iscritti sia un elenco di cliniche; non riutilizzare massivamente dati FNOVI finché i termini non sono chiariti. |
+| Auto | Officine da open data comunali/provinciali/regionali, registri con licenza verificata e adesione diretta; tariffe pubblicate per intervento | Un elenco di officine non contiene prezzi. Dataset locali (es. Bologna) non vanno estesi ad altri Comuni. |
+| Casa | Prezzari regionali/camerali per lavorazioni e materiali; operatori da fonti locali riutilizzabili e adesione diretta | Il prezzario è un riferimento tecnico territoriale, non un preventivo né il prezzo effettivo di una singola impresa. |
+| Energia | Offerte elettricità/gas da open data del Portale Offerte ARERA/Acquirente Unico | Mostrare condizioni, periodo di validità e area/ambito applicabile; non confondere un'offerta nazionale o zonale con una tariffa individuale. |
+
+La disponibilità di appuntamenti, posti o slot non si deduce dalla presenza di un operatore né da un listino: viene pubblicata solo se fornita da un feed/API autorizzato o confermata dall'operatore con data e ora di rilevazione.
+
+### Stato e copertura
+
+La copertura si misura per `Comune ISTAT × categoria × servizio × tipo dato` (operatore, prezzo, tariffa pubblica, disponibilità), non con un unico contatore di città. Per ogni combinazione si registra: fonte, URL originario, licenza/diritto di riuso, data di acquisizione, validità, checksum quando applicabile, stato di verifica e motivazione di eventuale esclusione. Una città senza un dato verificato resta esplicitamente senza dato; non si riempiono i vuoti con stime presentate come prezzi reali.
+
 ## Copertura geografica nazionale
 
 L'importatore `scripts/import/tariffe-citta.ts` non applica più il filtro dei soli 100 Comuni più popolosi: accetta righe per qualsiasi Comune italiano, identificato dal codice ISTAT comunale a sei cifre. Il codice deve essere ricavato dall'elenco ISTAT vigente e conservato come testo, senza perdere eventuali zeri iniziali. La rimozione del limite geografico abilita l'import nazionale, ma non crea prezzi dove non esiste un listino verificato: ogni riga continua a richiedere fonte registrata, licenza documentata, URL coerente, documento con SHA-256 e verifica manuale.
