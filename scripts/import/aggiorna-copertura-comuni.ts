@@ -19,13 +19,9 @@ if(!aslComuneField||!aslNameField||!aslCodeField)throw new Error("Schema ASL-com
 const hNameField=normKey(hospitalRows[0],["struttura"]),hComuneCodeField=normKey(hospitalRows[0],["comune"]),hTypeCodeField=normKey(hospitalRows[0],["codicetipostruttura"]);
 if(!hNameField||!hComuneCodeField||!hTypeCodeField)throw new Error("Schema strutture ricovero non riconosciuto. Intestazioni: "+Object.keys(hospitalRows[0]).join(", "));
 const output=TOP100_COMUNI.map(city=>{
- // Prima scelta: codice ISTAT a sei cifre. Evita omonimie tra Comuni.
- const codeMatches=aslRows.filter(r=>String(r[aslCodeField]).trim().padStart(6,"0")===city.codiceIstatComune);
- // Fallback conservativo per eventuali codici storici: nome esatto, mai prefissi generici.
- const matches=codeMatches.length?codeMatches:aslRows.filter(r=>{
-  const n=norm(r[aslComuneField]);
-  return n===norm(city.nome);
- });
+ // Join esclusivamente sul codice ISTAT a sei cifre: niente abbinamenti
+ // per nome, che potrebbero assegnare al Comune sbagliato un'ASL omonima.
+ const matches=aslRows.filter(r=>String(r[aslCodeField]).trim().padStart(6,"0")===city.codiceIstatComune);
  const cityCodes=[...new Set(matches.map(r=>String(r[aslCodeField]).trim()).filter(Boolean))];
  const hospitals=hospitalRows.filter(r=>cityCodes.includes(r[hComuneCodeField])).map(r=>r[hNameField]).filter(Boolean);
  const ao=hospitalRows.filter(r=>cityCodes.includes(r[hComuneCodeField])&&["0","2"].includes(r[hTypeCodeField].trim())).map(r=>r[hNameField]).filter(Boolean);
