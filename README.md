@@ -1,35 +1,45 @@
 # Radar Italia — fase 1
-Sito gratuito italiano, mobile-first, basato su fonti documentate. Prima fase: schema Supabase e pagina interattiva /confronto con valori DEMO inventati e dichiarati.
+Piattaforma italiana gratuita e mobile-first. Questa prima fase contiene lo schema Supabase e il confronto pubblico/privato con valori DEMO inventati, sempre dichiarati.
 
 ## Stack
 Next.js App Router 16.5.1 · TypeScript · Tailwind CSS 4.3.3 · Supabase PostgreSQL · Vercel.
 
-## Avvio
+## Avvio locale
 Richiede Node.js 20.9+ e npm.
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 Apri http://localhost:3000.
 
-## Database
-Applicare prima `supabase/migrations/202612090001_init_radar.sql` a un progetto Supabase dedicato a Radar Italia. Non riutilizzare database di SMLQUIZ o di altri prodotti. Il seed in `supabase/seed.sql` contiene valori inventati e non deve essere presentato come reale.
+## Supabase
+Usare un progetto dedicato a Radar Italia: non riutilizzare database di SMLQUIZ o di altri prodotti.
+Applicare in ordine:
+1. `supabase/migrations/202612090001_init_radar.sql`
+2. `supabase/migrations/202612090002_prestazioni_source_and_dedup.sql`
+3. In ambiente di test, `supabase/seed.sql`.
 
-## Variabili
-Copiare `.env.example` in `.env.local`. Le chiavi Supabase verranno configurate dopo aver creato il progetto dedicato. La service role key non deve mai essere esposta nel browser o in variabili NEXT_PUBLIC.
+Il seed contiene valori inventati e URL di esempio. Non pubblicarli come dati reali.
 
-## Test e build
+## Import CSV
+Ogni riga deve contenere `fonte_url` HTTP(S).
+```bash
+node scripts/import-csv.mjs indicatori ./data/indicatori.csv --dry-run
+SUPABASE_SERVICE_ROLE_KEY=... NEXT_PUBLIC_SUPABASE_URL=... node scripts/import-csv.mjs indicatori ./data/indicatori.csv
+```
+Tabelle ammesse: prestazioni, tempi_attesa, tariffe_ssn, prezzi_privati, indicatori, conti_bancari, professionisti. La chiave service role è esclusivamente server-side e non va mai esposta nel browser. Eseguire il dry-run prima di ogni importazione.
+
+## Verifiche
 ```bash
 npm run typecheck
 npm test
 npm run build
 ```
-
-## Dati
-Nessun dato mancante viene trasformato in zero. Ogni numero demo è etichettato. Prima di importare dati ufficiali verificare fonte, licenza, periodo, definizione dell'indicatore e metodologia.
+La CI GitHub esegue questi controlli a ogni push e pull request.
 
 ## Stato
-- Schema SQL e RLS: predisposti, non ancora applicati a un progetto dedicato.
+- Schema SQL e RLS: predisposti, non ancora applicati al progetto dedicato.
 - /confronto: interattivo con dati demo.
-- Dati reali: non ancora caricati.
-- Deploy Vercel: da collegare e verificare.
+- Dati ufficiali: non ancora caricati.
+- Supabase dedicato e deploy Vercel: da configurare e verificare.
