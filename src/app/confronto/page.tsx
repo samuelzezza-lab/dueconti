@@ -2,7 +2,7 @@
 import {useMemo,useState} from "react";
 type Classe="U"|"B"|"D"|"P"|"non-so";
 const prestazioni=[{id:"visita",nome:"Visita cardiologica",tipo:"visita" as const,attese:{U:[2,3,94],B:[8,12,88],D:[38,57,63],P:[82,115,91]},ticket:25,min:85,med:120,max:160},{id:"eco",nome:"Ecografia addome completo",tipo:"esame" as const,attese:{U:[2,3,95],B:[9,13,86],D:[54,79,67],P:[98,132,89]},ticket:36.15,min:70,med:105,max:150}];
-const regioni=["Abruzzo","Basilicata","Calabria","Campania","Emilia-Romagna","Friuli-Venezia Giulia","Lazio","Liguria","Lombardia","Marche","Molise","Piemonte","Puglia","Sardegna","Sicilia","Toscana","Trentino-Alto Adige","Umbria","Valle d'Aosta","Veneto"];
+const regioni=["Abruzzo","Basilicata","Calabria","Campania","Emilia-Romagna","Friuli-Venezia Giulia","Lazio","Liguria","Lombardia","Marche","Molise","Piemonte","Puglia","Sardegna","Sicilia","Toscana","Provincia Autonoma di Bolzano","Provincia Autonoma di Trento","Umbria","Valle d'Aosta","Veneto"];
 const soglia=(c:Classe,t:"visita"|"esame")=>c==="U"?3:c==="B"?10:c==="D"?(t==="visita"?30:60):c==="P"?120:null;
 const euro=(n:number|null)=>n===null?"Dato non disponibile":new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(n);
 function Source({title}:{title:string}){return <p className="muted mt-2">Fonte: {title} · Aggiornato: 09/12/2026</p>}
