@@ -1,6 +1,6 @@
+"use client";
 import StruttureConfronto from "@/components/StruttureConfronto";
 import SearchPrestazioni from "@/components/SearchPrestazioni";
-"use client";
 import {useMemo,useState} from "react";
 type Classe="U"|"B"|"D"|"P"|"non-so";
 const prestazioni=[{id:"visita",nome:"Visita cardiologica",tipo:"visita" as const,attese:{U:[2,3,94],B:[8,12,88],D:[38,57,63],P:[82,115,91]},ticket:25,min:85,med:120,max:160},{id:"eco",nome:"Ecografia addome completo",tipo:"esame" as const,attese:{U:[2,3,95],B:[9,13,86],D:[54,79,67],P:[98,132,89]},ticket:36.15,min:70,med:105,max:150}];
