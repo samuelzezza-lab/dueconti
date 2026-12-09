@@ -24,17 +24,30 @@ async function rest(path: string, init?: RequestInit) {
   return body ? JSON.parse(body) : null;
 }
 
-async function geocode(city: City): Promise<{lat:number;lon:number;areaId:number|null}> {
+const slugify = (value:string) => value.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+
+async function getCityBoundary(city: City): Promise<{lat:number;lon:number;areaId:number|null}> {
+  const cached = await rest(`comuni_coordinate?codice_istat_comune=eq.${city.codiceIstatComune}&select=lat,lng,osm_relation_id&limit=1`);
+  if (cached?.[0]) {
+    const row = cached[0];
+    return {lat:Number(row.lat),lon:Number(row.lng),areaId:row.osm_relation_id?3600000000+Number(row.osm_relation_id):null};
+  }
+  // One-off geocoding only. The result is cached permanently and never queried again for this ISTAT code.
   const q = encodeURIComponent(`${city.nome}, ${city.provincia}, Italia`);
   const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&addressdetails=1&q=${q}`;
   const response = await fetch(url, { headers: { "user-agent": userAgent, accept: "application/json" }, signal: AbortSignal.timeout(20000) });
   if (!response.ok) throw new Error(`Nominatim HTTP ${response.status} per ${city.nome}`);
-  const rows = await response.json() as Array<{lat:string;lon:string;osm_type?:string;osm_id?:number;class?:string;type?:string}>;
+  const rows = await response.json() as Array<{lat:string;lon:string;osm_type?:string;osm_id?:number}>;
   const match = rows[0];
   if (!match) throw new Error(`Comune non trovato su Nominatim: ${city.nome}`);
-  // Nominatim relations can be converted to Overpass areas. Other geometries use a conservative 7 km radius.
-  const areaId = match.osm_type === "relation" && match.osm_id ? 3600000000 + match.osm_id : null;
-  return { lat: Number(match.lat), lon: Number(match.lon), areaId };
+  const areaId = match.osm_type === "relation" && match.osm_id ? Number(match.osm_id) : null;
+  await rest("comuni_coordinate?on_conflict=slug", {
+    method:"POST", headers:{prefer:"resolution=merge-duplicates,return=minimal"},
+    body:JSON.stringify([{slug:slugify(city.nome),nome:city.nome,provincia:city.provincia,regione:city.regione,codice_istat_comune:city.codiceIstatComune,lat:Number(match.lat),lng:Number(match.lon),fonte:"OpenStreetMap Nominatim (geocodifica una tantum)",fonte_url:"https://nominatim.openstreetmap.org/",verificato_il:new Date().toISOString(),osm_relation_id:areaId}])
+  });
+  // Nominatim's public service restricts recurring bulk geocoding to 4 requests/minute.
+  await sleep(15000);
+  return {lat:Number(match.lat),lon:Number(match.lon),areaId:areaId?3600000000+areaId:null};
 }
 
 function categories(tags: Record<string,string>): string[] {
@@ -78,7 +91,7 @@ async function queryOverpass(areaId:number|null, lat:number, lon:number): Promis
     : selectors.map(s => `${s}(around:7000,${lat},${lon});`).join("\n");
   const areaPrefix = areaId ? `area(${areaId})->.searchArea;\n` : "";
   const query = `[out:json][timeout:90];\n${areaPrefix}(${selectorText})\nout center tags;`;
-  const response = await fetch("https://overpass-api.de/api/interpreter", {
+  const response = await fetch("https://overpass.private.coffee/api/interpreter", {
     method:"POST", headers:{"content-type":"application/x-www-form-urlencoded","user-agent":userAgent},
     body:new URLSearchParams({data:query}), signal:AbortSignal.timeout(120000)
   });
@@ -122,7 +135,7 @@ async function main() {
       errors++; errorsByCity.push({city:city.nome,error:error instanceof Error?error.message:String(error)});
       console.error(`Discovery failed for ${city.nome}:`,error);
     }
-    await sleep(1100); // Be polite to public Overpass infrastructure.
+    await sleep(1500); // Serial requests; avoid concurrent load on the shared Overpass service.
   }
 
   const nextRank = ((start - 1 + batchSize) % TOP100_COMUNI.length) + 1;
