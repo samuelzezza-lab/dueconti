@@ -17,7 +17,7 @@
 | Veterinari | 10 servizi | FNOVI Albo Unico; catalogo Open Data Ministero Salute | Albo per verifica puntuale; i dataset veterinari del Ministero non equivalgono a un elenco di cliniche o listini. |
 | Auto | 5 servizi | MIT — Officine Autorizzate dalla Motorizzazione | Dataset CC BY 4.0, ma l'ultima versione verificata è del 04/03/2022: non usarlo per dichiarare attività o disponibilità correnti senza nuovo controllo. Nessun prezzo di riparazione incluso. |
 | Casa | 4 servizi | Camere di Commercio e requisiti DM 37/08 | Le fonti sono territoriali; manca un registro nazionale aperto e riutilizzabile di prezzi/slot. Non importare imprese da directory commerciali senza accordo. |
-| Luce e gas | 6 servizi | ARERA / Acquirente Unico — file Open Data XML | Importazione reale del 09/12/2026: 6.140 offerte (3.406 luce, 2.695 gas, 39 dual). Vista pubblica: 1.744 luce, 1.445 gas, 19 dual per clienti domestici, sottoscrivibili, recenti e valide. Job automatico giornaliero; licenza CC-BY 4.0. Il calcolatore stima solo la parte vendita delle offerte fisse monorarie e non la bolletta completa. |
+| Luce e gas | 6 servizi | ARERA / Acquirente Unico — file Open Data XML | Importazione reale del 09/12/2026: 6.140 offerte (3.406 luce, 2.695 gas, 39 dual). Vista pubblica: 1.744 luce, 1.445 gas, 19 dual per clienti domestici, sottoscrivibili, recenti e valide. Job automatico giornaliero; licenza CC-BY 4.0. Il calcolatore stima solo la parte vendita delle offerte fisse monorarie e non la bolletta completa. È attivo anche il monitoraggio anonimo delle variazioni delle componenti e condizioni, con token salvato nel browser; aggiornamento eventi ogni 60 secondi a pagina aperta, senza email o push. |
 
 ## Riferimenti ufficiali verificati
 - ARERA, Portale Offerte: https://www.arera.it/consumatori/il-portale-offerte
@@ -38,3 +38,4 @@
 5. Per sanità distinguere liste d'attesa aggregate, tariffe ALPI e slot individuali; gli ultimi richiedono canali di prenotazione autorizzati.
 6. Per dentisti e veterinari usare gli albi solo per controlli puntuali consentiti; chiedere direttamente ai professionisti l'autorizzazione per schede, listini e feed.
 7. Per casa costruire la rete operatori attraverso adesione diretta e verifica documentale, non scraping di elenchi.
+8. Per energia, ogni nuova fotografia giornaliera confronta le condizioni con lo snapshot precedente e crea un evento solo per offerte monitorate; i token sono conservati come hash e gli IP solo come fingerprint hash.
