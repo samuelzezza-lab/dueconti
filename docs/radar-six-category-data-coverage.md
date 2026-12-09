@@ -17,7 +17,7 @@
 | Veterinari | 10 servizi | FNOVI Albo Unico; catalogo Open Data Ministero Salute | Albo per verifica puntuale; i dataset veterinari del Ministero non equivalgono a un elenco di cliniche o listini. |
 | Auto | 5 servizi | MIT — Officine Autorizzate dalla Motorizzazione | Dataset CC BY 4.0, ma l'ultima versione verificata è del 04/03/2022: non usarlo per dichiarare attività o disponibilità correnti senza nuovo controllo. Nessun prezzo di riparazione incluso. |
 | Casa | 4 servizi | Camere di Commercio e requisiti DM 37/08 | Le fonti sono territoriali; manca un registro nazionale aperto e riutilizzabile di prezzi/slot. Non importare imprese da directory commerciali senza accordo. |
-| Luce e gas | 6 servizi | ARERA / Acquirente Unico — Portale Offerte | Il Portale pubblica dati aperti in CC-BY 4.0 ai sensi dell'art. 13.2 del regolamento ARERA. La pagina Open Data consultata riporta ultimo aggiornamento 10/08/2026: il riuso è consentito, ma il feed non va considerato corrente finché non viene verificata una nuova pubblicazione. |
+| Luce e gas | 6 servizi | ARERA / Acquirente Unico — Portale Offerte | Il Portale pubblica dati aperti in CC-BY 4.0 ai sensi dell'art. 13.2 del regolamento ARERA. I file XML/CSV ufficiali sono stati acquisiti per il 09/12/2026; il job giornaliero controlla la nuova data di pubblicazione e conserva checksum e fonte. |
 
 ## Riferimenti ufficiali verificati
 - ARERA, Portale Offerte: https://www.arera.it/consumatori/il-portale-offerte
