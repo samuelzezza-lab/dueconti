@@ -40,7 +40,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   if (!(slug in CATEGORIES)) return { title: "Categoria non trovata" };
   const category = CATEGORIES[slug as Slug];
-  return { title: `${category.name}: confronta servizi e prezzi verificati`, description: category.intro };
+  const titles: Record<Slug,string> = {
+    sanita: "Sanità: prezzi, visite e tempi di attesa",
+    dentisti: "Dentisti: prezzi e prestazioni a confronto",
+    veterinari: "Veterinari: prezzi e prestazioni a confronto",
+    auto: "Auto: revisioni, tagliandi e riparazioni",
+    casa: "Casa: prezzi di idraulici e artigiani",
+    energia: "Luce e gas: offerte e costi a confronto",
+  };
+  return { title: titles[slug as Slug], description: category.detail };
 }
 
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
