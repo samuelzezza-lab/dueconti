@@ -12,7 +12,7 @@ for(const raw of FONTI_WATCH_COMPLETE){
   const r=await fetch(fonte.url,{headers:{"user-agent":process.env.WATCHDOG_USER_AGENT||"RadarItalia-LegalWatch/1.0"},redirect:"follow",signal:AbortSignal.timeout(20000)});
   if(!r.ok)throw new Error("HTTP "+r.status);
   const html=await r.text();
-  const normalized=html.replace(/<script[\\s\\S]*?<\\/script>/gi," ").replace(/<style[\\s\\S]*?<\\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/\\s+/g," ").trim().slice(0,1500000);
+   const normalized=html.replace(/<script[\s\S]*?<\/script>/gi," ").replace(/<style[\s\S]*?<\/style>/gi," ").replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,1500000);
   const fingerprint=createHash("sha256").update(normalized).digest("hex");
   const existing=await db("watchdog_normativo_fonti?codice=eq."+encodeURIComponent(fonte.id)+"&select=fingerprint");
   const now=new Date().toISOString();
