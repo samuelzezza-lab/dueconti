@@ -1,0 +1,55 @@
+[
+  {
+    "key": "ministero_salute_strutture_ricovero",
+    "title": "Strutture di ricovero pubbliche presenti nel territorio della ASL",
+    "url": "https://www.dati.salute.gov.it/sites/default/files/2025-01/Strutture_di_ricovero_pubbliche_presenti_nel_territorio_della_ASL.csv",
+    "landing": "https://www.dati.salute.gov.it/it/dataset/strutture-di-ricovero-pubbliche-e-equiparate-presenti-nel-territorio-della-asl",
+    "format": "csv",
+    "license": "Italian Open Data License v2.0",
+    "status": "direct_download_url_verified",
+    "note": "Dataset anagrafico annuale; non rappresenta tempi di attesa."
+  },
+  {
+    "key": "istat_nidi_tavole_2023_2024",
+    "title": "Offerta di nidi e servizi integrativi per la prima infanzia — tavole",
+    "url": "https://www.istat.it/wp-content/uploads/2026/02/tavole_nidi_2023.xlsx",
+    "landing": "https://www.istat.it/comunicato-stampa/offerta-di-nidi-e-servizi-integrativi-per-la-prima-infanzia-anno-educativo-2023-2024/",
+    "format": "xlsx",
+    "license": "Verificare licenza nel file/tavole prima di redistribuire",
+    "status": "direct_download_url_verified",
+    "period": "anno educativo 2023/2024",
+    "note": "Le tavole sono a livello territoriale; il comunicato ufficiale pubblica il dato nazionale 31,6 posti per 100 bambini e circa 378.500 posti."
+  },
+  {
+    "key": "giustizia_indicatori_civili",
+    "title": "Indicatori Civili — Clearance Rate e Disposition Time",
+    "url": "https://datiestatistiche.giustizia.it/cmsresources/cms/documents/Indicatori_Civili.xlsx",
+    "landing": "https://datiestatistiche.giustizia.it/page/it/clearance-rate-e-disposition-time-civile",
+    "format": "xlsx",
+    "license": "Commons ODbL (metadati dataset)",
+    "status": "direct_download_url_to_validate",
+    "period": "2014-2025",
+    "note": "Il file collegato dalla pagina ufficiale è XLSX. Va convertito e mappato prima dell'import. Il Disposition Time è una stima stock/flow, non durata effettiva."
+  },
+  {
+    "key": "bancaditalia_conti_2024",
+    "title": "Indagine sul costo dei conti correnti nel 2024",
+    "url": "https://www.bancaditalia.it/pubblicazioni/indagine-costo-cc/indagine-costo-cc2025/Indagine-costo-cc-2025.pdf",
+    "landing": "https://www.bancaditalia.it/pubblicazioni/indagine-costo-cc/indagine-costo-cc2025/index.html",
+    "format": "pdf",
+    "license": "Riproduzione a fini didattici e non commerciali con citazione della fonte",
+    "status": "official_publication_reviewed",
+    "period": "anno solare 2024",
+    "note": "La pubblicazione fornisce medie aggregate: tradizionali 101,1 EUR, online 30,6 EUR, postali 71,6 EUR; media ponderata 85,3 EUR. Non pubblica una mediana per categoria."
+  },
+  {
+    "key": "aslvco_tempi_attesa",
+    "title": "Tempi di Attesa prestazioni ambulatoriali — ASL VCO",
+    "url": "https://www.aslvco.it/utilita/open-data/",
+    "landing": "https://www.aslvco.it/utilita/open-data/",
+    "format": "CSV/JSON (risorsa nel catalogo)",
+    "license": "CC BY 4.0 indicata nel catalogo dati.gov.it",
+    "status": "landing_page_only",
+    "note": "Il catalogo riporta giorni medi/minimi; non attivare il watcher finché non è verificato il link diretto e la compatibilità con classi U/B/D/P ed ex_ante/ex_post."
+  }
+]
