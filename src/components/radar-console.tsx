@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
-type Service = { id: string; nome: string; numero_operatori: number; numero_prezzi: number };
+type Service = { id: string; nome: string; categoria: string; numero_operatori: number; numero_prezzi: number };\nconst CATEGORIES = [{id:"sanita",name:"Sanità"},{id:"dentisti",name:"Dentisti"},{id:"veterinari",name:"Veterinari"},{id:"auto",name:"Auto"},{id:"casa",name:"Casa"},{id:"energia",name:"Luce e gas"}] as const;
 type RadarEvent = {
   id: string; tipo: string; titolo: string; messaggio: string;
   valore_precedente: Record<string, unknown> | null;
@@ -36,7 +36,7 @@ const money = (value: unknown) => typeof value === "number"
   : null;
 
 export default function RadarConsole({ services }: { services: Service[] }) {
-  const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
+  const [category, setCategory] = useState<string>(services[0]?.categoria ?? "sanita");\n  const categoryServices = services.filter((service) => service.categoria === category);\n  const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
   const [city, setCity] = useState("Torino");
   const [province, setProvince] = useState("TO");
   const [maxPrice, setMaxPrice] = useState("");
@@ -147,7 +147,7 @@ export default function RadarConsole({ services }: { services: Service[] }) {
     setMessage("Codice copiato.");
   }
 
-  const selectedService = services.find((service) => service.id === monitor?.servizio_id);
+  const selectedService = services.find((service) => service.id === monitor?.servizio_id);\n  function changeCategory(value: string) { setCategory(value); setServiceId(services.find((service) => service.categoria === value)?.id ?? ""); }
 
   return (
     <div className="space-y-7">
@@ -180,14 +180,14 @@ export default function RadarConsole({ services }: { services: Service[] }) {
           <div className="rounded-xl bg-blue-50 p-4 text-sm leading-6 text-blue-900">
             <strong>Gratis e senza account.</strong> Il codice di accesso viene conservato nel browser. Salvalo anche altrove se vuoi recuperare il monitoraggio da un altro dispositivo.
           </div>
-          <button className="primary w-full md:w-auto" disabled={loading || !serviceId}>{loading ? "Attivazione in corso…" : "Attiva il Radar →"}</button>
+          <button className="primary w-full md:w-auto" disabled={loading || !serviceId || !categoryServices.length}>{loading ? "Attivazione in corso…" : "Attiva il Radar →"}</button>
           <div className="border-t border-slate-200 pt-4">
             <label className="block text-sm font-bold text-slate-700">Hai già un codice Radar? Recupera il monitoraggio
               <input className="field mt-2 font-mono text-xs" value={restoreCode} onChange={(e) => setRestoreCode(e.target.value)} placeholder="Incolla qui il codice di recupero" autoComplete="off" />
             </label>
             <button type="button" onClick={restoreMonitor} disabled={loading || restoreCode.trim().length < 40} className="mt-3 rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-700 disabled:opacity-50">Recupera Radar</button>
           </div>
-          {services.length === 0 && <p className="text-sm text-amber-700">Al momento non risultano servizi sanitari con operatori verificati da monitorare.</p>}
+          {!categoryServices.length && <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">Questa categoria è stata inserita nel catalogo Radar, ma non risultano ancora operatori e prezzi verificati da monitorare. Non mostriamo risultati stimati come se fossero offerte reali.</p>}
         </form>
       ) : (
         <section className="panel space-y-5 p-5 md:p-7">
