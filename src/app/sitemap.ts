@@ -12,6 +12,7 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  ]);
  const urls=new Map<string,MetadataRoute.Sitemap[number]>();
  urls.set(base,{url:base,lastModified:new Date(),changeFrequency:"daily",priority:1});
+ for(const category of ["sanita","dentisti","veterinari","auto","casa","energia"]){const path="/categorie/"+category;urls.set(path,{url:base+path,lastModified:new Date(),changeFrequency:"weekly",priority:.8});}
  for(const r of attese){const p=r.prestazioni?.slug,reg=r.regione;if(p&&reg){const path="/attese/"+slug(p)+"/"+slug(reg);urls.set(path,{url:base+path,lastModified:new Date(),changeFrequency:"weekly",priority:.7});}}
  for(const r of prezzi){const p=r.prestazioni?.slug,comune=r.strutture?.comune;if(p&&comune){const path="/prezzi/"+slug(p)+"/"+slug(comune);urls.set(path,{url:base+path,lastModified:new Date(),changeFrequency:"weekly",priority:.7});}}
  return [...urls.values()];
