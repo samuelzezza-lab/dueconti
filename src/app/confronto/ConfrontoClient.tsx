@@ -34,7 +34,7 @@ type Risultato = {
   error: string | null;
 };
 
-const REGIONI = TERRITORI_SANITARI.map((r) => r.nome);
+const REGIONI: string[] = TERRITORI_SANITARI.map((r) => r.nome);
 const DEMO_DATE = "2026-12-09";
 const DEMO_SOURCE = "https://github.com/samuelzezza-lab/dueconti";
 const DEMO: Record<string, { attesa: Record<Exclude<Classe, "non-so">, [number, number, number]>; ticket: number; prezzo: number; min: number; max: number }> = {
