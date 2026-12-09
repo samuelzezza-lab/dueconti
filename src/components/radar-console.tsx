@@ -36,10 +36,10 @@ const money = (value: unknown) => typeof value === "number"
   ? new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(value)
   : null;
 
-export default function RadarConsole({ services }: { services: Service[] }) {
-  const [category, setCategory] = useState<string>(services[0]?.categoria ?? "sanita");
+export default function RadarConsole({ services, initialCategory }: { services: Service[]; initialCategory?: string }) {
+  const [category, setCategory] = useState<string>(initialCategory ?? services[0]?.categoria ?? "sanita");
   const categoryServices = services.filter((service) => service.categoria === category);
-  const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
+  const [serviceId, setServiceId] = useState(services.find((service) => service.categoria === (initialCategory ?? services[0]?.categoria))?.id ?? "");
   const [city, setCity] = useState("Torino");
   const [province, setProvince] = useState("TO");
   const [maxPrice, setMaxPrice] = useState("");
