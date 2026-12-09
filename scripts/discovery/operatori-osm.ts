@@ -5,7 +5,7 @@ const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!supabaseUrl || !serviceKey) throw new Error("SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY sono obbligatori.");
 
 const headers = { apikey: serviceKey, authorization: `Bearer ${serviceKey}`, "content-type": "application/json" };
-const userAgent = "PrezzoSpesa-OpenDataDiscovery/1.0 (https://prezzospesa.it; contatto: info@prezzospesa.it)";
+const userAgent = "PrezzoSpesa-OpenDataDiscovery/1.0 (https://prezzospesa.it)";
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 type City = (typeof TOP100_COMUNI)[number];
