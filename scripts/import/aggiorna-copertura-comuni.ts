@@ -16,7 +16,7 @@ if(!aslRows.length||!hospitalRows.length)throw new Error("Dataset ministeriali v
 const normKey=(row:Record<string,string>,names:string[])=>Object.keys(row).find(k=>names.includes(norm(k)));
 const aslComuneField=normKey(aslRows[0],["comune"]),aslNameField=normKey(aslRows[0],["denominazioneazienda"]),aslCodeField=normKey(aslRows[0],["codicecomune"]);
 if(!aslComuneField||!aslNameField||!aslCodeField)throw new Error("Schema ASL-comuni non riconosciuto. Intestazioni: "+Object.keys(aslRows[0]).join(", "));
-const hNameField=normKey(hospitalRows[0],["struttura"]),hComuneCodeField=normKey(hospitalRows[0],["comune"]),hTypeCodeField=normKey(hospitalRows[0],["codicetipostruttura"]),hAslField=normKey(hospitalRows[0],["asl"]);
+const hNameField=normKey(hospitalRows[0],["struttura"]),hComuneCodeField=normKey(hospitalRows[0],["comune"]),hTypeCodeField=normKey(hospitalRows[0],["codicetipostruttura"]);
 if(!hNameField||!hComuneCodeField||!hTypeCodeField)throw new Error("Schema strutture ricovero non riconosciuto. Intestazioni: "+Object.keys(hospitalRows[0]).join(", "));
 const output=TOP100_COMUNI.map(city=>{
  const matches=aslRows.filter(r=>{const n=norm(r[aslComuneField]);return n===norm(city.nome)||(city.nome==="Roma"&&n.startsWith("roma"));});
@@ -24,8 +24,7 @@ const output=TOP100_COMUNI.map(city=>{
  const hospitals=hospitalRows.filter(r=>cityCodes.includes(r[hComuneCodeField])).map(r=>r[hNameField]).filter(Boolean);
  const ao=hospitalRows.filter(r=>cityCodes.includes(r[hComuneCodeField])&&["0","2"].includes(r[hTypeCodeField].trim())).map(r=>r[hNameField]).filter(Boolean);
  const asls=[...new Set(matches.map(r=>r[aslNameField]).filter(Boolean))];
- const aoNames=hAslField?[...new Set(hospitalRows.filter(r=>cityCodes.includes(r[hComuneCodeField])&&["0","2"].includes(r[hTypeCodeField].trim())).map(r=>r[hAslField]).filter(Boolean))]:[];
- return {...city,codiceIstatComune:cityCodes[0]??null,aslCompetenti:asls,struttureRicoveroPresenti:[...new Set(hospitals)],aziendeOspedalierePresenti:[...new Set(ao.length?ao:aoNames)],mappingStatus:matches.length?"risolto_da_anagrafe_ministeriale" as const:"non_trovato_nel_dataset_ministeriale" as const};
+ return {...city,codiceIstatComune:cityCodes[0]??null,aslCompetenti:asls,struttureRicoveroPresenti:[...new Set(hospitals)],aziendeOspedalierePresenti:[...new Set(ao)],mappingStatus:matches.length?"risolto_da_anagrafe_ministeriale" as const:"non_trovato_nel_dataset_ministeriale" as const};
 });
 await mkdir("data/reali",{recursive:true});
 await writeFile("data/reali/top100-copertura-sanitaria.json",JSON.stringify({generatedAt:new Date().toISOString(),sourceAsl:MINISTERO_ASL_COMUNI_CSV,sourceHospitals:MINISTERO_STRUTTURE_RICOVERO_CSV,aslDatasetYear:2024,records:output},null,2)+"\n");
