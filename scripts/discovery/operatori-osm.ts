@@ -24,7 +24,7 @@ async function rest(path: string, init?: RequestInit) {
   return body ? JSON.parse(body) : null;
 }
 
-const slugify = (value:string) => value.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const slugify = (value:string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 
 async function getCityBoundary(city: City): Promise<{lat:number;lon:number;areaId:number|null}> {
   const cached = await rest(`comuni_coordinate?codice_istat_comune=eq.${city.codiceIstatComune}&select=lat,lng,osm_relation_id&limit=1`);
