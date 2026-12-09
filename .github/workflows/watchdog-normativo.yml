@@ -33,3 +33,11 @@ jobs:
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+
+      - name: Revalida cache Cloudflare dopo controlli riusciti
+        if: success() && secrets.CLOUDFLARE_REVALIDATE_URL != '' && secrets.REVALIDATE_SECRET != ''
+        run: |
+          curl --fail-with-body --silent --show-error -X POST "$CLOUDFLARE_REVALIDATE_URL" -H "Authorization: Bearer $REVALIDATE_SECRET"
+        env:
+          CLOUDFLARE_REVALIDATE_URL: ${{ secrets.CLOUDFLARE_REVALIDATE_URL }}
+          REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
