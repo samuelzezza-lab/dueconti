@@ -18,7 +18,8 @@ async function runOne(def:(typeof watcherDefinitions)[number]):Promise<WatcherRe
   if(!source||source.stato!=="verificata"||!source.licenza)throw new Error("Fonte non registrata/verificata o licenza non documentata.");
   const pendingHash=createHash("sha256").update("pending:"+def.key+":"+new Date().toISOString()).digest("hex");
   const batches=await rest("import_batch",{method:"POST",body:JSON.stringify([{fonte_id:sourceId,nome_file:"watchdog:"+def.key,checksum:pendingHash,righe_totali:0,stato:"in_corso",log:{fase:"avvio"}}])});batchId=batches?.[0]?.id;
-  const fetched=await fetchOfficialFeed(url,def.allowedHosts);const records=parseOfficialFeed(fetched.text,fetched.contentType,def);
+  const allowedHosts=def.allowedHosts.length?def.allowedHosts:[new URL(source.url).hostname];
+  const fetched=await fetchOfficialFeed(url,allowedHosts);const records=parseOfficialFeed(fetched.text,fetched.contentType,def,allowedHosts);
   const checksum=createHash("sha256").update(fetched.text).digest("hex");
   if(batchId)await rest("import_batch?id=eq."+encodeURIComponent(batchId),{method:"PATCH",body:JSON.stringify({checksum,righe_totali:records.length,log:{etag:fetched.etag,last_modified:fetched.lastModified,fase:"validato"}})});
   const applied=await rest("rpc/apply_watch_snapshot",{method:"POST",body:JSON.stringify({p_source_id:sourceId,p_records:records})});

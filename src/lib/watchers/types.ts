@@ -13,6 +13,6 @@ export const observationSchema=z.object({
 export const feedSchema=z.array(observationSchema).min(1).max(10000);
 export type Observation=z.infer<typeof observationSchema>;
 export type TargetTable=z.infer<typeof targetTableSchema>;
-export type WatcherKey="agenas"|"regioni"|"ministero_salute"|"sanita_privata"|"inps"|"istat"|"giustizia"|"bancaditalia"|"albi_on_demand";
+export type WatcherKey="agenas"|"regioni"|"ministero_salute"|"sanita_privata"|"alpi"|"inps"|"istat"|"giustizia"|"bancaditalia"|"albi_on_demand";
 export interface WatcherDefinition {key:WatcherKey;label:string;allowedHosts:string[];allowedTargets:TargetTable[];envUrl:string;envSourceId:string;onDemandOnly?:boolean;}
 export interface WatcherResult {watcher:WatcherKey;status:"updated"|"unchanged"|"skipped"|"failed";records:number;changes:number;message:string}

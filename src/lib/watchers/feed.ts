@@ -24,7 +24,7 @@ function validateDomainRules(record:Observation){
   if((category.includes("pronto")||indicator.includes("pronto soccorso"))&&p.territorio_tipo!=="struttura")throw new Error("Il pronto soccorso si pubblica solo come indicatore ufficiale per struttura, senza classifiche territoriali.");
  }
 }
-export function parseOfficialFeed(raw:string,contentType:string,watcher:WatcherDefinition):Observation[]{
+export function parseOfficialFeed(raw:string,contentType:string,watcher:WatcherDefinition,allowedHostsOverride?:string[]):Observation[]{
  const json=contentType.includes("json")||raw.trimStart().startsWith("[")||raw.trimStart().startsWith("{");
  const parsed:unknown=json?JSON.parse(raw):parseCsv(raw).map(row=>({...row,payload:JSON.parse(row.payload_json||"{}")}));
  const rows=Array.isArray(parsed)?parsed:(parsed as {data?:unknown}).data;
