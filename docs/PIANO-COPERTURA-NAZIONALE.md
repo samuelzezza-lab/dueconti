@@ -19,6 +19,7 @@ Non basta che una pagina sia consultabile: il riuso commerciale deve essere espl
 | Categoria/uso | Fonte | Riutilizzo | Limite da rispettare |
 |---|---|---|---|
 | Territorio, tutti i Comuni | Cruscotto Italia / API dati.gov.it | CC BY 4.0 | Dati comunali e indicatori territoriali, non prezzi né anagrafe universale di operatori |
+| Sanità | Dataset nazionale Ministero Salute sulle strutture di ricovero e reparti | IODL v2.0 | Dati annuali; ultima data indicata 21/05/2024. Copre ricoveri pubblici/equiparati, non tutti gli studi o listini. |
 | Sanità | Dataset strutture sanitarie pubbliche e private del Comune di Bologna | CC BY 4.0 | Solo Bologna; non equivale a tutti gli studi privati e non contiene listini |
 | Auto | Open Data autoriparatori Comune di Bologna | CC BY 4.0 | Solo Bologna; non contiene prezzi |
 | Casa | Prezzari territoriali 2026 (es. Toscana) | CC BY 4.0 sulle distribuzioni catalogate | Prezzi di riferimento per lavori pubblici, non preventivi di imprese |
@@ -30,7 +31,7 @@ Le fonti sono state registrate in `public.fonti` con note di copertura e riuso. 
 ## Strategia per categoria
 
 ### Sanità
-1. Importare anagrafiche di strutture pubbliche e ospedali privati dai dataset open con licenza verificata. Il dataset sanitario Bologna attualmente registrato è locale e non copre il territorio nazionale.
+1. Importare le strutture di ricovero pubbliche/equiparate dal dataset nazionale Ministero Salute (IODL v2.0), controllando la versione perché l'ultimo aggiornamento pubblicato è datato 21/05/2024. Il dataset sanitario Bologna è invece solo locale.
 2. Integrare tariffe SSN nazionali e regionali mantenendo distinti nomenclatore, Regione, regime, ticket e data di validità.
 3. Per il privato, acquisire listini direttamente dagli operatori o da dataset aperti con riuso commerciale esplicito.
 4. Non trasformare tariffe SSN in prezzi privati e non dedurre la disponibilità da un elenco strutture.
