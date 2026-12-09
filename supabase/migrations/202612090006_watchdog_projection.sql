@@ -50,7 +50,8 @@ begin
    or coalesce(period_value,'')='' or coalesce(source_url,'') !~ '^https://' then raise exception 'Record non valido o incompleto'; end if;
   host_record:=lower(split_part(regexp_replace(source_url,'^https://','','i'),'/',1));
   if host_record<>host_source and right(host_record,length('.'||host_source))<>'.'||host_source then raise exception 'fonte_url non appartiene al dominio registrato per la fonte'; end if;
-  if target in('tempi_attesa','tariffe_ssn','diritti','conti_bancari','strutture','prezzi_privati') and reliability<>'ufficiale' then raise exception 'Questa tabella richiede una fonte ufficiale verificata'; end if;
+  if target='tempi_attesa' and reliability='segnalata_utenti' then raise exception 'I tempi di attesa non accettano segnalazioni utente'; end if;
+  if target in('tariffe_ssn','diritti','conti_bancari','strutture','prezzi_privati') and reliability<>'ufficiale' then raise exception 'Questa tabella richiede una fonte ufficiale verificata'; end if;
   select * into old_row from public.watcher_snapshots where fonte_id=p_source_id and target_table=target and entity_key=entity and validita_a is null for update;
   had_old:=found;
   if had_old and old_row.checksum=checksum_value then continue; end if;
@@ -69,7 +70,7 @@ begin
    values(payload_value->>'categoria',coalesce(payload_value->>'ente',source_row.ente),payload_value->>'territorio_tipo',payload_value->>'territorio',payload_value->>'indicatore',nullif(payload_value->>'valore','')::numeric,payload_value->>'unita',period_value,coalesce(nullif(payload_value->>'aggiornato_il','')::date,current_date),source_row.ente,source_url,p_source_id,reliability,payload_value->>'nota_metodologica',nullif(payload_value->>'valore_nazionale','')::numeric,checksum_value,now()) returning id into projection;
   elsif target='tempi_attesa' then
    insert into public.tempi_attesa(prestazione_id,regione,classe,mediana_giorni,p75_giorni,pct_rispetto_tempi,periodo,tipo_rilevazione,volume_prenotazioni,fonte_id,fonte_url,aggiornato_il,stato_dato,checksum,validita_da)
-   values((payload_value->>'prestazione_id')::uuid,payload_value->>'regione',payload_value->>'classe',nullif(payload_value->>'mediana_giorni','')::numeric,nullif(payload_value->>'p75_giorni','')::numeric,nullif(payload_value->>'pct_rispetto_tempi','')::numeric,period_value,payload_value->>'tipo_rilevazione',nullif(payload_value->>'volume_prenotazioni','')::integer,p_source_id,source_url,coalesce(nullif(payload_value->>'aggiornato_il','')::date,current_date),'ufficiale',checksum_value,now()) returning id into projection;
+   values((payload_value->>'prestazione_id')::uuid,payload_value->>'regione',payload_value->>'classe',nullif(payload_value->>'mediana_giorni','')::numeric,nullif(payload_value->>'p75_giorni','')::numeric,nullif(payload_value->>'pct_rispetto_tempi','')::numeric,period_value,payload_value->>'tipo_rilevazione',nullif(payload_value->>'volume_prenotazioni','')::integer,p_source_id,source_url,coalesce(nullif(payload_value->>'aggiornato_il','')::date,current_date),case when reliability='ufficiale' then 'ufficiale' else 'stimato' end,checksum_value,now()) returning id into projection;
   elsif target='tariffe_ssn' then
    insert into public.tariffe_ssn(prestazione_id,regione,tariffa_euro,note,data_vigenza_da,data_vigenza_a,fonte_id,fonte_url,aggiornato_il,checksum,validita_da)
    values((payload_value->>'prestazione_id')::uuid,payload_value->>'regione',nullif(payload_value->>'tariffa_euro','')::numeric,payload_value->>'note',nullif(payload_value->>'data_vigenza_da','')::date,nullif(payload_value->>'data_vigenza_a','')::date,p_source_id,source_url,coalesce(nullif(payload_value->>'aggiornato_il','')::date,current_date),checksum_value,now()) returning id into projection;
