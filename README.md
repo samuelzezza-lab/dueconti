@@ -6,7 +6,7 @@ Il Watchdog controlla esclusivamente feed ufficiali CSV/JSON configurati esplici
 Node.js 22+. Eseguire npm install, copiare .env.example in .env.local e avviare npm run dev.
 
 ## Database
-Applicare le migrazioni 001, 002, 003, 004, 005 e 006 in ordine. La migrazione 003 crea snapshot versionati, storico variazioni e RPC atomica; 006 materializza gli snapshot nelle tabelle pubbliche e chiude la validità dei record precedenti senza cancellarli. I record demo non vengono cancellati. Una fonte deve essere registrata con stato verificata e licenza/termini documentati prima dell'attivazione.
+Applicare le migrazioni 001, 002, 003, 004, 005, 006 e 007 in ordine. La migrazione 003 crea snapshot versionati, storico variazioni e RPC atomica; 006 materializza gli snapshot nelle tabelle pubbliche e chiude la validità dei record precedenti senza cancellarli. I record demo non vengono cancellati. Una fonte deve essere registrata con stato verificata e licenza/termini documentati prima dell'attivazione.
 
 Dopo le migrazioni, nella dashboard Supabase verificare che lo schema public esponga tramite Data API solo gli oggetti necessari al server: fonti, import_batch, watcher_latest e la funzione RPC apply_watch_snapshot. Le tabelle nuove non vengono esposte automaticamente sui progetti creati/aggiornati secondo le regole Data API introdotte nel 2026. Non esporre SUPABASE_SERVICE_ROLE_KEY al browser.
 
