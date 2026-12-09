@@ -1,5 +1,12 @@
 name: Radar Italia Watchdog
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/watchdog.yml"
+      - "scripts/discovery/**"
+      - "src/config/top100-comuni.ts"
+      - "package.json"
   schedule:
     - cron: "0 4 * * *"
     - cron: "0 14 * * *"
