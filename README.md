@@ -1,30 +1,32 @@
-# Radar Italia — Radar Watchdog
+# Radar Italia
 
-Il Watchdog controlla esclusivamente feed ufficiali CSV/JSON configurati esplicitamente. Non effettua scraping HTML, non aggira login o protezioni e non importa automaticamente URL generici di portali istituzionali.
+Radar Italia è un progetto Next.js App Router per dati pubblici territoriali, sanità, costi e servizi. Hosting target: **Cloudflare Workers con @opennextjs/cloudflare**; non usare Vercel o Pages static export.
 
-## Avvio
-Node.js 22+. Eseguire npm install, copiare .env.example in .env.local e avviare npm run dev.
+## Avvio locale
+Node.js 22+. Eseguire `npm install`, copiare `.env.example` in `.env.local` e avviare `npm run dev`.
 
-## Database
-Applicare le migrazioni 001, 002, 003, 004, 005, 006 e 007 in ordine. La migrazione 003 crea snapshot versionati, storico variazioni e RPC atomica; 006 materializza gli snapshot nelle tabelle pubbliche e chiude la validità dei record precedenti senza cancellarli. I record demo non vengono cancellati. Una fonte deve essere registrata con stato verificata e licenza/termini documentati prima dell'attivazione.
+## Verifica e deploy Cloudflare
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run cf:build
+npm run preview
+npm run deploy
+```
+Configurazione: `wrangler.toml`, `open-next.config.ts`. Il workflow CI esegue typecheck, test, build Next.js e build OpenNext.
 
-Dopo le migrazioni, nella dashboard Supabase verificare che lo schema public esponga tramite Data API solo gli oggetti necessari al server: fonti, import_batch, watcher_latest e la funzione RPC apply_watch_snapshot. Le tabelle nuove non vengono esposte automaticamente sui progetti creati/aggiornati secondo le regole Data API introdotte nel 2026. Non esporre SUPABASE_SERVICE_ROLE_KEY al browser.
+## Supabase
+Usare un progetto Supabase dedicato Radar Italia; non riutilizzare i progetti di altri prodotti. Le migration in `supabase/migrations` vanno applicate in ordine (001–021). Le chiavi service-role e ADMIN_SECRET restano esclusivamente server-side. Consultare `docs/ATTIVAZIONE-SUPABASE-CLOUDFLARE.md`.
 
-## Connettori
-Sono predisposti i moduli AGENAS/PNLA-PNE, open data regionali, Ministero della Salute, listini diretti delle strutture private, INPS, ISTAT, Giustizia e Banca d'Italia. CNDCEC resta on-demand: niente dump massivi dell'albo.
-Gli endpoint non sono precompilati: i siti istituzionali indicati non sono necessariamente feed/API. Configurare solo URL diretti CSV/JSON dopo verifica di licenza, robots.txt, formato e mappatura.
+## Watchdog
+Il workflow `.github/workflows/watchdog.yml` controlla fonti e dataset alle 04:00 e 14:00 UTC. Feed ufficiali e ID fonte vanno configurati solo dopo verifica di licenza, termini, URL e mapping. Le variazioni normative generano allerta per revisione umana; non cambiano automaticamente formule o tariffe.
 
-Ogni feed usa record normalizzati con entity_key, target_table, payload, affidabilita, fonte_url e periodo_riferimento. L'etichetta ufficiale è riservata a fonti registrate e verificate. Stime e segnalazioni restano distinte. I dati per tribunali devono conservare la formula disposition time e la nota che è una stima; i dati nido devono dichiarare l'anno educativo; i dati PS sono indicatori ufficiali per struttura, senza classifiche qualitative.
+## Import dati e coordinate
+- `npm run sync:copertura-comuni`: associazioni ASL e strutture da anagrafica Ministero.
+- `npm run geocode:comuni`: coordinate dei 100 Comuni tramite OpenStreetMap Nominatim, con rate limit.
+- `npm run geocode:strutture`: geocodifica progressiva delle strutture sanitarie, solo quando Nominatim identifica una struttura sanitaria.
+- `npm run seed:prestazioni` e `npm run import:tariffe-citta`: richiedono fonti verificate e licenze documentate.
 
-## Configurazione server
-Impostare NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY e CRON_SECRET. Per ogni fonte configurare RADAR_WATCHER_<NOME>_URL e RADAR_SOURCE_<NOME>_ID. La service role key non deve mai essere esposta al browser.
-
-Vercel Cron esegue il primo passaggio alle 04:00 UTC. Per il secondo passaggio alle 14:00 UTC, abilitare Vault e applicare manualmente scripts/schedule/watchdog.sql nel progetto Supabase: usa pg_cron, pg_net e Vault. Il job Supabase invia POST alla stessa route, che accetta GET e POST. URL e segreto sono salvati in Vault, mai nel repository. Gli orari sono UTC, non ora locale italiana.
-
-I watcher sono sequenziali e isolati; un errore non interrompe gli altri. Le scritture dello snapshot, della proiezione e dello storico sono atomiche via RPC. La cache Next.js viene invalidata solo dopo commit. Gli errori e i checksum sono registrati in import_batch.
-
-## Import
-Lo script scripts/import/csv.mjs effettua parsing CSV quotato, dry-run, checksum SHA-256 e invio alla RPC atomica. Ogni import richiede RADAR_SOURCE_ID riferito a una fonte già registrata e verificata.
-
-## Garanzie
-Nessun dato mancante diventa zero. Nessuno scraping di aggregatori medici commerciali. PDF di delibere, rendiconti e fogli informativi richiedono revisione documentale controllata. I dati precedenti non vengono cancellati in caso di feed offline o schema inatteso.
+## Regole di qualità
+Un dato mancante non diventa mai zero. Prezzi e attese visibili pubblicamente devono essere verificati/approvati. Pagine SEO dettagliate entrano nella sitemap solo se esiste un record ufficiale reale. Le sponsorizzazioni sono etichettate e non alterano l'ordinamento naturale.
