@@ -22,7 +22,8 @@
     "watchdog:tariffari": "tsx scripts/watchdog-tariffari.ts",
     "watchdog:feeds": "tsx scripts/watchdog-feeds.ts",
     "geocode:comuni": "tsx scripts/import/geocodifica-comuni.ts",
-    "geocode:strutture": "tsx scripts/import/geocodifica-strutture.ts"
+    "geocode:strutture": "tsx scripts/import/geocodifica-strutture.ts",
+    "discover:operators": "tsx scripts/discovery/operatori-osm.ts"
   },
   "dependencies": {
     "next": "16.5.1",
