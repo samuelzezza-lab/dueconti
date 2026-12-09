@@ -49,7 +49,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const category = CATEGORIES[slug as Slug];
   const categories = await readRows<{ id: string; codice: string }>(`categorie_servizi?select=id,codice&codice=eq.${slug}&attiva=eq.true&limit=1`);
   const categoryId = categories[0]?.id;
-  const [services, offers, energyOffers, operators] = await Promise.all([
+  const [services, operators, offers, energyOffers] = await Promise.all([
     categoryId ? readRows<Service>(`servizi_catalogo?select=id,nome,descrizione,attributi_comparabilita&categoria_id=eq.${categoryId}&attivo=eq.true&order=nome.asc`) : Promise.resolve([]),
     categoryId ? readRows<PublicOperator>("v_operatori_servizi_pubblici?select=operatore_id,operatore,tipo_operatore,sito_web,descrizione_operatore,sede_id,nome_sede,indirizzo,comune,provincia,regione,telefono,url_prenotazione,servizio_id,servizio,descrizione_offerta,condizioni_sintesi,url_dettaglio,codice_categoria&categoria_id=eq."+categoryId+"&order=operatore.asc&limit=100") : Promise.resolve([]),
     readRows<Offer>(`v_comparatore_prezzi_verificati?select=operatore,nome_sede,comune,provincia,servizio,importo,importo_min,importo_max,tipo_prezzo,regime,unita,frequenza,rilevato_il,valido_a,fonte_url&codice_categoria=eq.${slug}&order=rilevato_il.desc&limit=60`),
