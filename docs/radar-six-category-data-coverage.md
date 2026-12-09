@@ -12,7 +12,7 @@
 
 | Categoria | Catalogo attuale | Operatori pubblicabili | Prezzi pubblicabili | Fonte di validazione / dati | Limite attuale |
 |---|---:|---:|---|---|
-| Sanità | 32 servizi | 0 | 0 | Ministero Salute, AGENAS, Regione Piemonte, ASL e tariffari già registrati | Nel database esistono 5 operatori e 31 servizi associati, ma le fonti degli operatori risultano ancora `non_valutato` sul riuso commerciale: non sono esposti pubblicamente. Anche le osservazioni prezzo restano escluse. Tempi aggregati e tariffari non sono agende live. |
+| Sanità | 32 servizi | 0 | 0 | Ministero Salute (dataset nazionale ASL e attività, IODL 2.0), AGENAS, Regione Piemonte, ASL e tariffari già registrati | Nel database esistono 5 operatori e 31 servizi associati, ma le fonti degli operatori risultano ancora `non_valutato` sul riuso commerciale: non sono esposti pubblicamente. Il dataset ASL del Ministero è riferito al 2022 (caricato/aggiornato il 21/05/2024): utile per contesto organizzativo aggregato, non per prezzi, sedi private o agende live. |
 | Dentisti | 9 servizi | 0 | 0 | FNOMCeO e OMCeO territoriali | FNOMCeO vieta il riuso commerciale dell'Albo. OMCeO Torino pubblica CSV di Albo aggiornati al 22/09/2026, ma la licenza/condizione di riuso commerciale del file va verificata e la copertura è solo provinciale. Nessun listino nazionale aperto. |
 | Veterinari | 10 servizi | 0 | 0 | FNOVI; Open Data Ministero Salute | Albo per verifica puntuale; i dataset ministeriali aperti riguardano anche prodotti e stabilimenti, ma non costituiscono un elenco nazionale completo di ambulatori con listini o disponibilità. |
 | Auto | 5 servizi | 0 | 0 | MIT — Officine Autorizzate dalla Motorizzazione | Dataset CC BY 4.0, ma ultimo aggiornamento verificato 04/03/2022 e frequenza irregolare. Riguarda officine autorizzate alle revisioni, non prezzi di tagliandi o riparazioni; non usarlo per dichiarare attività corrente senza ricontrollo. |
@@ -29,6 +29,7 @@
 - OMCeO Torino, Open Data Albi professionali (CSV odontoiatri, aggiornamento dichiarato 22/09/2026; verificare i termini del singolo file): https://omceo-to.it/albi-professionali/
 - FNOVI, ricerca Albo veterinari: https://fnovi.it/albi-e-iscritti/ricerca-iscritti-per-ambiti-professionali
 - Ministero Salute, catalogo Open Data (Italian Open Data License v2.0; verificare ogni dataset): https://www.dati.salute.gov.it/?tag=Veterinari
+- Ministero della Salute, dataset nazionale «Strutture e attività ASL» (CSV/XML/JSON, Italian Open Data Licence v2.0; aggiornamento 21/05/2024, anno di riferimento 2022): https://www.dati.salute.gov.it/it/dataset/strutture-e-attivita-asl/ — il dataset contiene caratteristiche organizzative e indicatori aggregati delle ASL, non tariffe o disponibilità in tempo reale.
 - Camera di Commercio di Trento, installatori impianti DM 37/08 (fonte territoriale, non nazionale): https://www.tn.camcom.it/imprenditore/attivita-regolamentate-ruoli/installatori-di-impianti
 
 ## Pipeline per completare la copertura
@@ -37,6 +38,7 @@
 3. Per energia il feed ARERA XML è già integrato e schedulato ogni giorno alle 06:35 UTC; l'interfaccia filtra offerte domestiche attive. Il calcolatore stima solo offerte fisse monorarie con componenti complete, escludendo rete, oneri, imposte, IVA e sconti condizionati.
 4. Per auto acquisire il dataset MIT solo dopo controllo di aggiornamento; tenere separata l'autorizzazione alla revisione dai prezzi di manutenzione e riparazione.
 5. Per sanità distinguere liste d'attesa aggregate, tariffe ALPI e slot individuali; gli ultimi richiedono canali di prenotazione autorizzati. Non pubblicare le osservazioni attuali finché il riuso commerciale delle relative fonti non è confermato.
+   - Il dataset Ministero «Strutture e attività ASL» può alimentare soltanto indicatori aggregati con anno di riferimento esplicito (2022); non usarlo per creare schede di strutture, prezzi o disponibilità.
 6. Per dentisti e veterinari usare gli albi solo per controlli puntuali consentiti; chiedere direttamente ai professionisti l'autorizzazione per schede, listini e feed. Gli open data OMCeO Torino non coprono il territorio nazionale.
 7. Per casa costruire la rete operatori attraverso adesione diretta e verifica documentale, non scraping di elenchi.
 8. Per energia, ogni nuova fotografia giornaliera confronta le condizioni con lo snapshot precedente e crea un evento solo per offerte monitorate; i token sono conservati come hash e gli IP solo come fingerprint hash.
