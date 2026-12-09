@@ -110,8 +110,7 @@ async function main() {
 
   for (const city of cities) {
     try {
-      const point = await geocode(city);
-      await sleep(1100); // Nominatim usage policy: max 1 request/second.
+      const point = await getCityBoundary(city);
       let elements: OSMElement[];
       try { elements = await queryOverpass(point.areaId,point.lat,point.lon); }
       catch (error) {
