@@ -2,7 +2,7 @@ import type {Metadata} from "next";
 import SearchPrestazioni from "@/components/SearchPrestazioni";
 import {distanzaHaversineKm} from "@/lib/geo/haversine";
 const base=process.env.NEXT_PUBLIC_SUPABASE_URL,anon=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const slug=(s:string)=>s.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const slug=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 async function load(params:{prestazione?:string;comune?:string;ordine?:string}){
  if(!base||!anon||!params.prestazione)return {rows:[],origine:null as any,hasData:false};
  const h={apikey:anon,authorization:"Bearer "+anon};
