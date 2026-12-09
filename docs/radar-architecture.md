@@ -50,3 +50,13 @@ La funzione richiede il JWT anonimo Supabase, usa la service role solo lato serv
 2. Attivare connettori specifici per feed/API autorizzati, con mapping documentato e test di qualità.
 3. Configurare notifiche email e Web Push con opt-in e gestione revoca.
 4. Estendere lo stesso motore alle altre categorie mantenendo schemi e verifiche specifiche per settore.
+
+
+## Fonti sanitarie iniziali: cosa consentono davvero
+- **AGENAS / PNLA**: la piattaforma nazionale acquisisce dati trasmessi da Regioni e Province autonome con cadenza mensile e pubblica indicatori aggregati su prenotazioni, priorità, tempi medi e volumi. Non equivale a un calendario di singoli appuntamenti. Riferimenti: https://www.salute.gov.it/new/it/news-e-media/notizie/online-la-piattaforma-nazionale-delle-liste-di-attesa-sul-portale-della/ e https://www.agenas.gov.it/component/content/article/2637-portale-della-trasparenza?Itemid=&catid=220
+- **Regione Piemonte**: i report pubblici sui tempi sono semestrali e aggregati per prestazione e azienda sanitaria; non espongono un feed pubblico di slot individuali. Riferimento: https://www.regione.piemonte.it/web/temi/sanita/accesso-ai-servizi-sanitari/tempi-attesa
+- **ASL Città di Torino / ALPI**: le tariffe sono pubblicate, ma le prenotazioni passano dal CUP ALPI o dai canali aziendali indicati; il regolamento aziendale specifica che non è autorizzato usare sistemi alternativi per prenotare. Il Radar può monitorare listini e link ufficiali, non sostituire il CUP. Riferimento: https://www.aslcittaditorino.it/come-fare-per/accesso-alle-prestazioni-in-libera-professione/
+- **CDS**: il sito permette prenotazioni online e cancellazioni, ma non è stata individuata documentazione pubblica di un'API o di un feed per slot. Fino a un accordo o documentazione tecnica esplicita, il connettore resta disabilitato. Riferimento: https://cds.it/faq/
+- **Open Data Ministero della Salute**: alcuni dataset sono pubblicati in CSV/JSON/XML con Italian Open Data License v2.0; sono utili per anagrafiche e indicatori, non per dedurre appuntamenti in tempo reale. Riferimento: https://www.dati.salute.gov.it/
+
+Queste differenze sono intenzionali: il Radar non deve trasformare un dato aggregato mensile/semestrale in una disponibilità immediata e non deve aggirare i sistemi di prenotazione ufficiali.
