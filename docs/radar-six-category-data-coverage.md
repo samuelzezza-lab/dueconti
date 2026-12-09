@@ -10,14 +10,14 @@
 
 ## Stato per categoria
 
-| Categoria | Catalogo attuale | Prezzi pubblicabili | Fonte di validazione / dati | Limite attuale |
+| Categoria | Catalogo attuale | Operatori pubblicabili | Prezzi pubblicabili | Fonte di validazione / dati | Limite attuale |
 |---|---:|---:|---|---|
-| Sanità | 32 servizi | 0 | Ministero Salute, AGENAS, Regione Piemonte, ASL e tariffari già registrati | Le 32 osservazioni presenti nel database non superano ancora il controllo sul riuso commerciale della fonte: restano escluse dal comparatore pubblico. Tempi aggregati e tariffari non sono agende live. |
-| Dentisti | 9 servizi | 0 | FNOMCeO e OMCeO territoriali | FNOMCeO vieta il riuso commerciale dell'Albo. OMCeO Torino pubblica CSV di Albo aggiornati al 22/09/2026, ma la licenza/condizione di riuso commerciale del file va verificata e la copertura è solo provinciale. Nessun listino nazionale aperto. |
-| Veterinari | 10 servizi | 0 | FNOVI; Open Data Ministero Salute | Albo per verifica puntuale; i dataset ministeriali aperti riguardano anche prodotti e stabilimenti, ma non costituiscono un elenco nazionale completo di ambulatori con listini o disponibilità. |
-| Auto | 5 servizi | 0 | MIT — Officine Autorizzate dalla Motorizzazione | Dataset CC BY 4.0, ma ultimo aggiornamento verificato 04/03/2022 e frequenza irregolare. Riguarda officine autorizzate alle revisioni, non prezzi di tagliandi o riparazioni; non usarlo per dichiarare attività corrente senza ricontrollo. |
-| Casa | 4 servizi | 0 | Camere di Commercio e requisiti DM 37/08 | Le fonti verificate sono territoriali; manca un registro nazionale aperto e riutilizzabile di prezzi/slot. Non importare imprese da directory commerciali senza accordo. |
-| Luce e gas | 6 servizi | 3.208 | ARERA / Acquirente Unico — Open Data XML | Importazione reale del 09/12/2026: 6.140 offerte (3.406 luce, 2.695 gas, 39 dual). Vista pubblica: 1.744 luce, 1.445 gas, 19 dual per clienti domestici, sottoscrivibili, recenti e valide. Job automatico giornaliero; licenza CC-BY 4.0. Il calcolatore stima solo la parte vendita delle offerte fisse monorarie e non la bolletta completa. È attivo il monitoraggio anonimo delle variazioni, con aggiornamento eventi ogni 60 secondi a pagina aperta, senza email o push. |
+| Sanità | 32 servizi | 0 | 0 | Ministero Salute, AGENAS, Regione Piemonte, ASL e tariffari già registrati | Nel database esistono 5 operatori e 31 servizi associati, ma le fonti degli operatori risultano ancora `non_valutato` sul riuso commerciale: non sono esposti pubblicamente. Anche le osservazioni prezzo restano escluse. Tempi aggregati e tariffari non sono agende live. |
+| Dentisti | 9 servizi | 0 | 0 | FNOMCeO e OMCeO territoriali | FNOMCeO vieta il riuso commerciale dell'Albo. OMCeO Torino pubblica CSV di Albo aggiornati al 22/09/2026, ma la licenza/condizione di riuso commerciale del file va verificata e la copertura è solo provinciale. Nessun listino nazionale aperto. |
+| Veterinari | 10 servizi | 0 | 0 | FNOVI; Open Data Ministero Salute | Albo per verifica puntuale; i dataset ministeriali aperti riguardano anche prodotti e stabilimenti, ma non costituiscono un elenco nazionale completo di ambulatori con listini o disponibilità. |
+| Auto | 5 servizi | 0 | 0 | MIT — Officine Autorizzate dalla Motorizzazione | Dataset CC BY 4.0, ma ultimo aggiornamento verificato 04/03/2022 e frequenza irregolare. Riguarda officine autorizzate alle revisioni, non prezzi di tagliandi o riparazioni; non usarlo per dichiarare attività corrente senza ricontrollo. |
+| Casa | 4 servizi | 0 | 0 | Camere di Commercio e requisiti DM 37/08 | Le fonti verificate sono territoriali; manca un registro nazionale aperto e riutilizzabile di prezzi/slot. Non importare imprese da directory commerciali senza accordo. |
+| Luce e gas | 6 servizi | n/a (feed venditori ARERA) | 3.208 | ARERA / Acquirente Unico — Open Data XML | Importazione reale del 09/12/2026: 6.140 offerte (3.406 luce, 2.695 gas, 39 dual). Vista pubblica: 1.744 luce, 1.445 gas, 19 dual per clienti domestici, sottoscrivibili, recenti e valide. Job automatico giornaliero; licenza CC-BY 4.0. Il calcolatore stima solo la parte vendita delle offerte fisse monorarie e non la bolletta completa. È attivo il monitoraggio anonimo delle variazioni, con aggiornamento eventi ogni 60 secondi a pagina aperta, senza email o push. |
 
 ## Riferimenti ufficiali verificati
 - ARERA, Portale Offerte: https://www.arera.it/consumatori/il-portale-offerte
@@ -40,3 +40,13 @@
 6. Per dentisti e veterinari usare gli albi solo per controlli puntuali consentiti; chiedere direttamente ai professionisti l'autorizzazione per schede, listini e feed. Gli open data OMCeO Torino non coprono il territorio nazionale.
 7. Per casa costruire la rete operatori attraverso adesione diretta e verifica documentale, non scraping di elenchi.
 8. Per energia, ogni nuova fotografia giornaliera confronta le condizioni con lo snapshot precedente e crea un evento solo per offerte monitorate; i token sono conservati come hash e gli IP solo come fingerprint hash.
+
+## Aggiornamento adesione operatori (09/12/2026)
+
+- È disponibile il modulo pubblico `/operatori/adesione` per sanità, dentisti, veterinari, auto e casa.
+- Le richieste sono salvate in una tabella privata con RLS attiva e non sono leggibili da `anon` o `authenticated`.
+- L'area riservata `/admin/operatori/adesioni` consente di gestire la coda e lo stato delle candidature.
+- È disponibile la vista `v_operatori_servizi_pubblici`, ma espone soltanto operatori, servizi e sedi con tutte le fonti verificate e con riuso commerciale consentito.
+- Le policy RLS sulle tabelle di operatori, sedi, servizi, prezzi e disponibilità applicano lo stesso vincolo anche all'accesso diretto via Data API.
+- Al controllo attuale la vista pubblica restituisce 0 righe: i record preesistenti non vengono cancellati, ma non vengono esposti finché il riuso commerciale delle relative fonti non è confermato.
+- Prima di aprire il modulo al pubblico va completata l'informativa privacy con identità e recapiti del titolare del trattamento e tempi di conservazione approvati.
