@@ -1,11 +1,11 @@
-export type CatalogoPrestazione = { slug:string; nome:string; tipo:"visita"|"esame"; branca:string; codiceNomenclatore:string|null; codiceVerificato:boolean; alias:string[] };
+export type CatalogoPrestazione = { slug:string; nome:string; tipo:"visita"|"esame"|"procedura"; branca:string; codiceNomenclatore:string|null; codiceVerificato:boolean; alias:string[] };
 export const CATALOGO_PRESTAZIONI: CatalogoPrestazione[] = [
   {
     "slug": "psichiatria-prima-visita",
     "nome": "Prima visita psichiatrica",
     "tipo": "visita",
     "branca": "Psichiatria",
-    "codiceNomenclatore": "94.19.1",
+    "codiceNomenclatore": null,
     "codiceVerificato": false,
     "alias": [
       "visita psichiatrica",
@@ -53,7 +53,7 @@ export const CATALOGO_PRESTAZIONI: CatalogoPrestazione[] = [
     "nome": "Prima visita cardiologica con ECG",
     "tipo": "visita",
     "branca": "Cardiologia",
-    "codiceNomenclatore": "89.7A.3",
+    "codiceNomenclatore": null,
     "codiceVerificato": false,
     "alias": [
       "visita cardiologica con ecg",
@@ -77,7 +77,7 @@ export const CATALOGO_PRESTAZIONI: CatalogoPrestazione[] = [
     "nome": "Prima visita dermatologica",
     "tipo": "visita",
     "branca": "Dermatologia",
-    "codiceNomenclatore": "89.7A.7",
+    "codiceNomenclatore": null,
     "codiceVerificato": false,
     "alias": [
       "visita dermatologica",
@@ -101,7 +101,7 @@ export const CATALOGO_PRESTAZIONI: CatalogoPrestazione[] = [
     "nome": "Prima visita ortopedica",
     "tipo": "visita",
     "branca": "Ortopedia",
-    "codiceNomenclatore": "89.7",
+    "codiceNomenclatore": null,
     "codiceVerificato": false,
     "alias": [
       "visita ortopedica",
@@ -111,7 +111,7 @@ export const CATALOGO_PRESTAZIONI: CatalogoPrestazione[] = [
   {
     "slug": "ortopedia-infiltrazione",
     "nome": "Infiltrazione articolare",
-    "tipo": "esame",
+    "tipo": "procedura",
     "branca": "Ortopedia",
     "codiceNomenclatore": null,
     "codiceVerificato": false,
@@ -149,7 +149,7 @@ export const CATALOGO_PRESTAZIONI: CatalogoPrestazione[] = [
     "nome": "Prima visita urologica",
     "tipo": "visita",
     "branca": "Urologia",
-    "codiceNomenclatore": "89.7",
+    "codiceNomenclatore": null,
     "codiceVerificato": false,
     "alias": [
       "visita urologica",
@@ -173,7 +173,7 @@ export const CATALOGO_PRESTAZIONI: CatalogoPrestazione[] = [
     "nome": "Prima visita oculistica con esame fundus oculi",
     "tipo": "visita",
     "branca": "Oculistica",
-    "codiceNomenclatore": "95.02",
+    "codiceNomenclatore": null,
     "codiceVerificato": false,
     "alias": [
       "prima visita oculistica",
@@ -185,7 +185,7 @@ export const CATALOGO_PRESTAZIONI: CatalogoPrestazione[] = [
     "nome": "Prima visita otorinolaringoiatrica",
     "tipo": "visita",
     "branca": "Otorinolaringoiatria",
-    "codiceNomenclatore": "89.7B.9",
+    "codiceNomenclatore": null,
     "codiceVerificato": false,
     "alias": [
       "visita otorinolaringoiatrica",
@@ -208,7 +208,7 @@ export const CATALOGO_PRESTAZIONI: CatalogoPrestazione[] = [
     "nome": "Prima visita gastroenterologica",
     "tipo": "visita",
     "branca": "Gastroenterologia",
-    "codiceNomenclatore": "89.7",
+    "codiceNomenclatore": null,
     "codiceVerificato": false,
     "alias": [
       "visita gastroenterologica"
@@ -266,7 +266,7 @@ export const CATALOGO_PRESTAZIONI: CatalogoPrestazione[] = [
     "nome": "Prima visita reumatologica",
     "tipo": "visita",
     "branca": "Reumatologia",
-    "codiceNomenclatore": "89.7",
+    "codiceNomenclatore": null,
     "codiceVerificato": false,
     "alias": [
       "visita reumatologica"
