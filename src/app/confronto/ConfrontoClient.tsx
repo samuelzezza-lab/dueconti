@@ -151,8 +151,8 @@ export default function ConfrontoClient() {
   const ticket = risultato.ticket?.tariffa_euro ?? (demo ? demo.ticket : null);
   const prezzo = medianaPrezzo ?? (risultato.prezzi.length === 0 && demo ? demo.prezzo : null);
   const limite = selezionata && (selezionata.tipo === "visita" || selezionata.tipo === "esame") ? soglia(classe, selezionata.tipo) : null;
-  const isDemo = !risultato.attesa && !!attesaDemo;
-  const prezzoDemo = risultato.prezzi.length === 0 && !!demo;
+  const isDemo = risultato.attesa?.stato_dato === "demo" || (!risultato.attesa && !!attesaDemo);
+  const prezzoDemo = risultato.prezzi.some((p) => p.stato_dato === "demo") || (risultato.prezzi.length === 0 && !!demo);
   const dataAttesa = risultato.attesa?.aggiornato_il ?? (isDemo ? DEMO_DATE : null);
   const fonteAttesa = risultato.attesa?.fonte_url ?? (isDemo ? DEMO_SOURCE : null);
   const differenzaCosto = prezzo !== null && ticket !== null ? prezzo - ticket : null;
