@@ -5,7 +5,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const schema = z.object({
-  categoria: z.enum(["sanita","dentisti","veterinari","auto","casa"]),
+  categoria: z.enum(["sanita","dentisti","veterinari","auto","casa","energia"]),
   nome_attivita: z.string().trim().min(2).max(160),
   ragione_sociale: z.string().trim().max(180).optional().default(""),
   partita_iva: z.string().trim().max(16).optional().default(""),
