@@ -2,14 +2,14 @@
 
 ## Flusso operativo
 
-1. L'operatore invia il modulo pubblico `/operatori/adesione`.
+1. L'operatore invia il modulo pubblico `/operatori/adesione` solo dopo che l'informativa privacy è stata completata e configurata.
 2. La richiesta viene salvata in `richieste_adesione_operatori`, tabella privata con RLS attiva. Le chiavi di servizio sono usate solo dalle route server-side.
 3. La richiesta appare nell'area protetta `/admin/operatori/adesioni`.
 4. La moderazione verifica identità dell'attività, titolarità della sede, categoria professionale quando richiesta, fonte dei dati, licenza e autorizzazione al riutilizzo commerciale.
 5. Solo dopo la verifica si possono creare/aggiornare record in `operatori`, `sedi_operatori`, `operatori_categorie` e `operatori_servizi`.
 6. Prezzi e disponibilità sono record distinti in `osservazioni_prezzi` e `osservazioni_disponibilita`; non derivano automaticamente dall'approvazione dell'operatore.
 
-## Materiali accettati
+## Stato tecnico del modulo\n\n- La pagina e l'endpoint sono implementati; la raccolta è disattivata finché non sono configurati `OPERATOR_PRIVACY_CONTROLLER`, `OPERATOR_PRIVACY_CONTACT` e `OPERATOR_PRIVACY_RETENTION_MONTHS`.\n- La pagina `/privacy` mostra l'informativa generata con questi dati; l'email privacy deve essere valida e il periodo di conservazione deve essere compreso tra 1 e 60 mesi.\n- Il campo URL del listino/feed viene raccolto come riferimento da verificare. Non viene ancora scaricato o importato automaticamente: ogni connettore deve essere approvato, mappato e schedulato separatamente.\n- I documenti probatori e le candidature restano privati; l'accesso pubblico alle tabelle operative è limitato a colonne non sensibili.\n\n## Materiali accettati
 
 - Listino pubblico ufficiale con URL stabile e data/periodo di validità.
 - Feed CSV, JSON o XML con documentazione del formato.
@@ -62,3 +62,10 @@ Le richieste di adesione non diventano automaticamente operatori pubblici. Lo st
 ## Stato iniziale
 
 Il catalogo delle sei categorie è disponibile (32 sanità, 9 dentisti, 10 veterinari, 5 auto, 4 casa, 6 energia). Il comparatore energia utilizza il feed ARERA/Acquirente Unico. Le altre categorie non devono mostrare prezzi o disponibilità finché non esistono fonti e autorizzazioni adeguate. La presenza di record storici o di operatori in bozza non equivale a copertura pubblicabile.
+
+## Controlli RLS e privacy aggiuntivi
+
+- La tabella `documenti_prova` non è più leggibile da `anon` o `authenticated`.
+- Le tabelle operative non concedono più accesso indiscriminato a tutte le colonne: codice fiscale, partita IVA, email private e altri campi non necessari non sono esposti tramite Data API.
+- Le policy RLS di prezzi, disponibilità, sedi e operatori richiedono fonti verificate con riuso commerciale consentito.
+- Anche i trigger che generano notifiche Radar ignorano prezzi, slot e disponibilità se manca la prova di riutilizzo commerciale.
