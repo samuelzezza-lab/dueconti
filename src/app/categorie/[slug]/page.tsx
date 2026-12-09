@@ -25,7 +25,11 @@ async function readRows<T>(path: string): Promise<T[]> {
     return await response.json() as T[];
   } catch { return []; }
 }
-const unitLabel = (code: string | null) => ({ "01": "€/anno", "02": "€/kW", "03": "€/kWh", "04": "€/Smc", "05": "€", "06": "%" } as Record<string,string>)[code ?? ""] ?? "";\nconst energyType = (code: string | null) => ({ "01": "Prezzo fisso", "02": "Prezzo variabile", "03": "Flat", "04": "Mista" } as Record<string,string>)[code ?? ""] ?? "Condizioni dell’offerta";\nconst customerType = (code: string | null) => ({ "01": "Domestico", "02": "Altri usi", "03": "Condominio uso domestico" } as Record<string,string>)[code ?? ""] ?? "Cliente non specificato";\nconst macroLabel = (code: string | null) => ({ "01": "Quota fissa commerciale", "02": "Quota energia commerciale", "04": "Prezzo energia" } as Record<string,string>)[code ?? ""] ?? "Componente";\nconst euro = (value: number | null) => value === null ? "Prezzo su richiesta" : new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(value);
+const unitLabel = (code: string | null) => ({ "01": "€/anno", "02": "€/kW", "03": "€/kWh", "04": "€/Smc", "05": "€", "06": "%" } as Record<string,string>)[code ?? ""] ?? "";
+const energyType = (code: string | null) => ({ "01": "Prezzo fisso", "02": "Prezzo variabile", "03": "Flat", "04": "Mista" } as Record<string,string>)[code ?? ""] ?? "Condizioni dell’offerta";
+const customerType = (code: string | null) => ({ "01": "Domestico", "02": "Altri usi", "03": "Condominio uso domestico" } as Record<string,string>)[code ?? ""] ?? "Cliente non specificato";
+const macroLabel = (code: string | null) => ({ "01": "Quota fissa commerciale", "02": "Quota energia commerciale", "04": "Prezzo energia" } as Record<string,string>)[code ?? ""] ?? "Componente";
+const euro = (value: number | null) => value === null ? "Prezzo su richiesta" : new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(value);
 const date = (value: string) => new Intl.DateTimeFormat("it-IT", { dateStyle: "medium" }).format(new Date(value));
 
 export function generateStaticParams() { return Object.keys(CATEGORIES).map((slug) => ({ slug })); }
