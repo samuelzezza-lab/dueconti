@@ -50,11 +50,6 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           WATCHDOG_USER_AGENT: RadarItalia-LegalWatch/1.0
-      - name: Watchdog tariffari ALPI e prezzi privati
-        run: npm run watchdog:tariffari
-        env:
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       - name: Aggiorna cache Cloudflare solo se tutti i controlli sono riusciti
         if: success()
         env:
