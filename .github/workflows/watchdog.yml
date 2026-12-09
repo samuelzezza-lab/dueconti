@@ -1,12 +1,5 @@
 name: Radar Italia Watchdog
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/watchdog.yml"
-      - "scripts/discovery/**"
-      - "src/config/top100-comuni.ts"
-      - "package.json"
   schedule:
     - cron: "0 4 * * *"
     - cron: "0 14 * * *"
@@ -28,17 +21,20 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
       - name: Ricerca operatori nelle 100 città (OpenStreetMap, candidati non pubblici)
+        if: ${{ secrets.SUPABASE_URL != '' && secrets.SUPABASE_SERVICE_ROLE_KEY != '' }}
         run: npm run discover:operators
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           RADAR_DISCOVERY_BATCH_SIZE: "20"
       - name: Controlla listini degli operatori che hanno autorizzato l'acquisizione
+        if: ${{ secrets.SUPABASE_URL != '' && secrets.SUPABASE_SERVICE_ROLE_KEY != '' }}
         run: npm run watchdog:operator-prices
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       - name: Feed AGENAS, Ministero, portali regionali, INPS, ISTAT, Giustizia e Banca d'Italia
+        if: ${{ secrets.SUPABASE_URL != '' && secrets.SUPABASE_SERVICE_ROLE_KEY != '' }}
         run: npm run watchdog:feeds
         env:
           NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
@@ -62,6 +58,7 @@ jobs:
           RADAR_WATCHER_BANCADITALIA_URL: ${{ secrets.RADAR_WATCHER_BANCADITALIA_URL }}
           RADAR_SOURCE_BANCADITALIA_ID: ${{ secrets.RADAR_SOURCE_BANCADITALIA_ID }}
       - name: Watchdog atti normativi, BUR, delibere e bollettini
+        if: ${{ secrets.SUPABASE_URL != '' && secrets.SUPABASE_SERVICE_ROLE_KEY != '' }}
         run: npm run watchdog:normativo
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
