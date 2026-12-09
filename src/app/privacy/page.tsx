@@ -5,7 +5,7 @@ export default function PrivacyPage() {
   const controller=process.env.OPERATOR_PRIVACY_CONTROLLER;
   const contact=process.env.OPERATOR_PRIVACY_CONTACT;
   const retention=Number(process.env.OPERATOR_PRIVACY_RETENTION_MONTHS||"");
-  const ready=Boolean(controller&&contact&&Number.isInteger(retention)&&retention>=1&&retention<=60);
+  const ready=Boolean(controller&&contact&&/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(contact)&&Number.isInteger(retention)&&retention>=1&&retention<=60);
   return <div className="wrap max-w-4xl py-14">
     <p className="eyebrow">Trasparenza</p><h1 className="mt-3 text-4xl font-black">Informativa privacy</h1>
     {!ready ? <div className="panel mt-8 p-6"><h2 className="font-extrabold">Informativa in completamento</h2><p className="mt-3 text-sm leading-6 text-slate-600">La raccolta delle candidature operatori è disattivata finché non vengono configurati i dati del titolare del trattamento, il recapito privacy e il periodo di conservazione. Nessun dato personale viene raccolto dal modulo in questa fase.</p></div> : <div className="panel mt-8 space-y-5 p-6 text-sm leading-7 text-slate-600">
