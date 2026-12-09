@@ -9,9 +9,10 @@ export async function checkTariffariDocuments(){const rows:WatchRow[]=await rest
  else if(robots.status!==404)throw new Error("robots.txt non verificabile: controllo sospeso.");
  await new Promise(resolve=>setTimeout(resolve,1200));
  const res=await fetch(row.url_documento,{redirect:"error",signal:AbortSignal.timeout(45000),headers:{"user-agent":"RadarItalia-TariffWatch/1.0"}});if(!res.ok)throw new Error("HTTP "+res.status);const type=(res.headers.get("content-type")||"").toLowerCase();if(row.formato==="pdf"&&!type.includes("pdf")&&!row.url_documento.toLowerCase().endsWith(".pdf"))throw new Error("Documento non PDF");if(row.formato==="csv"&&!type.includes("csv")&&!type.includes("text"))throw new Error("Feed non CSV");if(row.formato==="json"&&!type.includes("json"))throw new Error("Feed non JSON");
- const bytes=new Uint8Array(await res.arrayBuffer());if(bytes.length<100)throw new Error("Documento vuoto o troppo piccolo");const hash=createHash("sha256").update(bytes).digest("hex");const changed=!!row.checksum&&hash!==row.checksum;
- await rest("tariffari_watch?id=eq."+encodeURIComponent(row.id),{method:"PATCH",body:JSON.stringify({ultimo_controllo:new Date().toISOString(),checksum_nuovo:changed?hash:null,revisione_stato:changed?"revisione_richiesta":row.revisione_stato,ultimo_esito:changed?"documento_modificato_da_revisionare":"nessuna_variazione"})});
- results.push({id:row.id,status:changed?"review_required":"unchanged",checksum:hash});
+ const bytes=new Uint8Array(await res.arrayBuffer());if(bytes.length<100)throw new Error("Documento vuoto o troppo piccolo");if(bytes.length>30*1024*1024)throw new Error("Documento oltre il limite di 30 MB");const hash=createHash("sha256").update(bytes).digest("hex");const initial=!row.checksum;const changed=!!row.checksum&&hash!==row.checksum;
+ const patch=initial?{checksum:hash,checksum_nuovo:null,revisione_stato:"attivo",ultimo_esito:"checksum_iniziale_registrato"}:{checksum_nuovo:changed?hash:row.checksum_nuovo,revisione_stato:changed?"revisione_richiesta":row.revisione_stato,ultimo_esito:changed?"documento_modificato_da_revisionare":row.revisione_stato==="revisione_richiesta"?"in_attesa_revisione":"nessuna_variazione"};
+ await rest("tariffari_watch?id=eq."+encodeURIComponent(row.id),{method:"PATCH",body:JSON.stringify({...patch,ultimo_controllo:new Date().toISOString()})});
+ results.push({id:row.id,status:changed||row.revisione_stato==="revisione_richiesta"?"review_required":"unchanged",checksum:hash});
  }catch(e){results.push({id:row.id,status:"failed",message:e instanceof Error?e.message:"Errore"});}}
  return {checked:results.length,results};
 }
