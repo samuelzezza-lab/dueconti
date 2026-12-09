@@ -3,6 +3,7 @@ import {watcherDefinitions} from "./connectors/registry";
 import {fetchOfficialFeed} from "./http";
 import {parseOfficialFeed} from "./feed";
 import type {WatcherResult} from "./types";
+import {checkTariffariDocuments} from "./tariffari";
 const base=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
 async function rest(path:string,init?:RequestInit){
  if(!base||!key)throw new Error("Configurazione Supabase server mancante.");
@@ -30,4 +31,7 @@ async function runOne(def:(typeof watcherDefinitions)[number]):Promise<WatcherRe
   return {watcher:def.key,status:"failed",records:0,changes:0,message};
  }
 }
-export async function runWatchers(){const results:WatcherResult[]=[];for(const def of watcherDefinitions)results.push(await runOne(def));return {startedAt:new Date().toISOString(),results};}
+export async function runWatchers(){const results:WatcherResult[]=[];for(const def of watcherDefinitions)results.push(await runOne(def));
+ try{const tariff=await checkTariffariDocuments();for(const item of tariff.results)results.push({watcher:"tariffari_documenti",status:item.status==="review_required"?"updated":item.status==="failed"?"failed":"unchanged",records:1,changes:item.status==="review_required"?1:0,message:item.status==="review_required"?"Nuovo documento rilevato: revisione umana richiesta, prezzi non sovrascritti.":item.message??"Controllo documento completato."});}
+ catch(e){results.push({watcher:"tariffari_documenti",status:"failed",records:0,changes:0,message:e instanceof Error?e.message:"Errore controllo tariffari"});}
+ return {startedAt:new Date().toISOString(),results};}
