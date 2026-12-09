@@ -24,7 +24,7 @@ Supabase Edge Function `radar-api`:
 - `create`: crea monitoraggio anonimo e restituisce un token casuale una sola volta.
 - `events`: restituisce gli eventi usando il token.
 - `pause`, `resume`, `delete`: gestione del monitoraggio.
-La funzione richiede il JWT anonimo Supabase, usa la service role solo lato server e applica un limite di richieste per IP.
+La funzione richiede il JWT anonimo Supabase, usa la service role solo lato server e applica un limite di richieste per IP. Il servizio selezionabile viene validato contro la vista dei soli operatori verificati.
 
 ## Sicurezza e qualità
 - RLS attivo su tutte le tabelle Radar; nessuna policy pubblica. Accesso dati solo dal backend service role.
@@ -32,6 +32,12 @@ La funzione richiede il JWT anonimo Supabase, usa la service role solo lato serv
 - I record dimostrativi e non verificati non generano avvisi.
 - I dati devono avere fonte, data e stato di verifica.
 - Un prezzo o un tempo d'attesa stimato non equivale a un'offerta o a uno slot prenotabile.
+
+## Scheduler e connettori
+- Supabase Cron richiama `radar-worker` ogni 5 minuti.
+- Il worker processa soltanto fonti abilitate, con stato verificato, connettore API/JSON e doppia conferma esplicita del riuso commerciale.
+- Il worker accetta solo HTTPS, host della fonte o host autorizzati, JSON e mapping dichiarato. Non effettua scraping HTML.
+- Le 11 fonti già registrate sono disabilitate perché il riuso commerciale non è ancora stato valutato. Nessuna fonte viene interrogata automaticamente finché non viene autorizzata.
 
 ## Limiti reali dell'MVP
 - La console controlla gli eventi ogni 60 secondi mentre la pagina è aperta. Le notifiche del browser funzionano solo con pagina attiva e permesso concesso.
