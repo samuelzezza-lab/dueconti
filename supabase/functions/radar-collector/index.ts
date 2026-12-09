@@ -123,7 +123,8 @@ async function discoverOperators(batchSize:number){
   }catch(e){failures.push(city.nome+": "+(e instanceof Error?e.message:String(e)));}
   await wait(1500);
  }
- const firstFailed=cities.find(city=>failures.some(message=>message.startsWith(city.nome+\":\")));\n const next=firstFailed?firstFailed.rank:((start-1+batchSize)%CITIES.length)+1;
+ const firstFailed=cities.find(city=>failures.some(message=>message.startsWith(city.nome+":")));
+ const next=firstFailed?firstFailed.rank:((start-1+batchSize)%CITIES.length)+1;
  const {error:updateError}=await db.from("radar_discovery_cursore").update({prossimo_rank:next,ultimo_batch_il:new Date().toISOString(),ultimo_risultato:{start,batchSize,processed,found,upserted,failures}}).eq("id",1);
  if(updateError)throw updateError;
  return {start,next,batchSize,processed,found,upserted,failures};
