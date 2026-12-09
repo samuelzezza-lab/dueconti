@@ -20,7 +20,9 @@
     "cf:upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "watchdog:normativo": "tsx scripts/watchdog-normativo.ts",
     "watchdog:tariffari": "tsx scripts/watchdog-tariffari.ts",
-    "watchdog:feeds": "tsx scripts/watchdog-feeds.ts"
+    "watchdog:feeds": "tsx scripts/watchdog-feeds.ts",
+    "geocode:comuni": "tsx scripts/import/geocodifica-comuni.ts",
+    "geocode:strutture": "tsx scripts/import/geocodifica-strutture.ts"
   },
   "dependencies": {
     "next": "16.5.1",
