@@ -7,7 +7,7 @@ const src=(await api("fonti?id=eq."+encodeURIComponent(sourceId)+"&select=id,sta
 if(!src||src.stato!=="verificata"||!src.licenza)throw new Error("Fonte nomenclatore non verificata o senza licenza.");
 for(const p of CATALOGO_PRESTAZIONI){
  const query=await api("prestazioni?slug=eq."+encodeURIComponent(p.slug)+"&select=id");
- const payload={nome:p.nome,tipo:p.tipo,branca:p.branca,codice_nomenclatore:p.codiceNomenclatore,codice_verificato:p.codiceVerificato,slug:p.slug,attivo:true,fonte_id:sourceId,fonte_url:src.url};
+ const payload={nome:p.nome,tipo:p.tipo,branca:p.branca,codice_nomenclatore:p.codiceNomenclatore,codice_verificato:p.codiceVerificato,slug:p.slug,attivo:true,fonte_id:sourceId};
  let id=query?.[0]?.id;
  if(id)await api("prestazioni?id=eq."+encodeURIComponent(id),"PATCH",payload);
  else id=(await api("prestazioni","POST",payload))?.[0]?.id;
