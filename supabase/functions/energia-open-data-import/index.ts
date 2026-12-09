@@ -82,7 +82,7 @@ function normalizeOffer(xml:string,commodity:"E"|"G"|"D",sourceDate:string,sourc
     condizioni:allBlocks(xml,"CondizioniContrattuali").map(x=>({tipologia:value(x,"TIPOLOGIA_CONDIZIONE"),descrizione:value(x,"DESCRIZIONE"),limitante:value(x,"LIMITANTE")==="01"})),
     sconti:allBlocks(xml,"Sconto").map(x=>({nome:value(x,"NOME"),descrizione:value(x,"DESCRIZIONE"),validita:value(x,"VALIDITA"),condizioni:allBlocks(x,"Condizione").map(c=>({codice:value(c,"CONDIZIONE_APPLICAZIONE"),descrizione:value(c,"DESCRIZIONE_CONDIZIONE")}))})),
     contatti:{telefono:value(contacts,"TELEFONO"),sito:value(contacts,"URL_SITO_VENDITORE"),pagina_offerta:value(contacts,"URL_OFFERTA")},
-    data_fonte:sourceDate,fonte_url:sourceUrl,checksum_file:checksum
+    data_fonte:sourceDate,fonte_url:sourceUrl,checksum_file:checksum,fonte_id:source.id
   };
 }
 async function fetchFile(url:string):Promise<{text:string;bytes:Uint8Array}> {
@@ -100,6 +100,8 @@ Deno.serve(async(req)=>{
   if(!url||!key)return json({error:"Configurazione backend mancante"},503);
   const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
   try {
+    const {data:source,error:sourceError}=await db.from("fonti").select("id,riuso_commerciale,licenza").eq("ente","ARERA / Acquirente Unico").eq("titolo","Portale Offerte — offerte elettricità e gas").single();
+    if(sourceError||!source||source.riuso_commerciale!=="consentito"||!String(source.licenza).includes("CC-BY-4.0")) throw new Error("Fonte ARERA non registrata con riuso CC-BY 4.0 autorizzato.");
     const page=await fetch(OPEN_DATA_PAGE,{headers:HEADERS,redirect:"error",signal:AbortSignal.timeout(20000)});
     if(!page.ok)throw new Error("Pagina Open Data non disponibile HTTP "+page.status);
     const html=await page.text();
