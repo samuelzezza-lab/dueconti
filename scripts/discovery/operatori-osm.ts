@@ -91,7 +91,7 @@ async function queryOverpass(areaId:number|null, lat:number, lon:number): Promis
     : selectors.map(s => `${s}(around:7000,${lat},${lon});`).join("\n");
   const areaPrefix = areaId ? `area(${areaId})->.searchArea;\n` : "";
   const query = `[out:json][timeout:90];\n${areaPrefix}(${selectorText})\nout center tags;`;
-  const response = await fetch("https://overpass.private.coffee/api/interpreter", {
+  const response = await fetch("https://ovp.dresel.systems/api/interpreter", {
     method:"POST", headers:{"content-type":"application/x-www-form-urlencoded","user-agent":userAgent},
     body:new URLSearchParams({data:query}), signal:AbortSignal.timeout(120000)
   });
