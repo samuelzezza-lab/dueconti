@@ -19,6 +19,18 @@ Fonte dati e licenza:
 
 La lista non è una lista di capoluoghi: include i Comuni più popolosi anche quando non sono capoluoghi. Il codice ISTAT è la chiave territoriale primaria; non usare il solo nome del Comune per unire dataset, perché esistono omonimie e variazioni amministrative.
 
+### Fotografia iniziale del database — 10 dicembre 2026
+
+Controllo in sola lettura del progetto Supabase attivo `eivmktaoxyynjhhwmeri`:
+- 6 categorie core attive.
+- 81 servizi attivi complessivi nel catalogo; i servizi delle categorie non-core non vanno esposti nella piattaforma.
+- 11 operatori e 38 osservazioni prezzo, tutti associati a Sanità e al Comune di Torino.
+- 0 righe in `comuni_coordinate`: la geocodifica dei 100 Comuni è prevista dallo script ma non risulta ancora eseguita.
+- 6.140 offerte energia nella tabella dedicata `energia_offerte_open_data`; sono dati di offerte del mercato, non 6.140 operatori locali.
+- Le 11 fonti registrate nel motore `radar_fonti` risultano ancora disabilitate e connettore manuale; non vanno descritte come monitoraggio automatico già attivo.
+
+Questa fotografia è una baseline e va aggiornata dopo ogni import. Non è una misura della copertura completa delle 100 città. Il prossimo ordine di lavoro è: (1) geocodifica e anagrafica ISTAT dei 100 Comuni; (2) importazione delle anagrafiche open data con licenza e ambito territoriale espliciti; (3) acquisizione di listini e tariffe comparabili; (4) verifica e pubblicazione soltanto dei record autorizzati.
+
 ### Regole di raccolta per le sei categorie
 
 | Categoria | Dati acquisibili nella prima fase | Regola di pubblicazione |
