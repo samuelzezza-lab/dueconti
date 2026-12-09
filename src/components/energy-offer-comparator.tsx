@@ -66,7 +66,7 @@ export default function EnergyOfferComparator({ offers }: { offers: EnergyOfferD
     void poll();
     const interval = window.setInterval(() => void poll(), 60000);
     return () => { cancelled = true; window.clearInterval(interval); };
-  }, [monitors]);
+  }, [Object.keys(monitors).join("|")]);
 
   async function createMonitor(offer: EnergyOfferData) {
     const key = storageKey(offer); setMonitorLoading(key); setMonitorError(null);
