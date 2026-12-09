@@ -8,7 +8,7 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
  if(!base)return [];
  const [attese,prezzi]=await Promise.all([
  rows("tempi_attesa?select=regione,prestazioni(slug)&stato_dato=eq.ufficiale"),
- rows("prezzi_privati?select=comune_istat_code,prestazioni(slug),strutture(comune,codice_istat_comune)&verificato=eq.true&approvato=eq.true&fonte=eq.struttura")
+ rows("prezzi_privati?select=comune_istat_code,prestazioni(slug),strutture(comune,codice_istat_comune)&verificato=eq.true&approvato=eq.true")
  ]);
  const urls=new Map<string,MetadataRoute.Sitemap[number]>();
  urls.set(base,{url:base,lastModified:new Date(),changeFrequency:"daily",priority:1});
