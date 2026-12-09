@@ -1,5 +1,5 @@
-import SearchPrestazioni from "@/components/SearchPrestazioni";
 "use client";
+import SearchPrestazioni from "@/components/SearchPrestazioni";
 import {useMemo,useState} from "react";
 import {regimeTariffarioPerPrescrizione} from "@/lib/tariffe/regime-temporale";
 import {TERRITORI_SANITARI} from "@/config/territori-sanitari";
