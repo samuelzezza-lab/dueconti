@@ -2,7 +2,7 @@
 import {useMemo,useState} from "react";
 import {CATALOGO_PRESTAZIONI} from "@/config/catalogo-prestazioni";
 type Props={regione?:string;comune?:string;showTitle?:boolean};
-const norm=(s:string)=>s.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\\s+/g," ").trim();
+const norm=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
 export default function SearchPrestazioni({regione="Piemonte",comune="Torino",showTitle=true}:Props){
  const [query,setQuery]=useState("");
  const results=useMemo(()=>{const q=norm(query);if(!q)return [];return CATALOGO_PRESTAZIONI.map(p=>({p,score:[p.nome,...p.alias,p.branca,p.codiceNomenclatore||""].some(x=>norm(x)===q)?0:[p.nome,...p.alias,p.branca].some(x=>norm(x).startsWith(q))?1:[p.nome,...p.alias,p.branca].some(x=>norm(x).includes(q))?2:9})).filter(x=>x.score<9).sort((a,b)=>a.score-b.score||a.p.nome.localeCompare(b.p.nome,"it")).slice(0,8).map(x=>x.p)},[query]);
