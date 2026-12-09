@@ -57,7 +57,7 @@ function toCandidate(el: OSMElement, city: City, category: string): Candidate | 
   const point = el.type === "node" ? {lat:el.lat,lng:el.lon} : {lat:el.center?.lat,lng:el.center?.lon};
   return {
     osm_type:el.type, osm_id:el.id, categoria:category, comune:city.nome, codice_istat_comune:city.codiceIstatComune,
-    nome, indirizzo:address || null, cap:tags["addr:postcode"] || null,
+    nome:name, indirizzo:address || null, cap:tags["addr:postcode"] || null,
     sito_web:tags.website || tags["contact:website"] || null, telefono:tags.phone || tags["contact:phone"] || null,
     lat:point.lat ?? null, lng:point.lng ?? null, osm_tags:tags,
     fonte_url:`https://www.openstreetmap.org/${el.type}/${el.id}`, fonte_licenza:"ODbL-1.0",
