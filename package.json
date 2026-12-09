@@ -19,7 +19,8 @@
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "cf:upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "watchdog:normativo": "tsx scripts/watchdog-normativo.ts",
-    "watchdog:tariffari": "tsx scripts/watchdog-tariffari.ts"
+    "watchdog:tariffari": "tsx scripts/watchdog-tariffari.ts",
+    "watchdog:feeds": "tsx scripts/watchdog-feeds.ts"
   },
   "dependencies": {
     "next": "16.5.1",
