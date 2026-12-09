@@ -9,15 +9,16 @@ const commodityLabel = (code: string) => code === "E" ? "Luce" : code === "G" ? 
 
 export default function EnergyOfferComparator({ offers }: { offers: EnergyOfferData[] }) {
   const [commodity, setCommodity] = useState<"E" | "G" | "D" | "all">("all");
+  const [offerType, setOfferType] = useState<"all" | "01" | "02" | "03" | "04">("all");
   const [kwh, setKwh] = useState("2700");
   const [smc, setSmc] = useState("1400");
   const kwhValue = Number(kwh), smcValue = Number(smc);
   const validKwh = Number.isFinite(kwhValue) && kwhValue >= 0 && kwhValue <= 100000;
   const validSmc = Number.isFinite(smcValue) && smcValue >= 0 && smcValue <= 100000;
-  const results = useMemo(() => offers.filter((offer) => commodity === "all" || offer.commodity === commodity)
+  const results = useMemo(() => offers.filter((offer) => (commodity === "all" || offer.commodity === commodity) && (offerType === "all" || offer.tipo_prezzo === offerType))
     .map((offer) => ({ offer, estimate: validKwh && validSmc ? estimateFixedSellerCost(offer, kwhValue, smcValue) : null }))
     .sort((a,b) => a.estimate && b.estimate ? a.estimate.annualTotal-b.estimate.annualTotal : a.estimate ? -1 : b.estimate ? 1 : (a.offer.nome_offerta ?? "").localeCompare(b.offer.nome_offerta ?? "", "it")),
-  [offers,commodity,kwhValue,smcValue,validKwh,validSmc]);
+  [offers,commodity,offerType,kwhValue,smcValue,validKwh,validSmc]);
 
   const visibleResults = results.slice(0,30);
 
@@ -27,6 +28,9 @@ export default function EnergyOfferComparator({ offers }: { offers: EnergyOfferD
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <label className="text-sm font-bold text-slate-800">Tipo offerta
           <select className="field mt-1" value={commodity} onChange={(e)=>setCommodity(e.target.value as typeof commodity)}><option value="all">Tutte</option><option value="E">Solo luce</option><option value="G">Solo gas</option><option value="D">Dual fuel</option></select>
+        </label>
+        <label className="text-sm font-bold text-slate-800">Tipo prezzo
+          <select className="field mt-1" value={offerType} onChange={(e)=>setOfferType(e.target.value as typeof offerType)}><option value="all">Tutti</option><option value="01">Fisso</option><option value="02">Variabile</option><option value="03">Flat</option><option value="04">Misto</option></select>
         </label>
         <label className="text-sm font-bold text-slate-800">Consumo luce annuo (kWh)
           <input className="field mt-1" type="number" min="0" max="100000" value={kwh} onChange={(e)=>setKwh(e.target.value)} />
