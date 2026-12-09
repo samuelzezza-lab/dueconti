@@ -1,6 +1,5 @@
 import type {Metadata} from "next";
 import {headers} from "next/headers";
-import {NextResponse} from "next/server";
 export const runtime="nodejs";
 export const metadata:Metadata={title:"Moderazione — Radar Italia",robots:{index:false,follow:false}};
 export const dynamic="force-dynamic";
