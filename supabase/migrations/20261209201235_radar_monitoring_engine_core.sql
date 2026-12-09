@@ -81,4 +81,5 @@ begin
   insert into public.radar_notifiche(monitoraggio_id,evento_id,canale)
   select p_monitoraggio_id,v_evento_id,'email' from public.radar_monitoraggi m where m.id=p_monitoraggio_id and m.notifica_email and m.email_verificata and m.email is not null on conflict do nothing;
  end if;
-end; $$;
+end; $;
+revoke all on function public.radar_emit_event(uuid,text,text,text,jsonb,jsonb,text,uuid,uuid,uuid) from public,anon,authenticated;
