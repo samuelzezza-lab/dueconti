@@ -29,7 +29,7 @@ const codeField=aslKeys.find(k=>["codicecomune","codiceistatcomune","codiceistat
 const output=TOP100_COMUNI.map(city=>{
  const matches=aslRows.filter(r=>norm(r[aslComuneField])===norm(city.nome));
  const hospitals=hospitalRows.filter(r=>norm(r[hComuneField])===norm(city.nome)).map(r=>r[hNameField]).filter(Boolean);
- return {...city,codiceIstatComune:codeField?matches.map(r=>r[codeField]).find(Boolean)??null:null,aslCompetenti:[...new Set(matches.map(r=>r[aslNameField]).filter(Boolean))],aziendeOspedalierePresenti:[...new Set(hospitals)],mappingStatus:matches.length?"risolto_da_anagrafe_ministeriale" as const:"non_trovato_nel_dataset_ministeriale" as const};
+ return {...city,codiceIstatComune:codeField?matches.map(r=>r[codeField]).find(Boolean)??null:null,aslCompetenti:[...new Set(matches.map(r=>r[aslNameField]).filter(Boolean))],struttureRicoveroPresenti:[...new Set(hospitals)],mappingStatus:matches.length?"risolto_da_anagrafe_ministeriale" as const:"non_trovato_nel_dataset_ministeriale" as const};
 });
 await mkdir("data/reali",{recursive:true});
 await writeFile("data/reali/top100-copertura-sanitaria.json",JSON.stringify({generatedAt:new Date().toISOString(),sourceAsl:MINISTERO_ASL_COMUNI_CSV,sourceHospitals:MINISTERO_STRUTTURE_RICOVERO_CSV,aslDatasetYear:2024,records:output},null,2)+"\n");
