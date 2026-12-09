@@ -1,0 +1,1 @@
+export function formatDateIT(value:string){const date=new Date(value);if(Number.isNaN(date.getTime()))return "Data non disponibile";return new Intl.DateTimeFormat("it-IT",{dateStyle:"medium",timeZone:"Europe/Rome"}).format(date);}

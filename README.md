@@ -1,45 +1,28 @@
-# Radar Italia — fase 1
-Piattaforma italiana gratuita e mobile-first. Questa prima fase contiene lo schema Supabase e il confronto pubblico/privato con valori DEMO inventati, sempre dichiarati.
+# Radar Italia — Radar Watchdog
 
-## Stack
-Next.js App Router 16.5.1 · TypeScript · Tailwind CSS 4.3.3 · Supabase PostgreSQL · Vercel.
+Il Watchdog controlla esclusivamente feed ufficiali CSV/JSON configurati esplicitamente. Non effettua scraping HTML, non aggira login o protezioni e non importa automaticamente URL generici di portali istituzionali.
 
-## Avvio locale
-Richiede Node.js 20.9+ e npm.
-```bash
-npm install
-cp .env.example .env.local
-npm run dev
-```
-Apri http://localhost:3000.
+## Avvio
+Node.js 22+. Eseguire npm install, copiare .env.example in .env.local e avviare npm run dev.
 
-## Supabase
-Usare un progetto dedicato a Radar Italia: non riutilizzare database di SMLQUIZ o di altri prodotti.
-Applicare in ordine:
-1. `supabase/migrations/202612090001_init_radar.sql`
-2. `supabase/migrations/202612090002_prestazioni_source_and_dedup.sql`
-3. In ambiente di test, `supabase/seed.sql`.
+## Database
+Applicare le migrazioni 001, 002, 003 e 004 in ordine. La migrazione 003 crea snapshot versionati, storico variazioni e RPC atomica. La migrazione 004 assegna i permessi al ruolo server. I record demo non vengono cancellati. Una fonte deve essere registrata con stato verificata e licenza/termini documentati prima dell'attivazione.
 
-Il seed contiene valori inventati e URL di esempio. Non pubblicarli come dati reali.
+## Connettori
+Sono predisposti i moduli AGENAS/PNLA-PNE, open data regionali, Ministero della Salute, INPS, ISTAT, Giustizia e Banca d'Italia. CNDCEC resta on-demand: niente dump massivi dell'albo.
+Gli endpoint non sono precompilati: i siti istituzionali indicati non sono necessariamente feed/API. Configurare solo URL diretti CSV/JSON dopo verifica di licenza, robots.txt, formato e mappatura.
 
-## Import CSV
-Ogni riga deve contenere `fonte_url` HTTP(S).
-```bash
-node scripts/import-csv.mjs indicatori ./data/indicatori.csv --dry-run
-SUPABASE_SERVICE_ROLE_KEY=... NEXT_PUBLIC_SUPABASE_URL=... node scripts/import-csv.mjs indicatori ./data/indicatori.csv
-```
-Tabelle ammesse: prestazioni, tempi_attesa, tariffe_ssn, prezzi_privati, indicatori, conti_bancari, professionisti. La chiave service role è esclusivamente server-side e non va mai esposta nel browser. Eseguire il dry-run prima di ogni importazione.
+Ogni feed usa record normalizzati con entity_key, target_table, payload, affidabilita, fonte_url e periodo_riferimento. L'etichetta ufficiale è riservata a fonti registrate e verificate. Stime e segnalazioni restano distinte.
 
-## Verifiche
-```bash
-npm run typecheck
-npm test
-npm run build
-```
-La CI GitHub esegue questi controlli a ogni push e pull request.
+## Configurazione server
+Impostare NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY e CRON_SECRET. Per ogni fonte configurare RADAR_WATCHER_<NOME>_URL e RADAR_SOURCE_<NOME>_ID. La service role key non deve mai essere esposta al browser.
 
-## Stato
-- Schema SQL e RLS: predisposti, non ancora applicati al progetto dedicato.
-- /confronto: interattivo con dati demo.
-- Dati ufficiali: non ancora caricati.
-- Supabase dedicato e deploy Vercel: da configurare e verificare.
+Vercel Cron esegue il primo passaggio alle 04:00 UTC. Per il secondo passaggio alle 14:00 UTC, applicare manualmente scripts/schedule/watchdog.sql nel progetto Supabase: usa pg_cron, pg_net e Vault. URL e segreto sono salvati in Vault, mai nel repository. Gli orari sono UTC, non ora locale italiana.
+
+I watcher sono sequenziali e isolati; un errore non interrompe gli altri. Le scritture dello snapshot e dello storico sono atomiche via RPC. La cache Next.js viene invalidata solo dopo commit. Gli errori e i checksum sono registrati in import_batch.
+
+## Import
+Lo script scripts/import/csv.mjs effettua parsing CSV quotato, dry-run, checksum SHA-256 e invio alla RPC atomica. Ogni import richiede RADAR_SOURCE_ID riferito a una fonte già registrata e verificata.
+
+## Garanzie
+Nessun dato mancante diventa zero. Nessuno scraping di aggregatori medici commerciali. PDF di delibere, rendiconti e fogli informativi richiedono revisione documentale controllata. I dati precedenti non vengono cancellati in caso di feed offline o schema inatteso.
