@@ -22,14 +22,7 @@ export async function POST(req:NextRequest){
  try{
   const form=await req.formData();const id=String(form.get("id")||"");const action=String(form.get("action")||"");
   if(!uuid.test(id)||!["approva","scarta"].includes(action))return NextResponse.json({error:"Richiesta non valida"},{status:400});
-  const rows=await rest("segnalazioni_prezzi?id=eq."+id+"&stato=eq.in_attesa&select=id,prestazione_id,struttura_id,prezzo_euro,data_rilevazione,fonte_documentale,descrizione");
-  const item=rows[0];if(!item)return NextResponse.json({error:"Segnalazione già gestita o non trovata"},{status:404});
-  if(action==="approva"){
-   if(!item.prestazione_id||!item.struttura_id||!Number.isFinite(Number(item.prezzo_euro))||Number(item.prezzo_euro)<=0)return NextResponse.json({error:"Segnalazione incompleta: servono prestazione, struttura e prezzo maggiore di zero."},{status:400});
-   const structures=await rest("strutture?id=eq."+encodeURIComponent(item.struttura_id)+"&select=codice_istat_comune");
-   await rest("prezzi_privati","POST",{prestazione_id:item.prestazione_id,struttura_id:item.struttura_id,comune_istat_code:structures?.[0]?.codice_istat_comune||null,prezzo_euro:item.prezzo_euro,data_rilevazione:item.data_rilevazione,fonte:"utente",verificato:true,approvato:true,note:item.descrizione||"Segnalazione utente approvata dalla moderazione"});
-   await rest("segnalazioni_prezzi?id=eq."+id,"PATCH",{stato:"approvata"});
-  }else await rest("segnalazioni_prezzi?id=eq."+id,"PATCH",{stato:"rifiutata"});
+  const result=await rest("rpc/moderate_price_report","POST",{p_report_id:id,p_action:action});
   const base=process.env.NEXT_PUBLIC_SITE_URL||"";
   if(action==="approva"&&base&&process.env.REVALIDATE_SECRET)await fetch(base+"/api/revalidate",{method:"POST",headers:{authorization:"Bearer "+process.env.REVALIDATE_SECRET}});
   return NextResponse.redirect(new URL("/admin/moderazione?esito="+action,req.url),303);
