@@ -18,7 +18,7 @@ async function authorize(req:Request){
  return (await sha256(token))===data.token_hash;
 }
 async function fetchOverpass(query:string){
- const r=await fetch("https://overpass.private.coffee/api/interpreter",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded","user-agent":UA},body:new URLSearchParams({data:query}),signal:AbortSignal.timeout(120000)});
+ const r=await fetch("https://ovp.dresel.systems/api/interpreter",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded","user-agent":UA},body:new URLSearchParams({data:query}),signal:AbortSignal.timeout(120000)});
  if(!r.ok)throw new Error("Overpass HTTP "+r.status);
  const raw=await r.text();
  let payload:{elements?:Array<{type:string;id:number;lat?:number;lon?:number;center?:{lat:number;lon:number};tags?:Record<string,string>}>};
@@ -86,7 +86,7 @@ async function queryOSM(point:{lat:number;lon:number;areaId:number|null}){
  const text=point.areaId?selectors.map(s=>s+"(area.searchArea);").join("\n"):selectors.map(s=>s+"(around:7000,"+point.lat+","+point.lon+");").join("\n");
  const prefix=point.areaId?"area("+point.areaId+")->.searchArea;\n":"";
  const query="[out:json][timeout:90];\n"+prefix+"("+text+")\nout center tags;";
- const r=await fetch("https://overpass.private.coffee/api/interpreter",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded","user-agent":UA},body:new URLSearchParams({data:query}),signal:AbortSignal.timeout(120000)});
+ const r=await fetch("https://ovp.dresel.systems/api/interpreter",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded","user-agent":UA},body:new URLSearchParams({data:query}),signal:AbortSignal.timeout(120000)});
  if(!r.ok)throw new Error("Overpass HTTP "+r.status);
  const payload=await r.json() as {elements?:Array<{type:string;id:number;lat?:number;lon?:number;center?:{lat:number;lon:number};tags?:Record<string,string>}>};
  return payload.elements||[];
