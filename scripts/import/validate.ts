@@ -4,7 +4,7 @@ export function validateImportRecord(record:Observation,allowedTargets:TargetTab
  const host=new URL(record.fonte_url).hostname;
  if(!allowedHosts.some(h=>host===h||host.endsWith("."+h)))throw new Error("fonte_url fuori dominio autorizzato.");
  const p=record.payload;
- if(record.target_table==="prestazioni"){if(!String(p.nome||"").trim()||!["visita","esame"].includes(String(p.tipo)))throw new Error("Prestazione: nome e tipo visita/esame obbligatori.");if(record.affidabilita!=="ufficiale")throw new Error("Il nomenclatore deve provenire da una fonte ufficiale.");}
+ if(record.target_table==="prestazioni"){if(!String(p.nome||"").trim()||!["visita","esame","procedura"].includes(String(p.tipo)))throw new Error("Prestazione: nome e tipo visita/esame obbligatori.");if(record.affidabilita!=="ufficiale")throw new Error("Il nomenclatore deve provenire da una fonte ufficiale.");}
  if(record.target_table==="tempi_attesa"){
   if(!["U","B","D","P"].includes(String(p.classe)))throw new Error("Classe di priorità mancante o non valida.");
   if(!["ex_ante","ex_post"].includes(String(p.tipo_rilevazione)))throw new Error("I tempi devono distinguere ex_ante ed ex_post.");
