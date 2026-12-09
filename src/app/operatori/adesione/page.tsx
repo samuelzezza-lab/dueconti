@@ -1,7 +1,7 @@
 import OperatorOnboardingForm from "@/components/operator-onboarding-form";
 
 export const metadata = {
-  title: "Per gli operatori — Collabora con Radar Italia",
+  title: "Collabora come operatore",
   description: "Invia la candidatura della tua attività per pubblicare servizi, listini e disponibilità verificabili su Radar Italia.",
 };
 
