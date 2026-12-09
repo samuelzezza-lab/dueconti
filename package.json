@@ -14,10 +14,10 @@
     "import:tariffe-citta": "tsx scripts/import/tariffe-citta.ts",
     "seed:prestazioni": "tsx scripts/import/seed-prestazioni.ts",
     "checksum:tariffari": "node scripts/import/checksum-documento.mjs",
-    "cf:build": "npx --yes @opennextjs/cloudflare build",
-    "preview": "npx --yes @opennextjs/cloudflare preview",
-    "deploy": "npx --yes @opennextjs/cloudflare deploy",
-    "cf:upload": "npx --yes @opennextjs/cloudflare upload",
+    "cf:build": "opennextjs-cloudflare build",
+    "preview": "opennextjs-cloudflare build && wrangler dev",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "cf:upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "watchdog:normativo": "tsx scripts/watchdog-normativo.ts",
     "watchdog:tariffari": "tsx scripts/watchdog-tariffari.ts"
   },
@@ -35,6 +35,8 @@
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3",
     "vitest": "4.0.15",
-    "tsx": "^4.20.6"
+    "tsx": "^4.20.6",
+    "@opennextjs/cloudflare": "1.20.20",
+    "wrangler": "4.171.1"
   }
 }
