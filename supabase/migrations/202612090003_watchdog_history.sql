@@ -1,3 +1,40 @@
+-- Tabelle base mancanti per il versionamento del Watchdog.
+create table if not exists public.watcher_snapshots (
+ id uuid primary key default gen_random_uuid(),
+ fonte_id uuid not null references public.fonti(id),
+ target_table text not null check(target_table in('tempi_attesa','tariffe_ssn','prezzi_privati','indicatori','strutture','diritti','conti_bancari')),
+ entity_key text not null check(length(trim(entity_key)) between 1 and 300),
+ payload jsonb not null check(jsonb_typeof(payload)='object'),
+ checksum text not null check(checksum ~ '^[a-f0-9]{64}$'),
+ affidabilita text not null check(affidabilita in('ufficiale','stimata','segnalata_utenti')),
+ fonte_url text not null check(fonte_url ~ '^https://'),
+ periodo_riferimento text not null,
+ validita_da timestamptz not null default now(),
+ validita_a timestamptz
+);
+create unique index if not exists watcher_snapshots_active_unique on public.watcher_snapshots(fonte_id,target_table,entity_key) where validita_a is null;
+create index if not exists watcher_snapshots_history_idx on public.watcher_snapshots(target_table,entity_key,validita_da desc);
+create table if not exists public.storico_variazioni (
+ id uuid primary key default gen_random_uuid(),
+ categoria text not null,
+ entita_id uuid not null references public.watcher_snapshots(id),
+ entity_key text not null,
+ campo_modificato text not null,
+ valore_precedente jsonb,
+ valore_nuovo jsonb,
+ fonte_id uuid not null references public.fonti(id),
+ fonte_url text not null check(fonte_url ~ '^https://'),
+ checksum text not null check(checksum ~ '^[a-f0-9]{64}$'),
+ creato_il timestamptz not null default now()
+);
+create index if not exists storico_variazioni_entity_idx on public.storico_variazioni(categoria,entity_key,creato_il desc);
+alter table public.watcher_snapshots enable row level security;
+alter table public.storico_variazioni enable row level security;
+revoke all on public.watcher_snapshots,public.storico_variazioni from anon,authenticated;
+grant all on public.watcher_snapshots,public.storico_variazioni to service_role;
+create or replace view public.watcher_latest as
+ select id,fonte_id,target_table,entity_key,payload,checksum,affidabilita,fonte_url,periodo_riferimento,validita_da
+ from public.watcher_snapshots where validita_a is null;
 -- Fix: contatore cambi entità include anche il primo inserimento, per invalidare la cache.
 create or replace function public.apply_watch_snapshot(p_source_id uuid,p_records jsonb)
 returns jsonb
