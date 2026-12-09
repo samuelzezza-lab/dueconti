@@ -20,7 +20,9 @@ async function authorize(req:Request){
 async function fetchOverpass(query:string){
  const r=await fetch("https://overpass.private.coffee/api/interpreter",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded","user-agent":UA},body:new URLSearchParams({data:query}),signal:AbortSignal.timeout(120000)});
  if(!r.ok)throw new Error("Overpass HTTP "+r.status);
- const payload=await r.json() as {elements?:Array<{type:string;id:number;lat?:number;lon?:number;center?:{lat:number;lon:number};tags?:Record<string,string>}>};
+ const raw=await r.text();
+ let payload:{elements?:Array<{type:string;id:number;lat?:number;lon?:number;center?:{lat:number;lon:number};tags?:Record<string,string>}>};
+ try{payload=JSON.parse(raw);}catch{throw new Error("Overpass non ha restituito JSON: "+raw.slice(0,700));}
  return payload.elements||[];
 }
 async function queryCity(city:typeof CITIES[number]){
