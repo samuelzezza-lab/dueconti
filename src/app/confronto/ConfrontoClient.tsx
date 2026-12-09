@@ -258,6 +258,17 @@ export default function ConfrontoClient() {
           </div>
 
           <div className="panel p-5">
+            <h3 className="font-extrabold">Fonti e aggiornamento dei valori</h3>
+            <div className="mt-3 space-y-3 text-sm">
+              <p><b>Attese:</b> {fonteAttesa ? <a className="underline" href={fonteAttesa} target="_blank" rel="noreferrer">fonte del dato</a> : "fonte non disponibile"} · {formatDate(dataAttesa)}.</p>
+              <p><b>Ticket:</b> {risultato.ticket ? <><a className="underline" href={risultato.ticket.fonte_url} target="_blank" rel="noreferrer">fonte tariffaria regionale</a> · {formatDate(risultato.ticket.aggiornato_il)}</> : demo ? <><a className="underline" href={DEMO_SOURCE} target="_blank" rel="noreferrer">dataset DEMO inventato</a> · {formatDate(DEMO_DATE)}</> : "dato e fonte non disponibili"}.</p>
+              <div><b>Prezzi fissi inclusi nel confronto:</b>
+                {risultato.prezzi.length ? <ul className="mt-2 space-y-2">{risultato.prezzi.map((p, i) => <li key={i} className="flex flex-wrap items-start justify-between gap-2 border-t border-slate-100 pt-2"><span>{p.struttura_nome}{p.sponsor ? " · Sponsor" : ""} — {euro(Number(p.prezzo_euro))}{p.stato_dato === "demo" ? " · DEMO" : ""}<br/><span className="text-xs text-slate-500">Rilevato il {formatDate(p.data_rilevazione)}</span></span><a className="text-xs font-semibold underline" href={p.fonte_url} target="_blank" rel="noreferrer">Fonte</a></li>)}</ul> : <p className="mt-1 text-slate-600">Nessun prezzo fisso approvato per questa prestazione, Comune e modalità.</p>}
+              </div>
+            </div>
+          </div>
+
+          <div className="panel p-5">
             <h3 className="font-extrabold">Prezzi privati “da…”</h3>
             {risultato.prezziDa.length
               ? <ul className="mt-2 space-y-2 text-sm">{risultato.prezziDa.map((p, i) => <li key={i} className="flex flex-wrap justify-between gap-2"><span>Da {euro(Number(p.prezzo_euro))} · {formatDate(p.data_rilevazione)}</span><a className="underline" href={p.fonte_url} target="_blank" rel="noreferrer">Fonte</a></li>)}</ul>
