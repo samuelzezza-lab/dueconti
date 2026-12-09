@@ -25,8 +25,8 @@ export default function Home() {
               Prezzi, tempi e condizioni dei servizi essenziali. Informazioni documentate, costi spiegati e alternative confrontabili in un'unica piattaforma gratuita.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#categorie" className="primary inline-flex items-center gap-3">Esplora le categorie <span aria-hidden>→</span></a>
-              <a href="/metodo" className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold">Fonti e metodo</a>
+              <a href="/radar" className="primary inline-flex items-center gap-3">Attiva il Radar <span aria-hidden>→</span></a>
+              <a href="#categorie" className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold">Esplora le categorie</a>
             </div>
             <p className="mt-5 text-xs text-slate-500">Gratuito · Nessuna registrazione necessaria · Pubblico e privato a confronto</p>
           </div>
@@ -67,6 +67,17 @@ export default function Home() {
               <span className="text-sm font-bold text-blue-700">Apri →</span>
             </div>
           </a>)}
+        </div>
+      </section>
+
+      <section className="wrap pb-10">
+        <div className="rounded-2xl border border-blue-100 bg-blue-50 px-6 py-8 md:flex md:items-center md:justify-between md:px-9">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[.15em] text-blue-700">La funzione che lavora per te</p>
+            <h2 className="mt-2 text-2xl font-extrabold text-slate-900">Il Radar controlla. Tu ricevi gli aggiornamenti.</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">Imposta un prezzo o una data obiettivo: il sistema registra ribassi e nuove disponibilità quando le fonti verificabili si aggiornano.</p>
+          </div>
+          <a href="/radar" className="mt-5 inline-flex min-h-12 items-center rounded-xl bg-blue-700 px-5 font-bold text-white md:mt-0">Attiva il Radar →</a>
         </div>
       </section>
 
