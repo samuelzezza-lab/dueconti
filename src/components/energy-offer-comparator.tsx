@@ -29,7 +29,12 @@ export default function EnergyOfferComparator({ offers: initialOffers }: { offer
   const [offerType, setOfferType] = useState<"all" | "01" | "02" | "03" | "04">("all");
   const [kwh, setKwh] = useState("2700");
   const [smc, setSmc] = useState("1400");
-  const [offers,setOffers] = useState<EnergyOfferData[]>(initialOffers);\n  const [totalCount,setTotalCount] = useState(initialOffers.length);\n  const [loading,setLoading] = useState(false);\n  const [loadingMore,setLoadingMore] = useState(false);\n  const [loadError,setLoadError] = useState<string|null>(null);\n  const [monitors, setMonitors] = useState<Record<string,EnergyMonitor>>({});
+  const [offers,setOffers] = useState<EnergyOfferData[]>(initialOffers);
+  const [totalCount,setTotalCount] = useState(initialOffers.length);
+  const [loading,setLoading] = useState(false);
+  const [loadingMore,setLoadingMore] = useState(false);
+  const [loadError,setLoadError] = useState<string|null>(null);
+  const [monitors, setMonitors] = useState<Record<string,EnergyMonitor>>({});
   const [monitorLoading, setMonitorLoading] = useState<string | null>(null);
   const [monitorError, setMonitorError] = useState<string | null>(null);
   const kwhValue = Number(kwh), smcValue = Number(smc);
@@ -40,7 +45,32 @@ export default function EnergyOfferComparator({ offers: initialOffers }: { offer
     .sort((a,b) => a.estimate && b.estimate ? a.estimate.annualTotal-b.estimate.annualTotal : a.estimate ? -1 : b.estimate ? 1 : (a.offer.nome_offerta ?? "").localeCompare(b.offer.nome_offerta ?? "", "it")),
   [offers,commodity,offerType,kwhValue,smcValue,validKwh,validSmc]);
 
-  const visibleResults = results;\n\n  useEffect(() => {\n    let cancelled = false;\n    const params = new URLSearchParams({commodity,tipo_prezzo:offerType,offset:"0",limit:"30"});\n    setLoading(true); setLoadError(null);\n    fetch("/api/energia/offerte?"+params.toString(),{cache:"no-store"})\n      .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Caricamento offerte non riuscito."); return data as {offers:EnergyOfferData[];total:number}; })\n      .then(data => { if (!cancelled) { setOffers(data.offers); setTotalCount(data.total); } })\n      .catch(error => { if (!cancelled) setLoadError(error instanceof Error?error.message:"Errore nel caricamento delle offerte."); })\n      .finally(() => { if (!cancelled) setLoading(false); });\n    return () => { cancelled = true; };\n  },[commodity,offerType]);\n\n  async function loadMore() {\n    if (loadingMore || offers.length >= totalCount) return;\n    setLoadingMore(true); setLoadError(null);\n    try {\n      const params = new URLSearchParams({commodity,tipo_prezzo:offerType,offset:String(offers.length),limit:"30"});\n      const response = await fetch("/api/energia/offerte?"+params.toString(),{cache:"no-store"});\n      const data = await response.json();\n      if (!response.ok) throw new Error(data.error || "Caricamento offerte non riuscito.");\n      setOffers(current => [...current,...(data.offers as EnergyOfferData[])]); setTotalCount(Number(data.total)||0);\n    } catch(error) { setLoadError(error instanceof Error?error.message:"Errore nel caricamento delle offerte."); }\n    finally { setLoadingMore(false); }\n  }
+  const visibleResults = results;
+
+  useEffect(() => {
+    let cancelled = false;
+    const params = new URLSearchParams({commodity,tipo_prezzo:offerType,offset:"0",limit:"30"});
+    setLoading(true); setLoadError(null);
+    fetch("/api/energia/offerte?"+params.toString(),{cache:"no-store"})
+      .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Caricamento offerte non riuscito."); return data as {offers:EnergyOfferData[];total:number}; })
+      .then(data => { if (!cancelled) { setOffers(data.offers); setTotalCount(data.total); } })
+      .catch(error => { if (!cancelled) setLoadError(error instanceof Error?error.message:"Errore nel caricamento delle offerte."); })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  },[commodity,offerType]);
+
+  async function loadMore() {
+    if (loadingMore || offers.length >= totalCount) return;
+    setLoadingMore(true); setLoadError(null);
+    try {
+      const params = new URLSearchParams({commodity,tipo_prezzo:offerType,offset:String(offers.length),limit:"30"});
+      const response = await fetch("/api/energia/offerte?"+params.toString(),{cache:"no-store"});
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Caricamento offerte non riuscito.");
+      setOffers(current => [...current,...(data.offers as EnergyOfferData[])]); setTotalCount(Number(data.total)||0);
+    } catch(error) { setLoadError(error instanceof Error?error.message:"Errore nel caricamento delle offerte."); }
+    finally { setLoadingMore(false); }
+  }
 
   useEffect(() => {
     const saved: Record<string,EnergyMonitor> = {};
@@ -118,7 +148,10 @@ export default function EnergyOfferComparator({ offers: initialOffers }: { offer
         <div className="mt-4 flex flex-wrap items-center gap-2">{!monitors[storageKey(offer)] ? <button type="button" disabled={monitorLoading === storageKey(offer)} onClick={() => void createMonitor(offer)} className="rounded-lg bg-blue-700 px-3 py-2 text-sm font-bold text-white disabled:opacity-50">{monitorLoading === storageKey(offer) ? "Attivazione..." : "Monitora variazioni"}</button> : <><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">{monitors[storageKey(offer)].status === "attivo" ? "Monitoraggio attivo" : "Monitoraggio in pausa"}</span><button type="button" disabled={monitorLoading === storageKey(offer)} onClick={() => void changeMonitor(offer, monitors[storageKey(offer)].status === "attivo" ? "pause" : "resume")} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold">{monitors[storageKey(offer)].status === "attivo" ? "Metti in pausa" : "Riprendi"}</button><button type="button" disabled={monitorLoading === storageKey(offer)} onClick={() => void changeMonitor(offer,"delete")} className="rounded-lg border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600">Disattiva</button></> }<a className="text-sm font-bold text-blue-700 underline" href={offer.contatti?.pagina_offerta || offer.contatti?.sito || "https://www.ilportaleofferte.it/portaleOfferte/it/open-data.page"} target="_blank" rel="noreferrer">Verifica condizioni ↗</a></div>{monitors[storageKey(offer)]?.events?.[0] && <p className="mt-3 rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-900">Ultima variazione rilevata il {new Intl.DateTimeFormat("it-IT",{dateStyle:"medium"}).format(new Date(monitors[storageKey(offer)].events[0].data_fonte))}: sono cambiate le componenti o le condizioni dell’offerta. Verifica i dettagli dal venditore.</p>}
       </article>)}
     </div>
-    {loading && <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">Caricamento offerte ARERA…</p>}\n    {loadError && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{loadError}</p>}\n    {offers.length < totalCount && !loading && <button type="button" onClick={() => void loadMore()} disabled={loadingMore} className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-800 disabled:opacity-50">{loadingMore?"Caricamento…":"Carica altre 30 offerte"}</button>}\n    {monitorError && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{monitorError}</p>}
+    {loading && <p className="rounded-lg bg-slate-50 p-3 text-sm text-slate-600">Caricamento offerte ARERA…</p>}
+    {loadError && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{loadError}</p>}
+    {offers.length < totalCount && !loading && <button type="button" onClick={() => void loadMore()} disabled={loadingMore} className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-800 disabled:opacity-50">{loadingMore?"Caricamento…":"Carica altre 30 offerte"}</button>}
+    {monitorError && <p role="alert" className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{monitorError}</p>}
     <p className="text-xs leading-5 text-slate-500">I codici di monitoraggio restano salvati in questo browser. Le variazioni vengono mostrate qui quando la pagina è aperta; non sono ancora attivi avvisi email o push in background.</p>
   </section>;
 }
