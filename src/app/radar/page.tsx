@@ -21,8 +21,10 @@ async function getServices(): Promise<Service[]> {
   } catch { return []; }
 }
 
-export default async function RadarPage() {
-  const services = await getServices();
+export default async function RadarPage({ searchParams }: { searchParams: Promise<{ categoria?: string }> }) {
+  const [{ categoria }, services] = await Promise.all([searchParams, getServices()]);
+  const allowed = ["sanita","dentisti","veterinari","auto","casa","energia"];
+  const initialCategory = categoria && allowed.includes(categoria) ? categoria : undefined;
   return (
     <>
       <section className="border-b border-slate-200 bg-white">
@@ -37,7 +39,7 @@ export default async function RadarPage() {
       </section>
       <section className="wrap py-10 md:py-14">
         <div className="mx-auto max-w-3xl">
-          <RadarConsole services={services} />
+          <RadarConsole services={services} initialCategory={initialCategory} />
           <p className="mt-6 text-xs leading-5 text-slate-500">Il Radar non effettua prenotazioni al posto tuo e non accede ad agende riservate. Gli avvisi dipendono da fonti pubbliche, feed o collegamenti autorizzati. Un dato stimato non viene presentato come prezzo o appuntamento confermato.</p>
         </div>
       </section>
