@@ -34,8 +34,8 @@ function parseCsv(text){
    if((cat.includes("giustizia")||cat.includes("tribunal"))&&ind.includes("disposition time")&&(!note.includes("(pendenti / definiti) * 365")||!note.includes("stima")||!note.includes("non la durata media effettiva")))throw new Error("Disposition Time: formula e nota metodologica obbligatorie alla riga "+(index+2));
    if((cat.includes("pronto")||ind.includes("pronto soccorso"))&&(payload.territorio_tipo!=="struttura"||payload.ranking===true))throw new Error("Pronto soccorso: solo indicatori per struttura, senza ranking, riga "+(index+2));
   }
-  const canonical={entity_key:row.entity_key,target_table:row.target_table,payload,periodo_riferimento:row.periodo_riferimento};
-  return {...canonical,affidabilita:row.affidabilita,fonte_url:row.fonte_url,checksum:createHash("sha256").update(JSON.stringify(canonical)).digest("hex")};
+  const canonical={entity_key:row.entity_key,target_table:row.target_table,payload,periodo_riferimento:row.periodo_riferimento,affidabilita:row.affidabilita,fonte_url:row.fonte_url};
+  return {...canonical,checksum:createHash("sha256").update(JSON.stringify(canonical)).digest("hex")};
  });
 }
 const raw=await readFile(resolve(file),"utf8"),records=parseCsv(raw),batchChecksum=createHash("sha256").update(raw).digest("hex");

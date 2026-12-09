@@ -67,6 +67,21 @@ begin
     values(target,old_row.id,entity,field_name,old_row.payload->field_name,payload_value->field_name,p_source_id,source_url,checksum_value);
     changed_fields:=changed_fields+1;
    end loop;
+   if old_row.fonte_url is distinct from source_url then
+    insert into public.storico_variazioni(categoria,entita_id,entity_key,campo_modificato,valore_precedente,valore_nuovo,fonte_id,fonte_url,checksum)
+    values(target,old_row.id,entity,'fonte_url',to_jsonb(old_row.fonte_url),to_jsonb(source_url),p_source_id,source_url,checksum_value);
+    changed_fields:=changed_fields+1;
+   end if;
+   if old_row.affidabilita is distinct from reliability then
+    insert into public.storico_variazioni(categoria,entita_id,entity_key,campo_modificato,valore_precedente,valore_nuovo,fonte_id,fonte_url,checksum)
+    values(target,old_row.id,entity,'affidabilita',to_jsonb(old_row.affidabilita),to_jsonb(reliability),p_source_id,source_url,checksum_value);
+    changed_fields:=changed_fields+1;
+   end if;
+   if old_row.periodo_riferimento is distinct from period_value then
+    insert into public.storico_variazioni(categoria,entita_id,entity_key,campo_modificato,valore_precedente,valore_nuovo,fonte_id,fonte_url,checksum)
+    values(target,old_row.id,entity,'periodo_riferimento',to_jsonb(old_row.periodo_riferimento),to_jsonb(period_value),p_source_id,source_url,checksum_value);
+    changed_fields:=changed_fields+1;
+   end if;
    if old_row.projection_id is not null then execute format('update public.%I set validita_a=now() where id=$1',target) using old_row.projection_id; end if;
    update public.watcher_snapshots set validita_a=now() where id=old_row.id;
   end if;

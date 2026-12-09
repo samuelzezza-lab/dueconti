@@ -34,5 +34,5 @@ export function parseOfficialFeed(raw:string,contentType:string,watcher:WatcherD
   const host=new URL(record.fonte_url).hostname;if(!watcher.allowedHosts.some(h=>host===h||host.endsWith("."+h)))throw new Error("fonte_url fuori dominio autorizzato.");
   validateDomainRules(record);
  }
- return records.map(r=>({...r,checksum:createHash("sha256").update(JSON.stringify({entity_key:r.entity_key,target_table:r.target_table,payload:r.payload,periodo_riferimento:r.periodo_riferimento})).digest("hex")}));
+ return records.map(r=>({...r,checksum:createHash("sha256").update(JSON.stringify({entity_key:r.entity_key,target_table:r.target_table,payload:r.payload,periodo_riferimento:r.periodo_riferimento,affidabilita:r.affidabilita,fonte_url:r.fonte_url})).digest("hex")}));
 }
