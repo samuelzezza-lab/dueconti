@@ -1,6 +1,6 @@
 import type {MetadataRoute} from "next";
 export const dynamic="force-dynamic";
-const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://prezzospesa.it").replace(/\\/$/,"");
+const base=(process.env.NEXT_PUBLIC_SITE_URL||"https://prezzospesa.it").replace(/\/$/,"");
 const headers=()=>({apikey:process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"",authorization:"Bearer "+(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||"")});
 async function rows(path:string):Promise<any[]>{const url=process.env.NEXT_PUBLIC_SUPABASE_URL;if(!url||!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)return [];try{const r=await fetch(url+"/rest/v1/"+path,{headers:headers(),cache:"no-store"});if(!r.ok)return [];return await r.json();}catch{return [];}}
 const slug=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
