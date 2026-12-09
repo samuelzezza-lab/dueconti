@@ -50,6 +50,6 @@ export default function OperatorOnboardingForm() {
     <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden"><label htmlFor="fax">Lascia vuoto</label><input id="fax" name="fax" tabIndex={-1} autoComplete="off"/></div>
     {result&&<p role="status" aria-live="polite" className={"rounded-xl p-4 text-sm leading-6 "+(result.kind==="success"?"bg-emerald-50 text-emerald-900":"bg-rose-50 text-rose-900")}>{result.message}</p>}
     <button className="primary w-full disabled:cursor-wait disabled:opacity-60" type="submit" disabled={busy}>{busy?"Invio in corso…":"Invia candidatura"}</button>
-    <p className="text-xs leading-5 text-slate-500">La candidatura resta privata e in attesa di verifica. L'invio non autorizza la pubblicazione di prezzi, nominativi o disponibilità. Puoi chiedere la rettifica o la cancellazione della richiesta rispondendo alla comunicazione di presa in carico.</p>
+    <p className="text-xs leading-5 text-slate-500">La candidatura resta privata e in attesa di verifica. L'invio non autorizza la pubblicazione di prezzi, nominativi o disponibilità. Per accesso, rettifica o cancellazione usa il recapito indicato nell'informativa privacy.</p>
   </form>;
 }
