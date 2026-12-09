@@ -42,6 +42,7 @@ begin
  if jsonb_typeof(p_records)<>'array' or jsonb_array_length(p_records)>10000 then raise exception 'Il batch deve essere un array JSON con massimo 10000 record'; end if;
  select * into source_row from public.fonti where id=p_source_id for share;
  if not found or source_row.stato<>'verificata' or coalesce(source_row.licenza,'')='' then raise exception 'Fonte non verificata o licenza/termini non registrati'; end if;
+ perform pg_advisory_xact_lock(hashtext(p_source_id::text));
  host_source:=lower(split_part(regexp_replace(source_row.url,'^https?://','','i'),'/',1));
  for rec in select value from jsonb_array_elements(p_records) loop
   target:=rec->>'target_table'; entity:=rec->>'entity_key'; checksum_value:=lower(rec->>'checksum');
