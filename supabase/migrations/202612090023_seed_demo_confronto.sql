@@ -7,7 +7,7 @@ declare
   v_struttura_a uuid;
   v_struttura_b uuid;
   v_struttura_c uuid;
-  v_struttura_d uuid;
+  v_struttura_d uuid;\n  v_price_a uuid := gen_random_uuid(); v_price_b uuid := gen_random_uuid(); v_price_c uuid := gen_random_uuid();\n  v_price_d uuid := gen_random_uuid(); v_price_e uuid := gen_random_uuid(); v_price_f uuid := gen_random_uuid();
 begin
   insert into public.fonti(ente,titolo,url,tipo_fonte,licenza,formato,periodo_riferimento,aggiornato_il,metodologia,stato)
   values ('Radar Sanità','Dataset dimostrativo inventato — NON UFFICIALE','https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql','demo','Dati sintetici dimostrativi','SQL','Esempio didattico — 9 dicembre 2026','2026-12-09','Valori sintetici creati esclusivamente per testare l’interfaccia; non sono rilevazioni, tariffe o listini reali.','da_verificare')
@@ -49,13 +49,23 @@ begin
     (v_eco,'Piemonte','P',98,132,89,'DEMO — periodo simulato','ex_ante',v_fonte,'https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql','2026-12-09','demo',repeat(md5('attesa-'||'eco-P'),2))
   on conflict do nothing;
 
-  insert into public.prezzi_privati(prestazione_id,struttura_id,prezzo_euro,prezzo_tipo,modalita,include_altre_prestazioni,gratuita_promo,dipende_da_assicurazione,data_rilevazione,fonte,verificato,approvato,fonte_url,fonte_id,regime,stato_dato,checksum)
+  -- Il trigger storico collega le variazioni allo snapshot corrispondente.
+  insert into public.watcher_snapshots(id,fonte_id,target_table,entity_key,payload,checksum,affidabilita,fonte_url,periodo_riferimento)
   values
-    (v_cardio,v_struttura_a,85,'fisso','in_presenza',false,false,false,'2026-12-09','listino_struttura',false,true,'https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql',v_fonte ,'privato','demo',repeat(md5('prezzo-cardio-a'),2)),
-    (v_cardio,v_struttura_b,120,'fisso','in_presenza',false,false,false,'2026-12-09','listino_struttura',false,true,'https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql',v_fonte ,'privato','demo',repeat(md5('prezzo-cardio-b'),2)),
-    (v_cardio,v_struttura_c,160,'fisso','in_presenza',false,false,false,'2026-12-09','listino_struttura',false,true,'https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql',v_fonte ,'privato','demo',repeat(md5('prezzo-cardio-c'),2)),
-    (v_eco,v_struttura_b,70,'fisso','in_presenza',false,false,false,'2026-12-09','listino_struttura',false,true,'https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql',v_fonte ,'privato','demo',repeat(md5('prezzo-eco-b'),2)),
-    (v_eco,v_struttura_c,105,'fisso','in_presenza',false,false,false,'2026-12-09','listino_struttura',false,true,'https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql',v_fonte ,'privato','demo',repeat(md5('prezzo-eco-c'),2)),
-    (v_eco,v_struttura_d,150,'fisso','in_presenza',false,false,false,'2026-12-09','listino_struttura',false,true,'https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql',v_fonte ,'privato','demo',repeat(md5('prezzo-eco-d'),2))
+    (v_price_a,v_fonte,'prezzi_privati',v_cardio::text||':'||v_struttura_a::text,jsonb_build_object('prezzo_euro',85,'stato_dato','demo'),repeat(md5('prezzo-cardio-a'),2),'stimata','https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql','DEMO'),
+    (v_price_b,v_fonte,'prezzi_privati',v_cardio::text||':'||v_struttura_b::text,jsonb_build_object('prezzo_euro',120,'stato_dato','demo'),repeat(md5('prezzo-cardio-b'),2),'stimata','https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql','DEMO'),
+    (v_price_c,v_fonte,'prezzi_privati',v_cardio::text||':'||v_struttura_c::text,jsonb_build_object('prezzo_euro',160,'stato_dato','demo'),repeat(md5('prezzo-cardio-c'),2),'stimata','https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql','DEMO'),
+    (v_price_d,v_fonte,'prezzi_privati',v_eco::text||':'||v_struttura_b::text,jsonb_build_object('prezzo_euro',70,'stato_dato','demo'),repeat(md5('prezzo-eco-b'),2),'stimata','https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql','DEMO'),
+    (v_price_e,v_fonte,'prezzi_privati',v_eco::text||':'||v_struttura_c::text,jsonb_build_object('prezzo_euro',105,'stato_dato','demo'),repeat(md5('prezzo-eco-c'),2),'stimata','https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql','DEMO'),
+    (v_price_f,v_fonte,'prezzi_privati',v_eco::text||':'||v_struttura_d::text,jsonb_build_object('prezzo_euro',150,'stato_dato','demo'),repeat(md5('prezzo-eco-d'),2),'stimata','https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql','DEMO');
+
+  insert into public.prezzi_privati(id,prestazione_id,struttura_id,prezzo_euro,prezzo_tipo,modalita,include_altre_prestazioni,gratuita_promo,dipende_da_assicurazione,data_rilevazione,fonte,verificato,approvato,fonte_url,fonte_id,regime,stato_dato,checksum)
+  values
+    (v_price_a,v_cardio,v_struttura_a,85,'fisso','in_presenza',false,false,false,'2026-12-09','listino_struttura',false,true,'https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql',v_fonte ,'privato','demo',repeat(md5('prezzo-cardio-a'),2)),
+    (v_price_b,v_cardio,v_struttura_b,120,'fisso','in_presenza',false,false,false,'2026-12-09','listino_struttura',false,true,'https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql',v_fonte ,'privato','demo',repeat(md5('prezzo-cardio-b'),2)),
+    (v_price_c,v_cardio,v_struttura_c,160,'fisso','in_presenza',false,false,false,'2026-12-09','listino_struttura',false,true,'https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql',v_fonte ,'privato','demo',repeat(md5('prezzo-cardio-c'),2)),
+    (v_price_d,v_eco,v_struttura_b,70,'fisso','in_presenza',false,false,false,'2026-12-09','listino_struttura',false,true,'https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql',v_fonte ,'privato','demo',repeat(md5('prezzo-eco-b'),2)),
+    (v_price_e,v_eco,v_struttura_c,105,'fisso','in_presenza',false,false,false,'2026-12-09','listino_struttura',false,true,'https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql',v_fonte ,'privato','demo',repeat(md5('prezzo-eco-c'),2)),
+    (v_price_f,v_eco,v_struttura_d,150,'fisso','in_presenza',false,false,false,'2026-12-09','listino_struttura',false,true,'https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql',v_fonte ,'privato','demo',repeat(md5('prezzo-eco-d'),2))
   on conflict do nothing;
 end $$;
