@@ -17,7 +17,7 @@ export default function Home() {
           <p className="eyebrow">Dati verificabili, servizi più chiari</p>
           <h1 className="mt-5 max-w-3xl text-4xl font-black leading-[1.08] tracking-[-.045em] text-slate-900 sm:text-5xl md:text-[58px]">Confronta i servizi. <span className="text-blue-700">Scegli con più informazioni.</span></h1>
           <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">Prezzi, condizioni, disponibilità e qualità delle fonti: tutto in un unico punto, senza confondere stime e dati confermati.</p>
-          <div className="mt-8 flex flex-wrap gap-3"><a href="#categorie" className="primary inline-flex items-center gap-3">Esplora le sei categorie →</a><a href="/radar" className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold">Attiva il Radar</a></div>
+          <div className="mt-8 flex flex-wrap gap-3"><a href="#categorie" className="primary inline-flex items-center gap-3">Esplora le sei categorie →</a><a href="/operatori/adesione" className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold">Sei un operatore? Collabora</a></div>
           <p className="mt-5 text-xs text-slate-500">Gratuito · Pubblicità non invasiva · Fonti e aggiornamenti dichiarati</p>
         </div>
         <div className="panel p-6 md:p-8">
