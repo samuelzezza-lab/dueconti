@@ -114,8 +114,8 @@ export const TOP100_COMUNI: TopComune[] = [
   { rank: 96, nome: "Afragola", provincia: "NA", regione: "Campania", popolazione: 61581, popolazioneData: "2026-01-01", popolazioneQualita: "stima", aslCompetenti: [], struttureRicoveroPresenti: [], mappingStatus: "da_sincronizzare_da_anagrafe_ministeriale" },
   { rank: 97, nome: "Legnano", provincia: "MI", regione: "Lombardia", popolazione: 60980, popolazioneData: "2026-01-01", popolazioneQualita: "stima", aslCompetenti: [], struttureRicoveroPresenti: [], mappingStatus: "da_sincronizzare_da_anagrafe_ministeriale" },
   { rank: 98, nome: "Viareggio", provincia: "LU", regione: "Toscana", popolazione: 60680, popolazioneData: "2026-01-01", popolazioneQualita: "stima", aslCompetenti: [], struttureRicoveroPresenti: [], mappingStatus: "da_sincronizzare_da_anagrafe_ministeriale" },
-  { rank: 99, nome: "Anzio", provincia: "RM", regione: "Lazio", popolazione: 60063, popolazioneData: "2026-01-01", popolazioneQualita: "stima", aslCompetenti: [], struttureRicoveroPresenti: [], mappingStatus: "da_sincronizzare_da_anagrafe_ministeriale" },
-  { rank: 100, nome: "Fano", provincia: "PU", regione: "Marche", popolazione: 59871, popolazioneData: "2026-01-01", popolazioneQualita: "stima", aslCompetenti: [], struttureRicoveroPresenti: [], mappingStatus: "da_sincronizzare_da_anagrafe_ministeriale" }
+  { rank: 99, nome: "Campobasso", provincia: "CB", regione: "Molise", popolazione: null, popolazioneData: "2026-01-01", popolazioneQualita: "non_disponibile", aslCompetenti: [], struttureRicoveroPresenti: [], mappingStatus: "da_sincronizzare_da_anagrafe_ministeriale" },
+  { rank: 100, nome: "Aosta", provincia: "AO", regione: "Valle d'Aosta", popolazione: null, popolazioneData: "2026-01-01", popolazioneQualita: "non_disponibile", aslCompetenti: [], struttureRicoveroPresenti: [], mappingStatus: "da_sincronizzare_da_anagrafe_ministeriale" }
 ];
 
 export const TOP100_POPULATION_SOURCE = "https://demo.istat.it/app/?a=2026&i=POS&l=it";
