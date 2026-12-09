@@ -25,6 +25,12 @@ const schema = z.object({
   fax: z.string().max(0).optional().default(""),
 });
 
+function privacyConfigurationReady() {
+  const controller=process.env.OPERATOR_PRIVACY_CONTROLLER?.trim();
+  const contact=process.env.OPERATOR_PRIVACY_CONTACT?.trim();
+  const retention=Number(process.env.OPERATOR_PRIVACY_RETENTION_MONTHS||"");
+  return Boolean(controller && contact && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact) && Number.isInteger(retention) && retention>=1 && retention<=60);
+}
 function validOptionalUrl(value: string) {
   if (!value) return true;
   try { const url = new URL(value); return url.protocol === "https:" || url.protocol === "http:"; } catch { return false; }
@@ -32,6 +38,7 @@ function validOptionalUrl(value: string) {
 
 export async function POST(request: NextRequest) {
   try {
+    if (!privacyConfigurationReady()) return NextResponse.json({error:"La raccolta candidature non è ancora attiva: informativa privacy non completata."},{status:503});
     const body = await request.json();
     const parsed = schema.safeParse(body);
     if (!parsed.success) return NextResponse.json({error:"Controlla i campi obbligatori e gli indirizzi web inseriti."},{status:400});
@@ -57,23 +64,11 @@ export async function POST(request: NextRequest) {
       method:"POST",
       headers:{...headers,"content-type":"application/json",prefer:"return=minimal"},
       body:JSON.stringify({
-        categoria:data.categoria,
-        nome_attivita:data.nome_attivita,
-        ragione_sociale:data.ragione_sociale || null,
-        partita_iva:data.partita_iva || null,
-        referente:data.referente,
-        email,
-        telefono:data.telefono || null,
-        sito_web:data.sito_web || null,
-        comune:data.comune,
-        provincia:data.provincia || null,
-        indirizzo:data.indirizzo || null,
-        servizi_offerti:data.servizi_offerti,
-        url_listino:data.url_listino || null,
-        url_feed:data.url_feed || null,
-        note_licenza:data.note_licenza || null,
-        dichiara_titolo_dati:true,
-        consente_contatto:true
+        categoria:data.categoria,nome_attivita:data.nome_attivita,ragione_sociale:data.ragione_sociale || null,
+        partita_iva:data.partita_iva || null,referente:data.referente,email,telefono:data.telefono || null,
+        sito_web:data.sito_web || null,comune:data.comune,provincia:data.provincia || null,indirizzo:data.indirizzo || null,
+        servizi_offerti:data.servizi_offerti,url_listino:data.url_listino || null,url_feed:data.url_feed || null,
+        note_licenza:data.note_licenza || null,dichiara_titolo_dati:true,consente_contatto:true
       }),
       cache:"no-store",
     });
