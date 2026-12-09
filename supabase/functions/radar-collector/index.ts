@@ -107,7 +107,7 @@ async function discoverOperators(batchSize:number){
     const address=[street,t["addr:postcode"],t["addr:city"]||city.nome].filter(Boolean).join(", ");
     const coords=el.type==="node"?{lat:el.lat,lng:el.lon}:{lat:el.center?.lat,lng:el.center?.lon};
     return categoryTags(t).map(categoria=>({
-     osm_type:el.type,osm_id:el.id,categoria,comune:city.nome,codice_istat_comune:city.codiceIstatComune,nome,
+     osm_type:el.type,osm_id:el.id,categoria,comune:city.nome,codice_istat_comune:city.codiceIstatComune,nome:name,
      indirizzo:address||null,cap:t["addr:postcode"]||null,sito_web:t.website||t["contact:website"]||null,
      telefono:t.phone||t["contact:phone"]||null,lat:coords.lat??null,lng:coords.lng??null,osm_tags:{...t,__radar_scope:cityData.scope},
      fonte_url:"https://www.openstreetmap.org/"+el.type+"/"+el.id,fonte_licenza:"ODbL-1.0",
