@@ -6,6 +6,7 @@ export const metadata = {
 };
 
 export default function OperatoriPage() {
+  const privacyReady = Boolean(process.env.OPERATOR_PRIVACY_CONTROLLER && process.env.OPERATOR_PRIVACY_CONTACT && process.env.OPERATOR_PRIVACY_RETENTION_MONTHS);
   return <div className="wrap max-w-5xl py-10 md:py-14">
     <nav className="text-sm text-slate-500"><a className="underline" href="/">Home</a> / Per gli operatori</nav>
     <section className="mt-6 grid gap-8 md:grid-cols-[.8fr_1.2fr] md:items-start">
@@ -21,8 +22,10 @@ export default function OperatoriPage() {
       </div>
       <div className="panel p-5 md:p-7">
         <h2 className="text-2xl font-extrabold">Candidatura gratuita</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-500">I campi contrassegnati con * sono obbligatori. Non inserire dati sanitari o informazioni personali dei clienti.</p>
-        <div className="mt-6"><OperatorOnboardingForm /></div>
+        {privacyReady ? <>
+          <p className="mt-2 text-sm leading-6 text-slate-500">I campi contrassegnati con * sono obbligatori. Non inserire dati sanitari o informazioni personali dei clienti. Leggi l'<a className="font-bold text-blue-700 underline" href="/privacy">informativa privacy</a> prima di inviare.</p>
+          <div className="mt-6"><OperatorOnboardingForm /></div>
+        </> : <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-5"><h3 className="font-bold text-amber-950">Modulo in preparazione</h3><p className="mt-2 text-sm leading-6 text-amber-900">La raccolta delle candidature si attiverà dopo aver completato e pubblicato l'informativa privacy, inclusi titolare del trattamento, recapito e tempi di conservazione. Nel frattempo nessun dato personale viene raccolto da questa pagina.</p><a className="mt-3 inline-flex text-sm font-bold text-amber-950 underline" href="/privacy">Consulta lo stato dell'informativa ↗</a></div>}
       </div>
     </section>
   </div>;
