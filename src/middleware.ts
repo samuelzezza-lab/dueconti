@@ -7,4 +7,4 @@ export function middleware(request:NextRequest){
  if(auth===basic||auth==="Bearer "+secret)return NextResponse.next();
  return new NextResponse("Autenticazione richiesta",{status:401,headers:{"WWW-Authenticate":'Basic realm="Radar Italia Moderazione", charset="UTF-8"',"Cache-Control":"no-store"}});
 }
-export const config={matcher:["/admin/moderazione/:path*","/api/admin/moderazione"]};
+export const config={matcher:["/admin/moderazione/:path*","/api/admin/moderazione","/admin/operatori/:path*","/api/admin/operatori/:path*"]};
