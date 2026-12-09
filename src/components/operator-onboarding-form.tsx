@@ -8,6 +8,7 @@ const categories = [
   ["veterinari","Veterinari e strutture veterinarie"],
   ["auto","Officine e servizi auto"],
   ["casa","Artigiani, installatori e servizi casa"],
+  ["energia","Luce e gas"],
 ] as const;
 
 export default function OperatorOnboardingForm() {
