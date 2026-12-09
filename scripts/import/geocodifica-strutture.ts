@@ -2,7 +2,7 @@ import {z} from "zod";
 const env=z.object({SUPABASE_URL:z.string().url(),SUPABASE_SERVICE_ROLE_KEY:z.string().min(20)}).parse(process.env);
 const base=env.SUPABASE_URL+"/rest/v1/",key=env.SUPABASE_SERVICE_ROLE_KEY;
 const headers={apikey:key,authorization:"Bearer "+key,"content-type":"application/json",prefer:"return=minimal"};
-const slug=(s:string)=>s.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+const slug=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const wait=(ms:number)=>new Promise(r=>setTimeout(r,ms));
 const r=await fetch(base+"strutture?lat=is.null&select=id,nome,comune,provincia,regione&limit=50",{headers,cache:"no-store"});
 if(!r.ok)throw new Error("Supabase "+r.status+" "+(await r.text()).slice(0,300));
