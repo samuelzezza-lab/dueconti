@@ -7,7 +7,9 @@ declare
   v_struttura_a uuid;
   v_struttura_b uuid;
   v_struttura_c uuid;
-  v_struttura_d uuid;\n  v_price_a uuid := gen_random_uuid(); v_price_b uuid := gen_random_uuid(); v_price_c uuid := gen_random_uuid();\n  v_price_d uuid := gen_random_uuid(); v_price_e uuid := gen_random_uuid(); v_price_f uuid := gen_random_uuid();
+  v_struttura_d uuid;
+  v_price_a uuid := gen_random_uuid(); v_price_b uuid := gen_random_uuid(); v_price_c uuid := gen_random_uuid();
+  v_price_d uuid := gen_random_uuid(); v_price_e uuid := gen_random_uuid(); v_price_f uuid := gen_random_uuid();
 begin
   insert into public.fonti(ente,titolo,url,tipo_fonte,licenza,formato,periodo_riferimento,aggiornato_il,metodologia,stato)
   values ('Radar Sanità','Dataset dimostrativo inventato — NON UFFICIALE','https://github.com/samuelzezza-lab/dueconti/blob/radar-sanita-prima-fase/supabase/migrations/202612090023_seed_demo_confronto.sql','demo','Dati sintetici dimostrativi','SQL','Esempio didattico — 9 dicembre 2026','2026-12-09','Valori sintetici creati esclusivamente per testare l’interfaccia; non sono rilevazioni, tariffe o listini reali.','da_verificare')
