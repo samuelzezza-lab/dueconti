@@ -2,6 +2,7 @@ export type TopComune = {
   rank: number;
   nome: string;
   provincia: string;
+  codiceIstatComune?: string | null;
   regione: string;
   popolazione: number | null;
   popolazioneData: "2026-01-01";
