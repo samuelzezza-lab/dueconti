@@ -13,7 +13,13 @@
     "sync:copertura-comuni": "tsx scripts/import/aggiorna-copertura-comuni.ts",
     "import:tariffe-citta": "tsx scripts/import/tariffe-citta.ts",
     "seed:prestazioni": "tsx scripts/import/seed-prestazioni.ts",
-    "checksum:tariffari": "node scripts/import/checksum-documento.mjs"
+    "checksum:tariffari": "node scripts/import/checksum-documento.mjs",
+    "cf:build": "npx --yes @opennextjs/cloudflare build",
+    "preview": "npx --yes @opennextjs/cloudflare preview",
+    "deploy": "npx --yes @opennextjs/cloudflare deploy",
+    "cf:upload": "npx --yes @opennextjs/cloudflare upload",
+    "watchdog:normativo": "tsx scripts/watchdog-normativo.ts",
+    "watchdog:tariffari": "tsx scripts/watchdog-tariffari.ts"
   },
   "dependencies": {
     "next": "16.5.1",
