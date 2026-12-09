@@ -6,12 +6,11 @@ on:
     branches: [main]
 permissions:
   contents: read
-# Le verifiche CI obsolete possono essere sostituite da quelle dell'ultimo push.
-# Pull request e push hanno gruppi distinti; il deploy produzione resta serializzato
-# nel workflow dedicato con cancel-in-progress: false.
+# Non cancellare i controlli dei push su main: ogni commit deve avere un esito
+# completo. Le PR obsolete possono invece essere sostituite da verifiche più recenti.
 concurrency:
   group: radar-ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
     runs-on: ubuntu-latest
