@@ -1,4 +1,4 @@
-name = "radar-italia"
+name = "fudget"
 main = ".open-next/worker.js"
 compatibility_date = "2026-12-09"
 compatibility_flags = ["nodejs_compat"]
