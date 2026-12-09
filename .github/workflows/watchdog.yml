@@ -1,0 +1,68 @@
+name: Radar Italia Watchdog
+on:
+  schedule:
+    - cron: "0 4 * * *"
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: radar-watchdog
+  cancel-in-progress: false
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - name: Feed AGENAS, Ministero, portali regionali, INPS, ISTAT, Giustizia e Banca d'Italia
+        run: npm run watchdog:feeds
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RADAR_WATCHER_AGENAS_URL: ${{ secrets.RADAR_WATCHER_AGENAS_URL }}
+          RADAR_SOURCE_AGENAS_ID: ${{ secrets.RADAR_SOURCE_AGENAS_ID }}
+          RADAR_WATCHER_REGIONI_URL: ${{ secrets.RADAR_WATCHER_REGIONI_URL }}
+          RADAR_SOURCE_REGIONI_ID: ${{ secrets.RADAR_SOURCE_REGIONI_ID }}
+          RADAR_WATCHER_MINISTERO_URL: ${{ secrets.RADAR_WATCHER_MINISTERO_URL }}
+          RADAR_SOURCE_MINISTERO_ID: ${{ secrets.RADAR_SOURCE_MINISTERO_ID }}
+          RADAR_WATCHER_SANITA_PRIVATA_URL: ${{ secrets.RADAR_WATCHER_SANITA_PRIVATA_URL }}
+          RADAR_SOURCE_SANITA_PRIVATA_ID: ${{ secrets.RADAR_SOURCE_SANITA_PRIVATA_ID }}
+          RADAR_WATCHER_ALPI_URL: ${{ secrets.RADAR_WATCHER_ALPI_URL }}
+          RADAR_SOURCE_ALPI_ID: ${{ secrets.RADAR_SOURCE_ALPI_ID }}
+          RADAR_WATCHER_INPS_URL: ${{ secrets.RADAR_WATCHER_INPS_URL }}
+          RADAR_SOURCE_INPS_ID: ${{ secrets.RADAR_SOURCE_INPS_ID }}
+          RADAR_WATCHER_ISTAT_URL: ${{ secrets.RADAR_WATCHER_ISTAT_URL }}
+          RADAR_SOURCE_ISTAT_ID: ${{ secrets.RADAR_SOURCE_ISTAT_ID }}
+          RADAR_WATCHER_GIUSTIZIA_URL: ${{ secrets.RADAR_WATCHER_GIUSTIZIA_URL }}
+          RADAR_SOURCE_GIUSTIZIA_ID: ${{ secrets.RADAR_SOURCE_GIUSTIZIA_ID }}
+          RADAR_WATCHER_BANCADITALIA_URL: ${{ secrets.RADAR_WATCHER_BANCADITALIA_URL }}
+          RADAR_SOURCE_BANCADITALIA_ID: ${{ secrets.RADAR_SOURCE_BANCADITALIA_ID }}
+      - name: Watchdog atti normativi, BUR, delibere e bollettini
+        run: npm run watchdog:normativo
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          WATCHDOG_USER_AGENT: RadarItalia-LegalWatch/1.0
+      - name: Watchdog tariffari ALPI e prezzi privati
+        run: npm run watchdog:tariffari
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      - name: Aggiorna cache Cloudflare solo se tutti i controlli sono riusciti
+        if: success()
+        env:
+          URL: ${{ secrets.CLOUDFLARE_REVALIDATE_URL }}
+          TOKEN: ${{ secrets.REVALIDATE_SECRET }}
+        run: |
+          if [ -n "$URL" ] && [ -n "$TOKEN" ]; then
+            curl --fail-with-body --silent --show-error -X POST "$URL" -H "Authorization: Bearer $TOKEN"
+          else
+            echo "Cache revalidation skipped: secrets not configured."
+          fi
