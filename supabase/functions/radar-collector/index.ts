@@ -67,11 +67,20 @@ async function queryCity(city:typeof CITIES[number]){
   if(point){center={lat:point.lat!,lon:point.lon!};}
   else{
    const geocodeUrl="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q="+encodeURIComponent(city.nome+", "+city.provincia+", Italia");
-   const geo=await fetch(geocodeUrl,{headers:{"user-agent":UA,accept:"application/json"},signal:AbortSignal.timeout(20000)});
-   if(!geo.ok)throw new Error("Geocodifica comunale non disponibile: HTTP "+geo.status);
-   const geoRows=await geo.json() as Array<{lat:string;lon:string}>;
-   if(!geoRows[0])throw new Error("Comune non trovato nelle fonti cartografiche: "+city.nome);
-   center={lat:Number(geoRows[0].lat),lon:Number(geoRows[0].lon)};
+   let geoRows:Array<{lat:string;lon:string}>=[];
+   try{
+    const geo=await fetch(geocodeUrl,{headers:{"user-agent":UA,accept:"application/json"},signal:AbortSignal.timeout(12000)});
+    if(geo.ok)geoRows=await geo.json();
+   }catch{}
+   if(!geoRows[0]){
+    const photonUrl="https://photon.komoot.io/api/?limit=1&q="+encodeURIComponent(city.nome+", "+city.provincia+", Italia");
+    const photon=await fetch(photonUrl,{headers:{"user-agent":UA,accept:"application/json"},signal:AbortSignal.timeout(15000)});
+    if(!photon.ok)throw new Error("Geocodifica non disponibile: HTTP "+photon.status);
+    const data=await photon.json() as {features?:Array<{geometry?:{coordinates?:[number,number]}}>} ;
+    const coords=data.features?.[0]?.geometry?.coordinates;
+    if(!coords)throw new Error("Comune non trovato nelle fonti cartografiche: "+city.nome);
+    center={lat:coords[1],lon:coords[0]};
+   }else{center={lat:Number(geoRows[0].lat),lon:Number(geoRows[0].lon)};}
   }
   scope="7km_radius_fallback";
   const aroundQuery='[out:json][timeout:90]; ('+selectors.map(s=>s+'(around:7000,'+center.lat+','+center.lon+');').join('')+'); out center tags;';
