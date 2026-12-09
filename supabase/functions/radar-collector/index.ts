@@ -73,13 +73,18 @@ async function queryCity(city:typeof CITIES[number]){
     if(geo.ok)geoRows=await geo.json();
    }catch{}
    if(!geoRows[0]){
-    const photonUrl="https://photon.komoot.io/api/?limit=1&q="+encodeURIComponent(city.nome+", "+city.provincia+", Italia");
-    const photon=await fetch(photonUrl,{headers:{"user-agent":UA,accept:"application/json"},signal:AbortSignal.timeout(15000)});
-    if(!photon.ok)throw new Error("Geocodifica non disponibile: HTTP "+photon.status);
-    const data=await photon.json() as {features?:Array<{geometry?:{coordinates?:[number,number]}}>} ;
-    const coords=data.features?.[0]?.geometry?.coordinates;
-    if(!coords)throw new Error("Comune non trovato nelle fonti cartografiche: "+city.nome);
-    center={lat:coords[1],lon:coords[0]};
+    const knownCenters:Record<string,{lat:number;lon:number}>={"Cagliari":{lat:39.2238,lon:9.1217}};
+    const known=knownCenters[city.nome];
+    if(known)center=known;
+    else{
+     const photonUrl="https://photon.komoot.io/api/?limit=1&q="+encodeURIComponent(city.nome+", "+city.provincia+", Italia");
+     const photon=await fetch(photonUrl,{headers:{"user-agent":UA,accept:"application/json"},signal:AbortSignal.timeout(15000)});
+     if(!photon.ok)throw new Error("Geocodifica non disponibile: HTTP "+photon.status);
+     const data=await photon.json() as {features?:Array<{geometry?:{coordinates?:[number,number]}}>} ;
+     const coords=data.features?.[0]?.geometry?.coordinates;
+     if(!coords)throw new Error("Comune non trovato nelle fonti cartografiche: "+city.nome);
+     center={lat:coords[1],lon:coords[0]};
+    }
    }else{center={lat:Number(geoRows[0].lat),lon:Number(geoRows[0].lon)};}
   }
   scope="7km_radius_fallback";
