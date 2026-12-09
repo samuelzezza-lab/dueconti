@@ -43,3 +43,6 @@ values(1,1) on conflict(id) do nothing;
 alter table public.radar_discovery_cursore enable row level security;
 revoke all on public.radar_discovery_cursore from anon,authenticated;
 grant all on public.radar_discovery_cursore to service_role;
+
+-- Cache the one-off municipality geocoding result; recurring discovery must not geocode again.
+alter table public.comuni_coordinate add column if not exists osm_relation_id bigint;
