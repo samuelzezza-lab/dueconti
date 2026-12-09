@@ -11,7 +11,7 @@ export default function SearchPrestazioni({regione="Piemonte",comune="Torino",in
  useEffect(()=>{setQuery(initialQuery);setSelectedRegione(regione);setSelectedComune(comune);},[initialQuery,regione,comune]);
  const [selectedRegione,setSelectedRegione]=useState(regione);
  const [selectedComune,setSelectedComune]=useState(comune);
- const results=useMemo(()=>{const q=norm(query);if(!q)return [];return CATALOGO_PRESTAZIONI.map(p=>({p,score:[p.nome,...p.alias,...(EXTRA_ALIASES[p.slug]||[]),p.branca,p.codiceNomenclatore||""].some(x=>norm(x)===q)?0:[p.nome,...p.alias,...(EXTRA_ALIASES[p.slug]||[]),p.branca].some(x=>norm(x).startsWith(q))?1:[p.nome,...p.alias,p.branca].some(x=>norm(x).includes(q))?2:9})).filter(x=>x.score<9).sort((a,b)=>a.score-b.score||a.p.nome.localeCompare(b.p.nome,"it")).slice(0,8).map(x=>x.p)},[query]);
+ const results=useMemo(()=>{const q=norm(query);if(!q)return [];return CATALOGO_PRESTAZIONI.map(p=>({p,score:[p.slug,p.nome,...p.alias,...(EXTRA_ALIASES[p.slug]||[]),p.branca,p.codiceNomenclatore||""].some(x=>norm(x)===q)?0:[p.nome,...p.alias,...(EXTRA_ALIASES[p.slug]||[]),p.branca].some(x=>norm(x).startsWith(q))?1:[p.nome,...p.alias,p.branca].some(x=>norm(x).includes(q))?2:9})).filter(x=>x.score<9).sort((a,b)=>a.score-b.score||a.p.nome.localeCompare(b.p.nome,"it")).slice(0,8).map(x=>x.p)},[query]);
  return <section className="panel p-5 sm:p-6" aria-label="Ricerca prestazioni sanitarie">
  {showTitle&&<><p className="eyebrow">Ricerca intelligente</p><h2 className="mt-2 text-xl font-extrabold">Trova una visita o un esame</h2></>}
  <label htmlFor="ricerca-prestazioni" className="mt-4 block text-sm font-bold">Nome, sigla o sinonimo</label>
