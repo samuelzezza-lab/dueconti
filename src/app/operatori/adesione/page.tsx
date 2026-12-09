@@ -6,7 +6,7 @@ export const metadata = {
 };
 
 export default function OperatoriPage() {
-  const privacyReady = Boolean(process.env.OPERATOR_PRIVACY_CONTROLLER && process.env.OPERATOR_PRIVACY_CONTACT && process.env.OPERATOR_PRIVACY_RETENTION_MONTHS);
+  const retentionMonths = Number(process.env.OPERATOR_PRIVACY_RETENTION_MONTHS || "");\n  const privacyReady = Boolean(process.env.OPERATOR_PRIVACY_CONTROLLER?.trim() && process.env.OPERATOR_PRIVACY_CONTACT?.trim() && /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(process.env.OPERATOR_PRIVACY_CONTACT) && Number.isInteger(retentionMonths) && retentionMonths >= 1 && retentionMonths <= 60);
   return <div className="wrap max-w-5xl py-10 md:py-14">
     <nav className="text-sm text-slate-500"><a className="underline" href="/">Home</a> / Per gli operatori</nav>
     <section className="mt-6 grid gap-8 md:grid-cols-[.8fr_1.2fr] md:items-start">
