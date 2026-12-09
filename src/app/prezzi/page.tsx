@@ -4,10 +4,10 @@ import {distanzaHaversineKm} from "@/lib/geo/haversine";
 const base=process.env.NEXT_PUBLIC_SUPABASE_URL,anon=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 const slug=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 async function load(params:{prestazione?:string;comune?:string;ordine?:string}){
- if(!base||!anon||!params.prestazione)return {rows:[],origine:null as any,hasData:false};
+ if(!base||!anon||!params.prestazione)return {rows:[],origine:null as any,hasData:false,nome:""};
  const h={apikey:anon,authorization:"Bearer "+anon};
  const p=await fetch(base+"/rest/v1/prestazioni?slug=eq."+encodeURIComponent(params.prestazione)+"&select=id,nome,slug",{headers:h,cache:"no-store"});
- if(!p.ok)return {rows:[],origine:null,hasData:false};const ps=await p.json();if(!ps[0])return {rows:[],origine:null,hasData:false};
+ if(!p.ok)return {rows:[],origine:null,hasData:false,nome:""};const ps=await p.json();if(!ps[0])return {rows:[],origine:null,hasData:false};
  const r=await fetch(base+"/rest/v1/prezzi_privati?prestazione_id=eq."+ps[0].id+"&verificato=eq.true&approvato=eq.true&fonte=eq.struttura&select=prezzo_euro,data_rilevazione,fonte_url,strutture(nome,comune,regione,lat,lng,sponsor)&order=prezzo_euro.asc",{headers:h,cache:"no-store"});
  if(!r.ok)return {rows:[],origine:null,hasData:false};let rows=await r.json();
  if(params.comune)rows=rows.filter((x:any)=>slug(x.strutture?.comune||"")===slug(params.comune!));
