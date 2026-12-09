@@ -25,6 +25,8 @@ alter table public.conti_bancari add column if not exists checksum text;
 alter table public.conti_bancari add column if not exists validita_da timestamptz not null default now();
 alter table public.conti_bancari add column if not exists validita_a timestamptz;
 
+drop policy if exists "read official or demo waiting data" on public.tempi_attesa;
+create policy "read official estimated or demo waiting data" on public.tempi_attesa for select to anon using(stato_dato in('ufficiale','stimato','demo'));
 alter table public.tempi_attesa drop constraint if exists tempi_attesa_rilevazione_unica;
 create unique index if not exists tempi_attesa_active_unique on public.tempi_attesa(prestazione_id,regione,classe,periodo,tipo_rilevazione,fonte_url) where validita_a is null;
 
