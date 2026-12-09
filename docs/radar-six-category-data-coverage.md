@@ -17,10 +17,12 @@
 | Veterinari | 10 servizi | FNOVI Albo Unico; catalogo Open Data Ministero Salute | Albo per verifica puntuale; i dataset veterinari del Ministero non equivalgono a un elenco di cliniche o listini. |
 | Auto | 5 servizi | MIT — Officine Autorizzate dalla Motorizzazione | Dataset CC BY 4.0, ma l'ultima versione verificata è del 04/03/2022: non usarlo per dichiarare attività o disponibilità correnti senza nuovo controllo. Nessun prezzo di riparazione incluso. |
 | Casa | 4 servizi | Camere di Commercio e requisiti DM 37/08 | Le fonti sono territoriali; manca un registro nazionale aperto e riutilizzabile di prezzi/slot. Non importare imprese da directory commerciali senza accordo. |
-| Luce e gas | 6 servizi | ARERA / Acquirente Unico — Portale Offerte | Il Portale è il riferimento pubblico nazionale; i termini e le modalità di riuso commerciale dei dati puntuali devono essere confermati prima di automatizzare l'importazione. |
+| Luce e gas | 6 servizi | ARERA / Acquirente Unico — Portale Offerte | Il Portale pubblica dati aperti in CC-BY 4.0 ai sensi dell'art. 13.2 del regolamento ARERA. La pagina Open Data consultata riporta ultimo aggiornamento 10/08/2026: il riuso è consentito, ma il feed non va considerato corrente finché non viene verificata una nuova pubblicazione. |
 
 ## Riferimenti ufficiali verificati
 - ARERA, Portale Offerte: https://www.arera.it/consumatori/il-portale-offerte
+- ARERA / Acquirente Unico, Open Data ufficiali (XML/CSV, CC-BY 4.0): https://www.ilportaleofferte.it/portaleOfferte/it/open-data.page
+- Regolamento ARERA, art. 13.2 (CC-BY 4.0 o equivalente): https://www.arera.it/fileadmin/allegati/docs/18/51-18_Allegato_A__valido_dall_1_aprile_2026.pdf
 - ARERA, dati sulle offerte disponibili: https://www.arera.it/dati-e-statistiche/dettaglio/offerte-commerciali-disponibili
 - MIT, Officine Autorizzate dalla Motorizzazione (CC BY 4.0; aggiornamento del dataset consultato 04/03/2022): https://dati.mit.gov.it/catalog/dataset/officine-autorizzate-dalla-motorizzazione
 - FNOMCeO, Albo Unico Nazionale (termini: uso commerciale vietato): https://albounico.fnomceo.it/
@@ -31,7 +33,7 @@
 ## Pipeline per completare la copertura
 1. Ottenere feed/API o accordi scritti con operatori e reti per prezzi e disponibilità.
 2. Per ogni feed conservare licenza, termini, prova del consenso, data, checksum e mapping esplicito.
-3. Per energia integrare i dataset aperti/endpoint ufficiali solo dopo verifica dei termini tecnici e giuridici; confrontare spesa annua per profilo di consumo e non solo €/kWh o €/Smc.
+3. Per energia usare i file ufficiali XML/CSV CC-BY 4.0, dopo verifica della data di pubblicazione; confrontare la spesa annua per profilo di consumo, distinguendo parte vendita, rete, oneri e imposte.
 4. Per auto importare l'elenco MIT solo dopo controllo di aggiornamento e mantenere separata l'autorizzazione alla revisione dai prezzi di manutenzione.
 5. Per sanità distinguere liste d'attesa aggregate, tariffe ALPI e slot individuali; gli ultimi richiedono canali di prenotazione autorizzati.
 6. Per dentisti e veterinari usare gli albi solo per controlli puntuali consentiti; chiedere direttamente ai professionisti l'autorizzazione per schede, listini e feed.
