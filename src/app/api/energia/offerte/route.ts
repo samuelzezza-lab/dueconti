@@ -20,11 +20,11 @@ export async function GET(request:NextRequest) {
   const url=new URL(base+"/rest/v1/v_energia_offerte_pubbliche");
   url.searchParams.set("select",selectFields);
   url.searchParams.set("tipo_cliente","eq.01");
-  url.searchParams.set("order","nome_offerta.asc");
+  url.searchParams.set("order","nome_offerta.asc");\n  url.searchParams.set("limit",String(limit));\n  url.searchParams.set("offset",String(offset));
   if(commodity!=="all")url.searchParams.set("commodity","eq."+commodity);
   if(priceType!=="all")url.searchParams.set("tipo_prezzo","eq."+priceType);
   const response=await fetch(url,{
-    headers:{apikey:key,authorization:"Bearer "+key,prefer:"count=exact","range-unit":"items",range:offset+"-"+(offset+limit-1)},
+    headers:{apikey:key,authorization:"Bearer "+key,prefer:"count=exact"},
     next:{revalidate:900},
   });
   if(!response.ok)return NextResponse.json({error:"Impossibile leggere le offerte ARERA ("+response.status+")."},{status:502});
