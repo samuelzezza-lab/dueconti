@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 
-type Service = { id: string; nome: string; categoria: string; numero_operatori: number; numero_prezzi: number };\nconst CATEGORIES = [{id:"sanita",name:"Sanità"},{id:"dentisti",name:"Dentisti"},{id:"veterinari",name:"Veterinari"},{id:"auto",name:"Auto"},{id:"casa",name:"Casa"},{id:"energia",name:"Luce e gas"}] as const;
+type Service = { id: string; nome: string; categoria: string; numero_operatori: number; numero_prezzi: number };
+const CATEGORIES = [{id:"sanita",name:"Sanità"},{id:"dentisti",name:"Dentisti"},{id:"veterinari",name:"Veterinari"},{id:"auto",name:"Auto"},{id:"casa",name:"Casa"},{id:"energia",name:"Luce e gas"}] as const;
 type RadarEvent = {
   id: string; tipo: string; titolo: string; messaggio: string;
   valore_precedente: Record<string, unknown> | null;
@@ -36,7 +37,9 @@ const money = (value: unknown) => typeof value === "number"
   : null;
 
 export default function RadarConsole({ services }: { services: Service[] }) {
-  const [category, setCategory] = useState<string>(services[0]?.categoria ?? "sanita");\n  const categoryServices = services.filter((service) => service.categoria === category);\n  const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
+  const [category, setCategory] = useState<string>(services[0]?.categoria ?? "sanita");
+  const categoryServices = services.filter((service) => service.categoria === category);
+  const [serviceId, setServiceId] = useState(services[0]?.id ?? "");
   const [city, setCity] = useState("Torino");
   const [province, setProvince] = useState("TO");
   const [maxPrice, setMaxPrice] = useState("");
@@ -147,7 +150,8 @@ export default function RadarConsole({ services }: { services: Service[] }) {
     setMessage("Codice copiato.");
   }
 
-  const selectedService = services.find((service) => service.id === monitor?.servizio_id);\n  function changeCategory(value: string) { setCategory(value); setServiceId(services.find((service) => service.categoria === value)?.id ?? ""); }
+  const selectedService = services.find((service) => service.id === monitor?.servizio_id);
+  function changeCategory(value: string) { setCategory(value); setServiceId(services.find((service) => service.categoria === value)?.id ?? ""); }
 
   return (
     <div className="space-y-7">
