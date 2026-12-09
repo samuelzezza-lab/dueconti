@@ -2,10 +2,11 @@
 import {useMemo,useState} from "react";
 import {CATALOGO_PRESTAZIONI} from "@/config/catalogo-prestazioni";
 type Props={regione?:string;comune?:string;showTitle?:boolean};
+const EXTRA_ALIASES:Record<string,string[]>={"rmn-encefalo-colonna":["rmn","risonanza"],"tac-torace-addome":["tac","tc"],"cardiologia-prima-visita-ecg":["ecg","elettrocardiogramma"],"gastroenterologia-gastroscopia":["egds"],"ecografia-addome-completo":["eco addome"],"psichiatria-prima-visita":["psichiatra"]};
 const norm=(s:string)=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
 export default function SearchPrestazioni({regione="Piemonte",comune="Torino",showTitle=true}:Props){
  const [query,setQuery]=useState("");
- const results=useMemo(()=>{const q=norm(query);if(!q)return [];return CATALOGO_PRESTAZIONI.map(p=>({p,score:[p.nome,...p.alias,p.branca,p.codiceNomenclatore||""].some(x=>norm(x)===q)?0:[p.nome,...p.alias,p.branca].some(x=>norm(x).startsWith(q))?1:[p.nome,...p.alias,p.branca].some(x=>norm(x).includes(q))?2:9})).filter(x=>x.score<9).sort((a,b)=>a.score-b.score||a.p.nome.localeCompare(b.p.nome,"it")).slice(0,8).map(x=>x.p)},[query]);
+ const results=useMemo(()=>{const q=norm(query);if(!q)return [];return CATALOGO_PRESTAZIONI.map(p=>({p,score:[p.nome,...p.alias,...(EXTRA_ALIASES[p.slug]||[]),p.branca,p.codiceNomenclatore||""].some(x=>norm(x)===q)?0:[p.nome,...p.alias,...(EXTRA_ALIASES[p.slug]||[]),p.branca].some(x=>norm(x).startsWith(q))?1:[p.nome,...p.alias,p.branca].some(x=>norm(x).includes(q))?2:9})).filter(x=>x.score<9).sort((a,b)=>a.score-b.score||a.p.nome.localeCompare(b.p.nome,"it")).slice(0,8).map(x=>x.p)},[query]);
  return <section className="panel p-5 sm:p-6" aria-label="Ricerca prestazioni sanitarie">
  {showTitle&&<><p className="eyebrow">Ricerca intelligente</p><h2 className="mt-2 text-xl font-extrabold">Trova una visita o un esame</h2></>}
  <label htmlFor="ricerca-prestazioni" className="mt-4 block text-sm font-bold">Nome, sigla o sinonimo</label>
