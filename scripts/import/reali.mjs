@@ -8,6 +8,9 @@ const tasks=[
  ["RADAR_SOURCE_ISTAT_ID","data/reali/istat_nidi_2023_2024.csv"]
 ];
 const dry=process.argv.includes("--dry-run");
+const download=spawn(process.execPath,[resolve(root,"scripts/import/download-reali.mjs")],{cwd:root,stdio:"inherit",env:process.env});
+const downloadCode=await new Promise((ok,fail)=>{download.on("error",fail);download.on("exit",v=>ok(v??1));});
+if(downloadCode!==0)throw new Error("Download dei file ufficiali non completato: nessun CSV è stato importato.");
 for(const [sourceEnv,file] of tasks){
  const sourceId=process.env[sourceEnv];
  if(!sourceId)throw new Error(`Variabile ${sourceEnv} mancante: registra prima la fonte verificata in Supabase e copia il suo ID.`);
