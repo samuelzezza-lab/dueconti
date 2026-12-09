@@ -18,12 +18,31 @@ async function authorize(req:Request){
  return (await sha256(token))===data.token_hash;
 }
 async function fetchOverpass(query:string){
- const r=await fetch("https://ovp.dresel.systems/api/interpreter",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded","user-agent":UA},body:new URLSearchParams({data:query}),signal:AbortSignal.timeout(120000)});
- if(!r.ok)throw new Error("Overpass HTTP "+r.status);
- const raw=await r.text();
- let payload:{elements?:Array<{type:string;id:number;lat?:number;lon?:number;center?:{lat:number;lon:number};tags?:Record<string,string>}>};
- try{payload=JSON.parse(raw);}catch{throw new Error("Overpass non ha restituito JSON: "+raw.slice(0,700));}
- return payload.elements||[];
+ let lastError="errore sconosciuto";
+ for(let attempt=0;attempt<4;attempt++){
+  try{
+   const r=await fetch("https://ovp.dresel.systems/api/interpreter",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded","user-agent":UA},body:new URLSearchParams({data:query}),signal:AbortSignal.timeout(120000)});
+   const raw=await r.text();
+   if(!r.ok){
+    lastError="Overpass HTTP "+r.status+": "+raw.slice(0,500);
+    if([429,502,503,504].includes(r.status)){await wait(8000*(attempt+1));continue;}
+    throw new Error(lastError);
+   }
+   try{
+    const payload=JSON.parse(raw) as {elements?:Array<{type:string;id:number;lat?:number;lon?:number;center?:{lat:number;lon:number};tags?:Record<string,string>}>};
+    return payload.elements||[];
+   }catch{
+    lastError="Overpass non JSON: "+raw.slice(0,500);
+    if(raw.includes("duplicate_query")||raw.includes("currently")||raw.includes("dispatcher")){await wait(10000*(attempt+1));continue;}
+    throw new Error(lastError);
+   }
+  }catch(error){
+   lastError=error instanceof Error?error.message:String(error);
+   if(attempt<3&&(lastError.includes("connection closed")||lastError.includes("timed out")||lastError.includes("duplicate_query"))){await wait(10000*(attempt+1));continue;}
+   throw new Error(lastError);
+  }
+ }
+ throw new Error(lastError);
 }
 async function queryCity(city:typeof CITIES[number]){
  const name=city.nome.replace(/"/g,'\\"');
@@ -128,7 +147,7 @@ async function discoverOperators(batchSize:number){
    }
    processed++;
   }catch(e){failures.push(city.nome+": "+(e instanceof Error?e.message:String(e)));}
-  await wait(1500);
+  await wait(3000);
  }
  const firstFailed=cities.find(city=>failures.some(message=>message.startsWith(city.nome+":")));
  const next=firstFailed?firstFailed.rank:((start-1+batchSize)%CITIES.length)+1;
