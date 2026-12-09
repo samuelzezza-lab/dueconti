@@ -24,8 +24,9 @@ function parseCsv(text){
   const row=Object.fromEntries(headers.map((h,i)=>[h,values[i]??""]));
   let payload;try{payload=JSON.parse(row.payload_json);}catch{throw new Error("payload_json non valido alla riga "+(index+2));}
   if(!row.entity_key||!row.periodo_riferimento||!row.fonte_url.startsWith("https://"))throw new Error("Campi obbligatori o URL HTTPS mancanti alla riga "+(index+2));
-  if(!["tempi_attesa","tariffe_ssn","prezzi_privati","indicatori","strutture","diritti","conti_bancari"].includes(row.target_table))throw new Error("target_table non ammesso alla riga "+(index+2));
+  if(!["prestazioni","tempi_attesa","tariffe_ssn","prezzi_privati","indicatori","strutture","diritti","conti_bancari"].includes(row.target_table))throw new Error("target_table non ammesso alla riga "+(index+2));
   if(!["ufficiale","stimata","segnalata_utenti"].includes(row.affidabilita))throw new Error("affidabilita non valida alla riga "+(index+2));
+  if(row.target_table==="prestazioni"&&(!String(payload.nome||"").trim()||!["visita","esame"].includes(String(payload.tipo))||row.affidabilita!=="ufficiale"))throw new Error("Prestazione: nome, tipo e fonte ufficiale obbligatori alla riga "+(index+2));
   if(row.target_table==="tempi_attesa"&&(!["U","B","D","P"].includes(String(payload.classe))||!["ex_ante","ex_post"].includes(String(payload.tipo_rilevazione))))throw new Error("Tempi di attesa: classe e tipo rilevazione obbligatori alla riga "+(index+2));
   if(row.target_table==="prezzi_privati"&&row.affidabilita!=="ufficiale")throw new Error("Prezzi privati: ammessi solo listini ufficiali verificati alla riga "+(index+2));
   if(row.target_table==="indicatori"){

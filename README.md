@@ -11,8 +11,8 @@ Applicare le migrazioni 001, 002, 003, 004, 005, 006 e 007 in ordine. La migrazi
 Dopo le migrazioni, nella dashboard Supabase verificare che lo schema public esponga tramite Data API solo gli oggetti necessari al server: fonti, import_batch, watcher_latest e la funzione RPC apply_watch_snapshot. Le tabelle nuove non vengono esposte automaticamente sui progetti creati/aggiornati secondo le regole Data API introdotte nel 2026. Non esporre SUPABASE_SERVICE_ROLE_KEY al browser.
 
 ## Connettori
-Sono predisposti i moduli AGENAS/PNLA-PNE, open data regionali, Ministero della Salute, listini diretti delle strutture private e tariffari ALPI delle Aziende Sanitarie, INPS, ISTAT, Giustizia e Banca d'Italia. CNDCEC resta on-demand: niente dump massivi dell'albo.
-Per i tariffari ALPI il dominio viene autorizzato solo dal record fonte verificato in Supabase; per i listini privati restano attive le allowlist dei gruppi sanitari indicati. Gli endpoint non sono precompilati: i siti istituzionali indicati non sono necessariamente feed/API. Configurare solo URL diretti CSV/JSON dopo verifica di licenza, robots.txt, formato e mappatura.
+Sono predisposti i moduli AGENAS/PNLA-PNE, open data regionali, Ministero della Salute, listini diretti delle strutture private, INPS, ISTAT, Giustizia e Banca d'Italia. CNDCEC resta on-demand: niente dump massivi dell'albo.
+Gli endpoint non sono precompilati: i siti istituzionali indicati non sono necessariamente feed/API. Configurare solo URL diretti CSV/JSON dopo verifica di licenza, robots.txt, formato e mappatura.
 
 Ogni feed usa record normalizzati con entity_key, target_table, payload, affidabilita, fonte_url e periodo_riferimento. L'etichetta ufficiale è riservata a fonti registrate e verificate. Stime e segnalazioni restano distinte. I dati per tribunali devono conservare la formula disposition time e la nota che è una stima; i dati nido devono dichiarare l'anno educativo; i dati PS sono indicatori ufficiali per struttura, senza classifiche qualitative.
 

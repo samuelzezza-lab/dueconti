@@ -1,10 +1,11 @@
 import {describe,it,expect} from "vitest";
 import {parseOfficialFeed} from "../src/lib/watchers/feed";
 import type {WatcherDefinition} from "../src/lib/watchers/types";
-const base:WatcherDefinition={key:"agenas",label:"AGENAS",allowedHosts:["agenas.gov.it"],allowedTargets:["tempi_attesa","indicatori"],envUrl:"URL",envSourceId:"ID"};
+const base:WatcherDefinition={key:"agenas",label:"AGENAS",allowedHosts:["agenas.gov.it"],allowedTargets:["prestazioni","tempi_attesa","indicatori"],envUrl:"URL",envSourceId:"ID"};
 const good=[{entity_key:"prest-1|Piemonte|B|2026-Q3",target_table:"tempi_attesa",payload:{classe:"B",tipo_rilevazione:"ex_ante",mediana_giorni:14,p75_giorni:20},affidabilita:"ufficiale",fonte_url:"https://agenas.gov.it/dataset.csv",periodo_riferimento:"2026-Q3"}];
 describe("Radar Watchdog feed validation",()=>{
  it("accepts a normalized HTTPS waiting-time record with explicit measurement type",()=>{expect(parseOfficialFeed(JSON.stringify(good),"application/json",base)).toHaveLength(1);});
+ it("accepts a nomenclatore prestation with its required type and name",()=>{const r={entity_key:"DEMO-TEST",target_table:"prestazioni",payload:{nome:"Visita cardiologica",tipo:"visita",codice_nomenclatore:"A001"},affidabilita:"ufficiale",fonte_url:"https://agenas.gov.it/nomenclatore.csv",periodo_riferimento:"2026"};expect(parseOfficialFeed(JSON.stringify([r]),"application/json",base)).toHaveLength(1);});
  it("rejects a record with an unapproved target table",()=>{expect(()=>parseOfficialFeed(JSON.stringify([{...good[0],target_table:"conti_bancari"}]),"application/json",base)).toThrow();});
  it("rejects source URLs outside the official allowlist",()=>{expect(()=>parseOfficialFeed(JSON.stringify([{...good[0],fonte_url:"https://example.org/data.csv"}]),"application/json",base)).toThrow();});
  it("rejects waiting data without ex-ante/ex-post classification",()=>{expect(()=>parseOfficialFeed(JSON.stringify([{...good[0],payload:{classe:"B",mediana_giorni:14}}]),"application/json",base)).toThrow();});

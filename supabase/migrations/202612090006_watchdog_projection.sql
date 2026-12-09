@@ -1,4 +1,10 @@
 -- Materializza gli snapshot nelle tabelle pubbliche, mantenendo versioni precedenti.
+alter table public.prestazioni add column if not exists fonte_id uuid references public.fonti(id);
+alter table public.prestazioni add column if not exists checksum text;
+alter table public.prestazioni add column if not exists validita_da timestamptz not null default now();
+alter table public.prestazioni add column if not exists validita_a timestamptz;
+alter table public.watcher_snapshots drop constraint if exists watcher_snapshots_target_table_check;
+alter table public.watcher_snapshots add constraint watcher_snapshots_target_table_check check(target_table in('prestazioni','tempi_attesa','tariffe_ssn','prezzi_privati','indicatori','strutture','diritti','conti_bancari'));
 alter table public.watcher_snapshots add column if not exists projection_id uuid;
 alter table public.tempi_attesa add column if not exists checksum text;
 alter table public.tempi_attesa add column if not exists validita_da timestamptz not null default now();
@@ -47,7 +53,7 @@ begin
  for rec in select value from jsonb_array_elements(p_records) loop
   target:=rec->>'target_table'; entity:=rec->>'entity_key'; checksum_value:=lower(rec->>'checksum');
   source_url:=rec->>'fonte_url'; reliability:=rec->>'affidabilita'; period_value:=rec->>'periodo_riferimento'; payload_value:=rec->'payload';
-  if coalesce(target,'') not in('tempi_attesa','tariffe_ssn','prezzi_privati','indicatori','strutture','diritti','conti_bancari')
+  if coalesce(target,'') not in('prestazioni','tempi_attesa','tariffe_ssn','prezzi_privati','indicatori','strutture','diritti','conti_bancari')
    or coalesce(entity,'')='' or jsonb_typeof(payload_value)<>'object'
    or checksum_value !~ '^[a-f0-9]{64}$' or reliability not in('ufficiale','stimata','segnalata_utenti')
    or coalesce(period_value,'')='' or coalesce(source_url,'') !~ '^https://' then raise exception 'Record non valido o incompleto'; end if;
@@ -58,7 +64,7 @@ begin
   if target='indicatori' and (lower(coalesce(payload_value->>'categoria','')) like '%nido%' or lower(coalesce(payload_value->>'categoria','')) like '%prima_infanzia%') and period_value not ilike '%anno educativo%' then raise exception 'Gli indicatori nido devono dichiarare l''anno educativo'; end if;
   if target='indicatori' and (lower(coalesce(payload_value->>'categoria','')) like '%giustizia%' or lower(coalesce(payload_value->>'categoria','')) like '%tribunal%') and lower(coalesce(payload_value->>'indicatore','')) like '%disposition time%' and (position('(pendenti / definiti) * 365' in lower(coalesce(payload_value->>'nota_metodologica','')))=0 or position('stima' in lower(coalesce(payload_value->>'nota_metodologica','')))=0 or position('non la durata media effettiva' in lower(coalesce(payload_value->>'nota_metodologica','')))=0) then raise exception 'Disposition Time: formula e nota metodologica obbligatorie'; end if;
   if target='indicatori' and (lower(coalesce(payload_value->>'categoria','')) like '%pronto%' or lower(coalesce(payload_value->>'indicatore','')) like '%pronto soccorso%') and (coalesce(payload_value->>'territorio_tipo','')<>'struttura' or coalesce(payload_value->>'ranking','false')='true') then raise exception 'Pronto soccorso: solo indicatori per struttura, senza ranking'; end if;
-  if target in('tariffe_ssn','diritti','conti_bancari','strutture','prezzi_privati') and reliability<>'ufficiale' then raise exception 'Questa tabella richiede una fonte ufficiale verificata'; end if;
+  if target in('prestazioni','tariffe_ssn','diritti','conti_bancari','strutture','prezzi_privati') and reliability<>'ufficiale' then raise exception 'Questa tabella richiede una fonte ufficiale verificata'; end if;
   select * into old_row from public.watcher_snapshots where fonte_id=p_source_id and target_table=target and entity_key=entity and validita_a is null for update;
   had_old:=found;
   if had_old and old_row.checksum=checksum_value then continue; end if;
@@ -87,7 +93,10 @@ begin
    update public.watcher_snapshots set validita_a=now() where id=old_row.id;
   end if;
   projection:=null;
-  if target='indicatori' then
+  if target='prestazioni' then
+   insert into public.prestazioni(codice_nomenclatore,nome,tipo,branca,attivo,fonte_id,fonte_url,checksum,validita_da)
+   values(payload_value->>'codice_nomenclatore',payload_value->>'nome',payload_value->>'tipo',payload_value->>'branca',coalesce((payload_value->>'attivo')::boolean,true),p_source_id,source_url,checksum_value,now()) returning id into projection;
+  elsif target='indicatori' then
    insert into public.indicatori(categoria,ente,territorio_tipo,territorio,indicatore,valore,unita,periodo_riferimento,aggiornato_il,fonte_nome,fonte_url,fonte_id,affidabilita,nota_metodologica,valore_nazionale,checksum,validita_da)
    values(payload_value->>'categoria',coalesce(payload_value->>'ente',source_row.ente),payload_value->>'territorio_tipo',payload_value->>'territorio',payload_value->>'indicatore',nullif(payload_value->>'valore','')::numeric,payload_value->>'unita',period_value,coalesce(nullif(payload_value->>'aggiornato_il','')::date,current_date),source_row.ente,source_url,p_source_id,reliability,payload_value->>'nota_metodologica',nullif(payload_value->>'valore_nazionale','')::numeric,checksum_value,now()) returning id into projection;
   elsif target='tempi_attesa' then

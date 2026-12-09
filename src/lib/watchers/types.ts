@@ -1,5 +1,5 @@
 import { z } from "zod";
-export const targetTableSchema=z.enum(["tempi_attesa","tariffe_ssn","prezzi_privati","indicatori","strutture","diritti","conti_bancari"]);
+export const targetTableSchema=z.enum(["prestazioni","tempi_attesa","tariffe_ssn","prezzi_privati","indicatori","strutture","diritti","conti_bancari"]);
 export const reliabilitySchema=z.enum(["ufficiale","stimata","segnalata_utenti"]);
 export const observationSchema=z.object({
  entity_key:z.string().trim().min(1).max(300),
