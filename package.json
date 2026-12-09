@@ -1,9 +1,0 @@
-{
-  "name": "risparmio-subito-italia",
-  "version": "1.0.0",
-  "private": true,
-  "description": "Risparmio Subito Italia — applicazione statica di simulazione del risparmio per il 2026",
-  "scripts": {
-    "build": "node .github/scripts/validate-static.mjs && node --check worker.js && node --check .github/scripts/aggiorna_dati.mjs"
-  }
-}

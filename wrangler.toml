@@ -1,8 +1,0 @@
-name = "fudget"
-main = "worker.js"
-compatibility_date = "2026-12-07"
-
-[assets]
-directory = "./public/"
-binding = "ASSETS"
-run_worker_first = true
