@@ -55,9 +55,9 @@ async function queryCity(city:typeof CITIES[number]){
   'nwr["craft"~"^(car_repair|plumber|electrician|roofer|carpenter|painter|hvac)$"]',
   'nwr["office"="energy_supplier"]'
  ];
- const areaQuery='[out:json][timeout:90]; rel["boundary"="administrative"]["admin_level"="8"]["name"="'+name+'"]->.city; .city map_to_area->.searchArea; (.city;'+selectors.map(s=>s+'(area.searchArea);').join('')+'); out center tags;';
+ const areaQuery='[out:json][timeout:90]; rel["boundary"="administrative"]["admin_level"~"^(6|7|8)$"]["name"="'+name+'"]->.city; .city map_to_area->.searchArea; (.city;'+selectors.map(s=>s+'(area.searchArea);').join('')+'); out center tags;';
  let elements=await fetchOverpass(areaQuery);
- let boundary=elements.find(el=>el.type==="relation"&&el.tags?.boundary==="administrative"&&el.tags?.admin_level==="8");
+ let boundary=elements.find(el=>el.type==="relation"&&el.tags?.boundary==="administrative"&&["6","7","8"].includes(el.tags?.admin_level||""));
  let center=boundary?.center||null;
  let scope="municipal_area";
  if(!boundary||!center){
