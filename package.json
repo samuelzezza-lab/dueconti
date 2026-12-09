@@ -11,7 +11,8 @@
     "download:reali": "node scripts/import/download-reali.mjs",
     "import:reali": "node scripts/import/reali.mjs",
     "sync:copertura-comuni": "tsx scripts/import/aggiorna-copertura-comuni.ts",
-    "import:tariffe-citta": "tsx scripts/import/tariffe-citta.ts"
+    "import:tariffe-citta": "tsx scripts/import/tariffe-citta.ts",
+    "seed:prestazioni": "tsx scripts/import/seed-prestazioni.ts"
   },
   "dependencies": {
     "next": "16.5.1",
