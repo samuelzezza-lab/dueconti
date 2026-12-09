@@ -1,9 +1,17 @@
 import RadarConsole from "@/components/radar-console";
 
-export const metadata = {
-  title: "Radar Italia — confronta e monitora servizi",
-  description: "Monitora prezzi e disponibilità verificabili in sei categorie: sanità, dentisti, veterinari, auto, casa e luce e gas.",
-};
+import type { Metadata } from "next";
+
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ categoria?: string | string[] }> }): Promise<Metadata> {
+  const { categoria } = await searchParams;
+  const hasCategoryFilter = Boolean(categoria);
+  return {
+    title: "Monitora prezzi e disponibilità",
+    description: "Imposta un servizio e una zona: il Radar controlla fonti autorizzate e ti avvisa quando rileva variazioni verificabili.",
+    alternates: { canonical: "/radar" },
+    ...(hasCategoryFilter ? { robots: { index: false, follow: true } } : { robots: { index: true, follow: true } }),
+  };
+}
 
 type Service = { id: string; nome: string; categoria: string; numero_operatori: number; numero_prezzi: number };
 
