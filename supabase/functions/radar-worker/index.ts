@@ -107,6 +107,31 @@ Deno.serve(async (req: Request) => {
           });
           if (!error) inserted++;
         }
+
+        const slotStart = readPath(item, String(map.slot_inizio ?? ""));
+        const slotKeyValue = readPath(item, String(map.slot_id ?? ""));
+        if (autoVerify && config.disponibilita_reale_confermata === true &&
+            typeof slotStart === "string" && !Number.isNaN(Date.parse(slotStart))) {
+          const slotKey = typeof slotKeyValue === "string" && slotKeyValue.trim()
+            ? slotKeyValue.trim().slice(0, 180)
+            : new Date(slotStart).toISOString();
+          const rawStatus = String(readPath(item, String(map.slot_stato ?? "")) ?? "disponibile").toLowerCase();
+          const slotStatus = ["prenotato","booked","reserved","occupato"].includes(rawStatus) ? "prenotato"
+            : ["annullato","annullata","cancelled","canceled"].includes(rawStatus) ? "annullato"
+            : ["scaduto","expired"].includes(rawStatus) ? "scaduto" : "disponibile";
+          const slotEnd = readPath(item, String(map.slot_fine ?? ""));
+          const { error } = await db.from("radar_slot").upsert({
+            operatore_servizio_id: serviceId,
+            fonte_id: source.fonte_id,
+            chiave_slot_esterna: slotKey,
+            inizio_il: new Date(slotStart).toISOString(),
+            fine_il: typeof slotEnd === "string" && !Number.isNaN(Date.parse(slotEnd)) ? new Date(slotEnd).toISOString() : null,
+            stato: slotStatus,
+            verificato_il: new Date().toISOString(),
+            fonte_url: feedUrl,
+          }, { onConflict: "operatore_servizio_id,chiave_slot_esterna" });
+          if (!error) inserted++;
+        }
       }
       await db.from("radar_fonti").update({ ultimo_esito: "completato", ultimo_errore: null }).eq("id", source.id);
     } catch (e) {
