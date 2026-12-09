@@ -7,7 +7,7 @@
 `src/config/catalogo-prestazioni.ts` contiene 27 voci canoniche, alias normalizzati e codici nomenclatore. Un codice è marcato `codiceVerificato=true` solo se controllato in fonte istituzionale; le voci composte o non risolte hanno codice null/non verificato e non devono essere pubblicate come codice ufficiale. La prima visita e il controllo sono prestazioni distinte.
 
 ## Import listini
-Copia il template `data/reali/tariffe-citta.template.csv` in `data/reali/tariffe-citta.csv`. Una riga rappresenta un prezzo singolo di una struttura per una prestazione. Non inserire min/mediana/max a mano: sono statistiche derivate dai singoli prezzi verificati raggruppati per comune e prestazione. Compilare solo dopo controllo manuale del documento ufficiale e SHA-256.
+Copia il template `data/reali/tariffe-citta.template.csv` in `data/reali/tariffe-citta.csv`. Una riga rappresenta un prezzo singolo di una struttura per una prestazione e deve indicare `regime=privato` oppure `regime=alpi`. I due regimi sono aggregati e visualizzati separatamente. Non inserire min/mediana/max a mano: sono statistiche derivate dai singoli prezzi verificati raggruppati per comune e prestazione. Compilare solo dopo controllo manuale del documento ufficiale e SHA-256.
 ```bash
 npm run import:tariffe-citta -- --dry-run
 npm run import:tariffe-citta
