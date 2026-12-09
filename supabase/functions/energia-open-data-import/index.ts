@@ -82,7 +82,7 @@ function normalizeOffer(xml:string,commodity:"E"|"G"|"D",sourceDate:string,sourc
     condizioni:allBlocks(xml,"CondizioniContrattuali").map(x=>({tipologia:value(x,"TIPOLOGIA_CONDIZIONE"),descrizione:value(x,"DESCRIZIONE"),limitante:value(x,"LIMITANTE")==="01"})),
     sconti:allBlocks(xml,"Sconto").map(x=>({nome:value(x,"NOME"),descrizione:value(x,"DESCRIZIONE"),validita:value(x,"VALIDITA"),condizioni:allBlocks(x,"Condizione").map(c=>({codice:value(c,"CONDIZIONE_APPLICAZIONE"),descrizione:value(c,"DESCRIZIONE_CONDIZIONE")}))})),
     contatti:{telefono:value(contacts,"TELEFONO"),sito:value(contacts,"URL_SITO_VENDITORE"),pagina_offerta:value(contacts,"URL_OFFERTA")},
-    data_fonte:sourceDate,fonte_url:sourceUrl,checksum_file:checksum,fonte_id:source.id
+    data_fonte:sourceDate,fonte_url:sourceUrl,checksum_file:checksum,fonte_id:sourceId
   };
 }
 async function fetchFile(url:string):Promise<{text:string;bytes:Uint8Array}> {
