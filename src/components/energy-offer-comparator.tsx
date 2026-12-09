@@ -19,6 +19,8 @@ export default function EnergyOfferComparator({ offers }: { offers: EnergyOfferD
     .sort((a,b) => a.estimate && b.estimate ? a.estimate.annualTotal-b.estimate.annualTotal : a.estimate ? -1 : b.estimate ? 1 : (a.offer.nome_offerta ?? "").localeCompare(b.offer.nome_offerta ?? "", "it")),
   [offers,commodity,kwhValue,smcValue,validKwh,validSmc]);
 
+  const visibleResults = results.slice(0,30);
+
   return <section className="mt-5 space-y-5">
     <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
       <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="eyebrow">Confronto energia</p><h3 className="mt-1 text-lg font-extrabold">Stima la parte vendita in base ai tuoi consumi</h3></div><span className="text-xs font-bold text-blue-800">Dati ARERA · aggiornamento giornaliero</span></div>
@@ -35,9 +37,9 @@ export default function EnergyOfferComparator({ offers }: { offers: EnergyOfferD
       </div>
       <p className="mt-3 text-xs leading-5 text-slate-600">La stima è disponibile solo per offerte fisse monorarie con componenti complete. Considera quota fissa e prezzo energia dichiarati dal venditore; esclude trasporto, oneri di sistema, imposte, IVA, sconti condizionati e costi una tantum. Non è la bolletta completa né la spesa annua ufficiale ARERA.</p>
     </div>
-    <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-slate-600">{results.length} offerte mostrate · le stime disponibili sono ordinate dal costo minore</p><p className="text-xs text-slate-500">Fonte: Portale Offerte — CC-BY 4.0</p></div>
+    <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-slate-600">{results.length} offerte caricate · mostro le prime {visibleResults.length}; le stime disponibili sono ordinate dal costo minore</p><p className="text-xs text-slate-500">Fonte: Portale Offerte — CC-BY 4.0</p></div>
     <div className="grid gap-3 md:grid-cols-2">
-      {results.map(({offer,estimate})=><article key={offer.commodity+"-"+offer.codice_offerta+"-"+offer.partita_iva_venditore} className="panel p-5">
+      {visibleResults.map(({offer,estimate})=><article key={offer.commodity+"-"+offer.codice_offerta+"-"+offer.partita_iva_venditore} className="panel p-5">
         <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-wider text-slate-500">{commodityLabel(offer.commodity)} · {typeLabel(offer.tipo_prezzo)}</p><h4 className="mt-1 font-extrabold text-slate-900">{offer.nome_offerta || "Offerta senza nome"}</h4></div><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-800">ARERA Open Data</span></div>
         {estimate && <div className="mt-4 rounded-xl bg-emerald-50 p-4"><p className="text-xs font-bold text-emerald-800">Parte vendita annua stimata</p><p className="mt-1 text-2xl font-black text-emerald-950">{euro(estimate.annualTotal)}</p><p className="mt-1 text-xs text-emerald-800">Quota fissa {euro(estimate.annualFixed)} + quota consumi {euro(estimate.variableCost)}</p></div>}
         {!estimate && <p className="mt-4 rounded-xl bg-slate-50 p-3 text-sm text-slate-600">{offer.tipo_prezzo === "02" ? "Offerta variabile: servono indice e parametri storici per una stima attendibile." : "Stima non disponibile: offerta dual, multi-fascia, a scaglioni o con componenti non confrontabili col profilo semplificato."}</p>}
