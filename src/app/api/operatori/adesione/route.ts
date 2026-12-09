@@ -45,7 +45,7 @@ export async function POST(request: NextRequest) {
     const email = data.email.toLowerCase();
     const recentUrl = new URL(base + "/rest/v1/richieste_adesione_operatori");
     recentUrl.searchParams.set("select","id");
-    recentUrl.searchParams.set("email","ilike."+email);
+    recentUrl.searchParams.set("email","eq."+email);
     recentUrl.searchParams.set("created_at","gt."+new Date(Date.now()-10*60*1000).toISOString());
     recentUrl.searchParams.set("limit","1");
     const headers = {apikey:key,authorization:"Bearer "+key};
@@ -53,7 +53,7 @@ export async function POST(request: NextRequest) {
     if (!recent.ok) throw new Error("Impossibile verificare il limite di invio.");
     if ((await recent.json() as unknown[]).length) return NextResponse.json({error:"Hai già inviato una candidatura con questa email. Attendi qualche minuto prima di riprovare."},{status:429});
 
-    const insert = await fetch(base + "/rest/v1/richieste_adesione_operatori",{
+    const { fax: _honeypot, ...submission } = data;\n    const insert = await fetch(base + "/rest/v1/richieste_adesione_operatori",{
       method:"POST",
       headers:{...headers,"content-type":"application/json",prefer:"return=minimal"},
       body:JSON.stringify({
