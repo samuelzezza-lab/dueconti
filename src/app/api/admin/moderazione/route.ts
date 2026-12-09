@@ -22,7 +22,7 @@ export async function POST(req:NextRequest){
  try{
   const form=await req.formData();const id=String(form.get("id")||"");const action=String(form.get("action")||"");
   if(!uuid.test(id)||!["approva","scarta"].includes(action))return NextResponse.json({error:"Richiesta non valida"},{status:400});
-  const result=await rest("rpc/moderate_price_report","POST",{p_report_id:id,p_action:action});
+  await rest("rpc/moderate_price_report","POST",{p_report_id:id,p_action:action});
   const base=process.env.NEXT_PUBLIC_SITE_URL||"";
   if(action==="approva"&&base&&process.env.REVALIDATE_SECRET)await fetch(base+"/api/revalidate",{method:"POST",headers:{authorization:"Bearer "+process.env.REVALIDATE_SECRET}});
   return NextResponse.redirect(new URL("/admin/moderazione?esito="+action,req.url),303);
