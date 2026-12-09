@@ -17,7 +17,7 @@ npm run deploy
 Configurazione: `wrangler.toml`, `open-next.config.ts`. Il workflow CI esegue typecheck, test, build Next.js e build OpenNext.
 
 ## Supabase
-Usare un progetto Supabase dedicato Radar Italia; non riutilizzare i progetti di altri prodotti. Le migration in `supabase/migrations` vanno applicate in ordine (001–021). Le chiavi service-role e ADMIN_SECRET restano esclusivamente server-side. Consultare `docs/ATTIVAZIONE-SUPABASE-CLOUDFLARE.md`.
+Usare un progetto Supabase dedicato Radar Italia; non riutilizzare i progetti di altri prodotti. Le migration in `supabase/migrations` vanno applicate in ordine (001–022). Le chiavi service-role e ADMIN_SECRET restano esclusivamente server-side. Consultare `docs/ATTIVAZIONE-SUPABASE-CLOUDFLARE.md`.
 
 ## Watchdog
 Il workflow `.github/workflows/watchdog.yml` controlla fonti e dataset alle 04:00 e 14:00 UTC. Feed ufficiali e ID fonte vanno configurati solo dopo verifica di licenza, termini, URL e mapping. Le variazioni normative generano allerta per revisione umana; non cambiano automaticamente formule o tariffe.
