@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 
 const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://cetoufgylarhsvjbmbxb.supabase.co";
 const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
@@ -53,7 +54,6 @@ export default function FinanceDashboard() {
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [accounts, setAccounts] = useState<Account[]>([]);
-  const [memberships, setMemberships] = useState<Membership[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [budgets, setBudgets] = useState<Budget[]>([]);
@@ -110,10 +110,7 @@ export default function FinanceDashboard() {
     setError("");
     try {
       const active = await refreshSession(current);
-      const [accountRows, memberRows] = await Promise.all([
-        api<Account[]>("samuel_finance_accounts?select=*&order=created_at.asc", active),
-        api<Membership[]>("household_members?select=household_id,display_name,households(id,name,invite_code)&user_id=eq." + active.user.id, active)
-      ]);
+      const accountRows = await api<Account[]>("samuel_finance_accounts?select=*&order=created_at.asc", active);
       let nextAccounts = accountRows || [];
       let personal = nextAccounts.find(item => item.account_type === "personal");
       if (!personal) {
@@ -125,7 +122,6 @@ export default function FinanceDashboard() {
         nextAccounts = [...nextAccounts, personal];
       }
       setAccounts(nextAccounts);
-      setMemberships(memberRows || []);
       setSelectedId(old => nextAccounts.some(item => item.id === old) ? old : personal!.id);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Non riesco a caricare le finanze.");
@@ -193,9 +189,9 @@ export default function FinanceDashboard() {
     if (!session || !selected || numberValue(amount) <= 0 || !description.trim()) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      const body = { account_id: selected.id, created_by: session.user.id, transaction_type: transactionType, amount: numberValue(amount), category, description: description.trim(), occurred_on: occurredOn, notes: notes.trim() || null };
+      const body = { account_id: selected.id, transaction_type: transactionType, amount: numberValue(amount), category, description: description.trim(), occurred_on: occurredOn, notes: notes.trim() || null };
       if (editingId) await api("samuel_finance_transactions?id=eq." + editingId, session, { method: "PATCH", body: JSON.stringify(body) });
-      else await api("samuel_finance_transactions", session, { method: "POST", body: JSON.stringify(body) });
+      else await api("samuel_finance_transactions", session, { method: "POST", body: JSON.stringify({ ...body, created_by: session.user.id }) });
       setAmount(""); setDescription(""); setNotes(""); setEditingId(""); setOccurredOn(today()); setNotice("Movimento salvato.");
       await loadLedger(session, selected.id);
     } catch (e) { setError(e instanceof Error ? e.message : "Non riesco a salvare il movimento."); }
@@ -273,9 +269,9 @@ export default function FinanceDashboard() {
     try {
       const result = await api<any>("rpc/fuorisede_create_household", session, { method: "POST", body: JSON.stringify({ p_name: groupName.trim(), p_display_name: memberName.trim() }) });
       const household = Array.isArray(result) ? result[0] : result;
-      await api("samuel_finance_accounts", session, { method: "POST", body: JSON.stringify({ name: "Bilancio condiviso", owner_user_id: null, household_id: household.household_id, account_type: "shared", created_by: session.user.id }) });
+      const createdAccount = await api<Account[]>("samuel_finance_accounts?select=*", session, { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ name: groupName.trim() + " · Bilancio", owner_user_id: null, household_id: household.household_id, account_type: "shared", created_by: session.user.id }) });
       setInviteCode(String(household.invite_code)); setGroupName(""); setShowGroup(false); setNotice("Bilancio condiviso creato. Condividi il codice invito con gli altri membri.");
-      await loadAccounts(session);
+      await loadAccounts(session); if (createdAccount[0]) setSelectedId(createdAccount[0].id);
     } catch (e) { setError(e instanceof Error ? e.message : "Non riesco a creare il bilancio condiviso."); }
     finally { setBusy(false); }
   }
