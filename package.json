@@ -1,6 +1,6 @@
 {
-  "name": "margine-spend-intelligence",
-  "version": "0.1.0",
+  "name": "fuorisede-platform",
+  "version": "0.2.0",
   "private": true,
   "scripts": {
     "dev": "next dev",

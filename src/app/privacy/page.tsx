@@ -1,11 +1,5 @@
-import type { Metadata } from 'next';
-export const metadata: Metadata = { title: 'Privacy' };
+import type { Metadata } from "next";
+export const metadata: Metadata = { title: "Privacy e dati" };
 export default function PrivacyPage() {
-  return <main className="page-shell"><div className="container security-content">
-    <div className="page-head"><div className="section-kicker">INFORMAZIONI</div><h1>Privacy</h1><p>Informazioni sul prototipo Margine.</p></div>
-    <div className="security-callout"><b>Elaborazione locale:</b> i file CSV e XML selezionati vengono letti nel browser per la sessione corrente. Il prototipo non li invia a un servizio esterno e non li salva su un database.</div>
-    <h2>File e dati importati</h2><p>I dati importati restano nella memoria della pagina aperta. Chiudendo o ricaricando la pagina, l'analisi viene azzerata. Per prudenza, utilizza inizialmente copie anonimizzate o dati di prova e non caricare informazioni personali non necessarie.</p>
-    <h2>Servizi esterni</h2><p>Il prototipo non richiede account, credenziali ERP o chiavi API. L'hosting del sito è fornito tramite l'infrastruttura Cloudflare.</p>
-    <h2>Stato del progetto</h2><p>Questa è una versione dimostrativa in fase di validazione, non un servizio enterprise già certificato o pronto per la gestione di dati contabili riservati. Prima di un rilascio commerciale saranno pubblicate informazioni complete sul titolare, i contatti, le finalità e i tempi di conservazione.</p>
-  </div></main>;
+  return <main className="legal-page"><div><p>INFORMAZIONI</p><h1>Privacy e dati</h1><p>Fuorisede è attualmente una preview dimostrativa. Non è ancora attivo un account personale e i dati mostrati nelle schermate sono di esempio.</p><h2>Interazioni della preview</h2><p>Le selezioni effettuate nella lista della spesa, nel quiz e nel calcolatore delle spese sono gestite temporaneamente nel browser. Non vengono inviate a un database personale.</p><h2>Integrazioni</h2><p>Il collegamento a SMLQUIZ e alle funzioni di PrezzoSpesa non è ancora attivo. Prima di attivare account, sincronizzazione o servizi di terze parti verranno pubblicate informazioni complete sul titolare, le finalità, i fornitori, i tempi di conservazione e i diritti degli interessati.</p><h2>Contatti</h2><p>Questa pagina è provvisoria e sarà completata prima del lancio pubblico.</p></div></main>;
 }
