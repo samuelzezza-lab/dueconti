@@ -35,7 +35,7 @@ function getOffers(payload: unknown): Offer[] {
   return [];
 }
 
-export default function SpesaOffers({ city, onCityChange }: { city: string; onCityChange: (city: string) => void }) {
+export default function SpesaOffers({ city }: { city: string }) {
   const [query, setQuery] = useState("");
   const [submittedQuery, setSubmittedQuery] = useState("");
   const [sort, setSort] = useState("price");
@@ -44,7 +44,6 @@ export default function SpesaOffers({ city, onCityChange }: { city: string; onCi
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [updatedAt, setUpdatedAt] = useState("");
-  const setCityFromSelect = onCityChange;
 
   const search = useCallback(async () => {
     setLoading(true);
