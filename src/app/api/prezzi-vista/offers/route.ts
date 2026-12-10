@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
   const requestedLimit = Number(incoming.get("limit") ?? "25");
   const limit = Number.isFinite(requestedLimit) ? Math.min(100, Math.max(1, Math.floor(requestedLimit))) : 25;
   const requestedSort = incoming.get("sort") ?? "price";
-  const sort = requestedSort === "nearest" ? "nearest" : "price";
+  const sort = ["nearest", "unit_price", "discount", "relevance"].includes(requestedSort) ? requestedSort : "price";
 
   if ((!city || city.toLocaleLowerCase("it-IT") === "italia") && !hasCoordinates) {
     return jsonError("Scegli prima uno dei comuni italiani per cercare le offerte nella tua zona.", 400);
