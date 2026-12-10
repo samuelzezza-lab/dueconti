@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 type Offer = Record<string, unknown>;
+const CART_KEY = "samuel-spesa-list-v1";
 type CartLine = { id: string; name: string; store: string; price: number | null; quantity: number };
 function firstValue(item: Offer, keys: string[]): unknown {
   for (const key of keys) { const value=item[key]; if(value!==undefined&&value!==null&&value!=="") return value; }
@@ -27,7 +28,7 @@ export default function SpesaOffers({city}:{city:string}) {
   const [sort,setSort]=useState("price"); const [radius,setRadius]=useState("5");
   const [offers,setOffers]=useState<Offer[]>([]); const [loading,setLoading]=useState(false);
   const [error,setError]=useState(""); const [updatedAt,setUpdatedAt]=useState("");
-  const [cart,setCart]=useState<CartLine[]>([]); const [showCart,setShowCart]=useState(false);
+  const [cart,setCart]=useState<CartLine[]>([]); const [cartReady,setCartReady]=useState(false); const [showCart,setShowCart]=useState(false);
   const search=useCallback(async()=>{
     setLoading(true);setError("");
     try{
