@@ -35,3 +35,6 @@
 @media(max-width:760px){.pv-heading{display:block}.pv-live{display:inline-flex;margin-top:12px}.pv-search{gap:7px}.pv-query{flex-basis:100%}.pv-filter{flex:1;padding:5px}.pv-search>button{flex:1}.pv-offer-grid{grid-template-columns:1fr}.pv-offer-card{padding:13px}.pv-heading h1{font-size:26px}}
 
 .pv-product-image{width:100%;height:118px;object-fit:contain;background:#f8faf7;border-radius:10px;margin-top:10px}.pv-condition{display:inline-block;margin:7px 5px 0 0;padding:5px 7px;border-radius:6px;background:#f1f5ee;color:#617563;font-size:8px}.pv-warning{background:#fff3e5;color:#97652e}
+
+.pv-heading-tools{display:flex;align-items:center;gap:9px}.pv-city-select{display:flex;flex-direction:column;gap:3px;background:#fff;border:1px solid #e8eee8;border-radius:10px;padding:7px 10px}.pv-city-select small{font-size:7px;letter-spacing:.1em;color:#93a095;font-weight:850}.pv-city-select select{border:0;background:transparent;color:#34483a;font-size:10px;font-weight:750;outline:0}.pv-results-head small{display:block}
+@media(max-width:760px){.pv-heading-tools{align-items:flex-start;flex-wrap:wrap}.pv-city-select{flex:1;min-width:120px}.pv-live{margin-top:0}}
