@@ -85,10 +85,10 @@ export default function SpesaOffers({ city, onCityChange }: { city: string; onCi
     <form className="pv-search" onSubmit={event => { event.preventDefault(); setSubmittedQuery(query); }}>
       <label className="pv-query"><span>⌕</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Cerca pasta, latte, caffè, detersivo..." aria-label="Cerca un prodotto"/></label>
       <label className="pv-filter"><small>RAGGIO</small><select value={radius} onChange={event => setRadius(event.target.value)}><option value="3">3 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="15">15 km</option></select></label>
-      <label className="pv-filter"><small>ORDINA</small><select value={sort} onChange={event => setSort(event.target.value)}><option value="price">Prezzo più basso</option><option value="nearest">Più vicino</option></select></label>
+      <label className="pv-filter"><small>ORDINA</small><select value={sort} onChange={event => setSort(event.target.value)}><option value="price">Prezzo più basso</option><option value="nearest" disabled={city === "Italia"}>Più vicino</option></select></label>
       <button type="submit" disabled={loading}>{loading ? "Cerco..." : "Cerca offerte"}</button>
     </form>
-    <div className="pv-results-head"><div><b>{loading ? "Sto cercando le offerte..." : countLabel}</b><small>Zona: {city === "Italia" ? "tutta Italia" : city} · entro {radius} km</small></div><a href="https://www.prezzinvista.it/offerte/" target="_blank" rel="noreferrer">Tutte le offerte ↗</a></div>
+    <div className="pv-results-head"><div><b>{loading ? "Sto cercando le offerte..." : countLabel}</b><small>Zona: {city === "Italia" ? "tutta Italia" : `${city} · entro ${radius} km` }</small></div><a href="https://www.prezzinvista.it/offerte/" target="_blank" rel="noreferrer">Tutte le offerte ↗</a></div>
     {error && <div className="pv-message pv-error">{error}<button onClick={() => void search()}>Riprova</button></div>}
     {!error && loading && <div className="pv-loading"><span/> Sto consultando i volantini di Prezzi in Vista…</div>}
     {!error && !loading && offers.length === 0 && <div className="pv-empty"><span>🛒</span><b>Nessuna offerta trovata</b><p>Prova un altro prodotto o amplia il raggio di ricerca. Non mostriamo prezzi inventati.</p></div>}
