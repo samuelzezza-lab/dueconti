@@ -1,104 +1,75 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
-type Post = {
-  id: number; name: string; handle: string; initials: string; color: string;
-  time: string; place: string; group: string; text: string; likes: number;
-  comments: number; tag: string; liked?: boolean;
-};
-
-const initialPosts: Post[] = [
-  { id: 1, name: "Giulia Bianchi", handle: "giulia.b", initials: "GB", color: "lilac", time: "12 min fa", place: "Bologna", group: "Vita da fuorisede", text: "Qualcuno ha un consiglio per trovare una stanza singola in zona San Donato senza spendere una follia? Budget massimo 450€ 😅", likes: 24, comments: 8, tag: "CASA" },
-  { id: 2, name: "Marco Rinaldi", handle: "marco.r", initials: "MR", color: "peach", time: "38 min fa", place: "Torino", group: "Cucina low cost", text: "Cena salva-sessione: pasta, ceci, rosmarino e un filo d’olio. 15 minuti, meno di 2€ e soprattutto una padella sola da lavare. La ricetta è nei commenti 👇", likes: 41, comments: 12, tag: "CUCINA" },
-  { id: 3, name: "Sara Conti", handle: "sara.c", initials: "SC", color: "mint", time: "1 ora fa", place: "Padova", group: "Appunti & sessione", text: "Ho creato un piccolo gruppo per ripassare Anatomia insieme questa settimana. Niente ansia, un'ora al giorno e ci aiutiamo a vicenda. Chi si unisce?", likes: 17, comments: 6, tag: "UNIVERSITÀ" },
+const sections = [
+  { icon: "🎓", title: "Università", subtitle: "Esami, appunti e quiz", color: "lavender", detail: "Preparati agli esami e organizza la sessione." },
+  { icon: "🛒", title: "Spesa intelligente", subtitle: "Offerte e carrello", color: "mint", detail: "Confronta i prezzi e trova dove risparmiare." },
+  { icon: "🍳", title: "Cucina", subtitle: "Ricette con il tuo budget", color: "butter", detail: "Idee semplici, veloci e senza svuotare il conto." },
+  { icon: "🏡", title: "Casa e coinquilini", subtitle: "Spese e vita insieme", color: "peach", detail: "Dividete le spese e gestite la casa senza caos." },
 ];
 
-const communities = [
-  { icon: "📚", name: "Appunti & sessione", members: "12,4k", color: "lavender" },
-  { icon: "🍝", name: "Cucina low cost", members: "8,2k", color: "butter" },
-  { icon: "🏠", name: "Casa e coinquilini", members: "6,8k", color: "mint" },
+const questions = [
+  { category: "CASA", title: "Come dividete le bollette tra coinquilini?", replies: "18 risposte", color: "peach" },
+  { category: "UNIVERSITÀ", title: "Qual è il metodo migliore per preparare 3 esami?", replies: "32 risposte", color: "lavender" },
+  { category: "RISPARMIO", title: "Dove fate la spesa spendendo meno a Torino?", replies: "24 risposte", color: "mint" },
 ];
 
 export default function FuorisedeApp() {
-  const [active, setActive] = useState("Per te");
-  const [posts, setPosts] = useState(initialPosts);
-  const [draft, setDraft] = useState("");
-  const [showComposer, setShowComposer] = useState(false);
-  const [joined, setJoined] = useState<string[]>([]);
+  const [active, setActive] = useState("Panoramica");
   const [city, setCity] = useState("Torino");
-  const [saved, setSaved] = useState<number[]>([]);
+  const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
+  const [joined, setJoined] = useState<string[]>([]);
 
-  const visiblePosts = useMemo(() => {
-    if (active === "Università") return posts.filter(p => p.tag === "UNIVERSITÀ");
-    if (active === "Casa") return posts.filter(p => p.tag === "CASA");
-    if (active === "Cucina") return posts.filter(p => p.tag === "CUCINA");
-    return posts;
-  }, [active, posts]);
+  const filtered = sections.filter(s => (s.title + " " + s.subtitle).toLowerCase().includes(query.toLowerCase()));
 
-  function publish() {
-    const value = draft.trim();
-    if (!value) return;
-    setPosts([{ id: Date.now(), name: "Tu", handle: "tu", initials: "TU", color: "mint", time: "adesso", place: city, group: "La community", text: value, likes: 0, comments: 0, tag: "COMMUNITY" }, ...posts]);
-    setDraft("");
-    setShowComposer(false);
-    setActive("Per te");
-    setNotice("Il tuo post è stato aggiunto alla bacheca demo.");
+  function openSection(title: string) {
+    setActive(title);
+    setNotice(title + ": questa sezione è pronta per essere sviluppata con dati e funzioni reali.");
   }
 
-  function toggleLike(id: number) {
-    setPosts(old => old.map(p => p.id === id ? { ...p, liked: !p.liked, likes: p.likes + (p.liked ? -1 : 1) } : p));
-  }
-
-  return <main className="social-app">
+  return <main className="social-app hub-app">
     <header className="social-topbar">
       <a className="social-brand" href="#home"><span className="brand-symbol">f<span>.</span></span><span>fuorisede</span></a>
-      <label className="global-search"><span>⌕</span><input placeholder="Cerca persone, gruppi, consigli..." aria-label="Cerca" /></label>
-      <div className="topbar-right"><button className="icon-button notification" aria-label="Notifiche" onClick={() => setNotice("Non hai nuove notifiche nella demo.")}>♧<i /></button><button className="profile-chip" onClick={() => setNotice("Profilo personale: in arrivo.")}><span className="avatar mint">TU</span><span>Il mio profilo</span><b>⌄</b></button></div>
+      <label className="global-search"><span>⌕</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Cerca esami, ricette, consigli, risparmio..." aria-label="Cerca" /></label>
+      <div className="topbar-right"><button className="profile-chip" onClick={() => setNotice("I profili personali arriveranno con la registrazione.")}><span className="avatar mint">TU</span><span>Area personale</span><b>⌄</b></button></div>
     </header>
 
-    <div className="social-layout" id="home">
+    <div className="social-layout hub-layout" id="home">
       <aside className="left-sidebar">
         <div className="city-switch"><span>📍</span><div><small>LA TUA CITTÀ</small><select value={city} onChange={e => setCity(e.target.value)} aria-label="Scegli città"><option>Torino</option><option>Bologna</option><option>Milano</option><option>Padova</option><option>Roma</option><option>Napoli</option></select></div><b>⌄</b></div>
-        <div className="side-label">IL TUO SPAZIO</div>
-        {["Per te", "Università", "Casa", "Cucina"].map((item, i) => <button key={item} className={active === item ? "side-link active" : "side-link"} onClick={() => setActive(item)}><span>{["✦", "📚", "🏠", "🍝"][i]}</span>{item}{item === "Per te" && <i>NEW</i>}</button>)}
-        <div className="side-label community-label">LE TUE COMMUNITY <button onClick={() => setNotice("La ricerca delle community sarà disponibile presto.")}>＋</button></div>
-        {communities.map(c => <button key={c.name} className="community-link" onClick={() => { setActive(c.name.includes("Appunti") ? "Università" : c.name.includes("Casa") ? "Casa" : "Cucina"); }}><span className={"community-icon " + c.color}>{c.icon}</span><span>{c.name}<small>{c.members} studenti</small></span></button>)}
-        <div className="sidebar-bottom"><div className="sidebar-promo"><span>✦</span><b>La vita da fuorisede<br/>si vive meglio insieme.</b><small>Condividi, chiedi, scopri.</small></div><small className="side-legal">Informazioni · Privacy · Regole community</small></div>
+        <div className="side-label">IL TUO FUORISEDE</div>
+        {["Panoramica", "Università", "Spesa", "Cucina", "Casa e coinquilini"].map((item, i) => <button key={item} className={active === item ? "side-link active" : "side-link"} onClick={() => setActive(item)}><span>{["✦", "🎓", "🛒", "🍳", "🏡"][i]}</span>{item}</button>)}
+        <div className="side-label community-label">SPAZI STUDENTI</div>
+        <button className="community-link" onClick={() => setNotice("Community della tua città: in arrivo.")}><span className="community-icon lavender">💬</span><span>Community di {city}<small>Domande e consigli locali</small></span></button>
+        <button className="community-link" onClick={() => setNotice("Gruppi di studio: in arrivo.")}><span className="community-icon butter">📚</span><span>Gruppi di studio<small>Trova compagni di sessione</small></span></button>
+        <div className="sidebar-bottom"><div className="sidebar-promo"><span>✦</span><b>La vita fuori casa,<br/>un po' più semplice.</b><small>Tutto quello che serve agli studenti.</small></div><small className="side-legal">Informazioni · Privacy · Regole community</small></div>
       </aside>
 
-      <section className="main-feed">
-        <div className="feed-heading"><div><div className="eyebrow-social"><span className="online-dot" /> LA COMMUNITY DEGLI STUDENTI</div><h1>La tua vita <em>fuori sede.</em></h1><p>Idee, dritte e persone che ci sono già passate.</p></div><button className="create-post-top" onClick={() => setShowComposer(true)}>＋ <span>Crea un post</span></button></div>
+      <section className="main-feed hub-main">
+        <div className="hub-hero">
+          <div className="hub-hero-copy"><div className="eyebrow-social"><span className="online-dot" /> IL TUO SPAZIO, FUORI CASA</div><h1>Fuori casa.<br/><em>Dentro la tua vita.</em></h1><p>Università, risparmio, cucina e persone con cui condividere il percorso. Tutto in un unico posto.</p><div className="hub-hero-actions"><button onClick={() => openSection("Università")}>Esplora la piattaforma <span>→</span></button><span>La community degli studenti italiani</span></div></div>
+          <div className="hub-hero-art" aria-hidden="true"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-sticker sticker-book">📚<small>STUDIA</small></div><div className="hero-sticker sticker-food">🍝<small>RISPARMIA</small></div><div className="hero-sticker sticker-home">🏡<small>VIVI</small></div><div className="hero-center">f<span>.</span></div></div>
+        </div>
 
-        <div className="quick-life-grid"><button onClick={() => setActive("Università")}><span>📚</span><b>Uni & sessione</b><small>Organizza lo studio</small><i>↗</i></button><button onClick={() => setActive("Cucina")}><span>🥑</span><b>Spesa & cucina</b><small>Idee che costano poco</small><i>↗</i></button><button onClick={() => setActive("Casa")}><span>🪴</span><b>Casa & coinquilini</b><small>Consigli per convivere</small><i>↗</i></button></div>
+        <div className="hub-section-heading"><div><div className="eyebrow-social">TUTTO QUELLO CHE TI SERVE</div><h2>Da dove vuoi iniziare?</h2></div><span className="hub-location">📍 {city}</span></div>
+        <div className="hub-feature-grid">{filtered.map((s, i) => <button className={"hub-feature feature-" + s.color} key={s.title} onClick={() => openSection(s.title)}><span className="feature-icon">{s.icon}</span><span className="feature-number">0{i + 1}</span><b>{s.title}</b><small>{s.subtitle}</small><p>{s.detail}</p><i>Apri sezione <strong>↗</strong></i></button>)}</div>
+        {!filtered.length && <div className="empty-feed">Nessuna sezione trovata. Prova un'altra ricerca.</div>}
 
-        {showComposer && <div className="composer-card"><div className="composer-head"><span className="avatar mint">TU</span><div><b>A cosa stai pensando?</b><small>Chiedi un consiglio, condividi una dritta o racconta la tua giornata.</small></div><button onClick={() => setShowComposer(false)} aria-label="Chiudi">×</button></div><textarea value={draft} onChange={e => setDraft(e.target.value)} placeholder="Scrivi alla community..." autoFocus /><div className="composer-bottom"><span>🌱 Una community, tante esperienze.</span><button disabled={!draft.trim()} onClick={publish}>Pubblica post <b>→</b></button></div></div>}
-
-        <div className="feed-toolbar"><div className="feed-tabs">{["Per te", "Università", "Casa", "Cucina"].map(t => <button key={t} className={active === t ? "chosen" : ""} onClick={() => setActive(t)}>{t}</button>)}</div><button className="sort-button" onClick={() => setNotice("Stai visualizzando i post più recenti.")}>Recenti⌄</button></div>
-
-        {notice && <div className="notice-bar"><span>✓ {notice}</span><button onClick={() => setNotice("")}>×</button></div>}
-
-        <div className="posts-list">{visiblePosts.length ? visiblePosts.map(post => <article className="post-card" key={post.id}>
-          <div className="post-head"><span className={"avatar " + post.color}>{post.initials}</span><div className="post-author"><b>{post.name}</b><small>@{post.handle} · {post.time} · 📍 {post.place}</small></div><button className="more-button" aria-label="Altre opzioni" onClick={() => setNotice("Altre opzioni del post: in arrivo.")}>•••</button></div>
-          <div className="post-community"><span>{post.group}</span><i>·</i><span className="post-tag">{post.tag}</span></div>
-          <p className="post-copy">{post.text}</p>
-          {post.id === 2 && <div className="post-attachment recipe-attachment"><span>🍝</span><div><b>La ricetta salva-cena</b><small>15 minuti · 1,80€ a porzione · facile</small></div><span className="attachment-arrow">↗</span></div>}
-          {post.id === 3 && <div className="post-attachment study-attachment"><span>📖</span><div><b>Gruppo studio · Anatomia</b><small>Mercoledì e venerdì · Biblioteca</small></div><span className="attachment-arrow">↗</span></div>}
-          <div className="post-stats"><span>💚 {post.likes} persone hanno apprezzato</span><span>{post.comments} commenti</span></div>
-          <div className="post-actions"><button className={post.liked ? "liked" : ""} onClick={() => toggleLike(post.id)}>{post.liked ? "💚" : "♡"} <span>Mi piace</span></button><button onClick={() => setNotice("I commenti saranno attivati nella prossima versione.")}>▢ <span>Commenta</span></button><button onClick={() => setSaved(old => old.includes(post.id) ? old.filter(x => x !== post.id) : [...old, post.id])}>{saved.includes(post.id) ? "🔖" : "♧"} <span>{saved.includes(post.id) ? "Salvato" : "Salva"}</span></button><button className="share-action" onClick={() => setNotice("Condivisione disponibile presto.")}>↗ <span>Condividi</span></button></div>
-        </article>) : <div className="empty-feed"><span>🌱</span><b>Qui sta per succedere qualcosa.</b><p>Ancora nessun post in questa sezione. Prova a esplorare la community.</p><button onClick={() => setActive("Per te")}>Torna a Per te</button></div>}</div>
-        <div className="feed-end">SEI IN BUONA COMPAGNIA <span>✦</span></div>
+        <div className="hub-section-heading community-heading"><div><div className="eyebrow-social">VITA STUDENTESCA, SENZA FILTRI</div><h2>Parliamone.</h2><p>Dubbi pratici, dritte vere e risposte da chi vive la tua stessa esperienza.</p></div><button onClick={() => setNotice("La pubblicazione delle domande sarà attivata con gli account.")}>Fai una domanda <span>＋</span></button></div>
+        <div className="question-list">{questions.map((q, i) => <button className="question-row" key={q.title} onClick={() => setNotice("Discussione demo: " + q.title)}><span className={"question-icon " + q.color}>{["🏠", "🎓", "💸"][i]}</span><span className="question-copy"><small>{q.category}</small><b>{q.title}</b><i>{q.replies}</i></span><span className="question-arrow">↗</span></button>)}</div>
+        {notice && <div className="notice-bar"><span>✦ {notice}</span><button onClick={() => setNotice("")}>×</button></div>}
       </section>
 
       <aside className="right-sidebar">
-        <div className="right-card welcome-card"><div className="welcome-art">✦</div><small>BENVENUTO SU FUORISEDE</small><h3>Qui nessuno<br/>deve arrangiarsi da solo.</h3><p>La community per chi studia, vive e cresce lontano da casa.</p><button onClick={() => setNotice("Registrazione e profili personali: in sviluppo.")}>Entra nella community <span>→</span></button></div>
-        <div className="right-card"><div className="right-card-title"><b>🔥 Si parla di</b><button onClick={() => setNotice("Tutti gli argomenti saranno presto esplorabili.")}>Vedi tutti</button></div>{[["# sessione invernale","1.2k post"],["# stanze a Bologna","864 post"],["# ricette sotto 3€","642 post"],["# coinquilini","510 post"]].map(x => <button className="trend-row" key={x[0]} onClick={() => setNotice("Argomento " + x[0] + " selezionato.")}><span><b>{x[0]}</b><small>{x[1]} questa settimana</small></span><i>↗</i></button>)}</div>
-        <div className="right-card"><div className="right-card-title"><b>✨ Community da scoprire</b><button onClick={() => setNotice("Esplora community: in arrivo.")}>Esplora</button></div>{communities.map(c => <div className="suggest-row" key={c.name}><span className={"community-icon " + c.color}>{c.icon}</span><span><b>{c.name}</b><small>{c.members} studenti</small></span><button className={joined.includes(c.name) ? "joined" : ""} onClick={() => setJoined(old => old.includes(c.name) ? old.filter(x => x !== c.name) : [...old, c.name])}>{joined.includes(c.name) ? "✓" : "+"}</button></div>)}</div>
-        <div className="right-footer">Fuorisede · Un progetto per vivere meglio fuori casa.<br/>Anteprima dimostrativa · Dati e profili di esempio.</div>
+        <div className="right-card welcome-card"><div className="welcome-art">✦</div><small>BENVENUTO SU FUORISEDE</small><h3>Non devi<br/>fare tutto da solo.</h3><p>Un posto per chiedere, imparare, risparmiare e conoscere altri studenti.</p><button onClick={() => setNotice("Registrazione e profili personali: in sviluppo.")}>Crea il tuo spazio <span>→</span></button></div>
+        <div className="right-card"><div className="right-card-title"><b>✨ In evidenza</b><button onClick={() => setNotice("La sezione esplora sarà disponibile presto.")}>Esplora</button></div>{[["Sessione invernale","Organizza lo studio"],["Vivere a Torino","Consigli della città"],["Ricette sotto 3€","Mangia bene, spendi meno"],["Primi giorni in casa","Guide per fuorisede"]].map(x => <button className="trend-row" key={x[0]} onClick={() => setNotice(x[0] + ": contenuti in arrivo.")}><span><b>{x[0]}</b><small>{x[1]}</small></span><i>↗</i></button>)}</div>
+        <div className="right-card"><div className="right-card-title"><b>💚 Spazi da scoprire</b><button onClick={() => setNotice("Tutti gli spazi saranno presto esplorabili.")}>Tutti</button></div>{[["📚","Sessione senza panico","Studio"],["🍝","Ricette da fuorisede","Cucina"],["🏡","Coinquilini italiani","Casa"]].map(x => <div className="suggest-row" key={x[1]}><span className="community-icon mint">{x[0]}</span><span><b>{x[1]}</b><small>{x[2]}</small></span><button className={joined.includes(x[1]) ? "joined" : ""} onClick={() => setJoined(old => old.includes(x[1]) ? old.filter(v => v !== x[1]) : [...old, x[1]])}>{joined.includes(x[1]) ? "✓" : "+"}</button></div>)}</div>
+        <div className="right-footer">Fuorisede · Un progetto per vivere meglio fuori casa.<br/>Anteprima dimostrativa · Funzioni e contenuti in sviluppo.</div>
       </aside>
     </div>
 
-    <nav className="mobile-nav"><button className="selected" onClick={() => setActive("Per te")}><span>⌂</span>Home</button><button onClick={() => setNotice("Esplora: in arrivo.")}><span>⌕</span>Esplora</button><button className="mobile-create" onClick={() => setShowComposer(true)}><span>＋</span></button><button onClick={() => setActive("Università")}><span>📚</span>Università</button><button onClick={() => setNotice("Profilo personale: in arrivo.")}><span>◉</span>Profilo</button></nav>
+    <nav className="mobile-nav"><button className="selected" onClick={() => setActive("Panoramica")}><span>⌂</span>Home</button><button onClick={() => setActive("Università")}><span>🎓</span>Università</button><button className="mobile-create" onClick={() => setNotice("Le domande alla community saranno presto disponibili.")}><span>＋</span></button><button onClick={() => setActive("Spesa")}><span>🛒</span>Spesa</button><button onClick={() => setNotice("Area personale: in arrivo.")}><span>◉</span>Profilo</button></nav>
   </main>;
 }
