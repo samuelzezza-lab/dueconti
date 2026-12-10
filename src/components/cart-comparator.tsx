@@ -105,13 +105,14 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
       const stores = new Map<string, StoreTotal>();
       const foundItems = new Set<string>();
       for (const search of searches) {
-        if (search.offers.length) foundItems.add(search.item.name);
+        let foundValidOffer = false;
         const bestByStore = new Map<string, Offer>();
         for (const offer of search.offers) {
           const store = value(offer, ["store", "chain_name", "chain", "retailer", "store_name", "supermarket"]);
           const price = priceOf(offer);
           const product = value(offer, ["name", "product_name", "product", "title", "description"]);
           if (!store || price === null || !product) continue;
+          foundValidOffer = true;
           const previous = bestByStore.get(store);
           const candidateUnit = unitPriceOf(offer);
           const previousUnit = previous ? unitPriceOf(previous) : null;
@@ -120,6 +121,7 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
           const sameUnitBasis = !previousUnit || !candidateUnit || previousUnit.label === candidateUnit.label;
           if (!previous || (sameUnitBasis && candidateScore < previousScore) || (!sameUnitBasis && price < (priceOf(previous) ?? Infinity))) bestByStore.set(store, offer);
         }
+        if (foundValidOffer) foundItems.add(search.item.name);
         for (const [store, offer] of bestByStore) {
           const product = value(offer, ["name", "product_name", "product", "title", "description"]) || search.item.name;
           const match: Match = {
