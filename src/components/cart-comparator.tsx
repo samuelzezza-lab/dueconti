@@ -36,7 +36,7 @@ function listOf(payload: unknown): Offer[] {
 function euro(amount: number) {
   return new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(amount);
 }
-export default function CartComparator({ city, onCityChange }: { city: string; onCityChange: (value: string) => void }) {
+export default function CartComparator({ city, cityLatitude, cityLongitude, onCityChange }: { city: string; cityLatitude: number | null; cityLongitude: number | null; onCityChange: (value: string, coordinates: { latitude: number; longitude: number } | null) => void }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [draft, setDraft] = useState("");
   const [quantity, setQuantity] = useState("1");
@@ -74,6 +74,10 @@ export default function CartComparator({ city, onCityChange }: { city: string; o
       const searches = await Promise.all(items.map(async item => {
         const params = new URLSearchParams({ query: item.name, radius_km: "15", sort: "price" });
         params.set("city", city);
+        if (cityLatitude !== null && cityLongitude !== null) {
+          params.set("latitude", String(cityLatitude));
+          params.set("longitude", String(cityLongitude));
+        }
         const response = await fetch(`/api/prezzi-vista/offers?${params.toString()}`, { headers: { Accept: "application/json" } });
         const raw = await response.text();
         let payload: unknown;
