@@ -5,7 +5,7 @@ import MunicipalityPicker from "@/components/municipality-picker";
 
 type Offer = Record<string, unknown>;
 type CartItem = { id: number; name: string; quantity: number };
-type Match = { item: string; quantity: number; product: string; price: number; store: string; brand: string; size: string };
+type Match = { item: string; quantity: number; product: string; price: number; unitPrice: number | null; unitLabel: string; store: string; brand: string; size: string; validUntil: string; url: string };
 type StoreTotal = { store: string; total: number; matched: number; lines: Match[] };
 
 function value(item: Offer, keys: string[]): string {
@@ -23,6 +23,14 @@ function priceOf(item: Offer): number | null {
   if (!raw) return null;
   const number = Number(raw);
   return Number.isFinite(number) && number >= 0 ? number : null;
+}
+function unitPriceOf(item: Offer): { price: number; label: string } | null {
+  const raw = value(item, ["unit_price_eur", "unit_price", "price_per_unit"]).replace(",", ".").replace(/[^0-9.]/g, "");
+  const price = Number(raw);
+  if (!raw || !Number.isFinite(price) || price <= 0) return null;
+  const rawUnit = value(item, ["unit_price_per", "unit", "unit_of_measure"]).toLowerCase();
+  const label = rawUnit.includes("kg") ? "€/kg" : rawUnit === "l" || rawUnit.includes("lit") ? "€/l" : rawUnit === "pz" || rawUnit.includes("piece") || rawUnit.includes("unit") ? "€/pz" : rawUnit ? "€/" + rawUnit : "€/unità";
+  return { price, label };
 }
 function listOf(payload: unknown): Offer[] {
   if (Array.isArray(payload)) return payload.filter((x): x is Offer => !!x && typeof x === "object");
@@ -44,6 +52,7 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
   const [compared, setCompared] = useState(false);
+  const [notFoundItems, setNotFoundItems] = useState<string[]>([]);
 
   const itemCount = useMemo(() => items.reduce((sum, item) => sum + item.quantity, 0), [items]);
   const addItem = () => {
@@ -55,12 +64,14 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
     setQuantity("1");
     setResults([]);
     setCompared(false);
+    setNotFoundItems([]);
     setMessage("");
   };
   const removeItem = (id: number) => {
     setItems(old => old.filter(item => item.id !== id));
     setResults([]);
     setCompared(false);
+    setNotFoundItems([]);
   };
 
   const compare = async () => {
@@ -70,9 +81,10 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
     setMessage("");
     setResults([]);
     setCompared(false);
+    setNotFoundItems([]);
     try {
       const searches = await Promise.all(items.map(async item => {
-        const params = new URLSearchParams({ query: item.name, radius_km: "15", sort: "price" });
+        const params = new URLSearchParams({ query: item.name, radius_km: "15", sort: "unit_price", limit: "25" });
         params.set("city", city);
         if (cityLatitude !== null && cityLongitude !== null) {
           params.set("latitude", String(cityLatitude));
@@ -91,7 +103,9 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
       }));
 
       const stores = new Map<string, StoreTotal>();
+      const foundItems = new Set<string>();
       for (const search of searches) {
+        if (search.offers.length) foundItems.add(search.item.name);
         const bestByStore = new Map<string, Offer>();
         for (const offer of search.offers) {
           const store = value(offer, ["store", "chain_name", "chain", "retailer", "store_name", "supermarket"]);
@@ -99,7 +113,12 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
           const product = value(offer, ["name", "product_name", "product", "title", "description"]);
           if (!store || price === null || !product) continue;
           const previous = bestByStore.get(store);
-          if (!previous || price < (priceOf(previous) ?? Infinity)) bestByStore.set(store, offer);
+          const candidateUnit = unitPriceOf(offer);
+          const previousUnit = previous ? unitPriceOf(previous) : null;
+          const candidateScore = candidateUnit?.price ?? price;
+          const previousScore = previous ? (previousUnit?.price ?? priceOf(previous) ?? Infinity) : Infinity;
+          const sameUnitBasis = !previousUnit || !candidateUnit || previousUnit.label === candidateUnit.label;
+          if (!previous || (sameUnitBasis && candidateScore < previousScore) || (!sameUnitBasis && price < (priceOf(previous) ?? Infinity))) bestByStore.set(store, offer);
         }
         for (const [store, offer] of bestByStore) {
           const product = value(offer, ["name", "product_name", "product", "title", "description"]) || search.item.name;
@@ -108,9 +127,13 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
             quantity: search.item.quantity,
             product,
             price: priceOf(offer) ?? 0,
+            unitPrice: unitPriceOf(offer)?.price ?? null,
+            unitLabel: unitPriceOf(offer)?.label ?? "",
             store,
             brand: value(offer, ["brand", "marca"]),
-            size: value(offer, ["size", "pack_size", "format", "quantity"]),
+            size: [value(offer, ["quantity"]), value(offer, ["quantity_unit"]), value(offer, ["size", "pack_size", "format"])].filter(Boolean).join(" "),
+            validUntil: value(offer, ["valid_until"]),
+            url: value(offer, ["url"]),
           };
           const current = stores.get(store) ?? { store, total: 0, matched: 0, lines: [] };
           current.total += match.price * match.quantity;
@@ -126,6 +149,7 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
         return a.total - b.total;
       });
       setResults(ranked);
+      setNotFoundItems(items.filter(item => !foundItems.has(item.name)).map(item => item.name));
       setCompared(true);
       if (!ranked.length) setMessage("Non abbiamo trovato prezzi confrontabili per questa lista. Prova a modificare i nomi dei prodotti.");
       else if (!ranked.some(store => store.matched === items.length)) setMessage("Non tutti i supermercati hanno risultati per ogni prodotto. I totali parziali sono indicati chiaramente.");
