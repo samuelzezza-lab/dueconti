@@ -475,3 +475,45 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
 .finance-footer>span:first-child{font-weight:900;color:#2857ba}.finance-footer button{border:0;background:transparent;color:#2857ba;font-weight:850;font-size:14px}
 @media(max-width:850px){.finance-content-grid{grid-template-columns:1fr}.finance-stat-grid{gap:9px}.finance-stat-grid>article{padding:15px}.finance-stat-grid b{font-size:21px}}
 @media(max-width:650px){.finance-shell{padding:24px 14px 45px}.finance-header{align-items:flex-start;flex-direction:column}.finance-header h1,.finance-auth-card h1{font-size:37px}.finance-header p,.finance-auth-card>p{font-size:16px}.finance-account-bar{align-items:stretch;flex-direction:column;padding:14px}.finance-account-bar select{min-width:0}.finance-account-actions{display:grid;grid-template-columns:1fr 1fr}.finance-account-actions button{padding:11px 8px;font-size:13px}.finance-form-grid{grid-template-columns:1fr}.finance-overview-top{padding:22px 18px;flex-direction:column}.finance-overview-top strong{font-size:37px}.finance-stat-grid{grid-template-columns:1fr}.finance-stat-grid>article{padding:15px 17px}.finance-bottom-grid{grid-template-columns:1fr}.finance-card{padding:17px}.finance-card-head h2{font-size:21px}.finance-transaction{gap:7px}.finance-transaction>button{width:30px;height:30px}.finance-transaction-main b{font-size:14px}.finance-transaction>strong{font-size:13px}.finance-goal-add{flex-wrap:wrap}.finance-goal-add input{max-width:none;flex:1}.finance-recurring{align-items:flex-start;flex-direction:column}.finance-recurring-actions{justify-content:flex-start}.finance-invite{align-items:flex-start;flex-direction:column}.finance-footer{align-items:flex-start;flex-direction:column}.finance-auth-card{margin:10px auto;padding:24px 19px}.finance-tabs{margin-right:-14px;padding-right:14px}}
+
+
+/* Samuel cart comparison */
+.cart-compare-page{width:min(1120px,100%);margin:0 auto;padding:32px 24px 80px;color:#142b4d}
+.cart-compare-hero{padding:42px 38px;border-radius:26px;background:linear-gradient(125deg,#10264b,#1d4b87);color:#fff}
+.cart-compare-hero .pro-eyebrow{color:#b9d1f4}
+.cart-compare-hero h1{font-size:clamp(38px,5vw,62px);line-height:1.04;letter-spacing:-.045em;margin:18px 0}
+.cart-compare-hero h1 em{font-style:normal;color:#a9cbff}
+.cart-compare-hero p{max-width:680px;color:#e0eafa;font-size:19px;line-height:1.55;margin:0}
+.cart-compare-builder,.cart-compare-results{margin-top:26px;padding:28px;border:1px solid #dce6f4;border-radius:22px;background:#fff;box-shadow:0 12px 35px rgba(20,43,78,.06)}
+.cart-compare-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:20px}
+.cart-compare-heading h2{font-size:30px;line-height:1.15;letter-spacing:-.03em;margin:7px 0 0;color:#142b4d}
+.cart-compare-heading>span{font-size:15px;color:#58708f;font-weight:700}
+.cart-compare-form{display:grid;grid-template-columns:minmax(0,1fr) 92px auto;gap:10px}
+.cart-compare-form input{width:100%;min-height:54px;border:1px solid #cfdbeb;border-radius:13px;padding:0 16px;font:inherit;font-size:17px;color:#142b4d;background:#fff}
+.cart-compare-form input:focus{outline:3px solid #c7ddff;border-color:#3979c9}
+.cart-compare-form button,.cart-compare-submit{min-height:54px;border:0;border-radius:13px;padding:0 22px;background:#1d4f91;color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+.cart-compare-form button:disabled,.cart-compare-submit:disabled{opacity:.55;cursor:not-allowed}
+.cart-compare-items{display:grid;gap:8px;margin-top:18px}
+.cart-compare-item{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;border:1px solid #e2eaf5;border-radius:13px;background:#f7faff}
+.cart-compare-item span{display:grid;gap:4px;font-size:17px}.cart-compare-item small{font-size:14px;color:#637995}
+.cart-compare-item button{width:38px;height:38px;border:0;border-radius:10px;background:#e8eff9;color:#244b7d;font-size:25px;cursor:pointer}
+.cart-compare-empty{padding:22px;border-radius:13px;background:#f5f8fc;color:#637995;font-size:16px;margin-top:12px}
+.cart-compare-submit{width:100%;margin-top:18px;font-size:18px}
+.cart-compare-location{margin-top:13px;color:#637995;font-size:14px}
+.cart-compare-message,.cart-compare-warning{margin-top:20px;padding:16px 18px;border-radius:13px;background:#fff7e8;border:1px solid #f1dfb8;color:#78551a;font-size:16px;line-height:1.5}
+.cart-compare-store-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cart-compare-store{border:1px solid #dce6f4;border-radius:18px;padding:20px;background:#fff}
+.cart-compare-store.is-cheapest{border:2px solid #3476c5;background:#f5f9ff}
+.cart-compare-store-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cart-compare-store-top>div{display:flex;align-items:center;gap:10px;min-width:0}
+.cart-compare-store-top h3{font-size:22px;margin:0;color:#142b4d;overflow-wrap:anywhere}
+.cart-compare-store-top>strong{font-size:24px;color:#163f76;white-space:nowrap}
+.cart-compare-rank{font-size:13px;font-weight:800;color:#386cae;background:#e4efff;border-radius:8px;padding:7px 9px}
+.cart-compare-store>p{font-size:14px;color:#637995;margin:10px 0 14px}
+.cart-compare-lines{display:grid;gap:10px;border-top:1px solid #e4ebf4;padding-top:14px}
+.cart-compare-lines>div{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.cart-compare-lines>div>span{display:grid;gap:4px}.cart-compare-lines small{font-size:13px;color:#71839a;line-height:1.35}
+.cart-compare-lines b{white-space:nowrap}
+.cart-compare-best{margin-top:15px;padding:11px 12px;border-radius:10px;background:#e5f0ff;color:#194b86;font-size:14px;font-weight:800}
+.cart-compare-disclaimer{margin:18px 2px 0;color:#687b94;font-size:14px;line-height:1.55}
+@media(max-width:700px){.cart-compare-page{padding:20px 14px 56px}.cart-compare-hero{padding:30px 22px;border-radius:20px}.cart-compare-hero p{font-size:17px}.cart-compare-builder,.cart-compare-results{padding:20px 16px;border-radius:18px}.cart-compare-heading h2{font-size:25px}.cart-compare-form{grid-template-columns:minmax(0,1fr) 72px}.cart-compare-form button{grid-column:1/-1}.cart-compare-store-list{grid-template-columns:1fr}.cart-compare-store-top h3{font-size:20px}.cart-compare-store-top>strong{font-size:22px}}
