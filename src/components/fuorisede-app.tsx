@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import SpesaOffers from "@/components/spesa-offers";
-import RealRecipes from "@/components/real-recipes";
+import CartComparator from "@/components/cart-comparator";
 import HouseBudget from "@/components/house-budget";
 import FinanceDashboard from "@/components/finance-dashboard";
 import HomeOrganizer from "@/components/home-organizer";
@@ -55,14 +55,14 @@ export default function FuorisedeApp() {
   };
 
   const nav = pathway === "student"
-    ? [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Coinquilini", key: "Casa e coinquilini" }, { label: "Cucina", key: "Cucina" }, { label: "Studio", key: "Quiz universitari" }, { label: "Finanze", key: "Finanze" }]
+    ? [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Coinquilini", key: "Casa e coinquilini" }, { label: "Confronta carrello", key: "Confronta carrello" }, { label: "Studio", key: "Quiz universitari" }, { label: "Finanze", key: "Finanze" }]
     : [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Casa organizzata", key: "Casa organizzata" }, { label: "Cucina", key: "Cucina" }, { label: "Finanze", key: "Finanze" }];
 
   const tools = pathway === "student"
     ? [
       { icon: "↗", title: "Spesa intelligente", subtitle: "Offerte e carrello", detail: "Confronta i prezzi e organizza la spesa senza perdere tempo.", key: "Spesa" },
       { icon: "⌂", title: "Coinquilini", subtitle: "Spese condivise", detail: "Dividi le spese e tieni sotto controllo i conti della casa.", key: "Casa e coinquilini" },
-      { icon: "✳", title: "Cucina", subtitle: "Ricette e budget", detail: "Idee concrete per mangiare bene spendendo il giusto.", key: "Cucina" },
+      { icon: "▦", title: "Confronta carrello", subtitle: "Trova dove risparmi", detail: "Inserisci la tua lista e confronta quanto spenderesti nei diversi supermercati.", key: "Confronta carrello" },
       { icon: "▤", title: "Quiz universitari", subtitle: "Preparazione esami", detail: "Uno spazio dedicato alle esercitazioni e al ripasso.", key: "Quiz universitari" },
       { icon: "€", title: "Finanze", subtitle: "Budget personale e condiviso", detail: "Gestisci entrate, spese, obiettivi e bilanci insieme alle persone che scegli.", key: "Finanze" },
     ]
@@ -101,7 +101,7 @@ export default function FuorisedeApp() {
 
     {active === "Finanze" ? <div className="future-content"><FinanceDashboard /></div>
       : active === "Spesa" ? <div className="future-content"><SpesaOffers city={city} /></div>
-      : active === "Cucina" ? <div className="future-content"><RealRecipes /></div>
+      : active === "Confronta carrello" ? <div className="future-content"><CartComparator city={city} /></div>
       : active === "Casa organizzata" ? <div className="future-content"><HomeOrganizer /></div>
       : active === "Casa e coinquilini" ? <div className="future-content"><HouseBudget /></div>
       : active === "Quiz universitari" ? <section className="future-content future-placeholder"><div className="future-kicker">STUDIO, CON METODO</div><h1>Preparare un esame,<br/><em>un passo alla volta.</em></h1><p>Stiamo preparando uno spazio per esercitazioni, simulazioni e ripasso universitario. Il collegamento al catalogo dei quiz arriverà in una fase successiva.</p><div className="future-placeholder-card"><b>Area studio in preparazione</b><span>Nessun quiz dimostrativo o contenuto inventato: pubblicheremo la sezione quando sarà pronta.</span></div></section>
