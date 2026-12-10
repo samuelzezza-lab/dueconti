@@ -12,7 +12,6 @@ type Transaction = { id: string; account_id: string; transaction_type: "income" 
 type Budget = { id: string; period_start: string; category: string | null; limit_amount: number };
 type Goal = { id: string; title: string; target_amount: number; saved_amount: number; target_date: string | null; status: string };
 type Recurring = { id: string; transaction_type: "income" | "expense"; description: string; category: string; amount: number; frequency: "weekly" | "monthly" | "yearly"; next_due_on: string; active: boolean };
-type Membership = { household_id: string; display_name: string; households: { id: string; name: string; invite_code: string } };
 type Tab = "overview" | "movements" | "budget" | "analysis" | "goals" | "recurring";
 
 async function authRequest(path: string, body: unknown) {
@@ -152,6 +151,7 @@ export default function FinanceDashboard() {
 
   useEffect(() => { if (session) void loadAccounts(session); }, [session, loadAccounts]);
   useEffect(() => { if (session && selectedId) void loadLedger(session, selectedId); }, [session, selectedId, loadLedger]);
+  useEffect(() => { if (tab !== "overview" || selectedId) window.scrollTo(0, 0); }, [tab, selectedId]);
 
   const selected = accounts.find(item => item.id === selectedId) || null;
   const monthTransactions = useMemo(() => transactions.filter(item => item.occurred_on.slice(0, 7) === today().slice(0, 7)), [transactions]);
@@ -318,7 +318,7 @@ export default function FinanceDashboard() {
       <label>Bilancio attivo<select value={selectedId} onChange={e => setSelectedId(e.target.value)}>{accounts.map(item => <option key={item.id} value={item.id}>{item.account_type === "shared" ? "Condiviso · " : "Personale · "}{item.name}</option>)}</select></label>
       <div className="finance-account-actions"><button onClick={() => { setShowGroup(!showGroup); setShowJoin(false); }}>+ Crea bilancio condiviso</button><button onClick={() => { setShowJoin(!showJoin); setShowGroup(false); }}>Entra con codice</button></div>
     </div>
-    {showGroup && <form className="finance-inline-panel" onSubmit={createSharedGroup}><h2>Crea un bilancio condiviso</h2><p>Invita familiari o coinquilini: ogni persona entra con il proprio account.</p><div className="finance-form-grid"><label>Nome del gruppo<input value={groupName} onChange={e => setGroupName(e.target.value)} placeholder="Es. Casa Rossi" minLength={2} required /></label><label>Il tuo nome nel gruppo<input value={memberName} onChange={e => setMemberName(e.target.value)} placeholder="Es. Samuele" minLength={2} required /></label></div><button className="finance-primary" disabled={busy}>Crea bilancio</button></form>}
+    {showGroup && <form className="finance-inline-panel" onSubmit={createSharedGroup}><h2>Crea un bilancio condiviso</h2><p>Invita familiari o coinquilini: ogni persona entra con il proprio account.</p><div className="finance-form-grid"><label>Nome del gruppo<input value={groupName} onChange={e => setGroupName(e.target.value)} placeholder="Es. Casa Rossi" minLength={2} maxLength={60} required /></label><label>Il tuo nome nel gruppo<input value={memberName} onChange={e => setMemberName(e.target.value)} placeholder="Es. Samuele" minLength={2} required /></label></div><button className="finance-primary" disabled={busy}>Crea bilancio</button></form>}
     {showJoin && <form className="finance-inline-panel" onSubmit={joinSharedGroup}><h2>Entra in un bilancio</h2><p>Inserisci il codice invito ricevuto e il nome che vedranno gli altri membri.</p><div className="finance-form-grid"><label>Codice invito<input value={inviteCode} onChange={e => setInviteCode(e.target.value)} placeholder="Incolla il codice completo" required /></label><label>Il tuo nome nel gruppo<input value={memberName} onChange={e => setMemberName(e.target.value)} placeholder="Es. Samuele" minLength={2} required /></label></div><button className="finance-primary" disabled={busy}>Entra nel bilancio</button></form>}
     {inviteCode && !showJoin && <div className="finance-invite"><div><b>Codice invito del tuo gruppo</b><span>Condividilo solo con le persone che vuoi aggiungere.</span><code>{inviteCode}</code></div><button onClick={() => navigator.clipboard?.writeText(inviteCode)}>Copia codice</button></div>}
     {error && <div className="finance-alert finance-alert-error">{error}</div>}{notice && <div className="finance-alert">{notice}</div>}
