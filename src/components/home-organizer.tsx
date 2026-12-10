@@ -138,9 +138,9 @@ export default function HomeOrganizer() {
     <div className="organizer-access-card">
       <div className="organizer-tabs"><button className={mode === "create" ? "selected" : ""} onClick={() => setMode("create")}>Crea una casa</button><button className={mode === "join" ? "selected" : ""} onClick={() => setMode("join")}>Entra con un codice</button></div>
       <form onSubmit={openHome} className="organizer-form">
-        {mode === "create" ? <label>Nome della casa<input value={homeName} onChange={e => setHomeName(e.target.value)} placeholder="Es. Casa in via Roma" minLength={2} required/></label> : <label>Codice casa<input value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="Es. 4F8A21BC" maxLength={8} required/></label>}
+        {mode === "create" ? <label>Nome della casa<input value={homeName} onChange={e => setHomeName(e.target.value)} placeholder="Es. Casa in via Roma" minLength={2} required/></label> : <label>Codice casa<input value={code} onChange={e => setCode(e.target.value.toUpperCase())} placeholder="Codice di 16 caratteri" maxLength={16} inputMode="text" autoCapitalize="characters" required/></label>}
         <label>Il tuo nome<input value={memberName} onChange={e => setMemberName(e.target.value)} placeholder="Come ti chiami?" minLength={2} required/></label>
-        <label>Password comune<input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Almeno 8 caratteri" minLength={8} required autoComplete="current-password"/></label>
+        <label>Password comune<input type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="Almeno 8 caratteri (meglio 12)" minLength={8} required autoComplete="current-password"/></label>
         <button className="organizer-primary" disabled={busy}>{busy ? "Attendi…" : mode === "create" ? "Crea lo spazio condiviso" : "Entra nella casa"} <span>↗</span></button>
       </form>
       {error && <p className="organizer-error">{error}</p>}
