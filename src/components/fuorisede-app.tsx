@@ -18,7 +18,7 @@ export default function FuorisedeApp() {
 
   return <main className="social-app hub-app future-app">
     <header className="social-topbar future-topbar">
-      <a className="social-brand" href="#home"><span className="brand-symbol">P</span><span>prezzospesa<span className="brand-period">.</span></span></a>
+      <a className="social-brand" href="#home"><span className="brand-symbol">S</span><span>samuel<span className="brand-period">.</span></span></a>
       <nav className="future-nav" aria-label="Navigazione principale">
         <button className={active === "Panoramica" ? "current" : ""} onClick={() => setActive("Panoramica")}>Panoramica</button>
         <button className={active === "Spesa" ? "current" : ""} onClick={() => setActive("Spesa")}>Spesa</button>
@@ -38,7 +38,7 @@ export default function FuorisedeApp() {
           <div className="future-hero-copy">
             <div className="future-kicker"><span className="future-live-dot"/> PIÙ CONTROLLO, MENO CONFUSIONE</div>
             <h1>La vita costa.<br/><em>Organizzarla</em> dovrebbe essere semplice.</h1>
-            <p>PrezzoSpesa nasce per aiutare studenti, giovani e famiglie a gestire meglio le spese quotidiane: capire dove risparmiare, dividere i costi di casa e decidere cosa cucinare senza complicarsi la giornata.</p>
+            <p>Samuel nasce per aiutare studenti, giovani e famiglie a gestire meglio le spese quotidiane: capire dove risparmiare, dividere i costi di casa e decidere cosa cucinare senza complicarsi la giornata.</p>
             <div className="future-hero-actions"><button onClick={() => setActive("Spesa")}>Inizia dalla spesa <span>↗</span></button><button className="future-secondary" onClick={() => setActive("Casa e coinquilini")}>Organizza casa</button></div>
             <div className="future-proof"><span>01 /</span> Strumenti pratici, non promesse.</div>
           </div>
@@ -54,7 +54,7 @@ export default function FuorisedeApp() {
 
         <section className="future-purpose">
           <div><div className="future-kicker">PERCHÉ ESISTIAMO / LA NOSTRA MISSIONE</div><h2>La vita è già piena.<br/><em>Gestirla dovrebbe essere semplice.</em></h2></div>
-          <div className="future-purpose-copy"><p>Ogni giorno prendiamo piccole decisioni che, messe insieme, pesano: dove conviene fare la spesa, come dividere le spese di casa, cosa cucinare con quello che abbiamo, come prepararci a un esame.</p><p>PrezzoSpesa nasce per togliere attrito a queste attività. Riuniamo strumenti pratici in un unico posto, con un obiettivo preciso: farti perdere meno tempo, avere più controllo e scegliere con maggiore consapevolezza.</p><span>UN’IDEA SEMPLICE: MENO CAOS, PIÙ CONTROLLO.</span></div>
+          <div className="future-purpose-copy"><p>Ogni giorno prendiamo piccole decisioni che, messe insieme, pesano: dove conviene fare la spesa, come dividere le spese di casa, cosa cucinare con quello che abbiamo, come prepararci a un esame.</p><p>Samuel nasce per togliere attrito a queste attività. Riuniamo strumenti pratici in un unico posto, con un obiettivo preciso: farti perdere meno tempo, avere più controllo e scegliere con maggiore consapevolezza.</p><span>UN’IDEA SEMPLICE: MENO CAOS, PIÙ CONTROLLO.</span></div>
         </section>
 
         <section className="future-tools">
@@ -63,7 +63,7 @@ export default function FuorisedeApp() {
         </section>
 
         <section className="future-note"><span className="future-note-mark">“</span><div><div className="future-kicker">LA NOSTRA IDEA</div><h2>Meno tempo a rincorrere le spese.<br/><em>Più tempo per vivere.</em></h2></div><span className="future-note-side">PREZZOSPESA<br/>BUILT FOR EVERYDAY LIFE</span></section>
-        <footer className="future-footer"><div className="future-footer-brand"><b>prezzospesa<span>.</span></b><p>Strumenti concreti per vivere meglio il quotidiano.</p></div><div className="future-footer-links"><a href="/chi-siamo">Chi siamo</a><a href="/guide">Guide e consigli</a><a href="/fonti">Fonti e metodo</a></div><small>© {new Date().getFullYear()} PrezzoSpesa. Informazioni chiare, scelte consapevoli.</small></footer>
+        <footer className="future-footer"><div className="future-footer-brand"><b>samuel<span>.</span></b><p>Strumenti concreti per vivere meglio il quotidiano.</p></div><div className="future-footer-links"><a href="/chi-siamo">Chi siamo</a><a href="/guide">Guide e consigli</a><a href="/fonti">Fonti e metodo</a></div><small>© {new Date().getFullYear()} Samuel. Informazioni chiare, scelte consapevoli.</small></footer>
       </div>}
   </main>;
 }
