@@ -5,18 +5,22 @@ import SpesaOffers from "@/components/spesa-offers";
 import CityPicker from "@/components/city-picker";
 import RealRecipes from "@/components/real-recipes";
 import HouseBudget from "@/components/house-budget";
+import RealActivities from "@/components/real-activities";
 
 const sections = [
   { icon: "🎓", title: "Università", subtitle: "Esami, appunti e quiz", color: "lavender", detail: "Preparati agli esami e organizza la sessione." },
   { icon: "🛒", title: "Spesa intelligente", subtitle: "Offerte e carrello", color: "mint", detail: "Confronta i prezzi e trova dove risparmiare." },
   { icon: "🍳", title: "Cucina", subtitle: "Ricette con il tuo budget", color: "butter", detail: "Idee semplici, veloci e senza svuotare il conto." },
   { icon: "🏡", title: "Casa e coinquilini", subtitle: "Spese e vita insieme", color: "peach", detail: "Dividete le spese e gestite la casa senza caos." },
+  { icon: "🎟️", title: "Attività", subtitle: "Cosa fare nella tua città", color: "butter", detail: "Scopri sport, cultura, spazi studio e luoghi vicini." },
 ];
 
 
 export default function FuorisedeApp() {
   const [active, setActive] = useState("Panoramica");
   const [city, setCity] = useState("Italia");
+  const [cityLat, setCityLat] = useState<number | null>(null);
+  const [cityLon, setCityLon] = useState<number | null>(null);
   const [query, setQuery] = useState("");
 
   const filtered = sections.filter(s => (s.title + " " + s.subtitle).toLowerCase().includes(query.toLowerCase()));
@@ -34,17 +38,16 @@ export default function FuorisedeApp() {
 
     <div className="social-layout hub-layout" id="home">
       <aside className="left-sidebar">
-        <CityPicker value={city} onChange={selected => setCity(selected.name)} onReset={() => setCity("Italia")} />
+        <CityPicker value={city} onChange={selected => { setCity(selected.name); setCityLat(selected.lat); setCityLon(selected.lon); }} onReset={() => { setCity("Italia"); setCityLat(null); setCityLon(null); }} />
         <div className="side-label">IL TUO FUORISEDE</div>
-        {["Panoramica", "Università", "Spesa", "Cucina", "Casa e coinquilini"].map((item, i) => <button key={item} className={active === item ? "side-link active" : "side-link"} onClick={() => setActive(item)}><span>{["✦", "🎓", "🛒", "🍳", "🏡"][i]}</span>{item}</button>)}
-        <div className="side-label community-label">COMMUNITY</div>
-        <div className="community-link community-disabled"><span className="community-icon lavender">💬</span><span>Discussioni e gruppi<small>Si attiveranno con account e database</small></span></div>
-        <div className="sidebar-bottom"><div className="sidebar-promo"><span>✦</span><b>La vita fuori casa,<br/>un po' più semplice.</b><small>Tutto quello che serve agli studenti.</small></div><small className="side-legal">Informazioni · Privacy · Regole community</small></div>
+        {["Panoramica", "Università", "Spesa", "Cucina", "Casa e coinquilini", "Attività"].map((item, i) => <button key={item} className={active === item ? "side-link active" : "side-link"} onClick={() => setActive(item)}><span>{["✦", "🎓", "🛒", "🍳", "🏡", "🎟️"][i]}</span>{item}</button>)}
+        
+        <div className="sidebar-bottom"><div className="sidebar-promo"><span>✦</span><b>La vita fuori casa,<br/>un po' più semplice.</b><small>Tutto quello che serve agli studenti.</small></div><small className="side-legal">Informazioni · Privacy · Fonti</small></div>
       </aside>
 
-      {active === "Spesa" ? <SpesaOffers city={city} /> : active === "Cucina" ? <RealRecipes /> : active === "Casa e coinquilini" ? <HouseBudget /> : <section className="main-feed hub-main">
+      {active === "Spesa" ? <SpesaOffers city={city} /> : active === "Cucina" ? <RealRecipes /> : active === "Casa e coinquilini" ? <HouseBudget /> : active === "Attività" ? <RealActivities city={city} lat={cityLat} lon={cityLon} /> : <section className="main-feed hub-main">
         <div className="hub-hero">
-          <div className="hub-hero-copy"><div className="eyebrow-social"><span className="online-dot" /> IL TUO SPAZIO, FUORI CASA</div><h1>Fuori casa.<br/><em>Dentro la tua vita.</em></h1><p>Università, risparmio, cucina e persone con cui condividere il percorso. Tutto in un unico posto.</p><div className="hub-hero-actions"><button onClick={() => openSection("Università")}>Esplora la piattaforma <span>→</span></button><span>Strumenti concreti per studenti italiani</span></div></div>
+          <div className="hub-hero-copy"><div className="eyebrow-social"><span className="online-dot" /> IL TUO SPAZIO, FUORI CASA</div><h1>Fuori casa.<br/><em>Dentro la tua vita.</em></h1><p>Università, risparmio, cucina, casa e cose da fare nella tua città. Tutto in un unico posto.</p><div className="hub-hero-actions"><button onClick={() => openSection("Università")}>Esplora la piattaforma <span>→</span></button><span>Strumenti concreti per studenti italiani</span></div></div>
           <div className="hub-hero-art" aria-hidden="true"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-sticker sticker-book">📚<small>STUDIA</small></div><div className="hero-sticker sticker-food">🍝<small>RISPARMIA</small></div><div className="hero-sticker sticker-home">🏡<small>VIVI</small></div><div className="hero-center">f<span>.</span></div></div>
         </div>
 
@@ -52,17 +55,17 @@ export default function FuorisedeApp() {
         <div className="hub-feature-grid">{filtered.map((s, i) => <button className={"hub-feature feature-" + s.color} key={s.title} onClick={() => openSection(s.title)}><span className="feature-icon">{s.icon}</span><span className="feature-number">0{i + 1}</span><b>{s.title}</b><small>{s.subtitle}</small><p>{s.detail}</p><i>Apri sezione <strong>↗</strong></i></button>)}</div>
         {!filtered.length && <div className="empty-feed">Nessuna sezione trovata. Prova un'altra ricerca.</div>}
 
-        <div className="community-empty"><div className="eyebrow-social">COMMUNITY FUORISEDE</div><h2>Conversazioni vere, non contenuti inventati.</h2><p>Stiamo preparando profili, pubblicazione delle domande, risposte e spazi per città. Questa sezione non mostrerà post finti o contatori simulati.</p></div>
+        
       </section>}
 
       <aside className="right-sidebar">
-        <div className="right-card welcome-card"><div className="welcome-art">✦</div><small>BENVENUTO SU FUORISEDE</small><h3>Non devi<br/>fare tutto da solo.</h3><p>Un posto per chiedere, imparare, risparmiare e conoscere altri studenti.</p><span className="account-status">Account personali in preparazione</span></div>
+        <div className="right-card welcome-card"><div className="welcome-art">✦</div><small>BENVENUTO SU FUORISEDE</small><h3>La tua vita<br/>fuori sede, organizzata.</h3><p>Strumenti pratici per studiare, risparmiare, cucinare e scoprire la città.</p><span className="account-status">Account personali in preparazione</span></div>
         
         
         <div className="right-footer">Fuorisede · Dati esterni indicati con la propria fonte. Gli strumenti locali restano sul tuo dispositivo.</div>
       </aside>
     </div>
 
-    <nav className="mobile-nav"><button className="selected" onClick={() => setActive("Panoramica")}><span>⌂</span>Home</button><button onClick={() => setActive("Università")}><span>🎓</span>Università</button><button className="mobile-create" disabled aria-label="Community in preparazione"><span>＋</span></button><button onClick={() => setActive("Spesa")}><span>🛒</span>Spesa</button><button disabled><span>◉</span>Profilo</button></nav>
+    <nav className="mobile-nav"><button className={active === "Panoramica" ? "selected" : ""} onClick={() => setActive("Panoramica")}><span>⌂</span>Home</button><button className={active === "Università" ? "selected" : ""} onClick={() => setActive("Università")}><span>🎓</span>Università</button><button className={active === "Attività" ? "selected" : ""} onClick={() => setActive("Attività")}><span>🎟️</span>Attività</button><button className={active === "Spesa" ? "selected" : ""} onClick={() => setActive("Spesa")}><span>🛒</span>Spesa</button><button className={active === "Casa e coinquilini" ? "selected" : ""} onClick={() => setActive("Casa e coinquilini")}><span>🏡</span>Casa</button></nav>
   </main>;
 }
