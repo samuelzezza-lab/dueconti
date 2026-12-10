@@ -80,7 +80,7 @@ export default function SpesaOffers({ city, onCityChange }: { city: string; onCi
   return <section className="main-feed pv-page">
     <div className="pv-heading">
       <div><div className="eyebrow-social">RISPARMIO QUOTIDIANO · DATI REALI</div><h1>La spesa, <em>senza spendere troppo.</em></h1><p>{city === "Italia" ? "Offerte attive nei volantini di tutta Italia." : `Offerte dei volantini attivi nella zona di ${city}.`}</p></div>
-      <div className="pv-heading-tools"><label className="pv-city-select"><small>CITTÀ</small><select value={city} onChange={event => setCityFromSelect(event.target.value)}><option>Italia</option><option>Torino</option><option>Bologna</option><option>Milano</option><option>Padova</option><option>Roma</option><option>Napoli</option></select></label><span className="pv-live"><i/> Prezzi aggiornati</span></div>
+      <div className="pv-heading-tools"><span className="pv-city-label">📍 {city === "Italia" ? "Tutta Italia" : city}</span><span className="pv-live"><i/> Prezzi aggiornati</span></div>
     </div>
     <form className="pv-search" onSubmit={event => { event.preventDefault(); setSubmittedQuery(query); }}>
       <label className="pv-query"><span>⌕</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Cerca pasta, latte, caffè, detersivo..." aria-label="Cerca un prodotto"/></label>
