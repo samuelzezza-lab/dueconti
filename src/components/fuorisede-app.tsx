@@ -111,7 +111,7 @@ export default function FuorisedeApp() {
 
     {active === "Finanze" ? <div className="future-content"><FinanceDashboard /></div>
       : active === "Spesa" ? <div className="future-content"><SpesaOffers city={city} onCityChange={changeCity} /></div>
-      : active === "Confronta carrello" ? <div className="future-content"><CartComparator city={city} /></div>
+      : active === "Confronta carrello" ? <div className="future-content"><CartComparator city={city} onCityChange={changeCity} /></div>
       : active === "Casa organizzata" ? <div className="future-content"><HomeOrganizer /></div>
       : active === "Casa e coinquilini" ? <div className="future-content"><HouseBudget /></div>
       : active === "Quiz universitari" ? <section className="future-content future-placeholder"><div className="future-kicker">STUDIO, CON METODO</div><h1>Preparare un esame,<br/><em>un passo alla volta.</em></h1><p>Stiamo preparando uno spazio per esercitazioni, simulazioni e ripasso universitario. Il collegamento al catalogo dei quiz arriverà in una fase successiva.</p><div className="future-placeholder-card"><b>Area studio in preparazione</b><span>Nessun quiz dimostrativo o contenuto inventato: pubblicheremo la sezione quando sarà pronta.</span></div></section>
