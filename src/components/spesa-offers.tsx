@@ -35,21 +35,24 @@ function getOffers(payload: unknown): Offer[] {
   return [];
 }
 
-export default function SpesaOffers({ city }: { city: string }) {
+export default function SpesaOffers({ city, onCityChange }: { city: string; onCityChange: (city: string) => void }) {
   const [query, setQuery] = useState("");
+  const [submittedQuery, setSubmittedQuery] = useState("");
   const [sort, setSort] = useState("price");
   const [radius, setRadius] = useState("5");
   const [offers, setOffers] = useState<Offer[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [updatedAt, setUpdatedAt] = useState("");
+  const setCityFromSelect = onCityChange;
 
   const search = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      const params = new URLSearchParams({ city, radius_km: radius, sort });
-      if (query.trim()) params.set("query", query.trim());
+      const params = new URLSearchParams({ radius_km: radius, sort });
+      if (city !== "Italia") params.set("city", city);
+      if (submittedQuery.trim()) params.set("query", submittedQuery.trim());
       params.set("limit", "25");
       const response = await fetch(`/api/prezzi-vista/offers?${params.toString()}`);
       const payload: unknown = await response.json();
@@ -68,7 +71,7 @@ export default function SpesaOffers({ city }: { city: string }) {
     } finally {
       setLoading(false);
     }
-  }, [city, radius, sort, query]);
+  }, [city, radius, sort, submittedQuery]);
 
   useEffect(() => { void search(); }, [search]);
 
@@ -76,16 +79,16 @@ export default function SpesaOffers({ city }: { city: string }) {
 
   return <section className="main-feed pv-page">
     <div className="pv-heading">
-      <div><div className="eyebrow-social">RISPARMIO QUOTIDIANO · DATI REALI</div><h1>La spesa, <em>senza spendere troppo.</em></h1><p>Offerte dei volantini attivi nella zona di {city}.</p></div>
-      <span className="pv-live"><i/> Prezzi aggiornati</span>
+      <div><div className="eyebrow-social">RISPARMIO QUOTIDIANO · DATI REALI</div><h1>La spesa, <em>senza spendere troppo.</em></h1><p>{city === "Italia" ? "Offerte attive nei volantini di tutta Italia." : `Offerte dei volantini attivi nella zona di ${city}.`}</p></div>
+      <div className="pv-heading-tools"><label className="pv-city-select"><small>CITTÀ</small><select value={city} onChange={event => setCityFromSelect(event.target.value)}><option>Italia</option><option>Torino</option><option>Bologna</option><option>Milano</option><option>Padova</option><option>Roma</option><option>Napoli</option></select></label><span className="pv-live"><i/> Prezzi aggiornati</span></div>
     </div>
-    <form className="pv-search" onSubmit={event => { event.preventDefault(); void search(); }}>
+    <form className="pv-search" onSubmit={event => { event.preventDefault(); setSubmittedQuery(query); }}>
       <label className="pv-query"><span>⌕</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Cerca pasta, latte, caffè, detersivo..." aria-label="Cerca un prodotto"/></label>
       <label className="pv-filter"><small>RAGGIO</small><select value={radius} onChange={event => setRadius(event.target.value)}><option value="3">3 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="15">15 km</option></select></label>
       <label className="pv-filter"><small>ORDINA</small><select value={sort} onChange={event => setSort(event.target.value)}><option value="price">Prezzo più basso</option><option value="nearest">Più vicino</option></select></label>
       <button type="submit" disabled={loading}>{loading ? "Cerco..." : "Cerca offerte"}</button>
     </form>
-    <div className="pv-results-head"><div><b>{loading ? "Sto cercando le offerte..." : countLabel}</b><small>Zona: {city} · entro {radius} km</small></div><a href="https://www.prezzinvista.it/offerte/" target="_blank" rel="noreferrer">Tutte le offerte ↗</a></div>
+    <div className="pv-results-head"><div><b>{loading ? "Sto cercando le offerte..." : countLabel}</b><small>Zona: {city === "Italia" ? "tutta Italia" : city} · entro {radius} km</small></div><a href="https://www.prezzinvista.it/offerte/" target="_blank" rel="noreferrer">Tutte le offerte ↗</a></div>
     {error && <div className="pv-message pv-error">{error}<button onClick={() => void search()}>Riprova</button></div>}
     {!error && loading && <div className="pv-loading"><span/> Sto consultando i volantini di Prezzi in Vista…</div>}
     {!error && !loading && offers.length === 0 && <div className="pv-empty"><span>🛒</span><b>Nessuna offerta trovata</b><p>Prova un altro prodotto o amplia il raggio di ricerca. Non mostriamo prezzi inventati.</p></div>}
@@ -98,7 +101,7 @@ export default function SpesaOffers({ city }: { city: string }) {
         const oldPrice = firstValue(offer, ["previous_price_eur", "previous_price", "old_price", "was_price", "original_price"]);
         const unitValue = firstValue(offer, ["unit_price_eur", "unit_price", "price_per_unit", "unit_price_text"]);
         const unit = typeof unitValue === "number" ? `${euro(unitValue)}/${textValue(firstValue(offer, ["unit_price_per"])) || "unità"}` : textValue(unitValue);
-        const size = textValue(firstValue(offer, ["quantity", "pack_size", "format", "size"]));
+        const size = textValue(firstValue(offer, ["size", "pack_size", "format", "quantity"]));
         const expiry = textValue(firstValue(offer, ["valid_until", "end_date", "expires_at", "validity_end"]));
         const distance = textValue(firstValue(offer, ["distance_km", "distance"]));
         const href = textValue(firstValue(offer, ["url", "offer_url", "page_url", "link"]));
@@ -109,7 +112,7 @@ export default function SpesaOffers({ city }: { city: string }) {
           <div className="pv-card-top"><span>🛍️ {store || "Volantino"}</span><small>OFFERTA ATTIVA</small></div>
           {image && <img className="pv-product-image" src={image} alt="" loading="lazy" />}
           <h3>{name}</h3>
-          {brand && <p className="pv-brand">{brand}{size ? ` · ${size}` : ""}</p>}
+          {(brand || size) && <p className="pv-brand">{[brand, size].filter(Boolean).join(" · ")}</p>}
           <div className="pv-price-line"><b>{euro(price)}</b>{oldPrice !== undefined && <del>{euro(oldPrice)}</del>}</div>
           {unit && <div className="pv-unit">Prezzo unitario: {unit}</div>}
           {conditions && <div className="pv-condition">{conditions}</div>}
