@@ -113,7 +113,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
     <MunicipalityPicker value={city} onChange={(value,coordinates)=>{onCityChange(value,coordinates);setSubmittedQuery(query.trim());}} />
     <form className="pv-search spesa-search-pro" onSubmit={e=>{e.preventDefault();setSubmittedQuery(query.trim());}}>
       <label className="pv-query"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cerca pasta, latte, caffè, detersivo…" aria-label="Cerca un prodotto"/></label>
-      <label className="pv-filter"><small>DISTANZA</small><select value={radius} onChange={e=>setRadius(e.target.value)}><option value="3">3 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="15">15 km</option></select></label>
+      
       <label className="pv-filter"><small>ORDINA PER</small><select value={sort} onChange={e=>setSort(e.target.value)}><option value="price">Prezzo più basso</option><option value="nearest" disabled={city==="Italia"}>Distanza</option></select></label>
       <button type="submit" disabled={loading}>{loading?"Cerco…":"Cerca offerte"}</button>
     </form>
