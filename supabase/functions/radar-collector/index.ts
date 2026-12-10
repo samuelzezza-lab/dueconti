@@ -73,7 +73,7 @@ async function queryCity(city:typeof CITIES[number]){
     if(geo.ok)geoRows=await geo.json();
    }catch{}
    if(!geoRows[0]){
-    const knownCenters:Record<string,{lat:number;lon:number}>={"Cagliari":{lat:39.2238,lon:9.1217}};
+    const knownCenters:Record<string,{lat:number;lon:number}>={"Cagliari":{lat:39.2238,lon:9.1217},"Sassari":{lat:40.7259,lon:8.5557}};
     const known=knownCenters[city.nome];
     if(known)center=known;
     else{
