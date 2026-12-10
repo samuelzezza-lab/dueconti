@@ -7,7 +7,8 @@ export const guides:Guide[] = [
     "excerpt": "Un budget utile non deve prevedere ogni centesimo: deve aiutarti a capire dove vanno i soldi e quali spese puoi sostenere.",
     "paragraphs": [
       "Parti dalle entrate nette che puoi considerare affidabili. Segna poi le spese fisse, come affitto, abbonamenti, trasporti e utenze. Non dimenticare le spese periodiche: assicurazione, tasse universitarie, manutenzione e regali non arrivano ogni mese, ma vanno comunque previste. Dividi il loro importo annuale per dodici e crea una piccola quota mensile.",
-      "Per le spese variabili usa gli estratti conto o gli scontrini degli ultimi due o tre mesi. Una media è spesso più realistica di una cifra scelta a sensazione. Lascia una voce per imprevisti e aggiorna il piano quando cambiano entrate o abitudini. Il budget non serve a punirti: serve a rendere visibili le scelte e a evitare che una spesa dimenticata comprometta il resto del mese."
+      "Per le spese variabili usa gli estratti conto o gli scontrini degli ultimi due o tre mesi. Una media è spesso più realistica di una cifra scelta a sensazione. Lascia una voce per imprevisti e aggiorna il piano quando cambiano entrate o abitudini. Il budget non serve a punirti: serve a rendere visibili le scelte e a evitare che una spesa dimenticata comprometta il resto del mese.",
+      "Un controllo utile consiste nel confrontare il piano con quanto è successo davvero alla fine del mese. Se una categoria supera spesso la cifra prevista, non significa necessariamente che tu abbia sbagliato: forse la stima iniziale era troppo bassa o sono cambiate le condizioni. Aggiorna il budget usando i dati reali e conserva una piccola flessibilità per i mesi diversi dal solito."
     ]
   },
   {
@@ -17,7 +18,8 @@ export const guides:Guide[] = [
     "excerpt": "Una lista ragionata riduce acquisti dimenticati, doppioni e prodotti che finiscono nella pattumiera.",
     "paragraphs": [
       "Prima di scrivere la lista, controlla frigorifero, freezer e dispensa. Annota gli alimenti da consumare prima e costruisci intorno a quelli alcuni pasti semplici. Poi aggiungi gli ingredienti mancanti, distinguendo ciò che serve davvero da ciò che sarebbe soltanto comodo avere. Pianificare non significa preparare un menu rigido: puoi lasciare uno o due pasti flessibili per gli imprevisti.",
-      "Raggruppa gli articoli per reparto e indica quantità approssimative. Se compri prodotti freschi, considera quante persone mangeranno a casa e in quali giorni. Una confezione grande non è automaticamente conveniente se una parte verrà buttata. Dopo la spesa conserva gli alimenti correttamente e porta avanti quelli con scadenza più vicina. Alla settimana successiva, usa ciò che hai imparato per correggere quantità e lista."
+      "Raggruppa gli articoli per reparto e indica quantità approssimative. Se compri prodotti freschi, considera quante persone mangeranno a casa e in quali giorni. Una confezione grande non è automaticamente conveniente se una parte verrà buttata. Dopo la spesa conserva gli alimenti correttamente e porta avanti quelli con scadenza più vicina. Alla settimana successiva, usa ciò che hai imparato per correggere quantità e lista.",
+      "Per rendere il metodo più semplice, scegli un giorno fisso della settimana per controllare la lista e un momento al mese per rivedere la spesa complessiva. Non è necessario registrare ogni dettaglio immediatamente se questo rende il processo pesante: puoi raccogliere gli scontrini e inserirli in un momento dedicato. L'importante è non perdere le informazioni essenziali."
     ]
   },
   {
@@ -27,7 +29,8 @@ export const guides:Guide[] = [
     "excerpt": "Il prezzo della confezione può ingannare. Il prezzo unitario permette di confrontare formati diversi.",
     "paragraphs": [
       "Per confrontare due confezioni non basta guardare il prezzo stampato più grande. Occorre capire quanto costa una quantità uguale di prodotto: normalmente un chilogrammo per gli alimenti solidi e un litro per i liquidi. Se una confezione costa 2,40 euro e contiene 600 grammi, il prezzo equivalente è 4 euro al chilogrammo. Una confezione più grande può quindi costare di più alla cassa ma meno per unità.",
-      "Controlla sempre che i prodotti siano davvero confrontabili: marca, qualità, varietà, percentuale di ingrediente e caratteristiche possono essere diverse. Per prodotti venduti a pezzo, come alcune verdure o articoli per la casa, il prezzo al chilo potrebbe non essere disponibile o significativo. Se il peso sgocciolato è quello che userai, verifica quale quantità viene indicata per il confronto. Quando il dato manca, è meglio dichiararlo invece di inventare una comparazione."
+      "Controlla sempre che i prodotti siano davvero confrontabili: marca, qualità, varietà, percentuale di ingrediente e caratteristiche possono essere diverse. Per prodotti venduti a pezzo, come alcune verdure o articoli per la casa, il prezzo al chilo potrebbe non essere disponibile o significativo. Se il peso sgocciolato è quello che userai, verifica quale quantità viene indicata per il confronto. Quando il dato manca, è meglio dichiararlo invece di inventare una comparazione.",
+      "Quando il confronto riguarda più punti vendita, annota anche la data e il formato preciso. I prezzi possono cambiare da un giorno all'altro e una confezione può essere sostituita da una versione con quantità diversa. Se il dato non è aggiornato, non usarlo come promessa di prezzo: verifica sempre il cartellino o il catalogo del negozio prima di decidere."
     ]
   },
   {
@@ -37,7 +40,8 @@ export const guides:Guide[] = [
     "excerpt": "Un'offerta è utile solo se riguarda un prodotto che useresti e se il prezzo finale è davvero vantaggioso.",
     "paragraphs": [
       "Leggi il volantino partendo dai prodotti che acquisti abitualmente, non dalle immagini più grandi. Verifica il periodo di validità, il punto vendita, eventuali limiti di pezzi e le condizioni della promozione. Alcuni sconti richiedono una carta fedeltà, l'acquisto di più unità o una spesa minima: il prezzo pubblicizzato potrebbe non essere accessibile a tutti nelle stesse condizioni.",
-      "Confronta il prezzo promozionale con il prezzo unitario e con quello che paghi normalmente. Non acquistare quantità extra soltanto perché l'etichetta mostra una percentuale di sconto. Se il prodotto è deperibile, considera quanto riuscirai realmente a consumare. Conserva una nota dei prezzi abituali per riconoscere le promozioni interessanti. Un volantino è uno strumento informativo, non una lista della spesa da seguire obbligatoriamente."
+      "Confronta il prezzo promozionale con il prezzo unitario e con quello che paghi normalmente. Non acquistare quantità extra soltanto perché l'etichetta mostra una percentuale di sconto. Se il prodotto è deperibile, considera quanto riuscirai realmente a consumare. Conserva una nota dei prezzi abituali per riconoscere le promozioni interessanti. Un volantino è uno strumento informativo, non una lista della spesa da seguire obbligatoriamente.",
+      "Prima di dividere una spesa, chiarite se il costo riguarda tutti o soltanto alcune persone. Per esempio, un prodotto per il bagno comune può essere condiviso, mentre un articolo personale non dovrebbe finire automaticamente nel totale collettivo. Una regola concordata evita piccoli risentimenti e rende più semplice correggere eventuali errori."
     ]
   },
   {
@@ -47,7 +51,8 @@ export const guides:Guide[] = [
     "excerpt": "Una lista breve, aggiornata e condivisa aiuta a fare acquisti più consapevoli.",
     "paragraphs": [
       "Tieni una lista unica in un posto accessibile a chi vive in casa. Quando un prodotto finisce, aggiungilo subito invece di affidarti alla memoria. Prima di uscire, controlla le quantità e cancella ciò che non serve più. Una lista condivisa evita che due persone comprino lo stesso articolo e permette di coordinare gli acquisti senza decine di messaggi.",
-      "Puoi organizzare gli elementi per reparto oppure per priorità. Segna separatamente i prodotti indispensabili e quelli facoltativi: se il budget è limitato, sarà più facile decidere cosa rimandare. Per i prodotti acquistati spesso, annota formato e quantità abituali. Dopo qualche settimana la lista diventa anche uno storico delle necessità della casa. Non serve un sistema complicato: la regolarità conta più delle funzioni avanzate."
+      "Puoi organizzare gli elementi per reparto oppure per priorità. Segna separatamente i prodotti indispensabili e quelli facoltativi: se il budget è limitato, sarà più facile decidere cosa rimandare. Per i prodotti acquistati spesso, annota formato e quantità abituali. Dopo qualche settimana la lista diventa anche uno storico delle necessità della casa. Non serve un sistema complicato: la regolarità conta più delle funzioni avanzate.",
+      "Una buona organizzazione tiene conto anche dei limiti pratici: spazio in frigorifero, freezer disponibile, orari di lavoro e tempo per cucinare. Un piano troppo ambizioso rischia di saltare dopo pochi giorni. Meglio preparare meno pasti in anticipo e ripetere una routine sostenibile che acquistare ingredienti per ricette che non verranno realizzate."
     ]
   },
   {
@@ -57,7 +62,8 @@ export const guides:Guide[] = [
     "excerpt": "Le discussioni sui soldi spesso nascono da accordi poco chiari, non soltanto dagli importi.",
     "paragraphs": [
       "Prima di iniziare, decidete quali costi sono comuni: affitto, utenze, internet, prodotti per la pulizia e alimenti condivisi possono avere regole diverse. Stabilite se dividere tutto in parti uguali oppure in base all'utilizzo o alla stanza. Scrivete l'accordo in modo comprensibile e concordate come gestire chi entra o lascia la casa durante il mese.",
-      "Registrate ogni movimento con data, descrizione, importo e persona che ha pagato. Per le spese non condivise, come un alimento personale, evitate di inserirle nel conto comune. Controllate periodicamente i saldi e registrate i rimborsi quando avvengono, così non vengono confusi con nuovi acquisti. Una password condivisa può rendere semplice l'accesso a uno spazio comune, ma deve essere gestita con attenzione e non riutilizzata per altri servizi."
+      "Registrate ogni movimento con data, descrizione, importo e persona che ha pagato. Per le spese non condivise, come un alimento personale, evitate di inserirle nel conto comune. Controllate periodicamente i saldi e registrate i rimborsi quando avvengono, così non vengono confusi con nuovi acquisti. Una password condivisa può rendere semplice l'accesso a uno spazio comune, ma deve essere gestita con attenzione e non riutilizzata per altri servizi.",
+      "Se il costo di un servizio o di un prodotto cambia, conserva il documento che spiega la variazione. Una bolletta, un contratto o una ricevuta permettono di verificare periodo, quantità e condizioni applicate. Le informazioni trovate in una pagina generica possono essere utili per orientarsi, ma il documento relativo alla tua fornitura resta il riferimento per il caso concreto."
     ]
   },
   {
@@ -67,7 +73,8 @@ export const guides:Guide[] = [
     "excerpt": "Non tutte le bollette si dividono necessariamente nello stesso modo: l'accordo deve essere deciso prima.",
     "paragraphs": [
       "Per prima cosa distinguete i costi fissi da quelli legati ai consumi. Se tutti hanno condizioni simili, una divisione in parti uguali può essere semplice. Se una persona è assente per un periodo lungo, oppure alcune stanze hanno servizi o consumi differenti, il gruppo può concordare un criterio diverso. L'importante è non cambiare metodo a posteriori soltanto perché il risultato non piace.",
-      "Conservate la bolletta originale e registrate importo, periodo di riferimento e data di pagamento. Se il documento comprende più servizi, potete separarli per capire meglio da dove nasce il totale. Prima di saldare, verificate che nessuna fattura sia stata inserita due volte. In caso di dubbi sulle tariffe o sui consumi, consultate il documento del fornitore e le informazioni ufficiali dell'autorità competente, senza basarvi su stime non verificate."
+      "Conservate la bolletta originale e registrate importo, periodo di riferimento e data di pagamento. Se il documento comprende più servizi, potete separarli per capire meglio da dove nasce il totale. Prima di saldare, verificate che nessuna fattura sia stata inserita due volte. In caso di dubbi sulle tariffe o sui consumi, consultate il documento del fornitore e le informazioni ufficiali dell'autorità competente, senza basarvi su stime non verificate.",
+      "Quando una persona lascia la casa, aggiornate subito l'elenco dei partecipanti e stabilite come chiudere il saldo fino a quella data. Non cancellate movimenti necessari a ricostruire i pagamenti già avvenuti. È utile concordare anche chi conserva le ricevute e per quanto tempo, limitando l'accesso alle persone che hanno ancora una ragione concreta per consultarle."
     ]
   },
   {
@@ -77,7 +84,8 @@ export const guides:Guide[] = [
     "excerpt": "Un piccolo margine disponibile può evitare di ricorrere subito a debiti quando arriva una spesa inattesa.",
     "paragraphs": [
       "Il fondo imprevisti è una somma separata dal denaro destinato alle spese ordinarie. Non deve essere costruito tutto in una volta: puoi iniziare con un obiettivo ridotto e versare una cifra sostenibile a ogni entrata. La regolarità è più importante dell'importo iniziale. Prima di fissare un obiettivo, osserva quali spese inattese sono più probabili nella tua situazione: salute, trasporti, casa o strumenti di studio.",
-      "Tieni il fondo distinto dal conto usato per la spesa quotidiana, in modo da non confonderlo con denaro già impegnato. Usalo per necessità reali e ricostituiscilo gradualmente dopo un prelievo. Non considerarlo un investimento né cercare rendimenti elevati a scapito della disponibilità. Se hai debiti costosi o entrate instabili, valuta con attenzione le priorità e chiedi supporto qualificato quando la situazione diventa difficile da gestire."
+      "Tieni il fondo distinto dal conto usato per la spesa quotidiana, in modo da non confonderlo con denaro già impegnato. Usalo per necessità reali e ricostituiscilo gradualmente dopo un prelievo. Non considerarlo un investimento né cercare rendimenti elevati a scapito della disponibilità. Se hai debiti costosi o entrate instabili, valuta con attenzione le priorità e chiedi supporto qualificato quando la situazione diventa difficile da gestire.",
+      "Le indicazioni nutrizionali generali non sono adatte a sostituire un piano individuale in presenza di allergie, patologie o esigenze specifiche. In questi casi è importante seguire il professionista sanitario di riferimento e verificare attentamente ingredienti e contaminazioni. Le guide pratiche possono aiutare a organizzare la spesa, ma non devono trasformarsi in prescrizioni mediche."
     ]
   },
   {
@@ -87,7 +95,8 @@ export const guides:Guide[] = [
     "excerpt": "Separare le spese per comportamento rende più facile prevedere il mese e trovare margini di risparmio.",
     "paragraphs": [
       "Le spese fisse sono quelle che tendono a ripetersi con importo simile: affitto, rata, abbonamento o alcune tariffe. Le variabili cambiano in base all'uso e alle abitudini, come alimentari, trasporti, uscite e consumi domestici. La distinzione non è assoluta: una bolletta può avere una quota fissa e una parte variabile, mentre una spesa annuale è periodica anche se non mensile.",
-      "Per costruire un quadro realistico, registra ogni voce con frequenza e importo medio. Le spese annuali vanno trasformate in una quota mensile, così non sembrano arrivare dal nulla. Dopo aver osservato i dati, individua le voci su cui puoi intervenire senza compromettere bisogni essenziali. Non confondere una spesa variabile con una spesa inutile: alimentazione, salute e mobilità possono cambiare ogni mese ma restano necessarie."
+      "Per costruire un quadro realistico, registra ogni voce con frequenza e importo medio. Le spese annuali vanno trasformate in una quota mensile, così non sembrano arrivare dal nulla. Dopo aver osservato i dati, individua le voci su cui puoi intervenire senza compromettere bisogni essenziali. Non confondere una spesa variabile con una spesa inutile: alimentazione, salute e mobilità possono cambiare ogni mese ma restano necessarie.",
+      "Per valutare se una promozione conviene, considera anche la quantità che userai prima della scadenza e il luogo in cui conserverai il prodotto. Il risparmio teorico può sparire se una parte viene sprecata o se devi acquistare altri articoli per raggiungere una soglia. Il prezzo migliore è quello che risponde a un bisogno reale e può essere utilizzato."
     ]
   },
   {
@@ -97,7 +106,8 @@ export const guides:Guide[] = [
     "excerpt": "Il costo di una ricetta dipende dalle quantità utilizzate, non dal prezzo dell'intera confezione acquistata.",
     "paragraphs": [
       "Per calcolare il costo di un piatto, annota gli ingredienti e la quantità effettivamente impiegata. Se usi 150 grammi di un prodotto venduto a 2 euro per 500 grammi, il costo della porzione utilizzata è 0,60 euro. Ripeti il calcolo per ogni ingrediente e somma i risultati. Se un ingrediente è già presente in dispensa, non è gratuito: ha comunque un costo di acquisto, anche se non devi comprarlo oggi.",
-      "Per confrontare ricette diverse, considera lo stesso numero di porzioni e includi ingredienti spesso dimenticati, come olio, spezie, condimenti e guarnizioni. Puoi indicare il costo energetico della cottura come stima separata, se hai dati affidabili su consumo e tariffa. Evita precisioni apparenti quando non conosci quantità o prezzi: segnala le stime e aggiornale quando trovi informazioni migliori. Il risultato è un supporto alla pianificazione, non un preventivo esatto."
+      "Per confrontare ricette diverse, considera lo stesso numero di porzioni e includi ingredienti spesso dimenticati, come olio, spezie, condimenti e guarnizioni. Puoi indicare il costo energetico della cottura come stima separata, se hai dati affidabili su consumo e tariffa. Evita precisioni apparenti quando non conosci quantità o prezzi: segnala le stime e aggiornale quando trovi informazioni migliori. Il risultato è un supporto alla pianificazione, non un preventivo esatto.",
+      "Un riepilogo condiviso dovrebbe essere leggibile da tutti: descrizioni brevi, date corrette e importi verificabili. Se un movimento è stato inserito per errore, correggetelo lasciando chiaro cosa è cambiato, invece di creare una seconda registrazione che confonde i saldi. La trasparenza dipende anche dalla possibilità di ricostruire come si è arrivati al totale."
     ]
   },
   {
@@ -107,7 +117,8 @@ export const guides:Guide[] = [
     "excerpt": "Una conservazione corretta aiuta a mantenere qualità e sicurezza e a ridurre gli sprechi domestici.",
     "paragraphs": [
       "Controlla la temperatura del frigorifero e segui le indicazioni riportate sulle confezioni. Riponi gli alimenti in contenitori puliti e chiusi, separando quelli crudi da quelli pronti al consumo. Evita di sovraccaricare i ripiani, perché l'aria deve poter circolare. Dopo aver cucinato, non lasciare a lungo gli alimenti a temperatura ambiente: porzionali e riponili in frigorifero secondo le indicazioni delle autorità sanitarie.",
-      "Organizza i prodotti in modo da vedere quelli da consumare prima. La regola pratica è mettere davanti gli alimenti più vicini alla data indicata e dietro quelli appena acquistati. Non affidarti soltanto all'odore o all'aspetto per decidere se un alimento è sicuro: alcune contaminazioni non sono visibili. In caso di dubbi, consulta le indicazioni ufficiali sulla conservazione e rispetta le istruzioni specifiche per ciascun prodotto."
+      "Organizza i prodotti in modo da vedere quelli da consumare prima. La regola pratica è mettere davanti gli alimenti più vicini alla data indicata e dietro quelli appena acquistati. Non affidarti soltanto all'odore o all'aspetto per decidere se un alimento è sicuro: alcune contaminazioni non sono visibili. In caso di dubbi, consulta le indicazioni ufficiali sulla conservazione e rispetta le istruzioni specifiche per ciascun prodotto.",
+      "Quando usi una fonte online, verifica che sia aggiornata e che descriva il territorio o il servizio di cui hai bisogno. Le regole possono cambiare e le procedure locali non sono sempre uguali. Se trovi una pagina non aggiornata, cerca il documento più recente sul sito dell'ente responsabile e considera la data di pubblicazione prima di applicare il consiglio."
     ]
   },
   {
@@ -117,7 +128,8 @@ export const guides:Guide[] = [
     "excerpt": "Le diciture sulle confezioni hanno significati diversi e vanno interpretate correttamente.",
     "paragraphs": [
       "La dicitura «da consumarsi entro» indica una data di scadenza legata alla sicurezza dell'alimento: dopo quella data il prodotto non dovrebbe essere consumato. «Da consumarsi preferibilmente entro» riguarda invece il termine minimo di conservazione e segnala fino a quando il prodotto mantiene al meglio le sue caratteristiche, se conservato correttamente. Le due indicazioni non sono intercambiabili.",
-      "Leggi sempre le istruzioni di conservazione e verifica se la confezione è integra. Dopo l'apertura possono valere tempi diversi, indicati con formule come «consumare entro…». Non usare il termine minimo come autorizzazione automatica a consumare qualunque prodotto oltre la data: valuta confezione, conservazione e indicazioni specifiche. Per alimenti a rischio o quando non sei sicuro, scegli la prudenza e consulta le informazioni delle autorità sanitarie."
+      "Leggi sempre le istruzioni di conservazione e verifica se la confezione è integra. Dopo l'apertura possono valere tempi diversi, indicati con formule come «consumare entro…». Non usare il termine minimo come autorizzazione automatica a consumare qualunque prodotto oltre la data: valuta confezione, conservazione e indicazioni specifiche. Per alimenti a rischio o quando non sei sicuro, scegli la prudenza e consulta le informazioni delle autorità sanitarie.",
+      "Rivedi periodicamente il metodo e togli i passaggi che non vengono utilizzati. Un sistema domestico deve essere abbastanza semplice da poter essere mantenuto anche nei periodi impegnativi. Se una categoria, un promemoria o una funzione non aiuta a prendere decisioni, probabilmente può essere semplificata. La qualità di uno strumento si misura anche da quanto facilmente entra nella routine."
     ]
   },
   {
