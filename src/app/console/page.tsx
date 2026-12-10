@@ -154,9 +154,17 @@ export default function ConsolePage() {
     const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
     const a=document.createElement('a');a.href=url;a.download='margine-report-anomalie.csv';a.click();URL.revokeObjectURL(url);
   };
+  const downloadTemplate=()=>{
+    const csv=[
+      'data;fornitore;numero_fattura;descrizione;quantita;prezzo_unitario;totale_riga;totale_fattura;sede',
+      '2026-10-04;Alfa Packaging S.r.l.;FT-1098;Scatola cartone standard;100;0,55;55,00;360,00;Milano'
+    ].join('\\n');
+    const url=URL.createObjectURL(new Blob(['\\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download='margine-modello-importazione.csv';a.click();URL.revokeObjectURL(url);
+  };
   const resetDemo=()=>{setRows(demoRows);setDemo(true);setError('');setQuery('');};
   return <main className="app-shell"><div className="app-wrap">
-    <div className="app-topbar"><div><div className="app-kicker">MARGINE / WORKSPACE</div><h1>Controllo della spesa</h1><p>Analisi di fatture, fornitori e prezzi d’acquisto.</p></div><div className="app-actions"><button className="btn-secondary" onClick={resetDemo}>Ripristina demo</button><button className="btn-primary" onClick={()=>fileRef.current?.click()}>{busy?'Importazione…':'＋ Importa dati'}</button><input ref={fileRef} type="file" accept=".csv,.xml,text/csv,application/xml,text/xml" multiple hidden onChange={importFiles}/></div></div>
+    <div className="app-topbar"><div><div className="app-kicker">MARGINE / WORKSPACE</div><h1>Controllo della spesa</h1><p>Analisi di fatture, fornitori e prezzi d’acquisto.</p></div><div className="app-actions"><button className="btn-secondary" onClick={downloadTemplate}>Scarica CSV modello ↓</button><button className="btn-secondary" onClick={resetDemo}>Ripristina demo</button><button className="btn-primary" onClick={()=>fileRef.current?.click()}>{busy?'Importazione…':'＋ Importa dati'}</button><input ref={fileRef} type="file" accept=".csv,.xml,text/csv,application/xml,text/xml" multiple hidden onChange={importFiles}/></div></div>
     <div className="privacy-strip"><span>▣</span><div><b>Elaborazione locale</b><small>I file vengono letti nel browser e non sono inviati a un server. Questa demo non salva i documenti.</small></div><span className={demo?'demo-chip':'live-chip'}>{demo?'DATI DIMOSTRATIVI':'DATI IMPORTATI'}</span></div>
     {error&&<div className="error-box" role="alert">{error}</div>}
     <div className="metric-grid">
