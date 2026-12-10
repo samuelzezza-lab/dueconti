@@ -63,6 +63,6 @@ export default function FuorisedeApp() {
       </aside>
     </div>
 
-    <nav className="mobile-nav"><button className="selected" onClick={() => setActive("Panoramica")}><span>⌂</span>Home</button><button onClick={() => setActive("Università")}><span>🎓</span>Università</button><button className="mobile-create" disabled aria-label="Community in preparazione"><span>＋</span></button><button onClick={() => setActive("Spesa")}><span>🛒</span>Spesa</button><button onClick={() => setNotice("Area personale: in arrivo.")}><span>◉</span>Profilo</button></nav>
+    <nav className="mobile-nav"><button className="selected" onClick={() => setActive("Panoramica")}><span>⌂</span>Home</button><button onClick={() => setActive("Università")}><span>🎓</span>Università</button><button className="mobile-create" disabled aria-label="Community in preparazione"><span>＋</span></button><button onClick={() => setActive("Spesa")}><span>🛒</span>Spesa</button><button disabled><span>◉</span>Profilo</button></nav>
   </main>;
 }
