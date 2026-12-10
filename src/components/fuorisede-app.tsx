@@ -28,6 +28,11 @@ export default function FuorisedeApp() {
     setActive("Panoramica");
     try { localStorage.setItem(PATHWAY_KEY, value); } catch {}
   };
+  useEffect(() => {
+    if (!ready) return;
+    window.scrollTo(0, 0);
+  }, [active, pathway, ready]);
+
   const changePathway = () => {
     setPathway(null);
     setActive("Panoramica");
