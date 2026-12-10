@@ -7,9 +7,9 @@ import HouseBudget from "@/components/house-budget";
 
 const sections = [
   { icon: "↗", title: "Spesa intelligente", subtitle: "Offerte e carrello", detail: "Confronta i prezzi e organizza la spesa senza perdere tempo.", tone: "blue" },
-  { icon: "⌂", title: "Casa e coinquilini", subtitle: "Spese condivise", detail: "Un unico spazio per tenere sotto controllo i conti di casa.", tone: "lime" },
-  { icon: "✳", title: "Cucina", subtitle: "Ricette e budget", detail: "Idee concrete per mangiare bene spendendo il giusto.", tone: "violet" },
-  { icon: "▤", title: "Quiz universitari", subtitle: "Preparazione esami", detail: "Un'area dedicata allo studio e al ripasso universitario.", tone: "orange" },
+  { icon: "⌂", title: "Casa e coinquilini", subtitle: "Spese condivise", detail: "Un unico spazio per tenere sotto controllo i conti di casa.", tone: "blue-soft" },
+  { icon: "✳", title: "Cucina", subtitle: "Ricette e budget", detail: "Idee concrete per mangiare bene spendendo il giusto.", tone: "blue-mid" },
+  { icon: "▤", title: "Quiz universitari", subtitle: "Preparazione esami", detail: "Un'area dedicata allo studio e al ripasso universitario.", tone: "blue-deep" },
 ];
 
 export default function FuorisedeApp() {
@@ -53,12 +53,12 @@ export default function FuorisedeApp() {
         </section>
 
         <section className="future-purpose">
-          <div><div className="future-kicker">PERCHÉ ESISTIAMO</div><h2>Le cose quotidiane<br/>non dovrebbero essere complicate.</h2></div>
-          <p>Prezzi sparsi, spese divise a memoria, idee per cena all'ultimo minuto. Abbiamo creato PrezzoSpesa per riunire strumenti semplici che risolvono problemi concreti, senza chiederti di imparare a usare un'altra piattaforma complicata.</p>
+          <div><div className="future-kicker">PERCHÉ ESISTIAMO / LA NOSTRA MISSIONE</div><h2>La vita è già piena.<br/><em>Gestirla dovrebbe essere semplice.</em></h2></div>
+          <div className="future-purpose-copy"><p>Ogni giorno prendiamo piccole decisioni che, messe insieme, pesano: dove conviene fare la spesa, come dividere le spese di casa, cosa cucinare con quello che abbiamo, come prepararci a un esame.</p><p>PrezzoSpesa nasce per togliere attrito a queste attività. Riuniamo strumenti pratici in un unico posto, con un obiettivo preciso: farti perdere meno tempo, avere più controllo e scegliere con maggiore consapevolezza.</p><span>UN’IDEA SEMPLICE: MENO CAOS, PIÙ CONTROLLO.</span></div>
         </section>
 
         <section className="future-tools">
-          <div className="future-section-head"><div><div className="future-kicker">UN SOLO PUNTO DI PARTENZA</div><h2>Cosa vuoi sistemare oggi?</h2></div><span>STRUMENTI PREZZOSPESA / 01—04</span></div>
+          <div className="future-section-head"><div><div className="future-kicker">IL TUO PUNTO DI PARTENZA</div><h2>Da dove vuoi iniziare?</h2><p className="future-section-intro">Quattro strumenti, un solo obiettivo: semplificare le cose che fai ogni giorno.</p></div><span>ESPLORA PREZZOSPESA / 01—04</span></div>
           <div className="future-tool-grid">{sections.map((s, i) => <button key={s.title} className={"future-tool tone-" + s.tone} onClick={() => setActive(s.title === "Spesa intelligente" ? "Spesa" : s.title === "Casa e coinquilini" ? "Casa e coinquilini" : s.title === "Cucina" ? "Cucina" : "Quiz universitari")}><div className="future-tool-top"><span className="future-tool-icon">{s.icon}</span><small>0{i+1}</small></div><div className="future-tool-copy"><b>{s.title}</b><span>{s.subtitle}</span><p>{s.detail}</p></div><span className="future-tool-arrow">↗</span></button>)}</div>
         </section>
 
