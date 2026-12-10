@@ -563,3 +563,13 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
 .municipality-picker-results button span{font-size:13px;color:#718096;text-align:right}
 .municipality-picker-results p{margin:0;padding:16px;font-size:15px;color:#718096}
 @media(max-width:760px){.municipality-picker{padding:14px}.municipality-picker-input{min-height:52px}.municipality-picker-input input{font-size:16px}.municipality-picker-results{max-height:260px}.municipality-picker-results button{min-height:52px}.municipality-picker-results button b{font-size:15px}.municipality-picker-results button span{font-size:12px}}
+
+
+/* Cart comparison: clear distinction between flyer offers and full basket totals. */
+.cart-compare-explainer,.cart-compare-coverage{background:#f1f6ff;border:1px solid #d6e4fb;border-radius:14px;padding:17px 19px;margin-top:16px;color:#18345f}
+.cart-compare-explainer b,.cart-compare-coverage b{display:block;font-size:17px;font-weight:850;margin-bottom:7px}
+.cart-compare-explainer p,.cart-compare-coverage p{font-size:15px;line-height:1.55;margin:6px 0;color:#3e5475}
+.cart-compare-coverage{margin:0 0 16px}
+.cart-compare-unit-price{font-weight:850!important;color:#164b9a!important;font-size:14px!important}
+.cart-compare-lines a{color:#2459a7;text-decoration:underline;font-weight:700}
+@media(max-width:700px){.cart-compare-explainer,.cart-compare-coverage{padding:15px}.cart-compare-explainer b,.cart-compare-coverage b{font-size:16px}.cart-compare-explainer p,.cart-compare-coverage p{font-size:15px}}
