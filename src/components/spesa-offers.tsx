@@ -18,7 +18,7 @@ function numericPrice(value: unknown): number | null {
 }
 function euro(value: number | null): string { return value===null ? "Prezzo non disponibile" : new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(value); }
 function normalizeSearch(value: string): string {
-  return value.normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("it-IT").replace(/[^a-z0-9]+/g, " ").trim();
+  return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("it-IT").replace(/[^a-z0-9]+/g, " ").trim();
 }
 function productRelevance(offer: Offer, query: string): number {
   const wanted = normalizeSearch(query);
