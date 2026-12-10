@@ -1,6 +1,6 @@
-# PREZZOSPESA
+# SAMUEL
 
-PrezzoSpesa è una piattaforma italiana con strumenti pratici per la vita quotidiana: offerte e risparmio sulla spesa, cucina, gestione della casa e delle spese condivise, quiz universitari.
+Samuel è una piattaforma italiana con strumenti pratici per la vita quotidiana: offerte e risparmio sulla spesa, cucina, gestione della casa e delle spese condivise, quiz universitari.
 
 ## Sezioni del sito
 
@@ -25,4 +25,4 @@ Richiede Node.js 22.
 - `npm run build`
 - `npm run cf:build`
 
-La pubblicazione è completata solo dopo il controllo della build e della distribuzione Cloudflare.
+La pubblicazione è completata solo dopo il controllo della build e della distribuzione Cloudflare. Ogni aggiornamento su `main` deve essere verificato anche nella dashboard Cloudflare e sul dominio pubblico.
