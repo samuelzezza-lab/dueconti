@@ -24,7 +24,7 @@ function getOffers(payload: unknown): Offer[] {
   for(const key of ["offers","items","results","data"]) if(Array.isArray(data[key])) return (data[key] as unknown[]).filter((x):x is Offer=>!!x&&typeof x==="object");
   return [];
 }
-export default function SpesaOffers({city,onCityChange}:{city:string;onCityChange:(value:string)=>void}) {
+export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChange}:{city:string;cityLatitude:number|null;cityLongitude:number|null;onCityChange:(value:string,coordinates:{latitude:number;longitude:number}|null)=>void}) {
   const [query,setQuery]=useState(""); const [submittedQuery,setSubmittedQuery]=useState("");
   const [sort,setSort]=useState("price"); const [radius,setRadius]=useState("5");
   const [offers,setOffers]=useState<Offer[]>([]); const [loading,setLoading]=useState(false);
@@ -35,7 +35,9 @@ export default function SpesaOffers({city,onCityChange}:{city:string;onCityChang
     setLoading(true);setError("");
     try{
       const params=new URLSearchParams({radius_km:radius,sort,limit:"25"});
-      params.set("city",city);if(submittedQuery.trim())params.set("query",submittedQuery.trim());
+      params.set("city",city);
+      if(cityLatitude!==null&&cityLongitude!==null){params.set("latitude",String(cityLatitude));params.set("longitude",String(cityLongitude));}
+      if(submittedQuery.trim())params.set("query",submittedQuery.trim());
       const requestUrl=`/api/prezzi-vista/offers?${params.toString()}`;
       const response=await fetch(requestUrl,{headers:{Accept:"application/json"}});
       const raw=await response.text();let payload:unknown;
@@ -59,7 +61,7 @@ export default function SpesaOffers({city,onCityChange}:{city:string;onCityChang
       setOffers([]);
     }
     finally{setLoading(false);}
-  },[city,radius,sort,submittedQuery]);
+  },[city,cityLatitude,cityLongitude,radius,sort,submittedQuery]);
   useEffect(()=>{void search();},[search]);
   useEffect(()=>{window.scrollTo({top:0,behavior:"instant"});},[]);
   const add=(offer:Offer,index:number)=>{
@@ -75,7 +77,7 @@ export default function SpesaOffers({city,onCityChange}:{city:string;onCityChang
   return <section className="main-feed pv-page spesa-pro">
     <div className="spesa-pro-hero"><div><span className="pro-eyebrow">SAMUEL · SPESA INTELLIGENTE</span><h1>Fai una spesa<br/><em>che conviene davvero.</em></h1><p>Cerca tra le offerte disponibili, confronta i prezzi e prepara la tua lista senza perdere il filo.</p><div className="spesa-hero-meta"><span>● Offerte e volantini aggiornabili</span><span>Ricerca per zona e prodotto</span></div></div><div className="spesa-hero-art"><div className="spesa-art-circle">€</div><div className="spesa-art-tag">La tua spesa,<br/>più consapevole.</div></div></div>
     <div className="spesa-toolbar"><div><span className="pro-eyebrow">ESPLORA LE PROMOZIONI</span><h2>Trova quello che ti serve</h2></div><button className="spesa-cart-toggle" onClick={()=>setShowCart(v=>!v)} aria-expanded={showCart}>Lista spesa <b>{cart.reduce((n,x)=>n+x.quantity,0)}</b></button></div>
-    <MunicipalityPicker value={city} onChange={value=>{onCityChange(value);setSubmittedQuery(query.trim());}} />
+    <MunicipalityPicker value={city} onChange={(value,coordinates)=>{onCityChange(value,coordinates);setSubmittedQuery(query.trim());}} />
     <form className="pv-search spesa-search-pro" onSubmit={e=>{e.preventDefault();setSubmittedQuery(query.trim());}}>
       <label className="pv-query"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cerca pasta, latte, caffè, detersivo…" aria-label="Cerca un prodotto"/></label>
       <label className="pv-filter"><small>DISTANZA</small><select value={radius} onChange={e=>setRadius(e.target.value)}><option value="3">3 km</option><option value="5">5 km</option><option value="10">10 km</option><option value="15">15 km</option></select></label>
