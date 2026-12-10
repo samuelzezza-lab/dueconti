@@ -24,7 +24,6 @@ export default function FuorisedeApp() {
   const [city, setCity] = useState("Italia");
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
-  const [joined, setJoined] = useState<string[]>([]);
 
   const filtered = sections.filter(s => (s.title + " " + s.subtitle).toLowerCase().includes(query.toLowerCase()));
 
@@ -51,7 +50,7 @@ export default function FuorisedeApp() {
         <div className="sidebar-bottom"><div className="sidebar-promo"><span>✦</span><b>La vita fuori casa,<br/>un po' più semplice.</b><small>Tutto quello che serve agli studenti.</small></div><small className="side-legal">Informazioni · Privacy · Regole community</small></div>
       </aside>
 
-      {active === "Spesa" ? <SpesaOffers city={city} onCityChange={setCity} /> : active === "Cucina" ? <RealRecipes /> : active === "Casa e coinquilini" ? <HouseBudget /> : <section className="main-feed hub-main">
+      {active === "Spesa" ? <SpesaOffers city={city} /> : active === "Cucina" ? <RealRecipes /> : active === "Casa e coinquilini" ? <HouseBudget /> : <section className="main-feed hub-main">
         <div className="hub-hero">
           <div className="hub-hero-copy"><div className="eyebrow-social"><span className="online-dot" /> IL TUO SPAZIO, FUORI CASA</div><h1>Fuori casa.<br/><em>Dentro la tua vita.</em></h1><p>Università, risparmio, cucina e persone con cui condividere il percorso. Tutto in un unico posto.</p><div className="hub-hero-actions"><button onClick={() => openSection("Università")}>Esplora la piattaforma <span>→</span></button><span>La community degli studenti italiani</span></div></div>
           <div className="hub-hero-art" aria-hidden="true"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-sticker sticker-book">📚<small>STUDIA</small></div><div className="hero-sticker sticker-food">🍝<small>RISPARMIA</small></div><div className="hero-sticker sticker-home">🏡<small>VIVI</small></div><div className="hero-center">f<span>.</span></div></div>
