@@ -1,9 +1,7 @@
-name: FARO — Deploy Cloudflare
+name: FUORISEDE — Deploy Cloudflare
 
-# La pubblicazione di produzione viene gestita da Cloudflare Workers Builds,
-# collegato direttamente al repository GitHub. Questo workflow resta manuale
-# per evitare deploy falliti via GitHub Actions quando non sono configurati
-# i token API Cloudflare nel repository.
+# Il deploy resta manuale: usare Cloudflare Workers Builds o avviare questo
+# workflow solo dopo aver verificato le credenziali Cloudflare.
 on:
   workflow_dispatch:
 
@@ -11,49 +9,42 @@ permissions:
   contents: read
 
 concurrency:
-  group: faro-cloudflare-production
+  group: fuorisede-cloudflare-production
   cancel-in-progress: false
 
 jobs:
   deploy:
-    name: Deploy FARO su Cloudflare (manuale, richiede credenziali)
+    name: Deploy Fuorisede su Cloudflare Worker fudget
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Verifica credenziali Cloudflare
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::Deploy GitHub Actions non configurato. Per la pubblicazione automatica usare Cloudflare Workers Builds collegato al repository."
+            echo "::error::Credenziali Cloudflare mancanti. Configurare il deploy da Cloudflare Workers Builds o aggiungere i secret richiesti."
             exit 1
           fi
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
-
       - name: Typecheck and tests
         run: |
           npm run typecheck
           npm test
-
       - name: Build Next.js
         run: npm run build
-
       - name: Build Cloudflare OpenNext Worker
         run: npm run cf:build
-
-      - name: Deploy exclusively to Cloudflare Workers
+      - name: Deploy to Cloudflare
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
