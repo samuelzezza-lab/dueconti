@@ -1,12 +1,10 @@
-# Cloudflare Workers deployment target: keep the existing Worker name.
+# Il nome del Worker resta fudget: non pubblicare su produzione senza verificare il progetto Cloudflare collegato.
 name = "fudget"
 main = ".open-next/worker.js"
-compatibility_date = "2026-12-09"
+compatibility_date = "2026-12-10"
 compatibility_flags = ["nodejs_compat"]
-
 [assets]
 directory = ".open-next/assets"
 binding = "ASSETS"
-
 [observability]
 enabled = true
