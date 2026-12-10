@@ -84,7 +84,7 @@ export default function ConsolePage() {
     if (!item) return;
     setApprovals((prev) => prev.map((approval) => approval.id === id ? { ...approval, status: approved ? "APPROVED" : "REJECTED" } : approval));
     const now = new Date().toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-    setEvents((prev) => [{ id: "evt-" + Date.now(), tool: item.tool, agent: item.agent, decision: approved ? "ALLOW" : "BLOCK", time: now, reason: approved ? "Approvata manualmente nella sandbox." : "Rifiutata manualmente nella sandbox." }, ...prev].slice(0, 100));
+    setEvents((prev) => [{ id: "evt-" + Date.now(), tool: item.tool, agent: item.agent, decision: (approved ? "ALLOW" : "BLOCK") as Decision, time: now, reason: approved ? "Approvata manualmente nella sandbox." : "Rifiutata manualmente nella sandbox." }, ...prev].slice(0, 100));
   }
 
   function reset() {

@@ -1,4 +1,4 @@
-name: Radar Italia — Deploy Cloudflare
+name: FARO — Deploy Cloudflare
 
 # La pubblicazione di produzione viene gestita da Cloudflare Workers Builds,
 # collegato direttamente al repository GitHub. Questo workflow resta manuale
@@ -11,12 +11,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: radar-cloudflare-production
+  group: faro-cloudflare-production
   cancel-in-progress: false
 
 jobs:
   deploy:
-    name: Deploy Cloudflare (manuale, richiede credenziali)
+    name: Deploy FARO su Cloudflare (manuale, richiede credenziali)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

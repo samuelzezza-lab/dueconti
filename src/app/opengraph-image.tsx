@@ -1,6 +1,18 @@
-import {ImageResponse} from "next/og";
-export const runtime="edge";
-export const alt="Radar Italia — Dati pubblici, spiegati bene";
-export const size={width:1080,height:1350};
-export const contentType="image/png";
-export default function OpenGraphImage(){return new ImageResponse(<div style={{width:"100%",height:"100%",display:"flex",flexDirection:"column",justifyContent:"space-between",padding:88,background:"#f5f8fa",color:"#172b3a",fontFamily:"Arial"}}><div style={{fontSize:42,fontWeight:800,color:"#0f766e"}}>RADAR ITALIA</div><div style={{display:"flex",flexDirection:"column",gap:28}}><div style={{fontSize:94,fontWeight:900,lineHeight:1.04}}>Capire i servizi italiani.</div><div style={{fontSize:48,color:"#1d4ed8",fontWeight:700}}>Senza perdersi nei numeri.</div><div style={{fontSize:30,color:"#526575",lineHeight:1.4}}>Tempi, costi e indicatori territoriali da fonti documentate.</div></div><div style={{fontSize:28,color:"#526575"}}>Fonti · Periodi · Limiti espliciti</div></div>,size);}
+import { ImageResponse } from "next/og";
+export const runtime = "edge";
+export const alt = "FARO — Controllo operativo per agenti AI";
+export const size = { width: 1200, height: 630 };
+export const contentType = "image/png";
+export default function OpenGraphImage() {
+  return new ImageResponse(
+    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", padding: 72, background: "#081321", color: "#ffffff", fontFamily: "Arial" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 28, fontWeight: 800, letterSpacing: 4 }}><span style={{ display: "flex", gap: 5, alignItems: "center" }}><i style={{ width: 7, height: 20, background: "#c6f36b", borderRadius: 4 }}/><i style={{ width: 7, height: 32, background: "#c6f36b", borderRadius: 4 }}/><i style={{ width: 7, height: 25, background: "#c6f36b", borderRadius: 4 }}/></span> FARO <span style={{ color: "#9bacc0", fontSize: 13, letterSpacing: 3, marginLeft: 8 }}>AI CONTROL LAYER</span></div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+        <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.02, letterSpacing: -4 }}>Lascia agire l’AI.</div>
+        <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.02, letterSpacing: -4, color: "#c6f36b" }}>Non alla cieca.</div>
+        <div style={{ fontSize: 24, color: "#aab8c9", marginTop: 10 }}>Permessi · Approvazioni umane · Audit trail</div>
+      </div>
+      <div style={{ fontSize: 16, color: "#8294aa", letterSpacing: 2 }}>CONTROLLO OPERATIVO PER AGENTI AI</div>
+    </div>, size
+  );
+}

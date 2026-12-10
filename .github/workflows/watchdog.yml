@@ -1,13 +1,10 @@
-name: Radar Italia Watchdog
+name: Legacy Radar data pipeline (solo manuale)
 on:
-  schedule:
-    - cron: "0 4 * * *"
-    - cron: "0 14 * * *"
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: radar-watchdog
+  group: legacy-radar-manual
   cancel-in-progress: false
 jobs:
   scan:
