@@ -54,13 +54,13 @@ export default function HomeOrganizer() {
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = sessionStorage.getItem(STORAGE_KEY);
       if (raw) {
         const saved = JSON.parse(raw) as Access;
         setAccess(saved);
-        void refresh(saved).catch(() => { localStorage.removeItem(STORAGE_KEY); setAccess(null); });
+        void refresh(saved).catch(() => { sessionStorage.removeItem(STORAGE_KEY); setAccess(null); });
       }
-    } catch { localStorage.removeItem(STORAGE_KEY); }
+    } catch { sessionStorage.removeItem(STORAGE_KEY); }
     setReady(true);
   }, [refresh]);
 
@@ -80,7 +80,7 @@ export default function HomeOrganizer() {
         result = await rpc("samuel_home_join", { p_code: code, p_password: password, p_member: memberName });
       }
       const next = { code: result.code, password, member: result.member, name: result.name };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); setAccess(next); await refresh(next);
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next)); setAccess(next); await refresh(next);
       setNotice(mode === "create" ? "Casa creata. Condividi codice e password con le altre persone." : "Sei entrato nella casa condivisa.");
     } catch (e) { setError(e instanceof Error ? e.message : "Non riesco ad aprire la casa."); }
     finally { setBusy(false); }
@@ -129,7 +129,7 @@ export default function HomeOrganizer() {
 
   const upcoming = useMemo(() => (data?.tasks || []).filter(t => !t.completed).sort((a,b) => a.due_date.localeCompare(b.due_date)), [data]);
   const done = useMemo(() => (data?.tasks || []).filter(t => t.completed), [data]);
-  const leave = () => { localStorage.removeItem(STORAGE_KEY); setAccess(null); setData(null); setNotice(""); setError(""); };
+  const leave = () => { sessionStorage.removeItem(STORAGE_KEY); setAccess(null); setData(null); setNotice(""); setError(""); };
 
   if (!ready) return <section className="organizer-shell"><p>Caricamento casa condivisa…</p></section>;
 
