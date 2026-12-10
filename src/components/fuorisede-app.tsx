@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import SpesaOffers from "@/components/spesa-offers";
+import CityPicker from "@/components/city-picker";
+import RealRecipes from "@/components/real-recipes";
+import HouseBudget from "@/components/house-budget";
 
 const sections = [
   { icon: "🎓", title: "Università", subtitle: "Esami, appunti e quiz", color: "lavender", detail: "Preparati agli esami e organizza la sessione." },
@@ -27,7 +30,7 @@ export default function FuorisedeApp() {
 
   function openSection(title: string) {
     setActive(title.toLowerCase().includes("spesa") ? "Spesa" : title);
-    if (!title.toLowerCase().includes("spesa")) setNotice(title + ": questa sezione è pronta per essere sviluppata con dati e funzioni reali.");
+    setNotice("");
   }
 
   return <main className="social-app hub-app">
@@ -39,7 +42,7 @@ export default function FuorisedeApp() {
 
     <div className="social-layout hub-layout" id="home">
       <aside className="left-sidebar">
-        <div className="city-switch"><span>📍</span><div><small>LA TUA CITTÀ</small><select value={city} onChange={e => setCity(e.target.value)} aria-label="Scegli città"><option>Italia</option><option>Torino</option><option>Bologna</option><option>Milano</option><option>Padova</option><option>Roma</option><option>Napoli</option></select></div><b>⌄</b></div>
+        <CityPicker value={city} onChange={selected => setCity(selected.name)} />
         <div className="side-label">IL TUO FUORISEDE</div>
         {["Panoramica", "Università", "Spesa", "Cucina", "Casa e coinquilini"].map((item, i) => <button key={item} className={active === item ? "side-link active" : "side-link"} onClick={() => setActive(item)}><span>{["✦", "🎓", "🛒", "🍳", "🏡"][i]}</span>{item}</button>)}
         <div className="side-label community-label">SPAZI STUDENTI</div>
@@ -48,7 +51,7 @@ export default function FuorisedeApp() {
         <div className="sidebar-bottom"><div className="sidebar-promo"><span>✦</span><b>La vita fuori casa,<br/>un po' più semplice.</b><small>Tutto quello che serve agli studenti.</small></div><small className="side-legal">Informazioni · Privacy · Regole community</small></div>
       </aside>
 
-      {active === "Spesa" ? <SpesaOffers city={city} onCityChange={setCity} /> : <section className="main-feed hub-main">
+      {active === "Spesa" ? <SpesaOffers city={city} onCityChange={setCity} /> : active === "Cucina" ? <RealRecipes /> : active === "Casa e coinquilini" ? <HouseBudget /> : <section className="main-feed hub-main">
         <div className="hub-hero">
           <div className="hub-hero-copy"><div className="eyebrow-social"><span className="online-dot" /> IL TUO SPAZIO, FUORI CASA</div><h1>Fuori casa.<br/><em>Dentro la tua vita.</em></h1><p>Università, risparmio, cucina e persone con cui condividere il percorso. Tutto in un unico posto.</p><div className="hub-hero-actions"><button onClick={() => openSection("Università")}>Esplora la piattaforma <span>→</span></button><span>La community degli studenti italiani</span></div></div>
           <div className="hub-hero-art" aria-hidden="true"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-sticker sticker-book">📚<small>STUDIA</small></div><div className="hero-sticker sticker-food">🍝<small>RISPARMIA</small></div><div className="hero-sticker sticker-home">🏡<small>VIVI</small></div><div className="hero-center">f<span>.</span></div></div>
@@ -58,16 +61,15 @@ export default function FuorisedeApp() {
         <div className="hub-feature-grid">{filtered.map((s, i) => <button className={"hub-feature feature-" + s.color} key={s.title} onClick={() => openSection(s.title)}><span className="feature-icon">{s.icon}</span><span className="feature-number">0{i + 1}</span><b>{s.title}</b><small>{s.subtitle}</small><p>{s.detail}</p><i>Apri sezione <strong>↗</strong></i></button>)}</div>
         {!filtered.length && <div className="empty-feed">Nessuna sezione trovata. Prova un'altra ricerca.</div>}
 
-        <div className="hub-section-heading community-heading"><div><div className="eyebrow-social">VITA STUDENTESCA, SENZA FILTRI</div><h2>Parliamone.</h2><p>Dubbi pratici, dritte vere e risposte da chi vive la tua stessa esperienza.</p></div><button onClick={() => setNotice("La pubblicazione delle domande sarà attivata con gli account.")}>Fai una domanda <span>＋</span></button></div>
-        <div className="question-list">{questions.map((q, i) => <button className="question-row" key={q.title} onClick={() => setNotice("Discussione demo: " + q.title)}><span className={"question-icon " + q.color}>{["🏠", "🎓", "💸"][i]}</span><span className="question-copy"><small>{q.category}</small><b>{q.title}</b><i>{q.replies}</i></span><span className="question-arrow">↗</span></button>)}</div>
+        <div className="community-empty"><div className="eyebrow-social">COMMUNITY FUORISEDE</div><h2>Conversazioni vere, non contenuti inventati.</h2><p>Stiamo preparando profili, pubblicazione delle domande, risposte e spazi per città. Questa sezione non mostrerà post finti o contatori simulati.</p></div>
         {notice && <div className="notice-bar"><span>✦ {notice}</span><button onClick={() => setNotice("")}>×</button></div>}
       </section>}
 
       <aside className="right-sidebar">
         <div className="right-card welcome-card"><div className="welcome-art">✦</div><small>BENVENUTO SU FUORISEDE</small><h3>Non devi<br/>fare tutto da solo.</h3><p>Un posto per chiedere, imparare, risparmiare e conoscere altri studenti.</p><button onClick={() => setNotice("Registrazione e profili personali: in sviluppo.")}>Crea il tuo spazio <span>→</span></button></div>
-        <div className="right-card"><div className="right-card-title"><b>✨ In evidenza</b><button onClick={() => setNotice("La sezione esplora sarà disponibile presto.")}>Esplora</button></div>{[["Sessione invernale","Organizza lo studio"],["Vivere a Torino","Consigli della città"],["Ricette sotto 3€","Mangia bene, spendi meno"],["Primi giorni in casa","Guide per fuorisede"]].map(x => <button className="trend-row" key={x[0]} onClick={() => setNotice(x[0] + ": contenuti in arrivo.")}><span><b>{x[0]}</b><small>{x[1]}</small></span><i>↗</i></button>)}</div>
-        <div className="right-card"><div className="right-card-title"><b>💚 Spazi da scoprire</b><button onClick={() => setNotice("Tutti gli spazi saranno presto esplorabili.")}>Tutti</button></div>{[["📚","Sessione senza panico","Studio"],["🍝","Ricette da fuorisede","Cucina"],["🏡","Coinquilini italiani","Casa"]].map(x => <div className="suggest-row" key={x[1]}><span className="community-icon mint">{x[0]}</span><span><b>{x[1]}</b><small>{x[2]}</small></span><button className={joined.includes(x[1]) ? "joined" : ""} onClick={() => setJoined(old => old.includes(x[1]) ? old.filter(v => v !== x[1]) : [...old, x[1]])}>{joined.includes(x[1]) ? "✓" : "+"}</button></div>)}</div>
-        <div className="right-footer">Fuorisede · Un progetto per vivere meglio fuori casa.<br/>Anteprima dimostrativa · Funzioni e contenuti in sviluppo.</div>
+        
+        
+        <div className="right-footer">Fuorisede · Dati esterni indicati con la propria fonte. Gli strumenti locali restano sul tuo dispositivo.</div>
       </aside>
     </div>
 
