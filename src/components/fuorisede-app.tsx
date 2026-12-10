@@ -13,6 +13,8 @@ const PATHWAY_KEY = "samuel-pathway-v1";
 export default function FuorisedeApp() {
   const [active, setActive] = useState("Panoramica");
   const [city, setCity] = useState("");
+  const [cityLatitude, setCityLatitude] = useState<number | null>(null);
+  const [cityLongitude, setCityLongitude] = useState<number | null>(null);
   const [pathway, setPathway] = useState<Pathway | null>(null);
   const [ready, setReady] = useState(false);
   const [sectionHistory, setSectionHistory] = useState<string[]>([]);
@@ -32,9 +34,17 @@ export default function FuorisedeApp() {
     try {
       const saved = localStorage.getItem(PATHWAY_KEY);
       const savedCity = localStorage.getItem("samuel-city-v1");
+      const savedCoordinates = localStorage.getItem("samuel-city-coordinates-v1");
       if (saved === "daily" || saved === "student") setPathway(saved);
       if (savedCity && savedCity !== "Italia") setCity(savedCity);
       else if (savedCity === "Italia") localStorage.removeItem("samuel-city-v1");
+      if (savedCoordinates) {
+        const parsed = JSON.parse(savedCoordinates) as { latitude?: number; longitude?: number };
+        if (typeof parsed.latitude === "number" && typeof parsed.longitude === "number") {
+          setCityLatitude(parsed.latitude);
+          setCityLongitude(parsed.longitude);
+        }
+      }
     } catch {}
     setReady(true);
   }, []);
@@ -50,11 +60,19 @@ export default function FuorisedeApp() {
     window.scrollTo(0, 0);
   }, [active, pathway, ready]);
 
-  const changeCity = (value: string) => {
+  const changeCity = (value: string, coordinates: { latitude: number; longitude: number } | null) => {
     setCity(value);
+    setCityLatitude(coordinates?.latitude ?? null);
+    setCityLongitude(coordinates?.longitude ?? null);
     try {
-      if (value) localStorage.setItem("samuel-city-v1", value);
-      else localStorage.removeItem("samuel-city-v1");
+      if (value) {
+        localStorage.setItem("samuel-city-v1", value);
+        if (coordinates) localStorage.setItem("samuel-city-coordinates-v1", JSON.stringify(coordinates));
+        else localStorage.removeItem("samuel-city-coordinates-v1");
+      } else {
+        localStorage.removeItem("samuel-city-v1");
+        localStorage.removeItem("samuel-city-coordinates-v1");
+      }
     } catch {}
   };
 
@@ -111,8 +129,8 @@ export default function FuorisedeApp() {
     </header>
 
     {active === "Finanze" ? <div className="future-content"><FinanceDashboard /></div>
-      : active === "Spesa" ? <div className="future-content"><SpesaOffers city={city} onCityChange={changeCity} /></div>
-      : active === "Confronta carrello" ? <div className="future-content"><CartComparator city={city} onCityChange={changeCity} /></div>
+      : active === "Spesa" ? <div className="future-content"><SpesaOffers city={city} cityLatitude={cityLatitude} cityLongitude={cityLongitude} onCityChange={changeCity} /></div>
+      : active === "Confronta carrello" ? <div className="future-content"><CartComparator city={city} cityLatitude={cityLatitude} cityLongitude={cityLongitude} onCityChange={changeCity} /></div>
       : active === "Casa organizzata" ? <div className="future-content"><HomeOrganizer /></div>
       : active === "Casa e coinquilini" ? <div className="future-content"><HouseBudget /></div>
       : active === "Quiz universitari" ? <section className="future-content future-placeholder"><div className="future-kicker">STUDIO, CON METODO</div><h1>Preparare un esame,<br/><em>un passo alla volta.</em></h1><p>Stiamo preparando uno spazio per esercitazioni, simulazioni e ripasso universitario. Il collegamento al catalogo dei quiz arriverà in una fase successiva.</p><div className="future-placeholder-card"><b>Area studio in preparazione</b><span>Nessun quiz dimostrativo o contenuto inventato: pubblicheremo la sezione quando sarà pronta.</span></div></section>
