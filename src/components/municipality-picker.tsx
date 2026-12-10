@@ -22,8 +22,8 @@ export default function MunicipalityPicker({ value, onChange }: { value: string;
     setLoadError("");
     try {
       const [aResponse, bResponse] = await Promise.all([
-        fetch("/data/comuni-italia-a-m.json", { cache: "force-cache" }),
-        fetch("/data/comuni-italia-n-z.json", { cache: "force-cache" }),
+        fetch("/data/comuni-italia-a-m-2026-v2.json", { cache: "force-cache" }),
+        fetch("/data/comuni-italia-n-z-2026-v2.json", { cache: "force-cache" }),
       ]);
       if (!aResponse.ok || !bResponse.ok) throw new Error("Elenco comuni non disponibile");
       const [a, b] = await Promise.all([
