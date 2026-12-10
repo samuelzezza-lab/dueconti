@@ -7,7 +7,7 @@ export async function GET(request: NextRequest) {
   const query = (incoming.get("query") ?? "").trim().slice(0, 60);
   const city = (incoming.get("city") ?? "").trim().slice(0, 80);
   const radius = Number(incoming.get("radius_km") ?? "5");
-  const sort = incoming.get("sort") === "nearest" ? "nearest" : "price";
+  const sort = incoming.get("sort") === "nearest" && city !== "Italia" ? "nearest" : "price";
 
   if (!Number.isFinite(radius) || radius < 1 || radius > 50) {
     return NextResponse.json({ error: "Il raggio deve essere compreso tra 1 e 50 km." }, { status: 400 });
