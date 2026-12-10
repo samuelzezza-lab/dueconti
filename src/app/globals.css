@@ -272,3 +272,95 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
 .organizer-rotation span{display:grid;gap:4px}
 .organizer-rotation b{font-size:10px;color:#405675}
 .organizer-rotation small{font-size:9px;line-height:1.5;color:#8a97aa;font-weight:500}
+
+/* SAMUEL — professional tools and editorial system */
+:root{--sam-blue:#2857ba;--sam-blue-dark:#173d85;--sam-ink:#14213a;--sam-muted:#66758d;--sam-line:#e1e8f3;--sam-soft:#edf3ff}
+.future-content{max-width:1320px;margin:0 auto}
+.pro-eyebrow{display:block;color:#5277b8;font-size:12px;font-weight:900;letter-spacing:.13em}
+.spesa-pro,.cucina-pro{max-width:1120px;margin:0 auto;padding:10px 0 70px}
+.spesa-pro-hero,.cucina-hero{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:25px;min-height:290px;padding:38px 44px;border-radius:26px;background:linear-gradient(120deg,#101d39 0%,#1d3d78 70%,#315fbe 100%);color:white;margin:0 0 34px}
+.spesa-pro-hero>div:first-child,.cucina-hero>div:first-child{position:relative;z-index:2;max-width:620px}
+.spesa-pro-hero .pro-eyebrow,.cucina-hero .pro-eyebrow{color:#b9d0ff}
+.spesa-pro-hero h1,.cucina-hero h1{font-size:clamp(42px,5.4vw,66px);line-height:1.02;letter-spacing:-.055em;margin:19px 0 13px;color:#fff}
+.spesa-pro-hero h1 em,.cucina-hero h1 em{font-style:normal;color:#a9c8ff}
+.spesa-pro-hero p,.cucina-hero p{font-size:17px;line-height:1.7;color:#e0e9fb;max-width:590px;margin:0}
+.spesa-hero-meta,.cucina-hero-points{display:flex;gap:18px;flex-wrap:wrap;margin-top:24px;color:#c5d6f5;font-size:13px;font-weight:700}
+.spesa-hero-art,.cucina-hero-art{position:relative;width:245px;height:210px;flex:none;display:grid;place-items:center}
+.spesa-art-circle{width:170px;height:170px;border:1px solid #ffffff55;border-radius:50%;display:grid;place-items:center;font-size:100px;font-weight:900;color:#c7dcff;background:#ffffff0b;box-shadow:0 0 0 22px #ffffff08,0 0 0 44px #ffffff05}
+.spesa-art-tag{position:absolute;right:-5px;bottom:0;padding:16px 19px;border:1px solid #ffffff44;border-radius:14px;background:#ffffff17;backdrop-filter:blur(10px);font-size:15px;font-weight:850;line-height:1.35}
+.spesa-toolbar,.cucina-section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:0 0 17px}
+.spesa-toolbar h2,.cucina-section-head h2{font-size:30px;letter-spacing:-1px;margin:7px 0 0;color:var(--sam-ink)}
+.spesa-cart-toggle,.cucina-list-toggle{border:1px solid #d5e1f4;border-radius:12px;background:#edf3ff;color:#214d9e;padding:12px 16px;font-size:15px;font-weight:850}
+.spesa-cart-toggle b,.cucina-list-toggle b{display:inline-grid;place-items:center;min-width:25px;height:25px;border-radius:8px;background:#2857ba;color:#fff;margin-left:7px}
+.spesa-search-pro{padding:14px;border-radius:16px;box-shadow:0 8px 26px #152b4c08}
+.spesa-search-pro .pv-query{height:52px;background:#f3f6fb}.spesa-search-pro .pv-query input{font-size:15px}
+.spesa-search-pro .pv-filter small{font-size:10px}.spesa-search-pro .pv-filter select{font-size:14px}
+.spesa-search-pro>button{height:52px;padding:0 22px;background:#2857ba;font-size:14px}
+.spesa-context{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:15px 3px 22px;color:#75839a;font-size:13px}
+.spesa-context span:first-child{font-weight:850;color:#38598e}
+.spesa-cart-panel,.cucina-list-panel{background:#fff;border:1px solid #dce5f3;border-radius:18px;padding:22px;margin:0 0 22px;box-shadow:0 14px 35px #162b4c0a}
+.spesa-cart-head,.cucina-list-title{display:flex;justify-content:space-between;align-items:center}
+.spesa-cart-head h2,.cucina-list-title h2{font-size:24px;margin:6px 0;color:#14213a}
+.spesa-cart-head>button,.cucina-list-title>button{border:0;background:#f0f4fb;border-radius:10px;width:40px;height:40px;font-size:27px;color:#34588e}
+.spesa-cart-empty,.cucina-list-panel>p{font-size:15px;color:#6b7890;line-height:1.6}
+.spesa-cart-lines{margin-top:13px}
+.spesa-cart-line{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 0;border-bottom:1px solid #edf0f5}
+.spesa-cart-line>div:first-child{min-width:0}.spesa-cart-line b{display:block;font-size:16px;color:#17233c}.spesa-cart-line small{display:block;font-size:13px;color:#7a879b;margin-top:4px}
+.spesa-quantity{display:flex;align-items:center;gap:9px;flex:none}.spesa-quantity button{width:32px;height:32px;border:1px solid #dbe4f2;background:#f4f7fc;color:#2857ba;border-radius:9px;font-size:19px}.spesa-quantity .spesa-remove{margin-left:5px;color:#9b4b55;background:#fff7f7;border-color:#f0dfe1}
+.spesa-cart-total{display:flex;justify-content:space-between;gap:15px;padding:18px 0 8px;color:#63728a;font-size:14px}.spesa-cart-total b{font-size:23px;color:#1d448e}.spesa-cart-note{font-size:13px;color:#8792a4}.spesa-clear,.cucina-clear-list{border:0;background:transparent;color:#9b4b55;text-decoration:underline;font-size:14px;padding:8px 0}
+.spesa-offer-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.spesa-offer-card{padding:17px;border-radius:17px;box-shadow:0 8px 24px #172b4c08}
+.spesa-offer-card h3{font-size:18px;line-height:1.35;margin:16px 0 5px;color:#17233c}
+.spesa-offer-card .pv-card-top span{font-size:13px}.spesa-offer-card .pv-card-top small{font-size:10px;background:#edf3ff;color:#2857ba}
+.spesa-offer-card .pv-price-line>b{font-size:29px;color:#2857ba}.spesa-offer-card .pv-brand,.spesa-offer-card .pv-card-meta,.spesa-offer-card .pv-unit{font-size:12px}
+.spesa-offer-card .pv-product-image{height:150px;background:#f7f9fd}
+.spesa-card-actions{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-top:14px}
+.spesa-card-actions button{border:0;border-radius:10px;background:#2857ba;color:#fff;padding:11px 13px;font-size:13px;font-weight:850}
+.spesa-card-actions a{font-size:13px;color:#2857ba;font-weight:800}
+.pv-results-head b{font-size:17px}.pv-results-head small{font-size:13px}.pv-results-head>a{font-size:13px;color:#2857ba}
+.pv-empty,.pv-loading,.pv-message{font-size:15px;padding:32px}.pv-empty>b{font-size:20px}.pv-empty p{font-size:14px}
+.cucina-hero{background:linear-gradient(120deg,#111d37,#1d3e77 72%,#426db9)}
+.cucina-hero-art{width:220px;height:220px;border-radius:50%;border:1px solid #ffffff55;background:radial-gradient(circle,#ffffff18,transparent 65%)}
+.cucina-hero-art>span{position:absolute;font-size:170px;color:#ffffff22}.cucina-hero-art>b{position:relative;text-align:center;font-size:27px;line-height:1.15;color:#d9e6ff;transform:rotate(-8deg)}
+.cucina-section-head p{font-size:15px;color:#77859a;margin:8px 0 0}
+.cucina-search-pro{display:flex;align-items:end;gap:14px;background:#fff;border:1px solid #e1e8f3;border-radius:16px;padding:17px;margin-bottom:23px}
+.cucina-search-pro label{display:grid;gap:8px;flex:1;font-size:13px;font-weight:850;color:#52617a}
+.cucina-search-pro input{width:100%;height:50px;border:1px solid #dce4f0;border-radius:11px;padding:0 15px;font-size:16px;outline-color:#91afe3}
+.cucina-search-pro button{height:50px;border:0;border-radius:11px;background:#2857ba;color:#fff;padding:0 22px;font-size:15px;font-weight:850}
+.cucina-results-meta{display:flex;justify-content:space-between;align-items:center;margin:15px 2px;color:#718098;font-size:13px}.cucina-results-meta b{font-size:16px;color:#243b63}
+.cucina-recipe-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.cucina-recipe-card{overflow:hidden;border:1px solid #e0e7f2;border-radius:17px;background:#fff;text-align:left;box-shadow:0 8px 25px #142b4c08;transition:transform .18s,box-shadow .18s}
+.cucina-recipe-card:hover{transform:translateY(-3px);box-shadow:0 16px 35px #142b4c12}
+.cucina-recipe-image{position:relative;height:190px;overflow:hidden;background:#eaf0fb}.cucina-recipe-image img{width:100%;height:100%;object-fit:cover;transition:transform .25s}.cucina-recipe-card:hover img{transform:scale(1.035)}
+.cucina-recipe-image>span{position:absolute;bottom:12px;right:12px;background:#fff;color:#2857ba;border-radius:8px;padding:7px 9px;font-size:10px;font-weight:900}
+.cucina-recipe-copy{display:block;padding:17px}.cucina-recipe-copy small{display:block;color:#6480ae;font-size:11px;font-weight:800}.cucina-recipe-copy b{display:block;margin:9px 0 13px;color:#17233c;font-size:20px;line-height:1.25}.cucina-recipe-copy i{font-style:normal;color:#2857ba;font-size:13px;font-weight:850}
+.cucina-detail{grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);gap:30px;align-items:start;padding:22px;border:1px solid #e1e8f3;border-radius:20px;background:#fff;box-shadow:0 12px 32px #142b4c08}
+.cucina-detail-image img{width:100%;max-height:430px;object-fit:cover;border-radius:15px}.cucina-detail-image span{display:block;margin-top:10px;color:#6c83a8;font-size:13px;font-weight:800}
+.cucina-detail-content h2{font-size:34px;line-height:1.1;color:#14213a;margin:15px 0}
+.cucina-detail-intro{font-size:15px;line-height:1.7;color:#6c7b92}
+.cucina-servings{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #edf0f5;border-bottom:1px solid #edf0f5;margin:20px 0}.cucina-servings span{margin-right:auto;font-size:15px;font-weight:850;color:#354b6e}.cucina-servings button{width:35px;height:35px;border:1px solid #dce5f2;background:#f1f5fc;border-radius:9px;color:#2857ba;font-size:21px}.cucina-servings b{font-size:18px}
+.cucina-ingredient-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.cucina-ingredient-head h3,.cucina-detail-content>h3{font-size:21px;color:#17233c}.cucina-ingredient-head button{border:0;background:#eaf1ff;color:#2857ba;border-radius:9px;padding:10px 12px;font-size:12px;font-weight:850}
+.cucina-ingredients{list-style:none;padding:0;margin:0 0 25px}.cucina-ingredients li{border-bottom:1px solid #edf0f5;padding:11px 0}.cucina-ingredients label{display:flex;align-items:center;gap:12px}.cucina-ingredients input{width:19px;height:19px;accent-color:#2857ba}.cucina-ingredients b,.cucina-ingredients small{display:block}.cucina-ingredients b{font-size:15px;color:#283b5c}.cucina-ingredients small{font-size:13px;color:#8793a6;margin-top:3px}
+.cucina-detail-content .recipe-instructions{font-size:15px;line-height:1.85;color:#586981;white-space:pre-line}.cucina-original-link{display:inline-block;margin-top:14px;color:#2857ba;font-weight:850;font-size:14px}
+.cucina-list-panel ul{list-style:none;padding:0;margin:12px 0}.cucina-list-panel li{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #edf0f5;font-size:15px;color:#243b63}.cucina-list-panel li button{border:0;background:transparent;color:#9b4b55;font-size:13px}
+.cucina-error{color:#8e3440}.cucina-error button{display:block;margin:12px auto 0;border:0;background:#2857ba;color:white;border-radius:9px;padding:10px 15px}
+.real-source,.pv-source{font-size:13px;line-height:1.75;color:#78869b}
+.editorial-page{background:radial-gradient(ellipse at 85% 0%,#e6efff 0,transparent 35%),#f5f7fb;padding-top:0}
+.editorial-head{position:sticky;top:0;z-index:20;margin:0 calc(-1 * max(20px,calc((100vw - 1120px)/2)));padding:16px max(20px,calc((100vw - 1120px)/2));background:#ffffffed;backdrop-filter:blur(14px);border-bottom:1px solid #e0e8f4;min-height:76px}
+.editorial-head>a:first-child{font-size:22px;font-weight:950;letter-spacing:-.8px;color:#172b50}
+.editorial-head>a:first-child:before{content:"S";display:inline-grid;place-items:center;width:34px;height:34px;margin-right:10px;border-radius:11px;background:#193d7e;color:#fff}
+.editorial-head span,.editorial-head>a:last-child{font-size:13px;letter-spacing:.06em;color:#5273a9;font-weight:850}
+.editorial-article{padding-top:66px}
+.editorial-article .editorial-lead{border-left-color:#6e97db;background:#eaf1ff;padding:19px 22px;border-radius:0 13px 13px 0}
+.editorial-article>p{font-size:17px;line-height:1.9;color:#536178}
+.editorial-article h2{font-size:29px;margin-top:48px}
+.editorial-kicker,.editorial-hero>p:first-child{font-size:13px}
+.editorial-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.editorial-card{min-height:235px;padding:23px;border-radius:18px;box-shadow:0 8px 25px #142b4c08}
+.editorial-card small{font-size:12px}.editorial-card h3{font-size:20px}.editorial-card p{font-size:14px;line-height:1.7}.editorial-card>span{font-size:14px}
+.editorial-sources b{font-size:17px}.editorial-sources p{font-size:14px;line-height:1.6}.editorial-sources a{font-size:13px}
+.editorial-related a,.editorial-foot a{font-size:14px}
+.editorial-footer-nav{display:flex;gap:12px;flex-wrap:wrap;border-top:1px solid #dfe7f3;padding:25px 0;margin-top:40px}
+.editorial-footer-nav a{background:#fff;border:1px solid #e1e8f3;border-radius:10px;padding:11px 15px;color:#2857ba;font-size:14px;font-weight:850}
+@media(max-width:850px){.spesa-offer-grid,.cucina-recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.spesa-pro-hero,.cucina-hero{padding:30px}.spesa-hero-art,.cucina-hero-art{transform:scale(.8);margin-right:-25px}}
+@media(max-width:650px){.spesa-pro,.cucina-pro{padding:0 0 55px}.spesa-pro-hero,.cucina-hero{min-height:0;padding:27px 22px;border-radius:19px;margin-bottom:27px}.spesa-pro-hero h1,.cucina-hero h1{font-size:40px}.spesa-pro-hero p,.cucina-hero p{font-size:15px}.spesa-hero-art,.cucina-hero-art{display:none}.spesa-toolbar,.cucina-section-head{align-items:flex-start;flex-direction:column}.spesa-toolbar h2,.cucina-section-head h2{font-size:25px}.spesa-search-pro{display:grid;grid-template-columns:1fr 1fr}.spesa-search-pro .pv-query{grid-column:1/-1}.spesa-search-pro>button{grid-column:1/-1}.spesa-context{font-size:12px}.spesa-offer-grid,.cucina-recipe-grid{grid-template-columns:1fr}.spesa-offer-card .pv-product-image{height:180px}.cucina-search-pro{display:grid;grid-template-columns:1fr}.cucina-search-pro button{width:100%}.cucina-detail{grid-template-columns:1fr;padding:14px}.cucina-detail-image img{max-height:250px}.cucina-detail-content h2{font-size:28px}.cucina-ingredient-head{align-items:flex-start;flex-direction:column}.spesa-cart-line{align-items:flex-start;flex-direction:column}.spesa-quantity{align-self:flex-end}.editorial-head{margin:0 -15px;padding:12px 15px;min-height:66px}.editorial-head>a:first-child{font-size:18px}.editorial-head span,.editorial-head>a:last-child{font-size:11px}.editorial-article{padding-top:42px}.editorial-article>p{font-size:16px}.editorial-article h2{font-size:25px}.editorial-grid{grid-template-columns:1fr}.editorial-card{min-height:190px}.editorial-sources section{padding:17px}.editorial-hero h1,.editorial-article h1{font-size:42px}}
