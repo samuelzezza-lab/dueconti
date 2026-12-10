@@ -5,7 +5,7 @@ export async function GET(request: NextRequest) {
   if (q.length < 2) return NextResponse.json({ results: [] });
   try {
     const url = new URL("https://nominatim.openstreetmap.org/search");
-    url.search = new URLSearchParams({ q, country: "Italy", format: "jsonv2", addressdetails: "1", limit: "10", featuretype: "city" }).toString();
+    url.search = new URLSearchParams({ q, country: "Italy", format: "jsonv2", addressdetails: "1", limit: "10" }).toString();
     const response = await fetch(url, { headers: { "User-Agent": "Fuorisede/1.0 (student city and campus finder)", Accept: "application/json" }, next: { revalidate: 86400 } });
     if (!response.ok) throw new Error("Geocoding unavailable");
     const rows = await response.json() as Array<{ place_id: number; display_name: string; lat: string; lon: string; type?: string; addresstype?: string; address?: Record<string,string> }>;
