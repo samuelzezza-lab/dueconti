@@ -1,4 +1,4 @@
-name: FARO CI
+name: Margine CI
 on:
   push:
     branches: [main]
@@ -10,7 +10,7 @@ permissions:
 # pendente per gruppo, quindi usare solo il branch farebbe cancellare i push in coda.
 # Le PR condividono invece il gruppo per numero e possono sostituire run obsoleti.
 concurrency:
-  group: faro-ci-${{ github.event.pull_request.number || github.sha }}
+  group: margine-ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
