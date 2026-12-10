@@ -34,7 +34,7 @@ export default function FuorisedeApp() {
 
     <div className="social-layout hub-layout" id="home">
       <aside className="left-sidebar">
-        <CityPicker value={city} onChange={selected => setCity(selected.name)} />
+        <CityPicker value={city} onChange={selected => setCity(selected.name)} onReset={() => setCity("Italia")} />
         <div className="side-label">IL TUO FUORISEDE</div>
         {["Panoramica", "Università", "Spesa", "Cucina", "Casa e coinquilini"].map((item, i) => <button key={item} className={active === item ? "side-link active" : "side-link"} onClick={() => setActive(item)}><span>{["✦", "🎓", "🛒", "🍳", "🏡"][i]}</span>{item}</button>)}
         <div className="side-label community-label">COMMUNITY</div>
