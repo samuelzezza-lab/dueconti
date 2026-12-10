@@ -41,6 +41,7 @@ export default function HomeOrganizer() {
   const [taskTitle, setTaskTitle] = useState("");
   const [assignee, setAssignee] = useState("");
   const [dueDate, setDueDate] = useState(today());
+  const [rotateWeek, setRotateWeek] = useState(false);
   const [eventTitle, setEventTitle] = useState("");
   const [eventDate, setEventDate] = useState(today());
   const [eventTime, setEventTime] = useState("");
@@ -89,8 +90,21 @@ export default function HomeOrganizer() {
     event.preventDefault(); if (!access) return;
     setBusy(true); setError("");
     try {
-      await rpc("samuel_home_add_task", { p_code: access.code, p_password: access.password, p_title: taskTitle, p_assignee: assignee, p_due: dueDate });
-      setTaskTitle(""); await refresh(access); setNotice("Attività aggiunta.");
+      if (rotateWeek) {
+        const people = data?.members.map(member => member.name) || [];
+        const start = new Date(dueDate + "T12:00:00");
+        const first = Math.max(0, people.indexOf(assignee));
+        for (let day = 0; day < 7; day++) {
+          const date = new Date(start);
+          date.setDate(start.getDate() + day);
+          await rpc("samuel_home_add_task", { p_code: access.code, p_password: access.password, p_title: taskTitle, p_assignee: people[(first + day) % people.length] || assignee, p_due: date.toISOString().slice(0, 10) });
+        }
+        setNotice("Turni creati per 7 giorni, con rotazione tra i membri.");
+      } else {
+        await rpc("samuel_home_add_task", { p_code: access.code, p_password: access.password, p_title: taskTitle, p_assignee: assignee, p_due: dueDate });
+        setNotice("Attività aggiunta.");
+      }
+      setTaskTitle(""); setRotateWeek(false); await refresh(access);
     } catch (e) { setError(e instanceof Error ? e.message : "Non riesco ad aggiungere l'attività."); }
     finally { setBusy(false); }
   };
@@ -148,7 +162,7 @@ export default function HomeOrganizer() {
           {done.length ? <div className="organizer-task-list">{done.map(task => <article className="organizer-task completed" key={task.id}><button className="organizer-check" onClick={() => void toggleTask(task)} aria-label="Riapri attività">✓</button><div><b>{task.title}</b><span>{task.assigned_to} · completata da {task.completed_by || "un membro"}</span></div><small>FATTO</small></article>)}</div> : <div className="organizer-empty">Le attività completate appariranno qui.</div>}
         </div>
       </div>
-      <aside className="organizer-panel organizer-add-panel"><span>NUOVO TURNO</span><h2>Chi fa cosa?</h2><form className="organizer-form" onSubmit={addTask}><label>Attività<input value={taskTitle} onChange={e => setTaskTitle(e.target.value)} placeholder="Es. Buttare i rifiuti" required minLength={2}/></label><label>Assegnata a<select value={assignee} onChange={e => setAssignee(e.target.value)} required>{data.members.map(m => <option key={m.name} value={m.name}>{m.name}</option>)}</select></label><label>Giorno<input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} required/></label><button className="organizer-primary" disabled={busy}>Aggiungi attività <span>+</span></button></form>
+      <aside className="organizer-panel organizer-add-panel"><span>NUOVO TURNO</span><h2>Chi fa cosa?</h2><form className="organizer-form" onSubmit={addTask}><label>Attività<input value={taskTitle} onChange={e => setTaskTitle(e.target.value)} placeholder="Es. Buttare i rifiuti" required minLength={2}/></label><label>Assegnata a<select value={assignee} onChange={e => setAssignee(e.target.value)} required>{data.members.map(m => <option key={m.name} value={m.name}>{m.name}</option>)}</select></label><label>Giorno di partenza<input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} required/></label><label className="organizer-rotation"><input type="checkbox" checked={rotateWeek} onChange={e => setRotateWeek(e.target.checked)}/><span><b>Turno a rotazione per 7 giorni</b><small>Samuel oggi, Giulia domani, poi si continua con gli altri membri.</small></span></label><button className="organizer-primary" disabled={busy}>Aggiungi attività <span>+</span></button></form>
         <div className="organizer-members"><b>Chi vive qui</b>{data.members.map(m => <span key={m.name}><i>{m.name.slice(0,1).toUpperCase()}</i>{m.name}</span>)}</div>
       </aside>
     </div> : <div className="organizer-columns">
