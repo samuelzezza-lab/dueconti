@@ -50,6 +50,7 @@ export default function SpesaOffers({ city }: { city: string }) {
     try {
       const params = new URLSearchParams({ city, radius_km: radius, sort });
       if (query.trim()) params.set("query", query.trim());
+      params.set("limit", "25");
       const response = await fetch(`/api/prezzi-vista/offers?${params.toString()}`);
       const payload: unknown = await response.json();
       if (!response.ok) {
@@ -71,7 +72,7 @@ export default function SpesaOffers({ city }: { city: string }) {
 
   useEffect(() => { void search(); }, [search]);
 
-  const countLabel = useMemo(() => offers.length === 1 ? "1 offerta trovata" : `${offers.length} offerte trovate`, [offers.length]);
+  const countLabel = useMemo(() => offers.length === 1 ? "1 offerta trovata" : `${offers.length} offerte mostrate`, [offers.length]);
 
   return <section className="main-feed pv-page">
     <div className="pv-heading">
@@ -93,19 +94,27 @@ export default function SpesaOffers({ city }: { city: string }) {
         const name = textValue(firstValue(offer, ["product_name", "product", "name", "title", "description"])) || "Prodotto in offerta";
         const brand = textValue(firstValue(offer, ["brand", "marca"]));
         const store = textValue(firstValue(offer, ["chain_name", "chain", "retailer", "store_name", "store", "supermarket"]));
-        const price = firstValue(offer, ["price", "current_price", "price_eur", "offer_price"]);
-        const oldPrice = firstValue(offer, ["previous_price", "old_price", "was_price", "original_price"]);
-        const unit = textValue(firstValue(offer, ["unit_price", "price_per_unit", "unit_price_text"]));
+        const price = firstValue(offer, ["price_eur", "price", "current_price", "offer_price"]);
+        const oldPrice = firstValue(offer, ["previous_price_eur", "previous_price", "old_price", "was_price", "original_price"]);
+        const unitValue = firstValue(offer, ["unit_price_eur", "unit_price", "price_per_unit", "unit_price_text"]);
+        const unit = typeof unitValue === "number" ? `${euro(unitValue)}/${textValue(firstValue(offer, ["unit_price_per"])) || "unità"}` : textValue(unitValue);
         const size = textValue(firstValue(offer, ["quantity", "pack_size", "format", "size"]));
         const expiry = textValue(firstValue(offer, ["valid_until", "end_date", "expires_at", "validity_end"]));
         const distance = textValue(firstValue(offer, ["distance_km", "distance"]));
         const href = textValue(firstValue(offer, ["url", "offer_url", "page_url", "link"]));
+        const image = textValue(firstValue(offer, ["image_url"]));
+        const conditions = textValue(firstValue(offer, ["conditions"]));
+        const doubt = textValue(firstValue(offer, ["price_doubt"]));
         return <article className="pv-offer-card" key={textValue(firstValue(offer, ["id", "offer_id"])) || index}>
           <div className="pv-card-top"><span>🛍️ {store || "Volantino"}</span><small>OFFERTA ATTIVA</small></div>
+          {image && <img className="pv-product-image" src={image} alt="" loading="lazy" />}
           <h3>{name}</h3>
           {brand && <p className="pv-brand">{brand}{size ? ` · ${size}` : ""}</p>}
           <div className="pv-price-line"><b>{euro(price)}</b>{oldPrice !== undefined && <del>{euro(oldPrice)}</del>}</div>
-          {unit && <div className="pv-unit">{unit}</div>}
+          {unit && <div className="pv-unit">Prezzo unitario: {unit}</div>}
+          {conditions && <div className="pv-condition">{conditions}</div>}
+          {doubt && <div className="pv-condition pv-warning">Da verificare: {doubt}</div>}
+          {offer.requires_loyalty_card === true && <div className="pv-condition">Richiede carta fedeltà</div>}
           <div className="pv-card-meta">{expiry && <span>Valida fino al {expiry}</span>}{distance && <span>{distance} km</span>}</div>
           {href ? <a href={href} target="_blank" rel="noreferrer">Vedi offerta su Prezzi in Vista ↗</a> : <a href="https://www.prezzinvista.it/offerte/" target="_blank" rel="noreferrer">Fonte: Prezzi in Vista ↗</a>}
         </article>;
