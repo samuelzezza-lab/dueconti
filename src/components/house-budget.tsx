@@ -35,8 +35,7 @@ function money(n:number){return n.toLocaleString("it-IT",{style:"currency",curre
 function euro(value:string){const n=Number(value.replace(",", "."));return Number.isFinite(n)?n:0;}
 function splitCents(amount:number,ids:string[]){const cents=Math.round(amount*100);const base=Math.floor(cents/ids.length);let rest=cents-base*ids.length;return ids.map((user_id)=>({user_id,share_amount:(base+(rest-->0?1:0))/100}));}
 function parseReceipt(text:string):{merchant:string;items:DraftItem[];date:string}{
- const lines=text.split(/\r?
-/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
+ const lines=text.split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
  const skip=/(totale|subtotale|imponibile|iva|pagamento|contanti|carta|bancomat|resto|sconto|risparmio|documento|commerciale|partita iva|codice fiscale|grazie|pezzi|articoli|operatore|cassa|scontrino|data|ora|tel\.?|www\.|http)/i;
  const items:DraftItem[]=[];
  for(const line of lines){
