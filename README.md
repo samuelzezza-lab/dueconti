@@ -1,6 +1,6 @@
 # PREZZOSPESA
 
-PrezzoSpesa è una piattaforma italiana con strumenti pratici per la vita quotidiana: offerte e risparmio sulla spesa, cucina, gestione della casa e delle spese condivise, quiz universitari e attività nelle città.
+PrezzoSpesa è una piattaforma italiana con strumenti pratici per la vita quotidiana: offerte e risparmio sulla spesa, cucina, gestione della casa e delle spese condivise, quiz universitari.
 
 ## Sezioni del sito
 
@@ -8,7 +8,6 @@ PrezzoSpesa è una piattaforma italiana con strumenti pratici per la vita quotid
 - **Città:** ricerca di comuni, paesi e località italiane tramite Photon / OpenStreetMap.
 - **Cucina:** ricerca di ricette, ingredienti e istruzioni tramite TheMealDB.
 - **Casa:** gestione di scontrini e spese condivise tra coinquilini tramite il backend dedicato.
-- **Attività:** ricerca di attività e appuntamenti con data, luogo e fonte verificabile; la copertura dipende dalle fonti disponibili.
 - **Quiz universitari:** sezione predisposta per il futuro collegamento al catalogo SMLQUIZ, che resta un progetto separato e non viene modificato.
 
 ## Hosting
