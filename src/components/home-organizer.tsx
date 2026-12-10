@@ -46,6 +46,10 @@ export default function HomeOrganizer() {
   const [eventDate, setEventDate] = useState(today());
   const [eventTime, setEventTime] = useState("");
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab]);
+
   const refresh = useCallback(async (current: Access) => {
     const result = await rpc<HomeData>("samuel_home_data", { p_code: current.code, p_password: current.password });
     setData(result);
