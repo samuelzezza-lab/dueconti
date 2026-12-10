@@ -58,7 +58,7 @@ export default function MunicipalityPicker({ value, onChange }: { value: string;
       <input id="samuel-municipality" value={search} onFocus={() => { setOpen(true); void loadDirectory(); }} onChange={event => { setSearch(event.target.value); setOpen(true); void loadDirectory(); }} placeholder="Scrivi il nome del comune…" autoComplete="off" />
       <button type="button" onClick={() => { setSearch(""); onChange(""); setOpen(true); void loadDirectory(); }} aria-label="Cancella comune">×</button>
     </div>
-    <small>Puoi scegliere tra tutti i 7.896 comuni italiani.</small>
+    <small>Puoi scegliere tra tutti i 7.894 comuni italiani.</small>
     {open && search.trim().length >= 2 && <div className="municipality-picker-results" role="listbox">
       {loadingDirectory ? <p>Carico l'elenco dei comuni…</p> : loadError ? <p>{loadError}</p> : matches.length ? matches.map(item => <button type="button" key={item.c} onClick={() => choose(item)} role="option"><b>{item.n}</b><span>{item.p} · {item.r}</span></button>) : <p>{municipalities.length ? "Nessun comune trovato. Controlla il nome e riprova." : "Sto preparando la ricerca…"}</p>}
     </div>}
