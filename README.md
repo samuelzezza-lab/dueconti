@@ -4,7 +4,7 @@ Samuel è una piattaforma italiana con strumenti pratici per la vita quotidiana:
 
 ## Sezioni del sito
 
-- **Spesa:** offerte e volantini tramite API REST di Prezzi in Vista.
+- **Spesa:** ricerca di offerte e volantini promozionali.
 - **Città:** ricerca di comuni, paesi e località italiane tramite Photon / OpenStreetMap.
 - **Cucina:** ricerca di ricette, ingredienti e istruzioni tramite TheMealDB.
 - **Casa:** gestione di scontrini e spese condivise tra coinquilini tramite il backend dedicato.
