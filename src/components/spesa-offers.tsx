@@ -54,10 +54,14 @@ export default function SpesaOffers({ city }: { city: string }) {
       if (submittedQuery.trim()) params.set("query", submittedQuery.trim());
       params.set("limit", "25");
       const response = await fetch(`/api/prezzi-vista/offers?${params.toString()}`);
-      const payload: unknown = await response.json();
+      const raw = await response.text();
+      let payload: unknown;
+      try { payload = raw ? JSON.parse(raw) as unknown : {}; }
+      catch { throw new Error(response.status === 404 ? "Collegamento alle offerte non pubblicato. Aggiorna la pagina tra poco." : `Il servizio offerte ha risposto in modo non valido (HTTP ${response.status}). Riprova.`); }
       if (!response.ok) {
-        const message = payload && typeof payload === "object" ? textValue((payload as Record<string, unknown>).error) : "";
-        throw new Error(message || "Non è stato possibile caricare le offerte.");
+        const body = payload && typeof payload === "object" ? payload as Record<string, unknown> : {};
+        const nested = body.error && typeof body.error === "object" ? textValue((body.error as Record<string, unknown>).message) : textValue(body.error);
+        throw new Error(nested || `Non è stato possibile caricare le offerte (HTTP ${response.status}).`);
       }
       setOffers(getOffers(payload));
       if (payload && typeof payload === "object") {
@@ -93,9 +97,9 @@ export default function SpesaOffers({ city }: { city: string }) {
     {!error && !loading && offers.length === 0 && <div className="pv-empty"><span>🛒</span><b>Nessuna offerta trovata</b><p>Prova un altro prodotto o amplia il raggio di ricerca. Non mostriamo prezzi inventati.</p></div>}
     <div className="pv-offer-grid">
       {offers.map((offer, index) => {
-        const name = textValue(firstValue(offer, ["product_name", "product", "name", "title", "description"])) || "Prodotto in offerta";
+        const name = textValue(firstValue(offer, ["name", "product_name", "product", "title", "description"])) || "Prodotto in offerta";
         const brand = textValue(firstValue(offer, ["brand", "marca"]));
-        const store = textValue(firstValue(offer, ["chain_name", "chain", "retailer", "store_name", "store", "supermarket"]));
+        const store = textValue(firstValue(offer, ["store", "chain_name", "chain", "retailer", "store_name", "supermarket"]));
         const price = firstValue(offer, ["price_eur", "price", "current_price", "offer_price"]);
         const oldPrice = firstValue(offer, ["previous_price_eur", "previous_price", "old_price", "was_price", "original_price"]);
         const unitValue = firstValue(offer, ["unit_price_eur", "unit_price", "price_per_unit", "unit_price_text"]);
