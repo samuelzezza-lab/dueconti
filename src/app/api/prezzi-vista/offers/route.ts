@@ -13,19 +13,36 @@ export async function GET(request: NextRequest) {
   const incoming = request.nextUrl.searchParams;
   const query = (incoming.get("query") ?? "").trim().slice(0, 60);
   const city = (incoming.get("city") ?? "").trim().slice(0, 100);
+  const rawLatitude = incoming.get("latitude");
+  const rawLongitude = incoming.get("longitude");
+  const latitude = rawLatitude === null ? null : Number(rawLatitude);
+  const longitude = rawLongitude === null ? null : Number(rawLongitude);
+  const hasCoordinates = latitude !== null && longitude !== null;
   const radius = Number(incoming.get("radius_km") ?? "5");
   const requestedLimit = Number(incoming.get("limit") ?? "25");
   const limit = Number.isFinite(requestedLimit) ? Math.min(100, Math.max(1, Math.floor(requestedLimit))) : 25;
   const requestedSort = incoming.get("sort") ?? "price";
   const sort = requestedSort === "nearest" ? "nearest" : "price";
 
-  if (!city || city.toLocaleLowerCase("it-IT") === "italia") return jsonError("Scegli prima uno dei comuni italiani per cercare le offerte nella tua zona.", 400);
+  if ((!city || city.toLocaleLowerCase("it-IT") === "italia") && !hasCoordinates) {
+    return jsonError("Scegli prima uno dei comuni italiani per cercare le offerte nella tua zona.", 400);
+  }
+  if ((rawLatitude === null) !== (rawLongitude === null)) {
+    return jsonError("Per la ricerca tramite posizione servono sia latitudine sia longitudine.", 400);
+  }
+  if (hasCoordinates && (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude! < -90 || latitude! > 90 || longitude! < -180 || longitude! > 180)) {
+    return jsonError("Le coordinate del comune non sono valide.", 400);
+  }
   if (!Number.isFinite(radius) || radius < 1 || radius > 50) {
     return jsonError("Il raggio deve essere compreso tra 1 e 50 km.", 400);
   }
 
   const target = new URL(OFFERS_ENDPOINT);
-  target.searchParams.set("city", city);
+  if (city && city.toLocaleLowerCase("it-IT") !== "italia") target.searchParams.set("city", city);
+  if (hasCoordinates) {
+    target.searchParams.set("latitude", String(latitude));
+    target.searchParams.set("longitude", String(longitude));
+  }
   target.searchParams.set("radius_km", String(radius));
   target.searchParams.set("limit", String(limit));
   target.searchParams.set("sort", sort);
