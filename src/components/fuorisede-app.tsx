@@ -36,7 +36,7 @@ export default function FuorisedeApp() {
     <header className="social-topbar">
       <a className="social-brand" href="#home"><span className="brand-symbol">f<span>.</span></span><span>fuorisede</span></a>
       <label className="global-search"><span>⌕</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder="Cerca esami, ricette, consigli, risparmio..." aria-label="Cerca" /></label>
-      <div className="topbar-right"><button className="profile-chip" onClick={() => setNotice("I profili personali arriveranno con la registrazione.")}><span className="avatar mint">TU</span><span>Area personale</span><b>⌄</b></button></div>
+      <div className="topbar-right"><div className="profile-chip"><span className="avatar mint">F</span><span>Fuorisede</span></div></div>
     </header>
 
     <div className="social-layout hub-layout" id="home">
@@ -52,7 +52,7 @@ export default function FuorisedeApp() {
 
       {active === "Spesa" ? <SpesaOffers city={city} /> : active === "Cucina" ? <RealRecipes /> : active === "Casa e coinquilini" ? <HouseBudget /> : <section className="main-feed hub-main">
         <div className="hub-hero">
-          <div className="hub-hero-copy"><div className="eyebrow-social"><span className="online-dot" /> IL TUO SPAZIO, FUORI CASA</div><h1>Fuori casa.<br/><em>Dentro la tua vita.</em></h1><p>Università, risparmio, cucina e persone con cui condividere il percorso. Tutto in un unico posto.</p><div className="hub-hero-actions"><button onClick={() => openSection("Università")}>Esplora la piattaforma <span>→</span></button><span>La community degli studenti italiani</span></div></div>
+          <div className="hub-hero-copy"><div className="eyebrow-social"><span className="online-dot" /> IL TUO SPAZIO, FUORI CASA</div><h1>Fuori casa.<br/><em>Dentro la tua vita.</em></h1><p>Università, risparmio, cucina e persone con cui condividere il percorso. Tutto in un unico posto.</p><div className="hub-hero-actions"><button onClick={() => openSection("Università")}>Esplora la piattaforma <span>→</span></button><span>Strumenti concreti per studenti italiani</span></div></div>
           <div className="hub-hero-art" aria-hidden="true"><div className="hero-orbit orbit-one"/><div className="hero-orbit orbit-two"/><div className="hero-sticker sticker-book">📚<small>STUDIA</small></div><div className="hero-sticker sticker-food">🍝<small>RISPARMIA</small></div><div className="hero-sticker sticker-home">🏡<small>VIVI</small></div><div className="hero-center">f<span>.</span></div></div>
         </div>
 
@@ -65,13 +65,13 @@ export default function FuorisedeApp() {
       </section>}
 
       <aside className="right-sidebar">
-        <div className="right-card welcome-card"><div className="welcome-art">✦</div><small>BENVENUTO SU FUORISEDE</small><h3>Non devi<br/>fare tutto da solo.</h3><p>Un posto per chiedere, imparare, risparmiare e conoscere altri studenti.</p><button onClick={() => setNotice("Registrazione e profili personali: in sviluppo.")}>Crea il tuo spazio <span>→</span></button></div>
+        <div className="right-card welcome-card"><div className="welcome-art">✦</div><small>BENVENUTO SU FUORISEDE</small><h3>Non devi<br/>fare tutto da solo.</h3><p>Un posto per chiedere, imparare, risparmiare e conoscere altri studenti.</p><span className="account-status">Account personali in preparazione</span></div>
         
         
         <div className="right-footer">Fuorisede · Dati esterni indicati con la propria fonte. Gli strumenti locali restano sul tuo dispositivo.</div>
       </aside>
     </div>
 
-    <nav className="mobile-nav"><button className="selected" onClick={() => setActive("Panoramica")}><span>⌂</span>Home</button><button onClick={() => setActive("Università")}><span>🎓</span>Università</button><button className="mobile-create" onClick={() => setNotice("Le domande alla community saranno presto disponibili.")}><span>＋</span></button><button onClick={() => setActive("Spesa")}><span>🛒</span>Spesa</button><button onClick={() => setNotice("Area personale: in arrivo.")}><span>◉</span>Profilo</button></nav>
+    <nav className="mobile-nav"><button className="selected" onClick={() => setActive("Panoramica")}><span>⌂</span>Home</button><button onClick={() => setActive("Università")}><span>🎓</span>Università</button><button className="mobile-create" disabled aria-label="Community in preparazione"><span>＋</span></button><button onClick={() => setActive("Spesa")}><span>🛒</span>Spesa</button><button onClick={() => setNotice("Area personale: in arrivo.")}><span>◉</span>Profilo</button></nav>
   </main>;
 }
