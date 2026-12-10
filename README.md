@@ -1,6 +1,6 @@
 # FUORISEDE
 
-Piattaforma per studenti universitari e giovani fuorisede: spesa, cucina, gestione della casa, università e community.
+Piattaforma per studenti universitari e giovani fuorisede: spesa, cucina, gestione della casa, università e attività in città.
 
 ## Funzioni collegate
 
@@ -9,14 +9,16 @@ Piattaforma per studenti universitari e giovani fuorisede: spesa, cucina, gestio
 - **Sedi universitarie:** ricerca delle sedi mappate su OpenStreetMap entro 100 km dal comune scelto, ordinate per distanza. La copertura OSM non è un censimento ministeriale esaustivo: corso e sede vanno verificati sul sito ufficiale dell'ateneo.
 - **Cucina:** ricerca di ricette, ingredienti e istruzioni tramite TheMealDB.
 - **Casa:** registro spese e calcolo delle quote tra coinquilini. Per ora i dati sono salvati nel browser del dispositivo e non sincronizzati tra utenti.
+- **Attività:** ricerca di luoghi reali nelle vicinanze (sport, biblioteche, cinema, teatri, musei, parchi e spazi culturali) tramite OpenStreetMap. Non vengono presentati eventi con date/orari inventati.
 
 ## Da completare prima del lancio pubblico
 
 - Autenticazione e profili.
-- Database e sincronizzazione per spese, coinquilini, discussioni e risposte della community.
+- Database e sincronizzazione delle spese condivise tra coinquilini.
+- Eventuale calendario di eventi con date verificate da organizzatori o fonti pubbliche: la sezione Attività attuale mostra luoghi, non un calendario eventi.
 - Miglioramento del catalogo sedi universitarie con riconciliazione sui dataset ufficiali MUR/USTAT.
 - Collegamento dei costi ricetta alle offerte Prezzi in Vista con normalizzazione delle quantità.
-- Privacy, retention, moderazione e test di sicurezza.
+- Privacy, retention e test di sicurezza.
 - Integrazione SMLQUIZ: pianificata per ultima, senza modificare il progetto SMLQUIZ durante le fasi precedenti.
 
 ## Fonti dati
