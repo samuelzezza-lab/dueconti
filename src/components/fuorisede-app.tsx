@@ -31,7 +31,7 @@ export default function FuorisedeApp() {
     </header>
     <div className="social-layout hub-layout" id="home">
       <aside className="left-sidebar">
-        <CityPicker value={city} onChange={selected => { setCity(selected.name); setCityLat(selected.lat); setCityLon(selected.lon); }} onReset={() => { setCity("Italia"); }} />
+        <CityPicker value={city} onChange={selected => { setCity(selected.name); }} onReset={() => { setCity("Italia"); }} />
         <div className="side-label">IL TUO SPAZIO</div>
         {["Panoramica", "Quiz universitari", "Spesa", "Cucina", "Casa e coinquilini"].map((item, i) => <button key={item} className={active === item ? "side-link active" : "side-link"} onClick={() => setActive(item)}><span>{["✦", "🎓", "🛒", "🍳", "🏡"][i]}</span>{item}</button>)}
         <div className="sidebar-bottom"><div className="sidebar-promo"><span>✦</span><b>La vita di tutti i giorni,<br/>un po' più semplice.</b><small>Strumenti concreti per risparmiare e organizzarti.</small></div><small className="side-legal">Informazioni · Privacy · Fonti</small></div>
