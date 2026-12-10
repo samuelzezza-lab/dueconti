@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   const requestedSort = incoming.get("sort") ?? "price";
   const sort = requestedSort === "nearest" ? "nearest" : "price";
 
-  if (!city) return jsonError("Scegli prima il tuo comune per cercare le offerte nella tua zona.", 400);
+  if (!city || city.toLocaleLowerCase("it-IT") === "italia") return jsonError("Scegli prima uno dei comuni italiani per cercare le offerte nella tua zona.", 400);
   if (!Number.isFinite(radius) || radius < 1 || radius > 50) {
     return jsonError("Il raggio deve essere compreso tra 1 e 50 km.", 400);
   }
