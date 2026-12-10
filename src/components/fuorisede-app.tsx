@@ -84,6 +84,7 @@ export default function FuorisedeApp() {
   </main>;
 
   return <main className="social-app hub-app future-app">
+    {active !== "Panoramica" && <button type="button" className="samuel-fixed-back" onClick={goToPreviousSection} aria-label="Torna alla sezione precedente"><span aria-hidden="true">←</span> Indietro</button>}
     <header className="social-topbar future-topbar">
       <a className="social-brand" href="#home" onClick={e => { e.preventDefault(); setActive("Panoramica"); }}><span className="brand-symbol">S</span><span>samuel<span className="brand-period">.</span></span></a>
       <nav className="future-nav" aria-label="Navigazione principale">
