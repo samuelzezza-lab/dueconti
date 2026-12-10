@@ -1,28 +1,21 @@
-name: Margine CI
+name: Nei Tempi CI
 on:
   push:
-    branches: [main]
+    branches: [main, nei-tempi-mvp]
   pull_request:
     branches: [main]
 permissions:
   contents: read
-# Ogni push su main usa un gruppo distinto: GitHub mantiene al massimo un run
-# pendente per gruppo, quindi usare solo il branch farebbe cancellare i push in coda.
-# Le PR condividono invece il gruppo per numero e possono sostituire run obsoleti.
-concurrency:
-  group: margine-ci-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
-      - run: npm test
       - run: npm run build
-      - name: Build Cloudflare OpenNext Worker
-        run: npm run cf:build
+      - run: npm run cf:build

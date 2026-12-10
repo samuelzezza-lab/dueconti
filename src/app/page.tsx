@@ -58,7 +58,7 @@ export default function Home() {
       "Prestazione: " + (prestazione || (service === "visita" ? "Visita specialistica" : "Esame diagnostico")),
       "Tipologia: " + (service === "visita" ? "Visita specialistica" : "Esame diagnostico"),
       "Classe di priorità indicata in ricetta: " + priority + " (" + priorityInfo[priority].label + ")",
-      "Data prescrizione: " + fmtDate(prescriptionDate),
+      "Regione: " + region,\n      "Data prescrizione: " + fmtDate(prescriptionDate),
       "Data richiesta al CUP: " + fmtDate(requestDate),
       "Prima data proposta: " + fmtDate(offeredDate),
       "Struttura / CUP: " + (provider || "[Struttura o CUP]"),
@@ -96,7 +96,7 @@ export default function Home() {
           <div className="eyebrow"><span className="pulse" /> INFORMAZIONE E TUTELA PER I PAZIENTI SSN</div>
           <h1>Ti hanno dato un appuntamento <em>tra mesi?</em></h1>
           <p className="hero-lead">Controlla in 30 secondi se la tua attesa supera i tempi di riferimento e se puoi chiedere la verifica del percorso di tutela.</p>
-          <p className="hero-legal">La normativa nazionale prevede tempi massimi per le prestazioni ambulatoriali e percorsi di tutela quando il primo accesso non è garantito nei tempi previsti. L’applicazione concreta dipende anche dalle regole regionali e della tua ASL.</p>
+          <p className="hero-legal">Ai sensi dell’art. 3 del D.Lgs. 124/1998 e dell’art. 3 del D.L. 73/2024, il SSN prevede tempi massimi e percorsi di tutela quando il primo accesso non è garantito nei tempi previsti. L’applicazione concreta dipende anche dalle regole regionali e della tua ASL.</p>
           <a className="primary-button" href="#controllo">Verifica gratuitamente <span>↓</span></a>
           <div className="hero-note"><span>✓</span> Gratuito · Nessuna registrazione · I dati restano sul tuo dispositivo</div>
         </div>

@@ -1,12 +1,12 @@
 # Nei Tempi
 
-Landing page e calcolatore orientativo per aiutare i cittadini a verificare i tempi di attesa delle prestazioni ambulatoriali SSN e preparare una richiesta di verifica del percorso di tutela.
+Landing page italiana e calcolatore orientativo per i tempi di attesa delle prestazioni ambulatoriali SSN. Include la generazione locale di una bozza di richiesta per l'ASL.
 
 ## Avvertenze
-Il calcolo è indicativo e non certifica un diritto. I termini dipendono da primo accesso, data della richiesta al CUP, classe, prestazione e regole regionali/aziendali. Non raccogliamo né inviamo dati: la bozza viene generata localmente nel browser.
+Il risultato è orientativo e non certifica un diritto. I termini si applicano in particolare al primo accesso; vanno verificati data della richiesta al CUP, classe, prestazione, ambito di garanzia e regole regionali/aziendali. Nessun dato inserito viene trasmesso: la bozza è generata nel browser.
 
 ## Sviluppo
 `npm install && npm run dev`
 
 ## Cloudflare
-Next.js tramite OpenNext per Cloudflare Workers. Il nome Worker esistente è mantenuto temporaneamente; prima di pubblicare va verificato che il Worker fudget non serva già un altro prodotto.
+Next.js tramite OpenNext per Cloudflare Workers. Il nome Worker ereditato è `fudget`: prima di pubblicare va verificato che il Worker non sia già associato a un altro prodotto.

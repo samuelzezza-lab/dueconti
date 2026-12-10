@@ -1,4 +1,5 @@
-# Il nome del Worker resta fudget: non pubblicare su produzione senza verificare il progetto Cloudflare collegato.
+# Worker name preserved from the existing Cloudflare configuration.
+# Verify the production Worker destination before deploying this new product.
 name = "fudget"
 main = ".open-next/worker.js"
 compatibility_date = "2026-12-10"
