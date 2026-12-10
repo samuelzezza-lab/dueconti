@@ -178,22 +178,24 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
       </form>
       {items.length > 0 ? <div className="cart-compare-items">{items.map(item => <div className="cart-compare-item" key={item.id}><span><b>{item.name}</b><small>Quantità: {item.quantity}</small></span><button onClick={() => removeItem(item.id)} aria-label={`Rimuovi ${item.name}`}>×</button></div>)}</div> : <div className="cart-compare-empty">La lista è vuota. Aggiungi i prodotti che vuoi confrontare.</div>}
       <button className="cart-compare-submit" onClick={() => void compare()} disabled={!city || !items.length || loading}>{loading ? "Confronto in corso…" : "Confronta i supermercati"}</button>
-      <div className="cart-compare-location">⌖ {city ? `Confronto nella zona di ${city}` : "Scegli un comune per iniziare"} · Prezzi e offerte disponibili al momento della ricerca</div>
+      <div className="cart-compare-location">⌖ {city ? `Confronto nella zona di ${city}` : "Scegli un comune per iniziare"} · Cerca offerte attive nei volantini dei supermercati vicini</div>
+      <div className="cart-compare-explainer"><b>Come funziona</b><p>Confrontiamo le offerte dei volantini, non i prezzi di listino. Per prodotti come uova, pasta e latte consideriamo anche il prezzo per pezzo, kg o litro: una confezione può costare di più ma convenire di più in proporzione.</p><p>Il numero accanto al prodotto indica quante confezioni vuoi acquistare.</p></div>
     </div>
     {message && <div className="cart-compare-message">{message}</div>}
     {compared && results.length > 0 && <section className="cart-compare-results">
       <div className="cart-compare-heading"><div><span className="pro-eyebrow">02 / RISULTATI</span><h2>Dove conviene fare la spesa</h2></div><span>{results.length} supermercati</span></div>
-      {!cheapest && <p className="cart-compare-warning">Nessun supermercato ha prezzi disponibili per tutti i prodotti: mostriamo i confronti parziali senza presentarli come totali completi.</p>}
+      <div className="cart-compare-coverage"><b>{items.length - notFoundItems.length} prodotti con offerte attive su {items.length} cercati.</b>{notFoundItems.length > 0 && <p>Per questi prodotti non abbiamo trovato offerte attive nei volantini della zona: <strong>{notFoundItems.join(", ")}</strong>. Non li conteggiamo nei totali e non inventiamo un prezzo di listino.</p>}</div>
+      {!cheapest && <p className="cart-compare-warning">Nessun supermercato ha offerte trovate per tutti i prodotti. I valori qui sotto sono soltanto la somma delle offerte individuate, non il costo completo del carrello.</p>}
       <div className="cart-compare-store-list">{results.map((store, index) => {
         const complete = store.matched === items.length;
         return <article className={index === 0 && complete ? "cart-compare-store is-cheapest" : "cart-compare-store"} key={store.store}>
           <div className="cart-compare-store-top"><div><span className="cart-compare-rank">{complete ? `#${index + 1}` : "Parziale"}</span><h3>{store.store}</h3></div><strong>{euro(store.total)}</strong></div>
-          <p>{store.matched} prodotti su {items.length} con prezzo trovato{complete ? " · carrello completo" : " · totale parziale"}</p>
-          <div className="cart-compare-lines">{store.lines.map((line, lineIndex) => <div key={line.item + lineIndex}><span>{line.item} × {line.quantity}<small>{line.product}{[line.brand, line.size].filter(Boolean).length ? " · " + [line.brand, line.size].filter(Boolean).join(" · ") : ""}</small></span><b>{euro(line.price * line.quantity)}</b></div>)}</div>
+          <p>{store.matched} prodotti su {items.length} con offerta attiva{complete ? " · tutte le voci coperte da offerte" : " · mancano alcune offerte"} · totale delle sole offerte trovate</p>
+          <div className="cart-compare-lines">{store.lines.map((line, lineIndex) => <div key={line.item + lineIndex}><span>{line.item} × {line.quantity}<small>{line.product}{[line.brand, line.size].filter(Boolean).length ? " · " + [line.brand, line.size].filter(Boolean).join(" · ") : ""}</small>{line.unitPrice !== null && <small className="cart-compare-unit-price">{euro(line.unitPrice)} {line.unitLabel} · prezzo per unità di misura</small>}{line.validUntil && <small>Offerta valida fino al {line.validUntil}</small>}{line.url && <small><a href={line.url} target="_blank" rel="noreferrer">Vedi il volantino e le condizioni ↗</a></small>}</span><b>{euro(line.price * line.quantity)}</b></div>)}</div>
           {index === 0 && complete && <div className="cart-compare-best">Prezzo totale più basso tra i carrelli completi trovati</div>}
         </article>;
       })}</div>
-      <p className="cart-compare-disclaimer">Confronto indicativo basato sui risultati restituiti dal catalogo al momento della ricerca. Verifica marca, formato, quantità, disponibilità, tessere fedeltà e validità delle offerte prima dell'acquisto. I prodotti non trovati non vengono conteggiati nei totali parziali.</p>
+      <p className="cart-compare-disclaimer">I totali riportano esclusivamente le offerte attive trovate nei volantini: non sono prezzi di listino e non rappresentano il costo completo della spesa quando mancano prodotti. Il confronto per kg, litro o pezzo è mostrato quando il volantino fornisce il prezzo unitario. Verifica marca, formato, quantità, tessere fedeltà, punto vendita e validità prima dell’acquisto.</p>
     </section>}
   </section>;
 }
