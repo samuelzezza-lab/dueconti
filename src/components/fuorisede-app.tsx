@@ -33,7 +33,8 @@ export default function FuorisedeApp() {
       const saved = localStorage.getItem(PATHWAY_KEY);
       const savedCity = localStorage.getItem("samuel-city-v1");
       if (saved === "daily" || saved === "student") setPathway(saved);
-      if (savedCity) setCity(savedCity);
+      if (savedCity && savedCity !== "Italia") setCity(savedCity);
+      else if (savedCity === "Italia") localStorage.removeItem("samuel-city-v1");
     } catch {}
     setReady(true);
   }, []);
