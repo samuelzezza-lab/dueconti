@@ -3,6 +3,7 @@
 import { useState } from "react";
 import SpesaOffers from "@/components/spesa-offers";
 import RealRecipes from "@/components/real-recipes";
+import CityPicker from "@/components/city-picker";
 import HouseBudget from "@/components/house-budget";
 
 const sections = [
@@ -23,6 +24,7 @@ export default function FuorisedeApp() {
     </header>
     <div className="social-layout hub-layout" id="home">
       <aside className="left-sidebar">
+        <CityPicker value={city} onChange={selected => setCity(selected.name)} onReset={() => setCity("Italia")} />
         <div className="side-label">MENU</div>
         {["Panoramica", "Spesa", "Casa e coinquilini", "Cucina", "Quiz universitari"].map((item, i) => <button key={item} className={active === item ? "side-link active" : "side-link"} onClick={() => setActive(item)}><span>{["⌂","🛒","🏡","🍳","🎓"][i]}</span>{item}</button>)}
         <div className="sidebar-bottom"><small className="side-legal"><a href="/chi-siamo">Chi siamo</a> · <a href="/guide">Guide</a> · <a href="/fonti">Fonti</a></small></div>
