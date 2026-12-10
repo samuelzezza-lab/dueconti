@@ -3,10 +3,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://prezzospesa.it"),
-  title: { default: "PrezzoSpesa — Risparmia e organizza la vita di ogni giorno", template: "%s | PrezzoSpesa" },
+  title: { default: "Samuel — Strumenti semplici per la vita di ogni giorno", template: "%s | Samuel" },
   description: "Offerte, spesa, cucina, quiz universitari e gestione della casa: gli strumenti utili per organizzare meglio la vita di ogni giorno.",
-  applicationName: "PrezzoSpesa",
-  openGraph: { type: "website", locale: "it_IT", siteName: "PrezzoSpesa", title: "PrezzoSpesa — La vita di ogni giorno, più semplice", description: "Risparmia, organizza la casa, cucina e studia meglio ogni giorno." },
+  applicationName: "Samuel",
+  openGraph: { type: "website", locale: "it_IT", siteName: "Samuel", title: "Samuel — La vita di ogni giorno, più semplice", description: "Risparmia, organizza la casa, cucina e studia meglio ogni giorno." },
   robots: { index: true, follow: true },
 };
 
