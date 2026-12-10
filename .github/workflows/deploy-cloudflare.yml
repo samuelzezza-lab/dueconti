@@ -1,8 +1,8 @@
 name: FUORISEDE — Deploy Cloudflare
 
-# Il deploy resta manuale: usare Cloudflare Workers Builds o avviare questo
-# workflow solo dopo aver verificato le credenziali Cloudflare.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -26,7 +26,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::Credenziali Cloudflare mancanti. Configurare il deploy da Cloudflare Workers Builds o aggiungere i secret richiesti."
+            echo "::error::Credenziali Cloudflare mancanti. Aggiungere CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID nei GitHub Actions secrets."
             exit 1
           fi
       - name: Setup Node.js
