@@ -1,68 +1,99 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import SpesaOffers from "@/components/spesa-offers";
 import RealRecipes from "@/components/real-recipes";
 import HouseBudget from "@/components/house-budget";
+import HomeOrganizer from "@/components/home-organizer";
 
-const sections = [
-  { icon: "↗", title: "Spesa intelligente", subtitle: "Offerte e carrello", detail: "Confronta i prezzi e organizza la spesa senza perdere tempo.", tone: "blue" },
-  { icon: "⌂", title: "Casa e coinquilini", subtitle: "Spese condivise", detail: "Un unico spazio per tenere sotto controllo i conti di casa.", tone: "blue-soft" },
-  { icon: "✳", title: "Cucina", subtitle: "Ricette e budget", detail: "Idee concrete per mangiare bene spendendo il giusto.", tone: "blue-mid" },
-  { icon: "▤", title: "Quiz universitari", subtitle: "Preparazione esami", detail: "Un'area dedicata allo studio e al ripasso universitario.", tone: "blue-deep" },
-];
+type Pathway = "daily" | "student";
+const PATHWAY_KEY = "samuel-pathway-v1";
 
 export default function FuorisedeApp() {
   const [active, setActive] = useState("Panoramica");
   const [city, setCity] = useState("Italia");
+  const [pathway, setPathway] = useState<Pathway | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(PATHWAY_KEY);
+      if (saved === "daily" || saved === "student") setPathway(saved);
+    } catch {}
+    setReady(true);
+  }, []);
+
+  const choosePathway = (value: Pathway) => {
+    setPathway(value);
+    setActive("Panoramica");
+    try { localStorage.setItem(PATHWAY_KEY, value); } catch {}
+  };
+  const changePathway = () => {
+    setPathway(null);
+    setActive("Panoramica");
+    try { localStorage.removeItem(PATHWAY_KEY); } catch {}
+  };
+
+  const nav = pathway === "student"
+    ? [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Coinquilini", key: "Casa e coinquilini" }, { label: "Cucina", key: "Cucina" }, { label: "Studio", key: "Quiz universitari" }]
+    : [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Casa organizzata", key: "Casa organizzata" }, { label: "Cucina", key: "Cucina" }];
+
+  const tools = pathway === "student"
+    ? [
+      { icon: "↗", title: "Spesa intelligente", subtitle: "Offerte e carrello", detail: "Confronta i prezzi e organizza la spesa senza perdere tempo.", key: "Spesa" },
+      { icon: "⌂", title: "Coinquilini", subtitle: "Spese condivise", detail: "Dividi le spese e tieni sotto controllo i conti della casa.", key: "Casa e coinquilini" },
+      { icon: "✳", title: "Cucina", subtitle: "Ricette e budget", detail: "Idee concrete per mangiare bene spendendo il giusto.", key: "Cucina" },
+      { icon: "▤", title: "Quiz universitari", subtitle: "Preparazione esami", detail: "Uno spazio dedicato alle esercitazioni e al ripasso.", key: "Quiz universitari" },
+    ]
+    : [
+      { icon: "↗", title: "Spesa intelligente", subtitle: "Offerte e carrello", detail: "Confronta i prezzi e organizza la spesa senza perdere tempo.", key: "Spesa" },
+      { icon: "⌂", title: "Casa organizzata", subtitle: "Turni e calendario", detail: "Dividi le attività, assegna i turni e condividi gli impegni.", key: "Casa organizzata" },
+      { icon: "✳", title: "Cucina", subtitle: "Ricette e budget", detail: "Idee concrete per mangiare bene spendendo il giusto.", key: "Cucina" },
+    ];
+
+  if (!ready) return <main className="social-app hub-app future-app" />;
+  if (!pathway) return <main className="social-app hub-app future-app pathway-page">
+    <header className="social-topbar future-topbar"><a className="social-brand" href="#home"><span className="brand-symbol">S</span><span>samuel<span className="brand-period">.</span></span></a><span className="future-top-note">Un progetto per la vita reale</span></header>
+    <section className="pathway-choice">
+      <div className="future-kicker"><span className="future-live-dot"/> BENVENUTO IN SAMUEL</div>
+      <h1>Da dove vuoi<br/><em>iniziare?</em></h1>
+      <p>Abbiamo raccolto strumenti diversi per esigenze diverse. Scegli il percorso che ti rappresenta: potrai cambiarlo quando vuoi.</p>
+      <div className="pathway-grid">
+        <button className="pathway-card" onClick={() => choosePathway("daily")}><span className="pathway-icon">⌂</span><small>PERCORSO 01</small><b>Vita quotidiana</b><p>Per organizzare la spesa, la cucina e tutto quello che serve per gestire casa e impegni.</p><span className="pathway-cta">Entra nel percorso <i>↗</i></span></button>
+        <button className="pathway-card" onClick={() => choosePathway("student")}><span className="pathway-icon">▤</span><small>PERCORSO 02</small><b>Università</b><p>Per chi studia: coinquilini, spese condivise, strumenti per preparare gli esami e molto altro.</p><span className="pathway-cta">Entra nel percorso <i>↗</i></span></button>
+      </div>
+      <div className="pathway-reassurance">Una sola piattaforma. Puoi cambiare percorso in qualsiasi momento.</div>
+    </section>
+  </main>;
 
   return <main className="social-app hub-app future-app">
     <header className="social-topbar future-topbar">
-      <a className="social-brand" href="#home"><span className="brand-symbol">S</span><span>samuel<span className="brand-period">.</span></span></a>
+      <a className="social-brand" href="#home" onClick={e => { e.preventDefault(); setActive("Panoramica"); }}><span className="brand-symbol">S</span><span>samuel<span className="brand-period">.</span></span></a>
       <nav className="future-nav" aria-label="Navigazione principale">
-        <button className={active === "Panoramica" ? "current" : ""} onClick={() => setActive("Panoramica")}>Panoramica</button>
-        <button className={active === "Spesa" ? "current" : ""} onClick={() => setActive("Spesa")}>Spesa</button>
-        <button className={active === "Casa e coinquilini" ? "current" : ""} onClick={() => setActive("Casa e coinquilini")}>Casa</button>
-        <button className={active === "Cucina" ? "current" : ""} onClick={() => setActive("Cucina")}>Cucina</button>
-        <button className={active === "Quiz universitari" ? "current" : ""} onClick={() => setActive("Quiz universitari")}>Studio</button>
+        {nav.map(item => <button key={item.key} className={active === item.key ? "current" : ""} onClick={() => setActive(item.key)}>{item.label}</button>)}
       </nav>
-      <div className="future-top-note"><span className="future-live-dot"/> Un progetto per la vita reale</div>
+      <button className="pathway-switch" onClick={changePathway}>Cambia percorso</button>
     </header>
 
     {active === "Spesa" ? <div className="future-content"><SpesaOffers city={city} /></div>
       : active === "Cucina" ? <div className="future-content"><RealRecipes /></div>
+      : active === "Casa organizzata" ? <div className="future-content"><HomeOrganizer /></div>
       : active === "Casa e coinquilini" ? <div className="future-content"><HouseBudget /></div>
       : active === "Quiz universitari" ? <section className="future-content future-placeholder"><div className="future-kicker">STUDIO, CON METODO</div><h1>Preparare un esame,<br/><em>un passo alla volta.</em></h1><p>Stiamo preparando uno spazio per esercitazioni, simulazioni e ripasso universitario. Il collegamento al catalogo dei quiz arriverà in una fase successiva.</p><div className="future-placeholder-card"><b>Area studio in preparazione</b><span>Nessun quiz dimostrativo o contenuto inventato: pubblicheremo la sezione quando sarà pronta.</span></div></section>
       : <div className="future-home" id="home">
         <section className="future-hero">
           <div className="future-hero-copy">
-            <div className="future-kicker"><span className="future-live-dot"/> PIÙ CONTROLLO, MENO CONFUSIONE</div>
-            <h1>La vita costa.<br/><em>Organizzarla</em> dovrebbe essere semplice.</h1>
-            <p>Samuel nasce per aiutare studenti, giovani e famiglie a gestire meglio le spese quotidiane: capire dove risparmiare, dividere i costi di casa e decidere cosa cucinare senza complicarsi la giornata.</p>
-            <div className="future-hero-actions"><button onClick={() => setActive("Spesa")}>Inizia dalla spesa <span>↗</span></button><button className="future-secondary" onClick={() => setActive("Casa e coinquilini")}>Organizza casa</button></div>
+            <div className="future-kicker"><span className="future-live-dot"/> {pathway === "student" ? "IL TUO SPAZIO PER L'UNIVERSITÀ" : "PIÙ CONTROLLO, MENO CONFUSIONE"}</div>
+            <h1>{pathway === "student" ? <>Vivere l'università.<br/><em>Con più metodo.</em></> : <>La vita costa.<br/><em>Organizzarla</em> dovrebbe essere semplice.</>}</h1>
+            <p>{pathway === "student" ? "Samuel riunisce strumenti per gestire la vita da studente: spese con i coinquilini, cucina, acquisti e preparazione degli esami." : "Samuel ti aiuta a gestire meglio la vita di ogni giorno: capire dove risparmiare, organizzare i turni di casa, condividere gli impegni e decidere cosa cucinare."}</p>
+            <div className="future-hero-actions"><button onClick={() => setActive(pathway === "student" ? "Casa e coinquilini" : "Casa organizzata")}>{pathway === "student" ? "Gestisci i coinquilini" : "Organizza casa"} <span>↗</span></button><button className="future-secondary" onClick={() => setActive("Spesa")}>Vai alla spesa</button></div>
             <div className="future-proof"><span>01 /</span> Strumenti pratici, non promesse.</div>
           </div>
-          <div className="future-visual" aria-hidden="true">
-            <div className="future-visual-grid"/>
-            <div className="future-orb orb-a"/><div className="future-orb orb-b"/>
-            <div className="future-glass-card card-main"><small>IL TUO QUOTIDIANO</small><strong>Più chiaro.<br/>Più leggero.</strong><span>Piccole decisioni, ogni giorno.</span><div className="future-bars"><i/><i/><i/><i/><i/><i/><i/></div></div>
-            <div className="future-float float-one"><span>↘</span><b>Risparmia</b><small>confronta prima di comprare</small></div>
-            <div className="future-float float-two"><span>⌂</span><b>Condividi</b><small>spese di casa senza caos</small></div>
-            <div className="future-visual-caption">PROGETTATO PER LA VITA REALE <span>✳</span></div>
-          </div>
+          <div className="future-visual" aria-hidden="true"><div className="future-visual-grid"/><div className="future-orb orb-a"/><div className="future-orb orb-b"/><div className="future-glass-card card-main"><small>IL TUO QUOTIDIANO</small><strong>Più chiaro.<br/>Più leggero.</strong><span>Piccole decisioni, ogni giorno.</span><div className="future-bars"><i/><i/><i/><i/><i/><i/><i/></div></div><div className="future-float float-one"><span>↘</span><b>Organizza</b><small>un passo alla volta</small></div><div className="future-float float-two"><span>⌂</span><b>Condividi</b><small>la vita di tutti i giorni</small></div><div className="future-visual-caption">PROGETTATO PER LA VITA REALE <span>✳</span></div></div>
         </section>
-
-        <section className="future-purpose">
-          <div><div className="future-kicker">PERCHÉ ESISTIAMO / LA NOSTRA MISSIONE</div><h2>La vita è già piena.<br/><em>Gestirla dovrebbe essere semplice.</em></h2></div>
-          <div className="future-purpose-copy"><p>Ogni giorno prendiamo piccole decisioni che, messe insieme, pesano: dove conviene fare la spesa, come dividere le spese di casa, cosa cucinare con quello che abbiamo, come prepararci a un esame.</p><p>Samuel nasce per togliere attrito a queste attività. Riuniamo strumenti pratici in un unico posto, con un obiettivo preciso: farti perdere meno tempo, avere più controllo e scegliere con maggiore consapevolezza.</p><span>UN’IDEA SEMPLICE: MENO CAOS, PIÙ CONTROLLO.</span></div>
-        </section>
-
-        <section className="future-tools">
-          <div className="future-section-head"><div><div className="future-kicker">IL TUO PUNTO DI PARTENZA</div><h2>Da dove vuoi iniziare?</h2><p className="future-section-intro">Quattro strumenti, un solo obiettivo: semplificare le cose che fai ogni giorno.</p></div><span>ESPLORA SAMUEL / 01—04</span></div>
-          <div className="future-tool-grid">{sections.map((s, i) => <button key={s.title} className={"future-tool tone-" + s.tone} onClick={() => setActive(s.title === "Spesa intelligente" ? "Spesa" : s.title === "Casa e coinquilini" ? "Casa e coinquilini" : s.title === "Cucina" ? "Cucina" : "Quiz universitari")}><div className="future-tool-top"><span className="future-tool-icon">{s.icon}</span><small>0{i+1}</small></div><div className="future-tool-copy"><b>{s.title}</b><span>{s.subtitle}</span><p>{s.detail}</p></div><span className="future-tool-arrow">↗</span></button>)}</div>
-        </section>
-
-        <section className="future-note"><span className="future-note-mark">“</span><div><div className="future-kicker">LA NOSTRA IDEA</div><h2>Meno tempo a rincorrere le spese.<br/><em>Più tempo per vivere.</em></h2></div><span className="future-note-side">SAMUEL<br/>BUILT FOR EVERYDAY LIFE</span></section>
+        <section className="future-purpose"><div><div className="future-kicker">PERCHÉ ESISTIAMO / LA NOSTRA MISSIONE</div><h2>La vita è già piena.<br/><em>Gestirla dovrebbe essere semplice.</em></h2></div><div className="future-purpose-copy"><p>Ogni giorno prendiamo piccole decisioni che, messe insieme, pesano: dove conviene fare la spesa, come dividere le attività di casa, cosa cucinare e come organizzare i nostri impegni.</p><p>Samuel nasce per togliere attrito a queste attività. Riuniamo strumenti pratici in un unico posto, con un obiettivo preciso: farti perdere meno tempo, avere più controllo e scegliere con maggiore consapevolezza.</p><span>UN’IDEA SEMPLICE: MENO CAOS, PIÙ CONTROLLO.</span></div></section>
+        <section className="future-tools"><div className="future-section-head"><div><div className="future-kicker">IL TUO PUNTO DI PARTENZA</div><h2>{pathway === "student" ? "Il tuo spazio universitario" : "Tutto quello che ti serve, qui."}</h2><p className="future-section-intro">Strumenti concreti, organizzati intorno alle tue esigenze.</p></div><span>ESPLORA SAMUEL / 01—0{tools.length}</span></div><div className="future-tool-grid">{tools.map((tool, i) => <button key={tool.key} className={"future-tool tone-blue" + (i ? "-soft" : "")} onClick={() => setActive(tool.key)}><div className="future-tool-top"><span className="future-tool-icon">{tool.icon}</span><small>0{i+1}</small></div><div className="future-tool-copy"><b>{tool.title}</b><span>{tool.subtitle}</span><p>{tool.detail}</p></div><span className="future-tool-arrow">↗</span></button>)}</div></section>
+        <section className="future-note"><span className="future-note-mark">“</span><div><div className="future-kicker">LA NOSTRA IDEA</div><h2>Meno tempo a rincorrere le cose.<br/><em>Più tempo per vivere.</em></h2></div><span className="future-note-side">SAMUEL<br/>BUILT FOR EVERYDAY LIFE</span></section>
         <footer className="future-footer"><div className="future-footer-brand"><b>samuel<span>.</span></b><p>Strumenti concreti per vivere meglio il quotidiano.</p></div><div className="future-footer-links"><a href="/chi-siamo">Chi siamo</a><a href="/guide">Guide e consigli</a><a href="/fonti">Fonti e metodo</a></div><small>© {new Date().getFullYear()} Samuel. Informazioni chiare, scelte consapevoli.</small></footer>
       </div>}
   </main>;
