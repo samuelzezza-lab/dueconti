@@ -265,3 +265,10 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
  .organizer-columns{grid-template-columns:1fr}.organizer-house-meta{gap:15px}.organizer-house-meta button{margin-left:0}
  .organizer-panel{padding:15px}.organizer-task>small{display:none}
 }
+
+
+.organizer-rotation{display:flex!important;grid-template-columns:none!important;align-items:flex-start;gap:10px!important;padding:11px;border:1px solid #e3eaf4;border-radius:9px;background:#f7f9fd}
+.organizer-rotation input{width:16px!important;height:16px;flex:none;margin:1px 0 0;accent-color:#2857ba}
+.organizer-rotation span{display:grid;gap:4px}
+.organizer-rotation b{font-size:10px;color:#405675}
+.organizer-rotation small{font-size:9px;line-height:1.5;color:#8a97aa;font-weight:500}
