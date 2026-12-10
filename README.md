@@ -1,32 +1,38 @@
-# Radar Italia
+# FARO — AI Control Layer
 
-Radar Italia è un progetto Next.js App Router per dati pubblici territoriali, sanità, costi e servizi. Hosting target: **Cloudflare Workers con @opennextjs/cloudflare**; non usare Vercel o Pages static export.
+FARO is an early-stage product concept for controlling actions performed by AI agents through explicit policies, human approvals and an auditable action trail.
 
-## Avvio locale
-Node.js 22+. Eseguire `npm install`, copiare `.env.example` in `.env.local` e avviare `npm run dev`.
+## Current release
 
-## Verifica e deploy Cloudflare
+The public site and interactive console are a **local browser sandbox**. The sandbox demonstrates deterministic policy decisions, approval handling and a local event log. It does not connect to external agents, execute tools, or provide production enforcement.
+
+## Product boundary
+
+A control plane can enforce a decision only when the agent's tool call passes through a gateway or supported adapter controlled by FARO. Agents that bypass that integration are outside the enforcement boundary. The first production milestone must therefore be one narrow, real integration rather than a claim of universal compatibility.
+
+## Run locally
+
+Requires Node.js 22.
+
 ```bash
+npm install
+npm run dev
 npm run typecheck
 npm test
 npm run build
 npm run cf:build
 npm run preview
-npm run deploy
 ```
-Configurazione: `wrangler.toml`, `open-next.config.ts`. Il workflow CI esegue typecheck, test, build Next.js e build OpenNext.
 
-## Supabase
-Usare un progetto Supabase dedicato Radar Italia; non riutilizzare i progetti di altri prodotti. Le migration in `supabase/migrations` vanno applicate in ordine (001–022). Le chiavi service-role e ADMIN_SECRET restano esclusivamente server-side. Consultare `docs/ATTIVAZIONE-SUPABASE-CLOUDFLARE.md`.
+## Hosting
 
-## Watchdog
-Il workflow `.github/workflows/watchdog.yml` controlla fonti e dataset alle 04:00 e 14:00 UTC. Feed ufficiali e ID fonte vanno configurati solo dopo verifica di licenza, termini, URL e mapping. Le variazioni normative generano allerta per revisione umana; non cambiano automaticamente formule o tariffe.
+The existing Cloudflare Worker name remains `fudget`. The current deployment target is Cloudflare Workers using OpenNext. The production domain and DNS are intentionally unchanged.
 
-## Import dati e coordinate
-- `npm run sync:copertura-comuni`: associazioni ASL e strutture da anagrafica Ministero.
-- `npm run geocode:comuni`: coordinate dei 100 Comuni tramite OpenStreetMap Nominatim, con rate limit.
-- `npm run geocode:strutture`: geocodifica progressiva delle strutture sanitarie, solo quando Nominatim identifica una struttura sanitaria.
-- `npm run seed:prestazioni` e `npm run import:tariffe-citta`: richiedono fonti verificate e licenze documentate.
+## Roadmap before a public production launch
 
-## Regole di qualità
-Un dato mancante non diventa mai zero. Prezzi e attese visibili pubblicamente devono essere verificati/approvati. Pagine SEO dettagliate entrano nella sitemap solo se esiste un record ufficiale reale. Le sponsorizzazioni sono etichettate e non alterano l'ordinamento naturale.
+1. Select and implement the first supported agent/tool adapter.
+2. Add authenticated workspaces and role-based access.
+3. Persist versioned policies and approval requests in a tenant-isolated database.
+4. Enforce decisions in the gateway before forwarding any tool call.
+5. Add immutable audit events, retention/export controls, rate limits and security testing.
+6. Verify deployment and production domain end-to-end before announcing availability.

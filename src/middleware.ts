@@ -1,10 +1,11 @@
-import {NextRequest,NextResponse} from "next/server";
-export function middleware(request:NextRequest){
- const secret=process.env.ADMIN_SECRET;
- if(!secret)return new NextResponse("Area amministrativa non configurata",{status:404});
- const auth=request.headers.get("authorization")||"";
- const basic="Basic "+btoa("admin:"+secret);
- if(auth===basic||auth==="Bearer "+secret)return NextResponse.next();
- return new NextResponse("Autenticazione richiesta",{status:401,headers:{"WWW-Authenticate":'Basic realm="Radar Italia Moderazione", charset="UTF-8"',"Cache-Control":"no-store"}});
+import { NextRequest, NextResponse } from "next/server";
+
+const publicPaths = ["/", "/console", "/security", "/privacy"];
+export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/_next/") || pathname === "/favicon.ico" || pathname === "/robots.txt" || pathname === "/sitemap.xml" || pathname === "/opengraph-image") return NextResponse.next();
+  if (pathname.startsWith("/api/")) return new NextResponse("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  if (publicPaths.includes(pathname)) return NextResponse.next();
+  return NextResponse.redirect(new URL("/", request.url), 308);
 }
-export const config={matcher:["/admin/moderazione/:path*","/api/admin/moderazione","/admin/operatori/:path*","/api/admin/operatori/:path*"]};
+export const config = { matcher: ["/((?!_next/static|_next/image).*)"] };

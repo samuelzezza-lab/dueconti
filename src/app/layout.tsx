@@ -1,3 +1,24 @@
-import type { Metadata } from "next"; import "./globals.css";
-export const metadata:Metadata={metadataBase:new URL(process.env.NEXT_PUBLIC_SITE_URL||"https://prezzospesa.it"),openGraph:{type:"website",locale:"it_IT",siteName:"Radar Italia",title:"Radar Italia — Dati e servizi spiegati chiaramente",description:"Confronta tempi, costi e indicatori dei servizi italiani con fonti e date verificabili."},title:{default:"Radar Italia — Dati e servizi spiegati chiaramente",template:"%s | Radar Italia"},description:"Confronta tempi, costi e indicatori dei servizi italiani con fonti e date verificabili.",robots:{index:true,follow:true}};
-export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="it"><body><header className="border-b border-slate-200 bg-white"><div className="wrap flex min-h-[72px] items-center justify-between gap-4"><a href="/" className="flex items-center gap-3" aria-label="Radar Italia home"><span className="grid h-9 w-9 place-items-center rounded-full border-2 border-blue-700 text-teal-700">◉</span><strong className="text-xl tracking-tight">radar<span className="text-blue-700">italia</span></strong></a><nav className="hidden gap-7 text-sm font-semibold text-slate-600 sm:flex"><a href="/categorie/sanita">Sanità</a><a href="/radar">Radar</a><a href="/metodo">Fonti e metodo</a></nav><a href="/operatori/adesione" className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white">Per operatori</a></div></header><main>{children}</main><footer className="mt-20 border-t border-slate-200 bg-white"><div className="wrap flex flex-col gap-3 py-8 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between"><span>© 2026 Radar Italia · Dati documentati, limiti espliciti.</span><div className="flex flex-wrap gap-5"><a href="/metodo">Fonti e metodo</a><a href="/operatori/adesione">Per gli operatori</a><a href="/privacy">Privacy</a></div></div></footer></body></html>}
+import type { Metadata } from "next";
+import Link from "next/link";
+import "./globals.css";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://prezzospesa.it"),
+  title: { default: "FARO — Controllo operativo per agenti AI", template: "%s | FARO" },
+  description: "Permessi, approvazioni umane e audit trail per le azioni dei tuoi agenti AI. Controllo prima dell'esecuzione.",
+  applicationName: "FARO",
+  openGraph: { type: "website", locale: "it_IT", siteName: "FARO", title: "FARO — Lascia agire l’AI. Non alla cieca.", description: "Un livello di controllo tra gli agenti AI e le azioni che possono compiere." },
+  robots: { index: true, follow: true },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="it"><body>
+    <header className="site-header"><div className="container nav-inner">
+      <Link href="/" className="brand" aria-label="FARO, pagina iniziale"><span className="brand-symbol"><i/><i/><i/></span><span>FARO<small>AI CONTROL LAYER</small></span></Link>
+      <nav className="main-nav"><a href="/#prodotto">Prodotto</a><a href="/#come-funziona">Come funziona</a><Link href="/security">Sicurezza</Link></nav>
+      <Link className="nav-cta" href="/console">Apri la sandbox <span>↗</span></Link>
+    </div></header>
+    {children}
+    <footer className="site-footer"><div className="container footer-main"><div className="brand footer-brand"><span className="brand-symbol"><i/><i/><i/></span><span>FARO<small>AI CONTROL LAYER</small></span></div><p>Autonomia, con confini chiari.</p><div className="footer-links"><Link href="/security">Sicurezza e limiti</Link><Link href="/privacy">Privacy</Link><Link href="/console">Sandbox</Link></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} FARO. Progetto in fase di sviluppo.</span><span>prezzospesa.it · Accesso anticipato</span></div></footer>
+  </body></html>;
+}
