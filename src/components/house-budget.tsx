@@ -61,7 +61,8 @@ export default function HouseBudget(){
  const [authMode,setAuthMode]=useState<"login"|"signup">("login");
  const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [error,setError]=useState("");
  const [membership,setMembership]=useState<Membership|null>(null);const [houseName,setHouseName]=useState("");const [invite,setInvite]=useState("");
- const [members,setMembers]=useState<Member[]>([]);const [receipts,setReceipts]=useState<Receipt[]>([]);const [settlements,setSettlements]=useState<Settlement[]>([]);const [manualExpenses,setManualExpenses]=useState<ManualExpense[]>([]);\n const [manualDescription,setManualDescription]=useState("");const [manualAmount,setManualAmount]=useState("");const [manualPayer,setManualPayer]=useState("");const [manualAssigned,setManualAssigned]=useState<string[]>([]);
+ const [members,setMembers]=useState<Member[]>([]);const [receipts,setReceipts]=useState<Receipt[]>([]);const [settlements,setSettlements]=useState<Settlement[]>([]);const [manualExpenses,setManualExpenses]=useState<ManualExpense[]>([]);
+ const [manualDescription,setManualDescription]=useState("");const [manualAmount,setManualAmount]=useState("");const [manualPayer,setManualPayer]=useState("");const [manualAssigned,setManualAssigned]=useState<string[]>([]);
  const [merchant,setMerchant]=useState("");const [purchasedAt,setPurchasedAt]=useState(new Date().toISOString().slice(0,10));const [paidBy,setPaidBy]=useState("");
  const [draft,setDraft]=useState<DraftItem[]>([]);const [image,setImage]=useState<File|null>(null);const [ocrBusy,setOcrBusy]=useState(false);const [ocrProgress,setOcrProgress]=useState(0);const [receiptOpen,setReceiptOpen]=useState(false);
  const [settlementFrom,setSettlementFrom]=useState("");const [settlementTo,setSettlementTo]=useState("");const [settlementAmount,setSettlementAmount]=useState("");
@@ -81,9 +82,10 @@ export default function HouseBudget(){
   const [people,items,payments,expenseRows]=await Promise.all([
    api("household_members?select=user_id,display_name,role&household_id=eq."+m.household_id+"&order=joined_at.asc",s),
    api("household_receipts?select=*,household_receipt_items(id,name,quantity,unit,unit_price,total_price,household_receipt_item_shares(user_id,share_amount))&household_id=eq."+m.household_id+"&status=neq.void&order=purchased_at.desc&limit=100",s),
-   api("household_settlements?select=id,from_user,to_user,amount,note,paid_at&household_id=eq."+m.household_id+"&order=paid_at.desc&limit=100",s)
+   api("household_settlements?select=id,from_user,to_user,amount,note,paid_at&household_id=eq."+m.household_id+"&order=paid_at.desc&limit=100",s),
+   api("household_expenses?select=id,description,amount,paid_by,expense_date,household_expense_shares(user_id,share_amount)&household_id=eq."+m.household_id+"&order=expense_date.desc&limit=100",s)
   ]);
-  const memberRows=people as Member[];setMembers(memberRows);setReceipts(items as Receipt[]);setSettlements(payments as Settlement[]);
+  const memberRows=people as Member[];setMembers(memberRows);setReceipts(items as Receipt[]);setSettlements(payments as Settlement[]);setManualExpenses(expenseRows as ManualExpense[]);
   if(!paidBy&&memberRows.length)setPaidBy(memberRows[0].user_id);
   if(memberRows.length){setSettlementFrom(memberRows[0].user_id);setSettlementTo(memberRows[1]?.user_id||memberRows[0].user_id);setManualPayer(old=>old||memberRows[0].user_id);setManualAssigned(old=>old.length?old:memberRows.map(x=>x.user_id));}
  },[refreshSession,paidBy]);
@@ -94,10 +96,14 @@ export default function HouseBudget(){
  const balances=useMemo(()=>{
   const map=new Map<string,number>();members.forEach(m=>map.set(m.user_id,0));
   for(const receipt of receipts){map.set(receipt.paid_by,(map.get(receipt.paid_by)||0)+Number(receipt.total||0));for(const item of receipt.household_receipt_items||[])for(const share of item.household_receipt_item_shares||[])map.set(share.user_id,(map.get(share.user_id)||0)-Number(share.share_amount||0));}
+  const receiptExpenseIds=new Set(receipts.map(r=>r.expense_id).filter(Boolean));
+  for(const expense of manualExpenses){if(receiptExpenseIds.has(expense.id))continue;map.set(expense.paid_by,(map.get(expense.paid_by)||0)+Number(expense.amount||0));for(const share of expense.household_expense_shares||[])map.set(share.user_id,(map.get(share.user_id)||0)-Number(share.share_amount||0));}
   for(const payment of settlements){map.set(payment.from_user,(map.get(payment.from_user)||0)+Number(payment.amount));map.set(payment.to_user,(map.get(payment.to_user)||0)-Number(payment.amount));}
   return members.map(m=>({...m,balance:Math.round((map.get(m.user_id)||0)*100)/100}));
- },[members,receipts,settlements]);
- const total=receipts.reduce((sum,r)=>sum+Number(r.total||0),0);
+ },[members,receipts,settlements,manualExpenses]);
+ const receiptExpenseIds=new Set(receipts.map(r=>r.expense_id).filter(Boolean));
+ const visibleManualExpenses=manualExpenses.filter(e=>!receiptExpenseIds.has(e.id));
+ const total=receipts.reduce((sum,r)=>sum+Number(r.total||0),0)+visibleManualExpenses.reduce((sum,e)=>sum+Number(e.amount||0),0);
 
  async function signIn(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");setMessage("");try{let d;if(authMode==="signup"){d=await authRequest("signup",{email,password,data:{display_name:displayName}});if(!d.access_token){setMessage("Controlla la tua email e conferma la registrazione. Poi torna qui per accedere.");setBusy(false);return;}}else d=await authRequest("token?grant_type=password",{email,password});const next:Session={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Math.floor(Date.now()/1000)+(d.expires_in||3600),user:d.user};localStorage.setItem(SESSION_KEY,JSON.stringify(next));setSession(next);setPassword("");}catch(e){setError(e instanceof Error?e.message:"Accesso non riuscito.");}finally{setBusy(false);}}
  function signOut(){localStorage.removeItem(SESSION_KEY);setSession(null);setMembership(null);setMembers([]);setReceipts([]);setSettlements([]);setManualExpenses([]);setMessage("Sei uscito dal tuo account.");}
