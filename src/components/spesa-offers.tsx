@@ -45,7 +45,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
   const [query,setQuery]=useState(""); const [submittedQuery,setSubmittedQuery]=useState("");
   const [sort,setSort]=useState("price");
   const [offers,setOffers]=useState<Offer[]>([]); const [loading,setLoading]=useState(false);
-  const [error,setError]=useState(""); const [updatedAt,setUpdatedAt]=useState("");
+  const [error,setError]=useState(""); const [updatedAt,setUpdatedAt]=useState(""); const [fallbackZone,setFallbackZone]=useState("");
   const [cart,setCart]=useState<CartLine[]>([]); const [cartReady,setCartReady]=useState(false); const [showCart,setShowCart]=useState(false);\n  const [mapChain,setMapChain]=useState(""); const [mapStores,setMapStores]=useState<Array<{name:string;address:string;mapsUrl:string}>>([]); const [mapLoading,setMapLoading]=useState(false); const [mapError,setMapError]=useState("");
   const search=useCallback(async()=>{
     if(!city){setOffers([]);setError("");setLoading(false);return;}
@@ -71,7 +71,25 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
         console.error("[Samuel offers] Content-Type inatteso",{url:response.url||requestUrl,status:response.status,contentType:response.headers.get("content-type")});
         throw new Error("Il servizio delle offerte ha restituito un formato non leggibile. Riprova tra poco.");
       }
-      setOffers(getOffers(payload));setUpdatedAt(textValue((payload as Record<string,unknown>)?.updated_at));
+      let found = getOffers(payload);
+      let nearestZone = "";
+      if (!found.length && cityLatitude !== null && cityLongitude !== null) {
+        const nearbyParams = new URLSearchParams(params);
+        nearbyParams.delete("city");
+        try {
+          const nearbyResponse = await fetch(`/api/prezzi-vista/offers?${nearbyParams.toString()}`, { headers: { Accept: "application/json" } });
+          if (nearbyResponse.ok) {
+            const nearbyPayload = await nearbyResponse.json() as unknown;
+            found = getOffers(nearbyPayload);
+            if (found.length) nearestZone = textValue(firstValue(found[0], ["city", "municipality", "town", "location", "store_city"])) || "un comune vicino";
+          }
+        } catch (nearbyError) {
+          console.warn("[Samuel offers] Ricerca offerte nei comuni vicini non riuscita", nearbyError);
+        }
+      }
+      setFallbackZone(nearestZone);
+      setOffers(found);
+      setUpdatedAt(textValue((payload as Record<string,unknown>)?.updated_at));
     }catch(err){
       console.error("[Samuel offers] Caricamento non riuscito",err);
       setError(err instanceof Error?err.message:"Non è stato possibile caricare le offerte. Puoi continuare a usare Samuel.");
@@ -117,10 +135,10 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
       <label className="pv-filter"><small>ORDINA PER</small><select value={sort} onChange={e=>setSort(e.target.value)}><option value="price">Prezzo più basso</option><option value="nearest" disabled={city==="Italia"}>Distanza</option></select></label>
       <button type="submit" disabled={loading}>{loading?"Cerco…":"Cerca offerte"}</button>
     </form>
-    <div className="spesa-context"><span>⌖ {city?"Offerte nella zona di "+city:"Prima scegli il tuo comune"}</span><span>{updatedAt?"Aggiornato: "+updatedAt:"I prezzi possono variare in negozio"}</span></div>
+    <div className="spesa-context"><span>⌖ {fallbackZone ? "Offerte più vicine · " + fallbackZone : city ? "Offerte nella zona di " + city : "Prima scegli il tuo comune"}</span><span>{updatedAt?"Aggiornato: "+updatedAt:"I prezzi possono variare in negozio"}</span></div>
     {showCart&&<aside className="spesa-cart-panel"><div className="spesa-cart-head"><div><span className="pro-eyebrow">LA TUA LISTA</span><h2>Spesa da fare</h2></div><button onClick={()=>setShowCart(false)} aria-label="Chiudi lista">×</button></div>
       {!cart.length?<p className="spesa-cart-empty">Aggiungi i prodotti dalle offerte per costruire la tua lista.</p>:<><div className="spesa-cart-lines">{cart.map(line=><div className="spesa-cart-line" key={line.id}><div><b>{line.name}</b><small>{line.store} · {line.price===null?"prezzo non disponibile":euro(line.price)}</small></div><div className="spesa-quantity"><button onClick={()=>setCart(old=>old.map(x=>x.id===line.id?{...x,quantity:Math.max(1,x.quantity-1)}:x))}>−</button><b>{line.quantity}</b><button onClick={()=>setCart(old=>old.map(x=>x.id===line.id?{...x,quantity:x.quantity+1}:x))}>+</button><button className="spesa-remove" onClick={()=>setCart(old=>old.filter(x=>x.id!==line.id))} aria-label={"Rimuovi "+line.name}>×</button></div></div>)}</div><div className="spesa-cart-total"><span>Totale dei prodotti con prezzo noto</span><b>{euro(total)}</b></div><p className="spesa-cart-note">{priced} di {cart.length} prodotti hanno un prezzo leggibile. Gli altri non sono inclusi nel totale.</p><button className="spesa-clear" onClick={()=>setCart([])}>Svuota la lista</button></>}</aside>}
-    <div className="pv-results-head"><div><b>{!city?"Seleziona un comune":loading?"Sto cercando…":"Offerte disponibili"}</b><small>Risultati indicativi · verifica sempre condizioni e validità</small></div><a href="https://www.prezzinvista.it/offerte/" target="_blank" rel="noreferrer">Apri tutte le offerte ↗</a></div>
+    <div className="pv-results-head"><div><b>{!city?"Seleziona un comune":loading?"Sto cercando…":"Offerte"}</b><small>Risultati indicativi · verifica sempre condizioni e validità</small></div><a href="https://www.prezzinvista.it/offerte/" target="_blank" rel="noreferrer">Apri tutte le offerte ↗</a></div>
     {!city&&<div className="pv-empty"><span>⌖</span><b>In quale comune fai la spesa?</b><p>Scegli il tuo comune per vedere le offerte disponibili nella tua zona, non quelle di tutta Italia.</p></div>}
     {error&&<div className="pv-message pv-error">{error}<button onClick={()=>void search()}>Riprova</button></div>}
     {!!city&&!error&&loading&&<div className="pv-loading"><span/> Sto consultando le offerte disponibili…</div>}
