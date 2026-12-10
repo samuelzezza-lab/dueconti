@@ -173,7 +173,7 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
       setResults(ranked);
       setNotFoundItems(items.filter(item => !foundItems.has(item.name)).map(item => item.name));
       setCompared(true);
-      if (!ranked.length) setMessage("Non abbiamo trovato prezzi confrontabili per questa lista. Prova a modificare i nomi dei prodotti.");
+      if (!ranked.length) setMessage("Non abbiamo trovato offerte attive nei volantini della zona per: " + items.map(item => item.name).join(", ") + ". Non sono disponibili prezzi di listino da mostrare per questi prodotti.");
       else if (!ranked.some(store => store.matched === items.length)) setMessage("Non tutti i supermercati hanno risultati per ogni prodotto. I totali parziali sono indicati chiaramente.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Non è stato possibile confrontare il carrello. Riprova.");
