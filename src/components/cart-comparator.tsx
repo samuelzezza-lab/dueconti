@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import MunicipalityPicker from "@/components/municipality-picker";
 
 type Offer = Record<string, unknown>;
 type CartItem = { id: number; name: string; quantity: number };
@@ -35,7 +36,7 @@ function listOf(payload: unknown): Offer[] {
 function euro(amount: number) {
   return new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(amount);
 }
-export default function CartComparator({ city }: { city: string }) {
+export default function CartComparator({ city, onCityChange }: { city: string; onCityChange: (value: string) => void }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [draft, setDraft] = useState("");
   const [quantity, setQuantity] = useState("1");
@@ -63,6 +64,7 @@ export default function CartComparator({ city }: { city: string }) {
   };
 
   const compare = async () => {
+    if (!city) { setMessage("Scegli prima il tuo comune per confrontare i supermercati della tua zona."); return; }
     if (!items.length || loading) return;
     setLoading(true);
     setMessage("");
@@ -71,7 +73,7 @@ export default function CartComparator({ city }: { city: string }) {
     try {
       const searches = await Promise.all(items.map(async item => {
         const params = new URLSearchParams({ query: item.name, radius_km: "15", sort: "price" });
-        if (city !== "Italia") params.set("city", city);
+        params.set("city", city);
         const response = await fetch(`/api/prezzi-vista/offers?${params.toString()}`, { headers: { Accept: "application/json" } });
         const raw = await response.text();
         let payload: unknown;
@@ -139,6 +141,7 @@ export default function CartComparator({ city }: { city: string }) {
       <p>Inserisci quello che devi comprare: Samuel confronta i prezzi disponibili e stima quanto spenderesti nei diversi supermercati della tua zona.</p>
     </div>
     <div className="cart-compare-builder">
+      <MunicipalityPicker value={city} onChange={onCityChange} />
       <div className="cart-compare-heading"><div><span className="pro-eyebrow">01 / CREA LA LISTA</span><h2>Cosa devi comprare?</h2></div><span>{itemCount} prodotti</span></div>
       <form className="cart-compare-form" onSubmit={event => { event.preventDefault(); addItem(); }}>
         <input value={draft} onChange={event => setDraft(event.target.value)} placeholder="Es. Pasta 1 kg, latte, uova…" aria-label="Nome prodotto"/>
@@ -146,8 +149,8 @@ export default function CartComparator({ city }: { city: string }) {
         <button type="submit" disabled={!draft.trim()}>Aggiungi</button>
       </form>
       {items.length > 0 ? <div className="cart-compare-items">{items.map(item => <div className="cart-compare-item" key={item.id}><span><b>{item.name}</b><small>Quantità: {item.quantity}</small></span><button onClick={() => removeItem(item.id)} aria-label={`Rimuovi ${item.name}`}>×</button></div>)}</div> : <div className="cart-compare-empty">La lista è vuota. Aggiungi i prodotti che vuoi confrontare.</div>}
-      <button className="cart-compare-submit" onClick={() => void compare()} disabled={!items.length || loading}>{loading ? "Confronto in corso…" : "Confronta i supermercati"}</button>
-      <div className="cart-compare-location">⌖ {city === "Italia" ? "Ricerca su tutta Italia" : `Zona: ${city}`} · Prezzi e offerte disponibili al momento della ricerca</div>
+      <button className="cart-compare-submit" onClick={() => void compare()} disabled={!city || !items.length || loading}>{loading ? "Confronto in corso…" : "Confronta i supermercati"}</button>
+      <div className="cart-compare-location">⌖ {city ? `Confronto nella zona di ${city}` : "Scegli un comune per iniziare"} · Prezzi e offerte disponibili al momento della ricerca</div>
     </div>
     {message && <div className="cart-compare-message">{message}</div>}
     {compared && results.length > 0 && <section className="cart-compare-results">
