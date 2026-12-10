@@ -58,11 +58,11 @@ export default function FuorisedeApp() {
         </section>
 
         <section className="future-tools">
-          <div className="future-section-head"><div><div className="future-kicker">IL TUO PUNTO DI PARTENZA</div><h2>Da dove vuoi iniziare?</h2><p className="future-section-intro">Quattro strumenti, un solo obiettivo: semplificare le cose che fai ogni giorno.</p></div><span>ESPLORA PREZZOSPESA / 01—04</span></div>
+          <div className="future-section-head"><div><div className="future-kicker">IL TUO PUNTO DI PARTENZA</div><h2>Da dove vuoi iniziare?</h2><p className="future-section-intro">Quattro strumenti, un solo obiettivo: semplificare le cose che fai ogni giorno.</p></div><span>ESPLORA SAMUEL / 01—04</span></div>
           <div className="future-tool-grid">{sections.map((s, i) => <button key={s.title} className={"future-tool tone-" + s.tone} onClick={() => setActive(s.title === "Spesa intelligente" ? "Spesa" : s.title === "Casa e coinquilini" ? "Casa e coinquilini" : s.title === "Cucina" ? "Cucina" : "Quiz universitari")}><div className="future-tool-top"><span className="future-tool-icon">{s.icon}</span><small>0{i+1}</small></div><div className="future-tool-copy"><b>{s.title}</b><span>{s.subtitle}</span><p>{s.detail}</p></div><span className="future-tool-arrow">↗</span></button>)}</div>
         </section>
 
-        <section className="future-note"><span className="future-note-mark">“</span><div><div className="future-kicker">LA NOSTRA IDEA</div><h2>Meno tempo a rincorrere le spese.<br/><em>Più tempo per vivere.</em></h2></div><span className="future-note-side">PREZZOSPESA<br/>BUILT FOR EVERYDAY LIFE</span></section>
+        <section className="future-note"><span className="future-note-mark">“</span><div><div className="future-kicker">LA NOSTRA IDEA</div><h2>Meno tempo a rincorrere le spese.<br/><em>Più tempo per vivere.</em></h2></div><span className="future-note-side">SAMUEL<br/>BUILT FOR EVERYDAY LIFE</span></section>
         <footer className="future-footer"><div className="future-footer-brand"><b>samuel<span>.</span></b><p>Strumenti concreti per vivere meglio il quotidiano.</p></div><div className="future-footer-links"><a href="/chi-siamo">Chi siamo</a><a href="/guide">Guide e consigli</a><a href="/fonti">Fonti e metodo</a></div><small>© {new Date().getFullYear()} Samuel. Informazioni chiare, scelte consapevoli.</small></footer>
       </div>}
   </main>;
