@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 
 type Municipality = { n: string; p: string; r: string; c: string };
 function normalize(value: string) {
-  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
 export default function MunicipalityPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
