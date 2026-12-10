@@ -90,16 +90,22 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
           params.set("latitude", String(cityLatitude));
           params.set("longitude", String(cityLongitude));
         }
-        const response = await fetch(`/api/prezzi-vista/offers?${params.toString()}`, { headers: { Accept: "application/json" } });
-        const raw = await response.text();
-        let payload: unknown;
-        try { payload = raw ? JSON.parse(raw) as unknown : {}; }
-        catch { throw new Error(`Risposta non leggibile cercando "${item.name}" (HTTP ${response.status}).`); }
-        if (!response.ok) {
-          const body = payload && typeof payload === "object" ? payload as Record<string, unknown> : {};
-          throw new Error(typeof body.error === "string" ? body.error : `Ricerca non riuscita per "${item.name}" (HTTP ${response.status}).`);
-        }
-        return { item, offers: listOf(payload) };
+        const fetchOffers = async (sort: "unit_price" | "price") => {
+          params.set("sort", sort);
+          const response = await fetch(`/api/prezzi-vista/offers?${params.toString()}`, { headers: { Accept: "application/json" } });
+          const raw = await response.text();
+          let payload: unknown;
+          try { payload = raw ? JSON.parse(raw) as unknown : {}; }
+          catch { throw new Error(`Risposta non leggibile cercando "${item.name}" (HTTP ${response.status}).`); }
+          if (!response.ok) {
+            const body = payload && typeof payload === "object" ? payload as Record<string, unknown> : {};
+            throw new Error(typeof body.error === "string" ? body.error : `Ricerca non riuscita per "${item.name}" (HTTP ${response.status}).`);
+          }
+          return listOf(payload);
+        };
+        let offers = await fetchOffers("unit_price");
+        if (!offers.length) offers = await fetchOffers("price");
+        return { item, offers };
       }));
 
       const stores = new Map<string, StoreTotal>();
