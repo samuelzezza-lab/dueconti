@@ -63,7 +63,7 @@ export default function FuorisedeApp() {
         </section>
 
         <section className="future-note"><span className="future-note-mark">“</span><div><div className="future-kicker">LA NOSTRA IDEA</div><h2>Meno tempo a rincorrere le spese.<br/><em>Più tempo per vivere.</em></h2></div><span className="future-note-side">PREZZOSPESA<br/>BUILT FOR EVERYDAY LIFE</span></section>
-        <footer className="future-footer"><div className="future-footer-brand"><b>prezzospesa<span>.</span></b><p>Strumenti concreti per vivere meglio il quotidiano.</p></div><div className="future-footer-links"><a href="/chi-siamo">Chi siamo</a><a href="/guide">Guide e consigli</a><a href="/fonti">Fonti e metodo</a><a href="/contatti">Contatti</a><a href="/privacy">Privacy</a><a href="/cookie">Cookie</a></div><small>© {new Date().getFullYear()} PrezzoSpesa. Informazioni chiare, scelte consapevoli.</small></footer>
+        <footer className="future-footer"><div className="future-footer-brand"><b>prezzospesa<span>.</span></b><p>Strumenti concreti per vivere meglio il quotidiano.</p></div><div className="future-footer-links"><a href="/chi-siamo">Chi siamo</a><a href="/guide">Guide e consigli</a><a href="/fonti">Fonti e metodo</a></div><small>© {new Date().getFullYear()} PrezzoSpesa. Informazioni chiare, scelte consapevoli.</small></footer>
       </div>}
   </main>;
 }
