@@ -22,15 +22,20 @@ export default function MunicipalityPicker({ value, onChange }: { value: string;
     setLoadError("");
     try {
       const [aResponse, bResponse] = await Promise.all([
-        fetch("/data/comuni-italia-a-m-2026-v2.json", { cache: "force-cache" }),
-        fetch("/data/comuni-italia-n-z-2026-v2.json", { cache: "force-cache" }),
+        fetch("/data/comuni-italia-a-m.json", { cache: "force-cache" }),
+        fetch("/data/comuni-italia-n-z.json", { cache: "force-cache" }),
       ]);
       if (!aResponse.ok || !bResponse.ok) throw new Error("Elenco comuni non disponibile");
       const [a, b] = await Promise.all([
         aResponse.json() as Promise<Municipality[]>,
         bResponse.json() as Promise<Municipality[]>,
       ]);
-      setMunicipalities([...a, ...b]);
+      // Allinea anche gli asset gia presenti in cache alle fusioni ISTAT 2026.
+      const current = [...a, ...b].filter(item => !["Lirio", "Castegnero", "Nanto"].includes(item.n));
+      if (!current.some(item => item.c === "024129" || item.n === "Castegnero Nanto")) {
+        current.push({ n: "Castegnero Nanto", p: "VI", r: "Veneto", c: "024129" });
+      }
+      setMunicipalities(current);
     } catch {
       setLoadError("Non riesco a caricare l'elenco dei comuni. Riprova tra poco.");
     } finally {
