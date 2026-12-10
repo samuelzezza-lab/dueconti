@@ -5,7 +5,8 @@ export async function GET(request: NextRequest) {
   if (q.length < 2) return NextResponse.json({ results: [] });
   try {
     const url = new URL("https://photon.komoot.io/api/");
-    const params = new URLSearchParams({ q, lang: "it", limit: "15", countrycode: "IT" });\n    params.append("layer", "city");\n    params.append("layer", "locality");\n    url.search = params.toString();
+    const params = new URLSearchParams({ q, lang: "it", limit: "15", countrycode: "IT" });
+    params.append("layer", "city");\n    params.append("layer", "locality");\n    url.search = params.toString();
     const response = await fetch(url, { headers: { "User-Agent": "Fuorisede/1.0 (Italian student city finder)", Accept: "application/json" }, next: { revalidate: 86400 } });
     if (!response.ok) throw new Error("Place search unavailable");
     const data = await response.json() as { features?: Array<{ properties?: Record<string, unknown>; geometry?: { coordinates?: number[] } }> };
