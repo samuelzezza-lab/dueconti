@@ -12,7 +12,7 @@ const PATHWAY_KEY = "samuel-pathway-v1";
 
 export default function FuorisedeApp() {
   const [active, setActive] = useState("Panoramica");
-  const [city, setCity] = useState("Italia");
+  const [city, setCity] = useState("");
   const [pathway, setPathway] = useState<Pathway | null>(null);
   const [ready, setReady] = useState(false);
   const [sectionHistory, setSectionHistory] = useState<string[]>([]);
@@ -31,7 +31,9 @@ export default function FuorisedeApp() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(PATHWAY_KEY);
+      const savedCity = localStorage.getItem("samuel-city-v1");
       if (saved === "daily" || saved === "student") setPathway(saved);
+      if (savedCity) setCity(savedCity);
     } catch {}
     setReady(true);
   }, []);
@@ -46,6 +48,14 @@ export default function FuorisedeApp() {
     if (!ready) return;
     window.scrollTo(0, 0);
   }, [active, pathway, ready]);
+
+  const changeCity = (value: string) => {
+    setCity(value);
+    try {
+      if (value) localStorage.setItem("samuel-city-v1", value);
+      else localStorage.removeItem("samuel-city-v1");
+    } catch {}
+  };
 
   const changePathway = () => {
     setPathway(null);
@@ -100,7 +110,7 @@ export default function FuorisedeApp() {
     </header>
 
     {active === "Finanze" ? <div className="future-content"><FinanceDashboard /></div>
-      : active === "Spesa" ? <div className="future-content"><SpesaOffers city={city} /></div>
+      : active === "Spesa" ? <div className="future-content"><SpesaOffers city={city} onCityChange={changeCity} /></div>
       : active === "Confronta carrello" ? <div className="future-content"><CartComparator city={city} /></div>
       : active === "Casa organizzata" ? <div className="future-content"><HomeOrganizer /></div>
       : active === "Casa e coinquilini" ? <div className="future-content"><HouseBudget /></div>
