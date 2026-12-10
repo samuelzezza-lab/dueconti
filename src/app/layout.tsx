@@ -3,10 +3,10 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://prezzospesa.it"),
-  title: { default: "Fuorisede — La vita fuori casa, più semplice", template: "%s | Fuorisede" },
-  description: "Università, spesa, cucina e vita da coinquilini: tutto quello che serve per vivere bene da fuorisede, in un unico posto.",
-  applicationName: "Fuorisede",
-  openGraph: { type: "website", locale: "it_IT", siteName: "Fuorisede", title: "Fuorisede — Fuori casa. Mai da solo.", description: "Studia meglio, spendi meno e organizza la vita fuori casa." },
+  title: { default: "PrezzoSpesa — Risparmia e organizza la vita di ogni giorno", template: "%s | PrezzoSpesa" },
+  description: "Offerte, spesa, cucina, quiz universitari, casa e attività: gli strumenti utili per organizzare meglio la vita di ogni giorno.",
+  applicationName: "PrezzoSpesa",
+  openGraph: { type: "website", locale: "it_IT", siteName: "PrezzoSpesa", title: "PrezzoSpesa — La vita di ogni giorno, più semplice", description: "Risparmia, organizza la casa, cucina e scopri cosa fare nella tua città." },
   robots: { index: true, follow: true },
 };
 
