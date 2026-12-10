@@ -246,7 +246,7 @@ Deno.serve(async(req:Request)=>{
  if(req.method!=="POST")return json({error:"Metodo non consentito."},405);
  if(!URL||!SERVICE_KEY)return json({error:"Configurazione Supabase mancante."},503);
  if(!await authorize(req))return json({error:"Non autorizzato."},401);
- let batch=2;try{const body=await req.json();batch=Math.max(1,Math.min(2,Number(body.batch_size)||2));}catch{}
+ let batch=4;try{const body=await req.json();batch=Math.max(1,Math.min(4,Number(body.batch_size)||4));}catch{}
  try{const discovery=await discoverOperators(batch);const prices=await monitorPrices();return json({ok:true,discovery,prices,completedAt:new Date().toISOString()});}
  catch(e){return json({ok:false,error:e instanceof Error?e.message:String(e)},500);}
 });
