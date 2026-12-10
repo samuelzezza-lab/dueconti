@@ -1,20 +1,38 @@
-# FARO — AI Control Layer
+# Margine — Procurement & Spend Intelligence
 
-FARO is an early-stage product concept for controlling actions performed by AI agents through explicit policies, human approvals and an auditable action trail.
+Margine is a prototype for analysing company purchasing data and surfacing anomalies that deserve review: possible duplicate invoices and unit prices outside the available purchase history.
 
-## Current release
+## Current prototype
 
-The public site and interactive console are a **local browser sandbox**. The sandbox demonstrates deterministic policy decisions, approval handling and a local event log. It does not connect to external agents, execute tools, or provide production enforcement.
+- Import CSV files with invoice line data.
+- Import Italian electronic invoices in XML FatturaPA format.
+- Group documents and suppliers.
+- Flag possible duplicates and unit-price deviations.
+- Export a CSV report of the detected alerts.
+- Process imported files in the browser only. The prototype does not upload or persist customer files.
 
-## Product boundary
+All figures shown before importing a file are clearly marked as demonstration data. An alert is not proof of an error or a guaranteed saving; it requires human verification.
 
-A control plane can enforce a decision only when the agent's tool call passes through a gateway or supported adapter controlled by FARO. Agents that bypass that integration are outside the enforcement boundary. The first production milestone must therefore be one narrow, real integration rather than a claim of universal compatibility.
+## CSV columns
+
+Accepted header aliases include:
+- \`data\` / \`invoice_date\`
+- \`fornitore\` / \`supplier\`
+- \`numero_fattura\` / \`invoice_number\`
+- \`descrizione\` / \`description\`
+- \`quantita\` / \`quantity\`
+- \`prezzo_unitario\` / \`unit_price\`
+- \`totale_riga\` / \`line_total\`
+- \`totale_fattura\` / \`invoice_total\`
+- \`sede\` / \`site\`
+
+One row should represent one invoice line. Rows from the same document should share supplier, invoice number and date.
 
 ## Run locally
 
 Requires Node.js 22.
 
-```bash
+\`\`\`bash
 npm install
 npm run dev
 npm run typecheck
@@ -22,17 +40,12 @@ npm test
 npm run build
 npm run cf:build
 npm run preview
-```
+\`\`\`
 
 ## Hosting
 
-The existing Cloudflare Worker name remains `fudget`. The current deployment target is Cloudflare Workers using OpenNext. The production domain and DNS are intentionally unchanged.
+The existing Cloudflare Worker name remains \`fudget\`. The current deployment target is Cloudflare Workers using OpenNext. The production domain and DNS are unchanged.
 
-## Roadmap before a public production launch
+## Before commercial production
 
-1. Select and implement the first supported agent/tool adapter.
-2. Add authenticated workspaces and role-based access.
-3. Persist versioned policies and approval requests in a tenant-isolated database.
-4. Enforce decisions in the gateway before forwarding any tool call.
-5. Add immutable audit events, retention/export controls, rate limits and security testing.
-6. Verify deployment and production domain end-to-end before announcing availability.
+A production release needs authentication, tenant isolation, role-based access, encrypted persistence, audit logs, backups, retention/deletion controls, security testing and a documented data-processing model. These are not claimed as available in this prototype.
