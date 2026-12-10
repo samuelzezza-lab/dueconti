@@ -23,7 +23,6 @@ export default function FuorisedeApp() {
 
   function openSection(title: string) {
     setActive(title.toLowerCase().includes("spesa") ? "Spesa" : title);
-    setNotice("");
   }
 
   return <main className="social-app hub-app">
