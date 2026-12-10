@@ -115,7 +115,7 @@ export default function HouseBudget(){
    const expense=await api("household_expenses?select=id",session,{method:"POST",headers:{"Prefer":"return=representation"},body:JSON.stringify({household_id:householdId,description:"Scontrino · "+(merchant.trim()||"Spesa"),amount:totalCents/100,paid_by:paidBy,created_by:session.user.id,expense_date:purchasedAt})}) as {id:string}[];
    await api("household_receipts?id=eq."+receiptId,session,{method:"PATCH",body:JSON.stringify({expense_id:expense[0].id})});
    for(const item of draft){
-     const rows=await api("household_receipt_items?select=id",session,{method:"POST",headers:{"Prefer":"return=representation"},body:JSON.stringify({receipt_id:receiptId,name:item.name.trim(),quantity:Math.max(.001,euro(item.quantity)),unit:item.unit,unit_price:Math.max(0,euro(item.unitPrice)),total_price:Math.round(euro(item.totalPrice)*100)/100})}) as {id:string}[];
+     const rows=await api("household_receipt_items?select=id",session,{method:"POST",headers:{"Prefer":"return=representation"},body:JSON.stringify({receipt_id:receiptId,name:item.name.trim(),quantity:Math.max(.001,euro(item.quantity)),unit:item.unit,unit_price:Math.round((Math.max(0,euro(item.totalPrice))/Math.max(.001,euro(item.quantity)))*10000)/10000,total_price:Math.round(euro(item.totalPrice)*100)/100})}) as {id:string}[];
      const chosen=item.assigned.length?item.assigned:members.map(m=>m.user_id);
      if(!chosen.length)throw new Error("Nessun coinquilino da associare al prodotto.");
      const shares=splitCents(euro(item.totalPrice),chosen);
