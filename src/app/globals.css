@@ -138,3 +138,45 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
 .editorial-foot{border-top:1px solid #e1e7f0;padding-top:25px;display:flex;gap:25px;flex-wrap:wrap}
 @media(max-width:850px){.editorial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.editorial-hero{padding:55px 0 40px}}
 @media(max-width:560px){.editorial-page{padding:18px 15px 45px}.editorial-grid{grid-template-columns:1fr}.editorial-card{min-height:175px}.editorial-article{padding:48px 0 20px}.editorial-article .editorial-lead{font-size:15px}.editorial-article>p{font-size:14px;line-height:1.85}.editorial-sources section{align-items:flex-start;flex-direction:column}.editorial-related{flex-direction:column}}
+
+
+/* PREZZOSPESA — unified blue identity, no legacy green accents */
+:root{--ink:#10182b;--muted:#758096;--line:#e6eaf1;--green:#2857ba;--green-dark:#193f91;--soft:#f5f7fb}
+.brand-period,.future-footer-brand span{color:#315fbe}
+.future-topbar .brand-symbol{background:#172746;color:#fff}
+.future-live-dot{background:#78a7ff;box-shadow:0 0 0 4px #78a7ff22}
+.future-hero h1 em,.future-proof span,.future-visual-caption span{color:#9fc2ff}
+.future-hero-actions button{background:#dce8ff;color:#15284c}
+.future-hero:after{background:radial-gradient(circle at 75% 48%,#315da7 0,transparent 38%),linear-gradient(115deg,#101a32 0%,#1b3159 100%)}
+.orb-b{background:radial-gradient(circle at 30% 25%,#8db6ff55,transparent 68%)}
+.future-bars i{background:#8db6ff}
+.future-float>span{background:#e8efff;color:#315fbe}
+.future-purpose{position:relative;gap:65px;padding-top:78px;padding-bottom:72px}
+.future-purpose h2 em{font-style:normal;color:#315fbe}
+.future-purpose-copy{max-width:570px}
+.future-purpose-copy p{font-size:13px;line-height:1.85;color:#65738b;margin:0 0 13px}
+.future-purpose-copy>span{display:inline-block;margin-top:8px;font-size:9px;letter-spacing:.13em;font-weight:850;color:#315fbe}
+.future-section-intro{font-size:11px;line-height:1.6;color:#78869b;margin:9px 0 0}
+.future-tool-icon{background:#eaf0fc;color:#315fbe}
+.tone-blue-soft .future-tool-icon{background:#e9f0ff;color:#315fbe}
+.tone-blue-mid .future-tool-icon{background:#e5edfb;color:#244b9a}
+.tone-blue-deep .future-tool-icon{background:#eaf0f8;color:#496b9d}
+.future-tool-copy>span,.future-tool-arrow{color:#315fbe}
+.future-tool:hover{border-color:#b9cbed;box-shadow:0 18px 40px #183a7612}
+.future-note{background:#eaf0fb}
+.future-note-mark{color:#8eaddf}
+.future-note h2 em{color:#315fbe}
+.future-footer-links a:hover{color:#193f91}
+/* Bring every interactive area onto the same blue system */
+.house-auth-tabs button.active{color:#2857ba}
+.house-alert{background:#eaf0fb;color:#244b8d}
+.house-primary{background:#2857ba}
+.house-secondary,.house-invite button,.house-items-head button{background:#eaf0fb;color:#2857ba;border-color:#d8e3f7}
+.house-overview{background:#eaf0fb}
+.house-overview small,.house-total small,.house-total b,.house-editor-heading small,.house-editor-total b{color:#2857ba}
+.house-ocr-progress i{background:#4779cc}
+.house-person-avatar{background:#eaf0fb;color:#2857ba}
+.house-assignees input{accent-color:#2857ba}
+.positive{color:#2857ba}
+.editorial-article .editorial-lead{border-left-color:#8eaddf}
+@media(max-width:760px){.future-purpose{padding-top:55px}.future-purpose-copy p{font-size:12px}.future-section-intro{font-size:10px}}
