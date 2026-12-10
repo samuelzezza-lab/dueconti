@@ -38,6 +38,7 @@ export default function FuorisedeApp() {
   const choosePathway = (value: Pathway) => {
     setPathway(value);
     setActive("Panoramica");
+    setSectionHistory([]);
     try { localStorage.setItem(PATHWAY_KEY, value); } catch {}
   };
   useEffect(() => {
@@ -48,6 +49,7 @@ export default function FuorisedeApp() {
   const changePathway = () => {
     setPathway(null);
     setActive("Panoramica");
+    setSectionHistory([]);
     try { localStorage.removeItem(PATHWAY_KEY); } catch {}
   };
 
@@ -86,7 +88,7 @@ export default function FuorisedeApp() {
   return <main className="social-app hub-app future-app">
     {active !== "Panoramica" && <button type="button" className="samuel-fixed-back" onClick={goToPreviousSection} aria-label="Torna alla sezione precedente"><span aria-hidden="true">←</span> Indietro</button>}
     <header className="social-topbar future-topbar">
-      <a className="social-brand" href="#home" onClick={e => { e.preventDefault(); setActive("Panoramica"); }}><span className="brand-symbol">S</span><span>samuel<span className="brand-period">.</span></span></a>
+      <a className="social-brand" href="#home" onClick={e => { e.preventDefault(); setSectionHistory([]); setActive("Panoramica"); }}><span className="brand-symbol">S</span><span>samuel<span className="brand-period">.</span></span></a>
       <nav className="future-nav" aria-label="Navigazione principale">
         {nav.map(item => <button key={item.key} className={active === item.key ? "current" : ""} onClick={() => navigateSection(item.key)}>{item.label}</button>)}
       </nav>
