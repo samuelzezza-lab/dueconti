@@ -9,7 +9,7 @@ type Session = { access_token:string; refresh_token:string; expires_at:number; u
 type Member = { user_id:string; display_name:string; role:string };
 type Household = { id:string; name:string; invite_code:string };
 type Membership = { household_id:string; role:string; display_name:string; households:Household };
-type ReceiptItem = { id:string; name:string; quantity:number; unit:string; unit_price:number; total_price:number; shares?:{user_id:string;share_amount:number}[] };
+type ReceiptItem = { id:string; name:string; quantity:number; unit:string; unit_price:number; total_price:number; household_receipt_item_shares?:{user_id:string;share_amount:number}[] };
 type Receipt = { id:string; household_id:string; merchant:string|null; purchased_at:string; total:number; paid_by:string; status:string; image_path:string|null; expense_id:string|null; household_receipt_items:ReceiptItem[] };
 type DraftItem = { key:string; name:string; quantity:string; unit:string; unitPrice:string; totalPrice:string; assigned:string[] };
 type Settlement = { id:string; from_user:string; to_user:string; amount:number; note:string|null; paid_at:string };
@@ -83,9 +83,9 @@ export default function HouseBudget(){
    api("household_receipts?select=*,household_receipt_items(id,name,quantity,unit,unit_price,total_price,household_receipt_item_shares(user_id,share_amount))&household_id=eq."+m.household_id+"&status=neq.void&order=purchased_at.desc&limit=100",s),
    api("household_settlements?select=id,from_user,to_user,amount,note,paid_at&household_id=eq."+m.household_id+"&order=paid_at.desc&limit=100",s)
   ]);
-  setMembers(people as Member[]);setReceipts(items as Receipt[]);setSettlements(payments as Settlement[]);
-  if(!paidBy&&people.length)setPaidBy((people as Member[])[0].user_id);
-  if(people.length){setSettlementFrom((people as Member[])[0].user_id);setSettlementTo((people as Member[])[1]?.user_id||(people as Member[])[0].user_id);}
+  const memberRows=people as Member[];setMembers(memberRows);setReceipts(items as Receipt[]);setSettlements(payments as Settlement[]);
+  if(!paidBy&&memberRows.length)setPaidBy(memberRows[0].user_id);
+  if(memberRows.length){setSettlementFrom(memberRows[0].user_id);setSettlementTo(memberRows[1]?.user_id||memberRows[0].user_id);}
  },[refreshSession,paidBy]);
 
  useEffect(()=>{try{const raw=localStorage.getItem(SESSION_KEY);if(raw){const parsed=JSON.parse(raw) as Session;setSession(parsed);}}catch{}setAuthReady(true);},[]);
