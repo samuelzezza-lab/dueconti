@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import SpesaOffers from "@/components/spesa-offers";
 import RealRecipes from "@/components/real-recipes";
 import HouseBudget from "@/components/house-budget";
+import FinanceDashboard from "@/components/finance-dashboard";
 import HomeOrganizer from "@/components/home-organizer";
 
 type Pathway = "daily" | "student";
@@ -54,8 +55,8 @@ export default function FuorisedeApp() {
   };
 
   const nav = pathway === "student"
-    ? [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Coinquilini", key: "Casa e coinquilini" }, { label: "Cucina", key: "Cucina" }, { label: "Studio", key: "Quiz universitari" }]
-    : [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Casa organizzata", key: "Casa organizzata" }, { label: "Cucina", key: "Cucina" }];
+    ? [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Coinquilini", key: "Casa e coinquilini" }, { label: "Cucina", key: "Cucina" }, { label: "Studio", key: "Quiz universitari" }, { label: "Finanze", key: "Finanze" }]
+    : [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Casa organizzata", key: "Casa organizzata" }, { label: "Cucina", key: "Cucina" }, { label: "Finanze", key: "Finanze" }];
 
   const tools = pathway === "student"
     ? [
@@ -63,20 +64,23 @@ export default function FuorisedeApp() {
       { icon: "⌂", title: "Coinquilini", subtitle: "Spese condivise", detail: "Dividi le spese e tieni sotto controllo i conti della casa.", key: "Casa e coinquilini" },
       { icon: "✳", title: "Cucina", subtitle: "Ricette e budget", detail: "Idee concrete per mangiare bene spendendo il giusto.", key: "Cucina" },
       { icon: "▤", title: "Quiz universitari", subtitle: "Preparazione esami", detail: "Uno spazio dedicato alle esercitazioni e al ripasso.", key: "Quiz universitari" },
+      { icon: "€", title: "Finanze", subtitle: "Budget personale e condiviso", detail: "Gestisci entrate, spese, obiettivi e bilanci insieme alle persone che scegli.", key: "Finanze" },
     ]
     : [
       { icon: "↗", title: "Spesa intelligente", subtitle: "Offerte e carrello", detail: "Confronta i prezzi e organizza la spesa senza perdere tempo.", key: "Spesa" },
       { icon: "⌂", title: "Casa organizzata", subtitle: "Turni e calendario", detail: "Dividi le attività, assegna i turni e condividi gli impegni.", key: "Casa organizzata" },
       { icon: "✳", title: "Cucina", subtitle: "Ricette e budget", detail: "Idee concrete per mangiare bene spendendo il giusto.", key: "Cucina" },
+      { icon: "€", title: "Finanze", subtitle: "Budget personale e condiviso", detail: "Gestisci entrate, spese, obiettivi e bilanci insieme alle persone che scegli.", key: "Finanze" },
     ];
 
   if (!ready) return <main className="social-app hub-app future-app" />;
   if (!pathway) return <main className="social-app hub-app future-app pathway-page">
     <header className="social-topbar future-topbar"><a className="social-brand" href="#home"><span className="brand-symbol">S</span><span>samuel<span className="brand-period">.</span></span></a><span className="future-top-note">Un progetto per la vita reale</span></header>
     <section className="pathway-choice">
-      <div className="future-kicker"><span className="future-live-dot"/> BENVENUTO IN SAMUEL</div>
-      <h1>Da dove vuoi<br/><em>iniziare?</em></h1>
-      <p>Abbiamo raccolto strumenti diversi per esigenze diverse. Scegli il percorso che ti rappresenta: potrai cambiarlo quando vuoi.</p>
+      <div className="future-kicker"><span className="future-live-dot"/> SAMUEL / IL TUO SPAZIO QUOTIDIANO</div>
+      <h1>La vita di tutti i giorni,<br/><em>organizzata meglio.</em></h1>
+      <p>Spese, casa, università e finanze: gli strumenti giusti per gestire ciò che conta, in un unico posto.</p>
+      <div className="pathway-prompt">Da dove vuoi iniziare?</div>
       <div className="pathway-grid">
         <button className="pathway-card" onClick={() => choosePathway("daily")}><span className="pathway-icon">⌂</span><small>PERCORSO 01</small><b>Vita quotidiana</b><p>Per organizzare la spesa, la cucina e tutto quello che serve per gestire casa e impegni.</p><span className="pathway-cta">Entra nel percorso <i>↗</i></span></button>
         <button className="pathway-card" onClick={() => choosePathway("student")}><span className="pathway-icon">▤</span><small>PERCORSO 02</small><b>Università</b><p>Per chi studia: coinquilini, spese condivise, strumenti per preparare gli esami e molto altro.</p><span className="pathway-cta">Entra nel percorso <i>↗</i></span></button>
@@ -95,7 +99,8 @@ export default function FuorisedeApp() {
       <button className="pathway-switch" onClick={changePathway}>Cambia percorso</button>
     </header>
 
-    {active === "Spesa" ? <div className="future-content"><SpesaOffers city={city} /></div>
+    {active === "Finanze" ? <div className="future-content"><FinanceDashboard /></div>
+      : active === "Spesa" ? <div className="future-content"><SpesaOffers city={city} /></div>
       : active === "Cucina" ? <div className="future-content"><RealRecipes /></div>
       : active === "Casa organizzata" ? <div className="future-content"><HomeOrganizer /></div>
       : active === "Casa e coinquilini" ? <div className="future-content"><HouseBudget /></div>
