@@ -39,7 +39,7 @@ export default function Home() {
 
   const waitingDays = useMemo(() => dayDiff(requestDate, offeredDate), [requestDate, offeredDate]);
   const maxDays = service === "visita" ? priorityInfo[priority].daysVisit : priorityInfo[priority].daysExam;
-  const valid = waitingDays !== null && waitingDays >= 0;
+  const valid = waitingDays !== null && waitingDays >= 0 && !!prescriptionDate && prescriptionDate <= requestDate;
   const exceeded = valid && waitingDays! > maxDays;
   const excessDays = valid ? Math.max(0, waitingDays! - maxDays) : 0;
 
@@ -122,8 +122,8 @@ export default function Home() {
               <label className="field field-wide"><span>Prima data proposta dal CUP / struttura *</span><input type="date" value={offeredDate} min={requestDate || undefined} onChange={e => { setOfferedDate(e.target.value); setCalculated(false); }} /></label>
             </div>
             <div className="regional-warning"><span className="warning-icon">i</span><p><b>Attenzione: i piani regionali possono prevedere regole specifiche.</b> Il Piemonte, come le altre Regioni, disciplina modalità, ambiti territoriali e procedure del percorso di tutela. Questo controllo usa i riferimenti nazionali come primo orientamento: non sostituisce la verifica delle regole della tua ASL.</p></div>
-            <button className="calculate-button" onClick={calculate} disabled={!prescriptionDate || !requestDate || !offeredDate || !valid}>Calcola i tempi di attesa <span>→</span></button>
-            {calculated && !valid && <div className="result result-neutral" role="status">Controlla le date: la data proposta deve essere successiva o uguale alla data in cui hai richiesto la prenotazione.</div>}
+            <button className="calculate-button" onClick={calculate} disabled={!prescriptionDate || !requestDate || !offeredDate}>Calcola i tempi di attesa <span>→</span></button>
+            {calculated && !valid && <div className="result result-neutral" role="status">Controlla le date: la prescrizione non può essere successiva alla richiesta al CUP e la data proposta deve essere successiva o uguale alla richiesta di prenotazione.</div>}
             {calculated && valid && <div className={"result " + (exceeded ? "result-alert" : "result-ok")} role="status">
               <div className="result-top"><span className="result-symbol">{exceeded ? "!" : "✓"}</span><div><small>ESITO DEL CONTROLLO ORIENTATIVO</small><h3>{exceeded ? "La tua attesa supera il riferimento" : "La tua attesa rientra nei giorni di riferimento indicati."}</h3></div></div>
               <div className="result-stats"><div><b>{waitingDays}</b><span>giorni di attesa</span></div><div><b>{maxDays}</b><span>giorni di riferimento</span></div>{exceeded && <div><b>+{excessDays}</b><span>giorni oltre il riferimento</span></div>}</div>
