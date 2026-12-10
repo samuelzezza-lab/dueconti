@@ -35,10 +35,6 @@ function listOf(payload: unknown): Offer[] {
 function euro(amount: number) {
   return new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(amount);
 }
-function normalize(text: string) {
-  return text.toLocaleLowerCase("it").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
-}
-
 export default function CartComparator({ city }: { city: string }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [draft, setDraft] = useState("");
