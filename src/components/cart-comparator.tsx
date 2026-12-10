@@ -26,11 +26,25 @@ function priceOf(item: Offer): number | null {
 }
 function unitPriceOf(item: Offer): { price: number; label: string } | null {
   const raw = value(item, ["unit_price_eur", "unit_price", "price_per_unit"]).replace(",", ".").replace(/[^0-9.]/g, "");
-  const price = Number(raw);
-  if (!raw || !Number.isFinite(price) || price <= 0) return null;
   const rawUnit = value(item, ["unit_price_per", "unit", "unit_of_measure"]).toLowerCase();
-  const label = rawUnit.includes("kg") ? "€/kg" : rawUnit === "l" || rawUnit.includes("lit") ? "€/l" : rawUnit === "pz" || rawUnit.includes("piece") || rawUnit.includes("unit") ? "€/pz" : rawUnit ? "€/" + rawUnit : "€/unità";
-  return { price, label };
+  const explicitPrice = Number(raw);
+  if (raw && Number.isFinite(explicitPrice) && explicitPrice > 0) {
+    const label = rawUnit.includes("kg") ? "€/kg" : rawUnit === "l" || rawUnit.includes("lit") ? "€/l" : rawUnit === "pz" || rawUnit.includes("piece") || rawUnit.includes("unit") ? "€/pz" : rawUnit ? "€/" + rawUnit : "€/unità";
+    return { price: explicitPrice, label };
+  }
+
+  // Se il volantino non pubblica il prezzo unitario, ricavalo dal formato
+  // della confezione quando quantità e unità sono entrambe disponibili.
+  const packAmount = Number(value(item, ["quantity"]));
+  const packUnit = value(item, ["quantity_unit"]).toLowerCase();
+  const packPrice = priceOf(item);
+  if (!Number.isFinite(packAmount) || packAmount <= 0 || packPrice === null) return null;
+  if (packUnit.includes("piece") || packUnit === "pz" || packUnit === "unit") return { price: packPrice / packAmount, label: "€/pz" };
+  if (packUnit === "kg") return { price: packPrice / packAmount, label: "€/kg" };
+  if (packUnit === "g") return { price: packPrice / (packAmount / 1000), label: "€/kg" };
+  if (packUnit === "l" || packUnit.includes("lit")) return { price: packPrice / packAmount, label: "€/l" };
+  if (packUnit === "ml") return { price: packPrice / (packAmount / 1000), label: "€/l" };
+  return null;
 }
 function listOf(payload: unknown): Offer[] {
   if (Array.isArray(payload)) return payload.filter((x): x is Offer => !!x && typeof x === "object");
