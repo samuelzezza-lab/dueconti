@@ -20,9 +20,9 @@ export async function GET(request: NextRequest) {
         lat: Number(coordinates[1]),
         lon: Number(coordinates[0]),
         label: [p.name, p.county, p.state].filter(Boolean).join(", "),
-        country: String(p.country || ""),
+        countrycode: String(p.countrycode || ""),
       };
-    }).filter(row => row.country === "Italia" && row.name && Number.isFinite(row.lat) && Number.isFinite(row.lon));
+    }).filter(row => row.countrycode.toUpperCase() === "IT" && row.name && Number.isFinite(row.lat) && Number.isFinite(row.lon));
     return NextResponse.json({ results, source: "OpenStreetMap via Photon" }, { headers: { "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800" } });
   } catch {
     return NextResponse.json({ error: "Ricerca comuni temporaneamente non disponibile." }, { status: 502 });
