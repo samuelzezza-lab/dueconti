@@ -158,8 +158,8 @@ export default function ConsolePage() {
     const csv=[
       'data;fornitore;numero_fattura;descrizione;quantita;prezzo_unitario;totale_riga;totale_fattura;sede',
       '2026-10-04;Alfa Packaging S.r.l.;FT-1098;Scatola cartone standard;100;0,55;55,00;360,00;Milano'
-    ].join('\\n');
-    const url=URL.createObjectURL(new Blob(['\\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+    ].join('\n');
+    const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
     const a=document.createElement('a');a.href=url;a.download='margine-modello-importazione.csv';a.click();URL.revokeObjectURL(url);
   };
   const resetDemo=()=>{setRows(demoRows);setDemo(true);setError('');setQuery('');};
