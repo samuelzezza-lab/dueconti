@@ -54,7 +54,7 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
   const [compared, setCompared] = useState(false);
   const [notFoundItems, setNotFoundItems] = useState<string[]>([]);
 
-  const itemCount = useMemo(() => items.reduce((sum, item) => sum + item.quantity, 0), [items]);
+  const itemCount = useMemo(() => items.length, [items]);
   const addItem = () => {
     const name = draft.trim();
     const qty = Math.max(1, Math.min(99, Math.floor(Number(quantity) || 1)));
@@ -175,10 +175,10 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
       <div className="cart-compare-heading"><div><span className="pro-eyebrow">01 / CREA LA LISTA</span><h2>Cosa devi comprare?</h2></div><span>{itemCount} prodotti</span></div>
       <form className="cart-compare-form" onSubmit={event => { event.preventDefault(); addItem(); }}>
         <input value={draft} onChange={event => setDraft(event.target.value)} placeholder="Es. Pasta 1 kg, latte, uova…" aria-label="Nome prodotto"/>
-        <input className="cart-compare-qty" value={quantity} onChange={event => setQuantity(event.target.value)} type="number" min="1" max="99" aria-label="Quantità"/>
+        <label className="cart-compare-qty-field"><span>Confezioni</span><input className="cart-compare-qty" value={quantity} onChange={event => setQuantity(event.target.value)} type="number" min="1" max="99" aria-label="Numero di confezioni"/></label>
         <button type="submit" disabled={!draft.trim()}>Aggiungi</button>
       </form>
-      {items.length > 0 ? <div className="cart-compare-items">{items.map(item => <div className="cart-compare-item" key={item.id}><span><b>{item.name}</b><small>Quantità: {item.quantity}</small></span><button onClick={() => removeItem(item.id)} aria-label={`Rimuovi ${item.name}`}>×</button></div>)}</div> : <div className="cart-compare-empty">La lista è vuota. Aggiungi i prodotti che vuoi confrontare.</div>}
+      {items.length > 0 ? <div className="cart-compare-items">{items.map(item => <div className="cart-compare-item" key={item.id}><span><b>{item.name}</b><small>Confezioni: {item.quantity}</small></span><button onClick={() => removeItem(item.id)} aria-label={`Rimuovi ${item.name}`}>×</button></div>)}</div> : <div className="cart-compare-empty">La lista è vuota. Aggiungi i prodotti che vuoi confrontare.</div>}
       <button className="cart-compare-submit" onClick={() => void compare()} disabled={!city || !items.length || loading}>{loading ? "Confronto in corso…" : "Confronta i supermercati"}</button>
       <div className="cart-compare-location">⌖ {city ? `Confronto nella zona di ${city}` : "Scegli un comune per iniziare"} · Cerca offerte attive nei volantini dei supermercati vicini</div>
       <div className="cart-compare-explainer"><b>Come funziona</b><p>Confrontiamo le offerte dei volantini, non i prezzi di listino. Per prodotti come uova, pasta e latte consideriamo anche il prezzo per pezzo, kg o litro: una confezione può costare di più ma convenire di più in proporzione.</p><p>Il numero accanto al prodotto indica quante confezioni vuoi acquistare.</p></div>
