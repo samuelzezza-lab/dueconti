@@ -2,12 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-type Municipality = { n: string; p: string; r: string; c: string };
+type Municipality = { n: string; p: string; r: string; c: string; lat: number | null; lng: number | null };
 function normalize(value: string) {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-export default function MunicipalityPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+export default function MunicipalityPicker({ value, onChange }: { value: string; onChange: (value: string, coordinates: { latitude: number; longitude: number } | null) => void }) {
   const [search, setSearch] = useState(value);
   const [open, setOpen] = useState(false);
   const [municipalities, setMunicipalities] = useState<Municipality[]>([]);
@@ -22,8 +22,8 @@ export default function MunicipalityPicker({ value, onChange }: { value: string;
     setLoadError("");
     try {
       const [aResponse, bResponse] = await Promise.all([
-        fetch("/data/comuni-italia-a-m.json", { cache: "force-cache" }),
-        fetch("/data/comuni-italia-n-z.json", { cache: "force-cache" }),
+        fetch("/data/comuni-italia-a-m.json?v=20261211-coord", { cache: "force-cache" }),
+        fetch("/data/comuni-italia-n-z.json?v=20261211-coord", { cache: "force-cache" }),
       ]);
       if (!aResponse.ok || !bResponse.ok) throw new Error("Elenco comuni non disponibile");
       const [a, b] = await Promise.all([
@@ -33,7 +33,7 @@ export default function MunicipalityPicker({ value, onChange }: { value: string;
       // Allinea anche gli asset gia presenti in cache alle fusioni ISTAT 2026.
       const current = [...a, ...b].filter(item => !["Lirio", "Castegnero", "Nanto"].includes(item.n));
       if (!current.some(item => item.c === "024129" || item.n === "Castegnero Nanto")) {
-        current.push({ n: "Castegnero Nanto", p: "VI", r: "Veneto", c: "024129" });
+        current.push({ n: "Castegnero Nanto", p: "VI", r: "Veneto", c: "024129", lat: 45.4311, lng: 11.5979 });
       }
       setMunicipalities(current);
     } catch {
@@ -52,7 +52,7 @@ export default function MunicipalityPicker({ value, onChange }: { value: string;
   const choose = (item: Municipality) => {
     const label = `${item.n} (${item.p})`;
     setSearch(label);
-    onChange(label);
+    onChange(label, typeof item.lat === "number" && typeof item.lng === "number" ? { latitude: item.lat, longitude: item.lng } : null);
     setOpen(false);
   };
 
@@ -61,7 +61,7 @@ export default function MunicipalityPicker({ value, onChange }: { value: string;
     <div className="municipality-picker-input">
       <span aria-hidden="true">⌖</span>
       <input id="samuel-municipality" value={search} onFocus={() => { setOpen(true); void loadDirectory(); }} onChange={event => { setSearch(event.target.value); setOpen(true); void loadDirectory(); }} placeholder="Scrivi il nome del comune…" autoComplete="off" />
-      <button type="button" onClick={() => { setSearch(""); onChange(""); setOpen(true); void loadDirectory(); }} aria-label="Cancella comune">×</button>
+      <button type="button" onClick={() => { setSearch(""); onChange("", null); setOpen(true); void loadDirectory(); }} aria-label="Cancella comune">×</button>
     </div>
     <small>Puoi scegliere tra tutti i 7.894 comuni italiani.</small>
     {open && search.trim().length >= 2 && <div className="municipality-picker-results" role="listbox">
