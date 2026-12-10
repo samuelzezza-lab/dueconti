@@ -4,7 +4,7 @@ const API_BASE = "https://www.prezzinvista.it/api/v1";
 
 export async function GET(request: NextRequest) {
   const incoming = request.nextUrl.searchParams;
-  const query = (incoming.get("query") ?? "").trim().slice(0, 100);
+  const query = (incoming.get("query") ?? "").trim().slice(0, 80);
   const city = (incoming.get("city") ?? "").trim().slice(0, 80);
   const radius = Number(incoming.get("radius_km") ?? "5");
   const sort = incoming.get("sort") === "nearest" ? "nearest" : "price";
@@ -18,6 +18,7 @@ export async function GET(request: NextRequest) {
   if (city) params.set("city", city);
   params.set("radius_km", String(radius));
   params.set("sort", sort);
+  params.set("limit", "25");
 
   try {
     const response = await fetch(`${API_BASE}/offers?${params.toString()}`, {
