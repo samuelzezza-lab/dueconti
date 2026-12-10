@@ -1,0 +1,454 @@
+export type Guide = { slug:string; title:string; category:string; excerpt:string; paragraphs:string[] };
+export const guides:Guide[] = [
+  {
+    "slug": "fare-un-budget-mensile",
+    "title": "Come creare un budget mensile realistico",
+    "category": "Organizzazione",
+    "excerpt": "Un budget utile non deve prevedere ogni centesimo: deve aiutarti a capire dove vanno i soldi e quali spese puoi sostenere.",
+    "paragraphs": [
+      "Parti dalle entrate nette che puoi considerare affidabili. Segna poi le spese fisse, come affitto, abbonamenti, trasporti e utenze. Non dimenticare le spese periodiche: assicurazione, tasse universitarie, manutenzione e regali non arrivano ogni mese, ma vanno comunque previste. Dividi il loro importo annuale per dodici e crea una piccola quota mensile.",
+      "Per le spese variabili usa gli estratti conto o gli scontrini degli ultimi due o tre mesi. Una media è spesso più realistica di una cifra scelta a sensazione. Lascia una voce per imprevisti e aggiorna il piano quando cambiano entrate o abitudini. Il budget non serve a punirti: serve a rendere visibili le scelte e a evitare che una spesa dimenticata comprometta il resto del mese."
+    ]
+  },
+  {
+    "slug": "spesa-settimanale",
+    "title": "Come organizzare la spesa settimanale senza sprechi",
+    "category": "Spesa",
+    "excerpt": "Una lista ragionata riduce acquisti dimenticati, doppioni e prodotti che finiscono nella pattumiera.",
+    "paragraphs": [
+      "Prima di scrivere la lista, controlla frigorifero, freezer e dispensa. Annota gli alimenti da consumare prima e costruisci intorno a quelli alcuni pasti semplici. Poi aggiungi gli ingredienti mancanti, distinguendo ciò che serve davvero da ciò che sarebbe soltanto comodo avere. Pianificare non significa preparare un menu rigido: puoi lasciare uno o due pasti flessibili per gli imprevisti.",
+      "Raggruppa gli articoli per reparto e indica quantità approssimative. Se compri prodotti freschi, considera quante persone mangeranno a casa e in quali giorni. Una confezione grande non è automaticamente conveniente se una parte verrà buttata. Dopo la spesa conserva gli alimenti correttamente e porta avanti quelli con scadenza più vicina. Alla settimana successiva, usa ciò che hai imparato per correggere quantità e lista."
+    ]
+  },
+  {
+    "slug": "prezzo-al-chilo",
+    "title": "Prezzo al chilo e al litro: come confrontare davvero i prodotti",
+    "category": "Prezzi",
+    "excerpt": "Il prezzo della confezione può ingannare. Il prezzo unitario permette di confrontare formati diversi.",
+    "paragraphs": [
+      "Per confrontare due confezioni non basta guardare il prezzo stampato più grande. Occorre capire quanto costa una quantità uguale di prodotto: normalmente un chilogrammo per gli alimenti solidi e un litro per i liquidi. Se una confezione costa 2,40 euro e contiene 600 grammi, il prezzo equivalente è 4 euro al chilogrammo. Una confezione più grande può quindi costare di più alla cassa ma meno per unità.",
+      "Controlla sempre che i prodotti siano davvero confrontabili: marca, qualità, varietà, percentuale di ingrediente e caratteristiche possono essere diverse. Per prodotti venduti a pezzo, come alcune verdure o articoli per la casa, il prezzo al chilo potrebbe non essere disponibile o significativo. Se il peso sgocciolato è quello che userai, verifica quale quantità viene indicata per il confronto. Quando il dato manca, è meglio dichiararlo invece di inventare una comparazione."
+    ]
+  },
+  {
+    "slug": "offerte-volantino",
+    "title": "Come leggere un volantino del supermercato",
+    "category": "Prezzi",
+    "excerpt": "Un'offerta è utile solo se riguarda un prodotto che useresti e se il prezzo finale è davvero vantaggioso.",
+    "paragraphs": [
+      "Leggi il volantino partendo dai prodotti che acquisti abitualmente, non dalle immagini più grandi. Verifica il periodo di validità, il punto vendita, eventuali limiti di pezzi e le condizioni della promozione. Alcuni sconti richiedono una carta fedeltà, l'acquisto di più unità o una spesa minima: il prezzo pubblicizzato potrebbe non essere accessibile a tutti nelle stesse condizioni.",
+      "Confronta il prezzo promozionale con il prezzo unitario e con quello che paghi normalmente. Non acquistare quantità extra soltanto perché l'etichetta mostra una percentuale di sconto. Se il prodotto è deperibile, considera quanto riuscirai realmente a consumare. Conserva una nota dei prezzi abituali per riconoscere le promozioni interessanti. Un volantino è uno strumento informativo, non una lista della spesa da seguire obbligatoriamente."
+    ]
+  },
+  {
+    "slug": "lista-della-spesa",
+    "title": "La lista della spesa: un metodo semplice che funziona",
+    "category": "Spesa",
+    "excerpt": "Una lista breve, aggiornata e condivisa aiuta a fare acquisti più consapevoli.",
+    "paragraphs": [
+      "Tieni una lista unica in un posto accessibile a chi vive in casa. Quando un prodotto finisce, aggiungilo subito invece di affidarti alla memoria. Prima di uscire, controlla le quantità e cancella ciò che non serve più. Una lista condivisa evita che due persone comprino lo stesso articolo e permette di coordinare gli acquisti senza decine di messaggi.",
+      "Puoi organizzare gli elementi per reparto oppure per priorità. Segna separatamente i prodotti indispensabili e quelli facoltativi: se il budget è limitato, sarà più facile decidere cosa rimandare. Per i prodotti acquistati spesso, annota formato e quantità abituali. Dopo qualche settimana la lista diventa anche uno storico delle necessità della casa. Non serve un sistema complicato: la regolarità conta più delle funzioni avanzate."
+    ]
+  },
+  {
+    "slug": "spese-coinquilini",
+    "title": "Come dividere le spese tra coinquilini in modo trasparente",
+    "category": "Casa condivisa",
+    "excerpt": "Le discussioni sui soldi spesso nascono da accordi poco chiari, non soltanto dagli importi.",
+    "paragraphs": [
+      "Prima di iniziare, decidete quali costi sono comuni: affitto, utenze, internet, prodotti per la pulizia e alimenti condivisi possono avere regole diverse. Stabilite se dividere tutto in parti uguali oppure in base all'utilizzo o alla stanza. Scrivete l'accordo in modo comprensibile e concordate come gestire chi entra o lascia la casa durante il mese.",
+      "Registrate ogni movimento con data, descrizione, importo e persona che ha pagato. Per le spese non condivise, come un alimento personale, evitate di inserirle nel conto comune. Controllate periodicamente i saldi e registrate i rimborsi quando avvengono, così non vengono confusi con nuovi acquisti. Una password condivisa può rendere semplice l'accesso a uno spazio comune, ma deve essere gestita con attenzione e non riutilizzata per altri servizi."
+    ]
+  },
+  {
+    "slug": "ripartire-bollette",
+    "title": "Come ripartire le bollette tra coinquilini",
+    "category": "Casa condivisa",
+    "excerpt": "Non tutte le bollette si dividono necessariamente nello stesso modo: l'accordo deve essere deciso prima.",
+    "paragraphs": [
+      "Per prima cosa distinguete i costi fissi da quelli legati ai consumi. Se tutti hanno condizioni simili, una divisione in parti uguali può essere semplice. Se una persona è assente per un periodo lungo, oppure alcune stanze hanno servizi o consumi differenti, il gruppo può concordare un criterio diverso. L'importante è non cambiare metodo a posteriori soltanto perché il risultato non piace.",
+      "Conservate la bolletta originale e registrate importo, periodo di riferimento e data di pagamento. Se il documento comprende più servizi, potete separarli per capire meglio da dove nasce il totale. Prima di saldare, verificate che nessuna fattura sia stata inserita due volte. In caso di dubbi sulle tariffe o sui consumi, consultate il documento del fornitore e le informazioni ufficiali dell'autorità competente, senza basarvi su stime non verificate."
+    ]
+  },
+  {
+    "slug": "fondo-imprevisti",
+    "title": "Fondo imprevisti: come iniziare anche con poco",
+    "category": "Organizzazione",
+    "excerpt": "Un piccolo margine disponibile può evitare di ricorrere subito a debiti quando arriva una spesa inattesa.",
+    "paragraphs": [
+      "Il fondo imprevisti è una somma separata dal denaro destinato alle spese ordinarie. Non deve essere costruito tutto in una volta: puoi iniziare con un obiettivo ridotto e versare una cifra sostenibile a ogni entrata. La regolarità è più importante dell'importo iniziale. Prima di fissare un obiettivo, osserva quali spese inattese sono più probabili nella tua situazione: salute, trasporti, casa o strumenti di studio.",
+      "Tieni il fondo distinto dal conto usato per la spesa quotidiana, in modo da non confonderlo con denaro già impegnato. Usalo per necessità reali e ricostituiscilo gradualmente dopo un prelievo. Non considerarlo un investimento né cercare rendimenti elevati a scapito della disponibilità. Se hai debiti costosi o entrate instabili, valuta con attenzione le priorità e chiedi supporto qualificato quando la situazione diventa difficile da gestire."
+    ]
+  },
+  {
+    "slug": "spese-fisse-variabili",
+    "title": "Spese fisse e variabili: come distinguerle",
+    "category": "Organizzazione",
+    "excerpt": "Separare le spese per comportamento rende più facile prevedere il mese e trovare margini di risparmio.",
+    "paragraphs": [
+      "Le spese fisse sono quelle che tendono a ripetersi con importo simile: affitto, rata, abbonamento o alcune tariffe. Le variabili cambiano in base all'uso e alle abitudini, come alimentari, trasporti, uscite e consumi domestici. La distinzione non è assoluta: una bolletta può avere una quota fissa e una parte variabile, mentre una spesa annuale è periodica anche se non mensile.",
+      "Per costruire un quadro realistico, registra ogni voce con frequenza e importo medio. Le spese annuali vanno trasformate in una quota mensile, così non sembrano arrivare dal nulla. Dopo aver osservato i dati, individua le voci su cui puoi intervenire senza compromettere bisogni essenziali. Non confondere una spesa variabile con una spesa inutile: alimentazione, salute e mobilità possono cambiare ogni mese ma restano necessarie."
+    ]
+  },
+  {
+    "slug": "costo-piatto",
+    "title": "Come calcolare il costo reale di un piatto",
+    "category": "Cucina",
+    "excerpt": "Il costo di una ricetta dipende dalle quantità utilizzate, non dal prezzo dell'intera confezione acquistata.",
+    "paragraphs": [
+      "Per calcolare il costo di un piatto, annota gli ingredienti e la quantità effettivamente impiegata. Se usi 150 grammi di un prodotto venduto a 2 euro per 500 grammi, il costo della porzione utilizzata è 0,60 euro. Ripeti il calcolo per ogni ingrediente e somma i risultati. Se un ingrediente è già presente in dispensa, non è gratuito: ha comunque un costo di acquisto, anche se non devi comprarlo oggi.",
+      "Per confrontare ricette diverse, considera lo stesso numero di porzioni e includi ingredienti spesso dimenticati, come olio, spezie, condimenti e guarnizioni. Puoi indicare il costo energetico della cottura come stima separata, se hai dati affidabili su consumo e tariffa. Evita precisioni apparenti quando non conosci quantità o prezzi: segnala le stime e aggiornale quando trovi informazioni migliori. Il risultato è un supporto alla pianificazione, non un preventivo esatto."
+    ]
+  },
+  {
+    "slug": "conservare-alimenti",
+    "title": "Come conservare meglio gli alimenti in frigorifero",
+    "category": "Cucina",
+    "excerpt": "Una conservazione corretta aiuta a mantenere qualità e sicurezza e a ridurre gli sprechi domestici.",
+    "paragraphs": [
+      "Controlla la temperatura del frigorifero e segui le indicazioni riportate sulle confezioni. Riponi gli alimenti in contenitori puliti e chiusi, separando quelli crudi da quelli pronti al consumo. Evita di sovraccaricare i ripiani, perché l'aria deve poter circolare. Dopo aver cucinato, non lasciare a lungo gli alimenti a temperatura ambiente: porzionali e riponili in frigorifero secondo le indicazioni delle autorità sanitarie.",
+      "Organizza i prodotti in modo da vedere quelli da consumare prima. La regola pratica è mettere davanti gli alimenti più vicini alla data indicata e dietro quelli appena acquistati. Non affidarti soltanto all'odore o all'aspetto per decidere se un alimento è sicuro: alcune contaminazioni non sono visibili. In caso di dubbi, consulta le indicazioni ufficiali sulla conservazione e rispetta le istruzioni specifiche per ciascun prodotto."
+    ]
+  },
+  {
+    "slug": "scadenza-tmc",
+    "title": "Differenza tra data di scadenza e termine minimo di conservazione",
+    "category": "Cucina",
+    "excerpt": "Le diciture sulle confezioni hanno significati diversi e vanno interpretate correttamente.",
+    "paragraphs": [
+      "La dicitura «da consumarsi entro» indica una data di scadenza legata alla sicurezza dell'alimento: dopo quella data il prodotto non dovrebbe essere consumato. «Da consumarsi preferibilmente entro» riguarda invece il termine minimo di conservazione e segnala fino a quando il prodotto mantiene al meglio le sue caratteristiche, se conservato correttamente. Le due indicazioni non sono intercambiabili.",
+      "Leggi sempre le istruzioni di conservazione e verifica se la confezione è integra. Dopo l'apertura possono valere tempi diversi, indicati con formule come «consumare entro…». Non usare il termine minimo come autorizzazione automatica a consumare qualunque prodotto oltre la data: valuta confezione, conservazione e indicazioni specifiche. Per alimenti a rischio o quando non sei sicuro, scegli la prudenza e consulta le informazioni delle autorità sanitarie."
+    ]
+  },
+  {
+    "slug": "meal-prep",
+    "title": "Meal prep: preparare i pasti in anticipo senza complicarsi",
+    "category": "Cucina",
+    "excerpt": "Preparare alcune basi in anticipo può far risparmiare tempo, ma deve rispettare le corrette regole di conservazione.",
+    "paragraphs": [
+      "Il meal prep non richiede di cucinare sette menu completi in una giornata. Puoi iniziare preparando due basi versatili, come cereali e verdure cotte, e una fonte proteica da combinare in modi diversi. Scegli ricette che condividono ingredienti per ridurre gli acquisti e varia condimenti e contorni per non mangiare sempre lo stesso piatto.",
+      "Dividi subito le preparazioni in contenitori puliti e porzioni adatte. Raffredda e conserva gli alimenti secondo le indicazioni ufficiali, rispettando tempi e temperature. Se non consumerai una porzione in tempi adeguati, valuta il congelamento quando l'alimento lo consente. Etichetta i contenitori con data e contenuto. Pianifica anche un pasto libero per imprevisti: il metodo deve adattarsi alla vita reale, non diventare un obbligo difficile da mantenere."
+    ]
+  },
+  {
+    "slug": "spesa-studenti",
+    "title": "Come gestire la spesa da studente fuori sede",
+    "category": "Studenti",
+    "excerpt": "Un budget limitato richiede pianificazione, ma non deve trasformare l'alimentazione in una gara al prezzo più basso.",
+    "paragraphs": [
+      "Prima di fare acquisti, definisci quanto puoi destinare alla spesa dopo aver considerato affitto, trasporti, tasse e altre necessità. Costruisci una lista di alimenti versatili, adatti a più ricette e conservabili correttamente. Legumi, cereali, verdure di stagione e ingredienti base possono aiutare a preparare pasti diversi, ma le scelte devono rispettare esigenze personali e indicazioni sanitarie.",
+      "Confronta il prezzo al chilo, controlla le offerte e valuta i mercati o i negozi della zona. Non comprare grandi formati se non hai spazio o se rischi di non consumarli. Se condividi la cucina, chiarisci quali prodotti sono comuni e quali personali. Quando il budget non basta per un'alimentazione adeguata, informati sui servizi di diritto allo studio, mense universitarie e sostegni disponibili presso il tuo ateneo o il Comune."
+    ]
+  },
+  {
+    "slug": "risparmiare-energia-casa",
+    "title": "Piccole abitudini per ridurre i consumi energetici in casa",
+    "category": "Casa",
+    "excerpt": "Il risparmio energetico parte dalla comprensione dei consumi e da comportamenti sostenibili nel tempo.",
+    "paragraphs": [
+      "Controlla prima quali apparecchi incidono maggiormente sui consumi e leggi le informazioni disponibili in bolletta. Evita di lasciare dispositivi inutilmente accesi, usa i programmi efficienti quando sono adatti e mantieni gli elettrodomestici in buone condizioni. Per il riscaldamento e il raffrescamento, segui le indicazioni tecniche e normative applicabili alla tua abitazione: temperature estreme non sono una strategia di risparmio sostenibile.",
+      "Non tutte le case hanno lo stesso isolamento, impianto o contratto. Per questo una regola generica non può promettere una percentuale di risparmio valida per tutti. Confronta i consumi nel tempo tenendo conto della stagione e del numero di persone presenti. Per informazioni su efficienza, incentivi e comportamenti consigliati, consulta le fonti istituzionali come ENEA e ARERA. Prima di acquistare un nuovo apparecchio, considera costo iniziale, durata e consumi dichiarati."
+    ]
+  },
+  {
+    "slug": "leggere-bolletta-luce",
+    "title": "Come leggere una bolletta della luce",
+    "category": "Casa",
+    "excerpt": "Capire le voci della bolletta aiuta a distinguere consumi, quote fisse, imposte e condizioni contrattuali.",
+    "paragraphs": [
+      "Inizia dalla sintesi: periodo fatturato, consumi, importo totale, scadenza e modalità di pagamento. Poi controlla le sezioni che descrivono i consumi effettivi e stimati, le quote fisse e quelle legate all'energia. La bolletta può includere componenti regolate, imposte e servizi ulteriori: non attribuire tutto il totale al prezzo dell'energia consumata.",
+      "Confronta periodi omogenei e considera eventuali cambiamenti di abitudini o stagionalità. Se trovi una lettura stimata, verifica quando è previsto l'aggiornamento e come comunicare l'autolettura, se il contratto lo consente. Per interpretare le voci e conoscere i diritti del cliente, usa le guide ufficiali di ARERA e i documenti del tuo fornitore. In caso di importi anomali, chiedi una spiegazione scritta prima di concludere che vi sia un errore."
+    ]
+  },
+  {
+    "slug": "spesa-online-sicura",
+    "title": "Come fare la spesa online in modo consapevole",
+    "category": "Spesa",
+    "excerpt": "La comodità della consegna va valutata insieme a costi, sostituzioni, disponibilità e condizioni del servizio.",
+    "paragraphs": [
+      "Prima di confermare l'ordine, controlla il negozio che prepara la spesa, la fascia di consegna, il costo del servizio e l'eventuale importo minimo. Verifica come vengono gestiti i prodotti mancanti e se puoi scegliere alternative. Il prezzo mostrato nel catalogo può differire da quello applicato al prodotto pesato, perciò leggi le condizioni per frutta, verdura, carne e altri articoli venduti a peso.",
+      "Confronta il totale finale, non soltanto il prezzo di pochi prodotti in evidenza. Controlla quantità, formati e date di consegna. Conserva la conferma dell'ordine e la ricevuta, utili in caso di contestazioni. Acquista da operatori identificabili e presta attenzione a richieste di pagamento insolite o link ricevuti da mittenti non verificati. La spesa online è utile quando riduce tempi e costi complessivi, non quando rende più difficile capire quanto stai pagando."
+    ]
+  },
+  {
+    "slug": "etichette-alimentari",
+    "title": "Come leggere le etichette alimentari",
+    "category": "Cucina",
+    "excerpt": "L'etichetta offre informazioni su ingredienti, allergeni, quantità e caratteristiche del prodotto.",
+    "paragraphs": [
+      "Controlla la denominazione dell'alimento, l'elenco degli ingredienti, la quantità netta e le informazioni nutrizionali. Gli ingredienti sono generalmente indicati in ordine decrescente di peso al momento dell'impiego. Evidenziazioni e diciture in confezione possono attirare l'attenzione, ma non sostituiscono la lettura completa. Se hai allergie o intolleranze, verifica sempre la presenza degli allergeni e le avvertenze relative alle contaminazioni crociate.",
+      "La tabella nutrizionale riporta valori riferiti a 100 grammi o 100 millilitri e, talvolta, alla porzione. Per confrontare prodotti diversi, usa la stessa base di riferimento e considera la quantità che consumi davvero. Le indicazioni come «fonte di» o «a ridotto contenuto» sono disciplinate da regole specifiche: non dedurre benefici generali da una sola frase promozionale. Per dubbi, consulta le fonti istituzionali e il testo normativo europeo."
+    ]
+  },
+  {
+    "slug": "spesa-stagionale",
+    "title": "Perché scegliere frutta e verdura di stagione",
+    "category": "Cucina",
+    "excerpt": "Seguire la stagionalità può favorire varietà, disponibilità e pianificazione dei pasti.",
+    "paragraphs": [
+      "La disponibilità di frutta e verdura cambia durante l'anno e dipende anche da clima, provenienza e tecniche di coltivazione. Scegliere prodotti di stagione nella propria area può offrire più varietà e, in alcuni periodi, prezzi interessanti. Non esiste però un calendario identico per tutta Italia: regioni, condizioni meteorologiche e filiere modificano la disponibilità.",
+      "Usa un calendario stagionale come orientamento, poi controlla origine e prezzo nel punto vendita. Alterna prodotti freschi, surgelati e conservati in modo da mantenere varietà anche quando un alimento non è disponibile. Non considerare automaticamente locale un prodotto soltanto perché è di stagione. Leggi le indicazioni di provenienza quando presenti e conserva correttamente gli acquisti per evitare sprechi. La stagionalità è un criterio utile, ma non l'unico elemento da considerare."
+    ]
+  },
+  {
+    "slug": "ridurre-sprechi",
+    "title": "Come ridurre gli sprechi alimentari in casa",
+    "category": "Cucina",
+    "excerpt": "Gli sprechi si riducono soprattutto con acquisti proporzionati, conservazione corretta e uso creativo degli avanzi.",
+    "paragraphs": [
+      "Tieni traccia di ciò che butti per capire se il problema nasce da quantità eccessive, acquisti impulsivi o conservazione sbagliata. Pianifica i pasti partendo dagli alimenti già presenti e compra prodotti freschi in quantità compatibili con il consumo previsto. Se una confezione è grande, valuta se puoi porzionare e congelare parte del contenuto seguendo le indicazioni di sicurezza.",
+      "Gli avanzi possono diventare ingredienti di nuove preparazioni, purché siano stati raffreddati e conservati correttamente. Distingui sempre la data di scadenza dal termine minimo di conservazione e non assaggiare un alimento per verificarne la sicurezza. Organizza frigorifero e dispensa con il metodo «prima entra, prima si usa». Piccole verifiche prima della spesa e una lista condivisa possono ridurre doppioni e dimenticanze senza richiedere grandi cambiamenti."
+    ]
+  },
+  {
+    "slug": "confrontare-supermercati",
+    "title": "Come confrontare supermercati diversi senza farsi ingannare",
+    "category": "Prezzi",
+    "excerpt": "Il punto vendita più conveniente dipende dal carrello reale, dalla distanza e dai prodotti effettivamente disponibili.",
+    "paragraphs": [
+      "Per confrontare due supermercati, usa un paniere di prodotti che acquisti davvero. Specifica marca o caratteristiche quando sono importanti e confronta formati equivalenti. Se un prodotto manca, non sostituirlo automaticamente con uno di categoria diversa: segnalalo come non disponibile o scegli un'alternativa dichiarata. Un totale costruito con prodotti non equivalenti può dare un risultato apparentemente preciso ma poco utile.",
+      "Aggiungi al confronto il costo e il tempo per raggiungere il negozio. Una differenza di pochi centesimi può non compensare un viaggio più lungo, soprattutto se devi acquistare pochi articoli. Controlla la data dei prezzi e se derivano da un'offerta temporanea o da un prezzo standard. Un confronto trasparente deve indicare fonti, data di aggiornamento e limiti dei dati, evitando di presentare stime come prezzi verificati."
+    ]
+  },
+  {
+    "slug": "carta-fedelta",
+    "title": "Carte fedeltà e sconti: cosa controllare prima di aderire",
+    "category": "Prezzi",
+    "excerpt": "Le carte fedeltà possono offrire vantaggi, ma è utile conoscere condizioni e trattamento dei dati.",
+    "paragraphs": [
+      "Prima di aderire, leggi il regolamento e verifica quali sconti sono riservati ai titolari, se ci sono costi e quali dati vengono richiesti. Alcune promozioni si applicano soltanto a prodotti selezionati o dopo il raggiungimento di determinate soglie. Confronta il prezzo con quello disponibile senza carta e valuta se acquisteresti comunque quel prodotto.",
+      "Le informazioni personali raccolte possono essere usate secondo le finalità descritte nell'informativa privacy. Controlla le preferenze di marketing e le modalità per esercitare i tuoi diritti. Non condividere codici o account personali in modo indiscriminato. Una carta è utile se riduce davvero il costo dei prodotti che utilizzi; non dovrebbe spingerti a spendere di più per raggiungere un premio o ottenere uno sconto su acquisti non necessari."
+    ]
+  },
+  {
+    "slug": "budget-coppia",
+    "title": "Come organizzare il budget di coppia",
+    "category": "Organizzazione",
+    "excerpt": "Un bilancio condiviso funziona quando entrambi conoscono le regole e mantengono autonomia sulle spese personali.",
+    "paragraphs": [
+      "Decidete quali spese sono comuni e quali restano individuali. Potete contribuire in parti uguali oppure in proporzione alle entrate, se questa soluzione rispecchia gli accordi e la situazione di entrambi. Non esiste una formula universale: la cosa importante è che il criterio sia comprensibile, sostenibile e concordato senza pressioni.",
+      "Programmate un momento periodico per controllare le spese, non una discussione ogni volta che avviene un acquisto. Tenete conto delle spese annuali, degli obiettivi comuni e di un margine per imprevisti. Lasciate spazio a una quota personale che ciascuno possa gestire liberamente, secondo gli accordi. Se emergono difficoltà economiche o conflitti persistenti, può essere utile cercare un supporto indipendente e qualificato."
+    ]
+  },
+  {
+    "slug": "abbonamenti-dimenticati",
+    "title": "Come trovare e gestire gli abbonamenti dimenticati",
+    "category": "Organizzazione",
+    "excerpt": "Piccoli addebiti ricorrenti possono sommarsi e ridurre il budget senza essere notati.",
+    "paragraphs": [
+      "Controlla gli estratti conto degli ultimi mesi e cerca pagamenti che si ripetono con cadenza mensile o annuale. Per ogni abbonamento annota servizio, importo, data di rinnovo e metodo di pagamento. Verifica anche gli account delle piattaforme digitali e gli acquisti effettuati tramite app store, perché non tutti gli addebiti hanno lo stesso nome dell'applicazione.",
+      "Prima di disdire, leggi le condizioni e verifica se il servizio è condiviso con altre persone o se comporta la perdita di dati. Imposta un promemoria prima del rinnovo quando è previsto un periodo di prova o una tariffa promozionale. Non comunicare password o codici di verifica a chi promette cancellazioni rapide. Usa i canali ufficiali del fornitore e conserva la conferma della disdetta."
+    ]
+  },
+  {
+    "slug": "acquisti-impulsivi",
+    "title": "Come riconoscere e limitare gli acquisti impulsivi",
+    "category": "Organizzazione",
+    "excerpt": "Una pausa prima dell'acquisto può aiutare a distinguere un bisogno reale da una decisione dettata dal momento.",
+    "paragraphs": [
+      "Prima di acquistare, chiediti a cosa servirà il prodotto, quando lo userai e se ne possiedi già uno simile. Per gli acquisti non urgenti, puoi introdurre una regola di attesa di un giorno o più, in base all'importo. Rimuovere i dati di pagamento salvati o disattivare notifiche promozionali può ridurre le occasioni di acquisto automatico.",
+      "Non tutte le spese non pianificate sono sbagliate: la flessibilità fa parte di un budget realistico. L'obiettivo è rendere consapevole la scelta, non eliminare ogni piacere. Se gli acquisti diventano incontrollabili o causano debiti e sofferenza, parlarne con una persona di fiducia o con un servizio di supporto può essere un passo importante. Evita soluzioni miracolose e strumenti finanziari che promettono di risolvere rapidamente il problema."
+    ]
+  },
+  {
+    "slug": "prezzi-e-inflazione",
+    "title": "Come capire l'aumento dei prezzi nel tempo",
+    "category": "Prezzi",
+    "excerpt": "Confrontare prezzi di periodi diversi richiede attenzione a quantità, qualità e variazioni del prodotto.",
+    "paragraphs": [
+      "Quando un prodotto costa di più rispetto a qualche mese fa, controlla che confezione e caratteristiche siano rimaste uguali. A volte cambia il prezzo, altre volte cambia la quantità contenuta. Per confrontare correttamente, calcola il prezzo per unità di misura e annota la data. Un singolo prodotto non descrive l'andamento generale del costo della vita.",
+      "L'inflazione misura la variazione nel tempo di un insieme di prezzi secondo un metodo statistico, non l'aumento identico di ogni bene. Per dati nazionali e spiegazioni metodologiche consulta le pubblicazioni ISTAT. Le tue spese personali possono crescere più o meno dell'indice medio, perché dipendono dal paniere che acquisti, dalla zona e dalle abitudini. Evita quindi di usare una sola osservazione per trarre conclusioni generali."
+    ]
+  },
+  {
+    "slug": "diritti-consumatore",
+    "title": "Dove informarsi sui diritti dei consumatori",
+    "category": "Guide pratiche",
+    "excerpt": "Quando un acquisto presenta un problema, è importante conservare prove e rivolgersi ai canali corretti.",
+    "paragraphs": [
+      "Conserva scontrino, fattura, conferma dell'ordine, condizioni contrattuali e comunicazioni con il venditore. Descrivi il problema in modo preciso, indicando data, prodotto e soluzione richiesta. Per gli acquisti di beni da professionisti si applicano le tutele previste dal Codice del consumo, ma termini e rimedi dipendono dal caso concreto.",
+      "Consulta le informazioni pubblicate dal Ministero delle Imprese e del Made in Italy e dalle autorità competenti. Per controversie transfrontaliere nell'Unione europea possono essere utili i centri europei dei consumatori. Diffida di intermediari che chiedono pagamenti anticipati senza spiegare il servizio. Questa guida offre indicazioni generali e non sostituisce una valutazione legale della singola situazione."
+    ]
+  },
+  {
+    "slug": "utenze-confronto",
+    "title": "Come confrontare le offerte di luce e gas",
+    "category": "Casa",
+    "excerpt": "Il prezzo pubblicizzato non basta: bisogna leggere durata, quote fisse, consumi e condizioni del contratto.",
+    "paragraphs": [
+      "Per confrontare le offerte, raccogli una bolletta recente e individua consumi annui, potenza o caratteristiche della fornitura e codice identificativo richiesto dagli strumenti ufficiali. Valuta sia la componente legata ai consumi sia le quote fisse. Controlla durata delle condizioni economiche, eventuali servizi aggiuntivi, modalità di rinnovo e canali di assistenza.",
+      "Usa il Portale Offerte e le risorse ARERA per confronti coerenti con il tuo profilo. Non scegliere sulla base di una sola cifra in evidenza: il costo effettivo dipende da consumi, zona e condizioni contrattuali. Leggi il contratto prima di accettare e conserva la documentazione. Se ricevi una proposta telefonica, chiedi informazioni scritte e non comunicare dati sensibili se non hai verificato l'identità dell'operatore."
+    ]
+  },
+  {
+    "slug": "traslochi-fuorisede",
+    "title": "Checklist per organizzare un trasloco da fuori sede",
+    "category": "Studenti",
+    "excerpt": "Un trasloco ordinato parte dalle scadenze, dai documenti e da una lista delle cose davvero necessarie.",
+    "paragraphs": [
+      "Prima di spostarti, verifica contratto, deposito cauzionale, inventario e modalità di consegna delle chiavi. Concorda per iscritto eventuali danni già presenti e fotografa lo stato dei locali. Pianifica trasporto, scatole e utenze con anticipo, distinguendo ciò che devi portare da ciò che puoi acquistare dopo aver visto la casa.",
+      "Prepara una cartella con contratto, documenti, contatti del proprietario e ricevute dei pagamenti. Controlla le procedure per residenza o domicilio, raccolta rifiuti e servizi locali, consultando il Comune competente. Per gli acquisti iniziali, confronta le necessità con il budget e chiedi ai coinquilini cosa è già disponibile. Evita di comprare duplicati di utensili o piccoli elettrodomestici prima di aver definito gli spazi comuni."
+    ]
+  },
+  {
+    "slug": "pulizie-casa-condivisa",
+    "title": "Come organizzare le pulizie in una casa condivisa",
+    "category": "Casa condivisa",
+    "excerpt": "Un calendario semplice e responsabilità chiare evitano che il lavoro domestico ricada sempre sulle stesse persone.",
+    "paragraphs": [
+      "Dividete le attività in base alla frequenza: alcune, come lavare i piatti o pulire il piano cucina, richiedono attenzione quotidiana; altre possono essere programmate ogni settimana o mese. Assegnate responsabilità chiare e ruotate i compiti meno graditi. Stabilite uno standard minimo condiviso, così «pulito» non significa qualcosa di diverso per ogni coinquilino.",
+      "Tenete in casa i prodotti necessari e concordate come dividere il costo. Segnalate subito quando un'attività non può essere svolta, invece di lasciare accumulare il problema. Un calendario visibile può aiutare, ma deve restare flessibile in caso di esami, lavoro o assenze. L'obiettivo non è controllare gli altri: è distribuire il lavoro in modo equo e mantenere gli ambienti utilizzabili da tutti."
+    ]
+  },
+  {
+    "slug": "privacy-spese-condivise",
+    "title": "Privacy e password negli spazi condivisi",
+    "category": "Casa condivisa",
+    "excerpt": "Una password comune è pratica, ma va progettata in modo da proteggere le informazioni di chi partecipa.",
+    "paragraphs": [
+      "Scegliete una password lunga e non usata su email, social o servizi bancari. Condividetela soltanto con le persone che devono accedere e cambiatela quando qualcuno lascia la casa o il gruppo non è più attivo. Evitate di scriverla in chat pubbliche o di inserirla in documenti accessibili a chiunque. Se il servizio consente sessioni individuali, ogni accesso dovrebbe poter essere revocato senza esporre gli altri dati.",
+      "Le spese condivise possono contenere nomi, abitudini, luoghi e informazioni personali. Registrate soltanto i dati necessari e chiarite chi può vedere, modificare o cancellare i movimenti. Una password non sostituisce le misure tecniche lato server: i dati devono essere verificati e protetti anche nel database. Non caricate documenti che contengono informazioni non necessarie e consultate l'informativa privacy del servizio prima di usarlo."
+    ]
+  },
+  {
+    "slug": "come-leggere-scontrino",
+    "title": "Come controllare uno scontrino dopo la spesa",
+    "category": "Spesa",
+    "excerpt": "Un controllo rapido dello scontrino aiuta a individuare errori di prezzo, quantità o promozioni non applicate.",
+    "paragraphs": [
+      "Controlla data, punto vendita, prodotti e quantità prima di allontanarti, quando possibile. Confronta le voci con il carrello e verifica se gli sconti pubblicizzati risultano applicati. Alcuni articoli pesati possono avere descrizioni abbreviate o codici: in caso di dubbio chiedi chiarimenti al personale e conserva lo scontrino.",
+      "Se trovi una differenza, indica la riga interessata e mostra il prezzo esposto o la promozione, se disponibile. Le regole e le procedure di rimborso possono dipendere dal caso e dalle condizioni del venditore. Una fotografia dello scontrino può essere utile per la contabilità domestica, ma fai attenzione a codici, dati e informazioni che non desideri condividere. Controlla sempre i dati estratti automaticamente da una foto: il riconoscimento OCR può confondere cifre e descrizioni."
+    ]
+  },
+  {
+    "slug": "spesa-per-famiglie",
+    "title": "Organizzare la spesa per una famiglia",
+    "category": "Spesa",
+    "excerpt": "Il metodo migliore dipende da numero di persone, orari, preferenze e spazio disponibile per conservare gli alimenti.",
+    "paragraphs": [
+      "Parti da un piano flessibile dei pasti e da una lista che tenga conto di colazioni, pranzi, cene e merende. Considera le esigenze specifiche dei componenti della famiglia e non sostituire indicazioni mediche o nutrizionali personalizzate con consigli generici. Controlla ciò che è già presente in dispensa e scegli quantità realistiche in base ai consumi effettivi.",
+      "Puoi dividere gli acquisti tra una spesa principale e piccoli rifornimenti di prodotti freschi, se il tempo e la distanza lo permettono. Confronta il costo unitario, ma considera anche qualità, praticità e sprechi. Coinvolgere i membri della famiglia nella lista aiuta a ricordare necessità e preferenze. Dopo alcune settimane, osserva quali prodotti restano inutilizzati e correggi il piano: il risparmio più concreto spesso nasce da acquisti più aderenti alle abitudini reali."
+    ]
+  },
+  {
+    "slug": "metodo-prezzi-trasparenti",
+    "title": "Come valutare la qualità di un confronto prezzi online",
+    "category": "Guide pratiche",
+    "excerpt": "Un confronto affidabile deve spiegare da dove arrivano i dati, quando sono stati aggiornati e cosa non è stato possibile verificare.",
+    "paragraphs": [
+      "Prima di fidarti di una classifica, controlla se i prodotti confrontati sono equivalenti, se i prezzi includono le stesse quantità e se le offerte sono ancora valide. Una pagina trasparente indica la fonte, la data di rilevazione e le condizioni note. Se il dato è stimato o incompleto, deve essere presentato come tale e non come prezzo certo.",
+      "Diffida di confronti che non spiegano i criteri, mescolano prodotti diversi o nascondono commissioni e sponsorizzazioni. Verifica se il servizio distingue contenuti editoriali, pubblicità e link commerciali. Un risultato più basso non è sempre la scelta migliore se il prodotto non risponde alle tue necessità o comporta costi aggiuntivi. La trasparenza non elimina ogni errore, ma permette all'utente di capire limiti e affidabilità dell'informazione."
+    ]
+  },
+  {
+    "slug": "pianificare-spese-annuali",
+    "title": "Come prepararsi alle spese annuali",
+    "category": "Organizzazione",
+    "excerpt": "Le spese che arrivano una o due volte l'anno possono mettere in difficoltà se non vengono previste nel budget mensile.",
+    "paragraphs": [
+      "Rivedi gli ultimi dodici mesi e individua pagamenti non ricorrenti: assicurazioni, tasse, iscrizioni, manutenzione, visite, regali e rinnovi. Per ogni voce annota importo indicativo e mese in cui è prevista. Dividi l'importo per il numero di mesi che mancano e accantona una quota compatibile con le entrate disponibili.",
+      "Non tutte le spese annuali sono uguali: alcune sono obbligatorie, altre possono essere ridotte o rinviate. Distingui le scadenze certe dalle stime e aggiorna il piano quando ricevi un importo definitivo. Se non puoi accantonare tutto, stabilisci priorità e contatta per tempo il fornitore o l'ente per conoscere eventuali modalità di pagamento. Pianificare non elimina gli imprevisti, ma riduce il numero di sorprese prevedibili."
+    ]
+  },
+  {
+    "slug": "fonti-dati-prezzi",
+    "title": "Perché le fonti e la data contano nei dati sui prezzi",
+    "category": "Prezzi",
+    "excerpt": "Un prezzo senza fonte e data non permette di capire se sia attuale, confrontabile o applicabile al proprio negozio.",
+    "paragraphs": [
+      "I prezzi cambiano in base a punto vendita, territorio, periodo e promozioni. Per questo un dato deve essere accompagnato da una fonte e da una data di aggiornamento. Un prezzo rilevato in un volantino può essere valido soltanto in un intervallo preciso; un prezzo comunicato da un catalogo può non riflettere disponibilità e condizioni del singolo negozio.",
+      "Un servizio responsabile distingue dati verificati, segnalazioni degli utenti e stime. Deve inoltre spiegare quando un prodotto non è stato trovato o quando il formato non consente un confronto corretto. La data non garantisce da sola che il prezzo sia ancora valido, ma aiuta a valutarne la freschezza. Prima di acquistare, controlla sempre il prezzo esposto dal venditore e le condizioni applicabili al tuo punto vendita."
+    ]
+  },
+  {
+    "slug": "organizzare-dispensa",
+    "title": "Come organizzare la dispensa per risparmiare spazio e denaro",
+    "category": "Cucina",
+    "excerpt": "Una dispensa ordinata rende visibili le scorte e riduce gli acquisti doppi.",
+    "paragraphs": [
+      "Raggruppa gli alimenti per categoria e conserva le confezioni secondo le istruzioni del produttore. Usa contenitori puliti e adatti agli alimenti quando travasi prodotti, mantenendo le informazioni essenziali come nome, lotto e data. Metti davanti ciò che deve essere consumato prima e controlla periodicamente prodotti aperti e confezioni danneggiate.",
+      "Prima di fare la spesa, verifica le quantità disponibili e annota ciò che manca davvero. Evita di acquistare formati multipli se non hai spazio o se il consumo è lento. Una dispensa organizzata non deve essere perfetta: bastano categorie chiare e un controllo regolare. Se vivi con altre persone, definite quali prodotti sono comuni e quali personali, così le scorte non vengono usate o ricomprate per errore."
+    ]
+  },
+  {
+    "slug": "spese-condominiali",
+    "title": "Come capire e pianificare le spese condominiali",
+    "category": "Casa",
+    "excerpt": "Le spese condominiali possono includere servizi comuni, manutenzione e conguagli che è utile conoscere in anticipo.",
+    "paragraphs": [
+      "Leggi il riparto e individua il periodo a cui si riferisce, le voci di spesa e il criterio di suddivisione applicato. Le quote possono dipendere da tabelle millesimali, consumi o regole specifiche: non dare per scontato che ogni costo venga diviso in parti uguali. Se sei in affitto, verifica il contratto e le regole applicabili per distinguere gli oneri a carico del proprietario da quelli dell'inquilino.",
+      "Conserva i rendiconti e confronta le voci con gli anni precedenti, tenendo conto di lavori straordinari o variazioni dei servizi. In caso di dubbi chiedi il dettaglio all'amministratore o al proprietario e mantieni le comunicazioni scritte. Per questioni legali specifiche, consulta fonti aggiornate o un professionista: una guida generale non può determinare automaticamente chi debba pagare una singola voce."
+    ]
+  },
+  {
+    "slug": "risparmiare-senza-rinunce",
+    "title": "Risparmiare senza rinunciare a tutto: partire dalle priorità",
+    "category": "Organizzazione",
+    "excerpt": "Un piano sostenibile protegge le necessità e riduce soprattutto le spese che non portano valore a chi le sostiene.",
+    "paragraphs": [
+      "Osserva le spese per alcune settimane e individua quelle che non useresti più se dovessi scegliere da capo. Può trattarsi di un abbonamento poco utilizzato, di acquisti ripetuti o di prodotti che finiscono inutilizzati. Evita tagli automatici a salute, alimentazione adeguata, sicurezza e strumenti necessari per studio o lavoro.",
+      "Definisci poche priorità concrete, come ridurre gli sprechi, pianificare i pasti o confrontare un servizio prima del rinnovo. Misura i progressi con importi reali, non con obiettivi impossibili. Lascia nel budget una quota per attività piacevoli: un metodo che elimina ogni margine personale è difficile da mantenere. Se il reddito non copre le spese essenziali, il problema non si risolve soltanto con una lista più precisa: informati sui sostegni disponibili nel tuo territorio."
+    ]
+  },
+  {
+    "slug": "preparare-trasloco-spese",
+    "title": "Quali costi considerare prima di prendere casa",
+    "category": "Casa",
+    "excerpt": "Il canone è soltanto una parte del costo abitativo: prima di firmare è utile stimare tutte le spese collegate.",
+    "paragraphs": [
+      "Oltre all'affitto, considera deposito cauzionale, eventuale agenzia, utenze, condominio, internet, trasporto e arredi indispensabili. Chiedi quali servizi sono inclusi e quali vengono fatturati separatamente. Verifica la durata del contratto, le modalità di recesso e le condizioni di restituzione del deposito. Non basarti soltanto sulle fotografie o su un importo mensile comunicato a voce.",
+      "Prima di impegnarti, visita l'immobile e controlla stato degli impianti, infissi, umidità e dotazioni. Chiedi documenti e chiarimenti al proprietario o all'intermediario. Prepara un budget iniziale che distingua costi una tantum e spese ricorrenti. Se condividi l'alloggio, concorda per iscritto chi firma il contratto, come vengono divisi i costi e cosa succede quando una persona lascia la casa."
+    ]
+  },
+  {
+    "slug": "usare-i-dati-di-spesa",
+    "title": "Come usare i dati delle proprie spese per migliorare il budget",
+    "category": "Organizzazione",
+    "excerpt": "Registrare le spese è utile soltanto se i dati vengono poi letti e trasformati in decisioni pratiche.",
+    "paragraphs": [
+      "Dopo aver registrato i movimenti, raggruppali in categorie coerenti e controlla il totale per mese. Evita di creare troppe categorie: se ogni acquisto ha una voce diversa, diventa difficile vedere i modelli. Confronta mesi simili e annota eventi che spiegano variazioni, come un viaggio, un trasloco o una bolletta stagionale.",
+      "Cerca tendenze, non colpe: un aumento può dipendere da prezzi più alti, quantità diverse o una necessità temporanea. Scegli una sola modifica da provare nel mese successivo e verifica se ha funzionato. Proteggi i dati personali e conserva soltanto le informazioni necessarie. Le statistiche domestiche sono uno strumento di consapevolezza, non una valutazione del valore delle persone che partecipano alla casa."
+    ]
+  },
+  {
+    "slug": "fonti-istituzionali-famiglie",
+    "title": "Fonti istituzionali utili per informarsi su prezzi e consumi",
+    "category": "Guide pratiche",
+    "excerpt": "Per decisioni quotidiane è preferibile partire da dati pubblici e documenti ufficiali, verificando sempre data e metodologia.",
+    "paragraphs": [
+      "ISTAT pubblica statistiche e note metodologiche su prezzi al consumo e condizioni economiche. ARERA mette a disposizione informazioni su energia, acqua e tutela dei clienti. Il Ministero delle Imprese e del Made in Italy pubblica risorse su consumatori e mercato; ENEA offre materiali su efficienza energetica; il CREA e il Ministero della Salute pubblicano informazioni su alimentazione e sicurezza.",
+      "Ogni fonte risponde a domande diverse: un dato statistico nazionale non indica il prezzo di uno specifico supermercato, mentre una bolletta descrive una fornitura concreta e non l'intero mercato. Controlla sempre periodo di riferimento, ambito geografico e definizioni. Quando una guida cita un dato, dovrebbe rimandare al documento originale, non soltanto a un articolo che lo riprende. Questo metodo aiuta a distinguere fatti, interpretazioni e consigli pratici."
+    ]
+  },
+  {
+    "slug": "acquisti-responsabili-online",
+    "title": "Come valutare un negozio online prima di acquistare",
+    "category": "Guide pratiche",
+    "excerpt": "Prima di pagare, verifica identità del venditore, condizioni di vendita e modalità di contatto.",
+    "paragraphs": [
+      "Controlla che il sito indichi chiaramente chi vende, come contattarlo, quali sono i costi di consegna e quali condizioni si applicano a resi e recesso. Cerca descrizioni precise del prodotto e diffida di prezzi eccezionalmente bassi senza spiegazioni. Leggi le recensioni con spirito critico: una singola valutazione non dimostra l'affidabilità di un negozio.",
+      "Usa metodi di pagamento che offrano una documentazione chiara e non inviare denaro tramite canali insoliti su richiesta del venditore. Conserva conferma, fattura e comunicazioni. Per acquisti a distanza esistono tutele specifiche, ma possono esserci eccezioni in base al tipo di prodotto o servizio. Per informazioni aggiornate consulta il Codice del consumo e le indicazioni delle autorità competenti."
+    ]
+  },
+  {
+    "slug": "condividere-acquisti-casa",
+    "title": "Come organizzare gli acquisti comuni in una casa condivisa",
+    "category": "Casa condivisa",
+    "excerpt": "Una spesa comune funziona quando il gruppo decide cosa comprare, chi paga e come si gestiscono i prodotti personali.",
+    "paragraphs": [
+      "Create una lista dei prodotti che tutti usano, come detersivo, carta, sacchi e alimenti di base. Stabilite una soglia oltre la quale chiedere conferma al gruppo e decidete se alternare chi compra o usare una cassa comune. Per gli alimenti, chiarite quali scaffali o contenitori sono condivisi e quali appartengono a una singola persona.",
+      "Quando qualcuno anticipa il denaro, registrate importo e partecipanti che beneficiano dell'acquisto. Non dividete automaticamente tutto in parti uguali se alcuni prodotti sono usati soltanto da una parte dei coinquilini. Conservate lo scontrino e segnate eventuali prodotti esclusi dalla divisione. Un accordo semplice, verificato ogni tanto, evita discussioni su spese piccole che si ripetono spesso."
+    ]
+  },
+  {
+    "slug": "cambiare-fornitore-utenze",
+    "title": "Cosa verificare prima di cambiare fornitore di energia",
+    "category": "Casa",
+    "excerpt": "Cambiare fornitore richiede attenzione alle condizioni economiche e ai dati della propria fornitura.",
+    "paragraphs": [
+      "Prima di aderire, confronta la spesa stimata sulla base dei consumi reali e verifica se il prezzo è fisso o variabile, per quanto tempo e con quali condizioni di rinnovo. Controlla quote fisse, servizi aggiuntivi, modalità di pagamento e canali di assistenza. Non confondere una promozione iniziale con il costo che si applicherà dopo il periodo promozionale.",
+      "Usa gli strumenti ufficiali di confronto e leggi la documentazione precontrattuale. Non è necessario affidarsi a chi telefona sostenendo che il cambio sia obbligatorio o che il contatore debba essere sostituito per aderire a un'offerta. Non comunicare codici o dati se non hai verificato l'identità dell'operatore. Conserva copia del contratto e verifica le prime bollette per controllare che le condizioni promesse siano state applicate."
+    ]
+  }
+];
+export function getGuide(slug:string){return guides.find(g=>g.slug===slug);}
