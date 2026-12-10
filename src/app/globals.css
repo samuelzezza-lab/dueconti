@@ -545,3 +545,21 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
   .future-topbar .pathway-switch{order:2}
   .future-topbar .future-nav{order:3;flex:1 0 100%;width:100%;max-width:100%;margin:0;min-width:0}
 }
+
+
+/* Comune picker: all Italian municipalities, searchable and touch friendly. */
+.municipality-picker{position:relative;z-index:5;display:grid;gap:8px;background:#fff;border:1px solid #dfe6f2;border-radius:15px;padding:17px;margin:0 0 16px}
+.municipality-picker>label{font-size:13px;font-weight:900;letter-spacing:.08em;color:#294a83}
+.municipality-picker-input{display:flex;align-items:center;gap:10px;min-height:54px;border:1px solid #dbe3f0;border-radius:11px;background:#f7f9fd;padding:0 13px}
+.municipality-picker-input>span{font-size:24px;color:#315eb0}
+.municipality-picker-input input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#14213a;font-size:17px;font-weight:650}
+.municipality-picker-input input::placeholder{color:#8794aa;font-weight:500}
+.municipality-picker-input button{width:34px;height:34px;border:0;border-radius:9px;background:#e8eef9;color:#315eb0;font-size:23px}
+.municipality-picker>small{font-size:13px;color:#718096}
+.municipality-picker-results{position:absolute;top:calc(100% - 5px);left:0;right:0;max-height:320px;overflow:auto;background:#fff;border:1px solid #d9e2f1;border-radius:0 0 13px 13px;box-shadow:0 15px 32px #1a2e4d24;z-index:60}
+.municipality-picker-results button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:49px;padding:9px 14px;border:0;border-bottom:1px solid #edf1f7;background:#fff;text-align:left}
+.municipality-picker-results button:hover{background:#f0f5ff}
+.municipality-picker-results button b{font-size:16px;color:#172746}
+.municipality-picker-results button span{font-size:13px;color:#718096;text-align:right}
+.municipality-picker-results p{margin:0;padding:16px;font-size:15px;color:#718096}
+@media(max-width:760px){.municipality-picker{padding:14px}.municipality-picker-input{min-height:52px}.municipality-picker-input input{font-size:16px}.municipality-picker-results{max-height:260px}.municipality-picker-results button{min-height:52px}.municipality-picker-results button b{font-size:15px}.municipality-picker-results button span{font-size:12px}}
