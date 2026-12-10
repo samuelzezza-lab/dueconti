@@ -34,12 +34,28 @@ export default function SpesaOffers({city}:{city:string}) {
     try{
       const params=new URLSearchParams({radius_km:radius,sort,limit:"25"});
       if(city!=="Italia")params.set("city",city);if(submittedQuery.trim())params.set("query",submittedQuery.trim());
-      const response=await fetch(`/api/prezzi-vista/offers?${params.toString()}`);
+      const requestUrl=`/api/prezzi-vista/offers?${params.toString()}`;
+      const response=await fetch(requestUrl,{headers:{Accept:"application/json"}});
       const raw=await response.text();let payload:unknown;
-      try{payload=raw?JSON.parse(raw) as unknown:{};}catch{throw new Error(`Risposta non valida dal servizio offerte (HTTP ${response.status}).`);}
-      if(!response.ok){const body=payload&&typeof payload==="object"?payload as Record<string,unknown>:{};throw new Error(textValue(body.error)||`Servizio offerte non disponibile (HTTP ${response.status}).`);}
+      try{payload=raw?JSON.parse(raw) as unknown:{};}catch{
+        console.error("[Samuel offers] Risposta non JSON dalla route interna",{url:response.url||requestUrl,status:response.status,contentType:response.headers.get("content-type"),responsePreview:raw.slice(0,300)});
+        throw new Error(`Il servizio delle offerte ha restituito una risposta non leggibile (HTTP ${response.status}). Puoi continuare a usare Samuel e riprovare tra poco.`);
+      }
+      if(!response.ok){
+        const body=payload&&typeof payload==="object"?payload as Record<string,unknown>:{};
+        console.error("[Samuel offers] Richiesta offerte non riuscita",{url:response.url||requestUrl,status:response.status,upstreamStatus:body.upstreamStatus});
+        throw new Error(textValue(body.error)||`Le offerte non sono momentaneamente disponibili (HTTP ${response.status}). Riprova tra poco.`);
+      }
+      if(!response.headers.get("content-type")?.toLowerCase().includes("application/json")){
+        console.error("[Samuel offers] Content-Type inatteso",{url:response.url||requestUrl,status:response.status,contentType:response.headers.get("content-type")});
+        throw new Error("Il servizio delle offerte ha restituito un formato non leggibile. Riprova tra poco.");
+      }
       setOffers(getOffers(payload));setUpdatedAt(textValue((payload as Record<string,unknown>)?.updated_at));
-    }catch(err){setError(err instanceof Error?err.message:"Errore durante il caricamento.");setOffers([]);}
+    }catch(err){
+      console.error("[Samuel offers] Caricamento non riuscito",err);
+      setError(err instanceof Error?err.message:"Non è stato possibile caricare le offerte. Puoi continuare a usare Samuel.");
+      setOffers([]);
+    }
     finally{setLoading(false);}
   },[city,radius,sort,submittedQuery]);
   useEffect(()=>{void search();},[search]);
