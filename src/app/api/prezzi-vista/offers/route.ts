@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
   if ((rawLatitude === null) !== (rawLongitude === null)) {
     return jsonError("Per la ricerca tramite posizione servono sia latitudine sia longitudine.", 400);
   }
-  if (hasCoordinates && (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude! < -90 || latitude! > 90 || longitude! < -180 || longitude! > 180)) {
+  if (hasCoordinates && (!Number.isFinite(latitude!) || !Number.isFinite(longitude!) || latitude! < -90 || latitude! > 90 || longitude! < -180 || longitude! > 180)) {
     return jsonError("Le coordinate del comune non sono valide.", 400);
   }
   if (!Number.isFinite(radius) || radius < 1 || radius > 50) {
@@ -40,8 +40,8 @@ export async function GET(request: NextRequest) {
   const target = new URL(OFFERS_ENDPOINT);
   if (city && city.toLocaleLowerCase("it-IT") !== "italia") target.searchParams.set("city", city);
   if (hasCoordinates) {
-    target.searchParams.set("latitude", String(latitude));
-    target.searchParams.set("longitude", String(longitude));
+    target.searchParams.set("latitude", String(latitude!));
+    target.searchParams.set("longitude", String(longitude!));
   }
   target.searchParams.set("radius_km", String(radius));
   target.searchParams.set("limit", String(limit));
