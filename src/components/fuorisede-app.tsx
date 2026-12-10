@@ -20,14 +20,6 @@ const communities = [
   { icon: "🏠", name: "Casa e coinquilini", members: "6,8k", color: "mint" },
 ];
 
-const stories = [
-  { initials: "LC", name: "Luca", color: "peach" },
-  { initials: "AF", name: "Alice", color: "mint" },
-  { initials: "GM", name: "Gio", color: "lavender" },
-  { initials: "EB", name: "Elena", color: "butter" },
-  { initials: "MT", name: "Matteo", color: "sky" },
-];
-
 export default function FuorisedeApp() {
   const [active, setActive] = useState("Per te");
   const [posts, setPosts] = useState(initialPosts);
@@ -79,7 +71,7 @@ export default function FuorisedeApp() {
       <section className="main-feed">
         <div className="feed-heading"><div><div className="eyebrow-social"><span className="online-dot" /> LA COMMUNITY DEGLI STUDENTI</div><h1>La tua vita <em>fuori sede.</em></h1><p>Idee, dritte e persone che ci sono già passate.</p></div><button className="create-post-top" onClick={() => setShowComposer(true)}>＋ <span>Crea un post</span></button></div>
 
-        <div className="stories-card"><div className="stories-title"><b>Succede tra gli studenti</b><button onClick={() => setNotice("Le storie della community arriveranno presto.")}>Vedi tutti <span>→</span></button></div><div className="stories-row"><button className="story add-story" onClick={() => setNotice("La pubblicazione delle storie arriverà presto.")}><span className="story-ring"><b>＋</b></span><small>La tua storia</small></button>{stories.map(s => <button className="story" key={s.name} onClick={() => setNotice("Storia demo di " + s.name + ".")}><span className="story-ring"><b className={"avatar " + s.color}>{s.initials}</b></span><small>{s.name}</small></button>)}</div></div>
+        <div className="quick-life-grid"><button onClick={() => setActive("Università")}><span>📚</span><b>Uni & sessione</b><small>Organizza lo studio</small><i>↗</i></button><button onClick={() => setActive("Cucina")}><span>🥑</span><b>Spesa & cucina</b><small>Idee che costano poco</small><i>↗</i></button><button onClick={() => setActive("Casa")}><span>🪴</span><b>Casa & coinquilini</b><small>Consigli per convivere</small><i>↗</i></button></div>
 
         {showComposer && <div className="composer-card"><div className="composer-head"><span className="avatar mint">TU</span><div><b>A cosa stai pensando?</b><small>Chiedi un consiglio, condividi una dritta o racconta la tua giornata.</small></div><button onClick={() => setShowComposer(false)} aria-label="Chiudi">×</button></div><textarea value={draft} onChange={e => setDraft(e.target.value)} placeholder="Scrivi alla community..." autoFocus /><div className="composer-bottom"><span>🌱 Una community, tante esperienze.</span><button disabled={!draft.trim()} onClick={publish}>Pubblica post <b>→</b></button></div></div>}
 
