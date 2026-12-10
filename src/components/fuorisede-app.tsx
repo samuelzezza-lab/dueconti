@@ -13,17 +13,11 @@ const sections = [
   { icon: "🏡", title: "Casa e coinquilini", subtitle: "Spese e vita insieme", color: "peach", detail: "Dividete le spese e gestite la casa senza caos." },
 ];
 
-const questions = [
-  { category: "CASA", title: "Come dividete le bollette tra coinquilini?", replies: "18 risposte", color: "peach" },
-  { category: "UNIVERSITÀ", title: "Qual è il metodo migliore per preparare 3 esami?", replies: "32 risposte", color: "lavender" },
-  { category: "RISPARMIO", title: "Dove fate la spesa spendendo meno a Torino?", replies: "24 risposte", color: "mint" },
-];
 
 export default function FuorisedeApp() {
   const [active, setActive] = useState("Panoramica");
   const [city, setCity] = useState("Italia");
   const [query, setQuery] = useState("");
-  const [notice, setNotice] = useState("");
 
   const filtered = sections.filter(s => (s.title + " " + s.subtitle).toLowerCase().includes(query.toLowerCase()));
 
@@ -44,9 +38,8 @@ export default function FuorisedeApp() {
         <CityPicker value={city} onChange={selected => setCity(selected.name)} />
         <div className="side-label">IL TUO FUORISEDE</div>
         {["Panoramica", "Università", "Spesa", "Cucina", "Casa e coinquilini"].map((item, i) => <button key={item} className={active === item ? "side-link active" : "side-link"} onClick={() => setActive(item)}><span>{["✦", "🎓", "🛒", "🍳", "🏡"][i]}</span>{item}</button>)}
-        <div className="side-label community-label">SPAZI STUDENTI</div>
-        <button className="community-link" onClick={() => setNotice("Community della tua città: in arrivo.")}><span className="community-icon lavender">💬</span><span>Community di {city}<small>Domande e consigli locali</small></span></button>
-        <button className="community-link" onClick={() => setNotice("Gruppi di studio: in arrivo.")}><span className="community-icon butter">📚</span><span>Gruppi di studio<small>Trova compagni di sessione</small></span></button>
+        <div className="side-label community-label">COMMUNITY</div>
+        <div className="community-link community-disabled"><span className="community-icon lavender">💬</span><span>Discussioni e gruppi<small>Si attiveranno con account e database</small></span></div>
         <div className="sidebar-bottom"><div className="sidebar-promo"><span>✦</span><b>La vita fuori casa,<br/>un po' più semplice.</b><small>Tutto quello che serve agli studenti.</small></div><small className="side-legal">Informazioni · Privacy · Regole community</small></div>
       </aside>
 
@@ -61,7 +54,6 @@ export default function FuorisedeApp() {
         {!filtered.length && <div className="empty-feed">Nessuna sezione trovata. Prova un'altra ricerca.</div>}
 
         <div className="community-empty"><div className="eyebrow-social">COMMUNITY FUORISEDE</div><h2>Conversazioni vere, non contenuti inventati.</h2><p>Stiamo preparando profili, pubblicazione delle domande, risposte e spazi per città. Questa sezione non mostrerà post finti o contatori simulati.</p></div>
-        {notice && <div className="notice-bar"><span>✦ {notice}</span><button onClick={() => setNotice("")}>×</button></div>}
       </section>}
 
       <aside className="right-sidebar">
