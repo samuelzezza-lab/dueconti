@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   const p = request.nextUrl.searchParams;
   const lat = Number(p.get("lat")), lon = Number(p.get("lon"));
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat)>90 || Math.abs(lon)>180) return NextResponse.json({ error: "Coordinate non valide." }, { status: 400 });
-  const radius = Math.min(100000, Math.max(10000, Number(p.get("radius") || 50000)));
+  const radius = Math.min(100000, Math.max(10000, Number(p.get("radius") || 100000)));
   const query = `[out:json][timeout:20];(nwr["amenity"="university"](around:${radius},${lat},${lon});nwr["landuse"="education"]["name"](around:${radius},${lat},${lon}););out center tags;`;
   try {
     const response = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8", "User-Agent": "Fuorisede/1.0" }, body: new URLSearchParams({ data: query }), signal: AbortSignal.timeout(25000), next: { revalidate: 604800 } });
