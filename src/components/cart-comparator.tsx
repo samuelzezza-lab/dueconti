@@ -4,8 +4,14 @@ import { useMemo, useState } from "react";
 import MunicipalityPicker from "@/components/municipality-picker";
 
 type Offer = Record<string, unknown>;
-type CartItem = { id: number; name: string; quantity: number };
-type Match = { item: string; quantity: number; product: string; price: number; unitPrice: number | null; unitLabel: string; store: string; brand: string; size: string; validUntil: string; url: string };
+type CartItem = { id: number; name: string; quantity: string };
+type QuantityRequest = { amount: number; unit: "kg" | "l" | "pz" | null; packs: number };
+type Pack = { amount: number; unit: "kg" | "l" | "pz" } | null;
+type Match = {
+  item: string; requested: string; product: string; price: number; lineTotal: number;
+  unitPrice: number | null; unitLabel: string; store: string; brand: string;
+  size: string; packs: number; effective: string; validUntil: string; url: string;
+};
 type StoreTotal = { store: string; total: number; matched: number; lines: Match[] };
 
 function value(item: Offer, keys: string[]): string {
@@ -18,33 +24,89 @@ function value(item: Offer, keys: string[]): string {
   }
   return "";
 }
-function priceOf(item: Offer): number | null {
-  const raw = value(item, ["price_eur", "price", "current_price", "offer_price"]).replace(",", ".").replace(/[^0-9.]/g, "");
-  if (!raw) return null;
-  const number = Number(raw);
-  return Number.isFinite(number) && number >= 0 ? number : null;
+function numberValue(raw: string): number | null {
+  const cleaned = raw.trim().replace(/\s/g, "").replace(",", ".").replace(/[^0-9.]/g, "");
+  if (!cleaned || (cleaned.match(/\./g) || []).length > 1) return null;
+  const parsed = Number(cleaned);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
-function unitPriceOf(item: Offer): { price: number; label: string } | null {
-  const raw = value(item, ["unit_price_eur", "unit_price", "price_per_unit"]).replace(",", ".").replace(/[^0-9.]/g, "");
-  const rawUnit = value(item, ["unit_price_per", "unit", "unit_of_measure"]).toLowerCase();
-  const explicitPrice = Number(raw);
-  if (raw && Number.isFinite(explicitPrice) && explicitPrice > 0) {
-    const label = rawUnit.includes("kg") ? "€/kg" : rawUnit === "l" || rawUnit.includes("lit") ? "€/l" : rawUnit === "pz" || rawUnit.includes("piece") || rawUnit.includes("unit") ? "€/pz" : rawUnit ? "€/" + rawUnit : "€/unità";
-    return { price: explicitPrice, label };
-  }
-
-  // Se il volantino non pubblica il prezzo unitario, ricavalo dal formato
-  // della confezione quando quantità e unità sono entrambe disponibili.
-  const packAmount = Number(value(item, ["quantity"]));
-  const packUnit = value(item, ["quantity_unit"]).toLowerCase();
-  const packPrice = priceOf(item);
-  if (!Number.isFinite(packAmount) || packAmount <= 0 || packPrice === null) return null;
-  if (packUnit.includes("piece") || packUnit === "pz" || packUnit === "unit") return { price: packPrice / packAmount, label: "€/pz" };
-  if (packUnit === "kg") return { price: packPrice / packAmount, label: "€/kg" };
-  if (packUnit === "g") return { price: packPrice / (packAmount / 1000), label: "€/kg" };
-  if (packUnit === "l" || packUnit.includes("lit")) return { price: packPrice / packAmount, label: "€/l" };
-  if (packUnit === "ml") return { price: packPrice / (packAmount / 1000), label: "€/l" };
+function normalizeUnit(raw: string): "kg" | "l" | "pz" | null {
+  const unit = raw.toLowerCase().replace(/\./g, "").trim();
+  if (["kg", "kilo", "kili", "kilogrammo", "kilogrammi"].includes(unit)) return "kg";
+  if (["g", "gr", "grammo", "grammi"].includes(unit)) return "kg";
+  if (["l", "lt", "litro", "litri"].includes(unit)) return "l";
+  if (["ml", "millilitro", "millilitri", "cl", "dl"].includes(unit)) return "l";
+  if (["pz", "p", "pezzo", "pezzi", "piece", "pieces", "unit", "units", "confezione", "confezioni"].includes(unit)) return "pz";
   return null;
+}
+function toBase(amount: number, rawUnit: string): { amount: number; unit: "kg" | "l" | "pz" } | null {
+  const u = rawUnit.toLowerCase().replace(/\./g, "").trim();
+  if (["g", "gr", "grammo", "grammi"].includes(u)) return { amount: amount / 1000, unit: "kg" };
+  if (["kg", "kilo", "kili", "kilogrammo", "kilogrammi"].includes(u)) return { amount, unit: "kg" };
+  if (["ml", "millilitro", "millilitri"].includes(u)) return { amount: amount / 1000, unit: "l" };
+  if (u === "cl") return { amount: amount / 100, unit: "l" };
+  if (u === "dl") return { amount: amount / 10, unit: "l" };
+  if (["l", "lt", "litro", "litri"].includes(u)) return { amount, unit: "l" };
+  if (normalizeUnit(u) === "pz") return { amount, unit: "pz" };
+  return null;
+}
+function parseRequest(raw: string): QuantityRequest {
+  const text = raw.trim().toLowerCase().replace(",", ".");
+  const match = text.match(/(\d+(?:\.\d+)?)\s*(kg|kili?|kilogrammi?|g|gr|grammi?|ml|millilitri?|cl|dl|l|lt|litri?|pz|pezzi?|pieces?|units?|confezioni?)/i);
+  if (!match) {
+    const generic = numberValue(text.replace(/[×x]/g, "")) ?? 1;
+    return { amount: Math.max(1, Math.ceil(generic)), unit: null, packs: Math.max(1, Math.ceil(generic)) };
+  }
+  const amount = Number(match[1]);
+  const base = toBase(amount, match[2]);
+  if (!base || !Number.isFinite(base.amount) || base.amount <= 0) return { amount: 1, unit: null, packs: 1 };
+  return { amount: base.amount, unit: base.unit, packs: 1 };
+}
+function requestLabel(request: QuantityRequest): string {
+  if (!request.unit) return request.packs + " confezioni";
+  const amount = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 3 }).format(request.amount);
+  return amount + " " + request.unit;
+}
+function parsePack(offer: Offer): Pack {
+  const rawAmount = value(offer, ["quantity", "pack_quantity", "net_quantity", "size_value"]);
+  const rawUnit = value(offer, ["quantity_unit", "pack_unit", "unit_of_measure", "size_unit"]);
+  const amount = numberValue(rawAmount);
+  if (amount !== null && rawUnit) {
+    const base = toBase(amount, rawUnit);
+    if (base) return base;
+  }
+  const format = value(offer, ["size", "pack_size", "format", "product_size", "description"]);
+  const match = format.match(/(\d+(?:[,.]\d+)?)\s*(kg|g|gr|ml|cl|dl|l|lt|pz|pezzi?|pieces?)/i);
+  if (match) {
+    const base = toBase(Number(match[1].replace(",", ".")), match[2]);
+    if (base) return base;
+  }
+  return null;
+}
+function packLabel(pack: Pack): string {
+  if (!pack) return "Formato non indicato";
+  const amount = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 3 }).format(pack.amount);
+  return amount + " " + pack.unit;
+}
+function priceOf(item: Offer): number | null {
+  const raw = value(item, ["price_eur", "price", "current_price", "offer_price"]);
+  const number = numberValue(raw);
+  return number !== null ? number : null;
+}
+function unitPriceOf(item: Offer, pack: Pack): { price: number; label: string } | null {
+  const raw = value(item, ["unit_price_eur", "unit_price", "price_per_unit"]);
+  const explicit = numberValue(raw);
+  const rawUnit = value(item, ["unit_price_per", "unit", "unit_of_measure"]).toLowerCase();
+  if (explicit !== null) {
+    const unit = normalizeUnit(rawUnit);
+    if (unit) return { price: explicit, label: unit === "kg" ? "€/kg" : unit === "l" ? "€/L" : "€/pz" };
+    if (rawUnit.includes("kg")) return { price: explicit, label: "€/kg" };
+    if (rawUnit.includes("lit") || rawUnit === "l") return { price: explicit, label: "€/L" };
+    if (rawUnit.includes("piece") || rawUnit.includes("unit") || rawUnit === "pz") return { price: explicit, label: "€/pz" };
+  }
+  const price = priceOf(item);
+  if (price === null || !pack || pack.amount <= 0) return null;
+  return { price: price / pack.amount, label: pack.unit === "kg" ? "€/kg" : pack.unit === "l" ? "€/L" : "€/pz" };
 }
 function listOf(payload: unknown): Offer[] {
   if (Array.isArray(payload)) return payload.filter((x): x is Offer => !!x && typeof x === "object");
@@ -55,8 +117,35 @@ function listOf(payload: unknown): Offer[] {
   }
   return [];
 }
+function normalizeText(text: string): string {
+  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+}
+const STOP_WORDS = new Set(["di", "da", "del", "della", "dei", "degli", "delle", "per", "con", "senza", "in", "il", "lo", "la", "le", "i", "gli", "un", "una", "uno", "e"]);
+const IRRELEVANT_CONTEXT = new Set(["snack", "merendine", "dolci", "dessert", "caramelle", "cioccolatini", "preparato", "preparati", "omogeneizzato", "omogeneizzati", "pappa", "infanzia", "neonato", "neonati"]);
+function coherentProduct(query: string, offer: Offer, requested: QuantityRequest): boolean {
+  const product = value(offer, ["name", "product_name", "product", "title", "description"]);
+  const category = value(offer, ["category", "category_name", "department", "product_category"]);
+  if (!product) return false;
+  const queryTokens = normalizeText(query).split(" ").filter(t => t.length > 1 && !STOP_WORDS.has(t) && !/^\d/.test(t));
+  const offerTokens = new Set(normalizeText(product + " " + category).split(" "));
+  if (!queryTokens.length || !queryTokens.some(token => offerTokens.has(token))) return false;
+  const unwanted = [...IRRELEVANT_CONTEXT].some(token => offerTokens.has(token) && !queryTokens.includes(token));
+  if (unwanted) return false;
+  const pack = parsePack(offer);
+  if (requested.unit && (!pack || pack.unit !== requested.unit)) return false;
+  return true;
+}
 function euro(amount: number) {
   return new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" }).format(amount);
+}
+function compactDate(raw: string): string {
+  if (!raw) return "";
+  const date = new Date(raw);
+  if (Number.isNaN(date.getTime())) {
+    const match = raw.match(/(\d{4})-(\d{2})-(\d{2})/);
+    return match ? "Fino al " + match[3] + "/" + match[2] : raw;
+  }
+  return "Fino al " + String(date.getDate()).padStart(2, "0") + "/" + String(date.getMonth() + 1).padStart(2, "0");
 }
 export default function CartComparator({ city, cityLatitude, cityLongitude, onCityChange }: { city: string; cityLatitude: number | null; cityLongitude: number | null; onCityChange: (value: string, coordinates: { latitude: number; longitude: number } | null) => void }) {
   const [items, setItems] = useState<CartItem[]>([]);
@@ -67,42 +156,28 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
   const [message, setMessage] = useState("");
   const [compared, setCompared] = useState(false);
   const [notFoundItems, setNotFoundItems] = useState<string[]>([]);
-
   const itemCount = useMemo(() => items.length, [items]);
+  const resetResults = () => { setResults([]); setCompared(false); setNotFoundItems([]); setMessage(""); };
   const addItem = () => {
     const name = draft.trim();
-    const qty = Math.max(1, Math.min(99, Math.floor(Number(quantity) || 1)));
     if (!name) return;
-    setItems(old => [...old, { id: Date.now() + Math.random(), name, quantity: qty }]);
-    setDraft("");
-    setQuantity("1");
-    setResults([]);
-    setCompared(false);
-    setNotFoundItems([]);
-    setMessage("");
+    const parsed = parseRequest(quantity);
+    setItems(old => [...old, { id: Date.now() + Math.random(), name, quantity: quantity.trim() || "1" }]);
+    setDraft(""); setQuantity("1"); resetResults();
   };
-  const removeItem = (id: number) => {
-    setItems(old => old.filter(item => item.id !== id));
-    setResults([]);
-    setCompared(false);
-    setNotFoundItems([]);
-  };
+  const removeItem = (id: number) => { setItems(old => old.filter(item => item.id !== id)); resetResults(); };
 
   const compare = async () => {
     if (!city) { setMessage("Scegli prima il tuo comune per confrontare i supermercati della tua zona."); return; }
     if (!items.length || loading) return;
-    setLoading(true);
-    setMessage("");
-    setResults([]);
-    setCompared(false);
-    setNotFoundItems([]);
+    setLoading(true); setMessage(""); setResults([]); setCompared(false); setNotFoundItems([]);
     try {
       const searches = await Promise.all(items.map(async item => {
+        const request = parseRequest(item.quantity);
         const params = new URLSearchParams({ query: item.name, radius_km: "15", sort: "unit_price", limit: "25" });
         params.set("city", city);
         if (cityLatitude !== null && cityLongitude !== null) {
-          params.set("latitude", String(cityLatitude));
-          params.set("longitude", String(cityLongitude));
+          params.set("latitude", String(cityLatitude)); params.set("longitude", String(cityLongitude));
         }
         const fetchOffers = async (sort: "unit_price" | "price") => {
           params.set("sort", sort);
@@ -119,67 +194,64 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
         };
         let offers = await fetchOffers("unit_price");
         if (!offers.length) offers = await fetchOffers("price");
-        return { item, offers };
+        return { item, request, offers: offers.filter(offer => coherentProduct(item.name, offer, request)) };
       }));
 
       const stores = new Map<string, StoreTotal>();
       const foundItems = new Set<string>();
       for (const search of searches) {
-        let foundValidOffer = false;
         const bestByStore = new Map<string, Offer>();
         for (const offer of search.offers) {
           const store = value(offer, ["store", "chain_name", "chain", "retailer", "store_name", "supermarket"]);
           const price = priceOf(offer);
-          const product = value(offer, ["name", "product_name", "product", "title", "description"]);
-          if (!store || price === null || !product) continue;
-          foundValidOffer = true;
+          if (!store || price === null) continue;
+          const pack = parsePack(offer);
           const previous = bestByStore.get(store);
-          const candidateUnit = unitPriceOf(offer);
-          const previousUnit = previous ? unitPriceOf(previous) : null;
+          const candidateUnit = unitPriceOf(offer, pack);
+          const previousPack = previous ? parsePack(previous) : null;
+          const previousUnit = previous ? unitPriceOf(previous, previousPack) : null;
           const candidateScore = candidateUnit?.price ?? price;
           const previousScore = previous ? (previousUnit?.price ?? priceOf(previous) ?? Infinity) : Infinity;
           const sameUnitBasis = !previousUnit || !candidateUnit || previousUnit.label === candidateUnit.label;
           if (!previous || (sameUnitBasis && candidateScore < previousScore) || (!sameUnitBasis && price < (priceOf(previous) ?? Infinity))) bestByStore.set(store, offer);
         }
-        if (foundValidOffer) foundItems.add(search.item.name);
+        if (bestByStore.size) foundItems.add(search.item.name);
         for (const [store, offer] of bestByStore) {
+          const price = priceOf(offer) ?? 0;
+          const pack = parsePack(offer);
+          const request = search.request;
+          if (request.unit && (!pack || pack.unit !== request.unit)) continue;
+          const packs = request.unit && pack ? Math.max(1, Math.ceil((request.amount - 1e-9) / pack.amount)) : request.packs;
+          const actual = pack ? pack.amount * packs : null;
+          const unitPrice = unitPriceOf(offer, pack);
           const product = value(offer, ["name", "product_name", "product", "title", "description"]) || search.item.name;
+          const size = value(offer, ["size", "pack_size", "format"]) || packLabel(pack);
+          const lineTotal = price * packs;
           const match: Match = {
-            item: search.item.name,
-            quantity: search.item.quantity,
-            product,
-            price: priceOf(offer) ?? 0,
-            unitPrice: unitPriceOf(offer)?.price ?? null,
-            unitLabel: unitPriceOf(offer)?.label ?? "",
-            store,
-            brand: value(offer, ["brand", "marca"]),
-            size: [value(offer, ["quantity"]), value(offer, ["quantity_unit"]), value(offer, ["size", "pack_size", "format"])].filter(Boolean).join(" "),
-            validUntil: value(offer, ["valid_until"]),
-            url: value(offer, ["url"]),
+            item: search.item.name, requested: requestLabel(request), product, price, lineTotal,
+            unitPrice: unitPrice?.price ?? null, unitLabel: unitPrice?.label ?? "",
+            store, brand: value(offer, ["brand", "marca"]), size,
+            packs, effective: actual !== null ? packLabel({ amount: actual, unit: pack!.unit }) : packs + " confezioni",
+            validUntil: compactDate(value(offer, ["valid_until", "valid_to", "end_date"])),
+            url: value(offer, ["url", "flyer_url", "leaflet_url"]),
           };
           const current = stores.get(store) ?? { store, total: 0, matched: 0, lines: [] };
-          current.total += match.price * match.quantity;
-          current.matched += 1;
-          current.lines.push(match);
-          stores.set(store, current);
+          current.total += lineTotal; current.matched += 1; current.lines.push(match); stores.set(store, current);
         }
       }
       const ranked = [...stores.values()].sort((a, b) => {
-        const aComplete = a.matched === items.length;
-        const bComplete = b.matched === items.length;
+        const aComplete = a.matched === items.length, bComplete = b.matched === items.length;
         if (aComplete !== bComplete) return aComplete ? -1 : 1;
         return a.total - b.total;
       });
       setResults(ranked);
       setNotFoundItems(items.filter(item => !foundItems.has(item.name)).map(item => item.name));
       setCompared(true);
-      if (!ranked.length) setMessage("Non abbiamo trovato offerte attive nei volantini della zona per: " + items.map(item => item.name).join(", ") + ". Non sono disponibili prezzi di listino da mostrare per questi prodotti.");
-      else if (!ranked.some(store => store.matched === items.length)) setMessage("Non tutti i supermercati hanno risultati per ogni prodotto. I totali parziali sono indicati chiaramente.");
+      if (!ranked.length) setMessage("Non abbiamo trovato offerte compatibili nei volantini della zona per i prodotti inseriti.");
+      else if (!ranked.some(store => store.matched === items.length)) setMessage("Alcuni supermercati hanno offerte soltanto per una parte del carrello. Le coperture sono indicate su ogni scheda.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Non è stato possibile confrontare il carrello. Riprova.");
-    } finally {
-      setLoading(false);
-    }
+    } finally { setLoading(false); }
   };
 
   const completeResults = results.filter(store => store.matched === items.length);
@@ -188,36 +260,36 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
     <div className="cart-compare-hero">
       <span className="pro-eyebrow">SAMUEL · CONFRONTO SPESA</span>
       <h1>La tua lista.<br/><em>Il supermercato giusto.</em></h1>
-      <p>Inserisci quello che devi comprare: Samuel confronta i prezzi disponibili e stima quanto spenderesti nei diversi supermercati della tua zona.</p>
+      <p>Inserisci prodotti e quantità: Samuel calcola quante confezioni servono e confronta le offerte compatibili nella tua zona.</p>
     </div>
     <div className="cart-compare-builder">
       <MunicipalityPicker value={city} onChange={onCityChange} />
       <div className="cart-compare-heading"><div><span className="pro-eyebrow">01 / CREA LA LISTA</span><h2>Cosa devi comprare?</h2></div><span>{itemCount} prodotti</span></div>
       <form className="cart-compare-form" onSubmit={event => { event.preventDefault(); addItem(); }}>
-        <input value={draft} onChange={event => setDraft(event.target.value)} placeholder="Es. Pasta 1 kg, latte, uova…" aria-label="Nome prodotto"/>
-        <label className="cart-compare-qty-field"><span>Confezioni</span><input className="cart-compare-qty" value={quantity} onChange={event => setQuantity(event.target.value)} type="number" min="1" max="99" aria-label="Numero di confezioni"/></label>
+        <input value={draft} onChange={event => setDraft(event.target.value)} placeholder="Es. Pasta, latte, detersivo, mele…" aria-label="Nome prodotto"/>
+        <label className="cart-compare-qty-field"><span>Quantità</span><input className="cart-compare-qty" value={quantity} onChange={event => setQuantity(event.target.value)} type="text" inputMode="text" aria-label="Quantità richiesta" placeholder="Es. 1 kg, 2 L, 6 pz, × 4"/></label>
         <button type="submit" disabled={!draft.trim()}>Aggiungi</button>
       </form>
-      {items.length > 0 ? <div className="cart-compare-items">{items.map(item => <div className="cart-compare-item" key={item.id}><span><b>{item.name}</b><small>Confezioni: {item.quantity}</small></span><button onClick={() => removeItem(item.id)} aria-label={`Rimuovi ${item.name}`}>×</button></div>)}</div> : <div className="cart-compare-empty">La lista è vuota. Aggiungi i prodotti che vuoi confrontare.</div>}
+      {items.length > 0 ? <div className="cart-compare-items">{items.map(item => <div className="cart-compare-item" key={item.id}><span><b>{item.name}</b><small>Quantità richiesta: {requestLabel(parseRequest(item.quantity))}</small></span><button onClick={() => removeItem(item.id)} aria-label={`Rimuovi ${item.name}`}>×</button></div>)}</div> : <div className="cart-compare-empty">La lista è vuota. Aggiungi i prodotti che vuoi confrontare.</div>}
       <button className="cart-compare-submit" onClick={() => void compare()} disabled={!city || !items.length || loading}>{loading ? "Confronto in corso…" : "Confronta i supermercati"}</button>
       <div className="cart-compare-location">⌖ {city ? `Confronto nella zona di ${city}` : "Scegli un comune per iniziare"} · Cerca offerte attive nei volantini dei supermercati vicini</div>
-      <div className="cart-compare-explainer"><b>Come funziona</b><p>Confrontiamo le offerte dei volantini, non i prezzi di listino. Per prodotti come uova, pasta e latte consideriamo anche il prezzo per pezzo, kg o litro: una confezione può costare di più ma convenire di più in proporzione.</p><p>Il numero accanto al prodotto indica quante confezioni vuoi acquistare.</p></div>
+      <div className="cart-compare-explainer"><b>Come funziona</b><p>Puoi indicare kg, g, L, ml o pezzi: le unità vengono convertite e Samuel arrotonda le confezioni per eccesso. Se inserisci solo un numero, viene considerato come numero di confezioni.</p></div>
     </div>
     {message && <div className="cart-compare-message">{message}</div>}
     {compared && results.length > 0 && <section className="cart-compare-results">
       <div className="cart-compare-heading"><div><span className="pro-eyebrow">02 / RISULTATI</span><h2>Dove conviene fare la spesa</h2></div><span>{results.length} supermercati</span></div>
-      <div className="cart-compare-coverage"><b>{items.length - notFoundItems.length} prodotti con offerte attive su {items.length} cercati.</b>{notFoundItems.length > 0 && <p>Per questi prodotti non abbiamo trovato offerte attive nei volantini della zona: <strong>{notFoundItems.join(", ")}</strong>. Non li conteggiamo nei totali e non inventiamo un prezzo di listino.</p>}</div>
-      {!cheapest && <p className="cart-compare-warning">Nessun supermercato ha offerte trovate per tutti i prodotti. I valori qui sotto sono soltanto la somma delle offerte individuate, non il costo completo del carrello.</p>}
+      <div className="cart-compare-coverage"><b>{items.length - notFoundItems.length} prodotti con offerte compatibili su {items.length} cercati.</b>{notFoundItems.length > 0 && <p>Non abbiamo trovato offerte compatibili per: <strong>{notFoundItems.join(", ")}</strong>.</p>}</div>
+      {!cheapest && <p className="cart-compare-warning">Nessun supermercato copre tutto il carrello. I totali sono parziali e non rappresentano il costo completo della spesa.</p>}
       <div className="cart-compare-store-list">{results.map((store, index) => {
         const complete = store.matched === items.length;
         return <article className={index === 0 && complete ? "cart-compare-store is-cheapest" : "cart-compare-store"} key={store.store}>
           <div className="cart-compare-store-top"><div><span className="cart-compare-rank">{complete ? `#${index + 1}` : "Parziale"}</span><h3>{store.store}</h3></div><strong>{euro(store.total)}</strong></div>
-          <p>{store.matched} prodotti su {items.length} con offerta attiva{complete ? " · tutte le voci coperte da offerte" : " · mancano alcune offerte"} · totale delle sole offerte trovate</p>
-          <div className="cart-compare-lines">{store.lines.map((line, lineIndex) => <div key={line.item + lineIndex}><span>{line.item} × {line.quantity}<small>{line.product}{[line.brand, line.size].filter(Boolean).length ? " · " + [line.brand, line.size].filter(Boolean).join(" · ") : ""}</small>{line.unitPrice !== null && <small className="cart-compare-unit-price">{euro(line.unitPrice)} {line.unitLabel} · prezzo per unità di misura</small>}{line.validUntil && <small>Offerta valida fino al {line.validUntil}</small>}{line.url && <small><a href={line.url} target="_blank" rel="noreferrer">Vedi il volantino e le condizioni ↗</a></small>}</span><b>{euro(line.price * line.quantity)}</b></div>)}</div>
+          <p>{complete ? "✅ Completo" : `⚠️ Parziale: ${store.matched}/${items.length}`} · totale delle offerte trovate</p>
+          <div className="cart-compare-lines">{store.lines.map((line, lineIndex) => <div key={line.item + lineIndex}><span><b>{line.item} · richiesti {line.requested}</b><small>{line.product}{[line.brand, line.size].filter(Boolean).length ? " · " + [line.brand, line.size].filter(Boolean).join(" · ") : ""}</small><small>{line.packs} confezion{line.packs === 1 ? "e" : "i"} · formato {packLabel(parsePack({ quantity: line.size.match(/\d+(?:[,.]\d+)?/)?.[0] ?? "", quantity_unit: line.size.match(/(?:kg|g|ml|cl|dl|l|pz)/i)?.[0] ?? "" }))} · totale effettivo {line.effective}</small>{line.unitPrice !== null && <small className="cart-compare-unit-price">{euro(line.unitPrice)} {line.unitLabel}</small>}{line.validUntil && <small>{line.validUntil}</small>}{line.url && <small><a href={line.url} target="_blank" rel="noreferrer">Apri il volantino ↗</a></small>}</span><b>{euro(line.lineTotal)}</b></div>)}</div>
           {index === 0 && complete && <div className="cart-compare-best">Prezzo totale più basso tra i carrelli completi trovati</div>}
         </article>;
       })}</div>
-      <p className="cart-compare-disclaimer">I totali riportano esclusivamente le offerte attive trovate nei volantini: non sono prezzi di listino e non rappresentano il costo completo della spesa quando mancano prodotti. Il confronto per kg, litro o pezzo è mostrato quando il volantino fornisce il prezzo unitario. Verifica marca, formato, quantità, tessere fedeltà, punto vendita e validità prima dell’acquisto.</p>
+      <p className="cart-compare-disclaimer">Confrontiamo soltanto offerte compatibili con il prodotto e l'unità richiesta. Formati, quantità, tessere fedeltà e validità possono variare: verifica sempre le condizioni del volantino e del punto vendita.</p>
     </section>}
   </section>;
 }
