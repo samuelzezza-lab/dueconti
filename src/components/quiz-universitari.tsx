@@ -373,7 +373,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
         </section>
       ) : null}
 
-      {examMode && !questions.length && !finished && <div className={styles.fullscreen}><section className={styles.examShell}><p className={styles.helper}>Sto preparando la prova…</p></section></div>}\n      {examMode && !questions.length && !finished && <div className={styles.fullscreen}><section className={styles.examShell}><p className={styles.helper}>Sto preparando la prova…</p></section></div>}
+      {examMode && !questions.length && !finished && <div className={styles.fullscreen}><section className={styles.examShell}><p className={styles.helper}>Sto preparando la prova…</p></section></div>}
       {examMode && currentQuestion && !finished && (
         <div className={styles.fullscreen}>
           <section className={styles.examShell}>
