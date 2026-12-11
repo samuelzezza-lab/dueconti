@@ -122,10 +122,16 @@ export default function HouseBudget({ active = true }: { active?: boolean }){
  useEffect(()=>{
   if(!active||!session)return;
   let cancelled=false;
+  let inFlight=false;
   let timer:ReturnType<typeof window.setTimeout>|undefined;
   const load=async()=>{
+   if(cancelled||inFlight)return;
+   inFlight=true;
    try{await loadData(session);}catch(e){if(!cancelled)setError(e instanceof Error?e.message:"Errore di sincronizzazione.");}
-   if(!cancelled&&document.visibilityState==="visible")timer=window.setTimeout(load,30000);
+   finally{
+    inFlight=false;
+    if(!cancelled&&document.visibilityState==="visible")timer=window.setTimeout(load,30000);
+   }
   };
   const onVisibility=()=>{if(document.visibilityState==="visible"&&!cancelled){if(timer)window.clearTimeout(timer);void load();}else if(timer){window.clearTimeout(timer);timer=undefined;}};
   void load();
