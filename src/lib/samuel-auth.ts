@@ -66,6 +66,7 @@ async function authRequest(path: string, body?: unknown, method = "POST", token?
     headers,
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     cache: "no-store",
+    signal: AbortSignal.timeout(12000),
   });
   const raw = await response.text();
   let data: any = {};
@@ -117,11 +118,11 @@ export async function sendPasswordReset(email: string) {
   await authRequest("recover?redirect_to=" + redirect, { email: email.trim().toLowerCase() });
 }
 
-export async function updateSamuelPassword(session: SamuelSession, password: string) {
-  const data = await authRequest("user", { password }, "PUT", session.access_token);
-  const updated = { ...session, user: data };
-  localStorage.setItem(SAMUEL_SESSION_KEY, JSON.stringify(updated));
-  return updated as SamuelSession;
+export async function updateSamuelPassword(session: SamuelSession, password: string): Promise<void> {
+  await authRequest("user", { password }, "PUT", session.access_token);
+  // Global logout revokes all refreshable sessions, including other devices.
+  await authRequest("logout?scope=global", undefined, "POST", session.access_token);
+  localStorage.removeItem(SAMUEL_SESSION_KEY);
 }
 
 export async function updateSamuelProfile(session: SamuelSession, displayName: string) {
