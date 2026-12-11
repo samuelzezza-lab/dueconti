@@ -6,7 +6,7 @@ const QUIZ_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
 const AUTH_URL = "https://cetoufgylarhsvjbmbxb.supabase.co";
 const AUTH_PUBLIC_KEY = "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
 
-const allowedOrigins = new Set(["https://prezzospesa.it", "https://www.prezzospesa.it", "http://localhost:3000"]);
+const allowedOrigins = new Set(["https://prezzospesa.it", "https://www.prezzospesa.it"]);
 
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
