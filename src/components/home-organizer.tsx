@@ -87,10 +87,16 @@ export default function HomeOrganizer({ active = true }: { active?: boolean } = 
   useEffect(() => {
     if (!active || !access) return;
     let cancelled = false;
+    let inFlight = false;
     let timer: ReturnType<typeof window.setTimeout> | undefined;
     const poll = async () => {
+      if (cancelled || inFlight) return;
+      inFlight = true;
       try { await refresh(access); } catch { /* Mantieni visibili i dati già caricati se la rete è temporaneamente assente. */ }
-      if (!cancelled && document.visibilityState === "visible") timer = window.setTimeout(poll, 30000);
+      finally {
+        inFlight = false;
+        if (!cancelled && document.visibilityState === "visible") timer = window.setTimeout(poll, 30000);
+      }
     };
     const onVisibility = () => {
       if (document.visibilityState === "visible" && !cancelled) {
