@@ -28,7 +28,7 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
 const today = () => localDateISO();
 const formatDate = (value: string) => new Date(value + "T12:00:00").toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" });
 
-export default function HomeOrganizer() {
+export default function HomeOrganizer({ active = true }: { active?: boolean } = {}) {
   const [access, setAccess] = useState<Access | null>(null);
   const [ready, setReady] = useState(false);
   const [data, setData] = useState<HomeData | null>(null);
@@ -85,10 +85,30 @@ export default function HomeOrganizer() {
   }, [refresh]);
 
   useEffect(() => {
-    if (!access) return;
-    const timer = window.setInterval(() => { void refresh(access).catch(() => undefined); }, 12000);
-    return () => window.clearInterval(timer);
-  }, [access, refresh]);
+    if (!active || !access) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof window.setTimeout> | undefined;
+    const poll = async () => {
+      try { await refresh(access); } catch { /* Mantieni visibili i dati già caricati se la rete è temporaneamente assente. */ }
+      if (!cancelled && document.visibilityState === "visible") timer = window.setTimeout(poll, 30000);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible" && !cancelled) {
+        if (timer) window.clearTimeout(timer);
+        void poll();
+      } else if (timer) {
+        window.clearTimeout(timer);
+        timer = undefined;
+      }
+    };
+    timer = window.setTimeout(poll, 30000);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      cancelled = true;
+      if (timer) window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [active, access, refresh]);
 
   const openHome = async (event: React.FormEvent) => {
     event.preventDefault(); if (busy) return; setBusy(true); setError(""); setNotice("");
