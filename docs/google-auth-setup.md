@@ -1,6 +1,6 @@
 # Attivazione accesso Google per Samuel
 
-Il codice dell'applicazione include il flusso OAuth Google con PKCE. Il pulsante resta disabilitato finché Supabase non segnala che il provider Google è attivo.
+Il codice dell'applicazione include il flusso OAuth Google con PKCE. Il pulsante Google è sempre visibile: resta disabilitato durante il controllo o se il provider non risulta attivo, e mostra un messaggio esplicativo. L'accesso email resta disponibile.
 
 ## 1. Crea le credenziali Google
 
@@ -8,11 +8,12 @@ Il codice dell'applicazione include il flusso OAuth Google con PKCE. Il pulsante
 2. Crea o seleziona un progetto.
 3. Configura la schermata di consenso OAuth.
 4. Crea un ID client OAuth di tipo **Applicazione web**.
-5. Inserisci questo URI tra gli URI di reindirizzamento autorizzati:
-
+5. Inserisci come origine JavaScript autorizzata:
+   - `https://prezzospesa.it`
+   - `https://www.prezzospesa.it` (solo se il dominio www resta attivo)
+6. Inserisci questo URI tra gli URI di reindirizzamento autorizzati:
    `https://cetoufgylarhsvjbmbxb.supabase.co/auth/v1/callback`
-
-6. Copia ID client e secret client.
+7. Copia ID client e secret client.
 
 ## 2. Attiva Google in Supabase
 
@@ -30,16 +31,19 @@ Non inserire il Client Secret nel repository GitHub o nel codice del browser.
 In **Authentication → URL Configuration** imposta:
 
 - Site URL: `https://prezzospesa.it`
-- Redirect URL consentito: `https://prezzospesa.it/area-utente`
-- Per sviluppo locale, se necessario: `http://localhost:3000/area-utente`
+- Redirect URL consentiti:
+  - `https://prezzospesa.it/area-utente`
+  - `https://www.prezzospesa.it/area-utente` (solo se usi www)
+  - `http://localhost:3000/area-utente` (solo per sviluppo)
 
-La registrazione email, la conferma dell'indirizzo e il recupero password tornano all'Area utente.
+La registrazione email, la conferma e il recupero password tornano all'Area utente. Il codice gestisce sia il ritorno OAuth PKCE sia i link email con token hash.
 
-## 4. Verifica
+## 4. Verifica finale
 
 1. Apri `https://prezzospesa.it/area-utente`.
 2. Verifica che il pulsante Google sia attivo.
 3. Prova un accesso Google e controlla che il ritorno avvenga su `/area-utente`.
-4. Prova registrazione email, conferma e recupero password.
+4. Prova registrazione email, conferma, login e recupero password.
+5. Verifica che dopo il logout l'account non resti utilizzabile nelle altre schede.
 
-Il pulsante Google dell'applicazione controlla lo stato del provider tramite `/auth/v1/settings`: se Google non è abilitato, rimane disattivato e mostra il motivo.
+Il pulsante controlla lo stato del provider tramite `/auth/v1/settings`. Se Google non è attivo, rimane disabilitato e spiega che la configurazione Supabase deve essere completata.
