@@ -39,9 +39,11 @@ Deno.serve(async (req: Request) => {
 
   let body: Record<string, unknown>;
   try {
+    if (Number(req.headers.get("content-length") || 0) > 12 * 1024) return reply({ error: "Richiesta troppo grande." }, 413);
     const raw = await req.text();
-    if (raw.length > 12000) return reply({ error: "Richiesta troppo grande." }, 413);
+    if (new TextEncoder().encode(raw).byteLength > 12 * 1024) return reply({ error: "Richiesta troppo grande." }, 413);
     body = JSON.parse(raw);
+    if (!body || typeof body !== "object" || Array.isArray(body)) return reply({ error: "Richiesta non valida." }, 400);
   } catch {
     return reply({ error: "Richiesta non valida." }, 400);
   }
