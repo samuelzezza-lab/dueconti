@@ -27,17 +27,15 @@ export default function ProjectStatusPage() {
           una verifica dell'identità personale.
         </p>
 
-        <h2>Accesso personale con nickname</h2>
+        <h2>Account personale Samuel</h2>
         <p>
-          Casa e coinquilini e Samuel Finance utilizzano nickname univoco e
-          password, senza obbligare a inserire un indirizzo email. La verifica
-          avviene lato server tramite Supabase Auth: il browser non riceve
-          credenziali amministrative e la password non viene conservata in
-          chiaro. Il nickname non concede da solo accesso ai dati: ogni
-          operazione continua a usare la sessione autenticata e le regole di
-          accesso del database. Un codice di recupero casuale viene mostrato
-          una sola volta e salvato nel database soltanto in forma hash; il
-          codice precedente viene invalidato dopo il recupero.
+          Casa e coinquilini e Samuel Finance condividono un account Supabase Auth.
+          L'accesso avviene con email e password oppure tramite Google quando
+          il provider OAuth è abilitato nel progetto. Le password sono gestite
+          da Supabase Auth e non vengono conservate in chiaro da Samuel.
+          L'utente può gestire il nome visualizzato e aggiornare la password
+          dall'Area utente. Il recupero avviene tramite link inviato all'email
+          associata all'account.
         </p>
 
         <h2>Permessi e accessi</h2>
@@ -59,9 +57,9 @@ export default function ProjectStatusPage() {
           altrove e condividila solo con i membri autorizzati.
         </p>
 
-        <h2>Casa e coinquilini e Samuel Finance</h2>
+        <h2>Account condiviso tra le aree</h2>
         <p>
-          Queste aree utilizzano account personali. L'accesso ai dati condivisi
+          Queste aree utilizzano lo stesso account personale. L'accesso ai dati condivisi
           dipende dall'appartenenza al relativo gruppo e dai permessi configurati
           nel database. Non inserire password bancarie, codici di carte o
           credenziali di altri servizi: Samuel non ne ha bisogno.
