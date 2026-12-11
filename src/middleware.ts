@@ -18,6 +18,26 @@ function withSecurityHeaders(response: NextResponse) {
   return response;
 }
 
+async function bodyExceedsLimit(request: NextRequest, maxBytes: number) {
+  if (!request.body) return false;
+  const reader = request.clone().body?.getReader();
+  if (!reader) return false;
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return false;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return true;
+      }
+    }
+  } catch {
+    return true;
+  }
+}
+
 async function rateLimitApi(request: NextRequest) {
   if (process.env.NODE_ENV !== "production") return null;
   const base = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -72,7 +92,7 @@ export async function middleware(request: NextRequest) {
       const contentLength = Number(request.headers.get("content-length") || 0);
       const contentType = request.headers.get("content-type") || "";
       const maxBytes = contentType.includes("multipart/form-data") ? 16 * 1024 : 64 * 1024;
-      if (contentLength > maxBytes) {
+      if (contentLength > maxBytes || (contentLength === 0 && !["GET", "HEAD"].includes(request.method) && await bodyExceedsLimit(request, maxBytes))) {
         return withSecurityHeaders(NextResponse.json({ error: "Richiesta troppo grande." }, { status: 413 }));
       }
       const limited = await rateLimitApi(request);
