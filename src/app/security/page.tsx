@@ -27,6 +27,19 @@ export default function ProjectStatusPage() {
           una verifica dell'identità personale.
         </p>
 
+        <h2>Accesso personale con nickname</h2>
+        <p>
+          Casa e coinquilini e Samuel Finance utilizzano nickname univoco e
+          password, senza obbligare a inserire un indirizzo email. La verifica
+          avviene lato server tramite Supabase Auth: il browser non riceve
+          credenziali amministrative e la password non viene conservata in
+          chiaro. Il nickname non concede da solo accesso ai dati: ogni
+          operazione continua a usare la sessione autenticata e le regole di
+          accesso del database. Un codice di recupero casuale viene mostrato
+          una sola volta e salvato nel database soltanto in forma hash; il
+          codice precedente viene invalidato dopo il recupero.
+        </p>
+
         <h2>Permessi e accessi</h2>
         <p>
           Le funzioni collegate a un account personale verificano l'identità
