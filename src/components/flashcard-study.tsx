@@ -9,7 +9,7 @@ const DATA_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsI
 type Card = { id:string; question:string; answer:string; type:string; difficulty:string; repetitions:number };
 type StudySession = { subject_id:string; cards:Card[]; total:number; due:number; studied:number; available:boolean };
 
-export default function FlashcardStudy(){
+export default function FlashcardStudy({onChangeSubject}:{onChangeSubject?:()=>void}){
   const [session,setSession]=useState<StudySession|null>(null);
   const [subjectName,setSubjectName]=useState("");
   const [index,setIndex]=useState(0);
@@ -74,12 +74,12 @@ export default function FlashcardStudy(){
   }
 
   if(loading)return <main className={styles.page}><div className={styles.loading}>Carico le flashcard della materia attiva…</div></main>;
-  if(error&&!session&&needsSubject)return <main className={styles.page}><section className={styles.empty}><span className={styles.kicker}>FLASHCARD UNIVERSITARIE</span><h1>Prima scegli una materia</h1><p>Apri Quiz universitari, seleziona la materia che vuoi studiare e poi torna qui. Le flashcard useranno la stessa materia attiva.</p><a href="/?section=Quiz%20universitari">Scegli materia ↗</a></section></main>;
+  if(error&&!session&&needsSubject)return <main className={styles.page}><section className={styles.empty}><span className={styles.kicker}>FLASHCARD UNIVERSITARIE</span><h1>Prima scegli una materia</h1><p>Apri Quiz universitari, seleziona la materia che vuoi studiare e poi torna qui. Le flashcard useranno la stessa materia attiva.</p>{onChangeSubject?<button type="button" onClick={onChangeSubject}>Scegli materia ↗</button>:<a href="/?section=Quiz%20universitari">Scegli materia ↗</a>}</section></main>;
   if(error&&!session)return <main className={styles.page}><section className={styles.empty}><span className={styles.kicker}>FLASHCARD UNIVERSITARIE</span><h1>Il tuo spazio di ripasso</h1><p>{error}</p><a href="/area-utente">Apri l’area utente ↗</a></section></main>;
   if(!session)return <main className={styles.page}><section className={styles.empty}><h1>Seleziona prima una materia</h1><p>Apri Quiz universitari, scegli una materia e poi torna qui: le flashcard seguiranno la stessa materia attiva.</p><a href="/?section=Quiz%20universitari">Scegli materia ↗</a></section></main>;
 
   return <main className={styles.page}>
-    <header className={styles.header}><div><span className={styles.kicker}>SAMUEL · STUDIO</span><h1>Flashcard</h1><p>{subjectName||"Materia attiva"} · schede verificate per il tuo percorso</p></div><a href="/?section=Quiz%20universitari">Cambia materia nei Quiz ↗</a></header>
+    <header className={styles.header}><div><span className={styles.kicker}>SAMUEL · STUDIO</span><h1>Flashcard</h1><p>{subjectName||"Materia attiva"} · schede verificate per il tuo percorso</p></div>{onChangeSubject?<button type="button" onClick={onChangeSubject}>Cambia materia nei Quiz ↗</button>:<a href="/?section=Quiz%20universitari">Cambia materia nei Quiz ↗</a>}</header>
     <div className={styles.stats}><div><b>{session.total}</b><span>Schede disponibili</span></div><div><b>{session.studied}</b><span>Schede studiate</span></div><div><b>{known}</b><span>Conosciute oggi</span></div><div><b>{unknown}</b><span>Da ripassare</span></div></div>
     {session.cards.length>0&&current?<>
       <div className={styles.progress}><span>SESSIONE DI STUDIO</span><b>{index+1} / {session.cards.length}</b><div className={styles.progressTrack}><i style={{width:`${((index+1)/session.cards.length)*100}%`}}/></div></div>
