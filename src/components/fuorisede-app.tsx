@@ -126,7 +126,7 @@ export default function FuorisedeApp() {
     </div>
   </main>;
   if (!pathway) return <main className="social-app hub-app future-app pathway-page">
-    <header className="social-topbar future-topbar"><a className="social-brand" href="#home"><span className="brand-symbol">S</span><span>samuel<span className="brand-period">.</span></span></a><span className="future-top-note">Un progetto per la vita reale</span></header>
+    <header className="social-topbar future-topbar"><a className="social-brand" href="#home"><span className="brand-symbol">S</span><span>samuel<span className="brand-period">.</span></span></a><a className="pathway-switch" href="/area-utente">Area utente</a><span className="future-top-note">Un progetto per la vita reale</span></header>
     <section className="pathway-choice">
       <div className="future-kicker"><span className="future-live-dot"/> SAMUEL / IL TUO SPAZIO QUOTIDIANO</div>
       <h1>La vita di tutti i giorni,<br/><em>organizzata meglio.</em></h1>
@@ -143,11 +143,12 @@ export default function FuorisedeApp() {
 
   return <main className={"social-app hub-app future-app" + (active !== "Panoramica" ? " future-mode-active" : "")}>
     <header className={"social-topbar future-topbar" + (active !== "Panoramica" ? " future-mode-header" : "")}>
-      {active !== "Panoramica" ? <button type="button" className="samuel-fixed-back samuel-section-back" onClick={goToPreviousSection} aria-label="Torna alla schermata precedente"><span aria-hidden="true">←</span> Indietro</button> : <>
+      {active !== "Panoramica" ? <><button type="button" className="samuel-fixed-back samuel-section-back" onClick={goToPreviousSection} aria-label="Torna alla schermata precedente"><span aria-hidden="true">←</span> Indietro</button><a className="pathway-switch" href="/area-utente">Area utente</a></> : <>
         <a className="social-brand" href="#home" onClick={e => { e.preventDefault(); setSectionHistory([]); setActive("Panoramica"); }}><span className="brand-symbol">S</span><span>samuel<span className="brand-period">.</span></span></a>
         <nav className="future-nav" aria-label="Navigazione principale">
           {nav.map(item => <button key={item.key} className={active === item.key ? "current" : ""} onClick={() => navigateSection(item.key)}>{item.label}</button>)}
         </nav>
+        <a className="pathway-switch" href="/area-utente">Area utente</a>
         <button className="pathway-switch" onClick={changePathway}>Cambia percorso</button>
       </>}
     </header>
