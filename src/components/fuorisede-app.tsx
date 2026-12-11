@@ -40,10 +40,8 @@ export default function FuorisedeApp() {
 
   const navigateSection = (next: string) => {
     if (next === active) return;
-    if (!hasAccount && !readGuestSession() && !(guestExpiresAt && guestExpiresAt > Date.now())) {
-      setPathway(null); setActive("Panoramica"); setSectionHistory([]);
-      return;
-    }
+    // Gli strumenti devono aprirsi anche in modalità ospite: l'account si richiede
+    // dentro la funzione, dopo aver mostrato l'anteprima, non durante la navigazione.
     setSectionHistory(previous => [...previous, active]);
     setVisitedSections(previous => previous.includes(next) ? previous : [...previous, next]);
     setActive(next);
