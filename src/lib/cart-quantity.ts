@@ -28,6 +28,7 @@ export function normalizeUnit(raw: string): "kg" | "l" | "pz" | null {
   return null;
 }
 export function toBase(amount: number, rawUnit: string): { amount: number; unit: "kg" | "l" | "pz" } | null {
+  if (!Number.isFinite(amount) || amount <= 0) return null;
   const u = rawUnit.toLowerCase().replace(/\./g, "").trim();
   if (["g", "gr", "grammo", "grammi"].includes(u)) return { amount: amount / 1000, unit: "kg" };
   if (["kg", "kilo", "kili", "kilogrammo", "kilogrammi"].includes(u)) return { amount, unit: "kg" };
@@ -51,7 +52,7 @@ export function parseRequest(raw: string): QuantityRequest {
   return { amount: base.amount, unit: base.unit, packs: 1 };
 }
 export function requestLabel(request: QuantityRequest): string {
-  if (!request.unit) return request.packs + " confezioni";
+  if (!request.unit) return request.packs + (request.packs === 1 ? " confezione" : " confezioni");
   const amount = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 3 }).format(request.amount);
   return amount + " " + request.unit;
 }
@@ -77,7 +78,7 @@ export function parsePack(offer: Offer): Pack {
   return null;
 }
 export function packagesNeeded(request: QuantityRequest, pack: Pack): number {
-  if (request.unit && pack && request.unit === pack.unit) {
+  if (request.unit && pack && pack.amount > 0 && request.unit === pack.unit) {
     return Math.max(1, Math.ceil((request.amount - 1e-9) / pack.amount));
   }
   return request.packs;
@@ -116,8 +117,10 @@ export function unitPriceOf(item: Offer, pack: Pack): { price: number; label: st
     const perAmount = unit.match(/^(\d+(?:[,.]\d+)?)(g|ml|cl|dl)$/);
     if (perAmount) {
       const amount = Number(perAmount[1].replace(",", "."));
-      const factor = perAmount[2] === "g" || perAmount[2] === "ml" ? 1000 : perAmount[2] === "cl" ? 100 : 10;
-      return { price: explicit * factor / amount, label: perAmount[2] === "g" ? "€/kg" : "€/L" };
+      if (amount > 0) {
+        const factor = perAmount[2] === "g" || perAmount[2] === "ml" ? 1000 : perAmount[2] === "cl" ? 100 : 10;
+        return { price: explicit * factor / amount, label: perAmount[2] === "g" ? "€/kg" : "€/L" };
+      }
     }
     if (unit.includes("kg")) return { price: explicit, label: "€/kg" };
     if (unit === "g" || unit === "gr" || unit.includes("gram")) return { price: explicit * 1000, label: "€/kg" };
