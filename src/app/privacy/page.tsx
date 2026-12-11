@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="legal-page"><EditorialHeader fallbackHref="/" /><EditorialHeader fallbackHref="/" />
+    <main className="legal-page"><EditorialHeader fallbackHref="/" />
       <div>
         <p>INFORMAZIONI SUL TRATTAMENTO DEI DATI</p>
         <h1>Privacy e trattamento dei dati</h1><p>Ultimo aggiornamento: 11 dicembre 2026.</p><p><strong>Titolare del trattamento:</strong> Samuel Zezza, ideatore e gestore del progetto Samuel. Il recapito diretto per le richieste privacy deve essere pubblicato prima dell'apertura definitiva del servizio.</p>
