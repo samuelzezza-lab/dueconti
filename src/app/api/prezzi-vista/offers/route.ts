@@ -59,11 +59,7 @@ export async function GET(request: NextRequest) {
 
     const raw = await upstream.text();
     if (upstream.status >= 300 && upstream.status < 400) {
-      console.error("[Samuel offers] Redirect inatteso dall'API esterna", {
-        status: upstream.status,
-        location: upstream.headers.get("location"),
-        url: target.toString(),
-      });
+      
       return jsonError("Il servizio delle offerte ha reindirizzato la richiesta. Riprova tra poco.", 502, {
         upstreamStatus: upstream.status,
       });
@@ -73,22 +69,14 @@ export async function GET(request: NextRequest) {
     try {
       data = JSON.parse(raw) as unknown;
     } catch {
-      console.error("[Samuel offers] Corpo upstream non JSON", {
-        status: upstream.status,
-        contentType: upstream.headers.get("content-type"),
-        preview: raw.slice(0, 500),
-        url: target.toString(),
-      });
+      
       return jsonError("Il servizio delle offerte ha risposto con un contenuto non valido. Riprova tra poco.", 502, {
         upstreamStatus: upstream.status,
       });
     }
 
     if (!upstream.ok) {
-      console.warn("[Samuel offers] Servizio esterno non disponibile", {
-        status: upstream.status,
-        url: target.toString(),
-      });
+      
       return jsonError("Le offerte non sono disponibili in questo momento.", upstream.status === 429 ? 503 : 502, {
         upstreamStatus: upstream.status,
       });
@@ -97,11 +85,7 @@ export async function GET(request: NextRequest) {
     // L'API può rispondere con JSON anche quando il server non dichiara
     // application/json: conta il contenuto effettivo, non l'header MIME.
     if (!data || typeof data !== "object" || !Array.isArray((data as Record<string, unknown>).offers)) {
-      console.error("[Samuel offers] Schema JSON inatteso", {
-        url: target.toString(),
-        contentType: upstream.headers.get("content-type"),
-        preview: raw.slice(0, 500),
-      });
+      
       return jsonError("La risposta delle offerte non contiene un elenco valido. Riprova tra poco.", 502, {
         upstreamStatus: upstream.status,
       });
@@ -111,10 +95,7 @@ export async function GET(request: NextRequest) {
       headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300" },
     });
   } catch (error) {
-    console.error("[Samuel offers] Errore di rete", {
-      url: target.toString(),
-      error: error instanceof Error ? error.message : String(error),
-    });
+    
     return jsonError("Non riesco a raggiungere il servizio delle offerte in questo momento. Riprova tra poco.", 502);
   }
 }
