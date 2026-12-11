@@ -94,12 +94,12 @@ export default function UserAccount() {
     if (newPassword.length < 8) { setError("La password deve contenere almeno 8 caratteri."); return; }
     setBusy(true); setError(""); setNotice("");
     try {
-      const updated = await updateSamuelPassword(session, newPassword);
-      acceptSession(updated);
+      await updateSamuelPassword(session, newPassword);
+      setSession(null);
       setNewPassword("");
       setRecoveryMode(false);
       window.history.replaceState({}, "", "/area-utente");
-      setNotice("Password aggiornata correttamente.");
+      setNotice("Password aggiornata. Per sicurezza abbiamo chiuso le sessioni attive: accedi di nuovo con la nuova password.");
     } catch (e) { setError(e instanceof Error ? e.message : "Non riesco ad aggiornare la password."); }
     finally { setBusy(false); }
   };
