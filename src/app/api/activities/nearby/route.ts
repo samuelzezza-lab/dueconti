@@ -11,8 +11,11 @@ const TAGS = [
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
-  const lat = Number(params.get("lat"));
-  const lon = Number(params.get("lon"));
+  const rawLat = params.get("lat");
+  const rawLon = params.get("lon");
+  if (rawLat === null || rawLon === null) return NextResponse.json({ error: "Seleziona prima una città valida." }, { status: 400 });
+  const lat = Number(rawLat);
+  const lon = Number(rawLon);
   const requestedRadius = Number(params.get("radius_km") || 10);
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
     return NextResponse.json({ error: "Seleziona prima una città valida." }, { status: 400 });
