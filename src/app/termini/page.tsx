@@ -12,7 +12,7 @@ export default function TerminiPage() {
       <div>
         <p>CONDIZIONI DEL SERVIZIO</p>
         <h1>Termini di utilizzo</h1>
-        <p>Ultimo aggiornamento: 11 dicembre 2026.</p>
+        <p>Ultimo aggiornamento: 11 dicembre 2026.</p><p>Gestore del progetto: Samuel Zezza.</p>
 
         <h2>1. A cosa si applicano</h2>
         <p>
