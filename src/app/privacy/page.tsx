@@ -88,6 +88,19 @@ export default function PrivacyPage() {
           l'informativa privacy di Google.
         </p>
 
+        <h2>Quiz e flashcard universitarie</h2>
+        <p>
+          Se utilizzi gli strumenti universitari, vengono trattati l'identificativo
+          dell'account, l'identificativo della materia selezionata, i tentativi
+          avviati, gli identificativi delle domande assegnate, le risposte inviate,
+          i risultati e le informazioni necessarie ad applicare i limiti gratuiti
+          per materia. La materia attiva viene associata all'account per mantenere
+          coerente il percorso di studio. Per le flashcard, quando disponibili,
+          vengono inoltre registrate le schede studiate, le valutazioni personali
+          e le date previste per i ripassi. Le flashcard approvate sono contenuti
+          condivisi; i progressi restano separati per singolo account.
+        </p>
+
         <h2>Fornitori e servizi esterni</h2>
         <p>
           L'applicazione utilizza Cloudflare per la distribuzione del sito e
