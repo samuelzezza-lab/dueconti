@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
   if (!Number.isFinite(radiusKm) || radiusKm < 1 || radiusKm > 30) return jsonError("Il raggio della mappa deve essere tra 1 e 30 km.", 400);
 
   const radiusMeters = Math.round(radiusKm * 1000);
-  const query = `[out:json][timeout:15];(nwr["shop"="supermarket"](around:${radiusMeters},${latitude},${longitude}););out center tags;`;
+  const query = `[out:json][timeout:25];(nwr["shop"="supermarket"](around:${radiusMeters},${latitude},${longitude}););out center tags;`;
 
   try {
     const response = await fetch("https://overpass-api.de/api/interpreter", {
@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
         "Accept": "application/json",
       },
       body: new URLSearchParams({ data: query }).toString(),
-      signal: AbortSignal.timeout(18000),
+      signal: AbortSignal.timeout(28000),
       next: { revalidate: 900 },
     });
     if (!response.ok) {
