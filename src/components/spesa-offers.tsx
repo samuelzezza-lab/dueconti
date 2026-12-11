@@ -216,7 +216,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
       if(!response.ok) throw new Error(data.error||"Non riesco a trovare i punti vendita sulla mappa.");
       setMapStores(data.stores||[]);
       setSelectedMapStore((data.stores||[])[0]||null);
-      if(!(data.stores||[]).length) setMapError("OpenStreetMap non riporta punti vendita di questa insegna entro ${radiusKm} km. Puoi provare un'altra insegna o un comune vicino.");
+      if(!(data.stores||[]).length) setMapError("OpenStreetMap non riporta punti vendita di questa insegna entro "+radiusKm+" km. Puoi provare un'altra insegna o un comune vicino.");
     }catch(error){setMapError(error instanceof Error?error.message:"La mappa OpenStreetMap non è disponibile in questo momento.");}
     finally{setMapLoading(false);}
   };
