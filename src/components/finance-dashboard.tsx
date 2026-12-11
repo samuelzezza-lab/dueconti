@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import AuthPanel from "@/components/auth-panel";
 import { signOutSamuel } from "@/lib/samuel-auth";
+import { parseEuroAmount } from "@/lib/parse-euro-amount";
 
 const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://cetoufgylarhsvjbmbxb.supabase.co";
 const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
@@ -37,7 +38,7 @@ async function api<T = any>(path: string, session: Session, options: RequestInit
 function today() { const date = new Date(); return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
 function monthStart() { return today().slice(0, 7) + "-01"; }
 function money(value: number) { return Number(value || 0).toLocaleString("it-IT", { style: "currency", currency: "EUR" }); }
-function numberValue(value: string) { const n = Number(value.replace(",", ".")); return Number.isFinite(n) ? n : 0; }
+function numberValue(value: string) { return parseEuroAmount(value); }
 function nextDue(date: string, frequency: string) {
   const value = new Date(date + "T12:00:00");
   if (frequency === "weekly") value.setDate(value.getDate() + 7);
