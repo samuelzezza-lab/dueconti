@@ -19,6 +19,7 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
     headers: { apikey: SB_KEY, "Content-Type": "application/json" },
     body: JSON.stringify({ rpc: name, args }),
     cache: "no-store",
+    signal: AbortSignal.timeout(15000),
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(body.error || "Operazione non riuscita.");
