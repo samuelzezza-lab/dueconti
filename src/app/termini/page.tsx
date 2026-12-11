@@ -66,6 +66,18 @@ export default function TerminiPage() {
           esterni: Samuel non ne ha bisogno.
         </p>
 
+        <h2>Quiz universitari e limiti di utilizzo</h2>
+        <p>
+          Per ogni materia sono previsti cinque quiz gratuiti nell'arco di 24 ore.
+          Il limite è applicato separatamente a ciascuna materia e account. Quando
+          il limite viene raggiunto, i nuovi tentativi per quella materia tornano
+          disponibili allo scadere della finestra indicata nell'applicazione.
+          Quando il pagamento sarà attivo, potrà essere proposto uno sblocco
+          una tantum della materia al prezzo mostrato prima dell'acquisto.
+          Nessun pagamento o sblocco viene effettuato senza una transazione
+          verificata dal fornitore di pagamento.
+        </p>
+
         <h2>5. Uso corretto del servizio</h2>
         <p>
           L'utente si impegna a usare Samuel in modo lecito e a non tentare di
