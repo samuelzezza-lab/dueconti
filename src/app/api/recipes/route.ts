@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
-  const q = (request.nextUrl.searchParams.get("q") ?? "pasta").trim().slice(0, 60);
+  const q = (request.nextUrl.searchParams.get("q")?.trim() || "pasta").slice(0, 60);
   try {
-    const response = await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(q)}`, { next: { revalidate: 21600 } });
+    const response = await fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(q)}`, { next: { revalidate: 21600 }, signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error("Recipe source unavailable");
     const data = await response.json() as { meals?: Array<Record<string, unknown>> | null };
     const meals = (data.meals || []).map(meal => ({
