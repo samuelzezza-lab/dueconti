@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AuthPanel from "@/components/auth-panel";
-import { readSamuelSession, refreshSamuelSession, signOutSamuel, type SamuelSession } from "@/lib/samuel-auth";
+import { readSamuelSession, refreshSamuelSession, signOutSamuel, SAMUEL_SESSION_KEY, type SamuelSession } from "@/lib/samuel-auth";
 import { localDateISO } from "@/lib/local-date";
 import { parseEuroAmount } from "@/lib/parse-euro-amount";
 
@@ -96,7 +96,29 @@ export default function HouseBudget(){
   if(memberRows.length){setSettlementFrom(memberRows[0].user_id);setSettlementTo(memberRows[1]?.user_id||memberRows[0].user_id);setManualPayer(old=>old||memberRows[0].user_id);setManualAssigned(old=>old.length?old:memberRows.map(x=>x.user_id));}
  },[refreshSession,paidBy]);
 
- useEffect(()=>{const saved=readSamuelSession();if(saved)setSession(saved);setAuthReady(true);},[]);
+ const lastSessionUserId=useRef<string|null>(null);
+ useEffect(()=>{
+  const saved=readSamuelSession();
+  if(saved){lastSessionUserId.current=saved.user.id;setSession(saved);}
+  setAuthReady(true);
+ },[]);
+ useEffect(()=>{
+  const syncSession=()=>{
+   const current=readSamuelSession();
+   const nextUserId=current?.user.id??null;
+   const identityChanged=lastSessionUserId.current!==nextUserId;
+   lastSessionUserId.current=nextUserId;
+   setSession(current);
+   if(!current||identityChanged){
+    setMembership(null);setMembers([]);setReceipts([]);setSettlements([]);setManualExpenses([]);
+    setDraft([]);setImage(null);setReceiptOpen(false);setError("");setMessage("");
+   }
+  };
+  const onStorage=(event:StorageEvent)=>{if(event.key===SAMUEL_SESSION_KEY)syncSession();};
+  window.addEventListener("samuel:session-changed",syncSession);
+  window.addEventListener("storage",onStorage);
+  return()=>{window.removeEventListener("samuel:session-changed",syncSession);window.removeEventListener("storage",onStorage);};
+ },[]);
  useEffect(()=>{if(!session)return;let alive=true;const load=async()=>{try{await loadData(session);}catch(e){if(alive)setError(e instanceof Error?e.message:"Errore di sincronizzazione.");}};void load();const timer=window.setInterval(()=>{if(alive)void load();},10000);return()=>{alive=false;window.clearInterval(timer);};},[session,loadData]);
 
  const balances=useMemo(()=>{
