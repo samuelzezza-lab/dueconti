@@ -1,5 +1,63 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Stato del progetto" };
+
+export const metadata: Metadata = {
+  title: "Sicurezza e stato del servizio",
+  description: "Come funzionano gli accessi e quali funzioni di Samuel sono attive.",
+};
+
 export default function ProjectStatusPage() {
-  return <main className="legal-page"><div><p>TRASPARENZA</p><h1>Stato del progetto</h1><p>La versione attuale di Fuorisede è una preview interattiva che mostra la direzione del prodotto e alcune interazioni dimostrative.</p><h2>Disponibile nella preview</h2><p>Dashboard dimostrativa, navigazione tra le aree, quiz di esempio, selezione di prodotti, budget alimentare e calcolo della divisione di una spesa.</p><h2>In sviluppo</h2><p>Account, salvataggio dei dati, collegamento al catalogo SMLQUIZ, integrazione delle funzioni PrezzoSpesa, dati verificati sulle offerte e gestione reale dei gruppi di coinquilini.</p><h2>Importante</h2><p>Prezzi, date d'esame, nomi, importi e disponibilità mostrati nella preview sono dati illustrativi: non sono offerte in tempo reale né dati di utenti reali.</p></div></main>;
+  return (
+    <main className="legal-page">
+      <div>
+        <p>TRASPARENZA</p>
+        <h1>Sicurezza e stato del servizio</h1>
+        <p>
+          Samuel contiene funzioni operative che salvano dati nel cloud. Non è
+          corretto descrivere l'intero servizio come una semplice anteprima
+          dimostrativa: alcune aree sono collegate a database e account reali,
+          mentre altre sono ancora in preparazione.
+        </p>
+
+        <h2>Accesso a Casa organizzata</h2>
+        <p>
+          Questa modalità utilizza un codice casuale della casa e una password
+          comune. La password viene conservata nel database in forma hash. Tutti
+          i membri condividono le stesse credenziali di accesso: i nomi inseriti
+          nel gruppo servono a organizzare attività e turni, ma non costituiscono
+          una verifica dell'identità personale.
+        </p>
+
+        <h2>Casa e coinquilini e Samuel Finance</h2>
+        <p>
+          Queste aree utilizzano account personali. L'accesso ai dati condivisi
+          dipende dall'appartenenza al relativo gruppo e dai permessi configurati
+          nel database. Non inserire password bancarie, codici di carte o
+          credenziali di altri servizi: Samuel non ne ha bisogno.
+        </p>
+
+        <h2>Dati e sincronizzazione</h2>
+        <p>
+          Spese, scontrini, movimenti e informazioni dei gruppi possono essere
+          salvati sui servizi cloud utilizzati dall'applicazione. Le funzioni
+          condivise aggiornano i dati tra dispositivi; la frequenza di
+          aggiornamento può variare in base alla sezione e alla connessione.
+        </p>
+
+        <h2>Funzioni in preparazione</h2>
+        <p>
+          Il collegamento del catalogo dei quiz universitari è ancora in
+          preparazione. Le aree non ancora collegate a una fonte reale non devono
+          essere considerate servizi attivi o dati verificati.
+        </p>
+
+        <h2>Limiti attuali</h2>
+        <p>
+          Il piano completo di backup e ripristino, le procedure di cancellazione
+          dei dati e il canale dedicato per la segnalazione di vulnerabilità
+          devono essere verificati e formalizzati prima del lancio pubblico.
+          Anche la documentazione sulla privacy è ancora provvisoria.
+        </p>
+      </div>
+    </main>
+  );
 }
