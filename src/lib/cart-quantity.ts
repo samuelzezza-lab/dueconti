@@ -109,7 +109,8 @@ export function priceOf(item: Offer): number | null {
 }
 export function unitPriceOf(item: Offer, pack: Pack): { price: number; label: string } | null {
   const raw = value(item, ["unit_price_eur", "unit_price", "price_per_unit"]);
-  const explicit = numberValue(raw);
+  const leadingPrice = raw.match(/^\\s*(?:€\\s*)?(\\d+(?:[,.]\\d+)?)/);
+  const explicit = numberValue(leadingPrice?.[1] ?? raw);
   const unitField = value(item, ["unit_price_per", "unit", "unit_of_measure"]);
   const rawUnit = (unitField || raw.replace(/^[^0-9]*[0-9]+(?:[,.][0-9]+)?\s*/, "")).toLowerCase();
   if (explicit !== null) {
