@@ -154,7 +154,7 @@ Deno.serve(async (req: Request) => {
     }
     return json({ data }, 200, origin);
   } catch (error) {
-    console.error("[samuel-home-access] request failed", error instanceof Error ? error.message : "unknown");
+    console.error("[samuel-home-access] request failed");
     return json({ error: "Servizio casa temporaneamente non disponibile." }, 503, origin);
   }
 });
