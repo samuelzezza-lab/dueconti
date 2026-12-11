@@ -552,7 +552,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
               <div><span className={styles.examBrand}>SAMUEL <i>·</i> ESAME</span><strong>{selectedSubject?.nome}</strong></div>
               <button type="button" onClick={backToCatalog}>Esci dal quiz ✕</button>
             </div>
-            {quizError && <div className={styles.error} role="alert"><p>{quizError}</p><button type="button" onClick={() => { setQuizError(""); void markAttemptComplete(answers).catch(error => setQuizError(error instanceof Error ? error.message : "Consegna non riuscita.")); }}>Riprova consegna</button></div>}
+            {quizError && <div className={styles.error} role="alert"><p>{quizError}</p><button type="button" disabled={quizLoading} onClick={() => { if (quizLoading) return; setQuizLoading(true); setQuizError(""); void markAttemptComplete(answers).catch(error => setQuizError(error instanceof Error ? error.message : "Consegna non riuscita.")).finally(() => setQuizLoading(false)); }}>{quizLoading ? "Consegna…" : "Riprova consegna"}</button></div>}
             <div className={styles.examMeta}><span>DOMANDA {questionIndex + 1} <i>/</i> {questions.length}</span><span className={secondsLeft <= 60 ? styles.timerWarning : styles.timer}>TEMPO {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}</span></div>
             <div className={styles.progressTrack}><span style={{ width: `${((questionIndex + 1) / questions.length) * 100}%` }} /></div>
             <div className={styles.examQuestion}>
@@ -567,7 +567,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
                 ))}
               </div>
             </div>
-            <div className={styles.examFooter}><button type="button" className={styles.backQuestionButton} onClick={previousQuestion} disabled={questionIndex === 0 || quizLoading}>← Indietro</button><span>{selectedAnswer ? "Risposta selezionata" : "Puoi saltare e tornare dopo"}</span><button type="button" className={styles.startButton} onClick={nextQuestion} disabled={quizLoading}>{quizLoading ? "Consegna…" : {questionIndex + 1 === questions.length ? "Consegna e correggi" : "Prossima"} <span>→</span></button></div>
+            <div className={styles.examFooter}><button type="button" className={styles.backQuestionButton} onClick={previousQuestion} disabled={questionIndex === 0 || quizLoading}>← Indietro</button><span>{selectedAnswer ? "Risposta selezionata" : "Puoi saltare e tornare dopo"}</span><button type="button" className={styles.startButton} onClick={nextQuestion} disabled={quizLoading}>{quizLoading ? "Consegna…" : questionIndex + 1 === questions.length ? "Consegna e correggi" : "Prossima"} <span>→</span></button></div>
           </section>
         </div>
       )}
