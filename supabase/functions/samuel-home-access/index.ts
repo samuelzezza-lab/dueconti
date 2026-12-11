@@ -34,6 +34,7 @@ const json = (body: unknown, status = 200, origin?: string | null) => {
   }
   return new Response(JSON.stringify(body), { status, headers });
 };
+const timedFetch: typeof fetch = (input, init = {}) => fetch(input, { ...init, signal: AbortSignal.timeout(12000) });
 const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 async function sha256(value: string) {
   return hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))));
@@ -104,8 +105,13 @@ Deno.serve(async (req: Request) => {
   const serviceKey = defaultKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !serviceKey) return json({ error: "Servizio casa temporaneamente non disponibile." }, 503, origin);
 
+  if (Number(req.headers.get("content-length") || 0) > 16 * 1024) return json({ error: "Richiesta troppo grande." }, 413, origin);
   let body: Record<string, unknown>;
-  try { body = await req.json(); }
+  try {
+    const raw = await req.text();
+    if (new TextEncoder().encode(raw).byteLength > 16 * 1024) return json({ error: "Richiesta troppo grande." }, 413, origin);
+    body = raw ? JSON.parse(raw) : {};
+  }
   catch { return json({ error: "Richiesta non valida." }, 400, origin); }
 
   const rpc = typeof body.rpc === "string" ? body.rpc : "";
@@ -114,7 +120,7 @@ Deno.serve(async (req: Request) => {
   const validation = validateArgs(rpc, args);
   if (validation) return json({ error: validation }, 400, origin);
 
-  const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: timedFetch } });
   const ip = req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   const ipHash = await sha256(serviceKey + ":ip:" + ip);
   const codeHash = typeof args.p_code === "string" ? await sha256(serviceKey + ":home:" + args.p_code.trim().toUpperCase()) : "";
