@@ -72,6 +72,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
   const [quizError, setQuizError] = useState("");
   const [finished, setFinished] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(7 * 60);
+  const [pendingAutoStart, setPendingAutoStart] = useState(false);
 
   useEffect(() => {
     if (!examMode && !reviewMode) return;
@@ -131,6 +132,21 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
         if (!active) return;
         setFaculties(facultyRows);
         setSubjects(subjectRows);
+        if (!examMode && !reviewMode) {
+          try {
+            const pendingId = sessionStorage.getItem("samuel-next-quiz-subject");
+            if (pendingId) {
+              const pending = subjectRows.find(subject => subject.id === pendingId);
+              if (pending) {
+                setSelectedSubject(pending);
+                setQuery(pending.nome);
+                setSearchOpen(false);
+                setPendingAutoStart(true);
+              }
+              sessionStorage.removeItem("samuel-next-quiz-subject");
+            }
+          } catch {}
+        }
       } catch {
         if (active) setCatalogError("Non riesco a caricare il catalogo. Riprova tra poco.");
       } finally {
@@ -159,6 +175,12 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
       return matchesText && matchesFaculty && matchesYear;
     }).slice(0, 12);
   }, [subjects, query, facultyFilter, yearFilter, facultyNames]);
+
+  useEffect(() => {
+    if (!pendingAutoStart || !selectedSubject || quizLoading) return;
+    setPendingAutoStart(false);
+    void startQuiz();
+  }, [pendingAutoStart, selectedSubject, quizLoading]);
 
   const currentQuestion = questions[questionIndex];
   const currentOptions = currentQuestion ? getOptions(currentQuestion.opzioni) : [];
@@ -396,7 +418,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
               })}
             </div>
             <div className={styles.examFooter}><span>Correzione completata.</span><button type="button" className={styles.startButton} onClick={backToCatalog}>Torna alle materie <span>→</span></button></div>
-            <button type="button" className={styles.retryButton} onClick={() => { try { sessionStorage.removeItem("samuel-university-exam-v1"); } catch {} window.location.assign("/?section=Quiz%20universitari"); }}>Esegui un altro quiz · domande nuove ↗</button>
+            <button type="button" className={styles.retryButton} onClick={() => { try { sessionStorage.setItem("samuel-next-quiz-subject", selectedSubject?.id || ""); sessionStorage.removeItem("samuel-university-exam-v1"); } catch {} window.location.assign("/?section=Quiz%20universitari"); }}>Esegui un altro quiz · domande nuove ↗</button>
           </section>
         </div>
       )}
