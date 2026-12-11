@@ -60,6 +60,9 @@ export default function TerminiPage() {
           Le credenziali non devono essere riutilizzate su altri servizi.
         </p>
         <p>
+          Puoi iniziare in modalità ospite per 7 giorni senza creare un account. L’accesso ospite consente di utilizzare le funzioni pubbliche e gli strumenti che non richiedono sincronizzazione personale. Per salvare e sincronizzare dati finanziari, partecipare a una casa condivisa, avviare quiz o utilizzare le flashcard è necessario un account tramite email o Google, quando disponibile. I dati dell’ospite non vengono sincronizzati tra dispositivi.
+        </p>
+        <p>
           Le informazioni inserite in uno spazio condiviso possono essere
           visibili agli altri membri autorizzati dello stesso spazio. Non
           inserire password bancarie, codici di carte o credenziali di servizi
