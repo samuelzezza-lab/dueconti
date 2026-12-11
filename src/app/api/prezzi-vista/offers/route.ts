@@ -52,47 +52,53 @@ export async function GET(request: NextRequest) {
     const upstream = await fetch(target.toString(), {
       method: "GET",
       headers: { Accept: "application/json" },
-      cache: "no-store",
-      redirect: "manual",
+      next: { revalidate: 60 },
+      redirect: "follow",
       signal: AbortSignal.timeout(20_000),
     });
 
-    const raw = await upstream.text();
-    if (upstream.status >= 300 && upstream.status < 400) {
-      
-      return jsonError("Il servizio delle offerte ha reindirizzato la richiesta. Riprova tra poco.", 502, {
-        upstreamStatus: upstream.status,
-      });
+    // Segui i redirect canonici del provider: il blocco manuale trasformava
+    // qualunque 301/302 legittimo in un errore per entrambe le funzioni del sito.
+    if (new URL(upstream.url).hostname !== "www.prezzinvista.it") {
+      return jsonError("Il servizio delle offerte ha restituito un indirizzo non valido.", 502);
     }
 
+    const raw = await upstream.text();
     let data: unknown;
     try {
       data = JSON.parse(raw) as unknown;
     } catch {
-      
       return jsonError("Il servizio delle offerte ha risposto con un contenuto non valido. Riprova tra poco.", 502, {
         upstreamStatus: upstream.status,
       });
     }
 
     if (!upstream.ok) {
-      
-      return jsonError("Le offerte non sono disponibili in questo momento.", upstream.status === 429 ? 503 : 502, {
-        upstreamStatus: upstream.status,
-      });
+      const status = upstream.status === 429 ? 503 : 502;
+      return jsonError(
+        upstream.status === 429
+          ? "Il servizio delle offerte sta ricevendo troppe richieste. Attendi qualche secondo e riprova."
+          : "Il servizio delle offerte non è momentaneamente disponibile.",
+        status,
+        { upstreamStatus: upstream.status },
+      );
     }
 
-    // L'API può rispondere con JSON anche quando il server non dichiara
-    // application/json: conta il contenuto effettivo, non l'header MIME.
-    if (!data || typeof data !== "object" || !Array.isArray((data as Record<string, unknown>).offers)) {
-      
+    // Mantieni compatibilità con le forme documentate e con eventuali alias
+    // del provider: il client supporta già offers, items, results e data.
+    const record = data && typeof data === "object" ? data as Record<string, unknown> : null;
+    const offers = Array.isArray(data) ? data : record
+      ? [record.offers, record.items, record.results, record.data].find(Array.isArray)
+      : null;
+    if (!offers) {
       return jsonError("La risposta delle offerte non contiene un elenco valido. Riprova tra poco.", 502, {
         upstreamStatus: upstream.status,
       });
     }
 
-    return NextResponse.json(data, {
-      headers: { "Cache-Control": "public, s-maxage=120, stale-while-revalidate=300" },
+    const normalized = Array.isArray(data) ? { offers: data } : { ...record, offers };
+    return NextResponse.json(normalized, {
+      headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=180" },
     });
   } catch (error) {
     
