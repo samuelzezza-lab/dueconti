@@ -212,7 +212,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
     setQuizError("");
     try {
       const currentSession = readSamuelSession();
-      let session = null;
+      let session: ReturnType<typeof readSamuelSession> = null;
       try { session = currentSession ? await refreshSamuelSession(currentSession) : null; }
       catch { throw new Error("Sessione scaduta. Accedi di nuovo al tuo account."); }
       if (!session?.access_token) {
