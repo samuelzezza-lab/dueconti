@@ -38,10 +38,14 @@ export async function GET(request: NextRequest) {
   }
 
   const target = new URL(OFFERS_ENDPOINT);
-  if (city && city.toLocaleLowerCase("it-IT") !== "italia") target.searchParams.set("city", city);
+  // Prezzi in Vista accetta il comune oppure le coordinate, non entrambi.
+  // Se il browser ha le coordinate del comune selezionato, usa quelle per
+  // calcolare le insegne e le offerte nel raggio richiesto; altrimenti usa il nome.
   if (hasCoordinates) {
     target.searchParams.set("latitude", String(latitude!));
     target.searchParams.set("longitude", String(longitude!));
+  } else if (city && city.toLocaleLowerCase("it-IT") !== "italia") {
+    target.searchParams.set("city", city);
   }
   target.searchParams.set("radius_km", String(radius));
   target.searchParams.set("limit", String(limit));
@@ -59,7 +63,7 @@ export async function GET(request: NextRequest) {
 
     // Segui i redirect canonici del provider: il blocco manuale trasformava
     // qualunque 301/302 legittimo in un errore per entrambe le funzioni del sito.
-    if (new URL(upstream.url).hostname !== "www.prezzinvista.it") {
+    if (!["www.prezzinvista.it", "prezzinvista.it"].includes(new URL(upstream.url).hostname)) {
       return jsonError("Il servizio delle offerte ha restituito un indirizzo non valido.", 502);
     }
 
