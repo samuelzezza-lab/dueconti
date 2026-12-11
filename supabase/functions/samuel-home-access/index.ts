@@ -5,7 +5,6 @@ type Args = Record<string, unknown>;
 const allowedOrigins = new Set([
   "https://prezzospesa.it",
   "https://www.prezzospesa.it",
-  "http://localhost:3000",
 ]);
 const rpcNames = new Set([
   "samuel_home_create",
