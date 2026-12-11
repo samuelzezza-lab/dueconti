@@ -133,7 +133,7 @@ export default function UserAccount() {
     <section className="samuel-account-card">
       <div className="samuel-account-identity"><div className="samuel-account-avatar">{(name || session.user.email || "S").slice(0,1).toUpperCase()}</div><div><b>{name || "Il tuo account"}</b><span>{session.user.email}</span></div></div>
       <form className="samuel-auth-form" onSubmit={saveProfile}><label>Nome visualizzato<input value={name} onChange={e => setName(e.target.value)} minLength={2} maxLength={60} required placeholder="Il tuo nome"/></label><button className="samuel-auth-submit" disabled={busy}>Salva profilo</button></form>
-      <div className="samuel-account-links"><a href="/?section=Finanze">Le mie finanze <span>↗</span></a><a href="/?section=Coinquilini">Coinquilini <span>↗</span></a></div>
+      <div className="samuel-account-links"><a href="/app?section=Finanze">Le mie finanze <span>↗</span></a><a href="/app?section=Coinquilini">Coinquilini <span>↗</span></a></div>
     </section>
     <section className="samuel-account-card"><div className="samuel-auth-kicker">SICUREZZA</div><h2>{recoveryMode ? "Scegli una nuova password" : "Cambia password"}</h2><form className="samuel-auth-form" onSubmit={savePassword}><label>Nuova password<input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} minLength={10} required autoComplete="new-password" placeholder="Almeno 10 caratteri"/></label><button className="samuel-auth-submit" disabled={busy}>Aggiorna password</button></form></section>
     {error && <p className="samuel-auth-error" role="alert">{error}</p>}
