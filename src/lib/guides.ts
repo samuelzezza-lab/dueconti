@@ -489,275 +489,365 @@ export function getGuideSources(guide: Guide): GuideSource[] {
 
 export type GuideExtra = { example: string; checklist: string[] };
 const guideExtras: Record<string, GuideExtra> = {
-  "fare-un-budget-mensile": [
-    "Se entrano 1.400 € netti e le spese ricorrenti sono 850 €, non significa che restino 550 € tutti disponibili: da quel margine vanno ancora tolte spesa, trasporti, spese annuali accantonate e imprevisti.",
-    "Usa entrate nette e abbastanza stabili, non entrate ipotetiche.",
-    "Trasforma le spese annuali in una quota mensile.",
-    "Confronta il budget con gli importi effettivi ogni fine mese."
-  ],
-  "spesa-settimanale": [
-    "Prima di comprare altri ingredienti per una cena, controlla se in dispensa hai già pasta, legumi o passata. Pianificare due pasti intorno a ciò che possiedi riduce i doppioni e il rischio di lasciare scadere prodotti aperti.",
-    "Controlla frigorifero, freezer e dispensa prima di scrivere la lista.",
-    "Pianifica i pasti usando prima gli alimenti da consumare.",
-    "Acquista quantità compatibili con persone, giorni e conservazione."
-  ],
-  "prezzo-al-chilo": [
-    "Una confezione da 750 g a 2,70 € costa 3,60 €/kg (2,70 ÷ 0,75). Una confezione da 500 g a 1,95 € costa 3,90 €/kg: la prima costa di più alla cassa ma meno per chilogrammo, se qualità e caratteristiche sono comparabili.",
-    "Converti il peso in chilogrammi o il volume in litri.",
-    "Confronta peso netto e, quando pertinente, peso sgocciolato.",
-    "Controlla che prodotto, qualità e condizioni siano equivalenti."
-  ],
-  "offerte-volantino": [
-    "Un'offerta 2 pezzi a 5 € non equivale a 2,50 € per pezzo se il prezzo è riservato ai titolari di una tessera o richiede condizioni aggiuntive. Leggi la nota in piccolo prima di confrontarla.",
-    "Verifica date, negozi aderenti e quantità massime.",
-    "Calcola il costo totale richiesto per ottenere lo sconto.",
-    "Confronta prezzo unitario e prezzo abituale, non solo la percentuale."
-  ],
-  "lista-della-spesa": [
-    "Scrivere «latte» è meno utile di «1 confezione da 1 L»: la quantità riduce gli acquisti impulsivi e rende più semplice confrontare i formati. Per i prodotti freschi, annota anche quando pensi di utilizzarli.",
-    "Scrivi quantità e formato, non soltanto il nome del prodotto.",
-    "Raggruppa la lista per reparto o percorso nel negozio.",
-    "Segna ciò che hai già in casa per evitare doppioni."
-  ],
-  "spese-coinquilini": [
-    "Se una spesa comune da 48 € riguarda quattro persone, la quota è 12 € ciascuno soltanto se tutti partecipano in parti uguali. Se un acquisto è personale, concordate prima una ripartizione diversa e annotate il motivo.",
-    "Definite quali categorie sono davvero condivise.",
-    "Registrate data, importo, pagante e partecipanti.",
-    "Correggete gli errori senza creare movimenti duplicati."
-  ],
-  "ripartire-bollette": [
-    "Una bolletta di 120 € può comprendere consumi comuni e componenti fisse. Dividere tutto in parti uguali è semplice, ma non sempre riflette un accordo basato sui giorni di presenza: scegliete il criterio prima del periodo di riferimento.",
-    "Concordate il criterio prima di dividere gli importi.",
-    "Distinguete quota fissa, consumi e conguagli quando indicati.",
-    "Conservate bolletta, periodo e calcolo della quota."
-  ],
-  "fondo-imprevisti": [
-    "Accantonare 10 € a settimana significa mettere da parte circa 520 € in un anno se il versamento viene mantenuto per tutte le 52 settimane. Se una settimana salta, riprendi senza indebitarti per recuperare la quota.",
-    "Scegli una cifra sostenibile anche nei mesi più stretti.",
-    "Tieni il fondo distinto dai soldi per le spese correnti.",
-    "Annota prelievi e motivo per sapere quanto resta."
-  ],
-  "spese-fisse-variabili": [
-    "L'affitto può essere fisso per contratto, mentre la bolletta può avere una quota fissa e una variabile. Un abbonamento è ricorrente ma può cambiare al rinnovo: classifica le spese in base a frequenza e possibilità di variazione.",
-    "Segna frequenza, importo e data di addebito.",
-    "Dividi le spese periodiche annuali per dodici.",
-    "Rivedi gli importi quando cambiano contratto o abitudini."
-  ],
-  "costo-piatto": [
-    "Se usi 300 g di pasta da una confezione da 1 kg pagata 1,80 €, il costo della pasta nella ricetta è 0,54 €. Aggiungi le quantità realmente utilizzate degli altri ingredienti e dividi il totale per le porzioni ottenute.",
-    "Usa il costo proporzionale alla quantità consumata.",
-    "Includi condimenti e ingredienti spesso dimenticati.",
-    "Indica separatamente l'eventuale stima dell'energia di cottura."
-  ],
-  "conservare-alimenti": [
-    "Quando rientri dalla spesa, sistema prima gli alimenti più deperibili e lascia davanti quelli da consumare prima. Se prepari una grande quantità di cibo, suddividila in contenitori puliti e segui le indicazioni ufficiali di raffreddamento e conservazione.",
-    "Rispetta temperatura e istruzioni riportate sulle confezioni.",
-    "Separa alimenti crudi e pronti al consumo.",
-    "Organizza i prodotti per vedere prima quelli più deperibili."
-  ],
-  "scadenza-tmc": [
-    "«Da consumarsi entro» è una data di scadenza legata alla sicurezza; «da consumarsi preferibilmente entro» indica il termine minimo di conservazione e riguarda la qualità nelle condizioni indicate. Non trattare le due diciture come sinonimi.",
-    "Leggi la dicitura completa, non soltanto la data.",
-    "Segui le istruzioni dopo l'apertura della confezione.",
-    "Non consumare alimenti oltre la data di scadenza."
-  ],
-  "meal-prep": [
-    "Preparare in anticipo due basi, come cereali e verdure cotte, permette di comporre pasti diversi senza cucinare tutto ogni giorno. Calcola le porzioni in base ai giorni in cui mangerai davvero a casa e congela ciò che non consumerai nei tempi indicati.",
-    "Scegli ricette che condividono alcuni ingredienti.",
-    "Prepara porzioni realistiche e contenitori adatti.",
-    "Etichetta data e contenuto e rispetta la catena del freddo."
-  ],
-  "spesa-studenti": [
-    "Con un budget settimanale di 35 €, puoi separare una quota per alimenti base, una per prodotti freschi e una piccola riserva. Prima di fissare le cifre, considera mensa, pasti fuori casa e giorni in cui torni a casa.",
-    "Parti dal denaro disponibile dopo affitto e bollette.",
-    "Confronta costo per porzione e possibilità di conservazione.",
-    "Coordina gli acquisti comuni senza confonderli con quelli personali."
-  ],
-  "risparmiare-energia-casa": [
-    "Spegnere una luce ha un effetto diverso dal ridurre l'uso di un apparecchio ad alto consumo. Per capire dove intervenire, osserva potenza, ore di utilizzo e tariffa: senza questi dati è meglio parlare di possibili risparmi, non di cifre garantite.",
-    "Individua gli apparecchi usati più a lungo.",
-    "Evita consumi in standby quando è semplice e sicuro farlo.",
-    "Confronta le letture nel tempo, tenendo conto della stagione."
-  ],
-  "leggere-bolletta-luce": [
-    "Non confrontare due bollette soltanto dal totale: possono riferirsi a periodi diversi o a consumi differenti. Controlla kWh, periodo, prezzo applicato, quote fisse, imposte e conguagli prima di attribuire una variazione al contratto.",
-    "Controlla periodo fatturato e letture effettive o stimate.",
-    "Separa consumi, quote fisse, imposte e altre voci.",
-    "Verifica le definizioni sul glossario ufficiale ARERA."
-  ],
-  "spesa-online-sicura": [
-    "Prima di pagare, controlla chi vende realmente il prodotto, i costi di consegna, le modalità di reso e l'indirizzo del servizio clienti. Il prezzo iniziale può cambiare quando vengono aggiunti trasporto, sostituzioni o importi minimi.",
-    "Verifica identità e recapiti del venditore.",
-    "Leggi consegna, resi, sostituzioni e costi aggiuntivi.",
-    "Usa metodi di pagamento e connessioni affidabili."
-  ],
-  "etichette-alimentari": [
-    "Nell'elenco ingredienti gli elementi sono riportati in ordine decrescente di peso al momento dell'impiego. Per confrontare due prodotti simili, guarda anche quantità, allergeni evidenziati e tabella nutrizionale per 100 g o 100 ml.",
-    "Controlla ingredienti e allergeni evidenziati.",
-    "Confronta la tabella per 100 g o 100 ml.",
-    "Leggi conservazione, quantità netta e informazioni obbligatorie."
-  ],
-  "spesa-stagionale": [
-    "La stagionalità può favorire disponibilità e varietà, ma il prezzo dipende anche da provenienza, raccolto, trasporto e punto vendita. Confronta prodotti della stessa qualità e non dare per scontato che ogni alimento di stagione sia sempre il più economico.",
-    "Consulta calendari di stagionalità affidabili per la tua zona.",
-    "Controlla provenienza e condizioni del prodotto.",
-    "Scegli quantità che riuscirai a consumare."
-  ],
-  "ridurre-sprechi": [
-    "Se avanzano verdure cotte, pianifica un secondo pasto prima che finiscano dimenticate in frigorifero. La conservazione deve però rispettare tempi e temperature: riutilizzare gli avanzi non significa prolungarne la sicurezza senza limiti.",
-    "Pianifica i pasti intorno ai prodotti già aperti.",
-    "Conserva e raffredda gli alimenti in modo corretto.",
-    "Congela soltanto quando il prodotto e le istruzioni lo consentono."
-  ],
-  "confrontare-supermercati": [
-    "Un negozio può avere un prezzo basso su un prodotto ma un carrello complessivo più caro. Confronta lo stesso elenco, quantità e marche equivalenti e includi eventuali costi di viaggio o consegna.",
-    "Usa lo stesso paniere e le stesse quantità.",
-    "Distingui prezzo ordinario e promozione temporanea.",
-    "Considera distanza, consegna e disponibilità effettiva."
-  ],
-  "carta-fedelta": [
-    "Uno sconto riservato ai titolari di carta può essere utile, ma verifica se il prezzo promozionale richiede registrazione, consenso marketing o acquisti minimi. Valuta il vantaggio rispetto ai dati richiesti e alle condizioni del programma.",
-    "Leggi condizioni, durata e soglie del programma.",
-    "Distingui tessera gratuita, punti e sconti immediati.",
-    "Controlla quali dati vengono raccolti e come gestire il consenso."
-  ],
-  "budget-coppia": [
-    "Una coppia può scegliere un fondo comune per affitto e bollette e mantenere separate le spese personali. Le quote possono essere uguali o proporzionali alle entrate, purché il criterio sia condiviso e aggiornato.",
-    "Definite le spese comuni e quelle personali.",
-    "Scegliete un criterio di contribuzione comprensibile.",
-    "Rivedete l'accordo quando cambiano redditi o convivenza."
-  ],
-  "abbonamenti-dimenticati": [
-    "Un servizio da 7,99 € al mese costa circa 95,88 € in dodici mesi. Prima di disdire, controlla rinnovo, periodo già pagato e procedura ufficiale: cancellare l'app dal telefono di solito non annulla l'abbonamento.",
-    "Controlla estratti conto e ricevute degli ultimi mesi.",
-    "Verifica rinnovo e procedura di disdetta del fornitore.",
-    "Conserva la conferma di cancellazione."
-  ],
-  "acquisti-impulsivi": [
-    "Se un acquisto non era nella lista, annotalo e aspetta un giorno prima di decidere, quando non si tratta di un bisogno urgente. La pausa permette di confrontare prezzo, utilità e spazio disponibile senza affidarsi soltanto allo sconto.",
-    "Distingui desiderio immediato e bisogno concreto.",
-    "Confronta il prezzo con alternative e budget.",
-    "Evita di usare lo sconto come unico motivo per comprare."
-  ],
-  "prezzi-e-inflazione": [
-    "Se un indice passa da 100 a 103, l'aumento nel periodo è del 3%. Non significa che ogni prodotto sia aumentato del 3%: il dato aggregato descrive un paniere e una metodologia statistica.",
-    "Controlla periodo e indice utilizzato.",
-    "Distingui inflazione generale e variazione di un singolo prodotto.",
-    "Consulta comunicati e note metodologiche ISTAT."
-  ],
-  "diritti-consumatore": [
-    "Per un acquisto online da un professionista, i diritti e i termini possono differire da quelli di un acquisto in negozio o da un venditore privato. Verifica la disciplina applicabile al caso e conserva ordine, condizioni e comunicazioni.",
-    "Identifica se il venditore è un professionista o un privato.",
-    "Consulta fonti ufficiali UE e MIMIT aggiornate.",
-    "Conserva contratto, ricevute e richieste inviate."
-  ],
-  "utenze-confronto": [
-    "Un'offerta con prezzo energia più basso può avere una quota fissa più alta. Per confrontare due contratti usa consumi annui comparabili, profilo e condizioni identiche, includendo tutte le componenti dichiarate nel preventivo.",
-    "Confronta offerte sul Portale Offerte ufficiale.",
-    "Verifica prezzo fisso o variabile, durata e quota fissa.",
-    "Leggi rinnovi, servizi accessori e condizioni di recesso."
-  ],
-  "traslochi-fuorisede": [
-    "Per evitare doppie spese, prepara un inventario e assegna una data a disdetta, volture, trasporto e consegna delle chiavi. Chiedi preventivi scritti e confronta cosa includono, non soltanto il prezzo finale.",
-    "Conferma date, deposito e condizioni di riconsegna.",
-    "Raccogli preventivi con servizi e costi dettagliati.",
-    "Separa spese una tantum da costi ricorrenti della nuova casa."
-  ],
-  "pulizie-casa-condivisa": [
-    "Un calendario con attività, frequenza e responsabile riduce discussioni più di un generico «teniamo pulito». Stabilite uno standard minimo e una procedura per scambiare i turni, senza trasformare ogni dimenticanza in un conflitto.",
-    "Elencate attività e frequenza realistica.",
-    "Ruotate i compiti più sgraditi in modo trasparente.",
-    "Concordate come segnalare e recuperare un turno saltato."
-  ],
-  "privacy-spese-condivise": [
-    "Nel registro comune è spesso sufficiente indicare «spesa alimentare» e importo, senza fotografare documenti che mostrano dati personali non necessari. Condividete credenziali soltanto con chi deve accedere e non riutilizzate password personali.",
-    "Inserite soltanto i dati necessari alla gestione comune.",
-    "Non pubblicate codici, documenti o dettagli bancari personali.",
-    "Usate password uniche e chiedete la rimozione dei dati non più necessari."
-  ],
-  "come-leggere-scontrino": [
-    "Dopo la spesa, confronta quantità e prezzi con lo scontrino e controlla che gli sconti promessi siano stati applicati. Se trovi una differenza, conserva lo scontrino e chiedi chiarimenti al punto vendita.",
-    "Controlla quantità, prezzo unitario e totale.",
-    "Verifica sconti, promozioni e articoli duplicati.",
-    "Conserva lo scontrino se devi chiedere una rettifica."
-  ],
-  "spesa-per-famiglie": [
-    "Pianificare il menu su cinque o sei pasti principali e lasciare margine per gli imprevisti può essere più realistico di una lista rigida di sette giorni. Considera porzioni, preferenze e prodotti che tutti consumano davvero.",
-    "Parti da numero di persone e pasti a casa.",
-    "Scegli formati convenienti soltanto se li consumi in tempo.",
-    "Prevedi alternative per imprevisti e avanzi."
-  ],
-  "metodo-prezzi-trasparenti": [
-    "Un confronto serio mostra quando il dato è stato rilevato, in quale negozio, per quale formato e a quali condizioni. Se una di queste informazioni manca, il sito deve segnalarlo e non presentare il risultato come un prezzo certo e universale.",
-    "Cerca fonte, data e punto vendita per ogni prezzo.",
-    "Controlla formato e unità prima del confronto.",
-    "Diffida di classifiche senza metodo o dati verificabili."
-  ],
-  "pianificare-spese-annuali": [
-    "Se una spesa annuale prevista è di 360 €, accantonare 30 € al mese la rende più gestibile. Se la scadenza è vicina, il piano va adattato al tempo disponibile senza considerare già risparmiato denaro che non è stato messo da parte.",
-    "Elenca ricorrenze, scadenze e importi stimati.",
-    "Dividi ogni importo per i mesi disponibili.",
-    "Aggiorna il fondo quando ricevi la cifra effettiva."
-  ],
-  "fonti-dati-prezzi": [
-    "Un prezzo senza data non permette di capire se la promozione sia ancora valida. Una statistica nazionale non prova il prezzo di un negozio specifico: ogni fonte risponde a una domanda diversa e deve essere presentata con il proprio ambito.",
-    "Indica chi ha pubblicato il dato e quando.",
-    "Distingui fonte primaria, aggregatore e stima.",
-    "Collega il documento originale quando è disponibile."
-  ],
-  "organizzare-dispensa": [
-    "Raggruppare pasta, riso, legumi e conserve per categoria aiuta a vedere le quantità già presenti. Metti davanti i prodotti più vecchi e controlla integrità e istruzioni di conservazione prima di riutilizzarli.",
-    "Raggruppa per categoria e frequenza d'uso.",
-    "Usa prima i prodotti acquistati da più tempo, se integri e sicuri.",
-    "Annota ciò che manca prima della prossima spesa."
-  ],
-  "spese-condominiali": [
-    "Un rendiconto condominiale può includere spese ordinarie, interventi straordinari e conguagli. Prima di stimare il costo mensile, controlla il criterio di ripartizione e il periodo a cui si riferisce ogni voce.",
-    "Separa rate ordinarie e spese straordinarie.",
-    "Controlla ripartizione e documenti dell'amministratore.",
-    "Accantona una quota prudente per scadenze note."
-  ],
-  "risparmiare-senza-rinunce": [
-    "Ridurre un abbonamento che non usi può essere meno pesante che tagliare una spesa necessaria. Parti da una settimana di osservazione e scegli un cambiamento concreto, misurabile e sostenibile invece di eliminare tutto insieme.",
-    "Individua spese poco utilizzate o doppie.",
-    "Proteggi prima casa, alimentazione, salute e trasporti necessari.",
-    "Misura il risultato dopo un mese e correggi il piano."
-  ],
-  "preparare-trasloco-spese": [
-    "Oltre a deposito e primo canone, considera trasporto, eventuali utenze, arredi essenziali, pulizie e costi amministrativi. Chiedi quali somme sono rimborsabili e quali condizioni si applicano alla restituzione del deposito.",
-    "Prepara un elenco di costi iniziali e ricorrenti.",
-    "Verifica contratto, deposito e verbale di consegna.",
-    "Conserva ricevute e accordi scritti."
-  ],
-  "usare-i-dati-di-spesa": [
-    "Se per tre mesi spendi più del previsto nella stessa categoria, confronta prima le spese effettive e gli eventi del periodo. Una media può indicare una tendenza, ma non spiega da sola perché sia cambiata.",
-    "Raggruppa movimenti in categorie coerenti.",
-    "Confronta periodi della stessa durata.",
-    "Cerca cause concrete prima di modificare il budget."
-  ],
-  "fonti-istituzionali-famiglie": [
-    "Per una questione sui prezzi consulta i dati ISTAT; per una bolletta verifica ARERA; per diritti di acquisto usa MIMIT e Your Europe. La fonte più autorevole è quella competente per lo specifico argomento.",
-    "Scegli l'ente competente per la domanda.",
-    "Controlla data, ambito e versione del documento.",
-    "Conserva il link alla fonte primaria."
-  ],
-  "acquisti-responsabili-online": [
-    "Un negozio con prezzi molto bassi ma senza identità del venditore, condizioni di reso o recapiti verificabili presenta un rischio. Cerca i dati del venditore e leggi le condizioni prima di inserire informazioni di pagamento.",
-    "Controlla identità, indirizzo e contatti del venditore.",
-    "Leggi consegna, recesso, garanzia e rimborsi.",
-    "Non fidarti soltanto di recensioni o badge grafici."
-  ],
-  "condividere-acquisti-casa": [
-    "Per carta igienica e detersivo potete creare una piccola cassa comune; per shampoo o alimenti personali è più chiaro mantenere acquisti separati. La regola funziona se tutti sanno cosa viene rimborsato e come.",
-    "Definite quali prodotti sono comuni e quali personali.",
-    "Stabilite un budget e chi effettua l'acquisto.",
-    "Conservate importo e ricevuta per i rimborsi."
-  ],
-  "cambiare-fornitore-utenze": [
-    "Prima di accettare una nuova offerta confronta il costo annuo stimato con il tuo consumo reale e controlla quando scade il prezzo promozionale. Verifica anche servizi accessori e modalità di rinnovo.",
-    "Recupera consumi e condizioni del contratto attuale.",
-    "Confronta il costo annuo complessivo, non una sola componente.",
-    "Leggi durata, rinnovo, recesso e comunicazioni del fornitore."
-  ]
-};
+  "fare-un-budget-mensile": {
+    "example": "Se entrano 1.400 € netti e le spese ricorrenti sono 850 €, non significa che restino 550 € tutti disponibili: da quel margine vanno ancora tolte spesa, trasporti, spese annuali accantonate e imprevisti.",
+    "checklist": [
+      "Usa entrate nette e abbastanza stabili, non entrate ipotetiche.",
+      "Trasforma le spese annuali in una quota mensile.",
+      "Confronta il budget con gli importi effettivi ogni fine mese."
+    ]
+  },
+  "spesa-settimanale": {
+    "example": "Prima di comprare altri ingredienti per una cena, controlla se in dispensa hai già pasta, legumi o passata. Pianificare due pasti intorno a ciò che possiedi riduce i doppioni e il rischio di lasciare scadere prodotti aperti.",
+    "checklist": [
+      "Controlla frigorifero, freezer e dispensa prima di scrivere la lista.",
+      "Pianifica i pasti usando prima gli alimenti da consumare.",
+      "Acquista quantità compatibili con persone, giorni e conservazione."
+    ]
+  },
+  "prezzo-al-chilo": {
+    "example": "Una confezione da 750 g a 2,70 € costa 3,60 €/kg (2,70 ÷ 0,75). Una confezione da 500 g a 1,95 € costa 3,90 €/kg: la prima costa di più alla cassa ma meno per chilogrammo, se qualità e caratteristiche sono comparabili.",
+    "checklist": [
+      "Converti il peso in chilogrammi o il volume in litri.",
+      "Confronta peso netto e, quando pertinente, peso sgocciolato.",
+      "Controlla che prodotto, qualità e condizioni siano equivalenti."
+    ]
+  },
+  "offerte-volantino": {
+    "example": "Un'offerta 2 pezzi a 5 € non equivale a 2,50 € per pezzo se il prezzo è riservato ai titolari di una tessera o richiede condizioni aggiuntive. Leggi la nota in piccolo prima di confrontarla.",
+    "checklist": [
+      "Verifica date, negozi aderenti e quantità massime.",
+      "Calcola il costo totale richiesto per ottenere lo sconto.",
+      "Confronta prezzo unitario e prezzo abituale, non solo la percentuale."
+    ]
+  },
+  "lista-della-spesa": {
+    "example": "Scrivere «latte» è meno utile di «1 confezione da 1 L»: la quantità riduce gli acquisti impulsivi e rende più semplice confrontare i formati. Per i prodotti freschi, annota anche quando pensi di utilizzarli.",
+    "checklist": [
+      "Scrivi quantità e formato, non soltanto il nome del prodotto.",
+      "Raggruppa la lista per reparto o percorso nel negozio.",
+      "Segna ciò che hai già in casa per evitare doppioni."
+    ]
+  },
+  "spese-coinquilini": {
+    "example": "Se una spesa comune da 48 € riguarda quattro persone, la quota è 12 € ciascuno soltanto se tutti partecipano in parti uguali. Se un acquisto è personale, concordate prima una ripartizione diversa e annotate il motivo.",
+    "checklist": [
+      "Definite quali categorie sono davvero condivise.",
+      "Registrate data, importo, pagante e partecipanti.",
+      "Correggete gli errori senza creare movimenti duplicati."
+    ]
+  },
+  "ripartire-bollette": {
+    "example": "Una bolletta di 120 € può comprendere consumi comuni e componenti fisse. Dividere tutto in parti uguali è semplice, ma non sempre riflette un accordo basato sui giorni di presenza: scegliete il criterio prima del periodo di riferimento.",
+    "checklist": [
+      "Concordate il criterio prima di dividere gli importi.",
+      "Distinguete quota fissa, consumi e conguagli quando indicati.",
+      "Conservate bolletta, periodo e calcolo della quota."
+    ]
+  },
+  "fondo-imprevisti": {
+    "example": "Accantonare 10 € a settimana significa mettere da parte circa 520 € in un anno se il versamento viene mantenuto per tutte le 52 settimane. Se una settimana salta, riprendi senza indebitarti per recuperare la quota.",
+    "checklist": [
+      "Scegli una cifra sostenibile anche nei mesi più stretti.",
+      "Tieni il fondo distinto dai soldi per le spese correnti.",
+      "Annota prelievi e motivo per sapere quanto resta."
+    ]
+  },
+  "spese-fisse-variabili": {
+    "example": "L'affitto può essere fisso per contratto, mentre la bolletta può avere una quota fissa e una variabile. Un abbonamento è ricorrente ma può cambiare al rinnovo: classifica le spese in base a frequenza e possibilità di variazione.",
+    "checklist": [
+      "Segna frequenza, importo e data di addebito.",
+      "Dividi le spese periodiche annuali per dodici.",
+      "Rivedi gli importi quando cambiano contratto o abitudini."
+    ]
+  },
+  "costo-piatto": {
+    "example": "Se usi 300 g di pasta da una confezione da 1 kg pagata 1,80 €, il costo della pasta nella ricetta è 0,54 €. Aggiungi le quantità realmente utilizzate degli altri ingredienti e dividi il totale per le porzioni ottenute.",
+    "checklist": [
+      "Usa il costo proporzionale alla quantità consumata.",
+      "Includi condimenti e ingredienti spesso dimenticati.",
+      "Indica separatamente l'eventuale stima dell'energia di cottura."
+    ]
+  },
+  "conservare-alimenti": {
+    "example": "Quando rientri dalla spesa, sistema prima gli alimenti più deperibili e lascia davanti quelli da consumare prima. Se prepari una grande quantità di cibo, suddividila in contenitori puliti e segui le indicazioni ufficiali di raffreddamento e conservazione.",
+    "checklist": [
+      "Rispetta temperatura e istruzioni riportate sulle confezioni.",
+      "Separa alimenti crudi e pronti al consumo.",
+      "Organizza i prodotti per vedere prima quelli più deperibili."
+    ]
+  },
+  "scadenza-tmc": {
+    "example": "«Da consumarsi entro» è una data di scadenza legata alla sicurezza; «da consumarsi preferibilmente entro» indica il termine minimo di conservazione e riguarda la qualità nelle condizioni indicate. Non trattare le due diciture come sinonimi.",
+    "checklist": [
+      "Leggi la dicitura completa, non soltanto la data.",
+      "Segui le istruzioni dopo l'apertura della confezione.",
+      "Non consumare alimenti oltre la data di scadenza."
+    ]
+  },
+  "meal-prep": {
+    "example": "Preparare in anticipo due basi, come cereali e verdure cotte, permette di comporre pasti diversi senza cucinare tutto ogni giorno. Calcola le porzioni in base ai giorni in cui mangerai davvero a casa e congela ciò che non consumerai nei tempi indicati.",
+    "checklist": [
+      "Scegli ricette che condividono alcuni ingredienti.",
+      "Prepara porzioni realistiche e contenitori adatti.",
+      "Etichetta data e contenuto e rispetta la catena del freddo."
+    ]
+  },
+  "spesa-studenti": {
+    "example": "Con un budget settimanale di 35 €, puoi separare una quota per alimenti base, una per prodotti freschi e una piccola riserva. Prima di fissare le cifre, considera mensa, pasti fuori casa e giorni in cui torni a casa.",
+    "checklist": [
+      "Parti dal denaro disponibile dopo affitto e bollette.",
+      "Confronta costo per porzione e possibilità di conservazione.",
+      "Coordina gli acquisti comuni senza confonderli con quelli personali."
+    ]
+  },
+  "risparmiare-energia-casa": {
+    "example": "Spegnere una luce ha un effetto diverso dal ridurre l'uso di un apparecchio ad alto consumo. Per capire dove intervenire, osserva potenza, ore di utilizzo e tariffa: senza questi dati è meglio parlare di possibili risparmi, non di cifre garantite.",
+    "checklist": [
+      "Individua gli apparecchi usati più a lungo.",
+      "Evita consumi in standby quando è semplice e sicuro farlo.",
+      "Confronta le letture nel tempo, tenendo conto della stagione."
+    ]
+  },
+  "leggere-bolletta-luce": {
+    "example": "Non confrontare due bollette soltanto dal totale: possono riferirsi a periodi diversi o a consumi differenti. Controlla kWh, periodo, prezzo applicato, quote fisse, imposte e conguagli prima di attribuire una variazione al contratto.",
+    "checklist": [
+      "Controlla periodo fatturato e letture effettive o stimate.",
+      "Separa consumi, quote fisse, imposte e altre voci.",
+      "Verifica le definizioni sul glossario ufficiale ARERA."
+    ]
+  },
+  "spesa-online-sicura": {
+    "example": "Prima di pagare, controlla chi vende realmente il prodotto, i costi di consegna, le modalità di reso e l'indirizzo del servizio clienti. Il prezzo iniziale può cambiare quando vengono aggiunti trasporto, sostituzioni o importi minimi.",
+    "checklist": [
+      "Verifica identità e recapiti del venditore.",
+      "Leggi consegna, resi, sostituzioni e costi aggiuntivi.",
+      "Usa metodi di pagamento e connessioni affidabili."
+    ]
+  },
+  "etichette-alimentari": {
+    "example": "Nell'elenco ingredienti gli elementi sono riportati in ordine decrescente di peso al momento dell'impiego. Per confrontare due prodotti simili, guarda anche quantità, allergeni evidenziati e tabella nutrizionale per 100 g o 100 ml.",
+    "checklist": [
+      "Controlla ingredienti e allergeni evidenziati.",
+      "Confronta la tabella per 100 g o 100 ml.",
+      "Leggi conservazione, quantità netta e informazioni obbligatorie."
+    ]
+  },
+  "spesa-stagionale": {
+    "example": "La stagionalità può favorire disponibilità e varietà, ma il prezzo dipende anche da provenienza, raccolto, trasporto e punto vendita. Confronta prodotti della stessa qualità e non dare per scontato che ogni alimento di stagione sia sempre il più economico.",
+    "checklist": [
+      "Consulta calendari di stagionalità affidabili per la tua zona.",
+      "Controlla provenienza e condizioni del prodotto.",
+      "Scegli quantità che riuscirai a consumare."
+    ]
+  },
+  "ridurre-sprechi": {
+    "example": "Se avanzano verdure cotte, pianifica un secondo pasto prima che finiscano dimenticate in frigorifero. La conservazione deve però rispettare tempi e temperature: riutilizzare gli avanzi non significa prolungarne la sicurezza senza limiti.",
+    "checklist": [
+      "Pianifica i pasti intorno ai prodotti già aperti.",
+      "Conserva e raffredda gli alimenti in modo corretto.",
+      "Congela soltanto quando il prodotto e le istruzioni lo consentono."
+    ]
+  },
+  "confrontare-supermercati": {
+    "example": "Un negozio può avere un prezzo basso su un prodotto ma un carrello complessivo più caro. Confronta lo stesso elenco, quantità e marche equivalenti e includi eventuali costi di viaggio o consegna.",
+    "checklist": [
+      "Usa lo stesso paniere e le stesse quantità.",
+      "Distingui prezzo ordinario e promozione temporanea.",
+      "Considera distanza, consegna e disponibilità effettiva."
+    ]
+  },
+  "carta-fedelta": {
+    "example": "Uno sconto riservato ai titolari di carta può essere utile, ma verifica se il prezzo promozionale richiede registrazione, consenso marketing o acquisti minimi. Valuta il vantaggio rispetto ai dati richiesti e alle condizioni del programma.",
+    "checklist": [
+      "Leggi condizioni, durata e soglie del programma.",
+      "Distingui tessera gratuita, punti e sconti immediati.",
+      "Controlla quali dati vengono raccolti e come gestire il consenso."
+    ]
+  },
+  "budget-coppia": {
+    "example": "Una coppia può scegliere un fondo comune per affitto e bollette e mantenere separate le spese personali. Le quote possono essere uguali o proporzionali alle entrate, purché il criterio sia condiviso e aggiornato.",
+    "checklist": [
+      "Definite le spese comuni e quelle personali.",
+      "Scegliete un criterio di contribuzione comprensibile.",
+      "Rivedete l'accordo quando cambiano redditi o convivenza."
+    ]
+  },
+  "abbonamenti-dimenticati": {
+    "example": "Un servizio da 7,99 € al mese costa circa 95,88 € in dodici mesi. Prima di disdire, controlla rinnovo, periodo già pagato e procedura ufficiale: cancellare l'app dal telefono di solito non annulla l'abbonamento.",
+    "checklist": [
+      "Controlla estratti conto e ricevute degli ultimi mesi.",
+      "Verifica rinnovo e procedura di disdetta del fornitore.",
+      "Conserva la conferma di cancellazione."
+    ]
+  },
+  "acquisti-impulsivi": {
+    "example": "Se un acquisto non era nella lista, annotalo e aspetta un giorno prima di decidere, quando non si tratta di un bisogno urgente. La pausa permette di confrontare prezzo, utilità e spazio disponibile senza affidarsi soltanto allo sconto.",
+    "checklist": [
+      "Distingui desiderio immediato e bisogno concreto.",
+      "Confronta il prezzo con alternative e budget.",
+      "Evita di usare lo sconto come unico motivo per comprare."
+    ]
+  },
+  "prezzi-e-inflazione": {
+    "example": "Se un indice passa da 100 a 103, l'aumento nel periodo è del 3%. Non significa che ogni prodotto sia aumentato del 3%: il dato aggregato descrive un paniere e una metodologia statistica.",
+    "checklist": [
+      "Controlla periodo e indice utilizzato.",
+      "Distingui inflazione generale e variazione di un singolo prodotto.",
+      "Consulta comunicati e note metodologiche ISTAT."
+    ]
+  },
+  "diritti-consumatore": {
+    "example": "Per un acquisto online da un professionista, i diritti e i termini possono differire da quelli di un acquisto in negozio o da un venditore privato. Verifica la disciplina applicabile al caso e conserva ordine, condizioni e comunicazioni.",
+    "checklist": [
+      "Identifica se il venditore è un professionista o un privato.",
+      "Consulta fonti ufficiali UE e MIMIT aggiornate.",
+      "Conserva contratto, ricevute e richieste inviate."
+    ]
+  },
+  "utenze-confronto": {
+    "example": "Un'offerta con prezzo energia più basso può avere una quota fissa più alta. Per confrontare due contratti usa consumi annui comparabili, profilo e condizioni identiche, includendo tutte le componenti dichiarate nel preventivo.",
+    "checklist": [
+      "Confronta offerte sul Portale Offerte ufficiale.",
+      "Verifica prezzo fisso o variabile, durata e quota fissa.",
+      "Leggi rinnovi, servizi accessori e condizioni di recesso."
+    ]
+  },
+  "traslochi-fuorisede": {
+    "example": "Per evitare doppie spese, prepara un inventario e assegna una data a disdetta, volture, trasporto e consegna delle chiavi. Chiedi preventivi scritti e confronta cosa includono, non soltanto il prezzo finale.",
+    "checklist": [
+      "Conferma date, deposito e condizioni di riconsegna.",
+      "Raccogli preventivi con servizi e costi dettagliati.",
+      "Separa spese una tantum da costi ricorrenti della nuova casa."
+    ]
+  },
+  "pulizie-casa-condivisa": {
+    "example": "Un calendario con attività, frequenza e responsabile riduce discussioni più di un generico «teniamo pulito». Stabilite uno standard minimo e una procedura per scambiare i turni, senza trasformare ogni dimenticanza in un conflitto.",
+    "checklist": [
+      "Elencate attività e frequenza realistica.",
+      "Ruotate i compiti più sgraditi in modo trasparente.",
+      "Concordate come segnalare e recuperare un turno saltato."
+    ]
+  },
+  "privacy-spese-condivise": {
+    "example": "Nel registro comune è spesso sufficiente indicare «spesa alimentare» e importo, senza fotografare documenti che mostrano dati personali non necessari. Condividete credenziali soltanto con chi deve accedere e non riutilizzate password personali.",
+    "checklist": [
+      "Inserite soltanto i dati necessari alla gestione comune.",
+      "Non pubblicate codici, documenti o dettagli bancari personali.",
+      "Usate password uniche e chiedete la rimozione dei dati non più necessari."
+    ]
+  },
+  "come-leggere-scontrino": {
+    "example": "Dopo la spesa, confronta quantità e prezzi con lo scontrino e controlla che gli sconti promessi siano stati applicati. Se trovi una differenza, conserva lo scontrino e chiedi chiarimenti al punto vendita.",
+    "checklist": [
+      "Controlla quantità, prezzo unitario e totale.",
+      "Verifica sconti, promozioni e articoli duplicati.",
+      "Conserva lo scontrino se devi chiedere una rettifica."
+    ]
+  },
+  "spesa-per-famiglie": {
+    "example": "Pianificare il menu su cinque o sei pasti principali e lasciare margine per gli imprevisti può essere più realistico di una lista rigida di sette giorni. Considera porzioni, preferenze e prodotti che tutti consumano davvero.",
+    "checklist": [
+      "Parti da numero di persone e pasti a casa.",
+      "Scegli formati convenienti soltanto se li consumi in tempo.",
+      "Prevedi alternative per imprevisti e avanzi."
+    ]
+  },
+  "metodo-prezzi-trasparenti": {
+    "example": "Un confronto serio mostra quando il dato è stato rilevato, in quale negozio, per quale formato e a quali condizioni. Se una di queste informazioni manca, il sito deve segnalarlo e non presentare il risultato come un prezzo certo e universale.",
+    "checklist": [
+      "Cerca fonte, data e punto vendita per ogni prezzo.",
+      "Controlla formato e unità prima del confronto.",
+      "Diffida di classifiche senza metodo o dati verificabili."
+    ]
+  },
+  "pianificare-spese-annuali": {
+    "example": "Se una spesa annuale prevista è di 360 €, accantonare 30 € al mese la rende più gestibile. Se la scadenza è vicina, il piano va adattato al tempo disponibile senza considerare già risparmiato denaro che non è stato messo da parte.",
+    "checklist": [
+      "Elenca ricorrenze, scadenze e importi stimati.",
+      "Dividi ogni importo per i mesi disponibili.",
+      "Aggiorna il fondo quando ricevi la cifra effettiva."
+    ]
+  },
+  "fonti-dati-prezzi": {
+    "example": "Un prezzo senza data non permette di capire se la promozione sia ancora valida. Una statistica nazionale non prova il prezzo di un negozio specifico: ogni fonte risponde a una domanda diversa e deve essere presentata con il proprio ambito.",
+    "checklist": [
+      "Indica chi ha pubblicato il dato e quando.",
+      "Distingui fonte primaria, aggregatore e stima.",
+      "Collega il documento originale quando è disponibile."
+    ]
+  },
+  "organizzare-dispensa": {
+    "example": "Raggruppare pasta, riso, legumi e conserve per categoria aiuta a vedere le quantità già presenti. Metti davanti i prodotti più vecchi e controlla integrità e istruzioni di conservazione prima di riutilizzarli.",
+    "checklist": [
+      "Raggruppa per categoria e frequenza d'uso.",
+      "Usa prima i prodotti acquistati da più tempo, se integri e sicuri.",
+      "Annota ciò che manca prima della prossima spesa."
+    ]
+  },
+  "spese-condominiali": {
+    "example": "Un rendiconto condominiale può includere spese ordinarie, interventi straordinari e conguagli. Prima di stimare il costo mensile, controlla il criterio di ripartizione e il periodo a cui si riferisce ogni voce.",
+    "checklist": [
+      "Separa rate ordinarie e spese straordinarie.",
+      "Controlla ripartizione e documenti dell'amministratore.",
+      "Accantona una quota prudente per scadenze note."
+    ]
+  },
+  "risparmiare-senza-rinunce": {
+    "example": "Ridurre un abbonamento che non usi può essere meno pesante che tagliare una spesa necessaria. Parti da una settimana di osservazione e scegli un cambiamento concreto, misurabile e sostenibile invece di eliminare tutto insieme.",
+    "checklist": [
+      "Individua spese poco utilizzate o doppie.",
+      "Proteggi prima casa, alimentazione, salute e trasporti necessari.",
+      "Misura il risultato dopo un mese e correggi il piano."
+    ]
+  },
+  "preparare-trasloco-spese": {
+    "example": "Oltre a deposito e primo canone, considera trasporto, eventuali utenze, arredi essenziali, pulizie e costi amministrativi. Chiedi quali somme sono rimborsabili e quali condizioni si applicano alla restituzione del deposito.",
+    "checklist": [
+      "Prepara un elenco di costi iniziali e ricorrenti.",
+      "Verifica contratto, deposito e verbale di consegna.",
+      "Conserva ricevute e accordi scritti."
+    ]
+  },
+  "usare-i-dati-di-spesa": {
+    "example": "Se per tre mesi spendi più del previsto nella stessa categoria, confronta prima le spese effettive e gli eventi del periodo. Una media può indicare una tendenza, ma non spiega da sola perché sia cambiata.",
+    "checklist": [
+      "Raggruppa movimenti in categorie coerenti.",
+      "Confronta periodi della stessa durata.",
+      "Cerca cause concrete prima di modificare il budget."
+    ]
+  },
+  "fonti-istituzionali-famiglie": {
+    "example": "Per una questione sui prezzi consulta i dati ISTAT; per una bolletta verifica ARERA; per diritti di acquisto usa MIMIT e Your Europe. La fonte più autorevole è quella competente per lo specifico argomento.",
+    "checklist": [
+      "Scegli l'ente competente per la domanda.",
+      "Controlla data, ambito e versione del documento.",
+      "Conserva il link alla fonte primaria."
+    ]
+  },
+  "acquisti-responsabili-online": {
+    "example": "Un negozio con prezzi molto bassi ma senza identità del venditore, condizioni di reso o recapiti verificabili presenta un rischio. Cerca i dati del venditore e leggi le condizioni prima di inserire informazioni di pagamento.",
+    "checklist": [
+      "Controlla identità, indirizzo e contatti del venditore.",
+      "Leggi consegna, recesso, garanzia e rimborsi.",
+      "Non fidarti soltanto di recensioni o badge grafici."
+    ]
+  },
+  "condividere-acquisti-casa": {
+    "example": "Per carta igienica e detersivo potete creare una piccola cassa comune; per shampoo o alimenti personali è più chiaro mantenere acquisti separati. La regola funziona se tutti sanno cosa viene rimborsato e come.",
+    "checklist": [
+      "Definite quali prodotti sono comuni e quali personali.",
+      "Stabilite un budget e chi effettua l'acquisto.",
+      "Conservate importo e ricevuta per i rimborsi."
+    ]
+  },
+  "cambiare-fornitore-utenze": {
+    "example": "Prima di accettare una nuova offerta confronta il costo annuo stimato con il tuo consumo reale e controlla quando scade il prezzo promozionale. Verifica anche servizi accessori e modalità di rinnovo.",
+    "checklist": [
+      "Recupera consumi e condizioni del contratto attuale.",
+      "Confronta il costo annuo complessivo, non una sola componente.",
+      "Leggi durata, rinnovo, recesso e comunicazioni del fornitore."
+    ]
+  }
+}
 export function getGuideExtra(guide: Guide): GuideExtra | undefined { return guideExtras[guide.slug]; }
