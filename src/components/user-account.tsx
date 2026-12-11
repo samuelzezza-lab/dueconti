@@ -20,6 +20,7 @@ export default function UserAccount() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [recoveryMode, setRecoveryMode] = useState(false);
+  const [offline, setOffline] = useState(false);
 
   const acceptSession = useCallback((value: SamuelSession) => {
     setSession(value);
@@ -28,6 +29,10 @@ export default function UserAccount() {
 
   useEffect(() => {
     let active = true;
+    const syncNetwork = () => setOffline(!navigator.onLine);
+    syncNetwork();
+    window.addEventListener("online", syncNetwork);
+    window.addEventListener("offline", syncNetwork);
     const load = async () => {
       const current = readSamuelSession();
       if (current) {
@@ -44,7 +49,7 @@ export default function UserAccount() {
       }
     };
     void load();
-    return () => { active = false; };
+    return () => { active = false; window.removeEventListener("online", syncNetwork); window.removeEventListener("offline", syncNetwork); };
   }, [acceptSession]);
 
   const saveProfile = async (event: React.FormEvent) => {
@@ -75,10 +80,11 @@ export default function UserAccount() {
     finally { setBusy(false); }
   };
 
-  if (!ready) return <main className="samuel-account-page"><header className="samuel-account-topbar"><a href="/">samuel<span>.</span></a><a href="/">Torna a Samuel</a></header><p>Caricamento area utente…</p></main>;
-  if (!session) return <main className="samuel-account-page"><header className="samuel-account-topbar"><a href="/">samuel<span>.</span></a><a href="/">Torna a Samuel</a></header><div className="samuel-account-intro"><span>IL TUO SPAZIO PERSONALE</span><h1>Tutto Samuel,<br/><em>con un solo account.</em></h1><p>Accedi o registrati per gestire le tue aree e ritrovare le tue informazioni.</p></div><AuthPanel onAuthenticated={acceptSession}/></main>;
+  if (!ready) return <main className="samuel-account-page"><header className="samuel-account-topbar"><a href="/">samuel<span>.</span></a><a href="/">Torna a Samuel</a></header><div className="samuel-account-loading">Prepariamo il tuo spazio personale…</div></main>;
+  if (!session) return <main className="samuel-account-page"><header className="samuel-account-topbar"><a href="/">samuel<span>.</span></a><a href="/">Torna a Samuel</a></header>{offline && <div className="samuel-account-offline" role="status"><b>Connessione assente</b><span>Per accedere al tuo account serve una connessione internet. Riprova quando torni online.</span></div>}<div className="samuel-account-intro"><span>IL TUO SPAZIO PERSONALE</span><h1>La tua vita,<br/><em>più semplice.</em></h1><p>Un unico accesso per le tue aree personali. Le tue attività, sempre organizzate.</p></div><AuthPanel onAuthenticated={acceptSession}/><div className="samuel-account-trust"><span>01 · UN SOLO ACCOUNT</span><span>02 · DATI PERSONALI PROTETTI</span><span>03 · ACCESSO SU OGNI DISPOSITIVO</span></div></main>;
 
   return <main className="samuel-account-page">
+    <header className="samuel-account-topbar"><a href="/">samuel<span>.</span></a><a href="/">Torna a Samuel</a></header>
     <div className="samuel-account-intro"><span>IL TUO SPAZIO PERSONALE</span><h1>La tua area<br/><em>utente.</em></h1><p>Gestisci il profilo e la sicurezza del tuo account Samuel.</p></div>
     <section className="samuel-account-card">
       <div className="samuel-account-identity"><div className="samuel-account-avatar">{(name || session.user.email || "S").slice(0,1).toUpperCase()}</div><div><b>{name || "Il tuo account"}</b><span>{session.user.email}</span></div></div>
