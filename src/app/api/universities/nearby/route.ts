@@ -9,7 +9,9 @@ function distanceKm(a: number, b: number, c: number, d: number) {
 
 export async function GET(request: NextRequest) {
   const p = request.nextUrl.searchParams;
-  const lat = Number(p.get("lat")), lon = Number(p.get("lon"));
+  const rawLat = p.get("lat"), rawLon = p.get("lon");
+  if (rawLat === null || rawLon === null) return NextResponse.json({ error: "Coordinate non valide." }, { status: 400 });
+  const lat = Number(rawLat), lon = Number(rawLon);
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat)>90 || Math.abs(lon)>180) return NextResponse.json({ error: "Coordinate non valide." }, { status: 400 });
   const requestedRadius = Number(p.get("radius") || 100000);
   if (!Number.isFinite(requestedRadius) || requestedRadius < 10000 || requestedRadius > 100000) return NextResponse.json({ error: "Il raggio deve essere compreso tra 10 e 100 km." }, { status: 400 });
