@@ -6,6 +6,8 @@ const QUIZ_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
 const AUTH_URL = "https://cetoufgylarhsvjbmbxb.supabase.co";
 const AUTH_PUBLIC_KEY = "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
 
+const allowedOrigins = new Set(["https://prezzospesa.it", "https://www.prezzospesa.it", "http://localhost:3000"]);
+
 const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
@@ -13,10 +15,9 @@ const corsHeaders = {
 };
 
 function response(data: unknown, status = 200, origin = "") {
-  const allowedOrigin = origin && (/^https:\/\/(?:[a-z0-9-]+\.)*prezzospesa\.it$/i.test(origin) || /^http:\/\/localhost(?::\d+)?$/i.test(origin)) ? origin : "https://prezzospesa.it";
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...corsHeaders, "Access-Control-Allow-Origin": allowedOrigin, "Content-Type": "application/json", "Cache-Control": "no-store" },
+    headers: { ...corsHeaders, ...(origin && allowedOrigins.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}), "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
 }
 
@@ -30,6 +31,7 @@ async function rpc(name: string, body: Record<string, unknown>) {
     method: "POST",
     headers: { apikey: QUIZ_KEY, ...(QUIZ_KEY.startsWith("sb_secret_") ? {} : { Authorization: `Bearer ${QUIZ_KEY}` }), "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15000),
   });
   const raw = await result.text();
   if (!result.ok) throw new Error(`Database request failed (${result.status}): ${raw.slice(0, 180)}`);
@@ -38,9 +40,8 @@ async function rpc(name: string, body: Record<string, unknown>) {
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") || "";
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: { ...corsHeaders, "Access-Control-Allow-Origin": origin || "https://prezzospesa.it" } });
-  }
+  if (origin && !allowedOrigins.has(origin)) return response({ error: "Origine non autorizzata." }, 403);
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: { ...corsHeaders, ...(origin ? { "Access-Control-Allow-Origin": origin } : {}) } });
   if (req.method !== "POST") return response({ error: "Metodo non consentito." }, 405, origin);
 
   try {
@@ -62,6 +63,7 @@ Deno.serve(async (req: Request) => {
     const authCheck = await fetch(`${AUTH_URL}/auth/v1/user`, {
       headers: { apikey: AUTH_PUBLIC_KEY, Authorization: `Bearer ${token}` },
       cache: "no-store",
+      signal: AbortSignal.timeout(10000),
     });
     if (!authCheck.ok) return response({ error: "Sessione scaduta. Accedi di nuovo al tuo account." }, 401, origin);
     const authUser = await authCheck.json();
@@ -73,7 +75,9 @@ Deno.serve(async (req: Request) => {
       return response({ error: "Account non valido." }, 401, origin);
     }
 
-    const body = await req.json().catch(() => ({}));
+    const rawBody = await req.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 16 * 1024) return response({ error: "Richiesta troppo grande." }, 413, origin);
+    const body = rawBody ? JSON.parse(rawBody) : {};
     const action = body?.action;
     if (action === "get_active_subject") {
       const activeSubject = await rpc("get_university_active_subject", { p_user_id: userId });
@@ -151,7 +155,7 @@ Deno.serve(async (req: Request) => {
 
     return response({ error: "Operazione non riconosciuta." }, 400, origin);
   } catch (error) {
-    console.error("university-quiz error", error);
+    console.error("university-quiz request failed");
     return response({ error: "Non riesco ad avviare il quiz. Riprova tra poco." }, 500, origin);
   }
 });
