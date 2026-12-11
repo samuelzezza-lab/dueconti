@@ -3,7 +3,7 @@ type Snapshot={id:string;target_table:string;entity_key:string;periodo_riferimen
 async function latest():Promise<Snapshot[]>{
  const base=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
  if(!base||!key)return [];
- try{const r=await fetch(base+"/rest/v1/watcher_latest?select=id,target_table,entity_key,periodo_riferimento,affidabilita,fonte_url,validita_da&order=validita_da.desc&limit=5",{headers:{apikey:key,authorization:"Bearer "+key},cache:"no-store"});if(!r.ok)return [];return await r.json();}catch{return [];}
+ try{const r=await fetch(base+"/rest/v1/watcher_latest?select=id,target_table,entity_key,periodo_riferimento,affidabilita,fonte_url,validita_da&order=validita_da.desc&limit=5",{headers:{apikey:key,authorization:"Bearer "+key},cache:"no-store",signal:AbortSignal.timeout(8000)});if(!r.ok)return [];return await r.json();}catch{return [];}
 }
 export default async function LatestUpdates(){
  const rows=await latest();
