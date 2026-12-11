@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
 
   if (!chain || !city) return error("Seleziona un'insegna e un comune per vedere i punti vendita.", 400);
   if (!apiKey) {
-    console.error("[Samuel stores] Chiave Google Places non configurata sul Worker.");
+    
     return error("La ricerca dei punti vendita su Google Maps non è ancora configurata sul server.", 503);
   }
 
@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
       });
       const payload = await response.json() as { places?: Place[]; nextPageToken?: string; error?: { message?: string } };
       if (!response.ok) {
-        console.error("[Samuel stores] Google Places API error", { status: response.status, message: payload.error?.message });
+        
         return error("Google Maps non è riuscito a trovare i punti vendita. Riprova tra poco.", 502);
       }
       all.push(...(payload.places ?? []));
@@ -74,7 +74,7 @@ export async function GET(request: NextRequest) {
       headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600" },
     });
   } catch (cause) {
-    console.error("[Samuel stores] Errore ricerca Google Places", cause);
+    
     return error("Non riesco a raggiungere Google Maps in questo momento. Riprova tra poco.", 502);
   }
 }
