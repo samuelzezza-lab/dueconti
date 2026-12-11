@@ -24,11 +24,11 @@ export default function AuthPanel({ onAuthenticated, compact = false }: {
   const submitLock = useRef(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [googleEnabled, setGoogleEnabled] = useState(false);
+  const [googleStatus, setGoogleStatus] = useState<"checking" | "enabled" | "disabled" | "unavailable">("checking");
 
   useEffect(() => {
     let active = true;
-    void isGoogleProviderEnabled().then(enabled => { if (active) setGoogleEnabled(enabled); }).catch(() => { if (active) setGoogleEnabled(false); });
+    void isGoogleProviderEnabled().then(enabled => { if (active) setGoogleStatus(enabled ? "enabled" : "disabled"); }).catch(() => { if (active) setGoogleStatus("unavailable"); });
     void completeSamuelAuthRedirect().then(session => {
       if (active && session) acceptAuthenticated(session);
     }).catch(e => {
@@ -70,9 +70,13 @@ export default function AuthPanel({ onAuthenticated, compact = false }: {
     <div className="samuel-auth-kicker">{mode === "signup" ? "INIZIA IN POCHI SECONDI" : mode === "recovery" ? "RECUPERO ACCOUNT" : "BENTORNATO"}</div>
     <h2>{mode === "signup" ? "Entra nella community." : mode === "recovery" ? "Ritrova il tuo accesso." : "Tutto al tuo posto."}</h2>
     <p>{mode === "signup" ? "Un solo account per gestire le tue finanze e organizzare la vita in casa." : mode === "recovery" ? "Inserisci la tua email: ti guideremo a creare una nuova password." : "Accedi a Samuel e riprendi da dove avevi lasciato, su ogni dispositivo."}</p>
-    {mode !== "recovery" && googleEnabled && <button type="button" className="samuel-google-button" disabled={busy} onClick={async () => { if (submitLock.current) return; submitLock.current = true; setBusy(true); setError(""); try { await signInWithGoogle(); } catch (e) { setError(e instanceof Error ? e.message : "Accesso Google non riuscito."); } finally { submitLock.current = false; setBusy(false); } }}>
-      <span className="samuel-google-mark">G</span> Continua con Google
-    </button>}
+    {mode !== "recovery" && <>
+      <button type="button" className="samuel-google-button" disabled={busy || googleStatus !== "enabled"} onClick={async () => { if (submitLock.current || googleStatus !== "enabled") return; submitLock.current = true; setBusy(true); setError(""); try { await signInWithGoogle(); } catch (e) { setError(e instanceof Error ? e.message : "Accesso Google non riuscito."); } finally { submitLock.current = false; setBusy(false); } }}>
+        <span className="samuel-google-mark">G</span> {googleStatus === "checking" ? "Verifica accesso Google…" : googleStatus === "enabled" ? "Continua con Google" : "Accesso Google non disponibile"}
+      </button>
+      {googleStatus === "disabled" && <small role="status" style={{display:"block",marginTop:8,color:"#8a5a16"}}>Google non è ancora attivato nelle impostazioni di autenticazione. Puoi registrarti o accedere con email e password.</small>}
+      {googleStatus === "unavailable" && <small role="status" style={{display:"block",marginTop:8,color:"#8a5a16"}}>Non riusciamo a verificare Google in questo momento. Riprova tra poco oppure usa email e password.</small>}
+    </>}
     {mode !== "recovery" && <div className="samuel-auth-divider"><span>oppure con email</span></div>}
     <form onSubmit={submit} className="samuel-auth-form">
       {mode === "signup" && <label>Nome visualizzato<input value={displayName} onChange={e => setDisplayName(e.target.value)} minLength={2} maxLength={60} autoComplete="name" required placeholder="Come vuoi essere chiamato"/></label>}
