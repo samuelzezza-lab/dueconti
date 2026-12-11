@@ -137,6 +137,7 @@ export default function FuorisedeApp() {
         <button className="pathway-card" onClick={() => choosePathway("student")}><span className="pathway-icon">▤</span><small>PERCORSO 02</small><b>Università</b><p>Per chi studia: coinquilini, spese condivise, strumenti per preparare gli esami e molto altro.</p><span className="pathway-cta">Entra nel percorso <i>↗</i></span></button>
       </div>
       <div className="pathway-reassurance">Una sola piattaforma. Puoi cambiare percorso in qualsiasi momento.</div>
+      <nav className="pathway-footer-links" aria-label="Informazioni sul progetto"><a href="/chi-siamo">Chi siamo</a><a href="/guide">Guide pratiche</a><a href="/fonti">Fonti e metodo</a><a href="/privacy">Privacy</a><a href="/termini">Termini</a></nav>
     </section>
   </main>;
 
