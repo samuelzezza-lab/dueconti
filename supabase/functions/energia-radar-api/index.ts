@@ -1,12 +1,14 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
+const allowedOrigins = new Set(["https://prezzospesa.it", "https://www.prezzospesa.it", "http://localhost:3000"]);
+const cors = (origin?: string | null) => ({
+  ...(origin && allowedOrigins.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-const json = (body: unknown, status=200) => new Response(JSON.stringify(body),{status,headers:{...cors,"Content-Type":"application/json; charset=utf-8"}});
+  "Vary": "Origin",
+});
+const json = (body: unknown, status=200, origin?: string | null) => new Response(JSON.stringify(body),{status,headers:{...cors(origin),"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
 async function digest(value:string):Promise<string>{
   const bytes=new TextEncoder().encode(value);
   const hash=await crypto.subtle.digest("SHA-256",bytes);
@@ -16,12 +18,16 @@ function makeToken():string{
   return [...crypto.getRandomValues(new Uint8Array(32))].map(x=>x.toString(16).padStart(2,"0")).join("");
 }
 Deno.serve(async(req)=>{
-  if(req.method==="OPTIONS")return new Response("ok",{headers:cors});
-  if(req.method!=="POST")return json({error:"Metodo non consentito"},405);
+  const origin=req.headers.get("origin");
+  if(origin&&!allowedOrigins.has(origin))return json({error:"Origine non autorizzata."},403);
+  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors(origin)});
+  if(req.method!=="POST")return json({error:"Metodo non consentito"},405,origin);
   const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if(!url||!key)return json({error:"Configurazione backend mancante"},503);
-  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+  if(!url||!key)return json({error:"Configurazione backend mancante"},503,origin);
+  const timedFetch: typeof fetch = (input, init = {}) => fetch(input, { ...init, signal: AbortSignal.timeout(15000) });
+  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:timedFetch}});
   try{
+    if(Number(req.headers.get("content-length")||0)>8192)return json({error:"Richiesta troppo grande."},413,origin);
     const body=await req.json();
     const action=String(body.action??"");
     const token=typeof body.token==="string"?body.token:"";
@@ -59,7 +65,7 @@ Deno.serve(async(req)=>{
       return json({monitoraggio:data});
     }
     return json({error:"Azione non riconosciuta"},400);
-  }catch(error){
-    return json({error:error instanceof Error?error.message:"Errore interno"},500);
+  }catch{
+    return json({error:"Servizio temporaneamente non disponibile."},503,origin);
   }
 });
