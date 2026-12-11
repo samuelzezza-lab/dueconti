@@ -170,7 +170,14 @@ Deno.serve(async (req: Request) => {
       return json({ error: "Non riesco a reimpostare la password. Riprova." }, 503, origin);
     }
     const { data: signed, error: signError } = await auth.auth.signInWithPassword({ email: record.login_email, password });
-    if (signError || !signed.session) return json({ error: "Password aggiornata. Accedi con il nuovo codice di recupero." }, 503, origin);
+    if (signError || !signed.session) {
+      await admin.rpc("samuel_auth_rotate_recovery_code", {
+        p_username: username,
+        p_expected_hash: newRecoveryHash,
+        p_new_hash: record.recovery_code_hash,
+      });
+      return json({ error: "Password aggiornata. Il codice di recupero precedente resta valido: riprova ad accedere." }, 503, origin);
+    }
     return json({ session: signed.session, recovery_code: newRecoveryCode, nickname: username }, 200, origin);
   } catch (error) {
     console.error("[samuel-username-auth] request failed", error instanceof Error ? error.message : "unknown");
