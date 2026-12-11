@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
+import { usernameAuth } from "@/lib/samuel-username-auth";
 
 const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://cetoufgylarhsvjbmbxb.supabase.co";
 const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
@@ -49,9 +50,11 @@ export default function FinanceDashboard() {
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "signup">("login");
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
+  const [recoverMode, setRecoverMode] = useState(false);
+  const [recoveryInput, setRecoveryInput] = useState("");
+  const [recoveryCode, setRecoveryCode] = useState("");
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -172,17 +175,49 @@ export default function FinanceDashboard() {
   async function submitAuth(event: FormEvent) {
     event.preventDefault(); setBusy(true); setError(""); setNotice("");
     try {
-      let data: any;
-      if (authMode === "signup") {
-        data = await authRequest("signup", { email, password, data: { display_name: displayName } });
-        if (!data.access_token) { setNotice("Registrazione completata. Controlla la tua email per confermare l'account, poi accedi."); setBusy(false); return; }
-      } else data = await authRequest("token?grant_type=password", { email, password });
-      const next: Session = { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600), user: data.user };
-      localStorage.setItem(SESSION_KEY, JSON.stringify(next)); setSession(next); setPassword("");
+      const result = await usernameAuth(authMode === "signup" ? "register" : "login", {
+        nickname: displayName,
+        password,
+      });
+      const authSession = result.session;
+      const next: Session = {
+        access_token: authSession.access_token,
+        refresh_token: authSession.refresh_token,
+        expires_at: authSession.expires_at || Math.floor(Date.now() / 1000) + (authSession.expires_in || 3600),
+        user: authSession.user,
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(next));
+      setSession(next);
+      setRecoveryCode(result.recovery_code || "");
+      setNotice(authMode === "signup" ? "Account creato. Salva il codice di recupero prima di continuare." : "Accesso effettuato.");
+      setPassword("");
     } catch (e) { setError(e instanceof Error ? e.message : "Accesso non riuscito."); }
     finally { setBusy(false); }
   }
-  function signOut() { localStorage.removeItem(SESSION_KEY); setSession(null); setAccounts([]); setSelectedId(""); setTransactions([]); }
+  async function submitRecovery(event: FormEvent) {
+    event.preventDefault(); setBusy(true); setError(""); setNotice("");
+    try {
+      const result = await usernameAuth("recover", {
+        nickname: displayName,
+        password,
+        recoveryCode: recoveryInput,
+      });
+      const authSession = result.session;
+      const next: Session = {
+        access_token: authSession.access_token,
+        refresh_token: authSession.refresh_token,
+        expires_at: authSession.expires_at || Math.floor(Date.now() / 1000) + (authSession.expires_in || 3600),
+        user: authSession.user,
+      };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(next));
+      setSession(next);
+      setRecoveryCode(result.recovery_code || "");
+      setPassword(""); setRecoveryInput(""); setRecoverMode(false);
+      setNotice("Password aggiornata. Salva il nuovo codice di recupero: quello precedente non è più valido.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Recupero non riuscito."); }
+    finally { setBusy(false); }
+  }
+  function signOut() { localStorage.removeItem(SESSION_KEY); setSession(null); setAccounts([]); setSelectedId(""); setTransactions([]); setRecoveryCode(""); }
 
   async function saveTransaction(event: FormEvent) {
     event.preventDefault();
@@ -296,13 +331,19 @@ export default function FinanceDashboard() {
       <div className="finance-kicker">SAMUEL / FINANCE</div>
       <h1>Le tue finanze,<br /><em>finalmente in ordine.</em></h1>
       <p>Accedi per creare il tuo bilancio personale e condividere un bilancio con la famiglia o i coinquilini. I dati restano sincronizzati tra i dispositivi.</p>
-      <form onSubmit={submitAuth} className="finance-form">
-        {authMode === "signup" && <label>Come ti chiami<input value={displayName} onChange={e => setDisplayName(e.target.value)} minLength={2} required autoComplete="name" /></label>}
-        <label>Email<input type="email" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" /></label>
-        <label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={6} required autoComplete={authMode === "signup" ? "new-password" : "current-password"} /></label>
+      {recoverMode ? <form onSubmit={submitRecovery} className="finance-form">
+        <label>Nickname<input value={displayName} onChange={e => setDisplayName(e.target.value)} minLength={3} maxLength={24} required autoComplete="username" placeholder="Il tuo nickname" /></label>
+        <label>Codice di recupero<input value={recoveryInput} onChange={e => setRecoveryInput(e.target.value)} minLength={40} maxLength={48} required autoComplete="off" placeholder="Incolla il codice di 40 caratteri" /></label>
+        <label>Nuova password<input type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={10} required autoComplete="new-password" placeholder="Almeno 10 caratteri" /></label>
+        <button className="finance-primary" disabled={busy}>{busy ? "Attendi…" : "Reimposta password"}</button>
+      </form> : <form onSubmit={submitAuth} className="finance-form">
+        <label>Nickname<input value={displayName} onChange={e => setDisplayName(e.target.value)} minLength={3} maxLength={24} required autoComplete="username" placeholder="Es. samuele_20" /></label>
+        <label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={authMode === "signup" ? 10 : 1} required autoComplete={authMode === "signup" ? "new-password" : "current-password"} placeholder={authMode === "signup" ? "Almeno 10 caratteri" : "La tua password"} /></label>
         <button className="finance-primary" disabled={busy}>{busy ? "Attendi…" : authMode === "signup" ? "Crea account" : "Accedi"}</button>
-      </form>
-      <button className="finance-link-button" onClick={() => { setAuthMode(authMode === "login" ? "signup" : "login"); setError(""); setNotice(""); }}>{authMode === "login" ? "Non hai un account? Registrati" : "Hai già un account? Accedi"}</button>
+      </form>}
+      <button className="finance-link-button" onClick={() => { setRecoverMode(!recoverMode); setError(""); setNotice(""); }}>{recoverMode ? "Torna all'accesso" : "Hai dimenticato la password? Usa il codice di recupero"}</button>
+      {!recoverMode && <button className="finance-link-button" onClick={() => { setAuthMode(authMode === "login" ? "signup" : "login"); setError(""); setNotice(""); }}>{authMode === "login" ? "Non hai un account? Registrati" : "Hai già un account? Accedi"}</button>}
+      <p className="finance-auth-help">Nessuna email richiesta. Al momento della registrazione riceverai un codice di recupero: conservalo, perché serve se dimentichi la password.</p>
       {error && <p className="finance-error">{error}</p>}{notice && <p className="finance-notice">{notice}</p>}
     </div>
   </section>;
@@ -314,6 +355,7 @@ export default function FinanceDashboard() {
       <div><div className="finance-kicker">SAMUEL / FINANCE</div><h1>Le tue finanze, <em>sotto controllo.</em></h1><p>Un unico spazio per gestire entrate, uscite e obiettivi.</p></div>
       <button className="finance-quiet" onClick={() => session && loadAccounts(session)} disabled={loading}>↻ Aggiorna</button>
     </header>
+    {recoveryCode && <div className="finance-recovery-banner"><div><b>Il tuo codice di recupero</b><p>Salvalo in un posto sicuro. Non verrà mostrato di nuovo dopo aver chiuso questa schermata.</p><code>{recoveryCode}</code></div><div><button onClick={() => void navigator.clipboard?.writeText(recoveryCode)}>Copia codice</button><button onClick={() => setRecoveryCode("")}>L'ho salvato</button></div></div>}
     <div className="finance-account-bar">
       <label>Bilancio attivo<select value={selectedId} onChange={e => setSelectedId(e.target.value)}>{accounts.map(item => <option key={item.id} value={item.id}>{item.account_type === "shared" ? "Condiviso · " : "Personale · "}{item.name}</option>)}</select></label>
       <div className="finance-account-actions"><button onClick={() => { setShowGroup(!showGroup); setShowJoin(false); }}>+ Crea bilancio condiviso</button><button onClick={() => { setShowJoin(!showJoin); setShowGroup(false); }}>Entra con codice</button></div>
