@@ -7,8 +7,8 @@ import HouseBudget from "@/components/house-budget";
 import FinanceDashboard from "@/components/finance-dashboard";
 import HomeOrganizer from "@/components/home-organizer";
 import QuizUniversitari from "@/components/quiz-universitari";
-import FlashcardStudy from "@/components/flashcard-study";
 import { readGuestSession, startGuestSession } from "@/lib/guest-session";
+import AuthPanel from "@/components/auth-panel";
 import { readSamuelSession } from "@/lib/samuel-auth";
 
 type Pathway = "daily" | "student";
@@ -23,10 +23,14 @@ export default function FuorisedeApp() {
   const [ready, setReady] = useState(false);
   const [sectionHistory, setSectionHistory] = useState<string[]>([]);
   const [guestExpiresAt, setGuestExpiresAt] = useState<number | null>(null);
+  const [lockedSection, setLockedSection] = useState<string | null>(null);
 
   const navigateSection = (next: string) => {
     if (next === active) return;
-    if (!readSamuelSession() && !readGuestSession() && !(guestExpiresAt && guestExpiresAt > Date.now())) {
+    const requiresAccount = next === "Finanze" || next === "Casa e coinquilini";
+    const hasAccount = Boolean(readSamuelSession());
+    if (requiresAccount && !hasAccount) { setLockedSection(next); return; }
+    if (!hasAccount && !readGuestSession() && !(guestExpiresAt && guestExpiresAt > Date.now())) {
       setPathway(null); setActive("Panoramica"); setSectionHistory([]);
       return;
     }
@@ -50,15 +54,12 @@ export default function FuorisedeApp() {
       if (requestedSection === "Quiz universitari") {
         setPathway("student");
         setActive("Quiz universitari");
-      } else if (requestedSection === "Flashcard") {
-        setPathway("student");
-        setActive("Flashcard");
       } else if (requestedSection === "Finanze") {
         setPathway(saved === "student" ? "student" : "daily");
-        setActive("Finanze");
+        if (signedIn) setActive("Finanze"); else setLockedSection("Finanze");
       } else if (requestedSection === "Coinquilini") {
         setPathway("student");
-        setActive("Casa e coinquilini");
+        if (signedIn) setActive("Casa e coinquilini"); else setLockedSection("Casa e coinquilini");
       }
       const savedCity = localStorage.getItem("samuel-city-v1");
       const savedCoordinates = localStorage.getItem("samuel-city-coordinates-v1");
@@ -121,7 +122,7 @@ export default function FuorisedeApp() {
   };
 
   const nav = pathway === "student"
-    ? [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Coinquilini", key: "Casa e coinquilini" }, { label: "Confronta carrello", key: "Confronta carrello" }, { label: "Quiz", key: "Quiz universitari" }, { label: "Flashcard", key: "Flashcard" }, { label: "Finanze", key: "Finanze" }]
+    ? [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Coinquilini", key: "Casa e coinquilini" }, { label: "Confronta carrello", key: "Confronta carrello" }, { label: "Quiz", key: "Quiz universitari" }, { label: "Finanze", key: "Finanze" }]
     : [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Casa organizzata", key: "Casa organizzata" }, { label: "Confronta carrello", key: "Confronta carrello" }, { label: "Finanze", key: "Finanze" }];
 
   const tools = pathway === "student"
@@ -130,7 +131,6 @@ export default function FuorisedeApp() {
       { icon: "⌂", title: "Coinquilini", subtitle: "Spese condivise", detail: "Dividi le spese e tieni sotto controllo i conti della casa.", key: "Casa e coinquilini" },
       { icon: "▦", title: "Confronta carrello", subtitle: "Trova dove risparmi", detail: "Inserisci la tua lista e confronta quanto spenderesti nei diversi supermercati.", key: "Confronta carrello" },
       { icon: "▤", title: "Quiz universitari", subtitle: "Preparazione esami", detail: "Esercitazioni a tempo con domande della materia selezionata.", key: "Quiz universitari" },
-      { icon: "▧", title: "Flashcard", subtitle: "Memorizza e ripassa", detail: "Schede specifiche della materia attiva, con ripetizione intelligente.", key: "Flashcard" },
       { icon: "€", title: "Finanze", subtitle: "Budget personale e condiviso", detail: "Gestisci entrate, spese, obiettivi e bilanci insieme alle persone che scegli.", key: "Finanze" },
     ]
     : [
@@ -198,7 +198,6 @@ export default function FuorisedeApp() {
       : active === "Casa organizzata" ? <div className="future-content future-mode-content"><HomeOrganizer /></div>
       : active === "Casa e coinquilini" ? <div className="future-content future-mode-content"><HouseBudget /></div>
       : active === "Quiz universitari" ? <div className="future-content future-mode-content"><QuizUniversitari /></div>
-      : active === "Flashcard" ? <div className="future-content future-mode-content"><FlashcardStudy onChangeSubject={() => navigateSection("Quiz universitari")} /></div>
       : <div className="future-home" id="home">
         <section className="future-hero">
           <div className="future-hero-copy">
@@ -215,9 +214,20 @@ export default function FuorisedeApp() {
         <section className="future-note"><span className="future-note-mark">“</span><div><div className="future-kicker">LA NOSTRA IDEA</div><h2>Meno tempo a rincorrere le cose.<br/><em>Più tempo per vivere.</em></h2></div><span className="future-note-side">SAMUEL<br/>BUILT FOR EVERYDAY LIFE</span></section>
         <footer className="future-footer"><div className="future-footer-brand"><b>samuel<span>.</span></b><p>Strumenti concreti per vivere meglio il quotidiano.</p></div><div className="future-footer-links"><a href="/chi-siamo">Chi siamo</a><a href="/guide">Guide e consigli</a><a href="/fonti">Fonti e metodo</a><a href="/privacy">Privacy</a><a href="/termini">Termini</a><a href="/security">Sicurezza</a></div><small>© {new Date().getFullYear()} Samuel. Informazioni chiare, scelte consapevoli.</small></footer>
       </div>}
+    {lockedSection && <div role="dialog" aria-modal="true" aria-labelledby="samuel-locked-title" onClick={event => { if (event.target === event.currentTarget) setLockedSection(null); }} style={{position:"fixed",inset:0,zIndex:1000,display:"grid",placeItems:"center",padding:18,background:"rgba(12,27,48,.62)",overflowY:"auto"}}>
+      <section style={{position:"relative",width:"min(100%,520px)",maxHeight:"92vh",overflowY:"auto",padding:"24px 20px",borderRadius:20,background:"#fff",boxShadow:"0 24px 80px rgba(0,0,0,.25)"}}>
+        <button type="button" onClick={() => setLockedSection(null)} aria-label="Chiudi" style={{position:"absolute",top:12,right:14,border:0,background:"transparent",fontSize:25,color:"#52627a",cursor:"pointer"}}>×</button>
+        <div style={{fontSize:11,fontWeight:900,letterSpacing:".12em",color:"#5277b8",marginBottom:9}}>AREA PERSONALE</div>
+        <h2 id="samuel-locked-title" style={{fontSize:26,lineHeight:1.15,color:"#172744",margin:"0 28px 10px 0"}}>{lockedSection === "Finanze" ? "Per gestire le tue finanze serve un account" : "Per entrare nell’area coinquilini serve un account"}</h2>
+        <p style={{fontSize:14,lineHeight:1.65,color:"#596b83",margin:"0 0 16px"}}>{lockedSection === "Finanze" ? "L’account protegge e sincronizza entrate, spese, budget e obiettivi personali. Puoi ritrovare i tuoi dati anche cambiando dispositivo." : "L’account identifica ogni partecipante e protegge spese, ricevute, quote e saldi condivisi con gli altri coinquilini."}</p>
+        <div style={{padding:13,marginBottom:17,borderRadius:12,background:"#f2f6fb",color:"#425875",fontSize:12,lineHeight:1.55}}>La modalità ospite resta gratuita per le aree disponibili senza registrazione. Per questa funzione è necessario accedere con Google oppure con email e password.</div>
+        <AuthPanel compact onAuthenticated={() => { const destination = lockedSection; setLockedSection(null); if (destination) { setSectionHistory(previous => [...previous, active]); setActive(destination); } }} />
+        <button type="button" onClick={() => setLockedSection(null)} style={{display:"block",width:"100%",marginTop:12,padding:12,border:"1px solid #d8e2ee",borderRadius:10,background:"#fff",color:"#31547d",fontWeight:800,cursor:"pointer"}}>Continua come ospite nelle aree gratuite</button>
+      </section>
+    </div>}
     <nav className="samuel-mobile-bottom-nav" aria-label="Navigazione Samuel">
       {nav.map(item => <button key={item.key} type="button" className={active === item.key ? "current" : ""} onClick={() => item.key === "Panoramica" ? (setSectionHistory([]), setActive("Panoramica")) : navigateSection(item.key)}>
-        <span aria-hidden="true">{item.key === "Panoramica" ? "⌂" : item.key === "Spesa" ? "▤" : item.key.includes("Casa") || item.key === "Coinquilini" ? "⌂" : item.key.includes("carrello") ? "▦" : item.key === "Finanze" ? "€" : item.key === "Flashcard" ? "▧" : "✦"}</span>
+        <span aria-hidden="true">{item.key === "Panoramica" ? "⌂" : item.key === "Spesa" ? "▤" : item.key.includes("Casa") || item.key === "Coinquilini" ? "⌂" : item.key.includes("carrello") ? "▦" : item.key === "Finanze" ? "€" : "✦"}</span>
         <b>{item.label === "Casa organizzata" ? "Casa" : item.label === "Casa e coinquilini" ? "Coinquilini" : item.label}</b>
       </button>)}
     </nav>
