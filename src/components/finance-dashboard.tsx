@@ -79,15 +79,16 @@ export default function FinanceDashboard() {
     return next;
   }, []);
 
+  const lastSessionUserId = useRef<string | null>(null);
+
   useEffect(() => {
     try {
       const saved = readSamuelSession();
-      if (saved) setSession(saved);
+      if (saved) { lastSessionUserId.current = saved.user.id; setSession(saved); }
     } catch { localStorage.removeItem(SESSION_KEY); }
     setAuthReady(true);
   }, []);
 
-  const lastSessionUserId = useRef<string | null>(null);
   useEffect(() => {
     const syncSession = () => {
       const current = readSamuelSession();
