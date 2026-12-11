@@ -7,6 +7,7 @@ import HouseBudget from "@/components/house-budget";
 import FinanceDashboard from "@/components/finance-dashboard";
 import HomeOrganizer from "@/components/home-organizer";
 import QuizUniversitari from "@/components/quiz-universitari";
+import FlashcardStudy from "@/components/flashcard-study";
 
 type Pathway = "daily" | "student";
 const PATHWAY_KEY = "samuel-pathway-v1";
@@ -38,6 +39,9 @@ export default function FuorisedeApp() {
       if (requestedSection === "Quiz universitari") {
         setPathway("student");
         setActive("Quiz universitari");
+      } else if (requestedSection === "Flashcard") {
+        setPathway("student");
+        setActive("Flashcard");
       } else if (requestedSection === "Finanze") {
         setPathway(saved === "student" ? "student" : "daily");
         setActive("Finanze");
@@ -96,7 +100,7 @@ export default function FuorisedeApp() {
   };
 
   const nav = pathway === "student"
-    ? [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Coinquilini", key: "Casa e coinquilini" }, { label: "Confronta carrello", key: "Confronta carrello" }, { label: "Studio", key: "Quiz universitari" }, { label: "Finanze", key: "Finanze" }]
+    ? [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Coinquilini", key: "Casa e coinquilini" }, { label: "Confronta carrello", key: "Confronta carrello" }, { label: "Quiz", key: "Quiz universitari" }, { label: "Flashcard", key: "Flashcard" }, { label: "Finanze", key: "Finanze" }]
     : [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Casa organizzata", key: "Casa organizzata" }, { label: "Confronta carrello", key: "Confronta carrello" }, { label: "Finanze", key: "Finanze" }];
 
   const tools = pathway === "student"
@@ -104,7 +108,8 @@ export default function FuorisedeApp() {
       { icon: "↗", title: "Spesa intelligente", subtitle: "Offerte e carrello", detail: "Confronta i prezzi e organizza la spesa senza perdere tempo.", key: "Spesa" },
       { icon: "⌂", title: "Coinquilini", subtitle: "Spese condivise", detail: "Dividi le spese e tieni sotto controllo i conti della casa.", key: "Casa e coinquilini" },
       { icon: "▦", title: "Confronta carrello", subtitle: "Trova dove risparmi", detail: "Inserisci la tua lista e confronta quanto spenderesti nei diversi supermercati.", key: "Confronta carrello" },
-      { icon: "▤", title: "Quiz universitari", subtitle: "Preparazione esami", detail: "Uno spazio dedicato alle esercitazioni e al ripasso.", key: "Quiz universitari" },
+      { icon: "▤", title: "Quiz universitari", subtitle: "Preparazione esami", detail: "Esercitazioni a tempo con domande della materia selezionata.", key: "Quiz universitari" },
+      { icon: "▧", title: "Flashcard", subtitle: "Memorizza e ripassa", detail: "Schede specifiche della materia attiva, con ripetizione intelligente.", key: "Flashcard" },
       { icon: "€", title: "Finanze", subtitle: "Budget personale e condiviso", detail: "Gestisci entrate, spese, obiettivi e bilanci insieme alle persone che scegli.", key: "Finanze" },
     ]
     : [
@@ -172,6 +177,7 @@ export default function FuorisedeApp() {
       : active === "Casa organizzata" ? <div className="future-content future-mode-content"><HomeOrganizer /></div>
       : active === "Casa e coinquilini" ? <div className="future-content future-mode-content"><HouseBudget /></div>
       : active === "Quiz universitari" ? <div className="future-content future-mode-content"><QuizUniversitari /></div>
+      : active === "Flashcard" ? <div className="future-content future-mode-content"><FlashcardStudy /></div>
       : <div className="future-home" id="home">
         <section className="future-hero">
           <div className="future-hero-copy">
@@ -190,7 +196,7 @@ export default function FuorisedeApp() {
       </div>}
     <nav className="samuel-mobile-bottom-nav" aria-label="Navigazione Samuel">
       {nav.map(item => <button key={item.key} type="button" className={active === item.key ? "current" : ""} onClick={() => item.key === "Panoramica" ? (setSectionHistory([]), setActive("Panoramica")) : navigateSection(item.key)}>
-        <span aria-hidden="true">{item.key === "Panoramica" ? "⌂" : item.key === "Spesa" ? "▤" : item.key.includes("Casa") || item.key === "Coinquilini" ? "⌂" : item.key.includes("carrello") ? "▦" : item.key === "Finanze" ? "€" : "✦"}</span>
+        <span aria-hidden="true">{item.key === "Panoramica" ? "⌂" : item.key === "Spesa" ? "▤" : item.key.includes("Casa") || item.key === "Coinquilini" ? "⌂" : item.key.includes("carrello") ? "▦" : item.key === "Finanze" ? "€" : item.key === "Flashcard" ? "▧" : "✦"}</span>
         <b>{item.label === "Casa organizzata" ? "Casa" : item.label === "Casa e coinquilini" ? "Coinquilini" : item.label}</b>
       </button>)}
     </nav>
