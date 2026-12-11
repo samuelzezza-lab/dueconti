@@ -1280,8 +1280,8 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
 .samuel-startup-hero h1 em,.samuel-startup-section-intro h2 em,.samuel-startup-preview h2 em,.samuel-startup-final h2 em{color:var(--ss-blue);font-style:normal}
 .samuel-startup-hero-copy>p{max-width:510px;margin:0;color:#66758b;font-size:15px;line-height:1.75}
 .samuel-startup-actions{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin-top:26px}
-.samuel-startup-actions button,.samuel-startup-preview button,.samuel-startup-final>button{display:inline-flex;align-items:center;justify-content:center;gap:25px;min-height:50px;padding:0 20px;border:0;border-radius:12px;background:var(--ss-blue);color:#fff;font-size:14px;font-weight:800;box-shadow:0 9px 22px #315bd62b;cursor:pointer;transition:transform .24s ease,opacity .24s ease,box-shadow .24s ease}
-.samuel-startup-actions button span,.samuel-startup-preview button span,.samuel-startup-final>button span{font-size:17px}
+.samuel-startup-primary,.samuel-startup-actions button,.samuel-startup-preview button,.samuel-startup-final>button{display:inline-flex;align-items:center;justify-content:center;gap:25px;min-height:50px;padding:0 20px;border:0;border-radius:12px;background:var(--ss-blue);color:#fff;font-size:14px;font-weight:800;box-shadow:0 9px 22px #315bd62b;cursor:pointer;transition:transform .24s ease,opacity .24s ease,box-shadow .24s ease}
+.samuel-startup-primary span,.samuel-startup-actions button span,.samuel-startup-preview button span,.samuel-startup-final>button span{font-size:17px}
 .samuel-startup-actions>a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:#52647f;font-size:12px;font-weight:750;text-decoration:none}
 .samuel-startup-trust{display:flex;flex-wrap:wrap;gap:13px 20px;margin-top:22px}
 .samuel-startup-trust span{display:inline-flex;align-items:center;gap:7px;color:#718096;font-size:11px;font-weight:650}
@@ -1401,7 +1401,7 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
  .samuel-startup-benefit-grid article:last-child{grid-column:2/4;min-height:180px}
 }
 @media(hover:hover){
- .samuel-startup-actions button:hover,.samuel-startup-preview button:hover,.samuel-startup-final>button:hover{transform:translateY(-2px);box-shadow:0 13px 28px #315bd63a}
+ .samuel-startup-primary:hover,.samuel-startup-actions button:hover,.samuel-startup-preview button:hover,.samuel-startup-final>button:hover{transform:translateY(-2px);box-shadow:0 13px 28px #315bd63a}
  .samuel-startup-steps article:hover,.samuel-startup-benefit-grid article:hover{transform:translateY(-3px);border-color:#d4def0;box-shadow:0 15px 35px #1b315010}
  .samuel-startup-account:hover,.samuel-startup-footer nav a:hover,.samuel-startup-actions>a:hover{color:var(--ss-blue)}
 }
@@ -1418,7 +1418,7 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
 }
 @media(prefers-reduced-motion:reduce){
  .samuel-startup-page *,.samuel-startup-page *:before,.samuel-startup-page *:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
- .samuel-startup-actions button:hover,.samuel-startup-preview button:hover,.samuel-startup-final>button:hover,.samuel-startup-steps article:hover,.samuel-startup-benefit-grid article:hover{transform:none}
+ .samuel-startup-primary:hover,.samuel-startup-actions button:hover,.samuel-startup-preview button:hover,.samuel-startup-final>button:hover,.samuel-startup-steps article:hover,.samuel-startup-benefit-grid article:hover{transform:none}
 }
 
 .samuel-startup-student-link{display:inline-flex;align-items:center;gap:7px;min-height:36px;margin-top:12px;color:#49628c;font-size:11px;font-weight:750;text-decoration:none}
@@ -1430,3 +1430,5 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
 .samuel-startup-page .ss-reveal-visible{opacity:1}
 @media(max-width:380px){.samuel-startup-hero h1{font-size:34px}}
 @media(prefers-reduced-motion:reduce){.samuel-startup-page .ss-reveal{opacity:1;transform:none;transition:none}}
+
+.samuel-startup-primary{display:inline-flex;align-items:center;justify-content:center;gap:25px;min-height:50px;padding:0 20px;border-radius:12px;background:var(--ss-blue);color:#fff!important;font-size:14px;font-weight:800;text-decoration:none;box-shadow:0 9px 22px #315bd62b;transition:transform .24s ease,opacity .24s ease,box-shadow .24s ease}
