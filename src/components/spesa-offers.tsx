@@ -157,7 +157,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
           const nearbyResponse = await fetch(nearbyUrl, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
           const nearbyRaw = await nearbyResponse.text();
           let nearbyPayload: unknown = null;
-          try { nearbyPayload = nearbyRaw ? JSON.parse(nearbyRaw) as unknown : null; }
+          try { nearbyPayload = nearbyRaw ? JSON.parse(nearbyRaw) as unknown : null; } catch { nearbyPayload = null; }
           if (nearbyResponse.ok) {
             const nearbyOffers = getOffers(nearbyPayload);
             if (nearbyOffers.length) {
