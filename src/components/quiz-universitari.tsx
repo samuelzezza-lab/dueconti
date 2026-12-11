@@ -216,7 +216,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
     setQuizError("");
   }
 
-  function chooseSubject(subject: Subject) {
+  async function chooseSubject(subject: Subject) {
     setSelectedSubject(subject);
     try { localStorage.setItem("samuel-active-subject-v1", subject.id); } catch {}
     setShowLimitBanner(false);
@@ -226,6 +226,18 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
     setQuestions([]);
     setFinished(false);
     setQuizError("");
+    try {
+      const currentSession = readSamuelSession();
+      const session = currentSession ? await refreshSamuelSession(currentSession) : null;
+      if (session?.access_token) {
+        await fetch(`${SUPABASE_URL}/functions/v1/university-quiz`, {
+          method: "POST",
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "set_active_subject", subject_id: subject.id }),
+          cache: "no-store",
+        });
+      }
+    } catch {}
   }
 
   async function startQuiz() {
