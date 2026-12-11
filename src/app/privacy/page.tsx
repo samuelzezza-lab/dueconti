@@ -35,27 +35,28 @@ export default function PrivacyPage() {
 
         <h2>Casa e coinquilini</h2>
         <p>
-          Questa funzione utilizza account personali con nickname e password,
-          senza richiedere un indirizzo email personale. Può trattare il
-          nickname, un identificativo tecnico interno dell'account,
+          Questa funzione utilizza un account personale Supabase Auth con email e
+          password oppure, quando il provider è configurato, accesso tramite
+          Google. Può trattare l'indirizzo email, il nome visualizzato e un
+          identificativo tecnico interno dell'account,
           l'appartenenza al gruppo, le spese, gli scontrini, le fotografie degli
           scontrini, i prodotti, gli importi, le quote individuali, i pagamenti
           e le informazioni necessarie a calcolare i saldi tra coinquilini.
           Le password sono gestite da Supabase Auth e non vengono salvate in
-          chiaro da Samuel. Il codice di recupero viene conservato soltanto in
-          forma hash.
+          chiaro da Samuel. Il recupero della password avviene tramite un link
+          inviato all'indirizzo email associato all'account.
         </p>
 
         <h2>Samuel Finance</h2>
         <p>
-          Le funzioni finanziarie utilizzano lo stesso accesso con nickname e
-          password. Possono conservare bilanci personali o condivisi, entrate,
+          Le funzioni finanziarie utilizzano lo stesso account Supabase Auth con
+          email e password oppure accesso tramite Google, quando configurato.
+          Possono conservare bilanci personali o condivisi, entrate,
           uscite, categorie, descrizioni, date, note, budget, obiettivi di
           risparmio e pagamenti ricorrenti. I movimenti sono inseriti
           manualmente: Samuel non richiede le credenziali di accesso al conto
-          bancario. Per recuperare una password dimenticata è necessario il
-          codice di recupero mostrato al momento della registrazione o del
-          precedente recupero.
+          bancario. Per recuperare una password dimenticata è possibile richiedere un link
+          di reimpostazione all'indirizzo email dell'account.
         </p>
 
         <h2>Cookie tecnici e archiviazione locale</h2><p>Il sito può utilizzare l'archiviazione locale del browser per ricordare preferenze, percorso scelto, città e informazioni tecniche necessarie al funzionamento delle sessioni. Questi strumenti non sono presentati come cookie pubblicitari. Al momento della verifica del repository non risultano installati tag AdSense o script di pubblicità comportamentale. Prima di introdurre strumenti non essenziali, saranno descritte le tecnologie utilizzate e raccolte le scelte richieste dalla normativa.</p>
