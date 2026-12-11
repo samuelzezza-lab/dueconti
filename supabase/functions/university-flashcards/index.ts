@@ -42,7 +42,9 @@ Deno.serve(async(req:Request)=>{
     if(!requestAllowed) return reply({error:"Hai effettuato troppe operazioni di ripasso. Riprova tra qualche minuto."},429,origin);
     const rawBody=await req.text();
     if(new TextEncoder().encode(rawBody).byteLength>8192)return reply({error:"Richiesta troppo grande."},413,origin);
-    const body=rawBody?JSON.parse(rawBody):{};
+    let body:Record<string,unknown>;
+    try{body=rawBody?JSON.parse(rawBody):{};}catch{return reply({error:"Richiesta non valida."},400,origin);}
+    if(!body||typeof body!=="object"||Array.isArray(body))return reply({error:"Richiesta non valida."},400,origin);
     if(body?.action==="session"){
       const active=await rpc("get_university_active_subject",{p_user_id:userId});
       if(!active?.subject_id) return reply({error:"Seleziona prima una materia nella sezione Quiz universitari.",reason:"no_active_subject"},409,origin);
