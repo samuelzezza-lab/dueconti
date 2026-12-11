@@ -6,6 +6,7 @@ import {
   packagesNeeded,
   parsePack,
   parseRequest,
+  requestLabel,
   unitPriceOf,
 } from "./cart-quantity";
 
@@ -19,6 +20,7 @@ describe("quantità universali del carrello", () => {
   it("interpreta quantità senza unità come numero di confezioni", () => {
     expect(parseRequest("× 4")).toEqual({ amount: 4, unit: null, packs: 4 });
     expect(parseRequest("4 confezioni")).toEqual({ amount: 4, unit: null, packs: 4 });
+    expect(requestLabel(parseRequest("1"))).toBe("1 confezione");
   });
 
   it("calcola le confezioni per formati singoli e multipack", () => {
@@ -26,6 +28,7 @@ describe("quantità universali del carrello", () => {
     expect(packagesNeeded(parseRequest("1 L"), parsePack({ size: "500 ml" }))).toBe(2);
     expect(packagesNeeded(parseRequest("6 pz"), parsePack({ size: "4 pezzi" }))).toBe(2);
     expect(parsePack({ size: "4x250g" })).toEqual({ amount: 1, unit: "kg" });
+    expect(parsePack({ size: "0 g" })).toBeNull();
     expect(packagesNeeded(parseRequest("2 kg"), parsePack({ size: "4x250g" }))).toBe(2);
     expect(packagesNeeded(parseRequest("× 4"), parsePack({ size: "500 ml" }))).toBe(4);
   });
