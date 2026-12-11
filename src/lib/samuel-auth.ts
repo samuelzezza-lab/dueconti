@@ -164,7 +164,24 @@ export async function signInWithGoogle() {
 export async function completeSamuelAuthRedirect(): Promise<SamuelSession | null> {
   const current = new URL(window.location.href);
   const oauthError = current.searchParams.get("error_description") || current.searchParams.get("error");
-  if (oauthError) throw new Error(decodeURIComponent(oauthError.replace(/\\+/g, " ")));
+  if (oauthError) throw new Error(oauthError.replace(/\\+/g, " "));
+
+  // Support Supabase email templates that redirect with token_hash, in addition
+  // to the default confirmation URL and the OAuth PKCE authorization code.
+  const tokenHash = current.searchParams.get("token_hash");
+  const verificationType = current.searchParams.get("type");
+  if (tokenHash && verificationType) {
+    const allowedTypes = new Set(["signup", "invite", "magiclink", "recovery", "email_change", "email"]);
+    if (!allowedTypes.has(verificationType)) throw new Error("Link di verifica non valido o scaduto.");
+    const session = await confirmSamuelEmail(tokenHash, verificationType);
+    current.searchParams.delete("token_hash");
+    current.searchParams.delete("type");
+    current.searchParams.delete("error");
+    current.searchParams.delete("error_description");
+    window.history.replaceState({}, "", current.pathname + current.search + current.hash);
+    return session;
+  }
+
   const code = current.searchParams.get("code");
   if (code) {
     const verifier = localStorage.getItem(PKCE_KEY);
