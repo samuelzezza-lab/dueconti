@@ -1119,3 +1119,83 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
     transition: none !important;
   }
 }
+
+
+/* Mobile refinement: remove the duplicate editorial back control, shorten the first screen,
+   and avoid interaction effects that force extra paints on touch devices. */
+@media (max-width: 760px) {
+  html { scroll-behavior: auto; }
+  .samuel-info-header {
+    padding: max(4px, env(safe-area-inset-top)) 12px 0;
+  }
+  .samuel-info-header-top {
+    min-height: 40px;
+    gap: 8px;
+  }
+  .samuel-info-back {
+    min-height: 40px;
+    font-size: 12px;
+  }
+  .samuel-info-brand {
+    font-size: 18px;
+  }
+  .samuel-info-brand-mark {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+  }
+  .samuel-info-header nav {
+    gap: 17px;
+    margin-top: 3px;
+    min-height: 39px;
+  }
+  .samuel-info-header nav a {
+    min-height: 39px;
+    font-size: 12px;
+  }
+  .samuel-info-container {
+    width: calc(100% - 32px);
+  }
+  .samuel-info-hero {
+    padding: 27px 0 30px;
+  }
+  .samuel-info-hero h1 {
+    margin: 13px 0 12px;
+    font-size: clamp(35px, 9.5vw, 46px);
+    line-height: 1.04;
+  }
+  .samuel-info-hero > p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .samuel-info-meta {
+    margin-top: 16px;
+  }
+  .future-home {
+    padding-top: 8px;
+  }
+  .future-hero {
+    min-height: 0;
+  }
+  .future-hero:after {
+    background: linear-gradient(115deg, #101a32 0%, #1b3159 100%);
+  }
+  .future-visual {
+    display: none;
+  }
+  .future-hero-actions,
+  .future-tool,
+  .pathway-card {
+    transition: none !important;
+  }
+  button:active, a:active, [role="button"]:active, summary:active {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+@media (max-width: 420px) {
+  .samuel-info-header nav { gap: 13px; }
+  .samuel-info-header nav a { font-size: 11px; }
+  .samuel-info-hero { padding-top: 22px; }
+  .samuel-info-hero h1 { font-size: 35px; }
+}
