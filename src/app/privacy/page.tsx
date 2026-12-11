@@ -1,5 +1,98 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Privacy e dati" };
+
+export const metadata: Metadata = {
+  title: "Privacy e trattamento dei dati",
+  description: "Informazioni sui dati utilizzati dalle funzioni di Samuel.",
+};
+
 export default function PrivacyPage() {
-  return <main className="legal-page"><div><p>INFORMAZIONI</p><h1>Privacy e dati</h1><p>Fuorisede è attualmente una preview dimostrativa. Non è ancora attivo un account personale e i dati mostrati nelle schermate sono di esempio.</p><h2>Interazioni della preview</h2><p>Le selezioni effettuate nella lista della spesa, nel quiz e nel calcolatore delle spese sono gestite temporaneamente nel browser. Non vengono inviate a un database personale.</p><h2>Integrazioni</h2><p>Il collegamento a SMLQUIZ e alle funzioni di PrezzoSpesa non è ancora attivo. Prima di attivare account, sincronizzazione o servizi di terze parti verranno pubblicate informazioni complete sul titolare, le finalità, i fornitori, i tempi di conservazione e i diritti degli interessati.</p><h2>Contatti</h2><p>Questa pagina è provvisoria e sarà completata prima del lancio pubblico.</p></div></main>;
+  return (
+    <main className="legal-page">
+      <div>
+        <p>INFORMAZIONI IMPORTANTI</p>
+        <h1>Privacy e trattamento dei dati</h1>
+        <p>
+          Samuel non è una demo priva di salvataggio: alcune funzioni raccolgono e
+          conservano dati nel cloud per permettere l'accesso e la sincronizzazione
+          tra dispositivi. Questa pagina descrive in modo preliminare i dati
+          trattati dalle funzioni attualmente presenti.
+        </p>
+        <p>
+          <strong>Informativa provvisoria:</strong> prima dell'apertura al pubblico
+          devono essere completati i dati del titolare del trattamento, i
+          riferimenti di contatto, le basi giuridiche, i tempi di conservazione,
+          le modalità di cancellazione e tutte le informazioni richieste dalla
+          normativa applicabile. Non considerare questa pagina un'informativa
+          legale completa.
+        </p>
+
+        <h2>Casa organizzata</h2>
+        <p>
+          Quando crei o utilizzi una casa condivisa vengono trattati il nome della
+          casa, un codice di accesso, la password in forma protetta, i nomi scelti
+          dai membri, le attività, le assegnazioni, le date e gli impegni del
+          calendario. Il codice e la password sono condivisi tra i membri: non
+          vengono creati account personali per questa modalità.
+        </p>
+
+        <h2>Casa e coinquilini</h2>
+        <p>
+          Questa funzione utilizza account personali. Può trattare indirizzo
+          email, nome visualizzato, appartenenza al gruppo, spese, scontrini,
+          fotografie degli scontrini, prodotti, importi, quote individuali,
+          pagamenti e informazioni necessarie a calcolare i saldi tra coinquilini.
+        </p>
+
+        <h2>Samuel Finance</h2>
+        <p>
+          Le funzioni finanziarie utilizzano account personali e possono
+          conservare bilanci personali o condivisi, entrate, uscite, categorie,
+          descrizioni, date, note, budget, obiettivi di risparmio e pagamenti
+          ricorrenti. I movimenti sono inseriti manualmente: Samuel non richiede
+          le credenziali di accesso al conto bancario.
+        </p>
+
+        <h2>Dati salvati nel browser e posizione</h2>
+        <p>
+          Alcune preferenze, come il percorso scelto e la città impostata, possono
+          essere conservate nel browser. Per le funzioni basate sulla vicinanza
+          possono essere utilizzate le coordinate del dispositivo, solo quando
+          autorizzi la geolocalizzazione del browser.
+        </p>
+
+        <h2>Fornitori e servizi esterni</h2>
+        <p>
+          L'applicazione utilizza Cloudflare per la distribuzione del sito e
+          Supabase per alcune funzioni di autenticazione, database e
+          archiviazione. In base alla funzione utilizzata possono intervenire
+          anche servizi esterni per mappe, ricerca di luoghi, ricette e lettura
+          automatica degli scontrini. I fornitori effettivamente coinvolti e i
+          relativi ruoli devono essere descritti nell'informativa definitiva.
+        </p>
+
+        <h2>Finalità</h2>
+        <p>
+          I dati sono utilizzati per fornire le funzioni richieste, mantenere
+          sincronizzati i contenuti condivisi, calcolare spese e saldi, gestire
+          gli accessi e mantenere il servizio operativo.
+        </p>
+
+        <h2>Conservazione, cancellazione e diritti</h2>
+        <p>
+          I periodi definitivi di conservazione e le procedure complete per
+          esportare o cancellare i dati devono ancora essere formalizzati e
+          pubblicati. Prima del lancio saranno indicati anche il titolare, un
+          contatto dedicato, le basi giuridiche, i destinatari dei dati e le
+          modalità per esercitare i diritti previsti dalla normativa.
+        </p>
+
+        <h2>Contatti</h2>
+        <p>
+          Il riferimento del titolare e il canale dedicato alle richieste sulla
+          privacy non sono ancora pubblicati. Questa è una voce da completare
+          prima di aprire il servizio al pubblico.
+        </p>
+      </div>
+    </main>
+  );
 }
