@@ -177,7 +177,7 @@ export default function FuorisedeApp() {
       : active === "Casa organizzata" ? <div className="future-content future-mode-content"><HomeOrganizer /></div>
       : active === "Casa e coinquilini" ? <div className="future-content future-mode-content"><HouseBudget /></div>
       : active === "Quiz universitari" ? <div className="future-content future-mode-content"><QuizUniversitari /></div>
-      : active === "Flashcard" ? <div className="future-content future-mode-content"><FlashcardStudy /></div>
+      : active === "Flashcard" ? <div className="future-content future-mode-content"><FlashcardStudy onChangeSubject={() => navigateSection("Quiz universitari")} /></div>
       : <div className="future-home" id="home">
         <section className="future-hero">
           <div className="future-hero-copy">
