@@ -40,9 +40,6 @@ export default function FuorisedeApp() {
 
   const navigateSection = (next: string) => {
     if (next === active) return;
-    const requiresAccount = next === "Finanze" || next === "Casa e coinquilini";
-    const hasAccount = Boolean(readSamuelSession());
-    if (requiresAccount && !hasAccount) { setLockedSection(next); return; }
     if (!hasAccount && !readGuestSession() && !(guestExpiresAt && guestExpiresAt > Date.now())) {
       setPathway(null); setActive("Panoramica"); setSectionHistory([]);
       return;
@@ -83,8 +80,7 @@ export default function FuorisedeApp() {
         setPathway(target.pathway);
         try { localStorage.setItem(PATHWAY_KEY, target.pathway); } catch {}
         setVisitedSections(items => items.includes(target.key) ? items : [...items, target.key]);
-        if (target.requiresAccount && !signedIn) setLockedSection(target.key);
-        else setActive(target.key);
+        setActive(target.key);
       }
       const savedCity = localStorage.getItem("samuel-city-v1");
       const savedCoordinates = localStorage.getItem("samuel-city-coordinates-v1");
