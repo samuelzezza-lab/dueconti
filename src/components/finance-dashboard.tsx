@@ -33,13 +33,6 @@ function today() { const date = new Date(); return new Date(date.getTime() - dat
 function monthStart() { return today().slice(0, 7) + "-01"; }
 function money(value: number) { return Number(value || 0).toLocaleString("it-IT", { style: "currency", currency: "EUR" }); }
 function numberValue(value: string) { return parseEuroAmount(value); }
-function nextDue(date: string, frequency: string) {
-  const value = new Date(date + "T12:00:00");
-  if (frequency === "weekly") value.setDate(value.getDate() + 7);
-  else if (frequency === "yearly") value.setFullYear(value.getFullYear() + 1);
-  else value.setMonth(value.getMonth() + 1);
-  return new Date(value.getTime() - value.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-}
 const categories = ["Casa", "Alimentari", "Trasporti", "Università", "Salute", "Utenze", "Abbonamenti", "Tempo libero", "Lavoro", "Borsa di studio", "Stipendio", "Altro"];
 
 export default function FinanceDashboard() {
