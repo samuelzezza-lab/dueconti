@@ -206,8 +206,8 @@ export default function FuorisedeApp() {
     {visitedSections.includes("Finanze") && <section hidden={active !== "Finanze"} className="future-content future-mode-content"><FinanceDashboard /></section>}
     {visitedSections.includes("Spesa") && <section hidden={active !== "Spesa"} className="future-content future-mode-content"><SpesaOffers city={city} cityLatitude={cityLatitude} cityLongitude={cityLongitude} onCityChange={changeCity} /></section>}
     {visitedSections.includes("Confronta carrello") && <section hidden={active !== "Confronta carrello"} className="future-content future-mode-content"><CartComparator city={city} cityLatitude={cityLatitude} cityLongitude={cityLongitude} onCityChange={changeCity} /></section>}
-    {visitedSections.includes("Casa organizzata") && <section hidden={active !== "Casa organizzata"} className="future-content future-mode-content"><HomeOrganizer /></section>}
-    {visitedSections.includes("Casa e coinquilini") && <section hidden={active !== "Casa e coinquilini"} className="future-content future-mode-content"><HouseBudget /></section>}
+    {visitedSections.includes("Casa organizzata") && <section hidden={active !== "Casa organizzata"} className="future-content future-mode-content"><HomeOrganizer active={active === "Casa organizzata"} /></section>}
+    {visitedSections.includes("Casa e coinquilini") && <section hidden={active !== "Casa e coinquilini"} className="future-content future-mode-content"><HouseBudget active={active === "Casa e coinquilini"} /></section>}
     {visitedSections.includes("Quiz universitari") && <section hidden={active !== "Quiz universitari"} className="future-content future-mode-content"><QuizUniversitari /></section>}
     {active === "Panoramica" && <div className="future-home" id="home">
         <section className="future-hero">
