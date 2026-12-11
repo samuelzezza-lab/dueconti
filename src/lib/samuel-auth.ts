@@ -9,10 +9,15 @@ export type SamuelSession = {
   access_token: string;
   refresh_token: string;
   expires_at: number;
+  persistent_until: number;
   user: { id: string; email?: string; user_metadata?: Record<string, unknown>; [key: string]: unknown };
 };
 
-function normalizeSession(data: any): SamuelSession {
+const PERSISTENT_LOGIN_DAYS = 30;
+const PERSISTENT_LOGIN_SECONDS = PERSISTENT_LOGIN_DAYS * 24 * 60 * 60;
+const ACCESS_REFRESH_SKEW_SECONDS = 5 * 60;
+
+function normalizeSession(data: any, persistentUntil?: number): SamuelSession {
   if (!data?.access_token || !data?.refresh_token || !data?.user?.id) {
     throw new Error("Supabase non ha restituito una sessione valida.");
   }
@@ -20,12 +25,13 @@ function normalizeSession(data: any): SamuelSession {
     access_token: data.access_token,
     refresh_token: data.refresh_token,
     expires_at: Number(data.expires_at || (Math.floor(Date.now() / 1000) + Number(data.expires_in || 3600))),
+    persistent_until: Number(persistentUntil || data.persistent_until || (Math.floor(Date.now() / 1000) + PERSISTENT_LOGIN_SECONDS)),
     user: data.user,
   };
 }
 
-export function saveSamuelSession(data: unknown): SamuelSession {
-  const session = normalizeSession(data);
+export function saveSamuelSession(data: unknown, persistentUntil?: number): SamuelSession {
+  const session = normalizeSession(data, persistentUntil);
   localStorage.setItem(SAMUEL_SESSION_KEY, JSON.stringify(session));
   return session;
 }
@@ -36,6 +42,16 @@ export function readSamuelSession(): SamuelSession | null {
     if (!raw) return null;
     const value = JSON.parse(raw);
     if (!value?.access_token || !value?.refresh_token || !value?.user?.id) return null;
+    const now = Math.floor(Date.now() / 1000);
+    // Migra le sessioni già presenti senza interrompere gli accessi esistenti.
+    if (!Number.isFinite(Number(value.persistent_until))) {
+      value.persistent_until = now + PERSISTENT_LOGIN_SECONDS;
+      localStorage.setItem(SAMUEL_SESSION_KEY, JSON.stringify(value));
+    }
+    if (Number(value.persistent_until) <= now) {
+      localStorage.removeItem(SAMUEL_SESSION_KEY);
+      return null;
+    }
     return value as SamuelSession;
   } catch {
     return null;
@@ -65,9 +81,15 @@ async function authRequest(path: string, body?: unknown, method = "POST", token?
 }
 
 export async function refreshSamuelSession(session: SamuelSession) {
-  if (session.expires_at > Date.now() / 1000 + 60) return session;
+  const now = Math.floor(Date.now() / 1000);
+  if (session.persistent_until <= now) {
+    localStorage.removeItem(SAMUEL_SESSION_KEY);
+    throw new Error("La sessione è scaduta. Accedi nuovamente al tuo account.");
+  }
+  if (session.expires_at > now + ACCESS_REFRESH_SKEW_SECONDS) return session;
   const data = await authRequest("token?grant_type=refresh_token", { refresh_token: session.refresh_token });
-  return saveSamuelSession(data);
+  // Il refresh ruota il refresh token ma non prolunga oltre il limite assoluto di 30 giorni.
+  return saveSamuelSession(data, session.persistent_until);
 }
 
 export async function isGoogleProviderEnabled() {
