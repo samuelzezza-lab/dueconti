@@ -22,7 +22,7 @@ export default function UserAccount() {
 
   const acceptSession = useCallback((value: SamuelSession) => {
     setSession(value);
-    setName(String(value.user.user_metadata?.full_name || ""));
+    setName(String(value.user.user_metadata?.full_name || value.user.user_metadata?.name || ""));
   }, []);
 
   useEffect(() => {
@@ -60,8 +60,8 @@ export default function UserAccount() {
     finally { setBusy(false); }
   };
 
-  if (!ready) return <main className="samuel-account-page"><p>Caricamento area utente…</p></main>;
-  if (!session) return <main className="samuel-account-page"><div className="samuel-account-intro"><span>IL TUO SPAZIO PERSONALE</span><h1>Tutto Samuel,<br/><em>con un solo account.</em></h1><p>Accedi o registrati per gestire le tue aree e ritrovare le tue informazioni.</p></div><AuthPanel onAuthenticated={acceptSession}/></main>;
+  if (!ready) return <main className="samuel-account-page"><header className="samuel-account-topbar"><a href="/">samuel<span>.</span></a><a href="/">Torna a Samuel</a></header><p>Caricamento area utente…</p></main>;
+  if (!session) return <main className="samuel-account-page"><header className="samuel-account-topbar"><a href="/">samuel<span>.</span></a><a href="/">Torna a Samuel</a></header><div className="samuel-account-intro"><span>IL TUO SPAZIO PERSONALE</span><h1>Tutto Samuel,<br/><em>con un solo account.</em></h1><p>Accedi o registrati per gestire le tue aree e ritrovare le tue informazioni.</p></div><AuthPanel onAuthenticated={acceptSession}/></main>;
 
   return <main className="samuel-account-page">
     <div className="samuel-account-intro"><span>IL TUO SPAZIO PERSONALE</span><h1>La tua area<br/><em>utente.</em></h1><p>Gestisci il profilo e la sicurezza del tuo account Samuel.</p></div>
