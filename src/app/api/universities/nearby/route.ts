@@ -10,7 +10,7 @@ function distanceKm(a: number, b: number, c: number, d: number) {
 export async function GET(request: NextRequest) {
   const p = request.nextUrl.searchParams;
   const rawLat = p.get("lat"), rawLon = p.get("lon");
-  if (rawLat === null || rawLon === null) return NextResponse.json({ error: "Coordinate non valide." }, { status: 400 });
+  if (rawLat === null || rawLon === null || !rawLat.trim() || !rawLon.trim()) return NextResponse.json({ error: "Coordinate non valide." }, { status: 400 });
   const lat = Number(rawLat), lon = Number(rawLon);
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat)>90 || Math.abs(lon)>180) return NextResponse.json({ error: "Coordinate non valide." }, { status: 400 });
   const requestedRadius = Number(p.get("radius") || 100000);
