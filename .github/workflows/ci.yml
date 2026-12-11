@@ -18,6 +18,12 @@ jobs:
         with:
           node-version: 22
       - run: npm install --no-audit --no-fund
+      - name: Check Cloudflare-compatible Next.js runtime
+        run: |
+          if grep -R -n --include='*.ts' --include='*.tsx' 'export const runtime = "edge"' src; then
+            echo "OpenNext Cloudflare usa il runtime Node.js: rimuovi le dichiarazioni runtime=edge."
+            exit 1
+          fi
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
