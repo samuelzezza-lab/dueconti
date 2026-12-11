@@ -1199,3 +1199,12 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
   .samuel-info-hero { padding-top: 22px; }
   .samuel-info-hero h1 { font-size: 35px; }
 }
+
+
+@media (max-width: 760px) {
+  /* The active pathway/guest labels repeat information and force the header to wrap. */
+  .future-topbar .pathway-status { display: none !important; }
+  .future-purpose { padding-top: 30px; padding-bottom: 28px; }
+  .future-purpose-copy p { margin-bottom: 8px; }
+  .future-proof { display: none; }
+}
