@@ -75,11 +75,23 @@ export default function ProjectStatusPage() {
           aggiornamento può variare in base alla sezione e alla connessione.
         </p>
 
-        <h2>Funzioni in preparazione</h2>
+        <h2>Quiz universitari e protezione degli accessi</h2>
         <p>
-          Il collegamento del catalogo dei quiz universitari è ancora in
-          preparazione. Le aree non ancora collegate a una fonte reale non devono
-          essere considerate servizi attivi o dati verificati.
+          Il catalogo universitario è collegato a un database dedicato con 25
+          facoltà, 551 materie e un archivio di domande. L'avvio delle prove passa
+          da una funzione server-side che verifica il token dell'account, richiede
+          un indirizzo email confermato, controlla la materia attiva e applica
+          limiti alle richieste per account e connessione. I tentativi, le domande
+          assegnate e le risposte vengono registrati lato server; il browser non
+          decide autonomamente quali domande siano disponibili.
+        </p>
+        <h2>Flashcard universitarie</h2>
+        <p>
+          La struttura dati delle flashcard è predisposta per tutte le 551 materie.
+          Le schede vengono mostrate agli utenti soltanto dopo l'approvazione
+          qualitativa. La coda di preparazione contiene le materie e i relativi
+          argomenti disponibili; una materia non viene dichiarata completa finché
+          le schede non sono state create e verificate.
         </p>
 
         <h2>Limiti attuali</h2>
