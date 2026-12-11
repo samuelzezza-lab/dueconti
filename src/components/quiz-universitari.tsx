@@ -401,15 +401,16 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
   }
 
   async function nextQuestion() {
-    if (!currentQuestion) return;
+    if (!currentQuestion || quizLoading) return;
     const finalAnswers = { ...answers, ...(selectedAnswer ? { [currentQuestion.id]: selectedAnswer } : {}) };
     setAnswers(finalAnswers);
     if (questionIndex + 1 >= questions.length) {
+      setQuizLoading(true);
       try {
         await markAttemptComplete(finalAnswers);
       } catch (error) {
         setQuizError(error instanceof Error ? error.message : "Non riesco a consegnare la prova. Riprova.");
-      }
+      } finally { setQuizLoading(false); }
       return;
     }
     setQuestionIndex((index) => index + 1);
@@ -560,13 +561,13 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
               <p className={styles.examInstruction}>Seleziona una sola risposta. La correzione sarà mostrata soltanto al termine della prova.</p>
               <div className={styles.answers}>
                 {currentOptions.map((option, index) => (
-                  <button type="button" key={`${currentQuestion.id}-${index}`} className={selectedAnswer === option ? styles.chosen : ""} aria-pressed={selectedAnswer === option} onClick={() => { const updated = { ...answers, [currentQuestion.id]: option }; setSelectedAnswer(option); setAnswers(updated); try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers: updated, secondsLeft, attemptId })); } catch {} }}>
+                  <button type="button" key={`${currentQuestion.id}-${index}`} className={selectedAnswer === option ? styles.chosen : ""} aria-pressed={selectedAnswer === option} disabled={quizLoading} onClick={() => { const updated = { ...answers, [currentQuestion.id]: option }; setSelectedAnswer(option); setAnswers(updated); try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers: updated, secondsLeft, attemptId })); } catch {} }}>
                     <span>{String.fromCharCode(65 + index)}</span>{option}{selectedAnswer === option ? <b>✓</b> : null}
                   </button>
                 ))}
               </div>
             </div>
-            <div className={styles.examFooter}><button type="button" className={styles.backQuestionButton} onClick={previousQuestion} disabled={questionIndex === 0}>← Indietro</button><span>{selectedAnswer ? "Risposta selezionata" : "Puoi saltare e tornare dopo"}</span><button type="button" className={styles.startButton} onClick={nextQuestion}>{questionIndex + 1 === questions.length ? "Consegna e correggi" : "Prossima"} <span>→</span></button></div>
+            <div className={styles.examFooter}><button type="button" className={styles.backQuestionButton} onClick={previousQuestion} disabled={questionIndex === 0 || quizLoading}>← Indietro</button><span>{selectedAnswer ? "Risposta selezionata" : "Puoi saltare e tornare dopo"}</span><button type="button" className={styles.startButton} onClick={nextQuestion} disabled={quizLoading}>{quizLoading ? "Consegna…" : {questionIndex + 1 === questions.length ? "Consegna e correggi" : "Prossima"} <span>→</span></button></div>
           </section>
         </div>
       )}
