@@ -13,7 +13,7 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const rawLat = params.get("lat");
   const rawLon = params.get("lon");
-  if (rawLat === null || rawLon === null) return NextResponse.json({ error: "Seleziona prima una città valida." }, { status: 400 });
+  if (rawLat === null || rawLon === null || !rawLat.trim() || !rawLon.trim()) return NextResponse.json({ error: "Seleziona prima una città valida." }, { status: 400 });
   const lat = Number(rawLat);
   const lon = Number(rawLon);
   const requestedRadius = Number(params.get("radius_km") || 10);
