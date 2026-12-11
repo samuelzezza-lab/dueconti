@@ -1080,12 +1080,12 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
 .ad-slot--leaderboard,
 .ad-banner-slot--leaderboard,
 .advertising-slot--leaderboard {
-  min-height: 90px;
+  height: 90px;
 }
 .ad-slot--mobile-banner,
 .ad-banner-slot--mobile,
 .advertising-slot--mobile {
-  min-height: 50px;
+  height: 50px;
 }
 .ad-slot iframe,
 .ad-banner-slot iframe,
@@ -1100,14 +1100,15 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
 .ad-slot__creative,
 .ad-banner-slot__creative,
 .advertising-slot__creative {
-  transform: translateZ(0);
-  backface-visibility: hidden;
+  max-width: 100%;
+  max-height: 100%;
+  /* Animate only transform/opacity inside the isolated slot, never its geometry. */
 }
 @media (max-width: 650px) {
   .ad-slot--leaderboard,
   .ad-banner-slot--leaderboard,
   .advertising-slot--leaderboard {
-    min-height: 50px;
+    height: 50px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
