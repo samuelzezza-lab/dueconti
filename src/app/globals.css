@@ -589,3 +589,21 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
   .future-mode-header .samuel-section-back{order:0;margin:0;min-height:42px}
   .future-mode-content{min-height:calc(100vh - 58px);min-height:calc(100dvh - 58px);padding:16px 12px 32px}
 }
+
+
+/* Samuel username authentication and one-time recovery codes */
+.finance-auth-help{font-size:15px;line-height:1.55;color:#63758d;margin:8px 0 0}
+.finance-recovery-banner,.house-recovery-banner{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 18px;padding:20px;border:1px solid #b8d2f3;border-radius:16px;background:#eef5ff;color:#18365f}
+.finance-recovery-banner>div:first-child,.house-recovery-banner>div:first-child{min-width:0}
+.finance-recovery-banner b,.house-recovery-banner b{font-size:19px}
+.finance-recovery-banner p,.house-recovery-banner p{font-size:15px;line-height:1.45;margin:6px 0 10px;color:#526984}
+.finance-recovery-banner code,.house-recovery-banner code{display:block;overflow-wrap:anywhere;font-size:16px;font-weight:900;letter-spacing:.04em;color:#173c75}
+.finance-recovery-banner>div:last-child,.house-recovery-banner>div:last-child{display:flex;gap:8px;flex-wrap:wrap}
+.finance-recovery-banner button,.house-recovery-banner button{border:1px solid #b7cce8;border-radius:10px;background:#fff;color:#214f8d;padding:11px 14px;font-size:15px;font-weight:850}
+.house-auth-card label{font-size:15px;gap:8px}
+.house-auth-card input{font-size:16px;min-height:48px}
+.house-auth-card>small{font-size:14px;line-height:1.55;color:#65758a}
+.house-auth-tabs button{font-size:15px;padding:12px}
+.house-auth-recovery-link{border:0;background:transparent;color:#2857ba;text-align:left;font-size:15px;font-weight:850;padding:10px 0}
+.house-alert{font-size:15px;line-height:1.5}
+@media(max-width:650px){.finance-recovery-banner,.house-recovery-banner{align-items:stretch;flex-direction:column}.finance-recovery-banner>div:last-child,.house-recovery-banner>div:last-child{width:100%}.finance-recovery-banner button,.house-recovery-banner button{flex:1}}
