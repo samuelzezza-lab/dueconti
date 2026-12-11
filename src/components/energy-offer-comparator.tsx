@@ -14,6 +14,7 @@ async function energyRadarCall(action: string, payload: Record<string,string> = 
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: anon, Authorization: "Bearer " + anon },
     body: JSON.stringify({ action, ...payload }),
+    signal: AbortSignal.timeout(12000),
   });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || "Operazione Radar non riuscita");
@@ -51,7 +52,7 @@ export default function EnergyOfferComparator({ offers: initialOffers }: { offer
     let cancelled = false;
     const params = new URLSearchParams({commodity,tipo_prezzo:offerType,offset:"0",limit:"30"});
     setOffers([]); setTotalCount(0); setLoading(true); setLoadError(null);
-    fetch("/api/energia/offerte?"+params.toString(),{cache:"no-store"})
+    fetch("/api/energia/offerte?"+params.toString(),{cache:"no-store",signal:AbortSignal.timeout(12000)})
       .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.error || "Caricamento offerte non riuscito."); return data as {offers:EnergyOfferData[];total:number}; })
       .then(data => { if (!cancelled) { setOffers(data.offers); setTotalCount(data.total); } })
       .catch(error => { if (!cancelled) setLoadError(error instanceof Error?error.message:"Errore nel caricamento delle offerte."); })
