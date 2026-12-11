@@ -18,6 +18,7 @@ export default function FlashcardStudy(){
   const [saving,setSaving]=useState(false);
   const [error,setError]=useState("");
   const [known,setKnown]=useState(0);
+  const [needsSubject,setNeedsSubject]=useState(false);
   const [unknown,setUnknown]=useState(0);
   const current=session?.cards[index];
 
@@ -37,14 +38,21 @@ export default function FlashcardStudy(){
   const load=useCallback(async()=>{
     setLoading(true);setError("");
     try{
-      const data=await request({action:"session"});
-      setSession(data as StudySession);
+      try {
+        const data=await request({action:"session"});
+        setSession(data as StudySession);
+        setNeedsSubject(false);
       setIndex(0);setRevealed(false);
       if(data.subject_id){
         const url=new URL(`${DATA_URL}/rest/v1/materie`);
         url.search=new URLSearchParams({select:"nome",id:`eq.${data.subject_id}`,limit:"1"}).toString();
         const response=await fetch(url.toString(),{headers:{apikey:DATA_KEY,Authorization:`Bearer ${DATA_KEY}`},cache:"no-store"});
         if(response.ok){const rows=await response.json();setSubjectName(rows?.[0]?.nome||"Materia attiva");}
+      }
+      } catch (e) {
+        const message=e instanceof Error?e.message:"Non riesco a caricare le flashcard.";
+        if(message.toLocaleLowerCase("it").includes("seleziona prima una materia")) setNeedsSubject(true);
+        throw e;
       }
     }catch(e){setError(e instanceof Error?e.message:"Non riesco a caricare le flashcard.");}
     finally{setLoading(false);}
@@ -66,14 +74,15 @@ export default function FlashcardStudy(){
   }
 
   if(loading)return <main className={styles.page}><div className={styles.loading}>Carico le flashcard della materia attiva…</div></main>;
+  if(error&&!session&&needsSubject)return <main className={styles.page}><section className={styles.empty}><span className={styles.kicker}>FLASHCARD UNIVERSITARIE</span><h1>Prima scegli una materia</h1><p>Apri Quiz universitari, seleziona la materia che vuoi studiare e poi torna qui. Le flashcard useranno la stessa materia attiva.</p><a href="/?section=Quiz%20universitari">Scegli materia ↗</a></section></main>;
   if(error&&!session)return <main className={styles.page}><section className={styles.empty}><span className={styles.kicker}>FLASHCARD UNIVERSITARIE</span><h1>Il tuo spazio di ripasso</h1><p>{error}</p><a href="/area-utente">Apri l’area utente ↗</a></section></main>;
   if(!session)return <main className={styles.page}><section className={styles.empty}><h1>Seleziona prima una materia</h1><p>Apri Quiz universitari, scegli una materia e poi torna qui: le flashcard seguiranno la stessa materia attiva.</p><a href="/?section=Quiz%20universitari">Scegli materia ↗</a></section></main>;
 
   return <main className={styles.page}>
     <header className={styles.header}><div><span className={styles.kicker}>SAMUEL · STUDIO</span><h1>Flashcard</h1><p>{subjectName||"Materia attiva"} · schede verificate per il tuo percorso</p></div><a href="/?section=Quiz%20universitari">Cambia materia nei Quiz ↗</a></header>
-    <div className={styles.stats}><div><b>{session.total}</b><span>Schede disponibili</span></div><div><b>{session.studied+known+unknown}</b><span>Ripassi registrati</span></div><div><b>{known}</b><span>Conosciute oggi</span></div><div><b>{unknown}</b><span>Da ripassare</span></div></div>
+    <div className={styles.stats}><div><b>{session.total}</b><span>Schede disponibili</span></div><div><b>{session.studied}</b><span>Schede studiate</span></div><div><b>{known}</b><span>Conosciute oggi</span></div><div><b>{unknown}</b><span>Da ripassare</span></div></div>
     {session.cards.length>0&&current?<>
-      <div className={styles.progress}><span>SESSIONE DI STUDIO</span><b>{index+1} / {session.cards.length}</b><div><i style={{width:`${((index+1)/session.cards.length)*100}%`}}/></div></div>
+      <div className={styles.progress}><span>SESSIONE DI STUDIO</span><b>{index+1} / {session.cards.length}</b><div className={styles.progressTrack}><i style={{width:`${((index+1)/session.cards.length)*100}%`}}/></div></div>
       <button type="button" className={styles.card} onClick={()=>setRevealed(v=>!v)} aria-label={revealed?"Mostra la domanda":"Mostra la risposta"}>
         <span className={styles.cardLabel}>{revealed?"RISPOSTA":"DOMANDA"} · {current.type}</span>
         <strong>{revealed?current.answer:current.question}</strong>
