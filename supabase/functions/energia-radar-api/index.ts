@@ -36,7 +36,7 @@ Deno.serve(async(req)=>{
     const token=typeof body.token==="string"?body.token:"";
     const ip=req.headers.get("cf-connecting-ip")??req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()??"unknown";
     const ipHash=await digest(ip+":"+url);
-    const {data:requestAllowed,error:requestRateError}=await db.rpc("samuel_auth_rate_limit",{p_bucket:"energy-monitor:"+ipHash,p_limit:120,p_window_seconds:900});
+    const {data:requestAllowed,error:requestRateError}=await db.rpc("university_quiz_check_rate_limit",{p_bucket:"energy-monitor:"+ipHash,p_limit:120,p_window_seconds:900});
     if(requestRateError)throw requestRateError;
     if(!requestAllowed)return reply({error:"Troppe richieste. Riprova più tardi."},429);
     if(action==="create"){
@@ -44,7 +44,7 @@ Deno.serve(async(req)=>{
       const code=String(body.codice_offerta??"");
       const vat=String(body.partita_iva_venditore??"");
       if(!["E","G","D"].includes(commodity)||!/^\d{11}$/.test(vat)||code.length<1||code.length>100)return reply({error:"Dati offerta non validi"},400);
-      const {data:createAllowed,error:rateError}=await db.rpc("samuel_auth_rate_limit",{p_bucket:"energy-monitor-create:"+ipHash,p_limit:20,p_window_seconds:3600});
+      const {data:createAllowed,error:rateError}=await db.rpc("university_quiz_check_rate_limit",{p_bucket:"energy-monitor-create:"+ipHash,p_limit:20,p_window_seconds:3600});
       if(rateError)throw rateError;
       if(!createAllowed)return reply({error:"Limite di monitoraggi raggiunto. Riprova più tardi."},429);
       const {data:offer,error:offerError}=await db.from("v_energia_offerte_pubbliche").select("codice_offerta").eq("commodity",commodity).eq("codice_offerta",code).eq("partita_iva_venditore",vat).limit(1).maybeSingle();
