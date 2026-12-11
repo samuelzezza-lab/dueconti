@@ -197,6 +197,7 @@ export default function FuorisedeApp() {
           <button type="button" onClick={() => choosePathway("daily")}>Inizia gratis <span aria-hidden="true">↗</span></button>
           <a href="#come-funziona">Scopri come funziona <span aria-hidden="true">↓</span></a>
         </div>
+        <a className="samuel-startup-student-link" href="#inizio" onClick={e => { e.preventDefault(); choosePathway("student"); }}>Stai studiando? Entra nel percorso Università <span aria-hidden="true">↗</span></a>
         <div className="samuel-startup-trust"><span><i>✓</i> Accesso ospite gratuito</span><span><i>✓</i> Nessuna app da installare</span></div>
       </div>
       <div className="samuel-startup-product" aria-label="Anteprima dell'interfaccia Samuel">
