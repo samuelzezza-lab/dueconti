@@ -88,6 +88,15 @@ function packLabel(pack: Pack): string {
   const amount = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 3 }).format(pack.amount);
   return amount + " " + pack.unit;
 }
+function cleanFormat(raw: string, pack: Pack): string {
+  if (pack) return packLabel(pack);
+  return raw.replace(/(\\b\\d+(?:[,.]\\d+)?\\s*(?:l|lt|litri?|ml|cl|dl|kg|g|gr|pz|pezzi?|pieces?)\\b)(?:\\s+\\1)+/gi, "$1")
+    .replace(/\\b(\\d+)\\s*(?:pieces?|pezzi)\\s+\\1\\s*(?:pieces?|pezzi)\\b/gi, "$1 pz")
+    .replace(/\\s+/g, " ").trim();
+}
+function unitRate(amount: number): string {
+  return new Intl.NumberFormat("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 3 }).format(amount);
+}
 function priceOf(item: Offer): number | null {
   const raw = value(item, ["price_eur", "price", "current_price", "offer_price"]);
   const number = numberValue(raw);
@@ -224,7 +233,7 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
           const actual = pack ? pack.amount * packs : null;
           const unitPrice = unitPriceOf(offer, pack);
           const product = value(offer, ["name", "product_name", "product", "title", "description"]) || search.item.name;
-          const size = value(offer, ["size", "pack_size", "format"]) || packLabel(pack);
+          const size = cleanFormat(value(offer, ["size", "pack_size", "format"]), pack);
           const lineTotal = price * packs;
           const match: Match = {
             item: search.item.name, requested: requestLabel(request), product, price, lineTotal,
@@ -284,7 +293,7 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
         return <article className={index === 0 && complete ? "cart-compare-store is-cheapest" : "cart-compare-store"} key={store.store}>
           <div className="cart-compare-store-top"><div><span className="cart-compare-rank">{complete ? `#${index + 1}` : "Parziale"}</span><h3>{store.store}</h3></div><strong>{euro(store.total)}</strong></div>
           <p>{complete ? "✅ Completo" : `⚠️ Parziale: ${store.matched}/${items.length}`} · totale delle offerte trovate</p>
-          <div className="cart-compare-lines">{store.lines.map((line, lineIndex) => <div key={line.item + lineIndex}><span><b>{line.item} · richiesti {line.requested}</b><small>{line.product}{[line.brand, line.size].filter(Boolean).length ? " · " + [line.brand, line.size].filter(Boolean).join(" · ") : ""}</small><small>{line.packs} confezion{line.packs === 1 ? "e" : "i"} · formato {packLabel(parsePack({ quantity: line.size.match(/\d+(?:[,.]\d+)?/)?.[0] ?? "", quantity_unit: line.size.match(/(?:kg|g|ml|cl|dl|l|pz)/i)?.[0] ?? "" }))} · totale effettivo {line.effective}</small>{line.unitPrice !== null && <small className="cart-compare-unit-price">{euro(line.unitPrice)} {line.unitLabel}</small>}{line.validUntil && <small>{line.validUntil}</small>}{line.url && <small><a href={line.url} target="_blank" rel="noreferrer">Apri il volantino ↗</a></small>}</span><b>{euro(line.lineTotal)}</b></div>)}</div>
+          <div className="cart-compare-lines">{store.lines.map((line, lineIndex) => <div key={line.item + lineIndex}><span><b>{line.item} · richiesti {line.requested}</b><small>{line.product}{[line.brand, line.size].filter(Boolean).length ? " · " + [line.brand, line.size].filter(Boolean).join(" · ") : ""}</small><small>{line.packs} confezion{line.packs === 1 ? "e" : "i"} · formato {packLabel(parsePack({ quantity: line.size.match(/\d+(?:[,.]\d+)?/)?.[0] ?? "", quantity_unit: line.size.match(/(?:kg|g|ml|cl|dl|l|pz)/i)?.[0] ?? "" }))} · totale effettivo {line.effective}</small>{line.unitPrice !== null && <small className="cart-compare-unit-price">{unitRate(line.unitPrice)} {line.unitLabel}</small>}{line.validUntil && <small>{line.validUntil}</small>}{line.url && <small><a href={line.url} target="_blank" rel="noreferrer">Apri il volantino ↗</a></small>}</span><b>{euro(line.lineTotal)}</b></div>)}</div>
           {index === 0 && complete && <div className="cart-compare-best">Prezzo totale più basso tra i carrelli completi trovati</div>}
         </article>;
       })}</div>
