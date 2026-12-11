@@ -26,7 +26,7 @@ export default function FuorisedeApp() {
 
   const navigateSection = (next: string) => {
     if (next === active) return;
-    if (!readSamuelSession() && !readGuestSession()) {
+    if (!readSamuelSession() && !readGuestSession() && !(guestExpiresAt && guestExpiresAt > Date.now())) {
       setPathway(null); setActive("Panoramica"); setSectionHistory([]);
       return;
     }
