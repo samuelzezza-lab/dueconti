@@ -153,6 +153,30 @@ export default function FuorisedeApp() {
     try { localStorage.removeItem(PATHWAY_KEY); } catch {}
   };
 
+  useEffect(() => {
+    if (pathway !== null || !ready) return;
+    const sections = document.querySelectorAll<HTMLElement>(
+      ".samuel-startup-proof, .samuel-startup-how, .samuel-startup-benefits, .samuel-startup-preview, .samuel-startup-faq, .samuel-startup-final"
+    );
+    if (!("IntersectionObserver" in window)) {
+      sections.forEach(section => section.classList.add("ss-reveal-visible"));
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("ss-reveal-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -7% 0px", threshold: 0.08 });
+    sections.forEach(section => {
+      section.classList.add("ss-reveal");
+      observer.observe(section);
+    });
+    return () => observer.disconnect();
+  }, [pathway, ready]);
+
   const nav = pathway === "student"
     ? [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Coinquilini", key: "Casa e coinquilini" }, { label: "Confronta carrello", key: "Confronta carrello" }, { label: "Quiz", key: "Quiz universitari" }, { label: "Finanze", key: "Finanze" }]
     : [{ label: "Panoramica", key: "Panoramica" }, { label: "Spesa", key: "Spesa" }, { label: "Casa organizzata", key: "Casa organizzata" }, { label: "Confronta carrello", key: "Confronta carrello" }, { label: "Finanze", key: "Finanze" }];
@@ -191,7 +215,7 @@ export default function FuorisedeApp() {
     <section className="samuel-startup-hero" id="inizio">
       <div className="samuel-startup-hero-copy">
         <div className="samuel-startup-eyebrow"><i/> IL TUO SPAZIO, OGNI GIORNO</div>
-        <h1>La vita quotidiana,<br/><em>finalmente più semplice.</em></h1>
+        <h1>La vita quotidiana.<br/><em>Più semplice.</em></h1>
         <p>Spesa, casa, finanze e università. Gli strumenti che ti servono, riuniti in un unico spazio chiaro e facile da usare.</p>
         <div className="samuel-startup-actions">
           <button type="button" onClick={() => choosePathway("daily")}>Inizia gratis <span aria-hidden="true">↗</span></button>
