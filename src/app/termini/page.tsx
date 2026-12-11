@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {EditorialHeader,EditorialFooter} from "@/components/editorial-navigation";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function TerminiPage() {
   return (
-    <main className="legal-page">
+    <main className="legal-page"><EditorialHeader fallbackHref="/" />
       <div>
         <p>CONDIZIONI DEL SERVIZIO</p>
         <h1>Termini di utilizzo</h1>
@@ -129,7 +130,7 @@ export default function TerminiPage() {
         <p>
           Il recapito email e l'indirizzo per le comunicazioni formali devono essere aggiunti prima dell'apertura definitiva del servizio. Non vengono pubblicati recapiti non verificati.
         </p>
-      </div>
+      </div><EditorialFooter />
     </main>
   );
 }
