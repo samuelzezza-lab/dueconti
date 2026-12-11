@@ -163,7 +163,7 @@ export default function FinanceDashboard() {
 
   async function saveTransaction(event: FormEvent) {
     event.preventDefault();
-    if (!session || !selected || numberValue(amount) <= 0 || !description.trim()) return;
+    if (busy || !session || !selected || numberValue(amount) <= 0 || !description.trim()) return;
     setBusy(true); setError(""); setNotice("");
     try {
       const body = { account_id: selected.id, transaction_type: transactionType, amount: numberValue(amount), category, description: description.trim(), occurred_on: occurredOn, notes: notes.trim() || null };
@@ -189,14 +189,14 @@ export default function FinanceDashboard() {
   }
 
   async function deleteTransaction(id: string) {
-    if (!session || !selected) return;
+    if (busy || !session || !selected) return;
     setBusy(true); setError("");
     try { await api("samuel_finance_transactions?id=eq." + id, session, { method: "DELETE" }); setNotice("Movimento eliminato."); await loadLedger(session, selected.id); }
     catch (e) { setError(e instanceof Error ? e.message : "Eliminazione non riuscita."); }
     finally { setBusy(false); }
   }
   async function saveBudget(event: FormEvent) {
-    event.preventDefault(); if (!session || !selected || numberValue(budgetAmount) <= 0) return;
+    event.preventDefault(); if (busy || !session || !selected || numberValue(budgetAmount) <= 0) return;
     setBusy(true); setError("");
     try {
       if (currentBudget) await api("samuel_finance_budgets?id=eq." + currentBudget.id, session, { method: "PATCH", body: JSON.stringify({ limit_amount: numberValue(budgetAmount) }) });
@@ -206,7 +206,7 @@ export default function FinanceDashboard() {
     finally { setBusy(false); }
   }
   async function createGoal(event: FormEvent) {
-    event.preventDefault(); if (!session || !selected || !goalTitle.trim() || numberValue(goalTarget) <= 0) return;
+    event.preventDefault(); if (busy || !session || !selected || !goalTitle.trim() || numberValue(goalTarget) <= 0) return;
     setBusy(true); setError("");
     try {
       await api("samuel_finance_goals", session, { method: "POST", body: JSON.stringify({ account_id: selected.id, created_by: session.user.id, title: goalTitle.trim(), target_amount: numberValue(goalTarget), target_date: goalDate || null }) });
@@ -215,7 +215,7 @@ export default function FinanceDashboard() {
     finally { setBusy(false); }
   }
   async function contributeGoal(goal: Goal) {
-    if (!session || !selected || numberValue(goalContribution) <= 0) return;
+    if (busy || !session || !selected || numberValue(goalContribution) <= 0) return;
     setBusy(true); setError("");
     try {
       const next = Math.min(Number(goal.target_amount), Number(goal.saved_amount) + numberValue(goalContribution));
@@ -225,7 +225,7 @@ export default function FinanceDashboard() {
     finally { setBusy(false); }
   }
   async function createRecurring(event: FormEvent) {
-    event.preventDefault(); if (!session || !selected || !recDescription.trim() || numberValue(recAmount) <= 0) return;
+    event.preventDefault(); if (busy || !session || !selected || !recDescription.trim() || numberValue(recAmount) <= 0) return;
     setBusy(true); setError("");
     try {
       await api("samuel_finance_recurring", session, { method: "POST", body: JSON.stringify({ account_id: selected.id, created_by: session.user.id, transaction_type: recType, description: recDescription.trim(), category: recCategory, amount: numberValue(recAmount), frequency: recFrequency, next_due_on: recDate }) });
@@ -234,7 +234,7 @@ export default function FinanceDashboard() {
     finally { setBusy(false); }
   }
   async function recordRecurring(item: Recurring) {
-    if (!session || !selected) return;
+    if (busy || !session || !selected) return;
     setBusy(true); setError("");
     try {
       await api("samuel_finance_transactions", session, { method: "POST", body: JSON.stringify({ account_id: selected.id, created_by: session.user.id, transaction_type: item.transaction_type, amount: item.amount, category: item.category, description: item.description, occurred_on: item.next_due_on, notes: "Registrato da movimento ricorrente" }) });
@@ -244,7 +244,7 @@ export default function FinanceDashboard() {
     finally { setBusy(false); }
   }
   async function toggleRecurring(item: Recurring) {
-    if (!session || !selected) return;
+    if (busy || !session || !selected) return;
     setBusy(true);
     try { await api("samuel_finance_recurring?id=eq." + item.id, session, { method: "PATCH", body: JSON.stringify({ active: !item.active }) }); await loadLedger(session, selected.id); }
     catch (e) { setError(e instanceof Error ? e.message : "Aggiornamento non riuscito."); }
@@ -252,7 +252,7 @@ export default function FinanceDashboard() {
   }
 
   async function createSharedGroup(event: FormEvent) {
-    event.preventDefault(); if (!session || groupName.trim().length < 2 || memberName.trim().length < 2) return;
+    event.preventDefault(); if (busy || !session || groupName.trim().length < 2 || memberName.trim().length < 2) return;
     setBusy(true); setError(""); setNotice("");
     try {
       const result = await api<any>("rpc/fuorisede_create_household", session, { method: "POST", body: JSON.stringify({ p_name: groupName.trim(), p_display_name: memberName.trim() }) });
@@ -264,7 +264,7 @@ export default function FinanceDashboard() {
     finally { setBusy(false); }
   }
   async function joinSharedGroup(event: FormEvent) {
-    event.preventDefault(); if (!session || !inviteCode.trim() || memberName.trim().length < 2) return;
+    event.preventDefault(); if (busy || !session || !inviteCode.trim() || memberName.trim().length < 2) return;
     setBusy(true); setError(""); setNotice("");
     try {
       const householdId = await api<string>("rpc/fuorisede_join_household", session, { method: "POST", body: JSON.stringify({ p_invite_code: inviteCode.trim(), p_display_name: memberName.trim() }) });
