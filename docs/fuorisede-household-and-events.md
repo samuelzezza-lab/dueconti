@@ -13,6 +13,13 @@ Il progetto usa il Supabase dedicato a Fuorisede: `cetoufgylarhsvjbmbxb`. Non us
 - Le tabelle di casa hanno RLS; la sincronizzazione UI usa aggiornamento periodico ogni 10 secondi.
 - RPC per creare/entrare in casa: `fuorisede_create_household`, `fuorisede_join_household`.
 
+## Casa organizzata
+
+- L'accesso alla casa condivisa usa codice casuale e password comune; non richiede account email.
+- Le operazioni passano dalla Edge Function `samuel-home-access`, che applica limiti ai tentativi e inoltra solo sette RPC autorizzati.
+- Gli RPC `samuel_home_*` non sono eseguibili direttamente da `anon` o `authenticated`; solo la Edge Function usa il ruolo server-side.
+- La password della casa resta hash nel database e ogni operazione verifica codice e password.
+
 ## Motore eventi città
 
 - Catalogo iniziale: 100 città italiane.
