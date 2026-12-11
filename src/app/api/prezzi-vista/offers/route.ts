@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   const hasCoordinates = latitude !== null && longitude !== null;
   const radius = Number(incoming.get("radius_km") ?? "5");
   const requestedLimit = Number(incoming.get("limit") ?? "25");
-  const limit = Number.isFinite(requestedLimit) ? Math.min(100, Math.max(1, Math.floor(requestedLimit))) : 25;
+  const limit = Number.isFinite(requestedLimit) ? Math.min(25, Math.max(1, Math.floor(requestedLimit))) : 25;
   const requestedSort = incoming.get("sort") ?? "price";
   const sort = ["nearest", "unit_price", "discount", "relevance"].includes(requestedSort) ? requestedSort : "price";
 
@@ -85,14 +85,13 @@ export async function GET(request: NextRequest) {
     }
 
     if (!upstream.ok) {
-      const body = data && typeof data === "object" ? data as Record<string, unknown> : {};
-      const nested = body.error && typeof body.error === "object" ? body.error as Record<string, unknown> : {};
-      const message = typeof nested.message === "string"
-        ? nested.message
-        : typeof body.error === "string"
-          ? body.error
-          : "Le offerte non sono momentaneamente disponibili.";
-      return jsonError(message, upstream.status === 429 ? 503 : 502, { upstreamStatus: upstream.status });
+      console.warn("[Samuel offers] Servizio esterno non disponibile", {
+        status: upstream.status,
+        url: target.toString(),
+      });
+      return jsonError("Le offerte non sono disponibili in questo momento.", upstream.status === 429 ? 503 : 502, {
+        upstreamStatus: upstream.status,
+      });
     }
 
     // L'API può rispondere con JSON anche quando il server non dichiara
