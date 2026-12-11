@@ -33,6 +33,14 @@ Deno.serve(async(req:Request)=>{
     const checked=await fetch(`${AUTH_URL}/auth/v1/user`,{headers:{apikey:AUTH_PUBLIC_KEY,Authorization:`Bearer ${auth}`},cache:"no-store",signal:AbortSignal.timeout(10000)});
     if(!checked.ok) return reply({error:"Sessione scaduta. Accedi di nuovo."},401,origin);
     const user=await checked.json();
+    const sessionCheck=await fetch(`${AUTH_URL}/functions/v1/samuel-session-check`,{
+      method:"POST",
+      headers:{apikey:AUTH_PUBLIC_KEY,Authorization:`Bearer ${auth}`,"Content-Type":"application/json"},
+      body:"{}",
+      cache:"no-store",
+      signal:AbortSignal.timeout(10000)
+    });
+    if(!sessionCheck.ok||(await sessionCheck.json().catch(()=>({}))).active!==true)return reply({error:"Sessione scaduta. Accedi di nuovo."},401,origin);
     if(user?.is_anonymous||(!user?.email_confirmed_at&&!user?.confirmed_at)) return reply({error:"Conferma il tuo indirizzo email prima di studiare."},403,origin);
     const userId=String(user?.id||"");
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) return reply({error:"Account non valido."},401,origin);
