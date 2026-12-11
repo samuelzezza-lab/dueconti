@@ -39,6 +39,17 @@ export async function POST(request: NextRequest) {
     if (!user.id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(user.id)) {
       return NextResponse.json({ error: "Account non verificabile." }, { status: 401 });
     }
+    const sessionCheck = await fetch(base + "/functions/v1/samuel-session-check", {
+      method: "POST",
+      headers: { apikey: anonKey, authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: "{}",
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    const activeSession = await sessionCheck.json().catch(() => ({})) as { active?: boolean };
+    if (!sessionCheck.ok || activeSession.active !== true) {
+      return NextResponse.json({ error: "Sessione scaduta. Accedi nuovamente." }, { status: 401 });
+    }
 
     // Ask the database for trusted object paths linked to this account.
     const listed = await fetch(base + "/rest/v1/rpc/samuel_account_receipt_paths", {
