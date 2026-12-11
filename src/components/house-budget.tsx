@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AuthPanel from "@/components/auth-panel";
 import { signOutSamuel } from "@/lib/samuel-auth";
+import { localDateISO } from "@/lib/local-date";
 
 const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://cetoufgylarhsvjbmbxb.supabase.co";
 const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
@@ -51,7 +52,7 @@ function parseReceipt(text:string):{merchant:string;items:DraftItem[];date:strin
  }
  const merchant=lines.find(x=>x.length>3&&x.length<55&&!skip.test(x))||"Negozio";
  const dateMatch=text.match(/\b([0-3]?\d)[/.-]([01]?\d)[/.-](20\d\d)\b/);
- let date=new Date().toISOString().slice(0,10);
+ let date=localDateISO();
  if(dateMatch){const [,d,m,y]=dateMatch;date=y+"-"+m.padStart(2,"0")+"-"+d.padStart(2,"0");}
  return {merchant,items:items.slice(0,60),date};
 }
@@ -66,7 +67,7 @@ export default function HouseBudget(){
  const [membership,setMembership]=useState<Membership|null>(null);const [houseName,setHouseName]=useState("");const [invite,setInvite]=useState("");
  const [members,setMembers]=useState<Member[]>([]);const [receipts,setReceipts]=useState<Receipt[]>([]);const [settlements,setSettlements]=useState<Settlement[]>([]);const [manualExpenses,setManualExpenses]=useState<ManualExpense[]>([]);
  const [manualDescription,setManualDescription]=useState("");const [manualAmount,setManualAmount]=useState("");const [manualPayer,setManualPayer]=useState("");const [manualAssigned,setManualAssigned]=useState<string[]>([]);
- const [merchant,setMerchant]=useState("");const [purchasedAt,setPurchasedAt]=useState(new Date().toISOString().slice(0,10));const [paidBy,setPaidBy]=useState("");
+ const [merchant,setMerchant]=useState("");const [purchasedAt,setPurchasedAt]=useState(localDateISO());const [paidBy,setPaidBy]=useState("");
  const [draft,setDraft]=useState<DraftItem[]>([]);const [image,setImage]=useState<File|null>(null);const [ocrBusy,setOcrBusy]=useState(false);const [ocrProgress,setOcrProgress]=useState(0);const [receiptOpen,setReceiptOpen]=useState(false);
  const [settlementFrom,setSettlementFrom]=useState("");const [settlementTo,setSettlementTo]=useState("");const [settlementAmount,setSettlementAmount]=useState("");
  const fileRef=useRef<HTMLInputElement>(null);
@@ -123,7 +124,7 @@ export default function HouseBudget(){
    setReceiptOpen(false);setDraft([]);setImage(null);setMerchant("");await loadData(session);setMessage("Scontrino salvato e condiviso con tutta la casa.");
   }catch(e){setError(e instanceof Error?e.message:"Errore nel salvataggio dello scontrino.");}finally{setBusy(false);}}
  async function deleteReceipt(r:Receipt){if(!session||!confirm("Eliminare questo scontrino e il relativo movimento?"))return;setBusy(true);try{if(r.image_path)await fetch(SB_URL+"/storage/v1/object/household-receipts/"+r.image_path,{method:"DELETE",headers:{apikey:SB_KEY,Authorization:"Bearer "+session.access_token}});await api("household_receipts?id=eq."+r.id,session,{method:"DELETE"});if(r.expense_id)await api("household_expenses?id=eq."+r.expense_id,session,{method:"DELETE"});await loadData(session);setMessage("Scontrino eliminato.");}catch(e){setError(e instanceof Error?e.message:"Eliminazione non riuscita.");}finally{setBusy(false);}}
- async function saveManualExpense(e:React.FormEvent){e.preventDefault();if(!session||!membership||!manualDescription.trim()||euro(manualAmount)<=0)return;const chosen=manualAssigned.length?manualAssigned:members.map(m=>m.user_id);if(!chosen.length)return;setBusy(true);setError("");try{await api("rpc/fuorisede_add_shared_expense",session,{method:"POST",body:JSON.stringify({p_household_id:membership.household_id,p_description:manualDescription.trim(),p_amount:Math.round(euro(manualAmount)*100)/100,p_paid_by:manualPayer||members[0].user_id,p_expense_date:new Date().toISOString().slice(0,10),p_shares:splitCents(euro(manualAmount),chosen)})});setManualDescription("");setManualAmount("");await loadData(session);setMessage("Spesa condivisa registrata.");}catch(e){setError(e instanceof Error?e.message:"Spesa non registrata.");}finally{setBusy(false);}}
+ async function saveManualExpense(e:React.FormEvent){e.preventDefault();if(!session||!membership||!manualDescription.trim()||euro(manualAmount)<=0)return;const chosen=manualAssigned.length?manualAssigned:members.map(m=>m.user_id);if(!chosen.length)return;setBusy(true);setError("");try{await api("rpc/fuorisede_add_shared_expense",session,{method:"POST",body:JSON.stringify({p_household_id:membership.household_id,p_description:manualDescription.trim(),p_amount:Math.round(euro(manualAmount)*100)/100,p_paid_by:manualPayer||members[0].user_id,p_expense_date:localDateISO(),p_shares:splitCents(euro(manualAmount),chosen)})});setManualDescription("");setManualAmount("");await loadData(session);setMessage("Spesa condivisa registrata.");}catch(e){setError(e instanceof Error?e.message:"Spesa non registrata.");}finally{setBusy(false);}}
  async function deleteManualExpense(id:string){if(!session||!confirm("Eliminare questa spesa condivisa?"))return;setBusy(true);try{await api("household_expenses?id=eq."+id,session,{method:"DELETE"});await loadData(session);setMessage("Spesa eliminata.");}catch(e){setError(e instanceof Error?e.message:"Eliminazione non riuscita.");}finally{setBusy(false);}}
  async function saveSettlement(e:React.FormEvent){e.preventDefault();if(!session||!membership||settlementFrom===settlementTo||euro(settlementAmount)<=0)return;setBusy(true);try{await api("household_settlements",session,{method:"POST",body:JSON.stringify({household_id:membership.household_id,from_user:settlementFrom,to_user:settlementTo,amount:Math.round(euro(settlementAmount)*100)/100,created_by:session.user.id})});setSettlementAmount("");await loadData(session);setMessage("Pagamento registrato.");}catch(e){setError(e instanceof Error?e.message:"Pagamento non registrato.");}finally{setBusy(false);}}
 

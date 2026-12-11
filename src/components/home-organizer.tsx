@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { localDateISO } from "@/lib/local-date";
 
 const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://cetoufgylarhsvjbmbxb.supabase.co";
 const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
@@ -23,7 +24,7 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
   if (!response.ok) throw new Error(body.error || "Operazione non riuscita.");
   return body.data as T;
 }
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => localDateISO();
 const formatDate = (value: string) => new Date(value + "T12:00:00").toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" });
 
 export default function HomeOrganizer() {
