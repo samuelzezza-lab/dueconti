@@ -75,8 +75,12 @@ Deno.serve(async (req: Request) => {
   if (!url || !serviceKey || !anonKey) return json({ error: "Configurazione di accesso non disponibile." }, 503, origin);
 
   let body: Record<string, unknown>;
-  try { body = await req.json(); }
-  catch { return json({ error: "Richiesta non valida." }, 400, origin); }
+  try {
+    const raw = await req.text();
+    if (new TextEncoder().encode(raw).byteLength > 4096) return json({ error: "Richiesta troppo grande." }, 413, origin);
+    body = raw ? JSON.parse(raw) : {};
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "Richiesta non valida." }, 400, origin);
+  } catch { return json({ error: "Richiesta non valida." }, 400, origin); }
 
   const action = body.action as Action;
   if (!["register", "login", "recover"].includes(action)) return json({ error: "Operazione non valida." }, 400, origin);
