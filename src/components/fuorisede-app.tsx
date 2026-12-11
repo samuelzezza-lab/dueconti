@@ -1,16 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 
-// Keep the initial mobile bundle lean: load each tool only when the user opens it.
-const SpesaOffers = dynamic(() => import("@/components/spesa-offers"), { loading: () => null });
-const CartComparator = dynamic(() => import("@/components/cart-comparator"), { loading: () => null });
-const HouseBudget = dynamic(() => import("@/components/house-budget"), { loading: () => null });
-const FinanceDashboard = dynamic(() => import("@/components/finance-dashboard"), { loading: () => null });
-const HomeOrganizer = dynamic(() => import("@/components/home-organizer"), { loading: () => null });
-const QuizUniversitari = dynamic(() => import("@/components/quiz-universitari"), { loading: () => null });
-const AuthPanel = dynamic(() => import("@/components/auth-panel"), { loading: () => null });
+// Keep the initial bundle lean, avoid rerendering inactive tools, and show a small
+// local placeholder instead of a blank screen while a tool's chunk is downloaded.
+function ToolLoading() {
+  return <div className="samuel-tool-loading" role="status" aria-live="polite">
+    <span className="samuel-tool-loading-bar" />
+    <span className="samuel-tool-loading-card" />
+    <span className="samuel-tool-loading-card short" />
+    <span className="sr-only">Caricamento strumento…</span>
+  </div>;
+}
+const SpesaOffers = memo(dynamic(() => import("@/components/spesa-offers"), { loading: () => <ToolLoading /> }));
+const CartComparator = memo(dynamic(() => import("@/components/cart-comparator"), { loading: () => <ToolLoading /> }));
+const HouseBudget = memo(dynamic(() => import("@/components/house-budget"), { loading: () => <ToolLoading /> }));
+const FinanceDashboard = memo(dynamic(() => import("@/components/finance-dashboard"), { loading: () => <ToolLoading /> }));
+const HomeOrganizer = memo(dynamic(() => import("@/components/home-organizer"), { loading: () => <ToolLoading /> }));
+const QuizUniversitari = memo(dynamic(() => import("@/components/quiz-universitari"), { loading: () => <ToolLoading /> }));
+const AuthPanel = memo(dynamic(() => import("@/components/auth-panel"), { loading: () => <ToolLoading /> }));
 import { readGuestSession, startGuestSession } from "@/lib/guest-session";
 import { readSamuelSession, SAMUEL_SESSION_KEY } from "@/lib/samuel-auth";
 
@@ -122,7 +131,7 @@ export default function FuorisedeApp() {
     };
   }, []);
 
-  const changeCity = (value: string, coordinates: { latitude: number; longitude: number } | null) => {
+  const changeCity = useCallback((value: string, coordinates: { latitude: number; longitude: number } | null) => {
     setCity(value);
     setCityLatitude(coordinates?.latitude ?? null);
     setCityLongitude(coordinates?.longitude ?? null);
@@ -136,7 +145,7 @@ export default function FuorisedeApp() {
         localStorage.removeItem("samuel-city-coordinates-v1");
       }
     } catch {}
-  };
+  }, []);
 
   const changePathway = () => {
     setPathway(null);
