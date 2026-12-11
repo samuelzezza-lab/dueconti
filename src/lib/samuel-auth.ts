@@ -131,7 +131,7 @@ export async function updateSamuelProfile(session: SamuelSession, displayName: s
   return updated as SamuelSession;
 }
 
-export async function signOutSamuel(session?: SamuelSession | null) {
+export async function signOutSamuel(session?: Pick<SamuelSession, "access_token"> | null) {
   if (session?.access_token) {
     try { await authRequest("logout", undefined, "POST", session.access_token); } catch {}
   }
