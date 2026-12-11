@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
   if ((!city || city.toLocaleLowerCase("it-IT") === "italia") && !hasCoordinates) {
     return jsonError("Scegli prima uno dei comuni italiani per cercare le offerte nella tua zona.", 400);
   }
-  if ((rawLatitude === null) !== (rawLongitude === null)) {
+  if ((rawLatitude === null) !== (rawLongitude === null) || (rawLatitude !== null && (!rawLatitude.trim() || !rawLongitude?.trim()))) {
     return jsonError("Per la ricerca tramite posizione servono sia latitudine sia longitudine.", 400);
   }
   if (hasCoordinates && (!Number.isFinite(latitude!) || !Number.isFinite(longitude!) || latitude! < -90 || latitude! > 90 || longitude! < -180 || longitude! > 180)) {
