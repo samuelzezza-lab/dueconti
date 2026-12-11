@@ -68,17 +68,17 @@ function requestLabel(request: QuantityRequest): string {
   return amount + " " + request.unit;
 }
 function parsePack(offer: Offer): Pack {
+  const format = value(offer, ["size", "pack_size", "format", "product_size", "description"]);
+  const multipack = format.match(/(\d+)\s*[x×]\s*(\d+(?:[,.]\d+)?)\s*(kg|g|gr|ml|cl|dl|l|lt|pz|pezzi?|pieces?)/i);
+  if (multipack) {
+    const base = toBase(Number(multipack[1]) * Number(multipack[2].replace(",", ".")), multipack[3]);
+    if (base) return base;
+  }
   const rawAmount = value(offer, ["quantity", "pack_quantity", "net_quantity", "size_value"]);
   const rawUnit = value(offer, ["quantity_unit", "pack_unit", "unit_of_measure", "size_unit"]);
   const amount = numberValue(rawAmount);
   if (amount !== null && rawUnit) {
     const base = toBase(amount, rawUnit);
-    if (base) return base;
-  }
-  const format = value(offer, ["size", "pack_size", "format", "product_size", "description"]);
-  const multipack = format.match(/(\d+)\s*[x×]\s*(\d+(?:[,.]\d+)?)\s*(kg|g|gr|ml|cl|dl|l|lt|pz|pezzi?|pieces?)/i);
-  if (multipack) {
-    const base = toBase(Number(multipack[1]) * Number(multipack[2].replace(",", ".")), multipack[3]);
     if (base) return base;
   }
   const match = format.match(/(\d+(?:[,.]\d+)?)\s*(kg|g|gr|ml|cl|dl|l|lt|pz|pezzi?|pieces?)/i);
