@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
 
     // Remove quiz attempts, quota data, active subject and flashcard progress in the separate data store.
     const universityBase = (process.env.NEXT_PUBLIC_UNIVERSITY_SUPABASE_URL || "https://eivmktaoxyynjhhwmeri.supabase.co").replace(/\/$/, "");
-    const universityAnonKey = process.env.NEXT_PUBLIC_UNIVERSITY_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpdm1rdGFveHl5bmpoaGJtYnh iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NTY5MzAsImV4cCI6MjA5NDQzMjkzMH0.XHBMsPMBJgtKU14kbS0tYqWUCTULZrVy69NG0T_MWMw".replaceAll(" ", "");
+    const universityAnonKey = process.env.NEXT_PUBLIC_UNIVERSITY_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpdm1rdGFveHl5bmpoaHdtZXJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NTY5MzAsImV4cCI6MjA5NDQzMjkzMH0.XHBMsPMBJgtKU14kbS0tYqWUCTULZrVy69NG0T_MWMw";
     const universityCleanup = await fetch(universityBase + "/functions/v1/university-quiz", {
       method: "POST",
       headers: { apikey: universityAnonKey, authorization: "Bearer " + token, "Content-Type": "application/json" },
