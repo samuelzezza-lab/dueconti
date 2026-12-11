@@ -1,115 +1,329 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import styles from "./quiz-universitari.module.css";
 
-const faculties = [
-  ["Medicina", "Clinica, biologia, anatomia", "✚"],
-  ["Giurisprudenza", "Diritto, procedura, istituzioni", "⚖"],
-  ["Ingegneria", "Matematica, fisica, tecnologia", "⌁"],
-  ["Economia", "Economia, finanza, statistica", "↗"],
-  ["Scienze", "Chimica, fisica, biologia", "⚛"],
-  ["Farmacia", "Farmacologia, chimica, tossicologia", "⚕"],
-  ["Lettere", "Lingue, storia, letteratura", "▤"],
-  ["Psicologia", "Psicologia, neuroscienze, sviluppo", "◉"],
-];
+const SUPABASE_URL = "https://eivmktaoxyynjhhwmeri.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpdm1rdGFveHl5bmpoaHdtZXJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NTY5MzAsImV4cCI6MjA5NDQzMjkzMH0.XHBMsPMBJgtKU14kbS0tYqWUCTULZrVy69NG0T_MWMw";
 
-const modes = [
-  ["libero", "▶", "Allenamento libero", "Esercitati con calma e impara una domanda alla volta.", "Inizia ad allenarti", "Per imparare"],
-  ["esame", "◷", "Simulazione d’esame", "Mettiti alla prova con una simulazione a tempo.", "Avvia simulazione", "Come all’esame"],
-  ["errori", "↻", "Ripasso degli errori", "Torna sulle domande che hai sbagliato e consolida ciò che sai.", "Ripassa gli errori", "Per migliorare"],
-];
+type Faculty = { id: string; nome: string };
+type Subject = {
+  id: string;
+  nome: string;
+  facolta_id: string;
+  anno_corso: number | null;
+  corso_di_laurea: string | null;
+};
+type Question = {
+  id: string;
+  testo_domanda: string;
+  opzioni: unknown;
+  risposta_corretta: string;
+  spiegazione: string | null;
+};
+
+async function readRows<T,>(table: string, query: Record<string, string>): Promise<T[]> {
+  const url = new URL(`${SUPABASE_URL}/rest/v1/${encodeURIComponent(table)}`);
+  url.search = new URLSearchParams(query).toString();
+  const response = await fetch(url.toString(), {
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+    },
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(detail || "Non riesco a leggere il catalogo.");
+  }
+  return response.json() as Promise<T[]>;
+}
+
+function shuffle<T,>(items: T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function getOptions(value: unknown): string[] {
+  if (Array.isArray(value)) return value.map((item) => String(item));
+  if (value && typeof value === "object") return Object.values(value as Record<string, unknown>).map(String);
+  return [];
+}
 
 export default function QuizUniversitari() {
+  const [faculties, setFaculties] = useState<Faculty[]>([]);
+  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState(true);
+  const [catalogError, setCatalogError] = useState("");
   const [query, setQuery] = useState("");
-  const [selectedFaculty, setSelectedFaculty] = useState("");
-  const [selectedMode, setSelectedMode] = useState("");
-  const [notice, setNotice] = useState("");
+  const [facultyFilter, setFacultyFilter] = useState("");
+  const [yearFilter, setYearFilter] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null);
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [questionIndex, setQuestionIndex] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState("");
+  const [score, setScore] = useState(0);
+  const [quizLoading, setQuizLoading] = useState(false);
+  const [quizError, setQuizError] = useState("");
+  const [finished, setFinished] = useState(false);
 
-  const visibleFaculties = useMemo(() => {
+  useEffect(() => {
+    let active = true;
+    async function loadCatalog() {
+      try {
+        const [facultyRows, subjectRows] = await Promise.all([
+          readRows<Faculty>("facoltà", { select: "id,nome", order: "nome.asc" }),
+          readRows<Subject>("materie", {
+            select: "id,nome,facolta_id,anno_corso,corso_di_laurea",
+            order: "nome.asc",
+            limit: "1000",
+          }),
+        ]);
+        if (!active) return;
+        setFaculties(facultyRows);
+        setSubjects(subjectRows);
+      } catch {
+        if (active) setCatalogError("Non riesco a caricare il catalogo. Riprova tra poco.");
+      } finally {
+        if (active) setCatalogLoading(false);
+      }
+    }
+    loadCatalog();
+    return () => { active = false; };
+  }, []);
+
+  const facultyNames = useMemo(
+    () => new Map(faculties.map((faculty) => [faculty.id, faculty.nome])),
+    [faculties],
+  );
+
+  const suggestions = useMemo(() => {
     const term = query.trim().toLocaleLowerCase("it");
-    return faculties.filter((faculty) => {
-      const name = faculty[0] as string;
-      const description = faculty[1] as string;
-      return (!selectedFaculty || name === selectedFaculty) &&
-        (!term || name.toLocaleLowerCase("it").includes(term) || description.toLocaleLowerCase("it").includes(term));
-    });
-  }, [query, selectedFaculty]);
+    if (term.length < 2 && !facultyFilter && !yearFilter) return [];
+    return subjects.filter((subject) => {
+      const matchesText = !term ||
+        subject.nome.toLocaleLowerCase("it").includes(term) ||
+        (subject.corso_di_laurea || "").toLocaleLowerCase("it").includes(term) ||
+        (facultyNames.get(subject.facolta_id) || "").toLocaleLowerCase("it").includes(term);
+      const matchesFaculty = !facultyFilter || subject.facolta_id === facultyFilter;
+      const matchesYear = !yearFilter || String(subject.anno_corso || "") === yearFilter;
+      return matchesText && matchesFaculty && matchesYear;
+    }).slice(0, 12);
+  }, [subjects, query, facultyFilter, yearFilter, facultyNames]);
 
-  function chooseMode(id: string, title: string) {
-    setSelectedMode(id);
-    setNotice("Hai scelto: " + title + ". Il collegamento alle domande verrà attivato nel passaggio successivo.");
+  const currentQuestion = questions[questionIndex];
+  const currentOptions = currentQuestion ? getOptions(currentQuestion.opzioni) : [];
+
+  function updateFilters(nextFaculty: string, nextYear: string) {
+    setFacultyFilter(nextFaculty);
+    setYearFilter(nextYear);
+    setSelectedSubject(null);
+    setSearchOpen(true);
+    setQuizError("");
   }
 
-  function updateSearch(value: string) {
-    setQuery(value);
-    setSelectedFaculty("");
+  function chooseSubject(subject: Subject) {
+    setSelectedSubject(subject);
+    setQuery(subject.nome);
+    setSearchOpen(false);
+    setQuestions([]);
+    setFinished(false);
+    setQuizError("");
+  }
+
+  async function startQuiz() {
+    if (!selectedSubject) return;
+    setQuizLoading(true);
+    setQuizError("");
+    try {
+      const chapters = await readRows<{ id: string }>("capitoli", {
+        select: "id",
+        materia_id: `eq.${selectedSubject.id}`,
+        limit: "100",
+      });
+      const chapterIds = chapters.map((chapter) => chapter.id).filter(Boolean);
+      if (!chapterIds.length) throw new Error("Per questa materia non ci sono ancora capitoli disponibili.");
+      const rows = await readRows<Question>("domande", {
+        select: "id,testo_domanda,opzioni,risposta_corretta,spiegazione",
+        capitolo_id: `in.(${chapterIds.join(",")})`,
+        limit: "300",
+      });
+      const usable = shuffle(rows.filter((question) =>
+        question.testo_domanda && question.risposta_corretta && getOptions(question.opzioni).length >= 2,
+      )).slice(0, 10);
+      if (!usable.length) throw new Error("Non ci sono ancora domande utilizzabili per questa materia.");
+      setQuestions(usable);
+      setQuestionIndex(0);
+      setSelectedAnswer("");
+      setScore(0);
+      setFinished(false);
+    } catch (error) {
+      setQuizError(error instanceof Error ? error.message : "Impossibile avviare il quiz.");
+    } finally {
+      setQuizLoading(false);
+    }
+  }
+
+  function nextQuestion() {
+    if (!currentQuestion || !selectedAnswer) return;
+    const nextScore = score + (selectedAnswer === currentQuestion.risposta_corretta ? 1 : 0);
+    setScore(nextScore);
+    if (questionIndex + 1 >= questions.length) {
+      setFinished(true);
+      return;
+    }
+    setQuestionIndex((index) => index + 1);
+    setSelectedAnswer("");
+  }
+
+  function backToCatalog() {
+    setQuestions([]);
+    setFinished(false);
+    setSelectedAnswer("");
+    setQuizError("");
   }
 
   return (
-    <div className={styles.page}>
+    <main className={styles.page}>
       <section className={styles.hero}>
-        <div className={styles.heroCopy}>
-          <div className={styles.eyebrow}><span /> IL TUO SPAZIO PER L’UNIVERSITÀ</div>
-          <h1>Preparati agli esami.<br /><em>Un passo alla volta.</em></h1>
-          <p>Allenati con le domande delle tue materie, verifica quello che sai e arriva all’esame con più sicurezza.</p>
-          <button className={styles.heroButton} onClick={() => chooseMode("libero", "Allenamento libero")}>Inizia subito <span>→</span></button>
-          <div className={styles.heroFoot}><b>25</b> facoltà <i /> <b>551</b> materie disponibili nel catalogo</div>
-        </div>
-        <div className={styles.heroArt} aria-hidden="true">
-          <div className={styles.artHalo} />
-          <div className={styles.book + " " + styles.bookBack} />
-          <div className={styles.book + " " + styles.bookFront}><span>STUDIA</span></div>
-          <div className={styles.cap}><i /></div>
-          <div className={styles.artSpark}>✦</div>
-          <div className={styles.artBadge}><b>Il tuo prossimo</b><strong>esame,</strong><span>più vicino.</span></div>
+        <span className={styles.eyebrow}>QUIZ UNIVERSITARI</span>
+        <h1>Trova la materia.<br /><em>Inizia a esercitarti.</em></h1>
+        <p>Scrivi il nome della materia oppure scegli facoltà e anno. Al resto pensiamo noi.</p>
+        <div className={styles.stats}>
+          <span><b>{faculties.length || 25}</b> facoltà</span>
+          <i />
+          <span><b>{subjects.length || 551}</b> materie nel catalogo</span>
+          <i />
+          <span><b>168.027</b> domande caricate</span>
         </div>
       </section>
 
-      <section className={styles.catalog}>
-        <div className={styles.sectionHeading}>
-          <div><span className={styles.kicker}>PARTI DA QUI</span><h2>Trova la tua materia</h2><p>Scegli una facoltà oppure cerca direttamente la materia che ti interessa.</p></div>
-          <div className={styles.catalogCount}><b>25</b><span>facoltà</span><i /> <b>551</b><span>materie</span></div>
-        </div>
-        <div className={styles.search}>
-          <span aria-hidden="true">⌕</span>
-          <input value={query} onChange={(event) => updateSearch(event.target.value)} placeholder="Cerca una facoltà o una materia…" aria-label="Cerca una facoltà o una materia" />
-          {query ? <button type="button" onClick={() => updateSearch("")} aria-label="Cancella ricerca">×</button> : null}
-        </div>
-        <div className={styles.facultyGrid}>
-          {visibleFaculties.map((faculty) => (
-            <button type="button" key={faculty[0]} className={styles.facultyCard} onClick={() => { setSelectedFaculty(selectedFaculty === faculty[0] ? "" : faculty[0] as string); setNotice(""); }}>
-              <span className={styles.facultyIcon}>{faculty[2]}</span>
-              <span className={styles.facultyText}><b>{faculty[0]}</b><small>{faculty[1]}</small></span>
-              <span className={styles.cardArrow}>↗</span>
+      {!questions.length && !finished ? (
+        <section className={styles.finder}>
+          <div className={styles.finderTitle}>
+            <span>1</span>
+            <div><h2>Che materia devi preparare?</h2><p>Puoi cercarla direttamente o usare i filtri facoltativi.</p></div>
+          </div>
+
+          <label className={styles.searchLabel} htmlFor="subject-search">Cerca una materia</label>
+          <div className={styles.searchBox}>
+            <span aria-hidden="true">⌕</span>
+            <input
+              id="subject-search"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setSelectedSubject(null);
+                setSearchOpen(true);
+              }}
+              onFocus={() => setSearchOpen(true)}
+              placeholder="Es. Analisi, Diritto privato, Anatomia…"
+              autoComplete="off"
+            />
+            {query && <button type="button" onClick={() => { setQuery(""); setSelectedSubject(null); setSearchOpen(true); }} aria-label="Cancella ricerca">×</button>}
+          </div>
+
+          <div className={styles.filters}>
+            <label>Facoltà
+              <select value={facultyFilter} onChange={(event) => updateFilters(event.target.value, yearFilter)}>
+                <option value="">Tutte le facoltà</option>
+                {faculties.map((faculty) => <option key={faculty.id} value={faculty.id}>{faculty.nome}</option>)}
+              </select>
+            </label>
+            <label>Anno
+              <select value={yearFilter} onChange={(event) => updateFilters(facultyFilter, event.target.value)}>
+                <option value="">Tutti gli anni</option>
+                {[1, 2, 3, 4, 5].map((year) => <option key={year} value={String(year)}>{year}° anno</option>)}
+              </select>
+            </label>
+          </div>
+
+          {catalogLoading && <p className={styles.helper}>Sto caricando le facoltà e le 551 materie…</p>}
+          {catalogError && <p className={styles.error}>{catalogError}</p>}
+
+          {searchOpen && !catalogLoading && (query.trim().length >= 2 || facultyFilter || yearFilter) && (
+            <div className={styles.suggestions} role="listbox" aria-label="Materie trovate">
+              {suggestions.map((subject) => (
+                <button type="button" role="option" aria-selected={selectedSubject?.id === subject.id} key={subject.id} onClick={() => chooseSubject(subject)}>
+                  <span className={styles.suggestionIcon}>↗</span>
+                  <span className={styles.suggestionText}>
+                    <b>{subject.nome}</b>
+                    <small>{facultyNames.get(subject.facolta_id) || subject.corso_di_laurea || "Corso di laurea"}{subject.anno_corso ? ` · ${subject.anno_corso}° anno` : ""}</small>
+                  </span>
+                  <span className={styles.suggestionArrow}>→</span>
+                </button>
+              ))}
+              {!suggestions.length && <p className={styles.noResults}>Nessuna materia trovata. Prova a cambiare ricerca o filtri.</p>}
+              {suggestions.length === 12 && <p className={styles.moreResults}>Mostro i primi 12 risultati: aggiungi la facoltà o l’anno per restringere la ricerca.</p>}
+            </div>
+          )}
+
+          {!searchOpen && selectedSubject && (
+            <div className={styles.selectedSubject}>
+              <span className={styles.selectedCheck}>✓</span>
+              <div><small>MATERIA SELEZIONATA</small><b>{selectedSubject.nome}</b><span>{facultyNames.get(selectedSubject.facolta_id) || selectedSubject.corso_di_laurea}{selectedSubject.anno_corso ? ` · ${selectedSubject.anno_corso}° anno` : ""}</span></div>
+              <button type="button" onClick={() => { setSelectedSubject(null); setSearchOpen(true); }} aria-label="Cambia materia">Cambia</button>
+            </div>
+          )}
+
+          {selectedSubject && (
+            <button type="button" className={styles.startButton} onClick={startQuiz} disabled={quizLoading}>
+              {quizLoading ? "Preparo le domande…" : "Inizia il quiz · 10 domande"} <span>→</span>
             </button>
-          ))}
-          {visibleFaculties.length === 0 ? <div className={styles.noResults}>Nessun risultato. Prova con un’altra parola.</div> : null}
-        </div>
-        {selectedFaculty ? <div className={styles.selectionNote}>Hai selezionato <b>{selectedFaculty}</b>. Qui compariranno le materie disponibili.</div> : null}
-        <button type="button" className={styles.allFaculties} onClick={() => { setSelectedFaculty(""); updateSearch(""); }}>Mostra tutte le facoltà <span>→</span></button>
-      </section>
+          )}
+          {quizError && <p className={styles.error}>{quizError}</p>}
+          {!catalogLoading && !catalogError && !query && !facultyFilter && !yearFilter && !selectedSubject && (
+            <p className={styles.helper}>Suggerimento: scrivi anche solo “an” per vedere tutte le materie che iniziano o contengono quelle lettere.</p>
+          )}
+        </section>
+      ) : null}
 
-      <section className={styles.modes}>
-        <div className={styles.sectionHeading}><div><span className={styles.kicker}>SCEGLI COME STUDIARE</span><h2>Il tuo metodo, il tuo ritmo.</h2><p>Tre modi diversi per prepararti, in base a quello che ti serve.</p></div></div>
-        <div className={styles.modeGrid}>
-          {modes.map((mode) => (
-            <button type="button" key={mode[0]} className={styles.modeCard + (selectedMode === mode[0] ? " " + styles.modeSelected : "")} onClick={() => chooseMode(mode[0], mode[2])}>
-              <div className={styles.modeTop}><span className={styles.modeIcon}>{mode[1]}</span><small>{mode[5]}</small></div>
-              <h3>{mode[2]}</h3><p>{mode[3]}</p>
-              <span className={styles.modeAction}>{mode[4]} <b>→</b></span>
-            </button>
-          ))}
-        </div>
-        {notice ? <div className={styles.notice} role="status"><span>i</span><p>{notice}</p><button onClick={() => setNotice("")} aria-label="Chiudi">×</button></div> : null}
-      </section>
+      {currentQuestion && !finished && (
+        <section className={styles.quizCard}>
+          <div className={styles.quizTop}>
+            <button type="button" onClick={backToCatalog}>← Cambia materia</button>
+            <span>Domanda {questionIndex + 1} di {questions.length}</span>
+          </div>
+          <div className={styles.progressTrack}><span style={{ width: `${((questionIndex + 1) / questions.length) * 100}%` }} /></div>
+          <h2>{currentQuestion.testo_domanda}</h2>
+          <div className={styles.answers}>
+            {currentOptions.map((option, index) => {
+              const isCorrect = option === currentQuestion.risposta_corretta;
+              const isChosen = option === selectedAnswer;
+              const stateClass = selectedAnswer ? (isCorrect ? styles.correct : isChosen ? styles.wrong : "") : "";
+              return <button type="button" key={`${currentQuestion.id}-${index}`} className={stateClass} disabled={!!selectedAnswer} onClick={() => setSelectedAnswer(option)}>
+                <span>{String.fromCharCode(65 + index)}</span>{option}
+                {selectedAnswer && isCorrect ? <b>✓</b> : null}
+              </button>;
+            })}
+          </div>
+          {selectedAnswer && (
+            <div className={styles.explanation}>
+              <b>{selectedAnswer === currentQuestion.risposta_corretta ? "Risposta corretta" : "Risposta non corretta"}</b>
+              {currentQuestion.spiegazione && <p>{currentQuestion.spiegazione}</p>}
+            </div>
+          )}
+          <button type="button" className={styles.startButton} disabled={!selectedAnswer} onClick={nextQuestion}>
+            {questionIndex + 1 === questions.length ? "Vedi risultato" : "Prossima domanda"} <span>→</span>
+          </button>
+        </section>
+      )}
 
-      <section className={styles.progress}>
-        <div className={styles.progressIcon}>↗</div>
-        <div className={styles.progressCopy}><span className={styles.kicker}>IL TUO PERCORSO</span><h2>I tuoi progressi, un esame alla volta.</h2><p>Qui troverai i quiz completati, i risultati e gli argomenti su cui concentrarti.</p></div>
-        <div className={styles.progressEmpty}><span>✦</span><b>Il tuo percorso inizia qui</b><small>Svolgi il primo quiz per vedere i tuoi risultati.</small></div>
-      </section>
-      <p className={styles.disclaimer}>Le domande e i risultati saranno collegati al tuo profilo quando completerai il primo allenamento.</p>
-    </div>
+      {finished && (
+        <section className={styles.resultCard}>
+          <span className={styles.resultIcon}>✓</span>
+          <p>QUIZ COMPLETATO</p>
+          <h2>{score} risposte corrette su {questions.length}</h2>
+          <div className={styles.resultBar}><span style={{ width: `${(score / questions.length) * 100}%` }} /></div>
+          <p className={styles.resultSubject}>{selectedSubject?.nome}</p>
+          <button type="button" className={styles.startButton} onClick={backToCatalog}>Torna alle materie <span>→</span></button>
+          <button type="button" className={styles.retryButton} onClick={startQuiz}>Riprova il quiz</button>
+        </section>
+      )}
+    </main>
   );
 }
