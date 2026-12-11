@@ -172,9 +172,9 @@ export default function FuorisedeApp() {
       <div className="pathway-prompt">Scegli il percorso più adatto a te</div>
       <div className="pathway-grid">
         <button className="pathway-card" onClick={() => choosePathway("daily")}><span className="pathway-icon">⌂</span><small>PERCORSO 01</small><b>Vita quotidiana</b><p>Per confrontare la spesa e organizzare tutto quello che serve per gestire casa e impegni.</p><span className="pathway-cta">Entra come ospite <i>↗</i></span></button>
-        <button className="pathway-card" onClick={() => choosePathway("student")}><span className="pathway-icon">▤</span><small>PERCORSO 02</small><b>Università</b><p>Per chi studia: coinquilini, spese condivise, strumenti per preparare gli esami e molto altro.</p><span className="pathway-cta">Entra nel percorso <i>↗</i></span></button>
+        <button className="pathway-card" onClick={() => choosePathway("student")}><span className="pathway-icon">▤</span><small>PERCORSO 02</small><b>Università</b><p>Per chi studia: coinquilini, spese condivise, strumenti per preparare gli esami e molto altro.</p><span className="pathway-cta">Entra come ospite <i>↗</i></span></button>
       </div>
-      <div className="pathway-reassurance">Accesso ospite gratuito per 7 giorni, senza registrazione. Spesa, confronto carrello e organizzazione casa sono subito disponibili. Per finanze sincronizzate, coinquilini, quiz e flashcard serve un account Google o email. Puoi cambiare percorso in qualsiasi momento.</div>
+      <div className="pathway-reassurance">Accesso ospite gratuito per 7 giorni, senza registrazione. Spesa, confronto carrello e organizzazione casa sono subito disponibili. Il catalogo dei quiz si può consultare senza account; per avviare un quiz, usare Finanze o entrare in Casa e coinquilini serve accedere con Google oppure email. Ti spiegheremo il motivo prima di aprire ogni area riservata. Puoi cambiare percorso in qualsiasi momento.</div>
       <nav className="pathway-footer-links" aria-label="Informazioni sul progetto"><a href="/chi-siamo">Chi siamo</a><a href="/guide">Guide pratiche</a><a href="/fonti">Fonti e metodo</a><a href="/privacy">Privacy</a><a href="/termini">Termini</a></nav>
     </section>
   </main>;
