@@ -64,6 +64,12 @@ async function authRequest(path: string, body?: unknown, method = "POST", token?
   return data;
 }
 
+export async function refreshSamuelSession(session: SamuelSession) {
+  if (session.expires_at > Date.now() / 1000 + 60) return session;
+  const data = await authRequest("token?grant_type=refresh_token", { refresh_token: session.refresh_token });
+  return saveSamuelSession(data);
+}
+
 export async function signInWithEmail(email: string, password: string) {
   return saveSamuelSession(await authRequest("token?grant_type=password", { email: email.trim().toLowerCase(), password }));
 }
