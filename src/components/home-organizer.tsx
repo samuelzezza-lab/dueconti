@@ -13,14 +13,15 @@ type HomeData = { home: { id: string; code: string; name: string }; members: Mem
 type Access = { code: string; password: string; member: string; name: string };
 
 async function rpc<T>(name: string, args: Record<string, unknown>): Promise<T> {
-  const response = await fetch(SB_URL + "/rest/v1/rpc/" + name, {
+  const response = await fetch(SB_URL + "/functions/v1/samuel-home-access", {
     method: "POST",
     headers: { apikey: SB_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify(args),
+    body: JSON.stringify({ rpc: name, args }),
+    cache: "no-store",
   });
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.message || body.details || body.hint || "Operazione non riuscita.");
-  return body as T;
+  if (!response.ok) throw new Error(body.error || "Operazione non riuscita.");
+  return body.data as T;
 }
 const today = () => new Date().toISOString().slice(0, 10);
 const formatDate = (value: string) => new Date(value + "T12:00:00").toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" });
