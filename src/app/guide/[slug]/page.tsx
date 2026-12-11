@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {EditorialHeader,EditorialFooter} from "@/components/editorial-navigation";
-import {EditorialHeader,EditorialFooter} from "@/components/editorial-navigation";
 import { notFound } from "next/navigation";
 import { guides,getGuide,getGuideSources,getGuideExtra } from "@/lib/guides";
 export function generateStaticParams(){return guides.map(g=>({slug:g.slug}));}
