@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import styles from "./quiz-universitari.module.css";
+import { readSamuelSession } from "@/lib/samuel-auth";
 
 const SUPABASE_URL = "https://eivmktaoxyynjhhwmeri.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpdm1rdGFveHl5bmpoaHdtZXJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NTY5MzAsImV4cCI6MjA5NDQzMjkzMH0.XHBMsPMBJgtKU14kbS0tYqWUCTULZrVy69NG0T_MWMw";
@@ -73,6 +74,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
   const [finished, setFinished] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(7 * 60);
   const [pendingAutoStart, setPendingAutoStart] = useState(false);
+  const [attemptId, setAttemptId] = useState("");
 
   useEffect(() => {
     if (!examMode && !reviewMode) return;
@@ -80,8 +82,9 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
       const saved = sessionStorage.getItem("samuel-university-exam-v1");
       if (!saved) { window.location.replace("/?section=Quiz%20universitari"); return; }
       if (saved) {
-        const exam = JSON.parse(saved) as { subject: Subject; questions: Question[]; answers?: Record<string, string>; secondsLeft?: number };
+        const exam = JSON.parse(saved) as { subject: Subject; questions: Question[]; answers?: Record<string, string>; secondsLeft?: number; attemptId?: string };
         setSelectedSubject(exam.subject);
+        setAttemptId(exam.attemptId || "");
         setQuestions(exam.questions);
         setAnswers(exam.answers || {});
         setQuestionIndex(0);
@@ -102,7 +105,8 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
           window.clearInterval(timer);
           setScore(questions.reduce((total, question) => total + (answers[question.id] === question.risposta_corretta ? 1 : 0), 0));
           setFinished(true);
-          try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers, secondsLeft: 0 })); } catch {}
+          markAttemptComplete();
+          try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers, secondsLeft: 0, attemptId })); } catch {}
           return 0;
         }
         const next = remaining - 1;
@@ -207,48 +211,80 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
     setQuizLoading(true);
     setQuizError("");
     try {
-      const chapters = await readRows<{ id: string }>("capitoli", {
-        select: "id",
-        materia_id: `eq.${selectedSubject.id}`,
-        limit: "100",
-      });
-      const chapterIds = chapters.map((chapter) => chapter.id).filter(Boolean);
-      if (!chapterIds.length) throw new Error("Per questa materia non ci sono ancora capitoli disponibili.");
-      const rows = await readRows<Question>("domande", {
-        select: "id,testo_domanda,opzioni,risposta_corretta,spiegazione",
-        capitolo_id: `in.(${chapterIds.join(",")})`,
-        limit: "1000",
-      });
-      const validRows = rows.filter((question) =>
-        question.testo_domanda && question.risposta_corretta && getOptions(question.opzioni).length >= 2,
-      );
-      const seenKey = `samuel-quiz-seen-${selectedSubject.id}`;
-      let seenIds: string[] = [];
-      try { seenIds = JSON.parse(localStorage.getItem(seenKey) || "[]") as string[]; } catch {}
-      const unseen = validRows.filter(question => !seenIds.includes(question.id));
-      const usable = shuffle(unseen).slice(0, 10);
-      if (usable.length < 10) {
-        const remaining = shuffle(validRows.filter(question => !usable.some(item => item.id === question.id)));
-        usable.push(...remaining.slice(0, 10 - usable.length));
+      const session = readSamuelSession();
+      if (!session?.access_token) {
+        throw new Error("Per proteggere i quiz da bot e abusi, accedi al tuo account prima di iniziare.");
       }
-      if (usable.length) {
-        try { localStorage.setItem(seenKey, JSON.stringify([...new Set([...seenIds, ...usable.map(q => q.id)])])); } catch {}
+
+      const response = await fetch(`${SUPABASE_URL}/functions/v1/university-quiz`, {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${session.access_token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ action: "start", subject_id: selectedSubject.id }),
+        cache: "no-store",
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        if (result?.reset_at) {
+          const reset = new Date(result.reset_at).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" });
+          throw new Error(`Hai già svolto i 5 quiz gratuiti di questa materia. I prossimi saranno disponibili dal ${reset}.`);
+        }
+        throw new Error(typeof result?.error === "string" ? result.error : "Non riesco ad avviare il quiz. Riprova.");
       }
-      if (!usable.length) throw new Error("Non ci sono ancora domande utilizzabili per questa materia.");
+      const usable = Array.isArray(result?.questions) ? result.questions as Question[] : [];
+      if (usable.length !== 10 || typeof result?.attempt_id !== "string") {
+        throw new Error("La prova ricevuta non è valida. Riprova.");
+      }
+
+      const id = result.attempt_id as string;
+      setAttemptId(id);
       setQuestions(usable);
       setQuestionIndex(0);
       setSelectedAnswer("");
       setAnswers({});
       setScore(0);
       setFinished(false);
-      setSecondsLeft(420);
-      try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions: usable, answers: {}, secondsLeft: 420 })); } catch {}
+
+      const startedAt = result.resumed && result.started_at ? new Date(result.started_at).getTime() : Date.now();
+      const elapsed = result.resumed && Number.isFinite(startedAt) ? Math.floor((Date.now() - startedAt) / 1000) : 0;
+      const initialSeconds = Math.max(0, 420 - elapsed);
+      setSecondsLeft(initialSeconds);
+      try {
+        sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({
+          subject: selectedSubject, questions: usable, answers: {}, secondsLeft: initialSeconds, attemptId: id,
+        }));
+      } catch {}
       window.location.assign("/quiz-universitari/esame");
     } catch (error) {
       setQuizError(error instanceof Error ? error.message : "Impossibile avviare il quiz.");
     } finally {
       setQuizLoading(false);
     }
+  }
+
+  function markAttemptComplete() {
+    const currentAttemptId = attemptId || (() => {
+      try {
+        const saved = sessionStorage.getItem("samuel-university-exam-v1");
+        return saved ? String(JSON.parse(saved).attemptId || "") : "";
+      } catch { return ""; }
+    })();
+    const session = readSamuelSession();
+    if (!currentAttemptId || !session?.access_token) return;
+    void fetch(`${SUPABASE_URL}/functions/v1/university-quiz`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${session.access_token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ action: "complete", attempt_id: currentAttemptId }),
+      cache: "no-store",
+      keepalive: true,
+    }).catch(() => {});
   }
 
   function nextQuestion() {
@@ -258,13 +294,14 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
     if (questionIndex + 1 >= questions.length) {
       setScore(questions.reduce((total, question) => total + (finalAnswers[question.id] === question.risposta_corretta ? 1 : 0), 0));
       setFinished(true);
-      try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers: finalAnswers, secondsLeft: 0 })); } catch {}
+      markAttemptComplete();
+      try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers: finalAnswers, secondsLeft: 0, attemptId })); } catch {}
       window.location.assign("/quiz-universitari/correzioni");
       return;
     }
     setQuestionIndex((index) => index + 1);
     setSelectedAnswer(answers[questions[questionIndex + 1]?.id] || "");
-    try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers: finalAnswers, secondsLeft })); } catch {}
+    try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers: finalAnswers, secondsLeft, attemptId })); } catch {}
   }
 
   function previousQuestion() {
@@ -366,7 +403,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
               {quizLoading ? "Preparo le domande…" : "Inizia il quiz · 10 domande"} <span>→</span>
             </button>
           )}
-          {quizError && <p className={styles.error}>{quizError}</p>}
+          {quizError && <p className={styles.error}>{quizError}{/accedi al tuo account/i.test(quizError) && <> <a href="/area-utente">Accedi o crea un account ↗</a></>}</p>}
           {!catalogLoading && !catalogError && !query && !facultyFilter && !yearFilter && !selectedSubject && (
             <p className={styles.helper}>Suggerimento: scrivi anche solo “an” per vedere tutte le materie che iniziano o contengono quelle lettere.</p>
           )}
@@ -389,7 +426,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
               <p className={styles.examInstruction}>Seleziona una sola risposta. La correzione sarà mostrata soltanto al termine della prova.</p>
               <div className={styles.answers}>
                 {currentOptions.map((option, index) => (
-                  <button type="button" key={`${currentQuestion.id}-${index}`} className={selectedAnswer === option ? styles.chosen : ""} aria-pressed={selectedAnswer === option} onClick={() => { const updated = { ...answers, [currentQuestion.id]: option }; setSelectedAnswer(option); setAnswers(updated); try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers: updated, secondsLeft })); } catch {} }}>
+                  <button type="button" key={`${currentQuestion.id}-${index}`} className={selectedAnswer === option ? styles.chosen : ""} aria-pressed={selectedAnswer === option} onClick={() => { const updated = { ...answers, [currentQuestion.id]: option }; setSelectedAnswer(option); setAnswers(updated); try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers: updated, secondsLeft, attemptId })); } catch {} }}>
                     <span>{String.fromCharCode(65 + index)}</span>{option}{selectedAnswer === option ? <b>✓</b> : null}
                   </button>
                 ))}
