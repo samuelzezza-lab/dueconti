@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import AuthPanel from "@/components/auth-panel";
 import { readSamuelSession, refreshSamuelSession, signOutSamuel, type SamuelSession } from "@/lib/samuel-auth";
@@ -87,11 +87,15 @@ export default function FinanceDashboard() {
     setAuthReady(true);
   }, []);
 
+  const lastSessionUserId = useRef<string | null>(null);
   useEffect(() => {
     const syncSession = () => {
       const current = readSamuelSession();
+      const nextUserId = current?.user.id ?? null;
+      const identityChanged = lastSessionUserId.current !== nextUserId;
+      lastSessionUserId.current = nextUserId;
       setSession(current);
-      if (!current) {
+      if (!current || identityChanged) {
         setAccounts([]); setSelectedId(""); setTransactions([]); setBudgets([]); setGoals([]); setRecurring([]);
       }
     };
