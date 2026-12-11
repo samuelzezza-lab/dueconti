@@ -9,7 +9,7 @@ import HomeOrganizer from "@/components/home-organizer";
 import QuizUniversitari from "@/components/quiz-universitari";
 import { readGuestSession, startGuestSession } from "@/lib/guest-session";
 import AuthPanel from "@/components/auth-panel";
-import { readSamuelSession } from "@/lib/samuel-auth";
+import { readSamuelSession, SAMUEL_SESSION_KEY } from "@/lib/samuel-auth";
 
 type Pathway = "daily" | "student";
 const PATHWAY_KEY = "samuel-pathway-v1";
@@ -88,9 +88,28 @@ export default function FuorisedeApp() {
     try { localStorage.setItem(PATHWAY_KEY, value); } catch {}
   };
   useEffect(() => {
-    const onAuthenticated = () => setGuestExpiresAt(null);
-    window.addEventListener("samuel:authenticated", onAuthenticated);
-    return () => window.removeEventListener("samuel:authenticated", onAuthenticated);
+    const syncSession = () => {
+      if (readSamuelSession()) {
+        setGuestExpiresAt(null);
+        return;
+      }
+      setGuestExpiresAt(null);
+      setLockedSection(null);
+      setSectionHistory([]);
+      setActive("Panoramica");
+      setPathway(null);
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === SAMUEL_SESSION_KEY) syncSession();
+    };
+    window.addEventListener("samuel:authenticated", syncSession);
+    window.addEventListener("samuel:session-changed", syncSession);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener("samuel:authenticated", syncSession);
+      window.removeEventListener("samuel:session-changed", syncSession);
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
 
   useEffect(() => {
