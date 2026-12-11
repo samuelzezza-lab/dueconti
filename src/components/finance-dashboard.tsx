@@ -87,6 +87,20 @@ export default function FinanceDashboard() {
     setAuthReady(true);
   }, []);
 
+  useEffect(() => {
+    const syncSession = () => {
+      const current = readSamuelSession();
+      setSession(current);
+      if (!current) {
+        setAccounts([]); setSelectedId(""); setTransactions([]); setBudgets([]); setGoals([]); setRecurring([]);
+      }
+    };
+    const onStorage = (event: StorageEvent) => { if (event.key === SESSION_KEY) syncSession(); };
+    window.addEventListener("samuel:session-changed", syncSession);
+    window.addEventListener("storage", onStorage);
+    return () => { window.removeEventListener("samuel:session-changed", syncSession); window.removeEventListener("storage", onStorage); };
+  }, []);
+
   const loadAccounts = useCallback(async (current: Session) => {
     setLoading(true);
     setError("");
