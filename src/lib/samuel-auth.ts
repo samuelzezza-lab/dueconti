@@ -70,6 +70,11 @@ export async function refreshSamuelSession(session: SamuelSession) {
   return saveSamuelSession(data);
 }
 
+export async function isGoogleProviderEnabled() {
+  const settings = await authRequest("settings", undefined, "GET");
+  return Boolean(settings?.external?.google);
+}
+
 export async function signInWithEmail(email: string, password: string) {
   return saveSamuelSession(await authRequest("token?grant_type=password", { email: email.trim().toLowerCase(), password }));
 }
