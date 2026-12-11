@@ -4,11 +4,12 @@
 
 Il progetto usa il Supabase dedicato a Fuorisede: `cetoufgylarhsvjbmbxb`. Non usare il database dell'app SMLQUIZ.
 
-- Gli account si registrano con email e password tramite Supabase Auth.
+- Gli account personali di Casa e coinquilini e Samuel Finance usano nickname univoco e password tramite una Edge Function; non è richiesto un indirizzo email personale. Supabase Auth conserva e verifica le password e il database associa il nickname all'identità autenticata.
 - Ogni casa ha un codice invito UUID e un massimo di 12 membri.
 - Le foto degli scontrini sono archiviate nel bucket privato `household-receipts`, con percorso `<household_id>/<user_id>/<file>`.
 - OCR eseguito nel browser con Tesseract.js; il testo riconosciuto è una bozza e deve essere corretto prima del salvataggio.
 - Ogni riga dello scontrino viene ripartita tra le persone selezionate. I saldi includono acquisti e rimborsi.
+- Il recupero password usa un codice casuale mostrato una sola volta e conservato nel database soltanto come hash; il codice viene ruotato dopo il recupero.
 - Le tabelle di casa hanno RLS; la sincronizzazione UI usa aggiornamento periodico ogni 10 secondi.
 - RPC per creare/entrare in casa: `fuorisede_create_household`, `fuorisede_join_household`.
 
