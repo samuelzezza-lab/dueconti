@@ -32,6 +32,7 @@ async function readRows<T,>(table: string, query: Record<string, string>): Promi
       apikey: SUPABASE_ANON_KEY,
       Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
     },
+    signal: AbortSignal.timeout(12000),
   });
   if (!response.ok) {
     const detail = await response.text();
@@ -104,6 +105,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
             headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
             body: JSON.stringify({ action: "review", attempt_id: exam.attemptId }),
             cache: "no-store",
+            signal: AbortSignal.timeout(12000),
           });
           const result = await response.json().catch(() => ({}));
           if (!response.ok || !result?.completed || !Array.isArray(result.questions)) {
@@ -188,6 +190,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
                   method: "POST",
                   headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
                   body: JSON.stringify({ action: "get_active_subject" }), cache: "no-store",
+            signal: AbortSignal.timeout(12000),
                 });
                 const activeResult = await activeResponse.json().catch(() => ({}));
                 if (activeResponse.ok && typeof activeResult.subject_id === "string") remoteId = activeResult.subject_id;
@@ -272,6 +275,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
           headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
           body: JSON.stringify({ action: "set_active_subject", subject_id: subject.id }),
           cache: "no-store",
+            signal: AbortSignal.timeout(12000),
         });
       }
     } catch {}
@@ -295,6 +299,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
         headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ action: "set_active_subject", subject_id: selectedSubject.id }),
         cache: "no-store",
+            signal: AbortSignal.timeout(12000),
       });
       if (!activeResponse.ok) throw new Error("Non riesco a salvare la materia attiva. Riprova.");
       const response = await fetch(`${SUPABASE_URL}/functions/v1/university-quiz`, {
@@ -306,6 +311,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
         },
         body: JSON.stringify({ action: "start", subject_id: selectedSubject.id, mode: "exam" }),
         cache: "no-store",
+            signal: AbortSignal.timeout(12000),
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -365,6 +371,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
       method: "POST", headers,
       body: JSON.stringify({ action: "complete", attempt_id: currentAttemptId, answers: finalAnswers }),
       cache: "no-store",
+            signal: AbortSignal.timeout(12000),
     });
     const completion = await completed.json().catch(() => ({}));
     if (!completed.ok || !completion?.completed) throw new Error(completion?.error || "Non riesco a registrare la consegna. Riprova.");
@@ -373,6 +380,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
       method: "POST", headers,
       body: JSON.stringify({ action: "review", attempt_id: currentAttemptId }),
       cache: "no-store",
+            signal: AbortSignal.timeout(12000),
     });
     const result = await reviewed.json().catch(() => ({}));
     if (!reviewed.ok || !result?.completed || !Array.isArray(result.questions)) throw new Error(result?.error || "La correzione non è disponibile. Riprova.");
