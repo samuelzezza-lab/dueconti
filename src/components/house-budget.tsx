@@ -6,8 +6,8 @@ import { readSamuelSession, refreshSamuelSession, signOutSamuel, SAMUEL_SESSION_
 import { localDateISO } from "@/lib/local-date";
 import { parseEuroAmount } from "@/lib/parse-euro-amount";
 
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://cetoufgylarhsvjbmbxb.supabase.co";
-const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
+const SB_URL = process.env.NEXT_PUBLIC_SAMUEL_AUTH_SUPABASE_URL || "https://cetoufgylarhsvjbmbxb.supabase.co";
+const SB_KEY = process.env.NEXT_PUBLIC_SAMUEL_AUTH_SUPABASE_ANON_KEY || "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
 type Session = SamuelSession;
 type Member = { user_id:string; display_name:string; role:string };
 type Household = { id:string; name:string; invite_code:string };
