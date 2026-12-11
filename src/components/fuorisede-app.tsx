@@ -8,6 +8,8 @@ import FinanceDashboard from "@/components/finance-dashboard";
 import HomeOrganizer from "@/components/home-organizer";
 import QuizUniversitari from "@/components/quiz-universitari";
 import FlashcardStudy from "@/components/flashcard-study";
+import { readGuestSession, startGuestSession } from "@/lib/guest-session";
+import { readSamuelSession } from "@/lib/samuel-auth";
 
 type Pathway = "daily" | "student";
 const PATHWAY_KEY = "samuel-pathway-v1";
@@ -20,6 +22,7 @@ export default function FuorisedeApp() {
   const [pathway, setPathway] = useState<Pathway | null>(null);
   const [ready, setReady] = useState(false);
   const [sectionHistory, setSectionHistory] = useState<string[]>([]);
+  const [guestExpiresAt, setGuestExpiresAt] = useState<number | null>(null);
 
   const navigateSection = (next: string) => {
     if (next === active) return;
@@ -35,6 +38,9 @@ export default function FuorisedeApp() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(PATHWAY_KEY);
+      const guest = readGuestSession();
+      const signedIn = Boolean(readSamuelSession());
+      if (guest) setGuestExpiresAt(guest.expiresAt);
       const requestedSection = new URLSearchParams(window.location.search).get("section");
       if (requestedSection === "Quiz universitari") {
         setPathway("student");
@@ -51,7 +57,8 @@ export default function FuorisedeApp() {
       }
       const savedCity = localStorage.getItem("samuel-city-v1");
       const savedCoordinates = localStorage.getItem("samuel-city-coordinates-v1");
-      if (saved === "daily" || saved === "student") setPathway(saved);
+      if ((saved === "daily" || saved === "student") && (guest || signedIn)) setPathway(saved);
+      else if (saved === "daily" || saved === "student") localStorage.removeItem(PATHWAY_KEY);
       if (savedCity && savedCity !== "Italia") setCity(savedCity);
       else if (savedCity === "Italia") localStorage.removeItem("samuel-city-v1");
       if (savedCoordinates) {
@@ -66,11 +73,20 @@ export default function FuorisedeApp() {
   }, []);
 
   const choosePathway = (value: Pathway) => {
+    const signedIn = Boolean(readSamuelSession());
+    const guest = signedIn ? null : startGuestSession();
+    setGuestExpiresAt(guest?.expiresAt ?? null);
     setPathway(value);
     setActive("Panoramica");
     setSectionHistory([]);
     try { localStorage.setItem(PATHWAY_KEY, value); } catch {}
   };
+  useEffect(() => {
+    const onAuthenticated = () => setGuestExpiresAt(null);
+    window.addEventListener("samuel:authenticated", onAuthenticated);
+    return () => window.removeEventListener("samuel:authenticated", onAuthenticated);
+  }, []);
+
   useEffect(() => {
     if (!ready) return;
     window.scrollTo(0, 0);
@@ -150,10 +166,10 @@ export default function FuorisedeApp() {
       <p>Spese, casa, università e finanze: gli strumenti giusti per gestire ciò che conta, in un unico posto.</p>
       <div className="pathway-prompt">Scegli il percorso più adatto a te</div>
       <div className="pathway-grid">
-        <button className="pathway-card" onClick={() => choosePathway("daily")}><span className="pathway-icon">⌂</span><small>PERCORSO 01</small><b>Vita quotidiana</b><p>Per confrontare la spesa e organizzare tutto quello che serve per gestire casa e impegni.</p><span className="pathway-cta">Entra nel percorso <i>↗</i></span></button>
+        <button className="pathway-card" onClick={() => choosePathway("daily")}><span className="pathway-icon">⌂</span><small>PERCORSO 01</small><b>Vita quotidiana</b><p>Per confrontare la spesa e organizzare tutto quello che serve per gestire casa e impegni.</p><span className="pathway-cta">Entra come ospite <i>↗</i></span></button>
         <button className="pathway-card" onClick={() => choosePathway("student")}><span className="pathway-icon">▤</span><small>PERCORSO 02</small><b>Università</b><p>Per chi studia: coinquilini, spese condivise, strumenti per preparare gli esami e molto altro.</p><span className="pathway-cta">Entra nel percorso <i>↗</i></span></button>
       </div>
-      <div className="pathway-reassurance">Una sola piattaforma. Puoi cambiare percorso in qualsiasi momento.</div>
+      <div className="pathway-reassurance">Accesso ospite gratuito per 7 giorni, senza registrazione. Spesa, confronto carrello e organizzazione casa sono subito disponibili. Per finanze sincronizzate, coinquilini, quiz e flashcard serve un account Google o email. Puoi cambiare percorso in qualsiasi momento.</div>
       <nav className="pathway-footer-links" aria-label="Informazioni sul progetto"><a href="/chi-siamo">Chi siamo</a><a href="/guide">Guide pratiche</a><a href="/fonti">Fonti e metodo</a><a href="/privacy">Privacy</a><a href="/termini">Termini</a></nav>
     </section>
   </main>;
@@ -165,7 +181,7 @@ export default function FuorisedeApp() {
         <nav className="future-nav" aria-label="Navigazione principale">
           {nav.map(item => <button key={item.key} className={active === item.key ? "current" : ""} onClick={() => navigateSection(item.key)}>{item.label}</button>)}
         </nav>
-        <span className="pathway-status" style={{fontSize:11,fontWeight:800,color:"#245b91",background:"#edf4fb",border:"1px solid #d9e5f2",borderRadius:999,padding:"7px 12px",whiteSpace:"nowrap"}}>Percorso {pathway === "student" ? "università" : "vita quotidiana"} attivo</span>
+        <span className="pathway-status" style={{fontSize:11,fontWeight:800,color:"#245b91",background:"#edf4fb",border:"1px solid #d9e5f2",borderRadius:999,padding:"7px 12px",whiteSpace:"nowrap"}}>Percorso {pathway === "student" ? "università" : "vita quotidiana"} attivo</span>{guestExpiresAt && <span className="pathway-status" style={{fontSize:11,fontWeight:800,color:"#245b91",background:"#f4f8fc",border:"1px solid #d9e5f2",borderRadius:999,padding:"7px 12px",whiteSpace:"nowrap"}}>Ospite · {Math.max(1,Math.ceil((guestExpiresAt-Date.now())/86400000))} gg</span>}
         <a className="pathway-switch" href="/area-utente">Area utente</a>
         <button className="pathway-switch" onClick={changePathway}>Cambia percorso</button>
       </>}
