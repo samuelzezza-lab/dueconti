@@ -160,7 +160,7 @@ export default function FuorisedeApp() {
         <nav className="future-nav" aria-label="Navigazione principale">
           {nav.map(item => <button key={item.key} className={active === item.key ? "current" : ""} onClick={() => navigateSection(item.key)}>{item.label}</button>)}
         </nav>
-        <span className="pathway-status">Percorso {pathway === "student" ? "università" : "vita quotidiana"} attivo</span>
+        <span className="pathway-status" style={{fontSize:11,fontWeight:800,color:"#245b91",background:"#edf4fb",border:"1px solid #d9e5f2",borderRadius:999,padding:"7px 12px",whiteSpace:"nowrap"}}>Percorso {pathway === "student" ? "università" : "vita quotidiana"} attivo</span>
         <a className="pathway-switch" href="/area-utente">Area utente</a>
         <button className="pathway-switch" onClick={changePathway}>Cambia percorso</button>
       </>}
