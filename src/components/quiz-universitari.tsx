@@ -53,7 +53,7 @@ function getOptions(value: unknown): string[] {
   return [];
 }
 
-export default function QuizUniversitari() {
+export default function QuizUniversitari({ examMode = false }: { examMode?: boolean }) {
   const [faculties, setFaculties] = useState<Faculty[]>([]);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
@@ -71,6 +71,7 @@ export default function QuizUniversitari() {
   const [quizLoading, setQuizLoading] = useState(false);
   const [quizError, setQuizError] = useState("");
   const [finished, setFinished] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(7 * 60);
 
   useEffect(() => {
     let active = true;
@@ -285,14 +286,14 @@ export default function QuizUniversitari() {
         </section>
       ) : null}
 
-      {currentQuestion && !finished && (
+      {examMode && !questions.length && !finished && <div className={styles.fullscreen}><section className={styles.examShell}><p className={styles.helper}>Sto preparando la prova…</p></section></div>}\n      {currentQuestion && !finished && (
         <div className={styles.fullscreen}>
           <section className={styles.examShell}>
             <div className={styles.examHeader}>
               <div><span className={styles.examBrand}>SAMUEL <i>·</i> ESAME</span><strong>{selectedSubject?.nome}</strong></div>
               <button type="button" onClick={backToCatalog}>Esci dal quiz ✕</button>
             </div>
-            <div className={styles.examMeta}><span>DOMANDA {questionIndex + 1} <i>/</i> {questions.length}</span><span>{Math.round(((questionIndex + 1) / questions.length) * 100)}% COMPLETATO</span></div>
+            <div className={styles.examMeta}><span>DOMANDA {questionIndex + 1} <i>/</i> {questions.length}</span><span className={secondsLeft <= 60 ? styles.timerWarning : styles.timer}>TEMPO {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}</span></div>
             <div className={styles.progressTrack}><span style={{ width: `${((questionIndex + 1) / questions.length) * 100}%` }} /></div>
             <div className={styles.examQuestion}>
               <span className={styles.questionNumber}>QUESITO {String(questionIndex + 1).padStart(2, "0")}</span>
@@ -300,20 +301,20 @@ export default function QuizUniversitari() {
               <p className={styles.examInstruction}>Seleziona una sola risposta. La correzione sarà mostrata soltanto al termine della prova.</p>
               <div className={styles.answers}>
                 {currentOptions.map((option, index) => (
-                  <button type="button" key={`${currentQuestion.id}-${index}`} className={selectedAnswer === option ? styles.chosen : ""} aria-pressed={selectedAnswer === option} onClick={() => setSelectedAnswer(option)}>
+                  <button type="button" key={`${currentQuestion.id}-${index}`} className={selectedAnswer === option ? styles.chosen : ""} aria-pressed={selectedAnswer === option} onClick={() => { setSelectedAnswer(option); setAnswers((previous) => ({ ...previous, [currentQuestion.id]: option })); }}>
                     <span>{String.fromCharCode(65 + index)}</span>{option}{selectedAnswer === option ? <b>✓</b> : null}
                   </button>
                 ))}
               </div>
             </div>
-            <div className={styles.examFooter}><span>{selectedAnswer ? "Risposta selezionata" : "Seleziona una risposta per continuare"}</span><button type="button" className={styles.startButton} disabled={!selectedAnswer} onClick={nextQuestion}>{questionIndex + 1 === questions.length ? "Consegna e correggi" : "Prossima domanda"} <span>→</span></button></div>
+            <div className={styles.examFooter}><button type="button" className={styles.backQuestionButton} onClick={previousQuestion} disabled={questionIndex === 0}>← Indietro</button><span>{selectedAnswer ? "Risposta selezionata" : "Puoi saltare e tornare dopo"}</span><button type="button" className={styles.startButton} onClick={nextQuestion}>{questionIndex + 1 === questions.length ? "Consegna e correggi" : "Prossima"} <span>→</span></button></div>
           </section>
         </div>
       )}
       {finished && (
         <div className={styles.fullscreen}>
           <section className={styles.examShell}>
-            <div className={styles.examHeader}><div><span className={styles.examBrand}>SAMUEL <i>·</i> RISULTATO</span><strong>{selectedSubject?.nome}</strong></div><button type="button" onClick={backToCatalog}>Chiudi ✕</button></div>
+            <div className={styles.examHeader}><div><span className={styles.examBrand}>SAMUEL <i>·</i> RISULTATO</span><strong>{selectedSubject?.nome}</strong></div><button type="button" onClick={backToCatalog}>Esci ✕</button></div>
             <div className={styles.finalScore}><span className={styles.resultIcon}>{score >= Math.ceil(questions.length * 0.6) ? "✓" : "!"}</span><p>PROVA TERMINATA · CORREZIONE COMPLETA</p><h2>{score} <small>/ {questions.length}</small></h2><div className={styles.resultBar}><span style={{ width: `${(score / questions.length) * 100}%` }} /></div><strong>{Math.round((score / questions.length) * 100)}% di risposte corrette</strong></div>
             <div className={styles.reviewList}>
               {questions.map((question, index) => {
