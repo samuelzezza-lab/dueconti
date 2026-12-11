@@ -64,7 +64,9 @@ export default function FuorisedeApp() {
       const guest = readGuestSession();
       const signedIn = Boolean(readSamuelSession());
       if (guest) setGuestExpiresAt(guest.expiresAt);
-      const requestedSection = new URLSearchParams(window.location.search).get("section");
+      const params = new URLSearchParams(window.location.search);
+      const requestedPathway = params.get("pathway");
+      const requestedSection = params.get("section");
       if (requestedSection && !guest && !signedIn) setGuestExpiresAt(startGuestSession().expiresAt);
       if (requestedSection === "Quiz universitari") {
         setVisitedSections(items => items.includes("Quiz universitari") ? items : [...items, "Quiz universitari"]);
@@ -81,7 +83,12 @@ export default function FuorisedeApp() {
       }
       const savedCity = localStorage.getItem("samuel-city-v1");
       const savedCoordinates = localStorage.getItem("samuel-city-coordinates-v1");
-      if ((saved === "daily" || saved === "student") && (guest || signedIn)) setPathway(saved);
+      if (requestedPathway === "daily" || requestedPathway === "student") {
+        const newGuest = signedIn ? null : startGuestSession();
+        if (newGuest) setGuestExpiresAt(newGuest.expiresAt);
+        setPathway(requestedPathway);
+        localStorage.setItem(PATHWAY_KEY, requestedPathway);
+      } else if ((saved === "daily" || saved === "student") && (guest || signedIn)) setPathway(saved);
       else if (saved === "daily" || saved === "student") localStorage.removeItem(PATHWAY_KEY);
       if (savedCity && savedCity !== "Italia") setCity(savedCity);
       else if (savedCity === "Italia") localStorage.removeItem("samuel-city-v1");
