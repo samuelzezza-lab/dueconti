@@ -1,0 +1,60 @@
+import { NextRequest, NextResponse } from "next/server";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function POST(request: NextRequest) {
+  const authorization = request.headers.get("authorization") || "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+  if (!token || token.length > 8192) {
+    return NextResponse.json({ error: "Sessione non valida. Accedi nuovamente." }, { status: 401, headers: { "Cache-Control": "no-store" } });
+  }
+
+  try {
+    if (Number(request.headers.get("content-length") || 0) > 1024) {
+      return NextResponse.json({ error: "Richiesta non valida." }, { status: 413 });
+    }
+    const body = await request.json();
+    if (body?.confirmation !== "ELIMINA") {
+      return NextResponse.json({ error: "Conferma di eliminazione non valida." }, { status: 400 });
+    }
+
+    const base = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    if (!base || !serviceKey || !anonKey) {
+      return NextResponse.json({ error: "Eliminazione account temporaneamente non disponibile." }, { status: 503 });
+    }
+
+    const verified = await fetch(base + "/auth/v1/user", {
+      headers: { apikey: anonKey, authorization: "Bearer " + token },
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!verified.ok) {
+      return NextResponse.json({ error: "Sessione scaduta. Accedi nuovamente." }, { status: 401 });
+    }
+    const user = await verified.json() as { id?: string };
+    if (!user.id || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(user.id)) {
+      return NextResponse.json({ error: "Account non verificabile." }, { status: 401 });
+    }
+
+    const deleted = await fetch(base + "/rest/v1/rpc/samuel_delete_account", {
+      method: "POST",
+      headers: { apikey: serviceKey, authorization: "Bearer " + serviceKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_user_id: user.id }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!deleted.ok) {
+      return NextResponse.json({ error: "Non è stato possibile completare l'eliminazione. I dati non sono stati confermati come eliminati." }, { status: 503 });
+    }
+    const result = await deleted.json();
+    if (result !== true) {
+      return NextResponse.json({ error: "L'account non risulta più presente." }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true }, { status: 200, headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Servizio di eliminazione temporaneamente non disponibile." }, { status: 503 });
+  }
+}
