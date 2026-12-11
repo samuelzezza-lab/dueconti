@@ -74,6 +74,40 @@ export default function QuizUniversitari({ examMode = false }: { examMode?: bool
   const [secondsLeft, setSecondsLeft] = useState(7 * 60);
 
   useEffect(() => {
+    if (!examMode) return;
+    try {
+      const saved = sessionStorage.getItem("samuel-university-exam-v1");
+      if (saved) {
+        const exam = JSON.parse(saved) as { subject: Subject; questions: Question[]; answers?: Record<string, string>; secondsLeft?: number };
+        setSelectedSubject(exam.subject);
+        setQuestions(exam.questions);
+        setAnswers(exam.answers || {});
+        setQuestionIndex(0);
+        setSelectedAnswer(exam.answers?.[exam.questions[0]?.id] || "");
+        setSecondsLeft(typeof exam.secondsLeft === "number" ? exam.secondsLeft : 420);
+      }
+    } catch { setQuizError("Non riesco a recuperare la prova. Torna al catalogo e riprova."); }
+  }, [examMode]);
+
+  useEffect(() => {
+    if (!examMode || !questions.length || finished) return;
+    const timer = window.setInterval(() => {
+      setSecondsLeft((remaining) => {
+        if (remaining <= 1) {
+          window.clearInterval(timer);
+          setScore(questions.reduce((total, question) => total + (answers[question.id] === question.risposta_corretta ? 1 : 0), 0));
+          setFinished(true);
+          return 0;
+        }
+        const next = remaining - 1;
+        try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers, secondsLeft: next })); } catch {}
+        return next;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [examMode, questions, finished, answers, selectedSubject]);
+
+  useEffect(() => {
     let active = true;
     async function loadCatalog() {
       try {
@@ -164,6 +198,9 @@ export default function QuizUniversitari({ examMode = false }: { examMode?: bool
       setAnswers({});
       setScore(0);
       setFinished(false);
+      setSecondsLeft(420);
+      try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions: usable, answers: {}, secondsLeft: 420 })); } catch {}
+      window.location.assign("/quiz-universitari/esame");
     } catch (error) {
       setQuizError(error instanceof Error ? error.message : "Impossibile avviare il quiz.");
     } finally {
@@ -172,8 +209,8 @@ export default function QuizUniversitari({ examMode = false }: { examMode?: bool
   }
 
   function nextQuestion() {
-    if (!currentQuestion || !selectedAnswer) return;
-    const finalAnswers = { ...answers, [currentQuestion.id]: selectedAnswer };
+    if (!currentQuestion) return;
+    const finalAnswers = { ...answers, ...(selectedAnswer ? { [currentQuestion.id]: selectedAnswer } : {}) };
     setAnswers(finalAnswers);
     if (questionIndex + 1 >= questions.length) {
       setScore(questions.reduce((total, question) => total + (finalAnswers[question.id] === question.risposta_corretta ? 1 : 0), 0));
@@ -181,10 +218,22 @@ export default function QuizUniversitari({ examMode = false }: { examMode?: bool
       return;
     }
     setQuestionIndex((index) => index + 1);
-    setSelectedAnswer("");
+    setSelectedAnswer(answers[questions[questionIndex + 1]?.id] || "");
+    try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers: finalAnswers, secondsLeft })); } catch {}
+  }
+
+  function previousQuestion() {
+    if (questionIndex <= 0) return;
+    setQuestionIndex((index) => index - 1);
+    setSelectedAnswer(answers[questions[questionIndex - 1]?.id] || "");
   }
 
   function backToCatalog() {
+    if (examMode) {
+      try { sessionStorage.removeItem("samuel-university-exam-v1"); } catch {}
+      window.location.assign("/?section=Quiz%20universitari");
+      return;
+    }
     setQuestions([]);
     setFinished(false);
     setSelectedAnswer("");
@@ -192,21 +241,14 @@ export default function QuizUniversitari({ examMode = false }: { examMode?: bool
   }
 
   return (
-    <main className={styles.page}>
-      <section className={styles.hero}>
+    <main className={examMode ? styles.examPage : styles.page}>
+      {!examMode && <section className={styles.hero}>
         <span className={styles.eyebrow}>QUIZ UNIVERSITARI</span>
         <h1>Trova la materia.<br /><em>Inizia a esercitarti.</em></h1>
         <p>Scrivi il nome della materia oppure scegli facoltà e anno. Al resto pensiamo noi.</p>
-        <div className={styles.stats}>
-          <span><b>{faculties.length || 25}</b> facoltà</span>
-          <i />
-          <span><b>{subjects.length || 551}</b> materie nel catalogo</span>
-          <i />
-          <span><b>168.027</b> domande caricate</span>
-        </div>
-      </section>
+      </section>}
 
-      {!questions.length && !finished ? (
+      {!examMode && !questions.length && !finished ? (
         <section className={styles.finder}>
           <div className={styles.finderTitle}>
             <span>1</span>
@@ -286,7 +328,8 @@ export default function QuizUniversitari({ examMode = false }: { examMode?: bool
         </section>
       ) : null}
 
-      {examMode && !questions.length && !finished && <div className={styles.fullscreen}><section className={styles.examShell}><p className={styles.helper}>Sto preparando la prova…</p></section></div>}\n      {currentQuestion && !finished && (
+      {examMode && !questions.length && !finished && <div className={styles.fullscreen}><section className={styles.examShell}><p className={styles.helper}>Sto preparando la prova…</p></section></div>}\n      {examMode && !questions.length && !finished && <div className={styles.fullscreen}><section className={styles.examShell}><p className={styles.helper}>Sto preparando la prova…</p></section></div>}
+      {currentQuestion && !finished && (
         <div className={styles.fullscreen}>
           <section className={styles.examShell}>
             <div className={styles.examHeader}>
@@ -301,7 +344,7 @@ export default function QuizUniversitari({ examMode = false }: { examMode?: bool
               <p className={styles.examInstruction}>Seleziona una sola risposta. La correzione sarà mostrata soltanto al termine della prova.</p>
               <div className={styles.answers}>
                 {currentOptions.map((option, index) => (
-                  <button type="button" key={`${currentQuestion.id}-${index}`} className={selectedAnswer === option ? styles.chosen : ""} aria-pressed={selectedAnswer === option} onClick={() => { setSelectedAnswer(option); setAnswers((previous) => ({ ...previous, [currentQuestion.id]: option })); }}>
+                  <button type="button" key={`${currentQuestion.id}-${index}`} className={selectedAnswer === option ? styles.chosen : ""} aria-pressed={selectedAnswer === option} onClick={() => { const updated = { ...answers, [currentQuestion.id]: option }; setSelectedAnswer(option); setAnswers(updated); try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers: updated, secondsLeft })); } catch {} }}>
                     <span>{String.fromCharCode(65 + index)}</span>{option}{selectedAnswer === option ? <b>✓</b> : null}
                   </button>
                 ))}
