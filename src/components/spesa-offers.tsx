@@ -130,7 +130,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
       if(cityLatitude!==null&&cityLongitude!==null){params.set("latitude",String(cityLatitude));params.set("longitude",String(cityLongitude));}
       if(submittedQuery.trim())params.set("query",submittedQuery.trim());
       const requestUrl=`/api/prezzi-vista/offers?${params.toString()}`;
-      const response=await fetch(requestUrl,{headers:{Accept:"application/json"}});
+      const response=await fetch(requestUrl,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(20000)});
       const raw=await response.text();let payload:unknown;
       try{payload=raw?JSON.parse(raw) as unknown:{};}catch{
         console.error("[Samuel offers] Risposta non JSON dalla route interna",{url:response.url||requestUrl,status:response.status,contentType:response.headers.get("content-type"),responsePreview:raw.slice(0,300)});
@@ -157,7 +157,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
         nearbyParams.set("limit", "100");
         try {
           const nearbyUrl = `/api/prezzi-vista/offers?${nearbyParams.toString()}`;
-          const nearbyResponse = await fetch(nearbyUrl, { headers: { Accept: "application/json" } });
+          const nearbyResponse = await fetch(nearbyUrl, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
           const nearbyRaw = await nearbyResponse.text();
           let nearbyPayload: unknown = null;
           try { nearbyPayload = nearbyRaw ? JSON.parse(nearbyRaw) as unknown : null; }
@@ -206,7 +206,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
     try{
       if(cityLatitude===null||cityLongitude===null) throw new Error("Seleziona di nuovo il comune per caricare la mappa OpenStreetMap.");
       const searchCity = city.replace(/\s*\([A-Z]{2}\)\s*$/, "").trim();
-      const response=await fetch("/api/openstreetmap/stores?"+new URLSearchParams({chain,city:searchCity,latitude:String(cityLatitude),longitude:String(cityLongitude),radius_km:radiusKm}),{headers:{Accept:"application/json"}});
+      const response=await fetch("/api/openstreetmap/stores?"+new URLSearchParams({chain,city:searchCity,latitude:String(cityLatitude),longitude:String(cityLongitude),radius_km:radiusKm}),{headers:{Accept:"application/json"},signal:AbortSignal.timeout(15000)});
       const raw=await response.text();
       let data:{stores?:Array<{name:string;address:string;latitude:number;longitude:number;osmUrl:string}>;error?:string}={};
       try{data=raw?JSON.parse(raw) as typeof data:{};}catch{
