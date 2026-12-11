@@ -1,15 +1,17 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
+const allowedOrigins = new Set(["https://prezzospesa.it", "https://www.prezzospesa.it", "http://localhost:3000"]);
+const cors = (origin?: string | null) => ({
+  ...(origin && allowedOrigins.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json; charset=utf-8",
-};
-
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: cors });
+  "Cache-Control": "no-store",
+  "Vary": "Origin",
+});
+const json = (body: unknown, status = 200, origin?: string | null) =>
+  new Response(JSON.stringify(body), { status, headers: cors(origin) });
 
 async function sha256(value: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
@@ -25,12 +27,14 @@ const uuid = (value: unknown) =>
   typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
-  if (req.method !== "POST") return json({ error: "Metodo non consentito." }, 405);
+  const origin = req.headers.get("origin");
+  if (origin && !allowedOrigins.has(origin)) return json({ error: "Origine non autorizzata." }, 403);
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
+  if (req.method !== "POST") return json({ error: "Metodo non consentito." }, 405, origin);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !serviceKey) return json({ error: "Servizio temporaneamente non disponibile." }, 503);
+  if (!supabaseUrl || !serviceKey) return json({ error: "Servizio temporaneamente non disponibile." }, 503, origin);
 
   let body: Record<string, unknown>;
   try {
@@ -41,7 +45,8 @@ Deno.serve(async (req: Request) => {
     return json({ error: "Richiesta non valida." }, 400);
   }
 
-  const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const timedFetch: typeof fetch = (input, init = {}) => fetch(input, { ...init, signal: AbortSignal.timeout(15000) });
+  const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: timedFetch } });
   const ip = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
   const fingerprint = await sha256(ip + ":" + (Deno.env.get("RADAR_RATE_SALT") ?? "radar-public-v1"));
   const { error: rateInsertError } = await db.from("radar_api_requests").insert({ fingerprint });
