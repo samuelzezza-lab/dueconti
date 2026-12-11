@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AuthPanel from "@/components/auth-panel";
 import { signOutSamuel } from "@/lib/samuel-auth";
 import { localDateISO } from "@/lib/local-date";
+import { parseEuroAmount } from "@/lib/parse-euro-amount";
 
 const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://cetoufgylarhsvjbmbxb.supabase.co";
 const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
@@ -35,7 +36,7 @@ async function api(path:string,session:Session,options:RequestInit={}){
  return data;
 }
 function money(n:number){return n.toLocaleString("it-IT",{style:"currency",currency:"EUR"});}
-function euro(value:string){const n=Number(value.replace(",", "."));return Number.isFinite(n)?n:0;}
+function euro(value:string){return parseEuroAmount(value);}
 function splitCents(amount:number,ids:string[]){const cents=Math.round(amount*100);const base=Math.floor(cents/ids.length);let rest=cents-base*ids.length;return ids.map((user_id)=>({user_id,share_amount:(base+(rest-->0?1:0))/100}));}
 function parseReceipt(text:string):{merchant:string;items:DraftItem[];date:string}{
  const lines=text.split(/\r?\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
