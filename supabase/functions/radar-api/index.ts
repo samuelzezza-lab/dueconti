@@ -28,14 +28,14 @@ const uuid = (value: unknown) =>
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
-  const reply = (body: unknown, status = 200) => json(body, status, origin);
+  const reply = (body: unknown, status = 200) => json(body, status);
   if (origin && !allowedOrigins.has(origin)) return reply({ error: "Origine non autorizzata." }, 403);
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
-  if (req.method !== "POST") return reply({ error: "Metodo non consentito." }, 405, origin);
+  if (req.method !== "POST") return reply({ error: "Metodo non consentito." }, 405);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!supabaseUrl || !serviceKey) return reply({ error: "Servizio temporaneamente non disponibile." }, 503, origin);
+  if (!supabaseUrl || !serviceKey) return reply({ error: "Servizio temporaneamente non disponibile." }, 503);
 
   let body: Record<string, unknown>;
   try {
