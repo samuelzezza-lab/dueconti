@@ -107,7 +107,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
           window.clearInterval(timer);
           setScore(questions.reduce((total, question) => total + (answers[question.id] === question.risposta_corretta ? 1 : 0), 0));
           setFinished(true);
-          markAttemptComplete();
+          markAttemptComplete(answers);
           try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers, secondsLeft: 0, attemptId })); } catch {}
           return 0;
         }
@@ -142,7 +142,21 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
           try {
             const pendingId = sessionStorage.getItem("samuel-next-quiz-subject");
             const savedId = localStorage.getItem("samuel-active-subject-v1");
-            const preferredId = pendingId || savedId;
+            let remoteId = "";
+            try {
+              const currentSession = readSamuelSession();
+              const session = currentSession ? await refreshSamuelSession(currentSession) : null;
+              if (session?.access_token) {
+                const activeResponse = await fetch(`${SUPABASE_URL}/functions/v1/university-quiz`, {
+                  method: "POST",
+                  headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
+                  body: JSON.stringify({ action: "get_active_subject" }), cache: "no-store",
+                });
+                const activeResult = await activeResponse.json().catch(() => ({}));
+                if (activeResponse.ok && typeof activeResult.subject_id === "string") remoteId = activeResult.subject_id;
+              }
+            } catch {}
+            const preferredId = pendingId || remoteId || savedId;
             if (preferredId) {
               const preferred = subjectRows.find(subject => subject.id === preferredId);
               if (preferred) {
@@ -227,6 +241,13 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
         throw new Error("Per proteggere i quiz da bot e abusi, accedi al tuo account prima di iniziare.");
       }
 
+      const activeResponse = await fetch(`${SUPABASE_URL}/functions/v1/university-quiz`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "set_active_subject", subject_id: selectedSubject.id }),
+        cache: "no-store",
+      });
+      if (!activeResponse.ok) throw new Error("Non riesco a salvare la materia attiva. Riprova.");
       const response = await fetch(`${SUPABASE_URL}/functions/v1/university-quiz`, {
         method: "POST",
         headers: {
@@ -277,7 +298,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
     }
   }
 
-  function markAttemptComplete() {
+  function markAttemptComplete(finalAnswers: Record<string, string> = answers) {
     const currentAttemptId = attemptId || (() => {
       try {
         const saved = sessionStorage.getItem("samuel-university-exam-v1");
@@ -293,7 +314,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
         Authorization: `Bearer ${session.access_token}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ action: "complete", attempt_id: currentAttemptId }),
+      body: JSON.stringify({ action: "complete", attempt_id: currentAttemptId, answers: finalAnswers }),
       cache: "no-store",
       keepalive: true,
     }).catch(() => {});
@@ -306,7 +327,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
     if (questionIndex + 1 >= questions.length) {
       setScore(questions.reduce((total, question) => total + (finalAnswers[question.id] === question.risposta_corretta ? 1 : 0), 0));
       setFinished(true);
-      markAttemptComplete();
+      markAttemptComplete(finalAnswers);
       try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers: finalAnswers, secondsLeft: 0, attemptId })); } catch {}
       window.location.assign("/quiz-universitari/correzioni");
       return;
