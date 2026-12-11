@@ -142,34 +142,9 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
       if(!response.headers.get("content-type")?.toLowerCase().includes("application/json")){
         throw new Error("Le offerte non sono disponibili in questo momento.");
       }
-      let found = getOffers(payload);
-      let sourcePayload: unknown = payload;
-      let nearbyLabel = "";
-      // Cerca anche per distanza per recuperare le offerte degli altri supermercati nel raggio.
-      if (cityLatitude !== null && cityLongitude !== null) {
-        const nearbyParams = new URLSearchParams(params);
-        nearbyParams.delete("city");
-        nearbyParams.set("radius_km", radiusKm);
-        nearbyParams.set("sort", "nearest");
-        nearbyParams.set("limit", "100");
-        try {
-          const nearbyUrl = `/api/prezzi-vista/offers?${nearbyParams.toString()}`;
-          const nearbyResponse = await fetch(nearbyUrl, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
-          const nearbyRaw = await nearbyResponse.text();
-          let nearbyPayload: unknown = null;
-          try { nearbyPayload = nearbyRaw ? JSON.parse(nearbyRaw) as unknown : null; } catch { nearbyPayload = null; }
-          if (nearbyResponse.ok) {
-            const nearbyOffers = getOffers(nearbyPayload);
-            if (nearbyOffers.length) {
-              const merged = mergeNearbyOffers(found, nearbyOffers, cityLatitude, cityLongitude, radiusKm);
-              found = merged.offers;
-              nearbyLabel = merged.label;
-              if (!getOffers(sourcePayload).length) sourcePayload = nearbyPayload;
-            }
-          }
-        } catch {
-        }
-      }
+      const found = getOffers(payload);
+      const sourcePayload: unknown = payload;
+      const nearbyLabel = "Raggio " + radiusKm + " km · offerte restituite dal servizio";
       setFallbackZone(nearbyLabel);
       setOffers(found);
       setUpdatedAt(textValue((sourcePayload as Record<string,unknown>)?.updated_at));
