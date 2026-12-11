@@ -267,7 +267,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
           Authorization: `Bearer ${session.access_token}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ action: "start", subject_id: selectedSubject.id }),
+        body: JSON.stringify({ action: "start", subject_id: selectedSubject.id, mode: "exam" }),
         cache: "no-store",
       });
       const result = await response.json().catch(() => ({}));
