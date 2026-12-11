@@ -27,6 +27,23 @@ export default function ProjectStatusPage() {
           una verifica dell'identità personale.
         </p>
 
+        <h2>Permessi e accessi</h2>
+        <p>
+          Le funzioni collegate a un account personale verificano l'identità
+          dell'utente prima di consentire l'accesso ai contenuti del relativo
+          account o gruppo. Per Casa organizzata, invece, l'accesso avviene con
+          il codice della casa e la password condivisa scelta dal gruppo. La
+          password viene conservata in forma hash e le tabelle dei dati non
+          sono esposte in lettura diretta al ruolo anonimo: le operazioni
+          passano attraverso funzioni che verificano le credenziali.
+        </p>
+        <p>
+          Il codice e la password di Casa organizzata sono una credenziale
+          condivisa, non un'identificazione personale: chi li conosce può
+          accedere allo spazio del gruppo. Scegli una password non riutilizzata
+          altrove e condividila solo con i membri autorizzati.
+        </p>
+
         <h2>Casa e coinquilini e Samuel Finance</h2>
         <p>
           Queste aree utilizzano account personali. L'accesso ai dati condivisi
