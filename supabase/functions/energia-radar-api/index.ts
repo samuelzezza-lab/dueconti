@@ -22,26 +22,31 @@ Deno.serve(async(req)=>{
   const reply = (body: unknown, status = 200) => json(body, status, origin);
   if(origin&&!allowedOrigins.has(origin))return reply({error:"Origine non autorizzata."},403);
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:cors(origin)});
-  if(req.method!=="POST")return reply({error:"Metodo non consentito"},405,origin);
+  if(req.method!=="POST")return reply({error:"Metodo non consentito"},405);
   const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if(!url||!key)return reply({error:"Configurazione backend mancante"},503,origin);
   const timedFetch: typeof fetch = (input, init = {}) => fetch(input, { ...init, signal: AbortSignal.timeout(15000) });
   const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:timedFetch}});
   try{
-    if(Number(req.headers.get("content-length")||0)>8192)return reply({error:"Richiesta troppo grande."},413,origin);
-    const body=await req.json();
+    if(Number(req.headers.get("content-length")||0)>8192)return reply({error:"Richiesta troppo grande."},413);
+    const raw=await req.text();
+    if(new TextEncoder().encode(raw).byteLength>8192)return reply({error:"Richiesta troppo grande."},413);
+    const body=JSON.parse(raw);
     const action=String(body.action??"");
     const token=typeof body.token==="string"?body.token:"";
     const ip=req.headers.get("cf-connecting-ip")??req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()??"unknown";
     const ipHash=await digest(ip+":"+url);
+    const {data:requestAllowed,error:requestRateError}=await db.rpc("samuel_auth_rate_limit",{p_bucket:"energy-monitor:"+ipHash,p_limit:120,p_window_seconds:900});
+    if(requestRateError)throw requestRateError;
+    if(!requestAllowed)return reply({error:"Troppe richieste. Riprova più tardi."},429);
     if(action==="create"){
       const commodity=body.commodity;
       const code=String(body.codice_offerta??"");
       const vat=String(body.partita_iva_venditore??"");
       if(!["E","G","D"].includes(commodity)||!/^\d{11}$/.test(vat)||code.length<1||code.length>100)return reply({error:"Dati offerta non validi"},400);
-      const {count,error:rateError}=await db.from("energia_monitoraggi").select("id",{count:"exact",head:true}).eq("ip_hash",ipHash).gte("created_at",new Date(Date.now()-60*60*1000).toISOString());
+      const {data:createAllowed,error:rateError}=await db.rpc("samuel_auth_rate_limit",{p_bucket:"energy-monitor-create:"+ipHash,p_limit:20,p_window_seconds:3600});
       if(rateError)throw rateError;
-      if((count??0)>=20)return reply({error:"Limite di monitoraggi raggiunto. Riprova più tardi."},429);
+      if(!createAllowed)return reply({error:"Limite di monitoraggi raggiunto. Riprova più tardi."},429);
       const {data:offer,error:offerError}=await db.from("v_energia_offerte_pubbliche").select("codice_offerta").eq("commodity",commodity).eq("codice_offerta",code).eq("partita_iva_venditore",vat).limit(1).maybeSingle();
       if(offerError||!offer)return reply({error:"Offerta non più attiva o non presente nel catalogo corrente."},404);
       const accessToken=makeToken();
@@ -67,6 +72,6 @@ Deno.serve(async(req)=>{
     }
     return reply({error:"Azione non riconosciuta"},400);
   }catch{
-    return reply({error:"Servizio temporaneamente non disponibile."},503,origin);
+    return reply({error:"Servizio temporaneamente non disponibile."},503);
   }
 });
