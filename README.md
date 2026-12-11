@@ -1,18 +1,21 @@
 # SAMUEL
 
-Samuel è una piattaforma italiana con strumenti pratici per la vita quotidiana: offerte e risparmio sulla spesa, cucina, gestione della casa e delle spese condivise, quiz universitari.
+Samuel è una piattaforma italiana con strumenti pratici per la vita quotidiana: risparmio sulla spesa, cucina, gestione della casa e delle spese condivise, strumenti informativi e quiz universitari.
 
 ## Sezioni del sito
 
-- **Spesa:** ricerca di offerte e volantini promozionali.
-- **Città:** ricerca di comuni, paesi e località italiane tramite Photon / OpenStreetMap.
-- **Cucina:** ricerca di ricette, ingredienti e istruzioni tramite TheMealDB.
-- **Casa:** gestione di scontrini e spese condivise tra coinquilini tramite il backend dedicato.
-- **Quiz universitari:** sezione predisposta per il futuro collegamento al catalogo SMLQUIZ, che resta un progetto separato e non viene modificato.
+- **Spesa e prezzi:** ricerca di offerte e informazioni sui prezzi disponibili.
+- **Città e servizi:** ricerca di comuni, località e servizi.
+- **Cucina:** ricette, ingredienti e istruzioni.
+- **Casa:** gestione di spese e attività condivise tra coinquilini.
+- **Quiz universitari:** catalogo dedicato con 25 facoltà e 551 materie, autenticazione Samuel, prove a tempo, limiti gratuiti e storico dei tentativi. È un progetto distinto da SMLQUIZ: non modifica il suo sito né i suoi database.
+- **Flashcard:** infrastruttura e ripasso per materia; la disponibilità delle schede dipende dalla verifica editoriale dei contenuti.
 
 ## Hosting
 
-Il dominio pubblico è https://prezzospesa.it. Il nome del Cloudflare Worker rimane `fudget`.
+Dominio: https://prezzospesa.it  
+Cloudflare Worker: `fudget`  
+Repository: `samuelzezza-lab/dueconti`
 
 ## Sviluppo e verifica
 
@@ -25,4 +28,4 @@ Richiede Node.js 22.
 - `npm run build`
 - `npm run cf:build`
 
-La pubblicazione è completata solo dopo il controllo della build e della distribuzione Cloudflare. Ogni aggiornamento su `main` deve essere verificato anche nella dashboard Cloudflare e sul dominio pubblico.
+Una build verde non equivale a una pubblicazione. Ogni aggiornamento deve essere verificato anche nella distribuzione Cloudflare e sul dominio pubblico.
