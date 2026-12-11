@@ -183,5 +183,11 @@ export default function FuorisedeApp() {
         <section className="future-note"><span className="future-note-mark">“</span><div><div className="future-kicker">LA NOSTRA IDEA</div><h2>Meno tempo a rincorrere le cose.<br/><em>Più tempo per vivere.</em></h2></div><span className="future-note-side">SAMUEL<br/>BUILT FOR EVERYDAY LIFE</span></section>
         <footer className="future-footer"><div className="future-footer-brand"><b>samuel<span>.</span></b><p>Strumenti concreti per vivere meglio il quotidiano.</p></div><div className="future-footer-links"><a href="/chi-siamo">Chi siamo</a><a href="/guide">Guide e consigli</a><a href="/fonti">Fonti e metodo</a><a href="/privacy">Privacy</a><a href="/termini">Termini</a><a href="/security">Sicurezza</a></div><small>© {new Date().getFullYear()} Samuel. Informazioni chiare, scelte consapevoli.</small></footer>
       </div>}
+    <nav className="samuel-mobile-bottom-nav" aria-label="Navigazione Samuel">
+      {nav.map(item => <button key={item.key} type="button" className={active === item.key ? "current" : ""} onClick={() => item.key === "Panoramica" ? (setSectionHistory([]), setActive("Panoramica")) : navigateSection(item.key)}>
+        <span aria-hidden="true">{item.key === "Panoramica" ? "⌂" : item.key === "Spesa" ? "▤" : item.key.includes("Casa") || item.key === "Coinquilini" ? "⌂" : item.key.includes("carrello") ? "▦" : item.key === "Finanze" ? "€" : "✦"}</span>
+        <b>{item.label === "Casa organizzata" ? "Casa" : item.label === "Casa e coinquilini" ? "Coinquilini" : item.label}</b>
+      </button>)}
+    </nav>
   </main>;
 }
