@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { EditorialHeader, EditorialFooter } from "@/components/editorial-navigation";
 
 export const metadata: Metadata = {
   title: "Sicurezza e stato del servizio",
@@ -8,6 +9,7 @@ export const metadata: Metadata = {
 export default function ProjectStatusPage() {
   return (
     <main className="legal-page">
+      <EditorialHeader fallbackHref="/" />
       <div>
         <p>TRASPARENZA</p>
         <h1>Sicurezza e stato del servizio</h1>
@@ -88,6 +90,7 @@ export default function ProjectStatusPage() {
           Anche la documentazione sulla privacy è ancora provvisoria.
         </p>
       </div>
+      <EditorialFooter />
     </main>
   );
 }
