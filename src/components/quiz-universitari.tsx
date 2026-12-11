@@ -86,7 +86,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
     async function restoreAttempt() {
       try {
         const saved = sessionStorage.getItem("samuel-university-exam-v1");
-        if (!saved) { window.location.replace("/?section=Quiz%20universitari"); return; }
+        if (!saved) { window.location.replace("/app?section=Quiz%20universitari"); return; }
         const exam = JSON.parse(saved) as { subject: Subject; questions: Question[]; answers?: Record<string, string>; secondsLeft?: number; attemptId?: string };
         if (!active) return;
         setSelectedSubject(exam.subject);
@@ -427,7 +427,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
   function backToCatalog() {
     if (examMode || reviewMode) {
       try { sessionStorage.removeItem("samuel-university-exam-v1"); } catch {}
-      window.location.assign("/?section=Quiz%20universitari");
+      window.location.assign("/app?section=Quiz%20universitari");
       return;
     }
     setQuestions([]);
@@ -590,7 +590,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
               })}
             </div>
             <div className={styles.examFooter}><span>Correzione completata.</span><button type="button" className={styles.startButton} onClick={backToCatalog}>Torna alle materie <span>→</span></button></div>
-            <button type="button" className={styles.retryButton} onClick={() => { try { sessionStorage.setItem("samuel-next-quiz-subject", selectedSubject?.id || ""); sessionStorage.removeItem("samuel-university-exam-v1"); } catch {} window.location.assign("/?section=Quiz%20universitari"); }}>Esegui un altro quiz · domande nuove ↗</button>
+            <button type="button" className={styles.retryButton} onClick={() => { try { sessionStorage.setItem("samuel-next-quiz-subject", selectedSubject?.id || ""); sessionStorage.removeItem("samuel-university-exam-v1"); } catch {} window.location.assign("/app?section=Quiz%20universitari"); }}>Esegui un altro quiz · domande nuove ↗</button>
           </section>
         </div>
       )}
