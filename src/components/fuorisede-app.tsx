@@ -6,6 +6,7 @@ import CartComparator from "@/components/cart-comparator";
 import HouseBudget from "@/components/house-budget";
 import FinanceDashboard from "@/components/finance-dashboard";
 import HomeOrganizer from "@/components/home-organizer";
+import QuizUniversitari from "@/components/quiz-universitari";
 
 type Pathway = "daily" | "student";
 const PATHWAY_KEY = "samuel-pathway-v1";
@@ -166,7 +167,7 @@ export default function FuorisedeApp() {
       : active === "Confronta carrello" ? <div className="future-content future-mode-content"><CartComparator city={city} cityLatitude={cityLatitude} cityLongitude={cityLongitude} onCityChange={changeCity} /></div>
       : active === "Casa organizzata" ? <div className="future-content future-mode-content"><HomeOrganizer /></div>
       : active === "Casa e coinquilini" ? <div className="future-content future-mode-content"><HouseBudget /></div>
-      : active === "Quiz universitari" ? <section className="future-content future-mode-content future-placeholder"><div className="future-kicker">STUDIO, CON METODO</div><h1>Preparare un esame,<br/><em>un passo alla volta.</em></h1><p>Stiamo preparando uno spazio per esercitazioni, simulazioni e ripasso universitario. Il collegamento al catalogo dei quiz arriverà in una fase successiva.</p><div className="future-placeholder-card"><b>Area studio in preparazione</b><span>Nessun quiz dimostrativo o contenuto inventato: pubblicheremo la sezione quando sarà pronta.</span></div></section>
+      : active === "Quiz universitari" ? <div className="future-content future-mode-content"><QuizUniversitari /></div>
       : <div className="future-home" id="home">
         <section className="future-hero">
           <div className="future-hero-copy">
