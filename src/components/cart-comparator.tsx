@@ -40,10 +40,16 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
     if (!items.length || loading) return;
     setLoading(true); setMessage(""); setResults([]); setCompared(false); setNotFoundItems([]);
     try {
-      const searches = await Promise.all(items.map(async item => {
+      // Limita le richieste simultanee: il provider applica un rate limit per IP.
+      // Quattro ricerche alla volta evitano picchi quando il carrello contiene molti prodotti.
+      const searches: Array<{ item: CartItem; request: QuantityRequest; offers: Offer[] }> = [];
+      const normalizedCity = city.replace(/\s*\([A-Z]{2}\)\s*$/, "").trim();
+      for (let offset = 0; offset < items.length; offset += 4) {
+        const batch = items.slice(offset, offset + 4);
+        const batchResults = await Promise.all(batch.map(async item => {
         const request = parseRequest(item.quantity);
         const params = new URLSearchParams({ query: item.name, radius_km: "15", sort: "unit_price", limit: "25" });
-        params.set("city", city);
+        params.set("city", normalizedCity);
         if (cityLatitude !== null && cityLongitude !== null) {
           params.set("latitude", String(cityLatitude)); params.set("longitude", String(cityLongitude));
         }
@@ -63,7 +69,9 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
         let offers = await fetchOffers("unit_price");
         if (!offers.length) offers = await fetchOffers("price");
         return { item, request, offers: offers.filter(offer => coherentProduct(item.name, offer, request)) };
-      }));
+        }));
+        searches.push(...batchResults);
+      }
 
       const stores = new Map<string, StoreTotal>();
       const foundItems = new Set<string>();
