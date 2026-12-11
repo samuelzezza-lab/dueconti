@@ -1423,3 +1423,10 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
 
 .samuel-startup-student-link{display:inline-flex;align-items:center;gap:7px;min-height:36px;margin-top:12px;color:#49628c;font-size:11px;font-weight:750;text-decoration:none}
 .samuel-startup-student-link span{color:var(--ss-blue);font-size:14px}
+
+/* One-shot viewport reveals: transform + opacity only, with an observer per section. */
+.samuel-startup-page .ss-reveal{opacity:0;transform:translateY(14px);transition:opacity .42s ease,transform .42s cubic-bezier(.2,.7,.2,1)}
+.samuel-startup-page .ss-reveal.ss-reveal-visible{opacity:1;transform:translateY(0)}
+.samuel-startup-page .ss-reveal-visible{opacity:1}
+@media(max-width:380px){.samuel-startup-hero h1{font-size:34px}}
+@media(prefers-reduced-motion:reduce){.samuel-startup-page .ss-reveal{opacity:1;transform:none;transition:none}}
