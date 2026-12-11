@@ -1208,3 +1208,35 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
   .future-purpose-copy p { margin-bottom: 8px; }
   .future-proof { display: none; }
 }
+
+
+/* Mobile polish: no marketing-page flash during local session restore; usable, swipeable app navigation. */
+.samuel-app-loading{min-height:100vh;min-height:100dvh;background:#f5f7fb}
+.samuel-app-loading .social-topbar{position:static}
+.samuel-app-loading-content{width:min(100% - 28px,920px);margin:28px auto;display:grid;gap:14px}
+.samuel-app-loading-line{width:42%;height:13px;border-radius:99px;background:#e4eaf4}
+.samuel-app-loading-block{height:clamp(130px,24vw,230px);border-radius:18px;background:linear-gradient(100deg,#e9eef7 20%,#f4f6fa 38%,#e9eef7 56%);background-size:220% 100%;animation:samuel-loading-shimmer 1.4s ease-in-out infinite}
+.samuel-app-loading-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.samuel-app-loading-cards i{display:block;height:115px;border:1px solid #e6ebf3;border-radius:14px;background:#fff}
+@keyframes samuel-loading-shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media(max-width:768px){
+  .samuel-mobile-bottom-nav{
+    display:flex;justify-content:flex-start;gap:5px;overflow-x:auto;overflow-y:hidden;
+    padding:5px 10px max(7px,env(safe-area-inset-bottom));scroll-snap-type:x mandatory;
+    scroll-padding-inline:10px;overscroll-behavior-x:contain;touch-action:pan-x;
+  }
+  .samuel-mobile-bottom-nav button{
+    flex:0 0 76px;width:76px;min-width:76px;max-width:76px;scroll-snap-align:start;
+    padding:4px 3px;
+  }
+  .samuel-mobile-bottom-nav button b{font-size:10px;line-height:1.2}
+  .samuel-mobile-bottom-nav button.current{background:#edf2fc;color:#214b91}
+  .future-mode-content{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+  .future-home{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){
+  .samuel-mobile-bottom-nav button{flex-basis:70px;width:70px;min-width:70px;max-width:70px}
+}
+@media(prefers-reduced-motion:reduce){
+  .samuel-app-loading-block{animation:none}
+}
