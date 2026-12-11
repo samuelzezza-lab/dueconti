@@ -4,20 +4,20 @@ import { useMemo, useState } from "react";
 import styles from "./quiz-universitari.module.css";
 
 const faculties = [
-  { name: "Medicina", icon: "✚", subjects: "Clinica, biologia, anatomia" },
-  { name: "Giurisprudenza", icon: "⚖", subjects: "Diritto, procedura, istituzioni" },
-  { name: "Ingegneria", icon: "⌁", subjects: "Matematica, fisica, tecnologia" },
-  { name: "Economia", icon: "↗", subjects: "Economia, finanza, statistica" },
-  { name: "Scienze", icon: "⚛", subjects: "Chimica, fisica, biologia" },
-  { name: "Farmacia", icon: "⚕", subjects: "Farmacologia, chimica, tossicologia" },
-  { name: "Lettere", icon: "▤", subjects: "Lingue, storia, letteratura" },
-  { name: "Psicologia", icon: "◉", subjects: "Psicologia, neuroscienze, sviluppo" },
+  ["Medicina", "Clinica, biologia, anatomia", "✚"],
+  ["Giurisprudenza", "Diritto, procedura, istituzioni", "⚖"],
+  ["Ingegneria", "Matematica, fisica, tecnologia", "⌁"],
+  ["Economia", "Economia, finanza, statistica", "↗"],
+  ["Scienze", "Chimica, fisica, biologia", "⚛"],
+  ["Farmacia", "Farmacologia, chimica, tossicologia", "⚕"],
+  ["Lettere", "Lingue, storia, letteratura", "▤"],
+  ["Psicologia", "Psicologia, neuroscienze, sviluppo", "◉"],
 ];
 
 const modes = [
-  { id: "libero", icon: "▶", title: "Allenamento libero", text: "Esercitati con calma e impara una domanda alla volta.", action: "Inizia ad allenarti", tag: "Per imparare" },
-  { id: "esame", icon: "◷", title: "Simulazione d’esame", text: "Mettiti alla prova con una simulazione a tempo.", action: "Avvia simulazione", tag: "Come all’esame" },
-  { id: "errori", icon: "↻", title: "Ripasso degli errori", text: "Torna sulle domande che hai sbagliato e consolida ciò che sai.", action: "Ripassa gli errori", tag: "Per migliorare" },
+  ["libero", "▶", "Allenamento libero", "Esercitati con calma e impara una domanda alla volta.", "Inizia ad allenarti", "Per imparare"],
+  ["esame", "◷", "Simulazione d’esame", "Mettiti alla prova con una simulazione a tempo.", "Avvia simulazione", "Come all’esame"],
+  ["errori", "↻", "Ripasso degli errori", "Torna sulle domande che hai sbagliato e consolida ciò che sai.", "Ripassa gli errori", "Per migliorare"],
 ];
 
 export default function QuizUniversitari() {
@@ -28,16 +28,23 @@ export default function QuizUniversitari() {
 
   const visibleFaculties = useMemo(() => {
     const term = query.trim().toLocaleLowerCase("it");
-    return faculties.filter((faculty) =>
-      (!selectedFaculty || faculty.name === selectedFaculty) &&
-      (!term || faculty.name.toLocaleLowerCase("it").includes(term) || faculty.subjects.toLocaleLowerCase("it").includes(term))
-    );
+    return faculties.filter((faculty) => {
+      const name = faculty[0] as string;
+      const description = faculty[1] as string;
+      return (!selectedFaculty || name === selectedFaculty) &&
+        (!term || name.toLocaleLowerCase("it").includes(term) || description.toLocaleLowerCase("it").includes(term));
+    });
   }, [query, selectedFaculty]);
 
-  const chooseMode = (id: string, title: string) => {
+  function chooseMode(id: string, title: string) {
     setSelectedMode(id);
-    setNotice(`Hai scelto: ${title}. La schermata del quiz verrà aperta quando sarà completato il collegamento al catalogo delle domande.`);
-  };
+    setNotice("Hai scelto: " + title + ". Il collegamento alle domande verrà attivato nel passaggio successivo.");
+  }
+
+  function updateSearch(value: string) {
+    setQuery(value);
+    setSelectedFaculty("");
+  }
 
   return (
     <div className={styles.page}>
@@ -51,8 +58,8 @@ export default function QuizUniversitari() {
         </div>
         <div className={styles.heroArt} aria-hidden="true">
           <div className={styles.artHalo} />
-          <div className={styles.book bookBack} />
-          <div className={styles.book bookFront}><span>STUDIA</span></div>
+          <div className={styles.book + " " + styles.bookBack} />
+          <div className={styles.book + " " + styles.bookFront}><span>STUDIA</span></div>
           <div className={styles.cap}><i /></div>
           <div className={styles.artSpark}>✦</div>
           <div className={styles.artBadge}><b>Il tuo prossimo</b><strong>esame,</strong><span>più vicino.</span></div>
@@ -64,37 +71,37 @@ export default function QuizUniversitari() {
           <div><span className={styles.kicker}>PARTI DA QUI</span><h2>Trova la tua materia</h2><p>Scegli una facoltà oppure cerca direttamente la materia che ti interessa.</p></div>
           <div className={styles.catalogCount}><b>25</b><span>facoltà</span><i /> <b>551</b><span>materie</span></div>
         </div>
-        <label className={styles.search}>
+        <div className={styles.search}>
           <span aria-hidden="true">⌕</span>
-          <input value={query} onChange={(event) => { setQuery(event.target.value); setSelectedFaculty(""); }} placeholder="Cerca una facoltà o una materia…" aria-label="Cerca una facoltà o una materia" />
-          {query && <button type="button" onClick={() => setQuery("")} aria-label="Cancella ricerca">×</button>}
-        </label>
+          <input value={query} onChange={(event) => updateSearch(event.target.value)} placeholder="Cerca una facoltà o una materia…" aria-label="Cerca una facoltà o una materia" />
+          {query ? <button type="button" onClick={() => updateSearch("")} aria-label="Cancella ricerca">×</button> : null}
+        </div>
         <div className={styles.facultyGrid}>
           {visibleFaculties.map((faculty) => (
-            <button type="button" key={faculty.name} className={styles.facultyCard} onClick={() => { setSelectedFaculty(selectedFaculty === faculty.name ? "" : faculty.name); setNotice(""); }}>
-              <span className={styles.facultyIcon}>{faculty.icon}</span>
-              <span className={styles.facultyText}><b>{faculty.name}</b><small>{faculty.subjects}</small></span>
+            <button type="button" key={faculty[0]} className={styles.facultyCard} onClick={() => { setSelectedFaculty(selectedFaculty === faculty[0] ? "" : faculty[0] as string); setNotice(""); }}>
+              <span className={styles.facultyIcon}>{faculty[2]}</span>
+              <span className={styles.facultyText}><b>{faculty[0]}</b><small>{faculty[1]}</small></span>
               <span className={styles.cardArrow}>↗</span>
             </button>
           ))}
-          {visibleFaculties.length === 0 && <div className={styles.noResults}>Nessun risultato. Prova con un’altra parola.</div>}
+          {visibleFaculties.length === 0 ? <div className={styles.noResults}>Nessun risultato. Prova con un’altra parola.</div> : null}
         </div>
-        {selectedFaculty && <div className={styles.selectionNote}>Hai selezionato <b>{selectedFaculty}</b>. Il catalogo mostrerà qui le materie disponibili.</div>}
-        <button type="button" className={styles.allFaculties} onClick={() => { setSelectedFaculty(""); setQuery(""); }}>Mostra tutte le facoltà <span>→</span></button>
+        {selectedFaculty ? <div className={styles.selectionNote}>Hai selezionato <b>{selectedFaculty}</b>. Qui compariranno le materie disponibili.</div> : null}
+        <button type="button" className={styles.allFaculties} onClick={() => { setSelectedFaculty(""); updateSearch(""); }}>Mostra tutte le facoltà <span>→</span></button>
       </section>
 
       <section className={styles.modes}>
         <div className={styles.sectionHeading}><div><span className={styles.kicker}>SCEGLI COME STUDIARE</span><h2>Il tuo metodo, il tuo ritmo.</h2><p>Tre modi diversi per prepararti, in base a quello che ti serve.</p></div></div>
         <div className={styles.modeGrid}>
           {modes.map((mode) => (
-            <button type="button" key={mode.id} className={`${styles.modeCard} ${selectedMode === mode.id ? styles.modeSelected : ""}`} onClick={() => chooseMode(mode.id, mode.title)}>
-              <div className={styles.modeTop}><span className={styles.modeIcon}>{mode.icon}</span><small>{mode.tag}</small></div>
-              <h3>{mode.title}</h3><p>{mode.text}</p>
-              <span className={styles.modeAction}>{mode.action} <b>→</b></span>
+            <button type="button" key={mode[0]} className={styles.modeCard + (selectedMode === mode[0] ? " " + styles.modeSelected : "")} onClick={() => chooseMode(mode[0], mode[2])}>
+              <div className={styles.modeTop}><span className={styles.modeIcon}>{mode[1]}</span><small>{mode[5]}</small></div>
+              <h3>{mode[2]}</h3><p>{mode[3]}</p>
+              <span className={styles.modeAction}>{mode[4]} <b>→</b></span>
             </button>
           ))}
         </div>
-        {notice && <div className={styles.notice} role="status"><span>i</span><p>{notice}</p><button onClick={() => setNotice("")} aria-label="Chiudi">×</button></div>}
+        {notice ? <div className={styles.notice} role="status"><span>i</span><p>{notice}</p><button onClick={() => setNotice("")} aria-label="Chiudi">×</button></div> : null}
       </section>
 
       <section className={styles.progress}>
