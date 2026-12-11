@@ -56,9 +56,10 @@ export default function AuthPanel({ onAuthenticated, compact = false }: {
   };
 
   return <section className={"samuel-auth-card" + (compact ? " samuel-auth-compact" : "")}>
-    <div className="samuel-auth-kicker">SAMUEL / ACCOUNT</div>
-    <h2>{mode === "signup" ? "Crea il tuo account." : mode === "recovery" ? "Recupera l'accesso." : "Bentornato."}</h2>
-    <p>{mode === "signup" ? "Un account unico per usare tutte le aree di Samuel." : mode === "recovery" ? "Ti invieremo un link sicuro per scegliere una nuova password." : "Accedi per ritrovare le tue informazioni su tutti i dispositivi."}</p>
+    <div className="samuel-auth-brandline"><span className="samuel-auth-brandmark">s<span>.</span></span><span>IL TUO ACCOUNT SAMUEL</span></div>
+    <div className="samuel-auth-kicker">{mode === "signup" ? "INIZIA IN POCHI SECONDI" : mode === "recovery" ? "RECUPERO ACCOUNT" : "BENTORNATO"}</div>
+    <h2>{mode === "signup" ? "Entra nella community." : mode === "recovery" ? "Ritrova il tuo accesso." : "Tutto al tuo posto."}</h2>
+    <p>{mode === "signup" ? "Un solo account per gestire le tue finanze e organizzare la vita in casa." : mode === "recovery" ? "Inserisci la tua email: ti guideremo a creare una nuova password." : "Accedi a Samuel e riprendi da dove avevi lasciato, su ogni dispositivo."}</p>
     {mode !== "recovery" && <button type="button" className="samuel-google-button" disabled={!googleEnabled} onClick={() => { setError(""); void signInWithGoogle().catch(e => setError(e instanceof Error ? e.message : "Accesso Google non riuscito.")); }}>
       <span className="samuel-google-mark">G</span> {googleEnabled ? "Continua con Google" : "Google in attivazione"}
     </button>}
