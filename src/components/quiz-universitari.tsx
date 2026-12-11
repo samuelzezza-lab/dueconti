@@ -138,7 +138,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
   }, [examMode, reviewMode]);
 
   useEffect(() => {
-    if (!examMode || !questions.length || finished) return;
+    if (!examMode || !questions.length || finished || secondsLeft <= 0) return;
     const timer = window.setInterval(() => {
       setSecondsLeft((remaining) => {
         if (remaining <= 1) {
@@ -154,7 +154,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [examMode, questions, finished, answers, selectedSubject, attemptId]);
+  }, [examMode, questions, finished, answers, selectedSubject, attemptId, secondsLeft]);
 
   useEffect(() => {
     if (examMode && finished) window.location.replace("/quiz-universitari/correzioni");
@@ -348,12 +348,14 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
   }
 
   async function markAttemptComplete(finalAnswers: Record<string, string> = answers) {
-    const currentAttemptId = attemptId || (() => {
+    const savedExam = (() => {
       try {
         const saved = sessionStorage.getItem("samuel-university-exam-v1");
-        return saved ? String(JSON.parse(saved).attemptId || "") : "";
-      } catch { return ""; }
+        return saved ? JSON.parse(saved) as { attemptId?: string; subject?: Subject } : null;
+      } catch { return null; }
     })();
+    const currentAttemptId = attemptId || String(savedExam?.attemptId || "");
+    const subjectForSave = selectedSubject || savedExam?.subject || null;
     const current = readSamuelSession();
     const session = current ? await refreshSamuelSession(current) : null;
     if (!currentAttemptId || !session?.access_token) throw new Error("Sessione scaduta. Accedi di nuovo per consegnare la prova.");
@@ -380,7 +382,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
     const finalScore = Number(result.score || 0);
     try {
       sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({
-        subject: selectedSubject, questions: reviewedQuestions, answers: reviewedAnswers,
+        subject: subjectForSave, questions: reviewedQuestions, answers: reviewedAnswers,
         secondsLeft: 0, attemptId: currentAttemptId, score: finalScore, completed: true,
       }));
     } catch {}
