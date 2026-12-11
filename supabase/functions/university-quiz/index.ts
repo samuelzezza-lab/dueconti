@@ -77,7 +77,9 @@ Deno.serve(async (req: Request) => {
 
     const rawBody = await req.text();
     if (new TextEncoder().encode(rawBody).byteLength > 16 * 1024) return response({ error: "Richiesta troppo grande." }, 413, origin);
-    const body = rawBody ? JSON.parse(rawBody) : {};
+    let body: Record<string, unknown>;
+    try { body = rawBody ? JSON.parse(rawBody) : {}; } catch { return response({ error: "Richiesta non valida." }, 400, origin); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return response({ error: "Richiesta non valida." }, 400, origin);
     const action = body?.action;
     if (action === "get_active_subject") {
       const activeSubject = await rpc("get_university_active_subject", { p_user_id: userId });
