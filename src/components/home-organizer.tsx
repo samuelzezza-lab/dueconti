@@ -96,17 +96,16 @@ export default function HomeOrganizer() {
     setBusy(true); setError("");
     try {
       if (rotateWeek) {
-        const people = data?.members.map(member => member.name) || [];
         const days = Math.min(365, Math.max(1, Math.floor(Number(rotationDays) || 0)));
-        if (!people.length) throw new Error("Aggiungi almeno una persona alla casa prima di creare una rotazione.");
         if (!days) throw new Error("Indica per quanti giorni vuoi programmare i turni.");
-        const start = new Date(dueDate + "T12:00:00");
-        const first = Math.max(0, people.indexOf(assignee));
-        for (let day = 0; day < days; day++) {
-          const date = new Date(start);
-          date.setDate(start.getDate() + day);
-          await rpc("samuel_home_add_task", { p_code: access.code, p_password: access.password, p_title: taskTitle, p_assignee: people[(first + day) % people.length], p_due: date.toISOString().slice(0, 10) });
-        }
+        await rpc("samuel_home_add_rotation", {
+          p_code: access.code,
+          p_password: access.password,
+          p_title: taskTitle,
+          p_assignee: assignee,
+          p_start: dueDate,
+          p_days: days,
+        });
         setNotice(`Turni creati per ${days} giorni, con rotazione tra i membri.`);
       } else {
         await rpc("samuel_home_add_task", { p_code: access.code, p_password: access.password, p_title: taskTitle, p_assignee: assignee, p_due: dueDate });
