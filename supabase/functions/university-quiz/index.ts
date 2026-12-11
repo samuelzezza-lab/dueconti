@@ -78,9 +78,6 @@ Deno.serve(async (req: Request) => {
       return response({ error: "Sessione scaduta. Accedi di nuovo al tuo account." }, 401, origin);
     }
     const userId = String(authUser?.id || "");
-    if (authUser?.is_anonymous || (!authUser?.email_confirmed_at && !authUser?.confirmed_at)) {
-      return response({ error: "Conferma il tuo indirizzo email prima di iniziare i quiz." }, 403, origin);
-    }
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(userId)) {
       return response({ error: "Account non valido." }, 401, origin);
     }
@@ -91,6 +88,14 @@ Deno.serve(async (req: Request) => {
     try { body = rawBody ? JSON.parse(rawBody) : {}; } catch { return response({ error: "Richiesta non valida." }, 400, origin); }
     if (!body || typeof body !== "object" || Array.isArray(body)) return response({ error: "Richiesta non valida." }, 400, origin);
     const action = body?.action;
+    if (action !== "delete_account_data" && (authUser?.is_anonymous || (!authUser?.email_confirmed_at && !authUser?.confirmed_at))) {
+      return response({ error: "Conferma il tuo indirizzo email prima di iniziare i quiz." }, 403, origin);
+    }
+    if (action === "delete_account_data") {
+      const deleted = await rpc("samuel_delete_university_user_data", { p_user_id: userId });
+      if (deleted !== true) return response({ error: "Non è stato possibile eliminare i dati universitari." }, 503, origin);
+      return response({ ok: true }, 200, origin);
+    }
     if (action === "get_active_subject") {
       const activeSubject = await rpc("get_university_active_subject", { p_user_id: userId });
       return response(activeSubject || {}, 200, origin);
