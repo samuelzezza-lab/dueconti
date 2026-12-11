@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import ScrollReveal from "@/components/scroll-reveal";
 
 export const metadata: Metadata = {
   title: "Samuel — La vita quotidiana, finalmente più semplice",
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <main className="samuel-startup-page">
+      <ScrollReveal />
       <header className="samuel-startup-header">
         <a className="samuel-startup-brand" href="#inizio" aria-label="Samuel, home"><span className="samuel-startup-mark">S</span>samuel<span>.</span></a>
         <a className="samuel-startup-account" href="/area-utente">Accedi <span aria-hidden="true">↗</span></a>
