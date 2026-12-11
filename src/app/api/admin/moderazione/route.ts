@@ -18,6 +18,7 @@ async function rest(path:string,method="GET",body?:unknown){
  return r.json();
 }
 export async function POST(req:NextRequest){
+ if(req.headers.get("origin")!==new URL(req.url).origin)return NextResponse.json({error:"Origine non valida"},{status:403});
  if(!authorized(req))return NextResponse.json({error:"Non autorizzato"},{status:401,headers:{"WWW-Authenticate":'Basic realm="Radar Italia Moderazione"'}});
  try{
   const form=await req.formData();const id=String(form.get("id")||"");const action=String(form.get("action")||"");
