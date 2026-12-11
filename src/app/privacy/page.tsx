@@ -121,11 +121,22 @@ export default function PrivacyPage() {
 
         <h2>Conservazione, cancellazione e diritti</h2>
         <p>
-          I periodi definitivi di conservazione e le procedure complete per
-          esportare o cancellare i dati devono ancora essere formalizzati e
-          pubblicati. Prima del lancio saranno indicati anche il titolare, un
-          contatto dedicato, le basi giuridiche, i destinatari dei dati e le
-          modalità per esercitare i diritti previsti dalla normativa.
+          La cancellazione dell’account può essere richiesta dall’Area utente.
+          La procedura elimina i dati personali collegati all’account nei database
+          dell’applicazione, inclusi profilo, dati finanziari e della casa con
+          coinquilini, fotografie degli scontrini, tentativi e progressi di quiz
+          e flashcard. Le immagini vengono rimosse dall’archiviazione e le sessioni
+          attive vengono revocate. Nelle case con altri membri, la proprietà viene
+          trasferita a un membro restante quando necessario; i dati dello spazio
+          autonomo “Casa organizzata”, che usa un codice e una password condivisi
+          e non è collegato all’account personale, devono essere gestiti
+          separatamente.
+        </p>
+        <p>
+          I periodi definitivi di conservazione e le procedure di esportazione
+          devono ancora essere formalizzati e pubblicati. Prima del lancio
+          definitivo devono essere indicati anche il recapito del titolare, le
+          basi giuridiche specifiche e i destinatari dei dati.
         </p>
 
         <h2>Contatti del titolare</h2>
