@@ -81,10 +81,11 @@ export default function UserAccount() {
   };
 
   if (!ready) return <main className="samuel-account-page"><header className="samuel-account-topbar"><a href="/">samuel<span>.</span></a><a href="/">Torna a Samuel</a></header><div className="samuel-account-loading">Prepariamo il tuo spazio personale…</div></main>;
-  if (!session) return <main className="samuel-account-page"><header className="samuel-account-topbar"><a href="/">samuel<span>.</span></a><a href="/">Torna a Samuel</a></header>{offline && <div className="samuel-account-offline" role="status"><b>Connessione assente</b><span>Per accedere al tuo account serve una connessione internet. Riprova quando torni online.</span></div>}<div className="samuel-account-intro"><span>IL TUO SPAZIO PERSONALE</span><h1>La tua vita,<br/><em>più semplice.</em></h1><p>Un unico accesso per le tue aree personali. Le tue attività, sempre organizzate.</p></div><AuthPanel onAuthenticated={acceptSession}/><div className="samuel-account-trust"><span>01 · UN SOLO ACCOUNT</span><span>02 · DATI PERSONALI PROTETTI</span><span>03 · ACCESSO SU OGNI DISPOSITIVO</span></div></main>;
+  if (!session) return <main className="samuel-account-page"><header className="samuel-account-topbar"><a href="/">samuel<span>.</span></a><a href="/">Torna a Samuel</a></header>{offline && <div className="samuel-account-offline" role="status"><b>Connessione assente</b><span>Per accedere al tuo account serve una connessione internet. Riprova quando torni online.</span></div>}<div className="samuel-account-auth-layout"><div className="samuel-account-intro"><span>IL TUO SPAZIO PERSONALE</span><h1>La tua vita,<br/><em>più semplice.</em></h1><p>Un unico accesso per le tue aree personali. Le tue attività, sempre organizzate.</p></div><AuthPanel onAuthenticated={acceptSession}/></div><div className="samuel-account-trust"><span>01 · UN SOLO ACCOUNT</span><span>02 · DATI PERSONALI PROTETTI</span><span>03 · ACCESSO SU OGNI DISPOSITIVO</span></div></main>;
 
   return <main className="samuel-account-page">
     <header className="samuel-account-topbar"><a href="/">samuel<span>.</span></a><a href="/">Torna a Samuel</a></header>
+    <div className="samuel-account-dashboard">
     <div className="samuel-account-intro"><span>IL TUO SPAZIO PERSONALE</span><h1>La tua area<br/><em>utente.</em></h1><p>Gestisci il profilo e la sicurezza del tuo account Samuel.</p></div>
     <section className="samuel-account-card">
       <div className="samuel-account-identity"><div className="samuel-account-avatar">{(name || session.user.email || "S").slice(0,1).toUpperCase()}</div><div><b>{name || "Il tuo account"}</b><span>{session.user.email}</span></div></div>
@@ -95,5 +96,6 @@ export default function UserAccount() {
     {error && <p className="samuel-auth-error" role="alert">{error}</p>}
     {notice && <p className="samuel-auth-notice" role="status">{notice}</p>}
     <button className="samuel-account-signout" onClick={() => { void signOutSamuel(session).then(() => { setSession(null); setName(""); }); }}>Esci dal tuo account</button>
+    </div>
   </main>;
 }
