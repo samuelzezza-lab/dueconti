@@ -28,7 +28,7 @@ export default function FlashcardStudy({onChangeSubject}:{onChangeSubject?:()=>v
     if(!auth?.access_token) throw new Error("Accedi con un account verificato per usare le flashcard.");
     const response=await fetch(`${DATA_URL}/functions/v1/university-flashcards`,{
       method:"POST",headers:{apikey:DATA_KEY,Authorization:`Bearer ${auth.access_token}`,"Content-Type":"application/json"},
-      body:JSON.stringify(body),cache:"no-store"
+      body:JSON.stringify(body),cache:"no-store",signal:AbortSignal.timeout(12000)
     });
     const data=await response.json().catch(()=>({}));
     if(!response.ok) throw new Error(typeof data.error==="string"?data.error:"Operazione non disponibile.");
@@ -46,7 +46,7 @@ export default function FlashcardStudy({onChangeSubject}:{onChangeSubject?:()=>v
       if(data.subject_id){
         const url=new URL(`${DATA_URL}/rest/v1/materie`);
         url.search=new URLSearchParams({select:"nome",id:`eq.${data.subject_id}`,limit:"1"}).toString();
-        const response=await fetch(url.toString(),{headers:{apikey:DATA_KEY,Authorization:`Bearer ${DATA_KEY}`},cache:"no-store"});
+        const response=await fetch(url.toString(),{headers:{apikey:DATA_KEY,Authorization:`Bearer ${DATA_KEY}`},cache:"no-store",signal:AbortSignal.timeout(12000)});
         if(response.ok){const rows=await response.json();setSubjectName(rows?.[0]?.nome||"Materia attiva");}
       }
       } catch (e) {
