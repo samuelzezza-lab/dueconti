@@ -95,7 +95,7 @@ export default function UserAccount() {
   const savePassword = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!session || actionLock.current) return;
-    if (newPassword.length < 10) { setError("La password deve contenere almeno 8 caratteri."); return; }
+    if (newPassword.length < 10) { setError("La password deve contenere almeno 10 caratteri."); return; }
     actionLock.current = true;
     setBusy(true); setError(""); setNotice("");
     try {
