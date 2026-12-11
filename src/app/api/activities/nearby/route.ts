@@ -13,10 +13,14 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const lat = Number(params.get("lat"));
   const lon = Number(params.get("lon"));
-  const radiusKm = Math.min(20, Math.max(1, Number(params.get("radius_km") || 10)));
+  const requestedRadius = Number(params.get("radius_km") || 10);
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
     return NextResponse.json({ error: "Seleziona prima una città valida." }, { status: 400 });
   }
+  if (!Number.isFinite(requestedRadius) || requestedRadius < 1 || requestedRadius > 20) {
+    return NextResponse.json({ error: "Il raggio deve essere compreso tra 1 e 20 km." }, { status: 400 });
+  }
+  const radiusKm = requestedRadius;
   const radius = Math.round(radiusKm * 1000);
   const query = `[out:json][timeout:25];(${TAGS.map(tag => tag.replaceAll("RADIUS", String(radius)).replaceAll("LAT", String(lat)).replaceAll("LON", String(lon))).join("")});out center tags;`;
   try {
