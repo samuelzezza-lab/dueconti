@@ -66,6 +66,21 @@ export async function POST(request: NextRequest) {
       if (!removed.ok) return NextResponse.json({ error: "Non è stato possibile eliminare tutti i file personali. Riprova: l'account non è stato eliminato." }, { status: 503 });
     }
 
+    // Remove quiz attempts, quota data, active subject and flashcard progress in the separate data store.
+    const universityBase = (process.env.NEXT_PUBLIC_UNIVERSITY_SUPABASE_URL || "https://eivmktaoxyynjhhwmeri.supabase.co").replace(/\/$/, "");
+    const universityAnonKey = process.env.NEXT_PUBLIC_UNIVERSITY_SUPABASE_ANON_KEY || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpdm1rdGFveHl5bmpoaGJtYnh iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NTY5MzAsImV4cCI6MjA5NDQzMjkzMH0.XHBMsPMBJgtKU14kbS0tYqWUCTULZrVy69NG0T_MWMw".replaceAll(" ", "");
+    const universityCleanup = await fetch(universityBase + "/functions/v1/university-quiz", {
+      method: "POST",
+      headers: { apikey: universityAnonKey, authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "delete_account_data" }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+    });
+    const cleanupResult = await universityCleanup.json().catch(() => ({})) as { ok?: boolean; error?: string };
+    if (!universityCleanup.ok || cleanupResult.ok !== true) {
+      return NextResponse.json({ error: "Non è stato possibile eliminare i dati di quiz e ripasso. L'account non è stato eliminato: riprova." }, { status: 503 });
+    }
+
     const deleted = await fetch(base + "/rest/v1/rpc/samuel_delete_account", {
       method: "POST",
       headers: { apikey: serviceKey, authorization: "Bearer " + serviceKey, "Content-Type": "application/json" },
