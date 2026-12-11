@@ -66,6 +66,8 @@ async function prepareOCRImage(file:File):Promise<File>{try{const bitmap=await c
 
 export default function HouseBudget({ active = true }: { active?: boolean }){
  const [session,setSession]=useState<Session|null>(null);
+ const [showDemoAuth,setShowDemoAuth]=useState(false);
+ const [demoTab,setDemoTab]=useState<"balances"|"receipts"|"settlements">("balances");
  const [authReady,setAuthReady]=useState(false);
  const [displayName,setDisplayName]=useState("");
  const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");const [error,setError]=useState("");
@@ -175,7 +177,21 @@ export default function HouseBudget({ active = true }: { active?: boolean }){
  return <section className="main-feed real-section house-pro">
   <div className="eyebrow-social">CASA · CONTABILITÀ CONDIVISA</div><div className="house-pro-head"><div><h1>Ogni spesa al suo posto.</h1><p className="real-intro">Scontrini letti, prodotti assegnati a chi li consuma, quote precise e saldi condivisi tra coinquilini.</p></div>{session&&<button className="house-logout" onClick={signOut} disabled={busy}>Esci</button>}</div>
   {error&&<div className="house-alert error">{error}</div>}{message&&<div className="house-alert">{message}</div>}
-  {!session?<AuthPanel onAuthenticated={setSession} />
+  {!session?<div className="house-demo">
+    <div className="house-alert">ANTEPRIMA INTERATTIVA · DATI DIMOSTRATIVI</div>
+    <div className="house-overview"><div><small>CASA CONDIVISA</small><h2>Casa Via Verdi</h2><span>3 coinquilini · esempio</span></div><div className="house-total"><small>SPESA DEL MESE</small><b>€ 486,70</b><span>4 spese registrate</span></div></div>
+    <div className="house-invite"><div><b>Una casa, conti sempre chiari</b><small>Ogni spesa viene divisa tra le persone coinvolte.</small></div><span>DEMO</span></div>
+    <div className="house-actions house-demo-tabs">
+      <button className="house-primary" onClick={()=>setDemoTab("balances")}>Saldi</button>
+      <button className="house-secondary" onClick={()=>setDemoTab("receipts")}>Scontrini</button>
+      <button className="house-secondary" onClick={()=>setDemoTab("settlements")}>Rimborsi</button>
+    </div>
+    {demoTab==="balances"&&<div className="house-panel"><h3>Saldo di ogni coinquilino</h3><p className="house-panel-sub">Positivo = deve ricevere · negativo = deve dare.</p>{[{name:"Giulia",value:"+ € 42,50",cls:"positive"},{name:"Marco",value:"− € 18,20",cls:"negative"},{name:"Luca",value:"− € 24,30",cls:"negative"}].map(person=><div className="house-person-balance" key={person.name}><span className="house-person-avatar">{person.name[0]}</span><b>{person.name}</b><strong className={person.cls}>{person.value}</strong></div>)}</div>}
+    {demoTab==="receipts"&&<div className="house-panel house-receipt-list"><h3>Ultimi scontrini</h3>{[{shop:"Supermercato · spesa settimanale",date:"12 dicembre",amount:"€ 68,40",items:"Pasta, latte, frutta, detersivo"},{shop:"Minimarket · prodotti casa",date:"10 dicembre",amount:"€ 24,30",items:"Carta, sapone, sacchi"}].map(row=><article key={row.shop}><div><b>{row.shop}</b><small>{row.date} · {row.items}</small></div><strong>{row.amount}</strong></article>)}</div>}
+    {demoTab==="settlements"&&<div className="house-panel house-receipt-list"><h3>Rimborsi tra coinquilini</h3><article><div><b>Marco → Giulia</b><small>Rimborso bolletta · esempio</small></div><strong>€ 18,20</strong></article><article><div><b>Luca → Giulia</b><small>Spesa condivisa · esempio</small></div><strong>€ 24,30</strong></article></div>}
+    <div className="house-panel"><h3>Come funziona</h3><p className="house-panel-sub">Fotografi uno scontrino, controlli i prodotti, scegli chi li divide e Samuel calcola automaticamente le quote. Puoi aggiungere anche affitto e bollette.</p><button className="house-primary" onClick={()=>setShowDemoAuth(true)}>Accedi per creare la tua casa</button></div>
+    {showDemoAuth&&<div className="house-panel"><button className="house-secondary" onClick={()=>setShowDemoAuth(false)}>← Torna all'anteprima</button><AuthPanel onAuthenticated={setSession}/></div>}
+  </div>
   :!membership?<div className="house-onboarding"><div className="house-onboarding-card"><span>🏠</span><h2>Crea la casa condivisa</h2><p>Apri lo spazio della tua casa e invita chi vive con te.</p><form onSubmit={createHome}><label>Nome della casa<input value={houseName} onChange={e=>setHouseName(e.target.value)} placeholder="Es. Casa Via Roma" required minLength={2}/></label><label>Il tuo nome<input value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="Come ti vedranno i coinquilini" required minLength={2}/></label><button className="house-primary" disabled={busy}>Crea casa</button></form></div><div className="house-onboarding-card"><span>🔑</span><h2>Hai un codice invito?</h2><p>Entra nella casa creata da un coinquilino.</p><form onSubmit={joinHome}><label>Codice invito<input value={invite} onChange={e=>setInvite(e.target.value)} placeholder="Incolla il codice UUID" required/></label><label>Il tuo nome<input value={displayName} onChange={e=>setDisplayName(e.target.value)} placeholder="Come ti vedranno i coinquilini" required minLength={2}/></label><button className="house-secondary" disabled={busy}>Entra nella casa</button></form></div></div>
   :<>
    <div className="house-overview"><div><small>CASA CONDIVISA</small><h2>{membership.households.name}</h2><span>{members.length} {members.length===1?"persona":"persone"} · sincronizzazione automatica</span></div><div className="house-total"><small>SPESA REGISTRATA</small><b>{money(total)}</b><span>{receipts.length} scontrini</span></div></div>
