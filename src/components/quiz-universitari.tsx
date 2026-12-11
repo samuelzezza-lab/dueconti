@@ -19,8 +19,9 @@ type Question = {
   id: string;
   testo_domanda: string;
   opzioni: unknown;
-  risposta_corretta: string;
-  spiegazione: string | null;
+  risposta_corretta?: string;
+  spiegazione?: string | null;
+  risposta_utente?: string | null;
 };
 
 async function readRows<T,>(table: string, query: Record<string, string>): Promise<T[]> {
@@ -80,23 +81,60 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
 
   useEffect(() => {
     if (!examMode && !reviewMode) return;
-    try {
-      const saved = sessionStorage.getItem("samuel-university-exam-v1");
-      if (!saved) { window.location.replace("/?section=Quiz%20universitari"); return; }
-      if (saved) {
+    let active = true;
+    async function restoreAttempt() {
+      try {
+        const saved = sessionStorage.getItem("samuel-university-exam-v1");
+        if (!saved) { window.location.replace("/?section=Quiz%20universitari"); return; }
         const exam = JSON.parse(saved) as { subject: Subject; questions: Question[]; answers?: Record<string, string>; secondsLeft?: number; attemptId?: string };
+        if (!active) return;
         setSelectedSubject(exam.subject);
         setAttemptId(exam.attemptId || "");
-        setQuestions(exam.questions);
         setAnswers(exam.answers || {});
         setQuestionIndex(0);
         setSelectedAnswer(exam.answers?.[exam.questions[0]?.id] || "");
         setSecondsLeft(typeof exam.secondsLeft === "number" ? exam.secondsLeft : 420);
-        const total = exam.questions.reduce((n, q) => n + (exam.answers?.[q.id] === q.risposta_corretta ? 1 : 0), 0);
-        setScore(total);
-        setFinished(reviewMode || exam.secondsLeft === 0);
+
+        if (reviewMode) {
+          const current = readSamuelSession();
+          const session = current ? await refreshSamuelSession(current) : null;
+          if (!session?.access_token || !exam.attemptId) throw new Error("Accedi di nuovo per visualizzare la correzione.");
+          const response = await fetch(`${SUPABASE_URL}/functions/v1/university-quiz`, {
+            method: "POST",
+            headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "review", attempt_id: exam.attemptId }),
+            cache: "no-store",
+          });
+          const result = await response.json().catch(() => ({}));
+          if (!response.ok || !result?.completed || !Array.isArray(result.questions)) {
+            throw new Error(typeof result?.error === "string" ? result.error : "La correzione non è ancora disponibile. Riprova.");
+          }
+          if (!active) return;
+          const reviewed = result.questions as Question[];
+          const reviewedAnswers = Object.fromEntries(reviewed.map(question => [question.id, question.risposta_utente || ""]));
+          setQuestions(reviewed);
+          setAnswers(reviewedAnswers);
+          setScore(Number(result.score || 0));
+          setFinished(true);
+          sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({
+            subject: exam.subject, questions: reviewed, answers: reviewedAnswers, secondsLeft: 0,
+            attemptId: exam.attemptId, score: Number(result.score || 0), completed: true,
+          }));
+        } else {
+          setQuestions(exam.questions);
+          setFinished(false);
+          if (typeof exam.secondsLeft === "number" && exam.secondsLeft <= 0) {
+            void markAttemptComplete(exam.answers || {}).catch(error => {
+              if (active) setQuizError(error instanceof Error ? error.message : "Non riesco a completare la prova.");
+            });
+          }
+        }
+      } catch (error) {
+        if (active) setQuizError(error instanceof Error ? error.message : "Non riesco a recuperare la prova. Torna al catalogo e riprova.");
       }
-    } catch { setQuizError("Non riesco a recuperare la prova. Torna al catalogo e riprova."); }
+    }
+    void restoreAttempt();
+    return () => { active = false; };
   }, [examMode, reviewMode]);
 
   useEffect(() => {
@@ -105,10 +143,9 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
       setSecondsLeft((remaining) => {
         if (remaining <= 1) {
           window.clearInterval(timer);
-          setScore(questions.reduce((total, question) => total + (answers[question.id] === question.risposta_corretta ? 1 : 0), 0));
-          setFinished(true);
-          markAttemptComplete(answers);
-          try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers, secondsLeft: 0, attemptId })); } catch {}
+          void markAttemptComplete(answers).catch(error => {
+            setQuizError(error instanceof Error ? error.message : "Non riesco a completare la prova. Riprova.");
+          });
           return 0;
         }
         const next = remaining - 1;
@@ -310,38 +347,59 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
     }
   }
 
-  function markAttemptComplete(finalAnswers: Record<string, string> = answers) {
+  async function markAttemptComplete(finalAnswers: Record<string, string> = answers) {
     const currentAttemptId = attemptId || (() => {
       try {
         const saved = sessionStorage.getItem("samuel-university-exam-v1");
         return saved ? String(JSON.parse(saved).attemptId || "") : "";
       } catch { return ""; }
     })();
-    const session = readSamuelSession();
-    if (!currentAttemptId || !session?.access_token) return;
-    void fetch(`${SUPABASE_URL}/functions/v1/university-quiz`, {
-      method: "POST",
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${session.access_token}`,
-        "Content-Type": "application/json",
-      },
+    const current = readSamuelSession();
+    const session = current ? await refreshSamuelSession(current) : null;
+    if (!currentAttemptId || !session?.access_token) throw new Error("Sessione scaduta. Accedi di nuovo per consegnare la prova.");
+
+    const headers = { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" };
+    const completed = await fetch(`${SUPABASE_URL}/functions/v1/university-quiz`, {
+      method: "POST", headers,
       body: JSON.stringify({ action: "complete", attempt_id: currentAttemptId, answers: finalAnswers }),
       cache: "no-store",
-      keepalive: true,
-    }).catch(() => {});
+    });
+    const completion = await completed.json().catch(() => ({}));
+    if (!completed.ok || !completion?.completed) throw new Error(completion?.error || "Non riesco a registrare la consegna. Riprova.");
+
+    const reviewed = await fetch(`${SUPABASE_URL}/functions/v1/university-quiz`, {
+      method: "POST", headers,
+      body: JSON.stringify({ action: "review", attempt_id: currentAttemptId }),
+      cache: "no-store",
+    });
+    const result = await reviewed.json().catch(() => ({}));
+    if (!reviewed.ok || !result?.completed || !Array.isArray(result.questions)) throw new Error(result?.error || "La correzione non è disponibile. Riprova.");
+
+    const reviewedQuestions = result.questions as Question[];
+    const reviewedAnswers = Object.fromEntries(reviewedQuestions.map(question => [question.id, question.risposta_utente || ""]));
+    const finalScore = Number(result.score || 0);
+    try {
+      sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({
+        subject: selectedSubject, questions: reviewedQuestions, answers: reviewedAnswers,
+        secondsLeft: 0, attemptId: currentAttemptId, score: finalScore, completed: true,
+      }));
+    } catch {}
+    setQuestions(reviewedQuestions);
+    setAnswers(reviewedAnswers);
+    setScore(finalScore);
+    setFinished(true);
   }
 
-  function nextQuestion() {
+  async function nextQuestion() {
     if (!currentQuestion) return;
     const finalAnswers = { ...answers, ...(selectedAnswer ? { [currentQuestion.id]: selectedAnswer } : {}) };
     setAnswers(finalAnswers);
     if (questionIndex + 1 >= questions.length) {
-      setScore(questions.reduce((total, question) => total + (finalAnswers[question.id] === question.risposta_corretta ? 1 : 0), 0));
-      setFinished(true);
-      markAttemptComplete(finalAnswers);
-      try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers: finalAnswers, secondsLeft: 0, attemptId })); } catch {}
-      window.location.assign("/quiz-universitari/correzioni");
+      try {
+        await markAttemptComplete(finalAnswers);
+      } catch (error) {
+        setQuizError(error instanceof Error ? error.message : "Non riesco a consegnare la prova. Riprova.");
+      }
       return;
     }
     setQuestionIndex((index) => index + 1);
