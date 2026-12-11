@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import AuthPanel from "@/components/auth-panel";
 import {
   readSamuelSession,
+  refreshSamuelSession,
   signOutSamuel,
   updateSamuelPassword,
   updateSamuelProfile,
@@ -26,10 +27,24 @@ export default function UserAccount() {
   }, []);
 
   useEffect(() => {
-    const current = readSamuelSession();
-    if (current) acceptSession(current);
-    setRecoveryMode(new URLSearchParams(window.location.search).get("mode") === "recovery");
-    setReady(true);
+    let active = true;
+    const load = async () => {
+      const current = readSamuelSession();
+      if (current) {
+        try {
+          const refreshed = await refreshSamuelSession(current);
+          if (active) acceptSession(refreshed);
+        } catch {
+          if (active) setSession(null);
+        }
+      }
+      if (active) {
+        setRecoveryMode(new URLSearchParams(window.location.search).get("mode") === "recovery");
+        setReady(true);
+      }
+    };
+    void load();
+    return () => { active = false; };
   }, [acceptSession]);
 
   const saveProfile = async (event: React.FormEvent) => {
