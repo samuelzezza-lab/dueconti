@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import ScrollReveal from "@/components/scroll-reveal";
 
 export const metadata: Metadata = {
-  title: "Samuel — La vita quotidiana, finalmente più semplice",
+  title: "La vita quotidiana, finalmente più semplice",
   description: "Spesa, casa, finanze e università: strumenti pratici in un unico spazio. Inizia gratis, anche senza registrazione.",
   alternates: { canonical: "/" },
 };
