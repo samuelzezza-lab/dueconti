@@ -131,7 +131,7 @@ export default function FuorisedeApp() {
       <div className="future-kicker"><span className="future-live-dot"/> SAMUEL / IL TUO SPAZIO QUOTIDIANO</div>
       <h1>La vita di tutti i giorni,<br/><em>organizzata meglio.</em></h1>
       <p>Spese, casa, università e finanze: gli strumenti giusti per gestire ciò che conta, in un unico posto.</p>
-      <div className="pathway-prompt">Da dove vuoi iniziare?</div>
+      <div className="pathway-prompt">Scegli il percorso più adatto a te</div>
       <div className="pathway-grid">
         <button className="pathway-card" onClick={() => choosePathway("daily")}><span className="pathway-icon">⌂</span><small>PERCORSO 01</small><b>Vita quotidiana</b><p>Per confrontare la spesa e organizzare tutto quello che serve per gestire casa e impegni.</p><span className="pathway-cta">Entra nel percorso <i>↗</i></span></button>
         <button className="pathway-card" onClick={() => choosePathway("student")}><span className="pathway-icon">▤</span><small>PERCORSO 02</small><b>Università</b><p>Per chi studia: coinquilini, spese condivise, strumenti per preparare gli esami e molto altro.</p><span className="pathway-cta">Entra nel percorso <i>↗</i></span></button>
