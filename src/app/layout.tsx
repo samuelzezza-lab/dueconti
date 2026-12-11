@@ -5,10 +5,10 @@ import NetworkStatus from "@/components/network-status";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://prezzospesa.it"),
-  title: { default: "Samuel — Strumenti semplici per la vita di ogni giorno", template: "%s | Samuel" },
-  description: "Offerte, spesa, cucina, quiz universitari e gestione della casa: gli strumenti utili per organizzare meglio la vita di ogni giorno.",
+  title: { default: "Samuel — La vita quotidiana, finalmente più semplice", template: "%s | Samuel" },
+  description: "Samuel riunisce strumenti pratici per confrontare la spesa, organizzare la casa, gestire le finanze e studiare con più metodo. Inizia gratis, anche senza registrazione.",
   applicationName: "Samuel",
-  openGraph: { type: "website", locale: "it_IT", siteName: "Samuel", title: "Samuel — La vita di ogni giorno, più semplice", description: "Risparmia, organizza la casa, cucina e studia meglio ogni giorno." },
+  openGraph: { type: "website", locale: "it_IT", siteName: "Samuel", title: "Samuel — La vita quotidiana, finalmente più semplice", description: "Spesa, casa, finanze e università: strumenti pratici in un unico spazio. Inizia gratis." },
   robots: { index: true, follow: true },
 };
 
