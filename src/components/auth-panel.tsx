@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   completeSamuelAuthRedirect,
   sendPasswordReset,
@@ -20,6 +20,7 @@ export default function AuthPanel({ onAuthenticated, compact = false }: {
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [busy, setBusy] = useState(false);
+  const submitLock = useRef(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [googleEnabled, setGoogleEnabled] = useState(false);
@@ -37,6 +38,8 @@ export default function AuthPanel({ onAuthenticated, compact = false }: {
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (submitLock.current) return;
+    submitLock.current = true;
     setBusy(true); setError(""); setNotice("");
     try {
       if (mode === "recovery") {
@@ -52,7 +55,7 @@ export default function AuthPanel({ onAuthenticated, compact = false }: {
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Non riesco a completare l'operazione.");
-    } finally { setBusy(false); }
+    } finally { submitLock.current = false; setBusy(false); }
   };
 
   return <section className={"samuel-auth-card" + (compact ? " samuel-auth-compact" : "")}>
@@ -60,7 +63,7 @@ export default function AuthPanel({ onAuthenticated, compact = false }: {
     <div className="samuel-auth-kicker">{mode === "signup" ? "INIZIA IN POCHI SECONDI" : mode === "recovery" ? "RECUPERO ACCOUNT" : "BENTORNATO"}</div>
     <h2>{mode === "signup" ? "Entra nella community." : mode === "recovery" ? "Ritrova il tuo accesso." : "Tutto al tuo posto."}</h2>
     <p>{mode === "signup" ? "Un solo account per gestire le tue finanze e organizzare la vita in casa." : mode === "recovery" ? "Inserisci la tua email: ti guideremo a creare una nuova password." : "Accedi a Samuel e riprendi da dove avevi lasciato, su ogni dispositivo."}</p>
-    {mode !== "recovery" && googleEnabled && <button type="button" className="samuel-google-button" onClick={() => { setError(""); void signInWithGoogle().catch(e => setError(e instanceof Error ? e.message : "Accesso Google non riuscito.")); }}>
+    {mode !== "recovery" && googleEnabled && <button type="button" className="samuel-google-button" disabled={busy} onClick={async () => { if (submitLock.current) return; submitLock.current = true; setBusy(true); setError(""); try { await signInWithGoogle(); } catch (e) { setError(e instanceof Error ? e.message : "Accesso Google non riuscito."); } finally { submitLock.current = false; setBusy(false); } }}>
       <span className="samuel-google-mark">G</span> Continua con Google
     </button>}
     {mode !== "recovery" && <div className="samuel-auth-divider"><span>oppure con email</span></div>}
