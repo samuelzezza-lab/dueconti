@@ -75,6 +75,8 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
   const [secondsLeft, setSecondsLeft] = useState(7 * 60);
   const [pendingAutoStart, setPendingAutoStart] = useState(false);
   const [attemptId, setAttemptId] = useState("");
+  const [limitResetAt, setLimitResetAt] = useState<string | null>(null);
+  const [showLimitBanner, setShowLimitBanner] = useState(false);
 
   useEffect(() => {
     if (!examMode && !reviewMode) return;
@@ -139,15 +141,18 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
         if (!examMode && !reviewMode) {
           try {
             const pendingId = sessionStorage.getItem("samuel-next-quiz-subject");
-            if (pendingId) {
-              const pending = subjectRows.find(subject => subject.id === pendingId);
-              if (pending) {
-                setSelectedSubject(pending);
-                setQuery(pending.nome);
+            const savedId = localStorage.getItem("samuel-active-subject-v1");
+            const preferredId = pendingId || savedId;
+            if (preferredId) {
+              const preferred = subjectRows.find(subject => subject.id === preferredId);
+              if (preferred) {
+                setSelectedSubject(preferred);
+                setQuery(preferred.nome);
                 setSearchOpen(false);
-                setPendingAutoStart(true);
+                if (pendingId) setPendingAutoStart(true);
+                localStorage.setItem("samuel-active-subject-v1", preferred.id);
               }
-              sessionStorage.removeItem("samuel-next-quiz-subject");
+              if (pendingId) sessionStorage.removeItem("samuel-next-quiz-subject");
             }
           } catch {}
         }
@@ -199,6 +204,9 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
 
   function chooseSubject(subject: Subject) {
     setSelectedSubject(subject);
+    try { localStorage.setItem("samuel-active-subject-v1", subject.id); } catch {}
+    setShowLimitBanner(false);
+    setLimitResetAt(null);
     setQuery(subject.nome);
     setSearchOpen(false);
     setQuestions([]);
@@ -231,9 +239,10 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok) {
-        if (result?.reset_at) {
-          const reset = new Date(result.reset_at).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" });
-          throw new Error(`Hai già svolto i 5 quiz gratuiti di questa materia. I prossimi saranno disponibili dal ${reset}.`);
+        if (result?.reason === "daily_limit" && result?.reset_at) {
+          setLimitResetAt(String(result.reset_at));
+          setShowLimitBanner(true);
+          return;
         }
         throw new Error(typeof result?.error === "string" ? result.error : "Non riesco ad avviare il quiz. Riprova.");
       }
@@ -397,15 +406,26 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
             <div className={styles.selectedSubject}>
               <span className={styles.selectedCheck}>✓</span>
               <div><small>MATERIA SELEZIONATA</small><b>{selectedSubject.nome}</b><span>{facultyNames.get(selectedSubject.facolta_id) || selectedSubject.corso_di_laurea}{selectedSubject.anno_corso ? ` · ${selectedSubject.anno_corso}° anno` : ""}</span></div>
-              <button type="button" onClick={() => { setSelectedSubject(null); setSearchOpen(true); }} aria-label="Cambia materia">Cambia</button>
+              <button type="button" onClick={() => { setSelectedSubject(null); setSearchOpen(true); setShowLimitBanner(false); try { localStorage.removeItem("samuel-active-subject-v1"); } catch {} }} aria-label="Cambia materia">Cambia</button>
             </div>
           )}
 
-          {selectedSubject && <p className={styles.helper}>Hai 5 quiz gratuiti ogni 24 ore per questa materia. Accedi per iniziare e salvare i tuoi tentativi.</p>}
+          {selectedSubject && <p className={styles.helper}>Hai 5 quiz gratuiti ogni 24 ore per questa materia. La materia resta selezionata anche se torni più tardi.</p>}
           {selectedSubject && (
             <button type="button" className={styles.startButton} onClick={startQuiz} disabled={quizLoading}>
               {quizLoading ? "Preparo le domande…" : "Inizia il quiz · 10 domande"} <span>→</span>
             </button>
+          )}
+          {showLimitBanner && selectedSubject && (
+            <div className={styles.limitBanner} role="dialog" aria-modal="true" aria-labelledby="quiz-limit-title">
+              <div className={styles.limitIcon}>⏱</div>
+              <p className={styles.limitEyebrow}>LIMITE GRATUITO RAGGIUNTO</p>
+              <h2 id="quiz-limit-title">Hai completato i 5 quiz gratuiti di {selectedSubject.nome}.</h2>
+              <p>Ogni materia include 5 quiz gratuiti ogni 24 ore. I prossimi si sbloccano automaticamente il <strong>{limitResetAt ? new Date(limitResetAt).toLocaleString("it-IT", { dateStyle: "medium", timeStyle: "short" }) : "termine delle 24 ore"}</strong>.</p>
+              <div className={styles.limitOffer}><strong>Vuoi continuare subito?</strong><span>Sblocco permanente di tutti i quiz disponibili per questa materia: <b>0,99 €</b>.</span><small>Il pagamento è temporaneamente non disponibile. Non verrà effettuato alcun addebito e nessun quiz sarà sbloccato finché il pagamento non sarà verificato.</small></div>
+              <button type="button" className={styles.startButton} onClick={() => setShowLimitBanner(false)}>Va bene, torno più tardi</button>
+              <button type="button" className={styles.retryButton} onClick={() => { setShowLimitBanner(false); setSelectedSubject(null); setQuery(""); setSearchOpen(true); try { localStorage.removeItem("samuel-active-subject-v1"); } catch {} }}>Scegli un'altra materia</button>
+            </div>
           )}
           {quizError && <p className={styles.error}>{quizError}{/(account|sessione|conferma)/i.test(quizError) && <> <a href="/area-utente">Apri il tuo account ↗</a></>}</p>}
           {!catalogLoading && !catalogError && !query && !facultyFilter && !yearFilter && !selectedSubject && (
