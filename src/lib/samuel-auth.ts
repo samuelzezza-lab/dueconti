@@ -140,12 +140,13 @@ export async function updateSamuelProfile(session: SamuelSession, displayName: s
 }
 
 export async function signOutSamuel(session?: Pick<SamuelSession, "access_token"> | null) {
-  if (session?.access_token) {
-    try { await authRequest("logout", undefined, "POST", session.access_token); } catch {}
-  }
+  // Clear the local account immediately, even when the network is unavailable.
   localStorage.removeItem(SAMUEL_SESSION_KEY);
   localStorage.removeItem(PKCE_KEY);
   notifySamuelSessionChange();
+  if (session?.access_token) {
+    try { await authRequest("logout", undefined, "POST", session.access_token); } catch {}
+  }
 }
 
 function base64Url(bytes: Uint8Array) {
