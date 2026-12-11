@@ -125,13 +125,9 @@ export default function TerminiPage() {
           i consumatori.
         </p>
 
-        <h2>12. Informazioni del gestore</h2>
+        <h2>12. Identità del gestore</h2><p>Il progetto Samuel è ideato e gestito da Samuel Zezza.</p>
         <p>
-          Prima dell'apertura commerciale del servizio questa pagina deve
-          essere completata con l'identità giuridica del soggetto che gestisce
-          Samuel, il relativo indirizzo e un recapito valido per comunicazioni
-          e richieste. Questi dati non vengono inventati né sostituiti con
-          informazioni non verificate.
+          Il recapito email e l'indirizzo per le comunicazioni formali devono essere aggiunti prima dell'apertura definitiva del servizio. Non vengono pubblicati recapiti non verificati.
         </p>
       </div>
     </main>
