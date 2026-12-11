@@ -41,7 +41,7 @@ export const guides:Guide[] = [
     "paragraphs": [
       "Leggi il volantino partendo dai prodotti che acquisti abitualmente, non dalle immagini più grandi. Verifica il periodo di validità, il punto vendita, eventuali limiti di pezzi e le condizioni della promozione. Alcuni sconti richiedono una carta fedeltà, l'acquisto di più unità o una spesa minima: il prezzo pubblicizzato potrebbe non essere accessibile a tutti nelle stesse condizioni.",
       "Confronta il prezzo promozionale con il prezzo unitario e con quello che paghi normalmente. Non acquistare quantità extra soltanto perché l'etichetta mostra una percentuale di sconto. Se il prodotto è deperibile, considera quanto riuscirai realmente a consumare. Conserva una nota dei prezzi abituali per riconoscere le promozioni interessanti. Un volantino è uno strumento informativo, non una lista della spesa da seguire obbligatoriamente.",
-      "Prima di dividere una spesa, chiarite se il costo riguarda tutti o soltanto alcune persone. Per esempio, un prodotto per il bagno comune può essere condiviso, mentre un articolo personale non dovrebbe finire automaticamente nel totale collettivo. Una regola concordata evita piccoli risentimenti e rende più semplice correggere eventuali errori."
+      "Prima di considerare conveniente una promozione, calcola il prezzo effettivo alle condizioni che puoi davvero utilizzare. Se serve una tessera, controlla se è gratuita e quali dati richiede; se lo sconto parte dall'acquisto di più pezzi, verifica il costo totale e chiediti se userai tutta la quantità. Annota anche il periodo di validità: un prezzo promozionale non è un prezzo permanente."
     ]
   },
   {
@@ -85,7 +85,7 @@ export const guides:Guide[] = [
     "paragraphs": [
       "Il fondo imprevisti è una somma separata dal denaro destinato alle spese ordinarie. Non deve essere costruito tutto in una volta: puoi iniziare con un obiettivo ridotto e versare una cifra sostenibile a ogni entrata. La regolarità è più importante dell'importo iniziale. Prima di fissare un obiettivo, osserva quali spese inattese sono più probabili nella tua situazione: salute, trasporti, casa o strumenti di studio.",
       "Tieni il fondo distinto dal conto usato per la spesa quotidiana, in modo da non confonderlo con denaro già impegnato. Usalo per necessità reali e ricostituiscilo gradualmente dopo un prelievo. Non considerarlo un investimento né cercare rendimenti elevati a scapito della disponibilità. Se hai debiti costosi o entrate instabili, valuta con attenzione le priorità e chiedi supporto qualificato quando la situazione diventa difficile da gestire.",
-      "Le indicazioni nutrizionali generali non sono adatte a sostituire un piano individuale in presenza di allergie, patologie o esigenze specifiche. In questi casi è importante seguire il professionista sanitario di riferimento e verificare attentamente ingredienti e contaminazioni. Le guide pratiche possono aiutare a organizzare la spesa, ma non devono trasformarsi in prescrizioni mediche."
+      "Per rendere il fondo concreto, scegli una regola sostenibile: trasferire una piccola quota dopo ogni entrata oppure accantonare una cifra fissa a inizio mese. Se un mese non riesci a versare quanto previsto, non compensare con debiti o tagli alle spese essenziali. Riduci temporaneamente l'obiettivo e riprendi quando il bilancio lo consente. Tieni il fondo separato dal denaro destinato alle spese correnti e annota quando lo utilizzi, così sai quanto resta davvero disponibile."
     ]
   },
   {
@@ -96,7 +96,7 @@ export const guides:Guide[] = [
     "paragraphs": [
       "Le spese fisse sono quelle che tendono a ripetersi con importo simile: affitto, rata, abbonamento o alcune tariffe. Le variabili cambiano in base all'uso e alle abitudini, come alimentari, trasporti, uscite e consumi domestici. La distinzione non è assoluta: una bolletta può avere una quota fissa e una parte variabile, mentre una spesa annuale è periodica anche se non mensile.",
       "Per costruire un quadro realistico, registra ogni voce con frequenza e importo medio. Le spese annuali vanno trasformate in una quota mensile, così non sembrano arrivare dal nulla. Dopo aver osservato i dati, individua le voci su cui puoi intervenire senza compromettere bisogni essenziali. Non confondere una spesa variabile con una spesa inutile: alimentazione, salute e mobilità possono cambiare ogni mese ma restano necessarie.",
-      "Per valutare se una promozione conviene, considera anche la quantità che userai prima della scadenza e il luogo in cui conserverai il prodotto. Il risparmio teorico può sparire se una parte viene sprecata o se devi acquistare altri articoli per raggiungere una soglia. Il prezzo migliore è quello che risponde a un bisogno reale e può essere utilizzato."
+      "Per capire se una spesa è davvero fissa, controlla frequenza, importo e possibilità di variazione. L'affitto può essere stabile per contratto, mentre una bolletta può avere una quota fissa e una variabile. Gli abbonamenti possono cambiare prezzo al rinnovo. Nel budget indica quindi non solo la cifra, ma anche la data di addebito e la condizione che potrebbe modificarla."
     ]
   },
   {
@@ -107,7 +107,7 @@ export const guides:Guide[] = [
     "paragraphs": [
       "Per calcolare il costo di un piatto, annota gli ingredienti e la quantità effettivamente impiegata. Se usi 150 grammi di un prodotto venduto a 2 euro per 500 grammi, il costo della porzione utilizzata è 0,60 euro. Ripeti il calcolo per ogni ingrediente e somma i risultati. Se un ingrediente è già presente in dispensa, non è gratuito: ha comunque un costo di acquisto, anche se non devi comprarlo oggi.",
       "Per confrontare ricette diverse, considera lo stesso numero di porzioni e includi ingredienti spesso dimenticati, come olio, spezie, condimenti e guarnizioni. Puoi indicare il costo energetico della cottura come stima separata, se hai dati affidabili su consumo e tariffa. Evita precisioni apparenti quando non conosci quantità o prezzi: segnala le stime e aggiornale quando trovi informazioni migliori. Il risultato è un supporto alla pianificazione, non un preventivo esatto.",
-      "Un riepilogo condiviso dovrebbe essere leggibile da tutti: descrizioni brevi, date corrette e importi verificabili. Se un movimento è stato inserito per errore, correggetelo lasciando chiaro cosa è cambiato, invece di creare una seconda registrazione che confonde i saldi. La trasparenza dipende anche dalla possibilità di ricostruire come si è arrivati al totale."
+      "Per una ricetta con più porzioni, somma il costo delle quantità effettivamente utilizzate e dividi per il numero di porzioni ottenute. Distingui il costo degli ingredienti dal costo dell'energia per la cottura: quest'ultimo dipende dall'apparecchio, dalla potenza, dalla durata e dalla tariffa applicata. Se non conosci i consumi reali, presentalo come stima separata e non come importo certo."
     ]
   },
   {
@@ -118,7 +118,7 @@ export const guides:Guide[] = [
     "paragraphs": [
       "Controlla la temperatura del frigorifero e segui le indicazioni riportate sulle confezioni. Riponi gli alimenti in contenitori puliti e chiusi, separando quelli crudi da quelli pronti al consumo. Evita di sovraccaricare i ripiani, perché l'aria deve poter circolare. Dopo aver cucinato, non lasciare a lungo gli alimenti a temperatura ambiente: porzionali e riponili in frigorifero secondo le indicazioni delle autorità sanitarie.",
       "Organizza i prodotti in modo da vedere quelli da consumare prima. La regola pratica è mettere davanti gli alimenti più vicini alla data indicata e dietro quelli appena acquistati. Non affidarti soltanto all'odore o all'aspetto per decidere se un alimento è sicuro: alcune contaminazioni non sono visibili. In caso di dubbi, consulta le indicazioni ufficiali sulla conservazione e rispetta le istruzioni specifiche per ciascun prodotto.",
-      "Quando usi una fonte online, verifica che sia aggiornata e che descriva il territorio o il servizio di cui hai bisogno. Le regole possono cambiare e le procedure locali non sono sempre uguali. Se trovi una pagina non aggiornata, cerca il documento più recente sul sito dell'ente responsabile e considera la data di pubblicazione prima di applicare il consiglio."
+      "Se il frigorifero è molto pieno, l'aria fredda può circolare con più difficoltà. Separa gli alimenti crudi da quelli pronti al consumo, usando contenitori chiusi e puliti. Suddividi le preparazioni in porzioni più piccole per favorire un raffreddamento rapido. Segui sempre le istruzioni riportate sulla confezione e le indicazioni sanitarie aggiornate per tempi e temperature."
     ]
   },
   {
@@ -129,7 +129,7 @@ export const guides:Guide[] = [
     "paragraphs": [
       "La dicitura «da consumarsi entro» indica una data di scadenza legata alla sicurezza dell'alimento: dopo quella data il prodotto non dovrebbe essere consumato. «Da consumarsi preferibilmente entro» riguarda invece il termine minimo di conservazione e segnala fino a quando il prodotto mantiene al meglio le sue caratteristiche, se conservato correttamente. Le due indicazioni non sono intercambiabili.",
       "Leggi sempre le istruzioni di conservazione e verifica se la confezione è integra. Dopo l'apertura possono valere tempi diversi, indicati con formule come «consumare entro…». Non usare il termine minimo come autorizzazione automatica a consumare qualunque prodotto oltre la data: valuta confezione, conservazione e indicazioni specifiche. Per alimenti a rischio o quando non sei sicuro, scegli la prudenza e consulta le informazioni delle autorità sanitarie.",
-      "Rivedi periodicamente il metodo e togli i passaggi che non vengono utilizzati. Un sistema domestico deve essere abbastanza semplice da poter essere mantenuto anche nei periodi impegnativi. Se una categoria, un promemoria o una funzione non aiuta a prendere decisioni, probabilmente può essere semplificata. La qualità di uno strumento si misura anche da quanto facilmente entra nella routine."
+      "Per applicare correttamente le diciture, leggi insieme la data e le istruzioni di conservazione. La data di scadenza riguarda la sicurezza e non va superata; il termine minimo di conservazione riguarda invece la qualità del prodotto nelle condizioni indicate. Dopo l'apertura possono comparire istruzioni specifiche, come il numero di giorni entro cui consumare l'alimento. Non usare l'aspetto o l'odore come unico criterio di sicurezza."
     ]
   },
   {
@@ -464,3 +464,25 @@ export const guides:Guide[] = [
   }
 ];
 export function getGuide(slug:string){return guides.find(g=>g.slug===slug);}
+
+export type GuideSource = { name: string; url: string; relevance: string };
+const sourceByCategory: Record<string, GuideSource[]> = {
+ "Organizzazione":[{name:"ISTAT",url:"https://www.istat.it/",relevance:"Statistiche ufficiali su prezzi e condizioni economiche delle famiglie."},{name:"MIMIT",url:"https://www.mimit.gov.it/it/mercato-e-consumatori",relevance:"Informazioni istituzionali su mercato e tutela dei consumatori."}],
+ "Spesa":[{name:"MIMIT",url:"https://www.mimit.gov.it/it/mercato-e-consumatori",relevance:"Informazioni su prezzi, mercato e diritti dei consumatori."},{name:"ISTAT",url:"https://www.istat.it/",relevance:"Dati statistici sui prezzi al consumo."}],
+ "Prezzi":[{name:"ISTAT",url:"https://www.istat.it/tema/prezzi/",relevance:"Indici e metodologia statistica sui prezzi."},{name:"MIMIT",url:"https://www.mimit.gov.it/it/mercato-e-consumatori",relevance:"Informazioni istituzionali sul mercato."}],
+ "Casa condivisa":[{name:"ARERA",url:"https://www.arera.it/",relevance:"Informazioni per i consumatori dei servizi energetici e idrici."},{name:"Garante Privacy",url:"https://www.garanteprivacy.it/",relevance:"Indicazioni sulla protezione dei dati personali."}],
+ "Cucina":[{name:"Ministero della Salute",url:"https://www.salute.gov.it/",relevance:"Indicazioni ufficiali su sicurezza alimentare e igiene."},{name:"CREA",url:"https://www.crea.gov.it/",relevance:"Ricerca pubblica su alimentazione e nutrizione."}],
+ "Studenti":[{name:"MUR",url:"https://www.mur.gov.it/",relevance:"Informazioni sul sistema universitario e sul diritto allo studio."},{name:"MIMIT",url:"https://www.mimit.gov.it/it/mercato-e-consumatori",relevance:"Informazioni per acquisti e tutela dei consumatori."}],
+ "Casa":[{name:"ARERA",url:"https://www.arera.it/",relevance:"Regolazione e informazioni per i consumatori dei servizi energetici."},{name:"ENEA",url:"https://www.enea.it/",relevance:"Approfondimenti su efficienza e uso dell'energia."},{name:"Normattiva",url:"https://www.normattiva.it/",relevance:"Consultazione dei testi normativi italiani."}],
+ "Guide pratiche":[{name:"MIMIT",url:"https://www.mimit.gov.it/it/mercato-e-consumatori",relevance:"Informazioni su consumatori, acquisti e mercato."},{name:"Your Europe",url:"https://europa.eu/youreurope/citizens/consumers/",relevance:"Informazioni sui diritti dei consumatori nell'UE."}]
+};
+export function getGuideSources(guide: Guide): GuideSource[] {
+ const specific: Record<string,GuideSource[]> = {
+  "privacy-spese-condivise":[{name:"Garante Privacy",url:"https://www.garanteprivacy.it/",relevance:"Autorità italiana per la protezione dei dati."},{name:"Regolamento UE 2016/679",url:"https://eur-lex.europa.eu/eli/reg/2016/679/oj",relevance:"Testo ufficiale del regolamento europeo."}],
+  "utenze-confronto":[{name:"Portale Offerte",url:"https://www.ilportaleofferte.it/portaleOfferte/",relevance:"Strumento pubblico per confrontare offerte luce e gas."},{name:"ARERA",url:"https://www.arera.it/",relevance:"Regole e diritti dei clienti finali."}],
+  "leggere-bolletta-luce":[{name:"ARERA",url:"https://www.arera.it/consumatori",relevance:"Informazioni per comprendere la fornitura e la bolletta."}],
+  "prezzi-e-inflazione":[{name:"ISTAT",url:"https://www.istat.it/tema/prezzi/",relevance:"Indici dei prezzi e metodologia statistica."}],
+  "diritti-consumatore":[{name:"MIMIT",url:"https://www.mimit.gov.it/it/mercato-e-consumatori",relevance:"Informazioni e strumenti per i consumatori."},{name:"Your Europe",url:"https://europa.eu/youreurope/citizens/consumers/",relevance:"Diritti dei consumatori e acquisti transfrontalieri."}]
+ };
+ return specific[guide.slug] ?? sourceByCategory[guide.category] ?? [];
+}
