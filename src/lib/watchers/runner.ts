@@ -7,7 +7,7 @@ import {checkTariffariDocuments} from "./tariffari";
 const base=process.env.NEXT_PUBLIC_SUPABASE_URL,key=process.env.SUPABASE_SERVICE_ROLE_KEY;
 async function rest(path:string,init?:RequestInit){
  if(!base||!key)throw new Error("Configurazione Supabase server mancante.");
- const res=await fetch(base+"/rest/v1/"+path,{...init,headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json",prefer:"return=representation",...(init?.headers||{})},cache:"no-store"});
+ const res=await fetch(base+"/rest/v1/"+path,{...init,headers:{apikey:key,authorization:"Bearer "+key,"content-type":"application/json",prefer:"return=representation",...(init?.headers||{})},cache:"no-store",signal:AbortSignal.timeout(15000)});
  const body=await res.text();if(!res.ok)throw new Error("Supabase HTTP "+res.status+": "+body.slice(0,400));return body?JSON.parse(body):null;
 }
 async function runOne(def:(typeof watcherDefinitions)[number]):Promise<WatcherResult>{
@@ -26,12 +26,12 @@ async function runOne(def:(typeof watcherDefinitions)[number]):Promise<WatcherRe
   const applied=await rest("rpc/apply_watch_snapshot",{method:"POST",body:JSON.stringify({p_source_id:sourceId,p_records:records})});
   if(batchId)await rest("import_batch?id=eq."+encodeURIComponent(batchId),{method:"PATCH",body:JSON.stringify({completato_il:new Date().toISOString(),righe_importate:records.length,stato:"completato",log:{changes:applied?.changes??0,changed_fields:applied?.changed_fields??0}})});
   return {watcher:def.key,status:(applied?.changes??0)>0?"updated":"unchanged",records:records.length,changes:applied?.changes??0,message:"Feed validato e snapshot registrato in transazione."};
- }catch(error){const message=error instanceof Error?error.message:"Errore sconosciuto";
+ }catch(error){const message="Errore durante l’acquisizione o la validazione della fonte.";
   if(batchId)try{await rest("import_batch?id=eq."+encodeURIComponent(batchId),{method:"PATCH",body:JSON.stringify({stato:"fallito",log:{errore:message}})});}catch{}
   return {watcher:def.key,status:"failed",records:0,changes:0,message};
  }
 }
 export async function runWatchers(){const results:WatcherResult[]=[];for(const def of watcherDefinitions)results.push(await runOne(def));
  try{const tariff=await checkTariffariDocuments();for(const item of tariff.results)results.push({watcher:"tariffari_documenti",status:item.status==="review_required"?"updated":item.status==="failed"?"failed":"unchanged",records:1,changes:item.status==="review_required"?1:0,message:item.status==="review_required"?"Nuovo documento rilevato: revisione umana richiesta, prezzi non sovrascritti.":item.message??"Controllo documento completato."});}
- catch(e){results.push({watcher:"tariffari_documenti",status:"failed",records:0,changes:0,message:e instanceof Error?e.message:"Errore controllo tariffari"});}
+ catch(e){results.push({watcher:"tariffari_documenti",status:"failed",records:0,changes:0,message:"Errore durante il controllo dei documenti tariffari."});}
  return {startedAt:new Date().toISOString(),results};}
