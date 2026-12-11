@@ -650,3 +650,55 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
 .samuel-account-topbar a:first-child{font-size:27px;font-weight:950;letter-spacing:-.06em;color:#1c2a22;text-decoration:none}
 .samuel-account-topbar a:first-child span{color:#20844b}
 .samuel-account-topbar a:last-child{font-size:15px;font-weight:800;color:#386148;text-decoration:none}
+
+/* Samuel unified authentication — branded startup experience */
+.samuel-account-page{width:min(1120px,100%);min-height:100vh;margin:0 auto;padding:24px clamp(18px,4vw,48px) 70px;background:radial-gradient(ellipse at 12% 18%,#e9e7fa 0,transparent 38%),radial-gradient(ellipse at 92% 70%,#e8f0fb 0,transparent 34%),#f7f7fb;color:#201b3d}
+.samuel-account-page .samuel-account-topbar{display:flex;align-items:center;min-height:58px;margin-bottom:44px;padding:0 0 16px;border-bottom:1px solid #e4e2ef}
+.samuel-account-page .samuel-account-topbar a:first-child{font-size:32px;color:#292064;letter-spacing:-.08em}
+.samuel-account-page .samuel-account-topbar a:first-child span{color:#7b70c9}
+.samuel-account-page .samuel-account-topbar a:last-child{font-size:15px;color:#514b78}
+.samuel-account-intro{max-width:760px;margin:0 auto 30px;text-align:center}
+.samuel-account-intro>span{display:inline-flex;align-items:center;border:1px solid #dcd8f0;border-radius:999px;background:#eeecf9;padding:9px 15px;color:#51458f;font-size:13px;font-weight:900;letter-spacing:.11em}
+.samuel-account-intro h1{margin:18px 0 12px;color:#211b4a;font-size:clamp(42px,6vw,66px);line-height:1.02;letter-spacing:-.065em;font-weight:950}
+.samuel-account-intro h1 em{font-style:normal;color:#675bb0}
+.samuel-account-intro p{max-width:610px;margin:0 auto;color:#66617f;font-size:19px;line-height:1.6}
+.samuel-auth-card{max-width:570px!important;margin:30px auto 0!important;padding:clamp(24px,4vw,38px)!important;border:1px solid #e4e1f1!important;border-radius:25px!important;background:rgba(255,255,255,.96)!important;box-shadow:0 24px 70px #29206416!important}
+.samuel-auth-brandline{display:flex;align-items:center;gap:12px;margin-bottom:27px;color:#706b8b;font-size:12px;font-weight:900;letter-spacing:.12em}
+.samuel-auth-brandmark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#292064,#7165bf);color:white;font-size:25px;font-weight:950;letter-spacing:-.08em;box-shadow:0 7px 18px #3a2c8a35}
+.samuel-auth-brandmark span{color:#c9c4ff}
+.samuel-auth-card .samuel-auth-kicker{color:#756ab5;font-size:13px;font-weight:950;letter-spacing:.13em}
+.samuel-auth-card h2{margin:9px 0;color:#211b4a;font-size:clamp(29px,4vw,37px);line-height:1.1;letter-spacing:-.045em;font-weight:950}
+.samuel-auth-card>p{margin:0 0 22px;color:#6e6a80;font-size:17px;line-height:1.55}
+.samuel-google-button{width:100%;min-height:56px;border:1px solid #dcd9e9!important;border-radius:13px!important;background:#fff!important;color:#30295a!important;font-size:17px!important;font-weight:850!important;box-shadow:0 3px 10px #201b3d08}
+.samuel-google-button:disabled{background:#f7f6fb!important;color:#77728e!important;opacity:1}
+.samuel-google-mark{display:inline-grid;place-items:center;width:25px;height:25px;margin-right:8px;border:1px solid #e8e6ee;border-radius:50%;font-weight:900;color:#4285f4;background:white}
+.samuel-auth-divider{display:flex;align-items:center;gap:12px;margin:22px 0;color:#9691a9;font-size:13px;font-weight:750}
+.samuel-auth-divider:before,.samuel-auth-divider:after{content:"";height:1px;flex:1;background:#e9e6f1}
+.samuel-auth-form{display:grid;gap:17px}
+.samuel-auth-form label{display:grid;gap:8px;color:#393451;font-size:16px;font-weight:850}
+.samuel-auth-form input{width:100%;min-height:56px;padding:0 16px;border:1px solid #dcd9e9;border-radius:12px;background:#fbfaff;color:#211b4a;font-size:17px;outline:none}
+.samuel-auth-form input:focus{border-color:#7569c1;box-shadow:0 0 0 4px #7569c11c}
+.samuel-auth-form input::placeholder{color:#a09bb0}
+.samuel-auth-submit{width:100%;min-height:57px;margin-top:3px;border:0!important;border-radius:13px!important;background:linear-gradient(110deg,#292064,#6559b1)!important;color:#fff!important;font-size:18px!important;font-weight:900!important;box-shadow:0 9px 20px #39307828}
+.samuel-auth-submit:disabled{opacity:.6}
+.samuel-auth-notice{padding:13px 15px;border:1px solid #dcd8f0;border-radius:12px;background:#f4f2fc;color:#51458f!important;font-size:14px!important;line-height:1.5}
+.samuel-auth-error{padding:13px 15px;border:1px solid #f0caca;border-radius:12px;background:#fff4f4;color:#a52e3a;font-size:15px;line-height:1.5}
+.samuel-auth-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 0 17px}
+.samuel-auth-links button{border:0;background:transparent;color:#51458f;font-size:15px;font-weight:850;text-decoration:underline;text-underline-offset:3px}
+.samuel-auth-card>small{display:block;color:#88839a;font-size:13px;line-height:1.55}
+.samuel-account-trust{display:flex;justify-content:center;flex-wrap:wrap;gap:12px 25px;margin:26px auto 0;color:#7b7691;font-size:12px;font-weight:850;letter-spacing:.04em}
+.samuel-account-loading,.samuel-account-offline{max-width:570px;margin:28px auto;padding:20px;border:1px solid #e2def1;border-radius:16px;background:#fff;color:#514b78;font-size:17px;line-height:1.5}
+.samuel-account-offline{display:grid;gap:5px;border-color:#e8d8ae;background:#fffaf0;color:#75531d}
+.samuel-account-offline b{font-size:18px}
+.samuel-account-card{max-width:650px;margin:20px auto;padding:28px;border:1px solid #e4e1f1;border-radius:22px;background:#fff;box-shadow:0 15px 45px #2920640d}
+.samuel-account-card h2{font-size:25px;color:#211b4a}
+.samuel-account-identity{display:flex;align-items:center;gap:15px;margin-bottom:22px}
+.samuel-account-avatar{width:58px;height:58px;border-radius:18px;background:#ece9fb;color:#51458f;display:grid;place-items:center;font-size:25px;font-weight:950}
+.samuel-account-identity b,.samuel-account-identity span{display:block}
+.samuel-account-identity b{font-size:20px;color:#211b4a}
+.samuel-account-identity span{margin-top:4px;color:#77728e;font-size:15px}
+.samuel-account-links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.samuel-account-links a{padding:16px;border:1px solid #e5e1f1;border-radius:13px;background:#f8f7fd;color:#41377e;font-size:17px;font-weight:850}
+.samuel-account-links a span{float:right}
+.samuel-account-signout{display:block;margin:20px auto;border:1px solid #e4d7dc;border-radius:12px;background:#fff;color:#9d3e51;padding:13px 18px;font-size:16px;font-weight:850}
+@media(max-width:650px){.samuel-account-page{padding:15px 14px 45px}.samuel-account-page .samuel-account-topbar{margin-bottom:30px}.samuel-account-intro{margin-bottom:24px}.samuel-account-intro p{font-size:17px}.samuel-auth-card{padding:23px 18px!important;border-radius:20px!important}.samuel-auth-form label{font-size:16px}.samuel-auth-form input{min-height:54px;font-size:16px}.samuel-auth-links{flex-direction:column;align-items:flex-start}.samuel-account-card{padding:20px 16px}.samuel-account-links{grid-template-columns:1fr}.samuel-account-trust{display:grid;text-align:center}}
