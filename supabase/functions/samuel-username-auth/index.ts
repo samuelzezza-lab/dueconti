@@ -64,6 +64,8 @@ Deno.serve(async (req: Request) => {
   }
   if (origin && !allowedOrigins.has(origin)) return json({ error: "Origine non autorizzata." }, 403);
   if (req.method !== "POST") return json({ error: "Metodo non consentito." }, 405, origin);
+  const contentLength = Number(req.headers.get("content-length") || 0);
+  if (contentLength > 4096) return json({ error: "Richiesta troppo grande." }, 413, origin);
 
   const url = Deno.env.get("SUPABASE_URL") ?? "";
   const serviceKey = defaultKey("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY");
@@ -169,6 +171,8 @@ Deno.serve(async (req: Request) => {
       });
       return json({ error: "Non riesco a reimpostare la password. Riprova." }, 503, origin);
     }
+    const { error: revokeError } = await admin.rpc("samuel_revoke_user_sessions", { p_user_id: record.auth_user_id });
+    if (revokeError) return json({ error: "Password aggiornata, ma non è stato possibile chiudere le altre sessioni. Contatta il supporto." }, 503, origin);
     const { data: signed, error: signError } = await auth.auth.signInWithPassword({ email: record.login_email, password });
     if (signError || !signed.session) {
       await admin.rpc("samuel_auth_rotate_recovery_code", {
@@ -180,7 +184,7 @@ Deno.serve(async (req: Request) => {
     }
     return json({ session: signed.session, recovery_code: newRecoveryCode, nickname: username }, 200, origin);
   } catch (error) {
-    console.error("[samuel-username-auth] request failed", error instanceof Error ? error.message : "unknown");
+    console.error("[samuel-username-auth] request failed");
     return json({ error: "Servizio di accesso temporaneamente non disponibile." }, 503, origin);
   }
 });
