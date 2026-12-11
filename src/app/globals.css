@@ -802,17 +802,12 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
 @media (max-width: 768px) {
   html, body {
     width: 100%; max-width: 100%; min-height: 100dvh;
-    overflow-x: clip; overscroll-behavior-x: none; overscroll-behavior-y: none;
+    overflow-x: clip; overscroll-behavior-x: none;
     -webkit-text-size-adjust: 100%;
   }
   body { margin: 0; }
   *, *::before, *::after {
     box-sizing: border-box;
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    filter: none !important;
-    box-shadow: none !important;
-    transition-property: transform, opacity !important;
   }
   button, a, input, select, textarea, [role="button"], summary { touch-action: manipulation; }
   button, a, [role="button"], summary { -webkit-tap-highlight-color: transparent; }
@@ -822,7 +817,7 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
     min-height: 44px; display: inline-flex; align-items: center;
   }
   input, textarea, select { min-width: 0; max-width: 100%; font-size: 16px !important; }
-  button:active, a:active, [role="button"]:active, summary:active { transform: scale(.96); transition: transform 90ms ease-out; }
+  button:active, a:active, [role="button"]:active, summary:active { opacity: .88; }
   .samuel-mobile-bottom-nav {
     display:grid; position:fixed; z-index:120; left:0; right:0; bottom:0;
     min-height:62px; padding:5px 8px max(7px,env(safe-area-inset-bottom)); gap:3px;
@@ -897,10 +892,10 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
   .samuel-account-auth-layout, .samuel-account-dashboard, .samuel-auth-card, .samuel-account-card { width:100%; min-width:0; }
   .social-topbar { padding-top:env(safe-area-inset-top); }
   .mobile-nav { padding-bottom:max(5px,env(safe-area-inset-bottom)); }
-  button, .future-tool, .pathway-card, .finance-account-actions button,
-  .house-pro button, .cart-compare-page button, .spesa-pro button,
-  .samuel-account-page button, .social-app button { min-height:44px; }
-  .icon-button, .social-app .mobile-nav button { min-width:44px; min-height:44px; }
+  .samuel-mobile-bottom-nav button, .future-mode-header .samuel-section-back,
+  .future-topbar .pathway-switch, .icon-button, .social-app .mobile-nav button {
+    min-width:44px; min-height:44px;
+  }
   .samuel-fixed-back { top:calc(7px + env(safe-area-inset-top)); }
 }
 @media (max-width: 768px) and (hover: none) {
@@ -1239,4 +1234,22 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
 }
 @media(prefers-reduced-motion:reduce){
   .samuel-app-loading-block{animation:none}
+}
+
+
+/* Mobile interaction performance: avoid global animation/paint overrides. */
+@media(max-width:768px){
+  html{scroll-behavior:auto}
+  .samuel-mobile-bottom-nav{overscroll-behavior-x:contain;touch-action:pan-x}
+  .samuel-mobile-bottom-nav button{flex:0 0 76px;width:76px;min-width:76px;max-width:76px;scroll-snap-align:start}
+  .samuel-mobile-bottom-nav button b{font-size:10px;line-height:1.2}
+  .samuel-mobile-bottom-nav button.current{background:#edf2fc;color:#214b91}
+  .samuel-mobile-bottom-nav button:active{opacity:.82}
+  .future-mode-content,.future-home,.real-section{scroll-margin-top:8px}
+}
+@media(max-width:380px){
+  .samuel-mobile-bottom-nav button{flex-basis:70px;width:70px;min-width:70px;max-width:70px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
