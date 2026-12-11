@@ -83,8 +83,8 @@ export default function AuthPanel({ onAuthenticated, compact = false }: {
     {error && <p className="samuel-auth-error" role="alert">{error}</p>}
     {notice && <p className="samuel-auth-notice" role="status">{notice}</p>}
     <div className="samuel-auth-links">
-      {mode === "login" && <><button type="button" onClick={() => { setMode("signup"); setError(""); setNotice(""); }}>Crea un account</button><button type="button" onClick={() => { setMode("recovery"); setError(""); setNotice(""); }}>Password dimenticata?</button></>}
-      {mode !== "login" && <button type="button" onClick={() => { setMode("login"); setError(""); setNotice(""); }}>Hai già un account? Accedi</button>}
+      {mode === "login" && <><button type="button" disabled={busy} onClick={() => { setMode("signup"); setError(""); setNotice(""); }}>Crea un account</button><button type="button" disabled={busy} onClick={() => { setMode("recovery"); setError(""); setNotice(""); }}>Password dimenticata?</button></>}
+      {mode !== "login" && <button type="button" disabled={busy} onClick={() => { setMode("login"); setError(""); setNotice(""); }}>Hai già un account? Accedi</button>}
     </div>
     <small>La password è gestita da Supabase Auth e non viene salvata in chiaro da Samuel.</small>
   </section>;
