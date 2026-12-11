@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import styles from "./quiz-universitari.module.css";
-import { readSamuelSession } from "@/lib/samuel-auth";
+import { readSamuelSession, refreshSamuelSession } from "@/lib/samuel-auth";
 
 const SUPABASE_URL = "https://eivmktaoxyynjhhwmeri.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpdm1rdGFveHl5bmpoaHdtZXJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NTY5MzAsImV4cCI6MjA5NDQzMjkzMH0.XHBMsPMBJgtKU14kbS0tYqWUCTULZrVy69NG0T_MWMw";
@@ -110,12 +110,12 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
           return 0;
         }
         const next = remaining - 1;
-        try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers, secondsLeft: next })); } catch {}
+        try { sessionStorage.setItem("samuel-university-exam-v1", JSON.stringify({ subject: selectedSubject, questions, answers, secondsLeft: next, attemptId })); } catch {}
         return next;
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [examMode, questions, finished, answers, selectedSubject]);
+  }, [examMode, questions, finished, answers, selectedSubject, attemptId]);
 
   useEffect(() => {
     if (examMode && finished) window.location.replace("/quiz-universitari/correzioni");
@@ -211,7 +211,8 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
     setQuizLoading(true);
     setQuizError("");
     try {
-      const session = readSamuelSession();
+      const currentSession = readSamuelSession();
+      const session = currentSession ? await refreshSamuelSession(currentSession) : null;
       if (!session?.access_token) {
         throw new Error("Per proteggere i quiz da bot e abusi, accedi al tuo account prima di iniziare.");
       }
