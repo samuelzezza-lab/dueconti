@@ -10,7 +10,7 @@ export default function PrivacyPage() {
     <main className="legal-page">
       <div>
         <p>INFORMAZIONI SUL TRATTAMENTO DEI DATI</p>
-        <h1>Privacy e trattamento dei dati</h1><p><strong>Titolare del trattamento:</strong> Samuel Zezza, ideatore e gestore del progetto Samuel. Il recapito diretto per le richieste privacy deve essere pubblicato prima dell'apertura definitiva del servizio.</p>
+        <h1>Privacy e trattamento dei dati</h1><p>Ultimo aggiornamento: 11 dicembre 2026.</p><p><strong>Titolare del trattamento:</strong> Samuel Zezza, ideatore e gestore del progetto Samuel. Il recapito diretto per le richieste privacy deve essere pubblicato prima dell'apertura definitiva del servizio.</p>
         <p>
           Samuel non è una demo priva di salvataggio: alcune funzioni raccolgono e
           conservano dati nel cloud per permettere l'accesso e la sincronizzazione
@@ -18,9 +18,7 @@ export default function PrivacyPage() {
           trattati dalle funzioni attualmente presenti.
         </p>
         <p>
-          <strong>Informativa provvisoria:</strong> prima dell'apertura al pubblico
-          devono essere completati i dati del titolare del trattamento, i
-          riferimenti di contatto, le basi giuridiche, i tempi di conservazione,
+          <strong>Informativa provvisoria:</strong> prima della pubblicazione definitiva devono essere completati il recapito del titolare, le basi giuridiche specifiche per ciascuna finalità, i tempi di conservazione,
           le modalità di cancellazione e tutte le informazioni richieste dalla
           normativa applicabile. Non considerare questa pagina un'informativa
           legale completa.
@@ -59,6 +57,8 @@ export default function PrivacyPage() {
           codice di recupero mostrato al momento della registrazione o del
           precedente recupero.
         </p>
+
+        <h2>Cookie tecnici e archiviazione locale</h2><p>Il sito può utilizzare l'archiviazione locale del browser per ricordare preferenze, percorso scelto, città e informazioni tecniche necessarie al funzionamento delle sessioni. Questi strumenti non sono presentati come cookie pubblicitari. Al momento della verifica del repository non risultano installati tag AdSense o script di pubblicità comportamentale. Prima di introdurre strumenti non essenziali, saranno descritte le tecnologie utilizzate e raccolte le scelte richieste dalla normativa.</p>
 
         <h2>Dati salvati nel browser e posizione</h2>
         <p>
