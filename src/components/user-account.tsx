@@ -17,6 +17,7 @@ export default function UserAccount() {
   const [name, setName] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [recoveryMode, setRecoveryMode] = useState(false);
@@ -64,6 +65,29 @@ export default function UserAccount() {
     finally { setBusy(false); }
   };
 
+  const deleteAccount = async () => {
+    if (!session || deleting || busy) return;
+    const confirmed = window.confirm("Vuoi eliminare definitivamente il tuo account e i dati personali? I dati creati da te nelle case condivise saranno eliminati; se sei proprietario, la gestione passerà a un altro membro. L'operazione non può essere annullata.");
+    if (!confirmed) return;
+    setDeleting(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/account/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token },
+        body: JSON.stringify({ confirmation: "ELIMINA" }),
+        cache: "no-store",
+        signal: AbortSignal.timeout(20000),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(typeof result.error === "string" ? result.error : "Eliminazione non riuscita. Riprova.");
+      await signOutSamuel(null);
+      setSession(null); setName("");
+      window.location.assign("/?accountDeleted=1");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Non riesco a eliminare l'account. Riprova.");
+    } finally { setDeleting(false); }
+  };
+
   const savePassword = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!session) return;
@@ -95,7 +119,13 @@ export default function UserAccount() {
     <section className="samuel-account-card"><div className="samuel-auth-kicker">SICUREZZA</div><h2>{recoveryMode ? "Scegli una nuova password" : "Cambia password"}</h2><form className="samuel-auth-form" onSubmit={savePassword}><label>Nuova password<input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} minLength={8} required autoComplete="new-password" placeholder="Almeno 8 caratteri"/></label><button className="samuel-auth-submit" disabled={busy}>Aggiorna password</button></form></section>
     {error && <p className="samuel-auth-error" role="alert">{error}</p>}
     {notice && <p className="samuel-auth-notice" role="status">{notice}</p>}
-    <button className="samuel-account-signout" onClick={() => { void signOutSamuel(session).then(() => { setSession(null); setName(""); }); }}>Esci dal tuo account</button>
+    <button className="samuel-account-signout" disabled={busy || deleting} onClick={() => { void signOutSamuel(session).then(() => { setSession(null); setName(""); }); }}>Esci dal tuo account</button>
+    <section className="samuel-account-card" style={{ border: "1px solid #b91c1c" }}>
+      <div className="samuel-auth-kicker">PRIVACY E DATI PERSONALI</div>
+      <h2>Elimina il tuo account</h2>
+      <p>L'eliminazione è definitiva. I dati personali e i contenuti da te creati saranno rimossi; le case condivise con altri membri saranno trasferite a un membro esistente quando possibile.</p>
+      <button type="button" className="samuel-account-signout" disabled={busy || deleting} onClick={() => { void deleteAccount(); }}>{deleting ? "Eliminazione in corso…" : "Elimina definitivamente il mio account"}</button>
+    </section>
     </div>
   </main>;
 }
