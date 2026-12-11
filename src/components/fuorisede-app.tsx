@@ -118,22 +118,23 @@ export default function FuorisedeApp() {
     </section>
   </main>;
 
-  return <main className="social-app hub-app future-app">
-    <header className="social-topbar future-topbar">
-      {active !== "Panoramica" && <button type="button" className="samuel-fixed-back samuel-section-back" onClick={goToPreviousSection} aria-label="Torna alla sezione precedente"><span aria-hidden="true">←</span> Indietro</button>}
-      <a className="social-brand" href="#home" onClick={e => { e.preventDefault(); setSectionHistory([]); setActive("Panoramica"); }}><span className="brand-symbol">S</span><span>samuel<span className="brand-period">.</span></span></a>
-      <nav className="future-nav" aria-label="Navigazione principale">
-        {nav.map(item => <button key={item.key} className={active === item.key ? "current" : ""} onClick={() => navigateSection(item.key)}>{item.label}</button>)}
-      </nav>
-      <button className="pathway-switch" onClick={changePathway}>Cambia percorso</button>
+  return <main className={"social-app hub-app future-app" + (active !== "Panoramica" ? " future-mode-active" : "")}>
+    <header className={"social-topbar future-topbar" + (active !== "Panoramica" ? " future-mode-header" : "")}>
+      {active !== "Panoramica" ? <button type="button" className="samuel-fixed-back samuel-section-back" onClick={goToPreviousSection} aria-label="Torna alla schermata precedente"><span aria-hidden="true">←</span> Indietro</button> : <>
+        <a className="social-brand" href="#home" onClick={e => { e.preventDefault(); setSectionHistory([]); setActive("Panoramica"); }}><span className="brand-symbol">S</span><span>samuel<span className="brand-period">.</span></span></a>
+        <nav className="future-nav" aria-label="Navigazione principale">
+          {nav.map(item => <button key={item.key} className={active === item.key ? "current" : ""} onClick={() => navigateSection(item.key)}>{item.label}</button>)}
+        </nav>
+        <button className="pathway-switch" onClick={changePathway}>Cambia percorso</button>
+      </>}
     </header>
 
-    {active === "Finanze" ? <div className="future-content"><FinanceDashboard /></div>
-      : active === "Spesa" ? <div className="future-content"><SpesaOffers city={city} cityLatitude={cityLatitude} cityLongitude={cityLongitude} onCityChange={changeCity} /></div>
-      : active === "Confronta carrello" ? <div className="future-content"><CartComparator city={city} cityLatitude={cityLatitude} cityLongitude={cityLongitude} onCityChange={changeCity} /></div>
-      : active === "Casa organizzata" ? <div className="future-content"><HomeOrganizer /></div>
-      : active === "Casa e coinquilini" ? <div className="future-content"><HouseBudget /></div>
-      : active === "Quiz universitari" ? <section className="future-content future-placeholder"><div className="future-kicker">STUDIO, CON METODO</div><h1>Preparare un esame,<br/><em>un passo alla volta.</em></h1><p>Stiamo preparando uno spazio per esercitazioni, simulazioni e ripasso universitario. Il collegamento al catalogo dei quiz arriverà in una fase successiva.</p><div className="future-placeholder-card"><b>Area studio in preparazione</b><span>Nessun quiz dimostrativo o contenuto inventato: pubblicheremo la sezione quando sarà pronta.</span></div></section>
+    {active === "Finanze" ? <div className="future-content future-mode-content"><FinanceDashboard /></div>
+      : active === "Spesa" ? <div className="future-content future-mode-content"><SpesaOffers city={city} cityLatitude={cityLatitude} cityLongitude={cityLongitude} onCityChange={changeCity} /></div>
+      : active === "Confronta carrello" ? <div className="future-content future-mode-content"><CartComparator city={city} cityLatitude={cityLatitude} cityLongitude={cityLongitude} onCityChange={changeCity} /></div>
+      : active === "Casa organizzata" ? <div className="future-content future-mode-content"><HomeOrganizer /></div>
+      : active === "Casa e coinquilini" ? <div className="future-content future-mode-content"><HouseBudget /></div>
+      : active === "Quiz universitari" ? <section className="future-content future-mode-content future-placeholder"><div className="future-kicker">STUDIO, CON METODO</div><h1>Preparare un esame,<br/><em>un passo alla volta.</em></h1><p>Stiamo preparando uno spazio per esercitazioni, simulazioni e ripasso universitario. Il collegamento al catalogo dei quiz arriverà in una fase successiva.</p><div className="future-placeholder-card"><b>Area studio in preparazione</b><span>Nessun quiz dimostrativo o contenuto inventato: pubblicheremo la sezione quando sarà pronta.</span></div></section>
       : <div className="future-home" id="home">
         <section className="future-hero">
           <div className="future-hero-copy">
