@@ -42,6 +42,7 @@ export default function HomeOrganizer() {
   const [assignee, setAssignee] = useState("");
   const [dueDate, setDueDate] = useState(today());
   const [rotateWeek, setRotateWeek] = useState(false);
+  const [rotationDays, setRotationDays] = useState("7");
   const [eventTitle, setEventTitle] = useState("");
   const [eventDate, setEventDate] = useState(today());
   const [eventTime, setEventTime] = useState("");
@@ -96,14 +97,17 @@ export default function HomeOrganizer() {
     try {
       if (rotateWeek) {
         const people = data?.members.map(member => member.name) || [];
+        const days = Math.min(365, Math.max(1, Math.floor(Number(rotationDays) || 0)));
+        if (!people.length) throw new Error("Aggiungi almeno una persona alla casa prima di creare una rotazione.");
+        if (!days) throw new Error("Indica per quanti giorni vuoi programmare i turni.");
         const start = new Date(dueDate + "T12:00:00");
         const first = Math.max(0, people.indexOf(assignee));
-        for (let day = 0; day < 7; day++) {
+        for (let day = 0; day < days; day++) {
           const date = new Date(start);
           date.setDate(start.getDate() + day);
-          await rpc("samuel_home_add_task", { p_code: access.code, p_password: access.password, p_title: taskTitle, p_assignee: people[(first + day) % people.length] || assignee, p_due: date.toISOString().slice(0, 10) });
+          await rpc("samuel_home_add_task", { p_code: access.code, p_password: access.password, p_title: taskTitle, p_assignee: people[(first + day) % people.length], p_due: date.toISOString().slice(0, 10) });
         }
-        setNotice("Turni creati per 7 giorni, con rotazione tra i membri.");
+        setNotice(`Turni creati per ${days} giorni, con rotazione tra i membri.`);
       } else {
         await rpc("samuel_home_add_task", { p_code: access.code, p_password: access.password, p_title: taskTitle, p_assignee: assignee, p_due: dueDate });
         setNotice("Attività aggiunta.");
@@ -166,7 +170,7 @@ export default function HomeOrganizer() {
           {done.length ? <div className="organizer-task-list">{done.map(task => <article className="organizer-task completed" key={task.id}><button className="organizer-check" onClick={() => void toggleTask(task)} aria-label="Riapri attività">✓</button><div><b>{task.title}</b><span>{task.assigned_to} · completata da {task.completed_by || "un membro"}</span></div><small>FATTO</small></article>)}</div> : <div className="organizer-empty">Le attività completate appariranno qui.</div>}
         </div>
       </div>
-      <aside className="organizer-panel organizer-add-panel"><span>NUOVO TURNO</span><h2>Chi fa cosa?</h2><form className="organizer-form" onSubmit={addTask}><label>Attività<input value={taskTitle} onChange={e => setTaskTitle(e.target.value)} placeholder="Es. Buttare i rifiuti" required minLength={2}/></label><label>Assegnata a<select value={assignee} onChange={e => setAssignee(e.target.value)} required>{data.members.map(m => <option key={m.name} value={m.name}>{m.name}</option>)}</select></label><label>Giorno di partenza<input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} required/></label><label className="organizer-rotation"><input type="checkbox" checked={rotateWeek} onChange={e => setRotateWeek(e.target.checked)}/><span><b>Turno a rotazione per 7 giorni</b><small>Samuel oggi, Giulia domani, poi si continua con gli altri membri.</small></span></label><button className="organizer-primary" disabled={busy}>Aggiungi attività <span>+</span></button></form>
+      <aside className="organizer-panel organizer-add-panel"><span>NUOVO TURNO</span><h2>Chi fa cosa?</h2><form className="organizer-form" onSubmit={addTask}><label>Attività<input value={taskTitle} onChange={e => setTaskTitle(e.target.value)} placeholder="Es. Buttare i rifiuti" required minLength={2}/></label><label>Assegnata a<select value={assignee} onChange={e => setAssignee(e.target.value)} required>{data.members.map(m => <option key={m.name} value={m.name}>{m.name}</option>)}</select></label><label>Giorno di partenza<input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} required/></label><label className="organizer-rotation"><input type="checkbox" checked={rotateWeek} onChange={e => setRotateWeek(e.target.checked)}/><span><b>Attiva la rotazione automatica</b><small>I turni passano da una persona all'altra, seguendo l'ordine dei membri.</small></span></label>{rotateWeek && <label>Per quanti giorni programmare i turni?<input type="number" min="1" max="365" step="1" value={rotationDays} onChange={e => setRotationDays(e.target.value)} required/><small>Puoi scegliere da 1 a 365 giorni: non sei vincolato a una settimana.</small></label>}<button className="organizer-primary" disabled={busy}>Aggiungi attività <span>+</span></button></form>
         <div className="organizer-members"><b>Chi vive qui</b>{data.members.map(m => <span key={m.name}><i>{m.name.slice(0,1).toUpperCase()}</i>{m.name}</span>)}</div>
       </aside>
     </div> : <div className="organizer-columns">
