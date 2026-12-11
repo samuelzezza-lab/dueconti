@@ -6,11 +6,10 @@ import dynamic from "next/dynamic";
 // Keep the initial bundle lean, avoid rerendering inactive tools, and show a small
 // local placeholder instead of a blank screen while a tool's chunk is downloaded.
 function ToolLoading() {
-  return <div className="samuel-tool-loading" role="status" aria-live="polite">
+  return <div className="samuel-tool-loading" role="status" aria-label="Caricamento strumento" aria-live="polite">
     <span className="samuel-tool-loading-bar" />
     <span className="samuel-tool-loading-card" />
     <span className="samuel-tool-loading-card short" />
-    <span className="sr-only">Caricamento strumento…</span>
   </div>;
 }
 const SpesaOffers = memo(dynamic(() => import("@/components/spesa-offers"), { loading: () => <ToolLoading /> }));
