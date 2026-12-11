@@ -35,7 +35,10 @@ export default function FuorisedeApp() {
     try {
       const saved = localStorage.getItem(PATHWAY_KEY);
       const requestedSection = new URLSearchParams(window.location.search).get("section");
-      if (requestedSection === "Finanze") {
+      if (requestedSection === "Quiz universitari") {
+        setPathway("student");
+        setActive("Quiz universitari");
+      } else if (requestedSection === "Finanze") {
         setPathway(saved === "student" ? "student" : "daily");
         setActive("Finanze");
       } else if (requestedSection === "Coinquilini") {
