@@ -21,7 +21,7 @@ export default function OperatorOnboardingForm() {
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form).entries());
     try {
-      const response = await fetch("/api/operatori/adesione",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(values)});
+      const response = await fetch("/api/operatori/adesione",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(values),signal:AbortSignal.timeout(15000)});
       const payload = await response.json().catch(()=>({}));
       if (!response.ok) throw new Error(payload.error || "Non è stato possibile inviare la candidatura.");
       form.reset();
