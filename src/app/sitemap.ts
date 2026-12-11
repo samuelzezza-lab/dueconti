@@ -9,6 +9,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: base + "/chi-siamo", lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: base + "/fonti", lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: base + "/guide", lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    { url: base + "/privacy", lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: base + "/termini", lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     ...guides.map((guide) => ({
       url: base + "/guide/" + guide.slug,
       lastModified: now,
