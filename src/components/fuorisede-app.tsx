@@ -67,19 +67,24 @@ export default function FuorisedeApp() {
       const params = new URLSearchParams(window.location.search);
       const requestedPathway = params.get("pathway");
       const requestedSection = params.get("section");
-      if (requestedSection && !guest && !signedIn) setGuestExpiresAt(startGuestSession().expiresAt);
-      if (requestedSection === "Quiz universitari") {
-        setVisitedSections(items => items.includes("Quiz universitari") ? items : [...items, "Quiz universitari"]);
-        setPathway("student");
-        setActive("Quiz universitari");
-      } else if (requestedSection === "Finanze") {
-        setVisitedSections(items => items.includes("Finanze") ? items : [...items, "Finanze"]);
-        setPathway(saved === "student" ? "student" : "daily");
-        if (signedIn) setActive("Finanze"); else setLockedSection("Finanze");
-      } else if (requestedSection === "Coinquilini") {
-        setVisitedSections(items => items.includes("Casa e coinquilini") ? items : [...items, "Casa e coinquilini"]);
-        setPathway("student");
-        if (signedIn) setActive("Casa e coinquilini"); else setLockedSection("Casa e coinquilini");
+      const sectionTargets: Record<string, { pathway: Pathway; key: string; requiresAccount?: boolean }> = {
+        "Spesa": { pathway: "daily", key: "Spesa" },
+        "Casa organizzata": { pathway: "daily", key: "Casa organizzata" },
+        "Confronta carrello": { pathway: "daily", key: "Confronta carrello" },
+        "Finanze": { pathway: saved === "student" ? "student" : "daily", key: "Finanze", requiresAccount: true },
+        "Quiz universitari": { pathway: "student", key: "Quiz universitari" },
+        "Coinquilini": { pathway: "student", key: "Casa e coinquilini", requiresAccount: true },
+        "Casa e coinquilini": { pathway: "student", key: "Casa e coinquilini", requiresAccount: true },
+      };
+      const target = requestedSection ? sectionTargets[requestedSection] : undefined;
+      if (target) {
+        const currentGuest = signedIn ? null : (guest ?? startGuestSession());
+        if (currentGuest) setGuestExpiresAt(currentGuest.expiresAt);
+        setPathway(target.pathway);
+        localStorage.setItem(PATHWAY_KEY, target.pathway);
+        setVisitedSections(items => items.includes(target.key) ? items : [...items, target.key]);
+        if (target.requiresAccount && !signedIn) setLockedSection(target.key);
+        else setActive(target.key);
       }
       const savedCity = localStorage.getItem("samuel-city-v1");
       const savedCoordinates = localStorage.getItem("samuel-city-coordinates-v1");
