@@ -52,7 +52,7 @@ function toBase(amount: number, rawUnit: string): { amount: number; unit: "kg" |
 }
 function parseRequest(raw: string): QuantityRequest {
   const text = raw.trim().toLowerCase().replace(",", ".");
-  const match = text.match(/(\d+(?:\.\d+)?)\s*(kg|kili?|kilogrammi?|g|gr|grammi?|ml|millilitri?|cl|dl|l|lt|litri?|pz|pezzi?|pieces?|units?|confezioni?)/i);
+  const match = text.match(/(\d+(?:\.\d+)?)\s*(kg|kili?|kilogrammi?|g|gr|grammi?|ml|millilitri?|cl|dl|l|lt|litri?|pz|pezzi?|pieces?|units?)/i);
   if (!match) {
     const generic = numberValue(text.replace(/[×x]/g, "")) ?? 1;
     return { amount: Math.max(1, Math.ceil(generic)), unit: null, packs: Math.max(1, Math.ceil(generic)) };
@@ -90,9 +90,9 @@ function packLabel(pack: Pack): string {
 }
 function cleanFormat(raw: string, pack: Pack): string {
   if (pack) return packLabel(pack);
-  return raw.replace(/(\\b\\d+(?:[,.]\\d+)?\\s*(?:l|lt|litri?|ml|cl|dl|kg|g|gr|pz|pezzi?|pieces?)\\b)(?:\\s+\\1)+/gi, "$1")
-    .replace(/\\b(\\d+)\\s*(?:pieces?|pezzi)\\s+\\1\\s*(?:pieces?|pezzi)\\b/gi, "$1 pz")
-    .replace(/\\s+/g, " ").trim();
+  return raw.replace(/(\b\d+(?:[,.]\d+)?\s*(?:l|lt|litri?|ml|cl|dl|kg|g|gr|pz|pezzi?|pieces?)\b)(?:\s+\1)+/gi, "$1")
+    .replace(/\b(\d+)\s*(?:pieces?|pezzi)\s+\1\s*(?:pieces?|pezzi)\b/gi, "$1 pz")
+    .replace(/\s+/g, " ").trim();
 }
 function unitRate(amount: number): string {
   return new Intl.NumberFormat("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 3 }).format(amount);
@@ -107,11 +107,14 @@ function unitPriceOf(item: Offer, pack: Pack): { price: number; label: string } 
   const explicit = numberValue(raw);
   const rawUnit = value(item, ["unit_price_per", "unit", "unit_of_measure"]).toLowerCase();
   if (explicit !== null) {
-    const unit = normalizeUnit(rawUnit);
-    if (unit) return { price: explicit, label: unit === "kg" ? "€/kg" : unit === "l" ? "€/L" : "€/pz" };
-    if (rawUnit.includes("kg")) return { price: explicit, label: "€/kg" };
-    if (rawUnit.includes("lit") || rawUnit === "l") return { price: explicit, label: "€/L" };
-    if (rawUnit.includes("piece") || rawUnit.includes("unit") || rawUnit === "pz") return { price: explicit, label: "€/pz" };
+    const unit = rawUnit.replace(/[€\/\s]/g, "");
+    if (unit.includes("kg")) return { price: explicit, label: "€/kg" };
+    if (unit === "g" || unit === "gr" || unit.includes("gram")) return { price: explicit * 1000, label: "€/kg" };
+    if (unit === "ml" || unit.includes("millil")) return { price: explicit * 1000, label: "€/L" };
+    if (unit === "cl") return { price: explicit * 100, label: "€/L" };
+    if (unit === "dl") return { price: explicit * 10, label: "€/L" };
+    if (unit === "l" || unit === "lt" || unit.includes("lit")) return { price: explicit, label: "€/L" };
+    if (unit.includes("pz") || unit.includes("piece") || unit.includes("unit")) return { price: explicit, label: "€/pz" };
   }
   const price = priceOf(item);
   if (price === null || !pack || pack.amount <= 0) return null;
@@ -150,11 +153,13 @@ function euro(amount: number) {
 function compactDate(raw: string): string {
   if (!raw) return "";
   const date = new Date(raw);
-  if (Number.isNaN(date.getTime())) {
-    const match = raw.match(/(\d{4})-(\d{2})-(\d{2})/);
-    return match ? "Fino al " + match[3] + "/" + match[2] : raw;
+  if (!Number.isNaN(date.getTime())) {
+    return "Fino al " + String(date.getDate()).padStart(2, "0") + "/" + String(date.getMonth() + 1).padStart(2, "0");
   }
-  return "Fino al " + String(date.getDate()).padStart(2, "0") + "/" + String(date.getMonth() + 1).padStart(2, "0");
+  const italian = raw.match(/(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?/);
+  if (italian) return "Fino al " + italian[1].padStart(2, "0") + "/" + italian[2].padStart(2, "0");
+  const iso = raw.match(/(\d{4})-(\d{2})-(\d{2})/);
+  return iso ? "Fino al " + iso[3] + "/" + iso[2] : raw;
 }
 export default function CartComparator({ city, cityLatitude, cityLongitude, onCityChange }: { city: string; cityLatitude: number | null; cityLongitude: number | null; onCityChange: (value: string, coordinates: { latitude: number; longitude: number } | null) => void }) {
   const [items, setItems] = useState<CartItem[]>([]);
