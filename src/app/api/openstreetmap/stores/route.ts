@@ -50,7 +50,7 @@ export async function GET(request: NextRequest) {
       next: { revalidate: 900 },
     });
     if (!response.ok) {
-      console.error("[Samuel OSM] Overpass non disponibile", { status: response.status, city });
+      
       return jsonError("Il servizio cartografico OpenStreetMap è momentaneamente occupato. Riprova tra poco.", 503);
     }
     const payload = await response.json() as { elements?: OsmElement[] };
@@ -77,7 +77,7 @@ export async function GET(request: NextRequest) {
       headers: { "Cache-Control": "public, s-maxage=900, stale-while-revalidate=3600" },
     });
   } catch (cause) {
-    console.error("[Samuel OSM] Errore richiesta Overpass", cause);
+    
     return jsonError("Non riesco a raggiungere OpenStreetMap in questo momento. Riprova tra poco.", 503);
   }
 }
