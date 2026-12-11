@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import SpesaOffers from "@/components/spesa-offers";
-import CartComparator from "@/components/cart-comparator";
-import HouseBudget from "@/components/house-budget";
-import FinanceDashboard from "@/components/finance-dashboard";
-import HomeOrganizer from "@/components/home-organizer";
-import QuizUniversitari from "@/components/quiz-universitari";
+import dynamic from "next/dynamic";
+
+// Keep the initial mobile bundle lean: load each tool only when the user opens it.
+const SpesaOffers = dynamic(() => import("@/components/spesa-offers"), { loading: () => null });
+const CartComparator = dynamic(() => import("@/components/cart-comparator"), { loading: () => null });
+const HouseBudget = dynamic(() => import("@/components/house-budget"), { loading: () => null });
+const FinanceDashboard = dynamic(() => import("@/components/finance-dashboard"), { loading: () => null });
+const HomeOrganizer = dynamic(() => import("@/components/home-organizer"), { loading: () => null });
+const QuizUniversitari = dynamic(() => import("@/components/quiz-universitari"), { loading: () => null });
+const AuthPanel = dynamic(() => import("@/components/auth-panel"), { loading: () => null });
 import { readGuestSession, startGuestSession } from "@/lib/guest-session";
-import AuthPanel from "@/components/auth-panel";
 import { readSamuelSession, SAMUEL_SESSION_KEY } from "@/lib/samuel-auth";
 
 type Pathway = "daily" | "student";
