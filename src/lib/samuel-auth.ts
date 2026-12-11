@@ -5,6 +5,10 @@ const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://cetoufgylarhsvjb
 const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
 const PKCE_KEY = "samuel-auth-pkce-v1";
 
+function notifySamuelSessionChange() {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("samuel:session-changed"));
+}
+
 export type SamuelSession = {
   access_token: string;
   refresh_token: string;
@@ -33,6 +37,7 @@ function normalizeSession(data: any, persistentUntil?: number): SamuelSession {
 export function saveSamuelSession(data: unknown, persistentUntil?: number): SamuelSession {
   const session = normalizeSession(data, persistentUntil);
   localStorage.setItem(SAMUEL_SESSION_KEY, JSON.stringify(session));
+  notifySamuelSessionChange();
   return session;
 }
 
@@ -129,6 +134,7 @@ export async function updateSamuelProfile(session: SamuelSession, displayName: s
   const data = await authRequest("user", { data: { ...(session.user.user_metadata || {}), full_name: displayName.trim() } }, "PUT", session.access_token);
   const updated = { ...session, user: data };
   localStorage.setItem(SAMUEL_SESSION_KEY, JSON.stringify(updated));
+  notifySamuelSessionChange();
   return updated as SamuelSession;
 }
 
@@ -138,6 +144,7 @@ export async function signOutSamuel(session?: Pick<SamuelSession, "access_token"
   }
   localStorage.removeItem(SAMUEL_SESSION_KEY);
   localStorage.removeItem(PKCE_KEY);
+  notifySamuelSessionChange();
 }
 
 function base64Url(bytes: Uint8Array) {
