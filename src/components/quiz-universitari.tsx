@@ -77,6 +77,7 @@ export default function QuizUniversitari({ examMode = false }: { examMode?: bool
     if (!examMode) return;
     try {
       const saved = sessionStorage.getItem("samuel-university-exam-v1");
+      if (!saved) { window.location.replace("/?section=Quiz%20universitari"); return; }
       if (saved) {
         const exam = JSON.parse(saved) as { subject: Subject; questions: Question[]; answers?: Record<string, string>; secondsLeft?: number };
         setSelectedSubject(exam.subject);
