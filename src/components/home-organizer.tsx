@@ -91,7 +91,7 @@ export default function HomeOrganizer() {
   }, [access, refresh]);
 
   const openHome = async (event: React.FormEvent) => {
-    event.preventDefault(); setBusy(true); setError(""); setNotice("");
+    event.preventDefault(); if (busy) return; setBusy(true); setError(""); setNotice("");
     try {
       let result: { code: string; password?: string; member: string; name: string };
       if (mode === "create") {
@@ -107,7 +107,7 @@ export default function HomeOrganizer() {
   };
 
   const addTask = async (event: React.FormEvent) => {
-    event.preventDefault(); if (!access) return;
+    event.preventDefault(); if (busy || !access) return;
     setBusy(true); setError("");
     try {
       if (rotateWeek) {
@@ -132,7 +132,7 @@ export default function HomeOrganizer() {
   };
 
   const toggleTask = async (task: Task) => {
-    if (!access) return; setBusy(true); setError("");
+    if (busy || !access) return; setBusy(true); setError("");
     try {
       await rpc("samuel_home_toggle_task", { p_code: access.code, p_password: access.password, p_task: task.id, p_member: access.member });
       await refresh(access);
@@ -151,7 +151,7 @@ export default function HomeOrganizer() {
 
   const upcoming = useMemo(() => (data?.tasks || []).filter(t => !t.completed).sort((a,b) => a.due_date.localeCompare(b.due_date)), [data]);
   const done = useMemo(() => (data?.tasks || []).filter(t => t.completed), [data]);
-  const leave = () => { sessionStorage.removeItem(STORAGE_KEY); setAccess(null); setData(null); setNotice(""); setError(""); };
+  const leave = () => { if (busy) return; sessionStorage.removeItem(STORAGE_KEY); setAccess(null); setData(null); setNotice(""); setError(""); };
 
   if (!ready) return <section className="organizer-shell"><p>Caricamento casa condivisa…</p></section>;
 
@@ -171,14 +171,14 @@ export default function HomeOrganizer() {
   </section>;
 
   return <section className="organizer-shell">
-    <div className="organizer-dashboard-head"><div><span className="organizer-eyebrow">SPAZIO CONDIVISO / CASA</span><h1>{data.home.name}</h1><p>Una casa organizzata è una casa in cui tutti sanno cosa fare.</p></div><button className="organizer-outline" onClick={leave}>Esci dalla casa</button></div>
+    <div className="organizer-dashboard-head"><div><span className="organizer-eyebrow">SPAZIO CONDIVISO / CASA</span><h1>{data.home.name}</h1><p>Una casa organizzata è una casa in cui tutti sanno cosa fare.</p></div><button className="organizer-outline" onClick={leave} disabled={busy}>Esci dalla casa</button></div>
     <div className="organizer-house-meta"><span>CODICE CASA <b>{data.home.code}</b></span><span>PERSONE <b>{data.members.length}</b></span><button onClick={() => { void navigator.clipboard?.writeText("Codice casa: " + data.home.code); setNotice("Codice copiato. Ricorda di condividere anche la password."); }}>Copia codice</button></div>
     <div className="organizer-tabs organizer-dashboard-tabs"><button className={tab === "tasks" ? "selected" : ""} onClick={() => setTab("tasks")}>Turni e attività</button><button className={tab === "calendar" ? "selected" : ""} onClick={() => setTab("calendar")}>Calendario</button></div>
     {notice && <p className="organizer-notice">{notice}</p>}{error && <p className="organizer-error">{error}</p>}
     {tab === "tasks" ? <div className="organizer-columns">
       <div className="organizer-main-column">
         <div className="organizer-panel"><div className="organizer-panel-heading"><div><span>DA FARE</span><h2>Le attività in programma</h2></div><b>{upcoming.length}</b></div>
-          {upcoming.length ? <div className="organizer-task-list">{upcoming.map(task => <article className="organizer-task" key={task.id}><button className="organizer-check" onClick={() => void toggleTask(task)} aria-label="Segna attività come completata">✓</button><div><b>{task.title}</b><span>{task.assigned_to} · {formatDate(task.due_date)}</span></div><small>DA FARE</small></article>)}</div> : <div className="organizer-empty">Nessuna attività in sospeso. Aggiungi il primo turno qui accanto.</div>}
+          {upcoming.length ? <div className="organizer-task-list">{upcoming.map(task => <article className="organizer-task" key={task.id}><button className="organizer-check" disabled={busy} onClick={() => void toggleTask(task)} aria-label="Segna attività come completata">✓</button><div><b>{task.title}</b><span>{task.assigned_to} · {formatDate(task.due_date)}</span></div><small>DA FARE</small></article>)}</div> : <div className="organizer-empty">Nessuna attività in sospeso. Aggiungi il primo turno qui accanto.</div>}
         </div>
         <div className="organizer-panel"><div className="organizer-panel-heading"><div><span>COMPLETATE</span><h2>Quello che è già stato fatto</h2></div><b>{done.length}</b></div>
           {done.length ? <div className="organizer-task-list">{done.map(task => <article className="organizer-task completed" key={task.id}><button className="organizer-check" onClick={() => void toggleTask(task)} aria-label="Riapri attività">✓</button><div><b>{task.title}</b><span>{task.assigned_to} · completata da {task.completed_by || "un membro"}</span></div><small>FATTO</small></article>)}</div> : <div className="organizer-empty">Le attività completate appariranno qui.</div>}
