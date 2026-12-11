@@ -68,7 +68,7 @@ function offerCity(offer: Offer): string {
 }
 function offerStoreName(offer: Offer): string {
   const store = offerStoreData(offer);
-  return textValue(firstValue(offer, ["store_name", "supermarket", "retailer", "chain_name", "chain"])) ||
+  return textValue(firstValue(offer, ["store_name", "supermarket", "retailer", "chain_name", "chain", "store"])) ||
     textValue(firstValue(store, ["name", "display_name", "chain"]));
 }
 function offerOutletKey(offer: Offer): string {
@@ -95,27 +95,22 @@ function offerDistanceKm(offer: Offer, latitude: number, longitude: number): num
   if (lat === null || lon === null || lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
   return haversineKm(latitude, longitude, lat, lon);
 }
-function nearestOfferSet(offers: Offer[], latitude: number, longitude: number): { offers: Offer[]; label: string } {
-  const ranked = offers.map((offer, index) => ({ offer, index, distance: offerDistanceKm(offer, latitude, longitude) }));
-  const withDistance = ranked.filter(item => item.distance !== null).sort((a, b) => a.distance! - b.distance! || a.index - b.index);
-  if (withDistance.length) {
-    const closest = withDistance[0];
-    const key = offerOutletKey(closest.offer);
-    const sameOutlet = key ? withDistance.filter(item => offerOutletKey(item.offer) === key) : withDistance.filter(item => Math.abs(item.distance! - closest.distance!) < 0.15);
-    const store = offerStoreName(closest.offer);
-    const city = offerCity(closest.offer);
-    const distance = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 1 }).format(closest.distance!);
-    return {
-      offers: sameOutlet.map(item => item.offer),
-      label: [store, city, distance + " km"].filter(Boolean).join(" · "),
-    };
-  }
-  // Il provider accetta sort=nearest: se non espone le coordinate del negozio,
-  // conserva il primo punto vendita/comune restituito e non inventa chilometri.
-  const first = offers[0];
-  const key = offerOutletKey(first);
-  const selected = key ? offers.filter(offer => offerOutletKey(offer) === key) : offers;
-  return { offers: selected, label: [offerStoreName(first), offerCity(first), "punto vendita più vicino indicato dal servizio"].filter(Boolean).join(" · ") };
+function mergeNearbyOffers(primary: Offer[], nearby: Offer[], latitude: number, longitude: number): { offers: Offer[]; label: string } {
+  const unique = new Map<string, { offer: Offer; index: number; distance: number | null }>();
+  [...primary, ...nearby].forEach((offer, index) => {
+    const id = textValue(firstValue(offer, ["id", "offer_id"]));
+    const fallback = [firstValue(offer, ["name", "product_name", "title", "description"]), offerStoreName(offer), firstValue(offer, ["price_eur", "price", "current_price", "offer_price"]), firstValue(offer, ["size", "pack_size", "format"])].map(textValue).map(normalizeSearch).join("|");
+    const key = id ? "id:" + id : "offer:" + fallback;
+    if (!unique.has(key)) unique.set(key, { offer, index, distance: offerDistanceKm(offer, latitude, longitude) });
+  });
+  const merged = [...unique.values()].sort((a, b) => {
+    if (a.distance !== null && b.distance !== null) return a.distance - b.distance || a.index - b.index;
+    if (a.distance !== null) return -1;
+    if (b.distance !== null) return 1;
+    return a.index - b.index;
+  });
+  const chains = new Set(merged.map(item => offerStoreName(item.offer)).filter(Boolean).map(normalizeSearch));
+  return { offers: merged.map(item => item.offer), label: "Raggio 5 km · " + (chains.size ? chains.size + " insegne/punti vendita" : "tutte le offerte restituite dal servizio") };
 }
 export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChange}:{city:string;cityLatitude:number|null;cityLongitude:number|null;onCityChange:(value:string,coordinates:{latitude:number;longitude:number}|null)=>void}) {
   const [query,setQuery]=useState(""); const [submittedQuery,setSubmittedQuery]=useState("");
@@ -123,7 +118,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
   const [offers,setOffers]=useState<Offer[]>([]); const [loading,setLoading]=useState(false);
   const [error,setError]=useState(""); const [updatedAt,setUpdatedAt]=useState(""); const [fallbackZone,setFallbackZone]=useState("");
   const [cart,setCart]=useState<CartLine[]>([]); const [cartReady,setCartReady]=useState(false); const [showCart,setShowCart]=useState(false);
-  const [mapChain,setMapChain]=useState(""); const [mapStores,setMapStores]=useState<Array<{name:string;address:string;mapsUrl:string}>>([]); const [mapLoading,setMapLoading]=useState(false); const [mapError,setMapError]=useState("");
+  const [mapChain,setMapChain]=useState(""); const [mapStores,setMapStores]=useState<Array<{name:string;address:string;latitude:number;longitude:number;osmUrl:string}>>([]); const [selectedMapStore,setSelectedMapStore]=useState<{name:string;address:string;latitude:number;longitude:number;osmUrl:string}|null>(null); const [mapLoading,setMapLoading]=useState(false); const [mapError,setMapError]=useState("");
   const search=useCallback(async()=>{
     if(!city){setOffers([]);setError("");setLoading(false);return;}
     setLoading(true);setError("");
@@ -151,33 +146,35 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
       }
       let found = getOffers(payload);
       let sourcePayload: unknown = payload;
-      let nearestZone = "";
-      if (!found.length && cityLatitude !== null && cityLongitude !== null) {
+      let nearbyLabel = "";
+      // Cerca anche per distanza per recuperare le offerte degli altri supermercati nel raggio.
+      if (cityLatitude !== null && cityLongitude !== null) {
         const nearbyParams = new URLSearchParams(params);
         nearbyParams.delete("city");
-        nearbyParams.set("radius_km", "50");
+        nearbyParams.set("radius_km", "5");
         nearbyParams.set("sort", "nearest");
+        nearbyParams.set("limit", "100");
         try {
           const nearbyUrl = `/api/prezzi-vista/offers?${nearbyParams.toString()}`;
           const nearbyResponse = await fetch(nearbyUrl, { headers: { Accept: "application/json" } });
           const nearbyRaw = await nearbyResponse.text();
           let nearbyPayload: unknown = null;
           try { nearbyPayload = nearbyRaw ? JSON.parse(nearbyRaw) as unknown : null; }
-          catch { console.warn("[Samuel offers] Risposta non leggibile nella ricerca dei punti vendita vicini", { status: nearbyResponse.status, preview: nearbyRaw.slice(0, 160) }); }
+          catch { console.warn("[Samuel offers] Risposta non leggibile nella ricerca multi-supermercato", { status: nearbyResponse.status, preview: nearbyRaw.slice(0, 160) }); }
           if (nearbyResponse.ok) {
             const nearbyOffers = getOffers(nearbyPayload);
             if (nearbyOffers.length) {
-              const nearest = nearestOfferSet(nearbyOffers, cityLatitude, cityLongitude);
-              found = nearest.offers;
-              nearestZone = nearest.label;
-              sourcePayload = nearbyPayload;
+              const merged = mergeNearbyOffers(found, nearbyOffers, cityLatitude, cityLongitude);
+              found = merged.offers;
+              nearbyLabel = merged.label;
+              if (!getOffers(sourcePayload).length) sourcePayload = nearbyPayload;
             }
           }
         } catch (nearbyError) {
-          console.warn("[Samuel offers] Ricerca offerte nei comuni vicini non riuscita", nearbyError);
+          console.warn("[Samuel offers] Ricerca multi-supermercato non riuscita; mantengo i risultati principali", nearbyError);
         }
       }
-      setFallbackZone(nearestZone);
+      setFallbackZone(nearbyLabel);
       setOffers(found);
       setUpdatedAt(textValue((sourcePayload as Record<string,unknown>)?.updated_at));
     }catch(err){
@@ -192,7 +189,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
   const add=(offer:Offer,index:number)=>{
     const id=textValue(firstValue(offer,["id","offer_id"]))||`offer-${index}-${textValue(firstValue(offer,["name","product_name","title"]))}`;
     const name=textValue(firstValue(offer,["name","product_name","product","title","description"]))||"Prodotto";
-    const store=textValue(firstValue(offer,["store","chain_name","chain","retailer","store_name","supermarket"]))||"Negozio";
+    const store=offerStoreName(offer)||"Negozio";
     const price=numericPrice(firstValue(offer,["price_eur","price","current_price","offer_price"]));
     setCart(old=>old.some(x=>x.id===id)?old.map(x=>x.id===id?{...x,quantity:x.quantity+1}:x):[...old,{id,name,store,price,quantity:1}]);
     setShowCart(true);
@@ -202,24 +199,26 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
     if(!submittedQuery.trim()) return offers;
     return [...offers].sort((a,b)=>productRelevance(a,submittedQuery)-productRelevance(b,submittedQuery));
   },[offers,submittedQuery]);
-  const stores=useMemo(()=>Array.from(new Set(offers.map(offer=>textValue(firstValue(offer,["store","chain_name","chain","retailer","store_name","supermarket"]))).filter(Boolean))),[offers]);
+  const stores=useMemo(()=>Array.from(new Set(offers.map(offer=>offerStoreName(offer)).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"it")),[offers]);
   const openStoreMap=async(chain:string)=>{
-    setMapChain(chain);setMapStores([]);setMapError("");setMapLoading(true);
+    setMapChain(chain);setMapStores([]);setSelectedMapStore(null);setMapError("");setMapLoading(true);
     try{
+      if(cityLatitude===null||cityLongitude===null) throw new Error("Seleziona di nuovo il comune per caricare la mappa OpenStreetMap.");
       const searchCity = city.replace(/\s*\([A-Z]{2}\)\s*$/, "").trim();
-      const response=await fetch("/api/google-places/stores?"+new URLSearchParams({chain,city:searchCity}),{headers:{Accept:"application/json"}});
+      const response=await fetch("/api/openstreetmap/stores?"+new URLSearchParams({chain,city:searchCity,latitude:String(cityLatitude),longitude:String(cityLongitude),radius_km:"5"}),{headers:{Accept:"application/json"}});
       const raw=await response.text();
-      let data:{stores?:Array<{name:string;address:string;mapsUrl:string}>;error?:string}={};
+      let data:{stores?:Array<{name:string;address:string;latitude:number;longitude:number;osmUrl:string}>;error?:string}={};
       try{data=raw?JSON.parse(raw) as typeof data:{};}catch{
-        console.warn("[Samuel stores] Risposta non JSON dalla ricerca punti vendita",{status:response.status,preview:raw.slice(0,160)});
-        throw new Error("La mappa dei punti vendita non è disponibile in questo momento.");
+        console.warn("[Samuel stores] Risposta non JSON da OpenStreetMap",{status:response.status,preview:raw.slice(0,160)});
+        throw new Error("OpenStreetMap non ha restituito una risposta leggibile.");
       }
-      if(!response.ok) throw new Error(data.error||"La mappa dei punti vendita non è disponibile in questo momento.");
+      if(!response.ok) throw new Error(data.error||"Non riesco a trovare i punti vendita sulla mappa.");
       setMapStores(data.stores||[]);
-      if(!(data.stores||[]).length) setMapError("Non ho trovato punti vendita per questa insegna nella città selezionata.");
-    }catch(error){setMapError(error instanceof Error?error.message:"La mappa dei punti vendita non è disponibile in questo momento.");}
+      setSelectedMapStore((data.stores||[])[0]||null);
+      if(!(data.stores||[]).length) setMapError("OpenStreetMap non riporta punti vendita di questa insegna entro 5 km. Puoi provare un'altra insegna o un comune vicino.");
+    }catch(error){setMapError(error instanceof Error?error.message:"La mappa OpenStreetMap non è disponibile in questo momento.");}
     finally{setMapLoading(false);}
-  };
+  };;
   const priced=cart.filter(x=>x.price!==null).length;
   return <section className="main-feed pv-page spesa-pro">
     <div className="spesa-pro-hero"><div><span className="pro-eyebrow">SAMUEL · SPESA INTELLIGENTE</span><h1>Fai una spesa<br/><em>che conviene davvero.</em></h1><p>Cerca tra le offerte disponibili, confronta i prezzi e prepara la tua lista senza perdere il filo.</p><div className="spesa-hero-meta"><span>● Offerte e volantini aggiornabili</span><span>Ricerca per zona e prodotto</span></div></div><div className="spesa-hero-art"><div className="spesa-art-circle">€</div><div className="spesa-art-tag">La tua spesa,<br/>più consapevole.</div></div></div>
@@ -234,15 +233,15 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
     <div className="spesa-context"><span>⌖ {fallbackZone ? "Offerte più vicine · " + fallbackZone : city ? "Offerte nella zona di " + city : "Prima scegli il tuo comune"}</span><span>{updatedAt?"Aggiornato: "+updatedAt:"I prezzi possono variare in negozio"}</span></div>
     {showCart&&<aside className="spesa-cart-panel"><div className="spesa-cart-head"><div><span className="pro-eyebrow">LA TUA LISTA</span><h2>Spesa da fare</h2></div><button onClick={()=>setShowCart(false)} aria-label="Chiudi lista">×</button></div>
       {!cart.length?<p className="spesa-cart-empty">Aggiungi i prodotti dalle offerte per costruire la tua lista.</p>:<><div className="spesa-cart-lines">{cart.map(line=><div className="spesa-cart-line" key={line.id}><div><b>{line.name}</b><small>{line.store} · {line.price===null?"prezzo non disponibile":euro(line.price)}</small></div><div className="spesa-quantity"><button onClick={()=>setCart(old=>old.map(x=>x.id===line.id?{...x,quantity:Math.max(1,x.quantity-1)}:x))}>−</button><b>{line.quantity}</b><button onClick={()=>setCart(old=>old.map(x=>x.id===line.id?{...x,quantity:x.quantity+1}:x))}>+</button><button className="spesa-remove" onClick={()=>setCart(old=>old.filter(x=>x.id!==line.id))} aria-label={"Rimuovi "+line.name}>×</button></div></div>)}</div><div className="spesa-cart-total"><span>Totale dei prodotti con prezzo noto</span><b>{euro(total)}</b></div><p className="spesa-cart-note">{priced} di {cart.length} prodotti hanno un prezzo leggibile. Gli altri non sono inclusi nel totale.</p><button className="spesa-clear" onClick={()=>setCart([])}>Svuota la lista</button></>}</aside>}
-    <div className="pv-results-head"><div><b>{!city?"Seleziona un comune":loading?"Sto cercando…":"Offerte"}</b><small>Risultati indicativi · verifica sempre condizioni e validità</small></div></div>
+    <div className="pv-results-head"><div><b>{!city?"Seleziona un comune":loading?"Sto cercando…":"Offerte"}</b><small>{offers.length} offerte · {stores.length} insegne/punti vendita · risultati indicativi</small></div></div>
     {!city&&<div className="pv-empty"><span>⌖</span><b>In quale comune fai la spesa?</b><p>Scegli il tuo comune per vedere le offerte disponibili nella tua zona, non quelle di tutta Italia.</p></div>}
     {error&&<div className="pv-message pv-error">Le offerte non sono disponibili in questo momento. Riprova più tardi.</div>}
     {!!city&&!error&&loading&&<div className="pv-loading"><span/> Sto consultando le offerte disponibili…</div>}
     {!!city&&!error&&!loading&&!offers.length&&<div className="pv-empty"><span>⌕</span><b>Nessuna offerta trovata</b><p>Prova a cercare un altro prodotto oppure controlla più tardi.</p></div>}
-    {mapChain&&<section className="spesa-map-panel" aria-live="polite"><div className="spesa-cart-head"><div><span className="pro-eyebrow">PUNTI VENDITA</span><h2>{mapChain} a {city}</h2></div><button type="button" onClick={()=>{setMapChain("");setMapStores([]);setMapError("");}} aria-label="Chiudi mappa">×</button></div>{mapLoading?<p>Sto cercando tutti i punti vendita…</p>:mapError?<p>{mapError}</p>:<div className="spesa-map-store-list">{mapStores.map((store,index)=><a key={store.mapsUrl||index} href={store.mapsUrl} target="_blank" rel="noreferrer"><b>{store.name}</b><span>{store.address}</span><small>Apri in Google Maps ↗</small></a>)}</div>}</section>}
+    {mapChain&&<section className="spesa-map-panel" aria-live="polite"><div className="spesa-cart-head"><div><span className="pro-eyebrow">MAPPA OPENSTREETMAP</span><h2>{mapChain} vicino a {city}</h2></div><button type="button" onClick={()=>{setMapChain("");setMapStores([]);setSelectedMapStore(null);setMapError("");}} aria-label="Chiudi mappa">×</button></div>{mapLoading?<p>Sto cercando i punti vendita su OpenStreetMap…</p>:mapError?<p>{mapError}</p>:<><div className="spesa-map-selected"><div><b>{selectedMapStore?.name}</b><span>{selectedMapStore?.address}</span><a href={selectedMapStore?.osmUrl} target="_blank" rel="noreferrer">Apri su OpenStreetMap ↗</a></div>{selectedMapStore&&<iframe title={"Mappa OpenStreetMap: "+selectedMapStore.name} loading="lazy" src={`https://www.openstreetmap.org/export/embed.html?bbox=${selectedMapStore.longitude-0.008}%2C${selectedMapStore.latitude-0.005}%2C${selectedMapStore.longitude+0.008}%2C${selectedMapStore.latitude+0.005}&layer=mapnik&marker=${selectedMapStore.latitude}%2C${selectedMapStore.longitude}`} />}</div><div className="spesa-map-store-list">{mapStores.map((store,index)=><button type="button" className={selectedMapStore?.osmUrl===store.osmUrl?"active":""} key={store.osmUrl||index} onClick={()=>setSelectedMapStore(store)}><b>{store.name}</b><span>{store.address}</span><small>Mostra sulla mappa ↗</small></button>)}</div></>}</section>}
     {!!city&&<div className="pv-offer-grid spesa-offer-grid">{visibleOffers.map((offer,index)=>{
       const name=textValue(firstValue(offer,["name","product_name","product","title","description"]))||"Prodotto in offerta";
-      const brand=textValue(firstValue(offer,["brand","marca"]));const store=textValue(firstValue(offer,["store","chain_name","chain","retailer","store_name","supermarket"]))||"Volantino";
+      const brand=textValue(firstValue(offer,["brand","marca"]));const store=offerStoreName(offer)||"Volantino";
       const price=numericPrice(firstValue(offer,["price_eur","price","current_price","offer_price"]));const old=numericPrice(firstValue(offer,["previous_price_eur","previous_price","old_price","was_price","original_price"]));
       const unit=textValue(firstValue(offer,["unit_price_text","unit_price","price_per_unit"]));const size=textValue(firstValue(offer,["size","pack_size","format","quantity"]));const expiry=textValue(firstValue(offer,["valid_until","end_date","expires_at","validity_end"]));const href=textValue(firstValue(offer,["url","offer_url","page_url","link"]));const image=textValue(firstValue(offer,["image_url"]));const conditions=textValue(firstValue(offer,["conditions"]));
       return <article className="pv-offer-card spesa-offer-card" key={textValue(firstValue(offer,["id","offer_id"]))||index}><div className="pv-card-top"><span>▣ {store}</span><button type="button" className="spesa-map-trigger" onClick={()=>void openStoreMap(store)}>Vedi su mappa</button><small>OFFERTA</small></div>{image&&<img className="pv-product-image" src={image} alt={name} loading="lazy" />}<h3>{name}</h3>{(brand||size)&&<p className="pv-brand">{[brand,size].filter(Boolean).join(" · ")}</p>}<div className="pv-price-line"><b>{euro(price)}</b>{old!==null&&<del>{euro(old)}</del>}</div>{unit&&<div className="pv-unit">Prezzo unitario: {unit}</div>}{conditions&&<div className="pv-condition">{conditions}</div>}{offer.requires_loyalty_card===true&&<div className="pv-condition">Richiede carta fedeltà</div>}<div className="pv-card-meta">{expiry&&<span>Valida fino al {expiry}</span>}</div></article>;
