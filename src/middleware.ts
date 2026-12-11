@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const publicPaths = ["/", "/console", "/security", "/privacy", "/chi-siamo", "/fonti", "/guide", "/area-utente"];
+const publicPaths = ["/", "/console", "/security", "/privacy", "/chi-siamo", "/fonti", "/guide", "/area-utente", "/termini"];
 
 function isPublicEditorialPath(pathname: string) {
   return publicPaths.includes(pathname) || pathname.startsWith("/guide/");
