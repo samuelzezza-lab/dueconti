@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const publicPaths = ["/", "/console", "/security", "/privacy", "/chi-siamo", "/fonti", "/guide", "/area-utente", "/termini"];
+const publicPaths = ["/", "/app", "/console", "/security", "/privacy", "/chi-siamo", "/fonti", "/guide", "/area-utente", "/termini"];
 const API_HEALTH_PATH = "/api/health";
 
 function isPublicEditorialPath(pathname: string) {
