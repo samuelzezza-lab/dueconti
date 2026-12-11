@@ -65,7 +65,7 @@ export default function EnergyOfferComparator({ offers: initialOffers }: { offer
     setLoadingMore(true); setLoadError(null);
     try {
       const params = new URLSearchParams({commodity,tipo_prezzo:offerType,offset:String(offers.length),limit:"30"});
-      const response = await fetch("/api/energia/offerte?"+params.toString(),{cache:"no-store"});
+      const response = await fetch("/api/energia/offerte?"+params.toString(),{cache:"no-store",signal:AbortSignal.timeout(12000)});
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Caricamento offerte non riuscito.");
       setOffers(current => [...current,...(data.offers as EnergyOfferData[])]); setTotalCount(Number(data.total)||0);
