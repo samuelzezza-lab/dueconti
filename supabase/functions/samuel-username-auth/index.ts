@@ -53,7 +53,7 @@ Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") {
     if (origin && !allowedOrigins.has(origin)) return json({ error: "Origine non autorizzata." }, 403);
-    return new Response("ok", { status: 204, headers: {
+    return new Response(null, { status: 204, headers: {
       ...(origin ? {
         "Access-Control-Allow-Origin": origin,
         "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
