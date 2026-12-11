@@ -52,7 +52,7 @@ function toBase(amount: number, rawUnit: string): { amount: number; unit: "kg" |
 }
 function parseRequest(raw: string): QuantityRequest {
   const text = raw.trim().toLowerCase().replace(",", ".");
-  const match = text.match(/(\d+(?:\.\d+)?)\s*(kg|kili?|kilogrammi?|g|gr|grammi?|ml|millilitri?|cl|dl|l|lt|litri?|pz|pezzi?|pieces?|units?)/i);
+  const match = text.match(/(\d+(?:\.\d+)?)\s*(kg|kilo|kili|kilogrammo|kilogrammi|g|gr|grammo|grammi|ml|millilitro|millilitri|cl|dl|l|lt|litro|litri|pz|pezzi?|pieces?|units?)/i);
   if (!match) {
     const generic = numberValue(text.replace(/[×x]/g, "")) ?? 1;
     return { amount: Math.max(1, Math.ceil(generic)), unit: null, packs: Math.max(1, Math.ceil(generic)) };
@@ -76,6 +76,11 @@ function parsePack(offer: Offer): Pack {
     if (base) return base;
   }
   const format = value(offer, ["size", "pack_size", "format", "product_size", "description"]);
+  const multipack = format.match(/(\d+)\s*[x×]\s*(\d+(?:[,.]\d+)?)\s*(kg|g|gr|ml|cl|dl|l|lt|pz|pezzi?|pieces?)/i);
+  if (multipack) {
+    const base = toBase(Number(multipack[1]) * Number(multipack[2].replace(",", ".")), multipack[3]);
+    if (base) return base;
+  }
   const match = format.match(/(\d+(?:[,.]\d+)?)\s*(kg|g|gr|ml|cl|dl|l|lt|pz|pezzi?|pieces?)/i);
   if (match) {
     const base = toBase(Number(match[1].replace(",", ".")), match[2]);
@@ -89,9 +94,14 @@ function packLabel(pack: Pack): string {
   return amount + " " + pack.unit;
 }
 function cleanFormat(raw: string, pack: Pack): string {
-  if (pack) return packLabel(pack);
-  return raw.replace(/(\b\d+(?:[,.]\d+)?\s*(?:l|lt|litri?|ml|cl|dl|kg|g|gr|pz|pezzi?|pieces?)\b)(?:\s+\1)+/gi, "$1")
+  if (!raw.trim()) return packLabel(pack);
+  return raw.trim()
+    .replace(/(\d)\s*[x×]\s*(\d+(?:[,.]\d+)?)\s*(kg|g|gr|ml|cl|dl|l|lt|pz|pezzi?|pieces?)/gi, "$1 × $2 $3")
+    .replace(/(\b\d+(?:[,.]\d+)?\s*(?:l|lt|litri?|ml|cl|dl|kg|g|gr|pz|pezzi?|pieces?)\b)(?:\s+\1)+/gi, "$1")
     .replace(/\b(\d+)\s*(?:pieces?|pezzi)\s+\1\s*(?:pieces?|pezzi)\b/gi, "$1 pz")
+    .replace(/(\d)(kg|gr|g|ml|cl|dl|lt|l|pz)\b/gi, "$1 $2")
+    .replace(/\b(\d+(?:[,.]\d+)?)\s*(?:l|lt|litri?)\b/gi, "$1 L")
+    .replace(/\b(\d+)\s*(?:pieces?|pezzi)\b/gi, "$1 pz")
     .replace(/\s+/g, " ").trim();
 }
 function unitRate(amount: number): string {
@@ -105,9 +115,16 @@ function priceOf(item: Offer): number | null {
 function unitPriceOf(item: Offer, pack: Pack): { price: number; label: string } | null {
   const raw = value(item, ["unit_price_eur", "unit_price", "price_per_unit"]);
   const explicit = numberValue(raw);
-  const rawUnit = value(item, ["unit_price_per", "unit", "unit_of_measure"]).toLowerCase();
+  const unitField = value(item, ["unit_price_per", "unit", "unit_of_measure"]);
+  const rawUnit = (unitField || raw.replace(/[0-9,\.\s]/g, "")).toLowerCase();
   if (explicit !== null) {
     const unit = rawUnit.replace(/[€\/\s]/g, "");
+    const perAmount = unit.match(/^(\d+(?:[,.]\d+)?)(g|ml|cl|dl)$/);
+    if (perAmount) {
+      const amount = Number(perAmount[1].replace(",", "."));
+      const factor = perAmount[2] === "g" || perAmount[2] === "ml" ? 1000 : perAmount[2] === "cl" ? 100 : 10;
+      return { price: explicit * factor / amount, label: perAmount[2] === "g" ? "€/kg" : "€/L" };
+    }
     if (unit.includes("kg")) return { price: explicit, label: "€/kg" };
     if (unit === "g" || unit === "gr" || unit.includes("gram")) return { price: explicit * 1000, label: "€/kg" };
     if (unit === "ml" || unit.includes("millil")) return { price: explicit * 1000, label: "€/L" };
@@ -133,7 +150,7 @@ function normalizeText(text: string): string {
   return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 }
 const STOP_WORDS = new Set(["di", "da", "del", "della", "dei", "degli", "delle", "per", "con", "senza", "in", "il", "lo", "la", "le", "i", "gli", "un", "una", "uno", "e"]);
-const IRRELEVANT_CONTEXT = new Set(["snack", "merendine", "dolci", "dessert", "caramelle", "cioccolatini", "preparato", "preparati", "omogeneizzato", "omogeneizzati", "pappa", "infanzia", "neonato", "neonati"]);
+const IRRELEVANT_CONTEXT = new Set(["snack", "merendine", "dolci", "dessert", "caramelle", "cioccolatini", "preparato", "preparati", "preparata", "preparate", "pronto", "pronta", "pronti", "pronte", "omogeneizzato", "omogeneizzati", "pappa", "infanzia", "neonato", "neonati", "baby", "bambino", "bambini"]);
 function coherentProduct(query: string, offer: Offer, requested: QuantityRequest): boolean {
   const product = value(offer, ["name", "product_name", "product", "title", "description"]);
   const category = value(offer, ["category", "category_name", "department", "product_category"]);
