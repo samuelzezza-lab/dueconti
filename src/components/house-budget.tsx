@@ -123,7 +123,7 @@ export default function HouseBudget({ active = true }: { active?: boolean }){
   if(!active||!session)return;
   let cancelled=false;
   let inFlight=false;
-  let timer:ReturnType<typeof window.setTimeout>|undefined;
+  let timer:number|undefined;
   const load=async()=>{
    if(cancelled||inFlight)return;
    inFlight=true;
