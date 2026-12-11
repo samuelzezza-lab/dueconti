@@ -26,6 +26,10 @@ export default function FuorisedeApp() {
 
   const navigateSection = (next: string) => {
     if (next === active) return;
+    if (!readSamuelSession() && !readGuestSession()) {
+      setPathway(null); setActive("Panoramica"); setSectionHistory([]);
+      return;
+    }
     setSectionHistory(previous => [...previous, active]);
     setActive(next);
   };
@@ -42,6 +46,7 @@ export default function FuorisedeApp() {
       const signedIn = Boolean(readSamuelSession());
       if (guest) setGuestExpiresAt(guest.expiresAt);
       const requestedSection = new URLSearchParams(window.location.search).get("section");
+      if (requestedSection && !guest && !signedIn) setGuestExpiresAt(startGuestSession().expiresAt);
       if (requestedSection === "Quiz universitari") {
         setPathway("student");
         setActive("Quiz universitari");
