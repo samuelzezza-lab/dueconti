@@ -124,7 +124,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
     setLoading(true);setError("");
     try{
       const searchCity = city.replace(/\s*\([A-Z]{2}\)\s*$/, "").trim();
-      const params=new URLSearchParams({radius_km:"5",sort,limit:"25"});
+      const params=new URLSearchParams({radius_km:"5",sort,limit:"100"});
       params.set("city",searchCity);
       if(cityLatitude!==null&&cityLongitude!==null){params.set("latitude",String(cityLatitude));params.set("longitude",String(cityLongitude));}
       if(submittedQuery.trim())params.set("query",submittedQuery.trim());
@@ -218,7 +218,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
       if(!(data.stores||[]).length) setMapError("OpenStreetMap non riporta punti vendita di questa insegna entro 5 km. Puoi provare un'altra insegna o un comune vicino.");
     }catch(error){setMapError(error instanceof Error?error.message:"La mappa OpenStreetMap non è disponibile in questo momento.");}
     finally{setMapLoading(false);}
-  };;
+  };
   const priced=cart.filter(x=>x.price!==null).length;
   return <section className="main-feed pv-page spesa-pro">
     <div className="spesa-pro-hero"><div><span className="pro-eyebrow">SAMUEL · SPESA INTELLIGENTE</span><h1>Fai una spesa<br/><em>che conviene davvero.</em></h1><p>Cerca tra le offerte disponibili, confronta i prezzi e prepara la tua lista senza perdere il filo.</p><div className="spesa-hero-meta"><span>● Offerte e volantini aggiornabili</span><span>Ricerca per zona e prodotto</span></div></div><div className="spesa-hero-art"><div className="spesa-art-circle">€</div><div className="spesa-art-tag">La tua spesa,<br/>più consapevole.</div></div></div>
