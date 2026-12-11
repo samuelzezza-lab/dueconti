@@ -25,6 +25,8 @@ export default function FuorisedeApp() {
   const [pathway, setPathway] = useState<Pathway | null>(null);
   const [ready, setReady] = useState(false);
   const [sectionHistory, setSectionHistory] = useState<string[]>([]);
+  // Keep visited tool panels mounted: switching tabs must not reload/reset their state.
+  const [visitedSections, setVisitedSections] = useState<string[]>(["Panoramica"]);
   const [guestExpiresAt, setGuestExpiresAt] = useState<number | null>(null);
   const [lockedSection, setLockedSection] = useState<string | null>(null);
 
@@ -38,11 +40,13 @@ export default function FuorisedeApp() {
       return;
     }
     setSectionHistory(previous => [...previous, active]);
+    setVisitedSections(previous => previous.includes(next) ? previous : [...previous, next]);
     setActive(next);
   };
   const goToPreviousSection = () => {
     const previous = sectionHistory[sectionHistory.length - 1] || "Panoramica";
     setSectionHistory(items => items.slice(0, -1));
+    setVisitedSections(items => items.includes(previous) ? items : [...items, previous]);
     setActive(previous);
   };
 
@@ -55,12 +59,15 @@ export default function FuorisedeApp() {
       const requestedSection = new URLSearchParams(window.location.search).get("section");
       if (requestedSection && !guest && !signedIn) setGuestExpiresAt(startGuestSession().expiresAt);
       if (requestedSection === "Quiz universitari") {
+        setVisitedSections(items => items.includes("Quiz universitari") ? items : [...items, "Quiz universitari"]);
         setPathway("student");
         setActive("Quiz universitari");
       } else if (requestedSection === "Finanze") {
+        setVisitedSections(items => items.includes("Finanze") ? items : [...items, "Finanze"]);
         setPathway(saved === "student" ? "student" : "daily");
         if (signedIn) setActive("Finanze"); else setLockedSection("Finanze");
       } else if (requestedSection === "Coinquilini") {
+        setVisitedSections(items => items.includes("Casa e coinquilini") ? items : [...items, "Casa e coinquilini"]);
         setPathway("student");
         if (signedIn) setActive("Casa e coinquilini"); else setLockedSection("Casa e coinquilini");
       }
@@ -114,11 +121,6 @@ export default function FuorisedeApp() {
       window.removeEventListener("storage", onStorage);
     };
   }, []);
-
-  useEffect(() => {
-    if (!ready) return;
-    window.scrollTo(0, 0);
-  }, [active, pathway, ready]);
 
   const changeCity = (value: string, coordinates: { latitude: number; longitude: number } | null) => {
     setCity(value);
@@ -214,13 +216,13 @@ export default function FuorisedeApp() {
       </>}
     </header>
 
-    {active === "Finanze" ? <div className="future-content future-mode-content"><FinanceDashboard /></div>
-      : active === "Spesa" ? <div className="future-content future-mode-content"><SpesaOffers city={city} cityLatitude={cityLatitude} cityLongitude={cityLongitude} onCityChange={changeCity} /></div>
-      : active === "Confronta carrello" ? <div className="future-content future-mode-content"><CartComparator city={city} cityLatitude={cityLatitude} cityLongitude={cityLongitude} onCityChange={changeCity} /></div>
-      : active === "Casa organizzata" ? <div className="future-content future-mode-content"><HomeOrganizer /></div>
-      : active === "Casa e coinquilini" ? <div className="future-content future-mode-content"><HouseBudget /></div>
-      : active === "Quiz universitari" ? <div className="future-content future-mode-content"><QuizUniversitari /></div>
-      : <div className="future-home" id="home">
+    {visitedSections.includes("Finanze") && <section hidden={active !== "Finanze"} className="future-content future-mode-content"><FinanceDashboard /></section>}
+    {visitedSections.includes("Spesa") && <section hidden={active !== "Spesa"} className="future-content future-mode-content"><SpesaOffers city={city} cityLatitude={cityLatitude} cityLongitude={cityLongitude} onCityChange={changeCity} /></section>}
+    {visitedSections.includes("Confronta carrello") && <section hidden={active !== "Confronta carrello"} className="future-content future-mode-content"><CartComparator city={city} cityLatitude={cityLatitude} cityLongitude={cityLongitude} onCityChange={changeCity} /></section>}
+    {visitedSections.includes("Casa organizzata") && <section hidden={active !== "Casa organizzata"} className="future-content future-mode-content"><HomeOrganizer /></section>}
+    {visitedSections.includes("Casa e coinquilini") && <section hidden={active !== "Casa e coinquilini"} className="future-content future-mode-content"><HouseBudget /></section>}
+    {visitedSections.includes("Quiz universitari") && <section hidden={active !== "Quiz universitari"} className="future-content future-mode-content"><QuizUniversitari /></section>}
+    {active === "Panoramica" && <div className="future-home" id="home">
         <section className="future-hero">
           <div className="future-hero-copy">
             <div className="future-kicker"><span className="future-live-dot"/> {pathway === "student" ? "IL TUO SPAZIO PER L'UNIVERSITÀ" : "PIÙ CONTROLLO, MENO CONFUSIONE"}</div>
