@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function TerminiPage() {
   return (
-    <main className="legal-page"><EditorialHeader fallbackHref="/" /><EditorialHeader fallbackHref="/" />
+    <main className="legal-page"><EditorialHeader fallbackHref="/" />
       <div>
         <p>CONDIZIONI DEL SERVIZIO</p>
         <h1>Termini di utilizzo</h1>
