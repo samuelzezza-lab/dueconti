@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { localDateISO } from "@/lib/local-date";
 
 type Service = { id: string; nome: string; categoria: string; numero_operatori: number; numero_prezzi: number };
 const CATEGORIES = [{id:"sanita",name:"Sanità"},{id:"dentisti",name:"Dentisti"},{id:"veterinari",name:"Veterinari"},{id:"auto",name:"Auto"},{id:"casa",name:"Casa"},{id:"energia",name:"Luce e gas"}] as const;
@@ -44,6 +45,7 @@ export default function RadarConsole({ services }: { services: Service[] }) {
   const [province, setProvince] = useState("TO");
   const [maxPrice, setMaxPrice] = useState("");
   const [dateLimit, setDateLimit] = useState("");
+  const [today, setToday] = useState("");
   const [token, setToken] = useState("");
   const [monitor, setMonitor] = useState<Monitor | null>(null);
   const [events, setEvents] = useState<RadarEvent[]>([]);
@@ -72,6 +74,7 @@ export default function RadarConsole({ services }: { services: Service[] }) {
   }, []);
 
   useEffect(() => {
+    setToday(localDateISO());
     const saved = window.localStorage.getItem(TOKEN_KEY);
     if (saved) {
       setToken(saved);
@@ -181,7 +184,7 @@ export default function RadarConsole({ services }: { services: Service[] }) {
               <div className="relative mt-2"><input className="field pr-10" type="number" min="0" max="1000000" step="0.01" placeholder="Es. 120" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} /><span className="absolute right-4 top-3 text-slate-400">€</span></div>
             </label>
             <label className="block text-sm font-bold text-slate-700">Entro quale data? (facoltativa)
-              <input className="field mt-2" type="date" min={new Date().toISOString().slice(0, 10)} value={dateLimit} onChange={(e) => setDateLimit(e.target.value)} />
+              <input className="field mt-2" type="date" min={today} value={dateLimit} onChange={(e) => setDateLimit(e.target.value)} />
             </label>
           </div>
           <div className="rounded-xl bg-blue-50 p-4 text-sm leading-6 text-blue-900">
