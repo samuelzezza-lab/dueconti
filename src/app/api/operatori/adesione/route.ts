@@ -38,6 +38,8 @@ function validOptionalUrl(value: string) {
 
 export async function POST(request: NextRequest) {
   try {
+    const contentLength = Number(request.headers.get("content-length") || 0);
+    if (contentLength > 16 * 1024) return NextResponse.json({error:"Richiesta troppo grande."},{status:413});
     if (!privacyConfigurationReady()) return NextResponse.json({error:"La raccolta candidature non è ancora attiva: informativa privacy non completata."},{status:503});
     const body = await request.json();
     const parsed = schema.safeParse(body);
@@ -56,7 +58,7 @@ export async function POST(request: NextRequest) {
     recentUrl.searchParams.set("created_at","gt."+new Date(Date.now()-10*60*1000).toISOString());
     recentUrl.searchParams.set("limit","1");
     const headers = {apikey:key,authorization:"Bearer "+key};
-    const recent = await fetch(recentUrl,{headers,cache:"no-store"});
+    const recent = await fetch(recentUrl,{headers,cache:"no-store",signal:AbortSignal.timeout(7000)});
     if (!recent.ok) throw new Error("Impossibile verificare il limite di invio.");
     if ((await recent.json() as unknown[]).length) return NextResponse.json({error:"Hai già inviato una candidatura con questa email. Attendi qualche minuto prima di riprovare."},{status:429});
 
@@ -71,10 +73,11 @@ export async function POST(request: NextRequest) {
         note_licenza:data.note_licenza || null,dichiara_titolo_dati:true,consente_contatto:true
       }),
       cache:"no-store",
+      signal:AbortSignal.timeout(10000),
     });
     if (!insert.ok) throw new Error("Invio non riuscito: database "+insert.status);
     return NextResponse.json({ok:true},{status:201});
-  } catch (error) {
-    return NextResponse.json({error:error instanceof Error?error.message:"Errore interno."},{status:500});
+  } catch {
+    return NextResponse.json({error:"Invio temporaneamente non disponibile. Riprova più tardi."},{status:503});
   }
 }
