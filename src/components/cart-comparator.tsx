@@ -128,7 +128,7 @@ function coherentProduct(query: string, offer: Offer, requested: QuantityRequest
   if (!product) return false;
   const queryTokens = normalizeText(query).split(" ").filter(t => t.length > 1 && !STOP_WORDS.has(t) && !/^\d/.test(t));
   const offerTokens = new Set(normalizeText(product + " " + category).split(" "));
-  if (!queryTokens.length || !queryTokens.some(token => offerTokens.has(token))) return false;
+  if (!queryTokens.length || !queryTokens.every(token => offerTokens.has(token))) return false;
   const unwanted = [...IRRELEVANT_CONTEXT].some(token => offerTokens.has(token) && !queryTokens.includes(token));
   if (unwanted) return false;
   const pack = parsePack(offer);
@@ -161,8 +161,7 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
   const addItem = () => {
     const name = draft.trim();
     if (!name) return;
-    const parsed = parseRequest(quantity);
-    setItems(old => [...old, { id: Date.now() + Math.random(), name, quantity: quantity.trim() || "1" }]);
+      setItems(old => [...old, { id: Date.now() + Math.random(), name, quantity: quantity.trim() || "1" }]);
     setDraft(""); setQuantity("1"); resetResults();
   };
   const removeItem = (id: number) => { setItems(old => old.filter(item => item.id !== id)); resetResults(); };
