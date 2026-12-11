@@ -26,6 +26,25 @@ Nel progetto Supabase `cetoufgylarhsvjbmbxb`:
 
 Non inserire il Client Secret nel repository GitHub o nel codice del browser.
 
+## 2-bis. Collega i due progetti Supabase nel Worker
+
+Samuel usa due progetti separati, che non vanno confusi:
+
+- **Account, Auth, Finanze e Coinquilini:** `cetoufgylarhsvjbmbxb`
+- **Catalogo universitario, quiz e flashcard:** `eivmktaoxyynjhhwmeri`
+
+Il progetto universitario verifica i token sul progetto Auth tramite `samuel-session-check`; non deve emettere una seconda identità.
+
+Nel Worker Cloudflare `fudget`, configura le variabili:
+
+- `NEXT_PUBLIC_SAMUEL_AUTH_SUPABASE_URL` = `https://cetoufgylarhsvjbmbxb.supabase.co`
+- `NEXT_PUBLIC_SAMUEL_AUTH_SUPABASE_ANON_KEY` = publishable key del progetto Auth (quella pubblica già usata dal codice)
+- `SAMUEL_AUTH_SUPABASE_URL` = `https://cetoufgylarhsvjbmbxb.supabase.co`
+- `SAMUEL_AUTH_SUPABASE_SERVICE_ROLE_KEY` = service-role/secret key del progetto Auth, solo come secret server-side
+
+Non impostare queste variabili con URL o chiavi del progetto universitario. Non mettere mai una service-role/secret key in una variabile `NEXT_PUBLIC_`.
+
+
 ## 3. Configura gli indirizzi di ritorno
 
 In **Authentication → URL Configuration** imposta:
