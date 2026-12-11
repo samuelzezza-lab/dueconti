@@ -46,3 +46,65 @@
 .explanation{margin-top:14px;padding:13px;border-radius:10px;background:#f2f7ff;color:#294a76;font-size:11px;line-height:1.6}.explanation p{margin:5px 0 0;color:#647894}
 .resultCard{text-align:center;padding:34px 26px}.resultIcon{width:48px;height:48px;display:grid;place-items:center;margin:0 auto 13px;border-radius:50%;background:#e5f5ec;color:#21834c;font-size:22px;font-weight:900}.resultCard>p:first-of-type{color:#7e8fa7;font-size:9px;font-weight:850;letter-spacing:.13em}.resultCard h2{margin:9px 0;color:#172744;font-size:25px}.resultBar{max-width:380px;margin:18px auto}.resultSubject{color:#7b8ba2;font-size:11px}.retryButton{margin-top:12px;border:0;background:transparent;color:#2458a4;font-size:11px;font-weight:800}
 @media(max-width:650px){.page{padding:14px 0 60px}.hero{padding:26px 21px 22px;border-radius:16px}.hero h1{font-size:35px}.hero>p{font-size:11px}.stats{gap:9px;margin-top:18px}.stats span{font-size:9px}.stats b{font-size:13px}.stats i{height:12px}.finder,.quizCard,.resultCard{padding:18px;margin-top:14px;border-radius:15px}.finderTitle{align-items:flex-start;margin-bottom:18px}.finderTitle h2{font-size:17px}.finderTitle p{font-size:10px}.searchBox{height:50px}.searchBox input{font-size:12px}.filters{gap:8px}.filters select{font-size:11px;padding:0 8px}.selectedSubject{align-items:flex-start;gap:9px;padding:11px}.selectedSubject b{font-size:12px}.selectedSubject>button{padding-top:10px}.quizCard h2{font-size:17px;margin:19px 0 14px}.answers button{font-size:11px;padding:11px}.resultCard h2{font-size:22px}}
+
+
+/* Modalità esame: occupa tutto lo schermo e concentra l'attenzione sulla prova */
+.fullscreen{position:fixed;inset:0;z-index:10000;overflow-y:auto;overscroll-behavior:contain;background:#f2f5fa;padding:clamp(14px,3vw,38px);display:flex;justify-content:center;align-items:flex-start}
+.examShell{width:min(100%,1080px);min-height:calc(100vh - clamp(28px,6vw,76px));margin:auto;background:#fff;border:1px solid #dfe6f0;border-radius:22px;box-shadow:0 24px 80px #10264b1c;padding:clamp(18px,3.2vw,42px);display:flex;flex-direction:column}
+.examHeader{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-bottom:22px;border-bottom:1px solid #e8edf4}
+.examHeader>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.examBrand{font-size:10px;font-weight:900;letter-spacing:.15em;color:#285b9e}
+.examBrand i{font-style:normal;color:#8da6c7}
+.examHeader strong{font-size:14px;color:#1c2d49;overflow-wrap:anywhere}
+.examHeader>button{flex:none;border:1px solid #dfe6f0;border-radius:9px;padding:9px 13px;background:#fff;color:#5d6e85;font-size:11px;font-weight:750}
+.examMeta{display:flex;justify-content:space-between;gap:12px;margin-top:30px;color:#61738d;font-size:10px;font-weight:850;letter-spacing:.08em}
+.examMeta i{font-style:normal;color:#a6b3c4;margin:0 5px}
+.examShell .progressTrack{height:7px;margin-top:12px}
+.examQuestion{width:min(100%,820px);margin:clamp(28px,6vh,68px) auto 38px;flex:1}
+.questionNumber{display:inline-flex;padding:7px 10px;border-radius:7px;background:#edf4ff;color:#285b9e;font-size:10px;font-weight:900;letter-spacing:.1em}
+.examQuestion h2{margin:22px 0 14px;color:#152743;font-size:clamp(22px,3vw,34px);line-height:1.42;letter-spacing:-.7px}
+.examInstruction{margin:0 0 26px;color:#8491a4;font-size:12px;line-height:1.6}
+.examShell .answers{gap:13px}
+.examShell .answers button{align-items:center;min-height:66px;padding:16px 18px;border:1.5px solid #dfe6f0;border-radius:13px;font-size:14px;line-height:1.55;transition:border-color .15s,background .15s,transform .15s}
+.examShell .answers button:hover{border-color:#9bb8df;background:#f8fbff}
+.examShell .answers button>span{width:32px;height:32px;border-radius:9px;background:#edf2f8;color:#49627f;font-size:12px}
+.examShell .answers button.chosen{border-color:#2865b1;background:#edf5ff;color:#173e70;box-shadow:0 0 0 3px #2865b112}
+.examShell .answers button.chosen>span{background:#245da5;color:#fff}
+.examShell .answers button>b{margin-left:auto;color:#245da5;font-size:17px}
+.examFooter{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-top:20px;border-top:1px solid #e8edf4;color:#8491a4;font-size:11px}
+.examFooter .startButton{width:auto;min-width:220px;min-height:52px;margin:0;font-size:13px}
+.finalScore{text-align:center;padding:30px 12px 34px;border-bottom:1px solid #e8edf4}
+.finalScore>p{margin:10px 0;color:#7c8ba0;font-size:10px;font-weight:900;letter-spacing:.12em}
+.finalScore h2{margin:4px 0;color:#17345e;font-size:48px;letter-spacing:-2px}
+.finalScore h2 small{font-size:19px;color:#91a0b4;letter-spacing:0}
+.finalScore>strong{color:#315d91;font-size:12px}
+.finalScore .resultBar{max-width:420px;height:9px;margin:16px auto}
+.reviewList{width:min(100%,900px);margin:0 auto;padding:10px 0 28px}
+.reviewItem{padding:24px 0;border-bottom:1px solid #e8edf4}
+.reviewHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#7e8da2;font-size:10px;font-weight:900;letter-spacing:.08em}
+.reviewHeading b{font-size:10px;letter-spacing:0}
+.reviewCorrect{color:#16834f}.reviewWrong{color:#c24a4a}
+.reviewItem h3{margin:13px 0;color:#1b2c49;font-size:16px;line-height:1.55}
+.reviewYourAnswer,.reviewRightAnswer,.reviewExplanation{margin:7px 0;color:#697a91;font-size:12px;line-height:1.65}
+.reviewYourAnswer strong{color:#344a67}.reviewRightAnswer strong{color:#16834f}
+.reviewExplanation{padding:12px 14px;border-radius:9px;background:#f2f6fc;color:#526984}
+.examShell>.retryButton{align-self:center;margin:15px 0 0;padding:12px 18px}
+@media(max-width:650px){
+ .fullscreen{padding:0;background:#fff}
+ .examShell{width:100%;min-height:100dvh;border:0;border-radius:0;box-shadow:none;padding:17px 17px calc(18px + env(safe-area-inset-bottom))}
+ .examHeader{padding-bottom:16px}
+ .examHeader strong{font-size:12px}
+ .examMeta{margin-top:22px;font-size:9px}
+ .examQuestion{margin:34px auto 28px}
+ .examQuestion h2{font-size:22px;line-height:1.42;margin:18px 0 12px}
+ .examInstruction{font-size:11px;margin-bottom:20px}
+ .examShell .answers{gap:10px}
+ .examShell .answers button{min-height:58px;padding:13px;font-size:13px}
+ .examFooter{align-items:stretch;flex-direction:column;gap:10px}
+ .examFooter>span{text-align:center}
+ .examFooter .startButton{width:100%;min-width:0}
+ .finalScore{padding:25px 6px}
+ .finalScore h2{font-size:42px}
+ .reviewItem{padding:20px 0}
+ .reviewItem h3{font-size:14px}
+}
