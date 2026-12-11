@@ -130,7 +130,7 @@ export async function GET(request: NextRequest) {
   const existing = inFlight.get(cacheKey);
   if (existing) {
     const response = await existing;
-    if (response.ok) return new NextResponse(response.body, { status: 200, headers: response.headers });
+    if (response.ok) return response.clone();
     if (stale) return new NextResponse(stale.body, { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=30", "X-Offers-Cache": "STALE" } });
     return new NextResponse(response.body, { status: response.status, headers: response.headers });
   }
