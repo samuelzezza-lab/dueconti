@@ -291,7 +291,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
       try { session = currentSession ? await refreshSamuelSession(currentSession) : null; }
       catch { throw new Error("Sessione scaduta. Accedi di nuovo al tuo account."); }
       if (!session?.access_token) {
-        throw new Error("Per proteggere i quiz da bot e abusi, accedi al tuo account prima di iniziare.");
+        throw new Error("Il catalogo è gratuito, ma per avviare un quiz e salvare i risultati serve un account. Accedi con Google oppure con email e password.");
       }
 
       const activeResponse = await fetch(`${SUPABASE_URL}/functions/v1/university-quiz`, {
