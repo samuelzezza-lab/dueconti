@@ -148,7 +148,7 @@ export function normalizeText(text: string): string {
   return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 }
 const STOP_WORDS = new Set(["di", "da", "del", "della", "dei", "degli", "delle", "per", "con", "senza", "in", "il", "lo", "la", "le", "i", "gli", "un", "una", "uno", "e"]);
-const IRRELEVANT_CONTEXT = new Set(["snack", "merendine", "dolci", "dessert", "caramelle", "cioccolatini", "preparato", "preparati", "preparata", "preparate", "pronto", "pronta", "pronti", "pronte", "omogeneizzato", "omogeneizzati", "pappa", "infanzia", "neonato", "neonati", "baby", "bambino", "bambini"]);
+const IRRELEVANT_CONTEXT = new Set(["snack", "merendine", "dolci", "dessert", "caramelle", "cioccolatini", "cioccolato", "biscotti", "torta", "gelato", "yogurt", "formaggio", "panna", "preparato", "preparati", "preparata", "preparate", "pronto", "pronta", "pronti", "pronte", "piatto", "omogeneizzato", "omogeneizzati", "pappa", "infanzia", "neonato", "neonati", "baby", "bambino", "bambini"]);
 export function coherentProduct(query: string, offer: Offer, requested: QuantityRequest): boolean {
   const product = value(offer, ["name", "product_name", "product", "title", "description"]);
   const category = value(offer, ["category", "category_name", "department", "product_category"]);
