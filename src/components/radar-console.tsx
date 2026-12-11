@@ -27,6 +27,7 @@ async function callRadar(payload: Record<string, unknown>) {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: KEY, Authorization: `Bearer ${KEY}` },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(12000),
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error ?? "Richiesta non riuscita.");
