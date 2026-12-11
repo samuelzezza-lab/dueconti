@@ -159,7 +159,7 @@ export default function FinanceDashboard() {
   }, [monthTransactions]);
   const monthLabel = new Date().toLocaleDateString("it-IT", { month: "long", year: "numeric" });
 
-  function signOut() { void signOutSamuel(session).finally(() => { setSession(null); setAccounts([]); setSelectedId(""); setTransactions([]); }); }
+  function signOut() { if (busy) return; setBusy(true); void signOutSamuel(session).finally(() => { setSession(null); setAccounts([]); setSelectedId(""); setTransactions([]); setBusy(false); }); }
 
   async function saveTransaction(event: FormEvent) {
     event.preventDefault();
