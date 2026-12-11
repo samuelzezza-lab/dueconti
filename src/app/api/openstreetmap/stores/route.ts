@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
   const city = (params.get("city") ?? "").trim().slice(0, 100);
   const rawLatitude = params.get("latitude");
   const rawLongitude = params.get("longitude");
-  if (rawLatitude === null || rawLongitude === null) return jsonError("Seleziona un comune con posizione valida.", 400);
+  if (rawLatitude === null || rawLongitude === null || !rawLatitude.trim() || !rawLongitude.trim()) return jsonError("Seleziona un comune con posizione valida.", 400);
   const latitude = Number(rawLatitude);
   const longitude = Number(rawLongitude);
   const radiusKm = Number(params.get("radius_km") ?? "5");
