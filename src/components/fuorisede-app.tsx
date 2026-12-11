@@ -81,7 +81,7 @@ export default function FuorisedeApp() {
         const currentGuest = signedIn ? null : (guest ?? startGuestSession());
         if (currentGuest) setGuestExpiresAt(currentGuest.expiresAt);
         setPathway(target.pathway);
-        localStorage.setItem(PATHWAY_KEY, target.pathway);
+        try { localStorage.setItem(PATHWAY_KEY, target.pathway); } catch {}
         setVisitedSections(items => items.includes(target.key) ? items : [...items, target.key]);
         if (target.requiresAccount && !signedIn) setLockedSection(target.key);
         else setActive(target.key);
@@ -340,7 +340,7 @@ export default function FuorisedeApp() {
         <h2 id="samuel-locked-title" style={{fontSize:26,lineHeight:1.15,color:"#172744",margin:"0 28px 10px 0"}}>{lockedSection === "Finanze" ? "Per gestire le tue finanze serve un account" : "Per entrare nell’area coinquilini serve un account"}</h2>
         <p style={{fontSize:14,lineHeight:1.65,color:"#596b83",margin:"0 0 16px"}}>{lockedSection === "Finanze" ? "L’account protegge e sincronizza entrate, spese, budget e obiettivi personali. Puoi ritrovare i tuoi dati anche cambiando dispositivo." : "L’account identifica ogni partecipante e protegge spese, ricevute, quote e saldi condivisi con gli altri coinquilini."}</p>
         <div style={{padding:13,marginBottom:17,borderRadius:12,background:"#f2f6fb",color:"#425875",fontSize:12,lineHeight:1.55}}>La modalità ospite resta gratuita per le aree disponibili senza registrazione. Per questa funzione è necessario accedere con Google oppure con email e password.</div>
-        <AuthPanel compact onAuthenticated={() => { const destination = lockedSection; setLockedSection(null); if (destination) { setSectionHistory(previous => [...previous, active]); setActive(destination); } }} />
+        <AuthPanel compact onAuthenticated={() => { const destination = lockedSection; setLockedSection(null); if (destination) { setSectionHistory(previous => [...previous, active]); setVisitedSections(items => items.includes(destination) ? items : [...items, destination]); setActive(destination); } }} />
         <button type="button" onClick={() => setLockedSection(null)} style={{display:"block",width:"100%",marginTop:12,padding:12,border:"1px solid #d8e2ee",borderRadius:10,background:"#fff",color:"#31547d",fontWeight:800,cursor:"pointer"}}>Continua come ospite nelle aree gratuite</button>
       </section>
     </div>}
