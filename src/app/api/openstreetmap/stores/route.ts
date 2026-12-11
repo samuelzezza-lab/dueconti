@@ -29,7 +29,7 @@ export async function GET(request: NextRequest) {
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
     return jsonError("Le coordinate del comune non sono disponibili. Selezionalo di nuovo dall'elenco.", 400);
   }
-  if (!Number.isFinite(radiusKm) || radiusKm < 1 || radiusKm > 15) return jsonError("Il raggio della mappa deve essere tra 1 e 15 km.", 400);
+  if (!Number.isFinite(radiusKm) || radiusKm < 1 || radiusKm > 30) return jsonError("Il raggio della mappa deve essere tra 1 e 30 km.", 400);
 
   const radiusMeters = Math.round(radiusKm * 1000);
   const query = `[out:json][timeout:15];(nwr["shop"="supermarket"](around:${radiusMeters},${latitude},${longitude}););out center tags;`;
