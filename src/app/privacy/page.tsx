@@ -9,8 +9,8 @@ export default function PrivacyPage() {
   return (
     <main className="legal-page">
       <div>
-        <p>INFORMAZIONI IMPORTANTI</p>
-        <h1>Privacy e trattamento dei dati</h1>
+        <p>INFORMAZIONI SUL TRATTAMENTO DEI DATI</p>
+        <h1>Privacy e trattamento dei dati</h1><p><strong>Titolare del trattamento:</strong> Samuel Zezza, ideatore e gestore del progetto Samuel. Il recapito diretto per le richieste privacy deve essere pubblicato prima dell'apertura definitiva del servizio.</p>
         <p>
           Samuel non è una demo priva di salvataggio: alcune funzioni raccolgono e
           conservano dati nel cloud per permettere l'accesso e la sincronizzazione
@@ -97,7 +97,7 @@ export default function PrivacyPage() {
           contrattuali e i trasferimenti eventualmente applicabili.
         </p>
 
-        <h2>Finalità</h2>
+        <h2>Pubblicità e tecnologie di tracciamento</h2><p>Al momento della verifica del codice non risultano integrati tag pubblicitari AdSense né script pubblicitari di Google. Se la pubblicità verrà attivata, questa informativa sarà aggiornata prima della pubblicazione degli annunci per descrivere cookie, identificatori, dati trattati dai partner pubblicitari, finalità e modalità di scelta. Per il traffico nello Spazio economico europeo, nel Regno Unito e in Svizzera sarà configurata una CMP certificata da Google e integrata con il Transparency and Consent Framework di IAB, secondo i requisiti applicabili. Non verranno attivati tag pubblicitari prima della configurazione del consenso.</p><h2>Diritti delle persone interessate</h2><p>Nei casi previsti dalla normativa puoi chiedere accesso, rettifica, cancellazione, limitazione, opposizione e portabilità dei dati, oltre a revocare un consenso quando il trattamento si basa su di esso. Puoi inoltre proporre reclamo al <a href="https://www.garanteprivacy.it/" target="_blank" rel="noreferrer">Garante per la protezione dei dati personali</a>. Le modalità operative e il recapito del titolare devono essere completati prima del lancio.</p><h2>Finalità</h2>
         <p>
           I dati sono utilizzati per fornire le funzioni richieste, mantenere
           sincronizzati i contenuti condivisi, calcolare spese e saldi, gestire
@@ -113,11 +113,9 @@ export default function PrivacyPage() {
           modalità per esercitare i diritti previsti dalla normativa.
         </p>
 
-        <h2>Contatti</h2>
+        <h2>Contatti del titolare</h2>
         <p>
-          Il riferimento del titolare e il canale dedicato alle richieste sulla
-          privacy non sono ancora pubblicati. Questa è una voce da completare
-          prima di aprire il servizio al pubblico.
+          Il titolare del trattamento è Samuel Zezza. L'indirizzo email dedicato e gli eventuali recapiti postali non sono ancora stati forniti e non vengono inventati. Questa informativa resta quindi da completare prima dell'attivazione di strumenti pubblicitari e della richiesta di approvazione AdSense.
         </p>
       </div>
     </main>
