@@ -102,7 +102,29 @@ export default function FuorisedeApp() {
       { icon: "€", title: "Finanze", subtitle: "Budget personale e condiviso", detail: "Gestisci entrate, spese, obiettivi e bilanci insieme alle persone che scegli.", key: "Finanze" },
     ];
 
-  if (!ready) return <main className="social-app hub-app future-app" />;
+  if (!ready) return <main className="social-app hub-app future-app">
+    <div className="future-home">
+      <section className="future-hero">
+        <div className="future-hero-copy">
+          <div className="future-kicker">SAMUEL · STRUMENTI PER LA VITA QUOTIDIANA</div>
+          <h1>La vita costa.<br/><em>Organizzarla</em> dovrebbe essere semplice.</h1>
+          <p>Samuel riunisce strumenti pratici per confrontare la spesa, organizzare la casa e gestire meglio le spese quotidiane. Un progetto indipendente ideato da Samuel Zezza.</p>
+          <div className="future-hero-actions">
+            <a href="/guide">Leggi le guide pratiche <span>↗</span></a>
+            <a className="future-secondary" href="/chi-siamo">Scopri il progetto</a>
+          </div>
+        </div>
+      </section>
+      <section className="future-purpose">
+        <div><div className="future-kicker">IL NOSTRO OBIETTIVO</div><h2>Meno caos.<br/><em>Più controllo.</em></h2></div>
+        <div className="future-purpose-copy"><p>Ogni giorno prendiamo piccole decisioni che, messe insieme, pesano: dove conviene fare la spesa, come dividere le attività di casa e come organizzare il budget.</p><p>Samuel nasce per rendere queste attività più semplici, con strumenti chiari e contenuti che indicano fonti e limiti delle informazioni.</p></div>
+      </section>
+      <footer className="future-footer">
+        <div className="future-footer-brand"><b>samuel<span>.</span></b><p>Strumenti concreti per vivere meglio il quotidiano.</p></div>
+        <div className="future-footer-links"><a href="/chi-siamo">Chi siamo</a><a href="/guide">Guide e consigli</a><a href="/fonti">Fonti e metodo</a><a href="/privacy">Privacy</a><a href="/termini">Termini</a></div>
+      </footer>
+    </div>
+  </main>;
   if (!pathway) return <main className="social-app hub-app future-app pathway-page">
     <header className="social-topbar future-topbar"><a className="social-brand" href="#home"><span className="brand-symbol">S</span><span>samuel<span className="brand-period">.</span></span></a><span className="future-top-note">Un progetto per la vita reale</span></header>
     <section className="pathway-choice">
