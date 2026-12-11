@@ -43,8 +43,8 @@ async function bodyExceedsLimit(request: NextRequest, maxBytes: number) {
 
 async function rateLimitApi(request: NextRequest) {
   if (process.env.NODE_ENV !== "production") return null;
-  const base = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const base = process.env.SAMUEL_AUTH_SUPABASE_URL || "https://cetoufgylarhsvjbmbxb.supabase.co";
+  const key = process.env.SAMUEL_AUTH_SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!base || !key) return NextResponse.json({ error: "Servizio temporaneamente non disponibile." }, { status: 503, headers: { "Cache-Control": "no-store" } });
 
   const ip = request.headers.get("cf-connecting-ip") || request.headers.get("x-real-ip");
