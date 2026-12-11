@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import {EditorialHeader,EditorialFooter} from "@/components/editorial-navigation";
 
 export const metadata: Metadata = {
   title: "Privacy e trattamento dei dati",
@@ -7,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <main className="legal-page">
+    <main className="legal-page"><EditorialHeader fallbackHref="/" />
       <div>
         <p>INFORMAZIONI SUL TRATTAMENTO DEI DATI</p>
         <h1>Privacy e trattamento dei dati</h1><p>Ultimo aggiornamento: 11 dicembre 2026.</p><p><strong>Titolare del trattamento:</strong> Samuel Zezza, ideatore e gestore del progetto Samuel. Il recapito diretto per le richieste privacy deve essere pubblicato prima dell'apertura definitiva del servizio.</p>
@@ -118,7 +119,7 @@ export default function PrivacyPage() {
         <p>
           Il titolare del trattamento è Samuel Zezza. L'indirizzo email dedicato e gli eventuali recapiti postali non sono ancora stati forniti e non vengono inventati. Questa informativa resta quindi da completare prima dell'attivazione di strumenti pubblicitari e della richiesta di approvazione AdSense.
         </p>
-      </div>
+      </div><EditorialFooter />
     </main>
   );
 }
