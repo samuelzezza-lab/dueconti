@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { clearGuestSession } from "@/lib/guest-session";
 import {
   completeSamuelAuthRedirect,
   sendPasswordReset,
@@ -29,12 +30,18 @@ export default function AuthPanel({ onAuthenticated, compact = false }: {
     let active = true;
     void isGoogleProviderEnabled().then(enabled => { if (active) setGoogleEnabled(enabled); }).catch(() => { if (active) setGoogleEnabled(false); });
     void completeSamuelAuthRedirect().then(session => {
-      if (active && session) onAuthenticated(session);
+      if (active && session) acceptAuthenticated(session);
     }).catch(e => {
       if (active) setError(e instanceof Error ? e.message : "Accesso Google non riuscito.");
     });
     return () => { active = false; };
   }, [onAuthenticated]);
+
+  const acceptAuthenticated = (session: SamuelSession) => {
+    clearGuestSession();
+    window.dispatchEvent(new Event("samuel:authenticated"));
+    onAuthenticated(session);
+  };
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -48,10 +55,10 @@ export default function AuthPanel({ onAuthenticated, compact = false }: {
       } else if (mode === "signup") {
         if (password.length < 10) throw new Error("La password deve contenere almeno 10 caratteri.");
         const result = await signUpWithEmail(email, password, displayName);
-        if (result.session) onAuthenticated(result.session);
+        if (result.session) acceptAuthenticated(result.session);
         else setNotice("Account creato. Controlla la tua casella email e conferma l'indirizzo prima di accedere.");
       } else {
-        onAuthenticated(await signInWithEmail(email, password));
+        acceptAuthenticated(await signInWithEmail(email, password));
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Non riesco a completare l'operazione.");
