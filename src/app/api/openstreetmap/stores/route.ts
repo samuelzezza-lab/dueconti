@@ -21,8 +21,11 @@ export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
   const chain = (params.get("chain") ?? "").trim().slice(0, 80);
   const city = (params.get("city") ?? "").trim().slice(0, 100);
-  const latitude = Number(params.get("latitude"));
-  const longitude = Number(params.get("longitude"));
+  const rawLatitude = params.get("latitude");
+  const rawLongitude = params.get("longitude");
+  if (rawLatitude === null || rawLongitude === null) return jsonError("Seleziona un comune con posizione valida.", 400);
+  const latitude = Number(rawLatitude);
+  const longitude = Number(rawLongitude);
   const radiusKm = Number(params.get("radius_km") ?? "5");
 
   if (!chain || !city) return jsonError("Seleziona un'insegna e un comune.", 400);
