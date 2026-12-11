@@ -1060,3 +1060,61 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
 .limitOffer>span b{color:#1f55a5;font-size:18px}
 .limitOffer small{color:#8995a8;font-size:10px;line-height:1.6}
 @media(max-width:650px){.legal-page>div{width:calc(100% - 36px);padding:38px 0 60px}.legal-page h1{font-size:34px}.legal-page h2{margin-top:28px;font-size:18px}.legal-page p,.legal-page li{font-size:14px}.limitBanner{padding:18px}}
+
+
+/* Advertising slots: reserve their geometry and isolate repaint/layout work.
+   Creative updates and transitions must never reflow the page around the slot. */
+.ad-slot,
+.ad-banner-slot,
+.advertising-slot {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  contain: layout paint style;
+  flex: none;
+}
+.ad-slot--leaderboard,
+.ad-banner-slot--leaderboard,
+.advertising-slot--leaderboard {
+  min-height: 90px;
+}
+.ad-slot--mobile-banner,
+.ad-banner-slot--mobile,
+.advertising-slot--mobile {
+  min-height: 50px;
+}
+.ad-slot iframe,
+.ad-banner-slot iframe,
+.advertising-slot iframe,
+.ad-slot ins,
+.ad-banner-slot ins,
+.advertising-slot ins {
+  display: block;
+  max-width: 100%;
+  border: 0;
+}
+.ad-slot__creative,
+.ad-banner-slot__creative,
+.advertising-slot__creative {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+@media (max-width: 650px) {
+  .ad-slot--leaderboard,
+  .ad-banner-slot--leaderboard,
+  .advertising-slot--leaderboard {
+    min-height: 50px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-slot *,
+  .ad-banner-slot *,
+  .advertising-slot * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
