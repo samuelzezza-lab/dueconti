@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import { usernameAuth } from "@/lib/samuel-username-auth";
+import AuthPanel from "@/components/auth-panel";
 
 const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://cetoufgylarhsvjbmbxb.supabase.co";
 const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
@@ -326,27 +327,7 @@ export default function FinanceDashboard() {
   }
 
   if (!authReady) return <section className="finance-shell"><div className="finance-loading">Caricamento Samuel Finance…</div></section>;
-  if (!session) return <section className="finance-shell">
-    <div className="finance-auth-card">
-      <div className="finance-kicker">SAMUEL / FINANCE</div>
-      <h1>Le tue finanze,<br /><em>finalmente in ordine.</em></h1>
-      <p>Accedi per creare il tuo bilancio personale e condividere un bilancio con la famiglia o i coinquilini. I dati restano sincronizzati tra i dispositivi.</p>
-      {recoverMode ? <form onSubmit={submitRecovery} className="finance-form">
-        <label>Nickname<input value={displayName} onChange={e => setDisplayName(e.target.value)} minLength={3} maxLength={24} required autoComplete="username" placeholder="Il tuo nickname" /></label>
-        <label>Codice di recupero<input value={recoveryInput} onChange={e => setRecoveryInput(e.target.value)} minLength={40} maxLength={48} required autoComplete="off" placeholder="Incolla il codice di 40 caratteri" /></label>
-        <label>Nuova password<input type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={10} required autoComplete="new-password" placeholder="Almeno 10 caratteri" /></label>
-        <button className="finance-primary" disabled={busy}>{busy ? "Attendi…" : "Reimposta password"}</button>
-      </form> : <form onSubmit={submitAuth} className="finance-form">
-        <label>Nickname<input value={displayName} onChange={e => setDisplayName(e.target.value)} minLength={3} maxLength={24} required autoComplete="username" placeholder="Es. samuele_20" /></label>
-        <label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={authMode === "signup" ? 10 : 1} required autoComplete={authMode === "signup" ? "new-password" : "current-password"} placeholder={authMode === "signup" ? "Almeno 10 caratteri" : "La tua password"} /></label>
-        <button className="finance-primary" disabled={busy}>{busy ? "Attendi…" : authMode === "signup" ? "Crea account" : "Accedi"}</button>
-      </form>}
-      <button className="finance-link-button" onClick={() => { setRecoverMode(!recoverMode); setError(""); setNotice(""); }}>{recoverMode ? "Torna all'accesso" : "Hai dimenticato la password? Usa il codice di recupero"}</button>
-      {!recoverMode && <button className="finance-link-button" onClick={() => { setAuthMode(authMode === "login" ? "signup" : "login"); setError(""); setNotice(""); }}>{authMode === "login" ? "Non hai un account? Registrati" : "Hai già un account? Accedi"}</button>}
-      <p className="finance-auth-help">Nessuna email richiesta. Al momento della registrazione riceverai un codice di recupero: conservalo, perché serve se dimentichi la password.</p>
-      {error && <p className="finance-error">{error}</p>}{notice && <p className="finance-notice">{notice}</p>}
-    </div>
-  </section>;
+  if (!session) return <section className="finance-shell"><AuthPanel onAuthenticated={setSession} /></section>;
 
   const tabs: { id: Tab; label: string }[] = [{ id: "overview", label: "Panoramica" }, { id: "movements", label: "Movimenti" }, { id: "budget", label: "Budget" }, { id: "analysis", label: "Analisi" }, { id: "goals", label: "Obiettivi" }, { id: "recurring", label: "Ricorrenze" }];
 
