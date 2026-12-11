@@ -60,14 +60,33 @@ export default function PrivacyPage() {
           autorizzi la geolocalizzazione del browser.
         </p>
 
+        <h2>Ricerca offerte e punti vendita</h2>
+        <p>
+          Quando scegli un comune e cerchi un prodotto, Samuel tratta il nome
+          del comune, le coordinate geografiche associate al comune selezionato
+          e il testo della ricerca per individuare offerte nella zona. Se non
+          sono disponibili offerte nel comune, la funzione può cercare offerte
+          nei punti vendita più vicini e mostrare la località di provenienza.
+          Le coordinate del comune selezionato non equivalgono alla posizione
+          GPS in tempo reale del dispositivo.
+        </p>
+        <p>
+          Per recuperare le offerte viene interrogato il servizio esterno
+          Prezzi in Vista. Se chiedi di visualizzare i punti vendita di
+          un'insegna, la richiesta viene inoltrata a Google Places. Aprendo un
+          risultato su Google Maps si applicano anche le condizioni e
+          l'informativa privacy di Google.
+        </p>
+
         <h2>Fornitori e servizi esterni</h2>
         <p>
           L'applicazione utilizza Cloudflare per la distribuzione del sito e
           Supabase per alcune funzioni di autenticazione, database e
           archiviazione. In base alla funzione utilizzata possono intervenire
           anche servizi esterni per mappe, ricerca di luoghi, ricette e lettura
-          automatica degli scontrini. I fornitori effettivamente coinvolti e i
-          relativi ruoli devono essere descritti nell'informativa definitiva.
+          automatica degli scontrini. I fornitori e i relativi ruoli devono
+          essere riportati nell'informativa definitiva con le informazioni
+          contrattuali e i trasferimenti eventualmente applicabili.
         </p>
 
         <h2>Finalità</h2>
