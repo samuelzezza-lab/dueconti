@@ -1,0 +1,77 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+  completeSamuelAuthRedirect,
+  sendPasswordReset,
+  signInWithEmail,
+  signInWithGoogle,
+  signUpWithEmail,
+  type SamuelSession,
+} from "@/lib/samuel-auth";
+
+export default function AuthPanel({ onAuthenticated, compact = false }: {
+  onAuthenticated: (session: SamuelSession) => void;
+  compact?: boolean;
+}) {
+  const [mode, setMode] = useState<"login" | "signup" | "recovery">("login");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [displayName, setDisplayName] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    void completeSamuelAuthRedirect().then(session => {
+      if (active && session) onAuthenticated(session);
+    }).catch(e => {
+      if (active) setError(e instanceof Error ? e.message : "Accesso Google non riuscito.");
+    });
+    return () => { active = false; };
+  }, [onAuthenticated]);
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setBusy(true); setError(""); setNotice("");
+    try {
+      if (mode === "recovery") {
+        await sendPasswordReset(email);
+        setNotice("Se l'indirizzo è registrato, riceverai un'email con il link per reimpostare la password.");
+      } else if (mode === "signup") {
+        if (password.length < 8) throw new Error("La password deve contenere almeno 8 caratteri.");
+        const result = await signUpWithEmail(email, password, displayName);
+        if (result.session) onAuthenticated(result.session);
+        else setNotice("Account creato. Controlla la tua casella email e conferma l'indirizzo prima di accedere.");
+      } else {
+        onAuthenticated(await signInWithEmail(email, password));
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Non riesco a completare l'operazione.");
+    } finally { setBusy(false); }
+  };
+
+  return <section className={"samuel-auth-card" + (compact ? " samuel-auth-compact" : "")}>
+    <div className="samuel-auth-kicker">SAMUEL / ACCOUNT</div>
+    <h2>{mode === "signup" ? "Crea il tuo account." : mode === "recovery" ? "Recupera l'accesso." : "Bentornato."}</h2>
+    <p>{mode === "signup" ? "Un account unico per usare tutte le aree di Samuel." : mode === "recovery" ? "Ti invieremo un link sicuro per scegliere una nuova password." : "Accedi per ritrovare le tue informazioni su tutti i dispositivi."}</p>
+    {mode !== "recovery" && <button type="button" className="samuel-google-button" onClick={() => { setError(""); void signInWithGoogle().catch(e => setError(e instanceof Error ? e.message : "Accesso Google non riuscito.")); }}>
+      <span className="samuel-google-mark">G</span> Continua con Google
+    </button>}
+    {mode !== "recovery" && <div className="samuel-auth-divider"><span>oppure con email</span></div>}
+    <form onSubmit={submit} className="samuel-auth-form">
+      {mode === "signup" && <label>Nome visualizzato<input value={displayName} onChange={e => setDisplayName(e.target.value)} minLength={2} maxLength={60} autoComplete="name" required placeholder="Come vuoi essere chiamato"/></label>}
+      <label>Email<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required placeholder="nome@esempio.it"/></label>
+      {mode !== "recovery" && <label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={mode === "signup" ? 8 : 1} autoComplete={mode === "signup" ? "new-password" : "current-password"} required placeholder={mode === "signup" ? "Almeno 8 caratteri" : "La tua password"}/></label>}
+      <button className="samuel-auth-submit" disabled={busy}>{busy ? "Attendi…" : mode === "signup" ? "Crea account" : mode === "recovery" ? "Invia link di recupero" : "Accedi"}</button>
+    </form>
+    {error && <p className="samuel-auth-error" role="alert">{error}</p>}
+    {notice && <p className="samuel-auth-notice" role="status">{notice}</p>}
+    <div className="samuel-auth-links">
+      {mode === "login" && <><button type="button" onClick={() => { setMode("signup"); setError(""); setNotice(""); }}>Crea un account</button><button type="button" onClick={() => { setMode("recovery"); setError(""); setNotice(""); }}>Password dimenticata?</button></>}
+      {mode !== "login" && <button type="button" onClick={() => { setMode("login"); setError(""); setNotice(""); }}>Hai già un account? Accedi</button>}
+    </div>
+    <small>La password è gestita da Supabase Auth e non viene salvata in chiaro da Samuel.</small>
+  </section>;
+}
