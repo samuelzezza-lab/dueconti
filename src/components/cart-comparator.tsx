@@ -49,7 +49,7 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
         }
         const fetchOffers = async (sort: "unit_price" | "price") => {
           params.set("sort", sort);
-          const response = await fetch(`/api/prezzi-vista/offers?${params.toString()}`, { headers: { Accept: "application/json" } });
+          const response = await fetch(`/api/prezzi-vista/offers?${params.toString()}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(20000) });
           const raw = await response.text();
           let payload: unknown;
           try { payload = raw ? JSON.parse(raw) as unknown : {}; }
