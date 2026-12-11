@@ -38,7 +38,15 @@ In **Authentication → URL Configuration** imposta:
 
 La registrazione email, la conferma e il recupero password tornano all'Area utente. Il codice gestisce sia il ritorno OAuth PKCE sia i link email con token hash.
 
-## 4. Verifica finale
+## 4. Email in produzione e protezione password
+
+- In Supabase configura un provider SMTP personalizzato e verifica il dominio mittente (SPF/DKIM) prima di aprire le registrazioni al pubblico. Il servizio email predefinito è pensato per test e ha limiti di invio.
+- Mantieni attiva la conferma dell'indirizzo email.
+- Il sito richiede password di almeno 10 caratteri. Il controllo viene applicato anche dal flusso di registrazione del sito.
+- La protezione contro password già compromesse tramite HaveIBeenPwned è una funzione Supabase disponibile sui piani Pro e superiori: se il progetto è sul piano Free, l'avviso del Security Advisor non può essere eliminato da una modifica al codice.
+
+
+## 5. Verifica finale
 
 1. Apri `https://prezzospesa.it/area-utente`.
 2. Verifica che il pulsante Google sia attivo.
