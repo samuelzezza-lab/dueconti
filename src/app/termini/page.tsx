@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {EditorialHeader,EditorialFooter} from "@/components/editorial-navigation";
-import {EditorialHeader,EditorialFooter} from "@/components/editorial-navigation";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
