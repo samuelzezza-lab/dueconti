@@ -128,6 +128,7 @@ export async function updateSamuelPassword(session: SamuelSession, password: str
   // Global logout revokes all refreshable sessions, including other devices.
   await authRequest("logout?scope=global", undefined, "POST", session.access_token);
   localStorage.removeItem(SAMUEL_SESSION_KEY);
+  notifySamuelSessionChange();
 }
 
 export async function updateSamuelProfile(session: SamuelSession, displayName: string) {
