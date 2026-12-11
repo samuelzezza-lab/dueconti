@@ -33,6 +33,14 @@ export default function FuorisedeApp() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(PATHWAY_KEY);
+      const requestedSection = new URLSearchParams(window.location.search).get("section");
+      if (requestedSection === "Finanze") {
+        setPathway(saved === "student" ? "student" : "daily");
+        setActive("Finanze");
+      } else if (requestedSection === "Coinquilini") {
+        setPathway("student");
+        setActive("Casa e coinquilini");
+      }
       const savedCity = localStorage.getItem("samuel-city-v1");
       const savedCoordinates = localStorage.getItem("samuel-city-coordinates-v1");
       if (saved === "daily" || saved === "student") setPathway(saved);
