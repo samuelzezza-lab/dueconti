@@ -450,7 +450,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
             </button>
           )}
           {showLimitBanner && selectedSubject && (
-            <div className={styles.limitBanner} role="dialog" aria-modal="true" aria-labelledby="quiz-limit-title">
+            <div className={styles.limitBanner} role="alert" aria-labelledby="quiz-limit-title">
               <div className={styles.limitIcon}>⏱</div>
               <p className={styles.limitEyebrow}>LIMITE GRATUITO RAGGIUNTO</p>
               <h2 id="quiz-limit-title">Hai completato i 5 quiz gratuiti di {selectedSubject.nome}.</h2>
