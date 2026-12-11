@@ -167,7 +167,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
               if (!getOffers(sourcePayload).length) sourcePayload = nearbyPayload;
             }
           }
-        } catch (nearbyError) {
+        } catch {
         }
       }
       setFallbackZone(nearbyLabel);
