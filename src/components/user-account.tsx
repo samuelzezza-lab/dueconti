@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import AuthPanel from "@/components/auth-panel";
 import {
   readSamuelSession,
@@ -18,6 +18,7 @@ export default function UserAccount() {
   const [newPassword, setNewPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const actionLock = useRef(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [recoveryMode, setRecoveryMode] = useState(false);
@@ -55,20 +56,22 @@ export default function UserAccount() {
 
   const saveProfile = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!session) return;
+    if (!session || actionLock.current) return;
+    actionLock.current = true;
     setBusy(true); setError(""); setNotice("");
     try {
       const updated = await updateSamuelProfile(session, name);
       acceptSession(updated);
       setNotice("Profilo aggiornato.");
     } catch (e) { setError(e instanceof Error ? e.message : "Non riesco ad aggiornare il profilo."); }
-    finally { setBusy(false); }
+    finally { actionLock.current = false; setBusy(false); }
   };
 
   const deleteAccount = async () => {
-    if (!session || deleting || busy) return;
+    if (!session || deleting || busy || actionLock.current) return;
     const confirmed = window.confirm("Vuoi eliminare definitivamente il tuo account e i dati personali? I dati creati da te nelle case condivise saranno eliminati; se sei proprietario, la gestione passerà a un altro membro. L'operazione non può essere annullata.");
     if (!confirmed) return;
+    actionLock.current = true;
     setDeleting(true); setError(""); setNotice("");
     try {
       const response = await fetch("/api/account/delete", {
@@ -85,13 +88,14 @@ export default function UserAccount() {
       window.location.assign("/?accountDeleted=1");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Non riesco a eliminare l'account. Riprova.");
-    } finally { setDeleting(false); }
+    } finally { actionLock.current = false; setDeleting(false); }
   };
 
   const savePassword = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!session) return;
+    if (!session || actionLock.current) return;
     if (newPassword.length < 8) { setError("La password deve contenere almeno 8 caratteri."); return; }
+    actionLock.current = true;
     setBusy(true); setError(""); setNotice("");
     try {
       await updateSamuelPassword(session, newPassword);
@@ -101,11 +105,11 @@ export default function UserAccount() {
       window.history.replaceState({}, "", "/area-utente");
       setNotice("Password aggiornata. Per sicurezza abbiamo chiuso le sessioni attive: accedi di nuovo con la nuova password.");
     } catch (e) { setError(e instanceof Error ? e.message : "Non riesco ad aggiornare la password."); }
-    finally { setBusy(false); }
+    finally { actionLock.current = false; setBusy(false); }
   };
 
   if (!ready) return <main className="samuel-account-page"><header className="samuel-account-topbar"><a href="/">samuel<span>.</span></a><a href="/">Torna a Samuel</a></header><div className="samuel-account-loading">Prepariamo il tuo spazio personale…</div></main>;
-  if (!session) return <main className="samuel-account-page"><header className="samuel-account-topbar"><a href="/">samuel<span>.</span></a><a href="/">Torna a Samuel</a></header>{offline && <div className="samuel-account-offline" role="status"><b>Connessione assente</b><span>Per accedere al tuo account serve una connessione internet. Riprova quando torni online.</span></div>}<div className="samuel-account-auth-layout"><div className="samuel-account-intro"><span>IL TUO SPAZIO PERSONALE</span><h1>La tua vita,<br/><em>più semplice.</em></h1><p>Un unico accesso per le tue aree personali. Le tue attività, sempre organizzate.</p></div><AuthPanel onAuthenticated={acceptSession}/></div><div className="samuel-account-trust"><span>01 · UN SOLO ACCOUNT</span><span>02 · DATI PERSONALI PROTETTI</span><span>03 · ACCESSO SU OGNI DISPOSITIVO</span></div></main>;
+  if (!session) return <main className="samuel-account-page"><header className="samuel-account-topbar"><a href="/">samuel<span>.</span></a><a href="/">Torna a Samuel</a></header>{offline && <div className="samuel-account-offline" role="status"><b>Connessione assente</b><span>Per accedere al tuo account serve una connessione internet. Riprova quando torni online.</span></div>}{notice && <p className="samuel-auth-notice" role="status">{notice}</p>}{error && <p className="samuel-auth-error" role="alert">{error}</p>}<div className="samuel-account-auth-layout"><div className="samuel-account-intro"><span>IL TUO SPAZIO PERSONALE</span><h1>La tua vita,<br/><em>più semplice.</em></h1><p>Un unico accesso per le tue aree personali. Le tue attività, sempre organizzate.</p></div><AuthPanel onAuthenticated={acceptSession}/></div><div className="samuel-account-trust"><span>01 · UN SOLO ACCOUNT</span><span>02 · DATI PERSONALI PROTETTI</span><span>03 · ACCESSO SU OGNI DISPOSITIVO</span></div></main>;
 
   return <main className="samuel-account-page">
     <header className="samuel-account-topbar"><a href="/">samuel<span>.</span></a><a href="/">Torna a Samuel</a></header>
@@ -119,7 +123,7 @@ export default function UserAccount() {
     <section className="samuel-account-card"><div className="samuel-auth-kicker">SICUREZZA</div><h2>{recoveryMode ? "Scegli una nuova password" : "Cambia password"}</h2><form className="samuel-auth-form" onSubmit={savePassword}><label>Nuova password<input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)} minLength={8} required autoComplete="new-password" placeholder="Almeno 8 caratteri"/></label><button className="samuel-auth-submit" disabled={busy}>Aggiorna password</button></form></section>
     {error && <p className="samuel-auth-error" role="alert">{error}</p>}
     {notice && <p className="samuel-auth-notice" role="status">{notice}</p>}
-    <button className="samuel-account-signout" disabled={busy || deleting} onClick={() => { void signOutSamuel(session).then(() => { setSession(null); setName(""); }); }}>Esci dal tuo account</button>
+    <button className="samuel-account-signout" disabled={busy || deleting} onClick={async () => { if (actionLock.current) return; actionLock.current = true; setBusy(true); try { await signOutSamuel(session); setSession(null); setName(""); } finally { actionLock.current = false; setBusy(false); } }}>Esci dal tuo account</button>
     <section className="samuel-account-card" style={{ border: "1px solid #b91c1c" }}>
       <div className="samuel-auth-kicker">PRIVACY E DATI PERSONALI</div>
       <h2>Elimina il tuo account</h2>
