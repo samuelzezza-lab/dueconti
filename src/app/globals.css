@@ -839,7 +839,9 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
   .samuel-mobile-bottom-nav button span { font-size:19px; line-height:1.15; }
   .samuel-mobile-bottom-nav button b { font-size:10px; font-weight:750; }
   .samuel-mobile-bottom-nav button.current { color:#2d216b; background:#f0eef9; }
-  .future-app, .future-mode-active { min-height:100dvh; }
+  .social-app, .hub-app, .future-app, .future-mode-active, .editorial-page, .pathway-page,
+  .spesa-pro, .cucina-pro, .samuel-account-page { min-height:100dvh; }
+  img, iframe, video, svg { max-width:100%; }
   .future-topbar {
     min-height:58px; height:auto; padding:max(7px,env(safe-area-inset-top)) 12px 7px;
     gap:8px; position:sticky; top:0; z-index:80; background:#fff;
