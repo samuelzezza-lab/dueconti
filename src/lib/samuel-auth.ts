@@ -129,6 +129,8 @@ export async function signInWithGoogle() {
 
 export async function completeSamuelAuthRedirect(): Promise<SamuelSession | null> {
   const current = new URL(window.location.href);
+  const oauthError = current.searchParams.get("error_description") || current.searchParams.get("error");
+  if (oauthError) throw new Error(decodeURIComponent(oauthError.replace(/\\+/g, " ")));
   const code = current.searchParams.get("code");
   if (code) {
     const verifier = localStorage.getItem(PKCE_KEY);
