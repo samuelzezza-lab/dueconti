@@ -25,14 +25,19 @@ export async function GET(request:NextRequest) {
   url.searchParams.set("offset",String(offset));
   if(commodity!=="all")url.searchParams.set("commodity","eq."+commodity);
   if(priceType!=="all")url.searchParams.set("tipo_prezzo","eq."+priceType);
-  const response=await fetch(url,{
-    headers:{apikey:key,authorization:"Bearer "+key,prefer:"count=exact"},
-    next:{revalidate:900},
-  });
-  if(!response.ok)return NextResponse.json({error:"Impossibile leggere le offerte ARERA ("+response.status+")."},{status:502});
-  const range=response.headers.get("content-range")||"";
-  const totalPart=range.split("/")[1];
-  const total=totalPart&&totalPart!=="*"?Number(totalPart):offset+(await response.clone().json() as unknown[]).length;
-  const offers=await response.json();
-  return NextResponse.json({offers,total,offset,limit},{headers:{"Cache-Control":"public, max-age=60, stale-while-revalidate=300"}});
+  try {
+    const response=await fetch(url,{
+      headers:{apikey:key,authorization:"Bearer "+key,prefer:"count=exact"},
+      next:{revalidate:900},
+      signal:AbortSignal.timeout(10000),
+    });
+    if(!response.ok)return NextResponse.json({error:"Feed energia temporaneamente non disponibile."},{status:502});
+    const range=response.headers.get("content-range")||"";
+    const totalPart=range.split("/")[1];
+    const offers=await response.json() as unknown[];
+    const total=totalPart&&totalPart!=="*"?Number(totalPart):offset+offers.length;
+    return NextResponse.json({offers,total,offset,limit},{headers:{"Cache-Control":"public, max-age=60, stale-while-revalidate=300"}});
+  } catch {
+    return NextResponse.json({error:"Feed energia temporaneamente non raggiungibile."},{status:503});
+  }
 }
