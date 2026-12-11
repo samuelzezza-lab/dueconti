@@ -64,7 +64,7 @@ async function receiptImage(file:File):Promise<File>{
 }
 async function prepareOCRImage(file:File):Promise<File>{try{const bitmap=await createImageBitmap(file);const scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext("2d");if(!ctx){bitmap.close();return file;}ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/jpeg",.88));return blob?new File([blob],"receipt-ocr.jpg",{type:"image/jpeg"}):file;}catch{return file;}}
 
-export default function HouseBudget(){
+export default function HouseBudget({ active = true }: { active?: boolean }){
  const [session,setSession]=useState<Session|null>(null);
  const [authReady,setAuthReady]=useState(false);
  const [displayName,setDisplayName]=useState("");
@@ -119,7 +119,19 @@ export default function HouseBudget(){
   window.addEventListener("storage",onStorage);
   return()=>{window.removeEventListener("samuel:session-changed",syncSession);window.removeEventListener("storage",onStorage);};
  },[]);
- useEffect(()=>{if(!session)return;let alive=true;const load=async()=>{try{await loadData(session);}catch(e){if(alive)setError(e instanceof Error?e.message:"Errore di sincronizzazione.");}};void load();const timer=window.setInterval(()=>{if(alive)void load();},10000);return()=>{alive=false;window.clearInterval(timer);};},[session,loadData]);
+ useEffect(()=>{
+  if(!active||!session)return;
+  let cancelled=false;
+  let timer:ReturnType<typeof window.setTimeout>|undefined;
+  const load=async()=>{
+   try{await loadData(session);}catch(e){if(!cancelled)setError(e instanceof Error?e.message:"Errore di sincronizzazione.");}
+   if(!cancelled&&document.visibilityState==="visible")timer=window.setTimeout(load,30000);
+  };
+  const onVisibility=()=>{if(document.visibilityState==="visible"&&!cancelled){if(timer)window.clearTimeout(timer);void load();}else if(timer){window.clearTimeout(timer);timer=undefined;}};
+  void load();
+  document.addEventListener("visibilitychange",onVisibility);
+  return()=>{cancelled=true;if(timer)window.clearTimeout(timer);document.removeEventListener("visibilitychange",onVisibility);};
+ },[active,session,loadData]);
 
  const balances=useMemo(()=>{
   const map=new Map<string,number>();members.forEach(m=>map.set(m.user_id,0));
