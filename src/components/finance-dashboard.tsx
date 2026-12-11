@@ -37,6 +37,8 @@ const categories = ["Casa", "Alimentari", "Trasporti", "Università", "Salute", 
 
 export default function FinanceDashboard() {
   const [session, setSession] = useState<Session | null>(null);
+  const [showDemoAuth, setShowDemoAuth] = useState(false);
+  const [demoTab, setDemoTab] = useState<"overview" | "movements" | "budget">("overview");
   const [authReady, setAuthReady] = useState(false);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [selectedId, setSelectedId] = useState("");
@@ -295,7 +297,25 @@ export default function FinanceDashboard() {
   }
 
   if (!authReady) return <section className="finance-shell"><div className="finance-loading">Caricamento Samuel Finance…</div></section>;
-  if (!session) return <section className="finance-shell"><AuthPanel onAuthenticated={setSession} /></section>;
+
+  if (!session) return <section className="finance-shell">
+    <header className="finance-header"><div><div className="finance-kicker">SAMUEL / FINANCE · DEMO</div><h1>Le tue finanze, <em>sotto controllo.</em></h1><p>Esplora un esempio completo prima di creare il tuo spazio personale.</p></div></header>
+    <div className="finance-account-bar"><strong>Anteprima interattiva · dati dimostrativi</strong><span>Questi importi non sono dati reali.</span></div>
+    <nav className="finance-tabs" aria-label="Anteprima finanze">
+      <button className={demoTab === "overview" ? "active" : ""} onClick={() => setDemoTab("overview")}>Panoramica</button>
+      <button className={demoTab === "movements" ? "active" : ""} onClick={() => setDemoTab("movements")}>Movimenti</button>
+      <button className={demoTab === "budget" ? "active" : ""} onClick={() => setDemoTab("budget")}>Budget</button>
+    </nav>
+    {demoTab === "overview" && <div className="finance-view">
+      <div className="finance-stat-grid"><article><span>Saldo disponibile</span><b className="positive">€ 1.245,80</b></article><article><span>Entrate del mese</span><b className="positive">€ 1.450,00</b></article><article><span>Uscite del mese</span><b>€ 684,20</b></article></div>
+      <article className="finance-card"><div className="finance-card-head"><div><span>IL TUO MESE</span><h2>Budget utilizzato</h2></div><b>68%</b></div><div className="finance-budget-values"><b>€ 684,20</b><span>su € 1.000,00</span></div><div className="finance-progress finance-progress-large"><i style={{width:"68%"}} /></div><p className="finance-muted">Ti restano € 315,80 per il resto del mese.</p></article>
+      <article className="finance-card"><div className="finance-card-head"><div><span>OBIETTIVO</span><h2>Fondo emergenze</h2></div><b>62%</b></div><div className="finance-budget-values"><b>€ 620,00</b><span>di € 1.000,00</span></div><div className="finance-progress"><i style={{width:"62%"}} /></div></article>
+    </div>}
+    {demoTab === "movements" && <article className="finance-card"><div className="finance-card-head"><div><span>ULTIMI MOVIMENTI · ESEMPIO</span><h2>Entrate e uscite</h2></div></div><div className="finance-transaction-list">{[["Affitto","Casa","− € 420,00"],["Spesa settimanale","Alimentari","− € 48,60"],["Stipendio part-time","Lavoro","+ € 950,00"],["Abbonamento trasporti","Trasporti","− € 22,00"]].map((item) => <div className="finance-transaction" key={item[0]}><div className="expense-dot">€</div><div className="finance-transaction-main"><b>{item[0]}</b><span>{item[1]} · esempio</span></div><strong>{item[2]}</strong></div>)}</div></article>}
+    {demoTab === "budget" && <div className="finance-view finance-content-grid"><article className="finance-card"><div className="finance-card-head"><div><span>PIANIFICAZIONE · ESEMPIO</span><h2>Limite mensile</h2></div></div><div className="finance-budget-values"><b>€ 1.000,00</b><span>budget impostato</span></div><div className="finance-progress finance-progress-large"><i style={{width:"68%"}} /></div><p className="finance-muted">€ 684,20 utilizzati · € 315,80 disponibili.</p></article><article className="finance-card"><div className="finance-card-head"><div><span>RISPARMIO</span><h2>Obiettivi personali</h2></div></div><p className="finance-muted">Crea traguardi, aggiungi risparmi e segui i progressi nel tempo.</p></article></div>}
+    <div className="finance-inline-panel"><h2>Pronto a gestire i tuoi soldi?</h2><p>Accedi per registrare i tuoi movimenti, creare budget e obiettivi e sincronizzare i dati in modo privato.</p><button className="finance-primary" onClick={() => setShowDemoAuth(true)}>Accedi e crea il tuo spazio</button></div>
+    {showDemoAuth && <div className="finance-card"><button className="finance-link-button" onClick={() => setShowDemoAuth(false)}>← Torna all'anteprima</button><AuthPanel onAuthenticated={setSession} /></div>}
+  </section>;
 
   const tabs: { id: Tab; label: string }[] = [{ id: "overview", label: "Panoramica" }, { id: "movements", label: "Movimenti" }, { id: "budget", label: "Budget" }, { id: "analysis", label: "Analisi" }, { id: "goals", label: "Obiettivi" }, { id: "recurring", label: "Ricorrenze" }];
 
