@@ -34,7 +34,7 @@ export default function BackButton() {
     previousPath.current = pathname;
   }, [pathname]);
 
-  if (pathname === "/" || ["/chi-siamo", "/privacy", "/termini", "/security"].includes(pathname) || pathname.startsWith("/quiz-universitari/")) return null;
+  if (pathname === "/" || ["/chi-siamo", "/fonti", "/privacy", "/termini", "/security"].includes(pathname) || pathname === "/guide" || pathname.startsWith("/guide/") || pathname.startsWith("/quiz-universitari/")) return null;
 
   const goBack = () => {
     if (canGoBack && window.history.length > 1) {
