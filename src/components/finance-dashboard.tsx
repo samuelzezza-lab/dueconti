@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import AuthPanel from "@/components/auth-panel";
-import { signOutSamuel } from "@/lib/samuel-auth";
+import { readSamuelSession, refreshSamuelSession, signOutSamuel, type SamuelSession } from "@/lib/samuel-auth";
 import { parseEuroAmount } from "@/lib/parse-euro-amount";
 
 const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://cetoufgylarhsvjbmbxb.supabase.co";
 const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
 const SESSION_KEY = "fuorisede-auth-v1";
-type Session = { access_token: string; refresh_token: string; expires_at: number; user: { id: string; email?: string } };
+type Session = SamuelSession;
 type Account = { id: string; name: string; account_type: "personal" | "shared"; owner_user_id: string | null; household_id: string | null; opening_balance: number; households?: { name: string } };
 type Transaction = { id: string; account_id: string; transaction_type: "income" | "expense"; amount: number; category: string; description: string; occurred_on: string; notes?: string | null };
 type Budget = { id: string; period_start: string; category: string | null; limit_amount: number };
@@ -17,12 +17,6 @@ type Goal = { id: string; title: string; target_amount: number; saved_amount: nu
 type Recurring = { id: string; transaction_type: "income" | "expense"; description: string; category: string; amount: number; frequency: "weekly" | "monthly" | "yearly"; next_due_on: string; active: boolean };
 type Tab = "overview" | "movements" | "budget" | "analysis" | "goals" | "recurring";
 
-async function authRequest(path: string, body: unknown) {
-  const response = await fetch(SB_URL + "/auth/v1/" + path, { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY }, body: JSON.stringify(body) });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.msg || data.message || data.error_description || "Accesso non riuscito.");
-  return data;
-}
 async function api<T = any>(path: string, session: Session, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
   headers.set("apikey", SB_KEY);
@@ -87,18 +81,15 @@ export default function FinanceDashboard() {
   const [recDate, setRecDate] = useState(today());
 
   const refreshSession = useCallback(async (current: Session) => {
-    if (current.expires_at > Date.now() / 1000 + 60) return current;
-    const data = await authRequest("token?grant_type=refresh_token", { refresh_token: current.refresh_token });
-    const next: Session = { access_token: data.access_token, refresh_token: data.refresh_token, expires_at: Math.floor(Date.now() / 1000) + (data.expires_in || 3600), user: data.user || current.user };
-    localStorage.setItem(SESSION_KEY, JSON.stringify(next));
+    const next = await refreshSamuelSession(current);
     setSession(next);
     return next;
   }, []);
 
   useEffect(() => {
     try {
-      const raw = localStorage.getItem(SESSION_KEY);
-      if (raw) setSession(JSON.parse(raw) as Session);
+      const saved = readSamuelSession();
+      if (saved) setSession(saved);
     } catch { localStorage.removeItem(SESSION_KEY); }
     setAuthReady(true);
   }, []);
