@@ -7,7 +7,6 @@ type UsernameRow = { login_email: string; auth_user_id: string; recovery_code_ha
 const allowedOrigins = new Set([
   "https://prezzospesa.it",
   "https://www.prezzospesa.it",
-  "http://localhost:3000",
 ]);
 
 const json = (body: unknown, status = 200, origin?: string | null) => {
