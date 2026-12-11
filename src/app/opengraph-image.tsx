@@ -1,7 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
-export const alt = "Fuorisede — La vita fuori casa, più semplice";
+export const alt = "Samuel — Strumenti semplici per la vita di ogni giorno";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -14,14 +13,14 @@ export default function OpenGraphImage() {
           <i style={{ width: 7, height: 32, background: "#e8f5d6", borderRadius: 4 }} />
           <i style={{ width: 7, height: 25, background: "#e8f5d6", borderRadius: 4 }} />
         </span>
-        FUORISEDE<span style={{ color: "#65a56f" }}>.</span>
+        SAMUEL<span style={{ color: "#65a56f" }}>.</span>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        <div style={{ fontSize: 78, fontWeight: 800, lineHeight: 1, letterSpacing: -5 }}>Fuori casa.</div>
-        <div style={{ fontSize: 78, fontWeight: 800, lineHeight: 1, letterSpacing: -5, color: "#28734b" }}>Mai da solo.</div>
-        <div style={{ fontSize: 25, color: "#657369", marginTop: 10 }}>Università · Spesa · Cucina · Casa</div>
+        <div style={{ fontSize: 78, fontWeight: 800, lineHeight: 1, letterSpacing: -5 }}>La vita di ogni giorno.</div>
+        <div style={{ fontSize: 78, fontWeight: 800, lineHeight: 1, letterSpacing: -5, color: "#28734b" }}>Più semplice.</div>
+        <div style={{ fontSize: 25, color: "#657369", marginTop: 10 }}>Spesa · Casa · Studio · Finanze</div>
       </div>
-      <div style={{ fontSize: 17, color: "#718375", letterSpacing: 2 }}>LA VITA FUORI CASA, PIÙ SEMPLICE</div>
+      <div style={{ fontSize: 17, color: "#718375", letterSpacing: 2 }}>STRUMENTI CONCRETI PER LA VITA REALE</div>
     </div>,
     size
   );
