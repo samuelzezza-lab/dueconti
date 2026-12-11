@@ -66,8 +66,10 @@ export default function CartComparator({ city, cityLatitude, cityLongitude, onCi
           }
           return listOf(payload);
         };
-        let offers = await fetchOffers("unit_price");
-        if (!offers.length) offers = await fetchOffers("price");
+        // Il proxy normalizza gli ordinamenti non supportati a "price":
+        // una seconda chiamata identica quando il primo risultato è vuoto
+        // consumava inutilmente il rate limit del provider.
+        const offers = await fetchOffers("price");
         return { item, request, offers: offers.filter(offer => coherentProduct(item.name, offer, request)) };
         }));
         searches.push(...batchResults);
