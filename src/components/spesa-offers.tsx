@@ -133,16 +133,13 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
       const response=await fetch(requestUrl,{headers:{Accept:"application/json"},signal:AbortSignal.timeout(20000)});
       const raw=await response.text();let payload:unknown;
       try{payload=raw?JSON.parse(raw) as unknown:{};}catch{
-        console.error("[Samuel offers] Risposta non JSON dalla route interna",{url:response.url||requestUrl,status:response.status,contentType:response.headers.get("content-type"),responsePreview:raw.slice(0,300)});
         throw new Error("Le offerte non sono disponibili in questo momento.");
       }
       if(!response.ok){
         const body=payload&&typeof payload==="object"?payload as Record<string,unknown>:{};
-        console.error("[Samuel offers] Richiesta offerte non riuscita",{url:response.url||requestUrl,status:response.status,upstreamStatus:body.upstreamStatus});
         throw new Error("Le offerte non sono disponibili in questo momento.");
       }
       if(!response.headers.get("content-type")?.toLowerCase().includes("application/json")){
-        console.error("[Samuel offers] Content-Type inatteso",{url:response.url||requestUrl,status:response.status,contentType:response.headers.get("content-type")});
         throw new Error("Le offerte non sono disponibili in questo momento.");
       }
       let found = getOffers(payload);
@@ -161,7 +158,6 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
           const nearbyRaw = await nearbyResponse.text();
           let nearbyPayload: unknown = null;
           try { nearbyPayload = nearbyRaw ? JSON.parse(nearbyRaw) as unknown : null; }
-          catch { console.warn("[Samuel offers] Risposta non leggibile nella ricerca multi-supermercato", { status: nearbyResponse.status, preview: nearbyRaw.slice(0, 160) }); }
           if (nearbyResponse.ok) {
             const nearbyOffers = getOffers(nearbyPayload);
             if (nearbyOffers.length) {
@@ -172,14 +168,12 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
             }
           }
         } catch (nearbyError) {
-          console.warn("[Samuel offers] Ricerca multi-supermercato non riuscita; mantengo i risultati principali", nearbyError);
         }
       }
       setFallbackZone(nearbyLabel);
       setOffers(found);
       setUpdatedAt(textValue((sourcePayload as Record<string,unknown>)?.updated_at));
     }catch(err){
-      console.error("[Samuel offers] Caricamento non riuscito",err);
       setError(err instanceof Error?err.message:"Non è stato possibile caricare le offerte. Puoi continuare a usare Samuel.");
       setOffers([]);
     }
@@ -210,7 +204,6 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
       const raw=await response.text();
       let data:{stores?:Array<{name:string;address:string;latitude:number;longitude:number;osmUrl:string}>;error?:string}={};
       try{data=raw?JSON.parse(raw) as typeof data:{};}catch{
-        console.warn("[Samuel stores] Risposta non JSON da OpenStreetMap",{status:response.status,preview:raw.slice(0,160)});
         throw new Error("OpenStreetMap non ha restituito una risposta leggibile.");
       }
       if(!response.ok) throw new Error(data.error||"Non riesco a trovare i punti vendita sulla mappa.");
