@@ -13,7 +13,7 @@ export default function Home() {
       <ScrollReveal />
       <header className="samuel-startup-header">
         <a className="samuel-startup-brand" href="#inizio" aria-label="Samuel, home"><span className="samuel-startup-mark">S</span>samuel<span>.</span></a>
-        <a className="samuel-startup-account" href="/area-utente">Accedi <span aria-hidden="true">↗</span></a>
+        <a className="samuel-startup-primary" href="/app?pathway=daily">Inizia gratis <span aria-hidden="true">↗</span></a>
       </header>
       <section className="samuel-startup-hero" id="inizio">
         <div className="samuel-startup-hero-copy">
