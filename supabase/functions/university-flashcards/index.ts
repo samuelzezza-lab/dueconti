@@ -5,7 +5,7 @@ const DATA_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
   ?? (Deno.env.get("SUPABASE_SECRET_KEYS") ? JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!).default : "");
 const AUTH_URL = "https://cetoufgylarhsvjbmbxb.supabase.co";
 const AUTH_PUBLIC_KEY = "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
-const allowedOrigins = new Set(["https://prezzospesa.it", "https://www.prezzospesa.it", "http://localhost:3000"]);
+const allowedOrigins = new Set(["https://prezzospesa.it", "https://www.prezzospesa.it"]);
 
 function reply(data: unknown, status=200, origin="") {
   return new Response(JSON.stringify(data), {status,headers:{
