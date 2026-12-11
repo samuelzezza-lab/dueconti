@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import AuthPanel from "@/components/auth-panel";
-import { signOutSamuel } from "@/lib/samuel-auth";
+import { readSamuelSession, refreshSamuelSession, signOutSamuel, type SamuelSession } from "@/lib/samuel-auth";
 import { localDateISO } from "@/lib/local-date";
 import { parseEuroAmount } from "@/lib/parse-euro-amount";
 
 const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://cetoufgylarhsvjbmbxb.supabase.co";
 const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
 const SESSION_KEY = "fuorisede-auth-v1";
-type Session = { access_token:string; refresh_token:string; expires_at:number; user:{id:string;email?:string} };
+type Session = SamuelSession;
 type Member = { user_id:string; display_name:string; role:string };
 type Household = { id:string; name:string; invite_code:string };
 type Membership = { household_id:string; role:string; display_name:string; households:Household };
@@ -20,12 +20,6 @@ type Settlement = { id:string; from_user:string; to_user:string; amount:number; 
 type ManualExpense = { id:string; description:string; amount:number; paid_by:string; expense_date:string; household_expense_shares:{user_id:string;share_amount:number}[] };
 type OCRWindow = Window & { Tesseract?: { recognize:(image:File,langs:string,options?:{logger?:(m:{status?:string;progress?:number})=>void})=>Promise<{data:{text:string}}> } };
 
-async function authRequest(path:string,body:unknown){
- const r=await fetch(SB_URL+"/auth/v1/"+path,{method:"POST",headers:{"Content-Type":"application/json","apikey":SB_KEY},body:JSON.stringify(body)});
- const d=await r.json().catch(()=>({}));
- if(!r.ok)throw new Error(d.msg||d.message||d.error_description||"Accesso non riuscito.");
- return d;
-}
 async function api(path:string,session:Session,options:RequestInit={}){
  const headers=new Headers(options.headers);
  headers.set("apikey",SB_KEY);headers.set("Authorization","Bearer "+session.access_token);
@@ -74,10 +68,7 @@ export default function HouseBudget(){
  const fileRef=useRef<HTMLInputElement>(null);
 
  const refreshSession=useCallback(async(current:Session)=>{
-  if(current.expires_at>Date.now()/1000+60)return current;
-  const d=await authRequest("token?grant_type=refresh_token",{refresh_token:current.refresh_token});
-  const next:Session={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:Math.floor(Date.now()/1000)+(d.expires_in||3600),user:d.user||current.user};
-  localStorage.setItem(SESSION_KEY,JSON.stringify(next));setSession(next);return next;
+  const next=await refreshSamuelSession(current);setSession(next);return next;
  },[]);
  const loadData=useCallback(async(current:Session)=>{
   const s=await refreshSession(current);
@@ -95,7 +86,7 @@ export default function HouseBudget(){
   if(memberRows.length){setSettlementFrom(memberRows[0].user_id);setSettlementTo(memberRows[1]?.user_id||memberRows[0].user_id);setManualPayer(old=>old||memberRows[0].user_id);setManualAssigned(old=>old.length?old:memberRows.map(x=>x.user_id));}
  },[refreshSession,paidBy]);
 
- useEffect(()=>{try{const raw=localStorage.getItem(SESSION_KEY);if(raw){const parsed=JSON.parse(raw) as Session;setSession(parsed);}}catch{}setAuthReady(true);},[]);
+ useEffect(()=>{const saved=readSamuelSession();if(saved)setSession(saved);setAuthReady(true);},[]);
  useEffect(()=>{if(!session)return;let alive=true;const load=async()=>{try{await loadData(session);}catch(e){if(alive)setError(e instanceof Error?e.message:"Errore di sincronizzazione.");}};void load();const timer=window.setInterval(()=>{if(alive)void load();},10000);return()=>{alive=false;window.clearInterval(timer);};},[session,loadData]);
 
  const balances=useMemo(()=>{
