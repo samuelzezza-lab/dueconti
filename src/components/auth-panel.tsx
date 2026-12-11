@@ -5,6 +5,7 @@ import {
   completeSamuelAuthRedirect,
   sendPasswordReset,
   signInWithEmail,
+  isGoogleProviderEnabled,
   signInWithGoogle,
   signUpWithEmail,
   type SamuelSession,
@@ -21,9 +22,11 @@ export default function AuthPanel({ onAuthenticated, compact = false }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [googleEnabled, setGoogleEnabled] = useState(false);
 
   useEffect(() => {
     let active = true;
+    void isGoogleProviderEnabled().then(enabled => { if (active) setGoogleEnabled(enabled); }).catch(() => { if (active) setGoogleEnabled(false); });
     void completeSamuelAuthRedirect().then(session => {
       if (active && session) onAuthenticated(session);
     }).catch(e => {
@@ -56,9 +59,10 @@ export default function AuthPanel({ onAuthenticated, compact = false }: {
     <div className="samuel-auth-kicker">SAMUEL / ACCOUNT</div>
     <h2>{mode === "signup" ? "Crea il tuo account." : mode === "recovery" ? "Recupera l'accesso." : "Bentornato."}</h2>
     <p>{mode === "signup" ? "Un account unico per usare tutte le aree di Samuel." : mode === "recovery" ? "Ti invieremo un link sicuro per scegliere una nuova password." : "Accedi per ritrovare le tue informazioni su tutti i dispositivi."}</p>
-    {mode !== "recovery" && <button type="button" className="samuel-google-button" onClick={() => { setError(""); void signInWithGoogle().catch(e => setError(e instanceof Error ? e.message : "Accesso Google non riuscito.")); }}>
-      <span className="samuel-google-mark">G</span> Continua con Google
+    {mode !== "recovery" && <button type="button" className="samuel-google-button" disabled={!googleEnabled} onClick={() => { setError(""); void signInWithGoogle().catch(e => setError(e instanceof Error ? e.message : "Accesso Google non riuscito.")); }}>
+      <span className="samuel-google-mark">G</span> {googleEnabled ? "Continua con Google" : "Google in attivazione"}
     </button>}
+    {mode !== "recovery" && !googleEnabled && <p className="samuel-auth-notice">L'accesso Google comparirà qui appena sarà attivato il provider Google nelle impostazioni Supabase. Puoi già usare email e password.</p>}
     {mode !== "recovery" && <div className="samuel-auth-divider"><span>oppure con email</span></div>}
     <form onSubmit={submit} className="samuel-auth-form">
       {mode === "signup" && <label>Nome visualizzato<input value={displayName} onChange={e => setDisplayName(e.target.value)} minLength={2} maxLength={60} autoComplete="name" required placeholder="Come vuoi essere chiamato"/></label>}
