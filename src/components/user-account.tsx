@@ -30,6 +30,20 @@ export default function UserAccount() {
   }, []);
 
   useEffect(() => {
+    const syncSession = () => {
+      const current = readSamuelSession();
+      if (current) acceptSession(current);
+      else { setSession(null); setName(""); }
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === "fuorisede-auth-v1") syncSession();
+    };
+    window.addEventListener("samuel:session-changed", syncSession);
+    window.addEventListener("storage", onStorage);
+    return () => { window.removeEventListener("samuel:session-changed", syncSession); window.removeEventListener("storage", onStorage); };
+  }, [acceptSession]);
+
+  useEffect(() => {
     let active = true;
     const syncNetwork = () => setOffline(!navigator.onLine);
     syncNetwork();
