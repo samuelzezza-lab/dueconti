@@ -4,6 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const OPEN_DATA_PAGE = "https://www.ilportaleofferte.it/portaleOfferte/it/open-data.page";
 const HOST = "www.ilportaleofferte.it";
 const HEADERS = { "User-Agent": "RadarItalia/1.0 (+https://github.com/samuelzezza-lab/dueconti)", Accept: "text/html,application/xml" };
+const timedFetch: typeof fetch = (input, init = {}) => fetch(input, { ...init, signal: AbortSignal.timeout(30000) });
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8" } });
 
 function decodeXml(value: string): string {
@@ -98,7 +99,7 @@ Deno.serve(async(req)=>{
   if(req.method!=="POST")return json({error:"Metodo non consentito"},405);
   const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if(!url||!key)return json({error:"Configurazione backend mancante"},503);
-  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+  const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:timedFetch}});
   try {
     const {data:source,error:sourceError}=await db.from("fonti").select("id,riuso_commerciale,licenza").eq("ente","ARERA / Acquirente Unico").eq("titolo","Portale Offerte — offerte elettricità e gas").single();
     if(sourceError||!source||source.riuso_commerciale!=="consentito"||!String(source.licenza).includes("CC-BY-4.0")) throw new Error("Fonte ARERA non registrata con riuso CC-BY 4.0 autorizzato.");
