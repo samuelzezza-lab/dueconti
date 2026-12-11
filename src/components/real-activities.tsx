@@ -8,7 +8,7 @@ export default function RealActivities({city}:{city:string;lat?:number|null;lon?
  useEffect(()=>{let alive=true;const load=async()=>{setLoading(true);setError("");try{
   const params=new URLSearchParams({select:"id,city,title,summary,category,venue,address,starts_at,price_text,source_name,source_url,image_url",status:"eq.published",starts_at:"gte."+new Date(Date.now()-86400000).toISOString(),order:"starts_at.asc",limit:"100"});
   if(city!=="Italia")params.set("city","eq."+city);
-  const r=await fetch(SB_URL+"/rest/v1/fuorisede_city_events?"+params.toString(),{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
+  const r=await fetch(SB_URL+"/rest/v1/fuorisede_city_events?"+params.toString(),{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY},signal:AbortSignal.timeout(12000)});
   if(!r.ok)throw new Error("Non riesco a caricare gli eventi in questo momento.");
   const data=await r.json() as EventItem[];if(alive)setEvents(data);
  }catch(e){if(alive)setError(e instanceof Error?e.message:"Errore nel caricamento.");}finally{if(alive)setLoading(false);}};
