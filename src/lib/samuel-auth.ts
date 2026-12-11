@@ -1,8 +1,8 @@
 "use client";
 
 export const SAMUEL_SESSION_KEY = "fuorisede-auth-v1";
-const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://cetoufgylarhsvjbmbxb.supabase.co";
-const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
+const SB_URL = process.env.NEXT_PUBLIC_SAMUEL_AUTH_SUPABASE_URL || "https://cetoufgylarhsvjbmbxb.supabase.co";
+const SB_KEY = process.env.NEXT_PUBLIC_SAMUEL_AUTH_SUPABASE_ANON_KEY || "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
 const PKCE_KEY = "samuel-auth-pkce-v1";
 
 function notifySamuelSessionChange() {
