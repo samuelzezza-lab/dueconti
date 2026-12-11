@@ -22,7 +22,7 @@ async function api<T = any>(path: string, session: Session, options: RequestInit
   headers.set("apikey", SB_KEY);
   headers.set("Authorization", "Bearer " + session.access_token);
   if (options.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
-  const response = await fetch(SB_URL + "/rest/v1/" + path, { ...options, headers });
+  const response = await fetch(SB_URL + "/rest/v1/" + path, { ...options, headers, signal: options.signal || AbortSignal.timeout(12000) });
   const raw = await response.text();
   let data: any = null;
   try { data = raw ? JSON.parse(raw) : null; } catch { data = raw; }
