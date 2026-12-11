@@ -1,7 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export const runtime = "edge";
-
 type Place = {
   id?: string;
   displayName?: { text?: string };
