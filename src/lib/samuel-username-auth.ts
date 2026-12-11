@@ -33,6 +33,7 @@ export async function usernameAuth(
       ...(input.recoveryCode ? { recovery_code: input.recoveryCode } : {}),
     }),
     cache: "no-store",
+    signal: AbortSignal.timeout(15000),
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
