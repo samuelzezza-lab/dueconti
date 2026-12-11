@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
     params.append("layer", "city");
     params.append("layer", "locality");
     url.search = params.toString();
-    const response = await fetch(url, { headers: { "User-Agent": "Fuorisede/1.0 (Italian student city finder)", Accept: "application/json" }, next: { revalidate: 86400 } });
+    const response = await fetch(url, { headers: { "User-Agent": "Fuorisede/1.0 (Italian student city finder)", Accept: "application/json" }, next: { revalidate: 86400 }, signal: AbortSignal.timeout(10000) });
     if (!response.ok) throw new Error("Place search unavailable");
     const data = await response.json() as { features?: Array<{ properties?: Record<string, unknown>; geometry?: { coordinates?: number[] } }> };
     const results = (data.features || []).map((feature, index) => {
