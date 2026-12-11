@@ -5,30 +5,32 @@ const DATA_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
   ?? (Deno.env.get("SUPABASE_SECRET_KEYS") ? JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!).default : "");
 const AUTH_URL = "https://cetoufgylarhsvjbmbxb.supabase.co";
 const AUTH_PUBLIC_KEY = "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
+const allowedOrigins = new Set(["https://prezzospesa.it", "https://www.prezzospesa.it", "http://localhost:3000"]);
 
 function reply(data: unknown, status=200, origin="") {
-  const allowed = origin && (/^https:\/\/(?:[a-z0-9-]+\.)*prezzospesa\.it$/i.test(origin) || /^http:\/\/localhost(?::\d+)?$/i.test(origin)) ? origin : "https://prezzospesa.it";
   return new Response(JSON.stringify(data), {status,headers:{
-    "Access-Control-Allow-Origin":allowed,"Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info",
+    ...(origin && allowedOrigins.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
+    "Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info",
     "Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json","Cache-Control":"no-store","Vary":"Origin"
   }});
 }
 async function rpc(name:string,args:Record<string,unknown>) {
   const response=await fetch(`${DATA_URL}/rest/v1/rpc/${name}`,{method:"POST",headers:{
     apikey:DATA_KEY,...(DATA_KEY.startsWith("sb_secret_")?{}:{Authorization:`Bearer ${DATA_KEY}`}),"Content-Type":"application/json"
-  },body:JSON.stringify(args)});
+  },body:JSON.stringify(args),signal:AbortSignal.timeout(15000)});
   const body=await response.text();
   if(!response.ok) throw new Error(`Database request failed (${response.status}): ${body.slice(0,180)}`);
   return body?JSON.parse(body):null;
 }
 Deno.serve(async(req:Request)=>{
   const origin=req.headers.get("origin")||"";
-  if(req.method==="OPTIONS") return new Response("ok",{headers:{"Access-Control-Allow-Origin":origin||"https://prezzospesa.it","Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS"}});
+  if(origin&&!allowedOrigins.has(origin)) return reply({error:"Origine non autorizzata."},403);
+  if(req.method==="OPTIONS") return new Response(null,{status:204,headers:{...(origin?{"Access-Control-Allow-Origin":origin}:{}),"Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"}});
   if(req.method!=="POST") return reply({error:"Metodo non consentito."},405,origin);
   try{
     const auth=(req.headers.get("authorization")||"").replace(/^Bearer\s+/i,"");
     if(!auth||auth.length>8192) return reply({error:"Accedi al tuo account per usare le flashcard."},401,origin);
-    const checked=await fetch(`${AUTH_URL}/auth/v1/user`,{headers:{apikey:AUTH_PUBLIC_KEY,Authorization:`Bearer ${auth}`},cache:"no-store"});
+    const checked=await fetch(`${AUTH_URL}/auth/v1/user`,{headers:{apikey:AUTH_PUBLIC_KEY,Authorization:`Bearer ${auth}`},cache:"no-store",signal:AbortSignal.timeout(10000)});
     if(!checked.ok) return reply({error:"Sessione scaduta. Accedi di nuovo."},401,origin);
     const user=await checked.json();
     if(user?.is_anonymous||(!user?.email_confirmed_at&&!user?.confirmed_at)) return reply({error:"Conferma il tuo indirizzo email prima di studiare."},403,origin);
@@ -38,7 +40,9 @@ Deno.serve(async(req:Request)=>{
       p_bucket:`flashcards-user:${userId}`,p_limit:120,p_window_seconds:600
     });
     if(!requestAllowed) return reply({error:"Hai effettuato troppe operazioni di ripasso. Riprova tra qualche minuto."},429,origin);
-    const body=await req.json().catch(()=>({}));
+    const rawBody=await req.text();
+    if(new TextEncoder().encode(rawBody).byteLength>8192)return reply({error:"Richiesta troppo grande."},413,origin);
+    const body=rawBody?JSON.parse(rawBody):{};
     if(body?.action==="session"){
       const active=await rpc("get_university_active_subject",{p_user_id:userId});
       if(!active?.subject_id) return reply({error:"Seleziona prima una materia nella sezione Quiz universitari.",reason:"no_active_subject"},409,origin);
@@ -53,5 +57,5 @@ Deno.serve(async(req:Request)=>{
       return reply(result,200,origin);
     }
     return reply({error:"Operazione non riconosciuta."},400,origin);
-  }catch(error){console.error("university-flashcards",error);return reply({error:"Non riesco a caricare le flashcard. Riprova."},500,origin);}
+  }catch{console.error("university-flashcards request failed");return reply({error:"Non riesco a caricare le flashcard. Riprova."},503,origin);}
 });
