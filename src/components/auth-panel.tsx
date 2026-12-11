@@ -46,7 +46,7 @@ export default function AuthPanel({ onAuthenticated, compact = false }: {
         await sendPasswordReset(email);
         setNotice("Se l'indirizzo è registrato, riceverai un'email con il link per reimpostare la password.");
       } else if (mode === "signup") {
-        if (password.length < 8) throw new Error("La password deve contenere almeno 8 caratteri.");
+        if (password.length < 10) throw new Error("La password deve contenere almeno 10 caratteri.");
         const result = await signUpWithEmail(email, password, displayName);
         if (result.session) onAuthenticated(result.session);
         else setNotice("Account creato. Controlla la tua casella email e conferma l'indirizzo prima di accedere.");
@@ -70,7 +70,7 @@ export default function AuthPanel({ onAuthenticated, compact = false }: {
     <form onSubmit={submit} className="samuel-auth-form">
       {mode === "signup" && <label>Nome visualizzato<input value={displayName} onChange={e => setDisplayName(e.target.value)} minLength={2} maxLength={60} autoComplete="name" required placeholder="Come vuoi essere chiamato"/></label>}
       <label>Email<input type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" required placeholder="nome@esempio.it"/></label>
-      {mode !== "recovery" && <label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={mode === "signup" ? 8 : 1} autoComplete={mode === "signup" ? "new-password" : "current-password"} required placeholder={mode === "signup" ? "Almeno 8 caratteri" : "La tua password"}/></label>}
+      {mode !== "recovery" && <label>Password<input type="password" value={password} onChange={e => setPassword(e.target.value)} minLength={mode === "signup" ? 10 : 1} autoComplete={mode === "signup" ? "new-password" : "current-password"} required placeholder={mode === "signup" ? "Almeno 10 caratteri" : "La tua password"}/></label>}
       <button className="samuel-auth-submit" disabled={busy}>{busy ? "Attendi…" : mode === "signup" ? "Crea account" : mode === "recovery" ? "Invia link di recupero" : "Accedi"}</button>
     </form>
     {error && <p className="samuel-auth-error" role="alert">{error}</p>}
