@@ -58,15 +58,27 @@ export default function HomeOrganizer() {
   }, []);
 
   useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const saved = JSON.parse(raw) as Access;
-        setAccess(saved);
-        void refresh(saved).catch(() => { sessionStorage.removeItem(STORAGE_KEY); setAccess(null); });
+    let active = true;
+    const restore = async () => {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw) as Access;
+          if (active) setAccess(saved);
+          await refresh(saved);
+        }
+      } catch {
+        sessionStorage.removeItem(STORAGE_KEY);
+        if (active) {
+          setAccess(null);
+          setData(null);
+        }
+      } finally {
+        if (active) setReady(true);
       }
-    } catch { sessionStorage.removeItem(STORAGE_KEY); }
-    setReady(true);
+    };
+    void restore();
+    return () => { active = false; };
   }, [refresh]);
 
   useEffect(() => {
