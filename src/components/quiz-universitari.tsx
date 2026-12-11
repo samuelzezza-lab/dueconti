@@ -212,7 +212,9 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
     setQuizError("");
     try {
       const currentSession = readSamuelSession();
-      const session = currentSession ? await refreshSamuelSession(currentSession) : null;
+      let session = null;
+      try { session = currentSession ? await refreshSamuelSession(currentSession) : null; }
+      catch { throw new Error("Sessione scaduta. Accedi di nuovo al tuo account."); }
       if (!session?.access_token) {
         throw new Error("Per proteggere i quiz da bot e abusi, accedi al tuo account prima di iniziare.");
       }
@@ -399,12 +401,13 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
             </div>
           )}
 
+          {selectedSubject && <p className={styles.helper}>Hai 5 quiz gratuiti ogni 24 ore per questa materia. Accedi per iniziare e salvare i tuoi tentativi.</p>}
           {selectedSubject && (
             <button type="button" className={styles.startButton} onClick={startQuiz} disabled={quizLoading}>
               {quizLoading ? "Preparo le domande…" : "Inizia il quiz · 10 domande"} <span>→</span>
             </button>
           )}
-          {quizError && <p className={styles.error}>{quizError}{/accedi al tuo account/i.test(quizError) && <> <a href="/area-utente">Accedi o crea un account ↗</a></>}</p>}
+          {quizError && <p className={styles.error}>{quizError}{/(account|sessione|conferma)/i.test(quizError) && <> <a href="/area-utente">Apri il tuo account ↗</a></>}</p>}
           {!catalogLoading && !catalogError && !query && !facultyFilter && !yearFilter && !selectedSubject && (
             <p className={styles.helper}>Suggerimento: scrivi anche solo “an” per vedere tutte le materie che iniziano o contengono quelle lettere.</p>
           )}
