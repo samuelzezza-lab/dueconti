@@ -37,19 +37,27 @@ export default function PrivacyPage() {
 
         <h2>Casa e coinquilini</h2>
         <p>
-          Questa funzione utilizza account personali. Può trattare indirizzo
-          email, nome visualizzato, appartenenza al gruppo, spese, scontrini,
-          fotografie degli scontrini, prodotti, importi, quote individuali,
-          pagamenti e informazioni necessarie a calcolare i saldi tra coinquilini.
+          Questa funzione utilizza account personali con nickname e password,
+          senza richiedere un indirizzo email personale. Può trattare il
+          nickname, un identificativo tecnico interno dell'account,
+          l'appartenenza al gruppo, le spese, gli scontrini, le fotografie degli
+          scontrini, i prodotti, gli importi, le quote individuali, i pagamenti
+          e le informazioni necessarie a calcolare i saldi tra coinquilini.
+          Le password sono gestite da Supabase Auth e non vengono salvate in
+          chiaro da Samuel. Il codice di recupero viene conservato soltanto in
+          forma hash.
         </p>
 
         <h2>Samuel Finance</h2>
         <p>
-          Le funzioni finanziarie utilizzano account personali e possono
-          conservare bilanci personali o condivisi, entrate, uscite, categorie,
-          descrizioni, date, note, budget, obiettivi di risparmio e pagamenti
-          ricorrenti. I movimenti sono inseriti manualmente: Samuel non richiede
-          le credenziali di accesso al conto bancario.
+          Le funzioni finanziarie utilizzano lo stesso accesso con nickname e
+          password. Possono conservare bilanci personali o condivisi, entrate,
+          uscite, categorie, descrizioni, date, note, budget, obiettivi di
+          risparmio e pagamenti ricorrenti. I movimenti sono inseriti
+          manualmente: Samuel non richiede le credenziali di accesso al conto
+          bancario. Per recuperare una password dimenticata è necessario il
+          codice di recupero mostrato al momento della registrazione o del
+          precedente recupero.
         </p>
 
         <h2>Dati salvati nel browser e posizione</h2>
