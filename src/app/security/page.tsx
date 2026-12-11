@@ -46,9 +46,11 @@ export default function ProjectStatusPage() {
           dell'utente prima di consentire l'accesso ai contenuti del relativo
           account o gruppo. Per Casa organizzata, invece, l'accesso avviene con
           il codice della casa e la password condivisa scelta dal gruppo. La
-          password viene conservata in forma hash e le tabelle dei dati non
-          sono esposte in lettura diretta al ruolo anonimo: le operazioni
-          passano attraverso funzioni che verificano le credenziali.
+          password viene conservata in forma hash. Le operazioni passano da
+          una Edge Function server-side con limiti ai tentativi; gli RPC che
+          leggono o modificano i dati della casa non sono più invocabili
+          direttamente dal ruolo anonimo. Le tabelle non sono esposte in
+          lettura diretta e ogni operazione verifica codice e password.
         </p>
         <p>
           Il codice e la password di Casa organizzata sono una credenziale
