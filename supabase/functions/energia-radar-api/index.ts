@@ -31,7 +31,9 @@ Deno.serve(async(req)=>{
     if(Number(req.headers.get("content-length")||0)>8192)return reply({error:"Richiesta troppo grande."},413);
     const raw=await req.text();
     if(new TextEncoder().encode(raw).byteLength>8192)return reply({error:"Richiesta troppo grande."},413);
-    const body=JSON.parse(raw);
+    let body: Record<string, unknown>;
+    try { body = JSON.parse(raw); } catch { return reply({error:"Richiesta non valida."},400); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return reply({error:"Richiesta non valida."},400);
     const action=String(body.action??"");
     const token=typeof body.token==="string"?body.token:"";
     const ip=req.headers.get("cf-connecting-ip")??req.headers.get("x-forwarded-for")?.split(",")[0]?.trim()??"unknown";
