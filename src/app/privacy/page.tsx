@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import {EditorialHeader,EditorialFooter} from "@/components/editorial-navigation";
-import {EditorialHeader,EditorialFooter} from "@/components/editorial-navigation";
 
 export const metadata: Metadata = {
   title: "Privacy e trattamento dei dati",
