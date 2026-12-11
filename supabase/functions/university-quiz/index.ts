@@ -67,6 +67,16 @@ Deno.serve(async (req: Request) => {
     });
     if (!authCheck.ok) return response({ error: "Sessione scaduta. Accedi di nuovo al tuo account." }, 401, origin);
     const authUser = await authCheck.json();
+    const sessionCheck = await fetch(`${AUTH_URL}/functions/v1/samuel-session-check`, {
+      method: "POST",
+      headers: { apikey: AUTH_PUBLIC_KEY, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: "{}",
+      cache: "no-store",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!sessionCheck.ok || (await sessionCheck.json().catch(() => ({}))).active !== true) {
+      return response({ error: "Sessione scaduta. Accedi di nuovo al tuo account." }, 401, origin);
+    }
     const userId = String(authUser?.id || "");
     if (authUser?.is_anonymous || (!authUser?.email_confirmed_at && !authUser?.confirmed_at)) {
       return response({ error: "Conferma il tuo indirizzo email prima di iniziare i quiz." }, 403, origin);
