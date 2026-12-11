@@ -237,9 +237,12 @@ export default function FinanceDashboard() {
     if (busy || !session || !selected) return;
     setBusy(true); setError("");
     try {
-      await api("samuel_finance_transactions", session, { method: "POST", body: JSON.stringify({ account_id: selected.id, created_by: session.user.id, transaction_type: item.transaction_type, amount: item.amount, category: item.category, description: item.description, occurred_on: item.next_due_on, notes: "Registrato da movimento ricorrente" }) });
-      await api("samuel_finance_recurring?id=eq." + item.id, session, { method: "PATCH", body: JSON.stringify({ next_due_on: nextDue(item.next_due_on, item.frequency), last_processed_on: item.next_due_on }) });
-      setNotice("Movimento registrato e prossima scadenza aggiornata."); await loadLedger(session, selected.id);
+      const result = await api<{ processed: boolean }>("rpc/samuel_finance_record_recurring", session, {
+        method: "POST",
+        body: JSON.stringify({ p_recurring_id: item.id, p_expected_due_on: item.next_due_on }),
+      });
+      setNotice(result?.processed ? "Movimento registrato e prossima scadenza aggiornata." : "Questa scadenza era già stata registrata.");
+      await loadLedger(session, selected.id);
     } catch (e) { setError(e instanceof Error ? e.message : "Registrazione non riuscita."); }
     finally { setBusy(false); }
   }
@@ -255,11 +258,13 @@ export default function FinanceDashboard() {
     event.preventDefault(); if (busy || !session || groupName.trim().length < 2 || memberName.trim().length < 2) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      const result = await api<any>("rpc/fuorisede_create_household", session, { method: "POST", body: JSON.stringify({ p_name: groupName.trim(), p_display_name: memberName.trim() }) });
+      const result = await api<any>("rpc/samuel_finance_create_shared_household", session, {
+        method: "POST",
+        body: JSON.stringify({ p_name: groupName.trim(), p_display_name: memberName.trim() }),
+      });
       const household = Array.isArray(result) ? result[0] : result;
-      const createdAccount = await api<Account[]>("samuel_finance_accounts?select=*", session, { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ name: groupName.trim() + " · Bilancio", owner_user_id: null, household_id: household.household_id, account_type: "shared", created_by: session.user.id }) });
       setInviteCode(String(household.invite_code)); setGroupName(""); setShowGroup(false); setNotice("Bilancio condiviso creato. Condividi il codice invito con gli altri membri.");
-      await loadAccounts(session); if (createdAccount[0]) setSelectedId(createdAccount[0].id);
+      await loadAccounts(session); if (household.account_id) setSelectedId(String(household.account_id));
     } catch (e) { setError(e instanceof Error ? e.message : "Non riesco a creare il bilancio condiviso."); }
     finally { setBusy(false); }
   }
@@ -267,13 +272,12 @@ export default function FinanceDashboard() {
     event.preventDefault(); if (busy || !session || !inviteCode.trim() || memberName.trim().length < 2) return;
     setBusy(true); setError(""); setNotice("");
     try {
-      const householdId = await api<string>("rpc/fuorisede_join_household", session, { method: "POST", body: JSON.stringify({ p_invite_code: inviteCode.trim(), p_display_name: memberName.trim() }) });
-      let shared = await api<Account[]>("samuel_finance_accounts?select=*&household_id=eq." + householdId, session);
-      if (!shared.length) {
-        await api("samuel_finance_accounts", session, { method: "POST", body: JSON.stringify({ name: "Bilancio condiviso", owner_user_id: null, household_id: householdId, account_type: "shared", created_by: session.user.id }) });
-        shared = await api<Account[]>("samuel_finance_accounts?select=*&household_id=eq." + householdId, session);
-      }
-      setShowJoin(false); setInviteCode(""); setNotice("Sei entrato nel bilancio condiviso."); await loadAccounts(session); if (shared[0]) setSelectedId(shared[0].id);
+      const result = await api<any>("rpc/samuel_finance_join_shared_household", session, {
+        method: "POST",
+        body: JSON.stringify({ p_invite_code: inviteCode.trim(), p_display_name: memberName.trim() }),
+      });
+      const joined = Array.isArray(result) ? result[0] : result;
+      setShowJoin(false); setInviteCode(""); setNotice("Sei entrato nel bilancio condiviso."); await loadAccounts(session); if (joined.account_id) setSelectedId(String(joined.account_id));
     } catch (e) { setError(e instanceof Error ? e.message : "Codice invito non valido o accesso non riuscito."); }
     finally { setBusy(false); }
   }
