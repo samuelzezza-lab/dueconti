@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import AuthPanel from "@/components/auth-panel";
+import { signOutSamuel } from "@/lib/samuel-auth";
 
 const SB_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://cetoufgylarhsvjbmbxb.supabase.co";
 const SB_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_ZB8wJti6f9vNVNjd_j4YHg_mXt6fypP";
@@ -166,7 +167,7 @@ export default function FinanceDashboard() {
   }, [monthTransactions]);
   const monthLabel = new Date().toLocaleDateString("it-IT", { month: "long", year: "numeric" });
 
-  function signOut() { localStorage.removeItem(SESSION_KEY); setSession(null); setAccounts([]); setSelectedId(""); setTransactions([]); }
+  function signOut() { void signOutSamuel(session).finally(() => { setSession(null); setAccounts([]); setSelectedId(""); setTransactions([]); }); }
 
   async function saveTransaction(event: FormEvent) {
     event.preventDefault();
