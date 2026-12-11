@@ -1432,3 +1432,18 @@ body{background:#f5f7fb;color:#10182b;font-family:Inter,ui-sans-serif,system-ui,
 @media(prefers-reduced-motion:reduce){.samuel-startup-page .ss-reveal{opacity:1;transform:none;transition:none}}
 
 .samuel-startup-primary{display:inline-flex;align-items:center;justify-content:center;gap:25px;min-height:50px;padding:0 20px;border-radius:12px;background:var(--ss-blue);color:#fff!important;font-size:14px;font-weight:800;text-decoration:none;box-shadow:0 9px 22px #315bd62b;transition:transform .24s ease,opacity .24s ease,box-shadow .24s ease}
+
+/* Tactile feedback: lightweight opacity/transform only, no layout changes. */
+.samuel-startup-steps .step-icon,.samuel-startup-benefit-grid .benefit-symbol{transition:transform .24s ease}
+@media(hover:hover){
+ .samuel-startup-steps article:hover .step-icon,.samuel-startup-benefit-grid article:hover .benefit-symbol{transform:translateY(-2px) rotate(-4deg)}
+}
+@media(hover:none){
+ .samuel-startup-primary:active,.samuel-startup-account:active,.samuel-startup-student-link:active{opacity:.78}
+ .samuel-startup-steps article:active,.samuel-startup-benefit-grid article:active{transform:translateY(-1px)}
+ .samuel-startup-faq-list summary:active{opacity:.75}
+}
+@media(prefers-reduced-motion:reduce){
+ .samuel-startup-steps .step-icon,.samuel-startup-benefit-grid .benefit-symbol{transition:none}
+ .samuel-startup-steps article:active,.samuel-startup-benefit-grid article:active{transform:none}
+}
