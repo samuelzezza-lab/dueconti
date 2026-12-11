@@ -19,18 +19,10 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // Le API pubbliche di Samuel devono raggiungere le route Next.js:
-  // mai trasformare una chiamata API in un redirect HTML verso la homepage.
-  if (pathname.startsWith("/api/prezzi-vista/")) {
-    return NextResponse.next();
-  }
-
-  if (pathname.startsWith("/api/")) {
-    return new NextResponse("Not found", {
-      status: 404,
-      headers: { "Cache-Control": "no-store" },
-    });
-  }
+  // Le API sono protette nelle rispettive route: le pubbliche validano input e
+  // limiti, quelle amministrative richiedono i rispettivi segreti. Il middleware
+  // non deve bloccarle prima che possano applicare i propri controlli.
+  if (pathname.startsWith("/api/")) return NextResponse.next();
 
   if (isPublicEditorialPath(pathname)) return NextResponse.next();
   return NextResponse.redirect(new URL("/", request.url), 308);
