@@ -527,6 +527,14 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
         </section>
       ) : null}
 
+      {reviewMode && !finished && (
+        <div className={styles.fullscreen}>
+          <section className={styles.examShell}>
+            <p className={styles.helper}>{quizError || "Recupero la correzione dal server…"}</p>
+            {quizError && <button type="button" className={styles.startButton} onClick={backToCatalog}>Torna alle materie <span>→</span></button>}
+          </section>
+        </div>
+      )}
       {examMode && !questions.length && !finished && <div className={styles.fullscreen}><section className={styles.examShell}><p className={styles.helper}>Sto preparando la prova…</p></section></div>}
       {examMode && currentQuestion && !finished && (
         <div className={styles.fullscreen}>
@@ -535,6 +543,7 @@ export default function QuizUniversitari({ examMode = false, reviewMode = false 
               <div><span className={styles.examBrand}>SAMUEL <i>·</i> ESAME</span><strong>{selectedSubject?.nome}</strong></div>
               <button type="button" onClick={backToCatalog}>Esci dal quiz ✕</button>
             </div>
+            {quizError && <div className={styles.error} role="alert"><p>{quizError}</p><button type="button" onClick={() => { setQuizError(""); void markAttemptComplete(answers).catch(error => setQuizError(error instanceof Error ? error.message : "Consegna non riuscita.")); }}>Riprova consegna</button></div>}
             <div className={styles.examMeta}><span>DOMANDA {questionIndex + 1} <i>/</i> {questions.length}</span><span className={secondsLeft <= 60 ? styles.timerWarning : styles.timer}>TEMPO {Math.floor(secondsLeft / 60)}:{String(secondsLeft % 60).padStart(2, "0")}</span></div>
             <div className={styles.progressTrack}><span style={{ width: `${((questionIndex + 1) / questions.length) * 100}%` }} /></div>
             <div className={styles.examQuestion}>
