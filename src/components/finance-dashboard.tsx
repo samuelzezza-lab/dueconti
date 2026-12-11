@@ -178,11 +178,12 @@ export default function FinanceDashboard() {
     setEditingId(item.id); setTransactionType(item.transaction_type); setAmount(String(item.amount)); setCategory(item.category); setDescription(item.description); setOccurredOn(item.occurred_on); setNotes(item.notes || ""); setTab("movements");
   }
   async function deleteGoal(id: string) {
-    if (busy) return;
+    if (busy || !session) return;
+    const currentSession = session;
     setBusy(true); setError("");
     try {
-      await api("samuel_finance_goals?id=eq." + id, session, { method: "DELETE" });
-      if (selected) await loadLedger(session, selected.id);
+      await api("samuel_finance_goals?id=eq." + id, currentSession, { method: "DELETE" });
+      if (selected) await loadLedger(currentSession, selected.id);
     } catch (e) { setError(e instanceof Error ? e.message : "Non riesco a eliminare l'obiettivo."); }
     finally { setBusy(false); }
   }
