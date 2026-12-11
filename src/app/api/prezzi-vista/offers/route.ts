@@ -17,7 +17,7 @@ function getEdgeCache(): EdgeCache | undefined {
 }
 
 function cacheRequest(key: string, variant: "fresh" | "stale") {
-  return new Request(`https://prezzospesa-cache.invalid/api/prezzi-vista/offers/${variant}?${key}`);
+  return new Request(`https://prezzospesa.it/api/prezzi-vista/offers/__edge_cache/${variant}?${key}`);
 }
 
 async function readCache(cache: EdgeCache | undefined, key: string, variant: "fresh" | "stale") {
