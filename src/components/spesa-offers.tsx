@@ -95,7 +95,7 @@ function offerDistanceKm(offer: Offer, latitude: number, longitude: number): num
   if (lat === null || lon === null || lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
   return haversineKm(latitude, longitude, lat, lon);
 }
-function mergeNearbyOffers(primary: Offer[], nearby: Offer[], latitude: number, longitude: number): { offers: Offer[]; label: string } {
+function mergeNearbyOffers(primary: Offer[], nearby: Offer[], latitude: number, longitude: number, radiusKm: string): { offers: Offer[]; label: string } {
   const unique = new Map<string, { offer: Offer; index: number; distance: number | null }>();
   [...primary, ...nearby].forEach((offer, index) => {
     const id = textValue(firstValue(offer, ["id", "offer_id"]));
@@ -111,11 +111,11 @@ function mergeNearbyOffers(primary: Offer[], nearby: Offer[], latitude: number, 
     return a.index - b.index;
   });
   const chains = new Set(merged.map(item => offerStoreName(item.offer)).filter(Boolean).map(normalizeSearch));
-  return { offers: merged.map(item => item.offer), label: "Raggio 5 km · " + (chains.size ? chains.size + " insegne" : "tutte le offerte restituite dal servizio") };
+  return { offers: merged.map(item => item.offer), label: "Raggio " + radiusKm + " km · " + (chains.size ? chains.size + " insegne" : "tutte le offerte restituite dal servizio") };
 }
 export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChange}:{city:string;cityLatitude:number|null;cityLongitude:number|null;onCityChange:(value:string,coordinates:{latitude:number;longitude:number}|null)=>void}) {
   const [query,setQuery]=useState(""); const [submittedQuery,setSubmittedQuery]=useState("");
-  const [sort,setSort]=useState("price");
+  const [sort,setSort]=useState("price"); const [radiusKm,setRadiusKm]=useState("5");
   const [offers,setOffers]=useState<Offer[]>([]); const [loading,setLoading]=useState(false);
   const [error,setError]=useState(""); const [updatedAt,setUpdatedAt]=useState(""); const [fallbackZone,setFallbackZone]=useState("");
   const [cart,setCart]=useState<CartLine[]>([]); const [cartReady,setCartReady]=useState(false); const [showCart,setShowCart]=useState(false);
@@ -125,7 +125,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
     setLoading(true);setError("");
     try{
       const searchCity = city.replace(/\s*\([A-Z]{2}\)\s*$/, "").trim();
-      const params=new URLSearchParams({radius_km:"5",sort,limit:"100"});
+      const params=new URLSearchParams({radius_km:radiusKm,sort,limit:"100"});
       params.set("city",searchCity);
       if(cityLatitude!==null&&cityLongitude!==null){params.set("latitude",String(cityLatitude));params.set("longitude",String(cityLongitude));}
       if(submittedQuery.trim())params.set("query",submittedQuery.trim());
@@ -152,7 +152,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
       if (cityLatitude !== null && cityLongitude !== null) {
         const nearbyParams = new URLSearchParams(params);
         nearbyParams.delete("city");
-        nearbyParams.set("radius_km", "5");
+        nearbyParams.set("radius_km", radiusKm);
         nearbyParams.set("sort", "nearest");
         nearbyParams.set("limit", "100");
         try {
@@ -165,7 +165,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
           if (nearbyResponse.ok) {
             const nearbyOffers = getOffers(nearbyPayload);
             if (nearbyOffers.length) {
-              const merged = mergeNearbyOffers(found, nearbyOffers, cityLatitude, cityLongitude);
+              const merged = mergeNearbyOffers(found, nearbyOffers, cityLatitude, cityLongitude, radiusKm);
               found = merged.offers;
               nearbyLabel = merged.label;
               if (!getOffers(sourcePayload).length) sourcePayload = nearbyPayload;
@@ -184,11 +184,11 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
       setOffers([]);
     }
     finally{setLoading(false);}
-  },[city,cityLatitude,cityLongitude,sort,submittedQuery]);
+  },[city,cityLatitude,cityLongitude,sort,submittedQuery,radiusKm]);
   useEffect(()=>{void search();},[search]);
   useEffect(()=>{window.scrollTo({top:0,behavior:"instant"});},[]);
   const add=(offer:Offer,index:number)=>{
-    const id=textValue(firstValue(offer,["id","offer_id"]))||`offer-${index}-${textValue(firstValue(offer,["name","product_name","title"]))}`;
+    const id=(textValue(firstValue(offer,["id","offer_id"]))||`offer-${index}-${textValue(firstValue(offer,["name","product_name","title"]))}`)+"-"+normalizeSearch(offerStoreName(offer));
     const name=textValue(firstValue(offer,["name","product_name","product","title","description"]))||"Prodotto";
     const store=offerStoreName(offer)||"Negozio";
     const price=numericPrice(firstValue(offer,["price_eur","price","current_price","offer_price"]));
@@ -206,7 +206,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
     try{
       if(cityLatitude===null||cityLongitude===null) throw new Error("Seleziona di nuovo il comune per caricare la mappa OpenStreetMap.");
       const searchCity = city.replace(/\s*\([A-Z]{2}\)\s*$/, "").trim();
-      const response=await fetch("/api/openstreetmap/stores?"+new URLSearchParams({chain,city:searchCity,latitude:String(cityLatitude),longitude:String(cityLongitude),radius_km:"5"}),{headers:{Accept:"application/json"}});
+      const response=await fetch("/api/openstreetmap/stores?"+new URLSearchParams({chain,city:searchCity,latitude:String(cityLatitude),longitude:String(cityLongitude),radius_km:radiusKm}),{headers:{Accept:"application/json"}});
       const raw=await response.text();
       let data:{stores?:Array<{name:string;address:string;latitude:number;longitude:number;osmUrl:string}>;error?:string}={};
       try{data=raw?JSON.parse(raw) as typeof data:{};}catch{
@@ -228,7 +228,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
     <form className="pv-search spesa-search-pro" onSubmit={e=>{e.preventDefault();setSubmittedQuery(query.trim());}}>
       <label className="pv-query"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cerca pasta, latte, caffè, detersivo…" aria-label="Cerca un prodotto"/></label>
       
-      <label className="pv-filter"><small>ORDINA PER</small><select value={sort} onChange={e=>setSort(e.target.value)}><option value="price">Prezzo più basso</option><option value="nearest" disabled={city==="Italia"}>Distanza</option></select></label>
+      <label className="pv-filter mobile-radius-filter"><small>RAGGIO DI RICERCA</small><select value={radiusKm} onChange={e=>setRadiusKm(e.target.value)}><option value="5">Entro 5 km</option><option value="10">Entro 10 km</option><option value="20">Entro 20 km</option><option value="30">Entro 30 km</option></select></label><label className="pv-filter"><small>ORDINA PER</small><select value={sort} onChange={e=>setSort(e.target.value)}><option value="price">Prezzo più basso</option><option value="nearest" disabled={city==="Italia"}>Distanza</option></select></label>
       <button type="submit" disabled={loading}>{loading?"Cerco…":"Cerca offerte"}</button>
     </form>
     <div className="spesa-context"><span>⌖ {fallbackZone ? "Offerte più vicine · " + fallbackZone : city ? "Offerte nella zona di " + city : "Prima scegli il tuo comune"}</span><span>{updatedAt?"Aggiornato: "+updatedAt:"I prezzi possono variare in negozio"}</span></div>
@@ -245,7 +245,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
       const brand=textValue(firstValue(offer,["brand","marca"]));const store=offerStoreName(offer)||"Volantino";
       const price=numericPrice(firstValue(offer,["price_eur","price","current_price","offer_price"]));const old=numericPrice(firstValue(offer,["previous_price_eur","previous_price","old_price","was_price","original_price"]));
       const unit=textValue(firstValue(offer,["unit_price_text","unit_price","price_per_unit"]));const size=textValue(firstValue(offer,["size","pack_size","format","quantity"]));const expiry=textValue(firstValue(offer,["valid_until","end_date","expires_at","validity_end"]));const href=textValue(firstValue(offer,["url","offer_url","page_url","link"]));const image=textValue(firstValue(offer,["image_url"]));const conditions=textValue(firstValue(offer,["conditions"]));
-      return <article className="pv-offer-card spesa-offer-card" key={textValue(firstValue(offer,["id","offer_id"]))||index}><div className="pv-card-top"><span>▣ {store}</span><button type="button" className="spesa-map-trigger" onClick={()=>void openStoreMap(store)}>Vedi su mappa</button><small>OFFERTA</small></div>{image&&<img className="pv-product-image" src={image} alt={name} loading="lazy" />}<h3>{name}</h3>{(brand||size)&&<p className="pv-brand">{[brand,size].filter(Boolean).join(" · ")}</p>}<div className="pv-price-line"><b>{euro(price)}</b>{old!==null&&<del>{euro(old)}</del>}</div>{unit&&<div className="pv-unit">Prezzo unitario: {unit}</div>}{conditions&&<div className="pv-condition">{conditions}</div>}{offer.requires_loyalty_card===true&&<div className="pv-condition">Richiede carta fedeltà</div>}<div className="pv-card-meta">{expiry&&<span>Valida fino al {expiry}</span>}</div></article>;
+      return <article className="pv-offer-card spesa-offer-card" key={(textValue(firstValue(offer,["id","offer_id"]))||"offer-"+index)+"-"+normalizeSearch(store)}><div className="pv-card-top"><span>▣ {store}</span><button type="button" className="spesa-map-trigger" onClick={()=>void openStoreMap(store)}>Vedi su mappa</button><small>OFFERTA</small></div>{image&&<img className="pv-product-image" src={image} alt={name} loading="lazy" />}<h3>{name}</h3>{(brand||size)&&<p className="pv-brand">{[brand,size].filter(Boolean).join(" · ")}</p>}<div className="pv-price-line"><b>{euro(price)}</b>{old!==null&&<del>{euro(old)}</del>}</div>{unit&&<div className="pv-unit">Prezzo unitario: {unit}</div>}{conditions&&<div className="pv-condition">{conditions}</div>}{offer.requires_loyalty_card===true&&<div className="pv-condition">Richiede carta fedeltà</div>}<div className="pv-card-meta">{expiry&&<span>Valida fino al {expiry}</span>}</div></article>;
     })}</div>}
     <footer className="pv-source">Le offerte possono cambiare in base alla zona, al periodo e al punto vendita. Verifica sempre le condizioni sul volantino ufficiale.</footer>
   </section>;
