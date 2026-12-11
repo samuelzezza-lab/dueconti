@@ -84,6 +84,7 @@ export default function UserAccount() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(typeof result.error === "string" ? result.error : "Eliminazione non riuscita. Riprova.");
       await signOutSamuel(null);
+      localStorage.removeItem("samuel-home-access-v1");
       setSession(null); setName("");
       window.location.assign("/?accountDeleted=1");
     } catch (e) {
