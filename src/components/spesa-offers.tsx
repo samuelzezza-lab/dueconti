@@ -58,18 +58,21 @@ function haversineKm(aLat: number, aLon: number, bLat: number, bLon: number): nu
   const a = Math.sin(dLat / 2) ** 2 + Math.cos(radians(aLat)) * Math.cos(radians(bLat)) * Math.sin(dLon / 2) ** 2;
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
+function offerStoreData(offer: Offer): Offer {
+  return recordValue(offer.nearest_store ?? offer.nearestStore ?? offer.store ?? offer.outlet ?? offer.location);
+}
 function offerCity(offer: Offer): string {
-  const store = recordValue(offer.store);
+  const store = offerStoreData(offer);
   return textValue(firstValue(offer, ["store_city", "municipality", "city", "town", "locality"])) ||
     textValue(firstValue(store, ["city", "municipality", "town", "locality"]));
 }
 function offerStoreName(offer: Offer): string {
-  const store = recordValue(offer.store);
+  const store = offerStoreData(offer);
   return textValue(firstValue(offer, ["store_name", "supermarket", "retailer", "chain_name", "chain"])) ||
     textValue(firstValue(store, ["name", "display_name", "chain"]));
 }
 function offerOutletKey(offer: Offer): string {
-  const store = recordValue(offer.store);
+  const store = offerStoreData(offer);
   const id = textValue(firstValue(offer, ["store_id", "outlet_id", "shop_id"])) ||
     textValue(firstValue(store, ["id", "place_id"]));
   if (id) return "id:" + id;
@@ -81,7 +84,7 @@ function offerOutletKey(offer: Offer): string {
   return city ? "city:" + normalizeSearch(city) : "";
 }
 function offerDistanceKm(offer: Offer, latitude: number, longitude: number): number | null {
-  const store = recordValue(offer.store);
+  const store = offerStoreData(offer);
   const explicit = distanceNumber(firstValue(offer, ["distance_km", "distanceKm", "store_distance_km", "distance"])) ??
     distanceNumber(firstValue(store, ["distance_km", "distanceKm", "distance"]));
   if (explicit !== null) return explicit;
@@ -126,7 +129,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
     setLoading(true);setError("");
     try{
       const searchCity = city.replace(/\s*\([A-Z]{2}\)\s*$/, "").trim();
-      const params=new URLSearchParams({radius_km:"50",sort,limit:"25"});
+      const params=new URLSearchParams({radius_km:"5",sort,limit:"25"});
       params.set("city",searchCity);
       if(cityLatitude!==null&&cityLongitude!==null){params.set("latitude",String(cityLatitude));params.set("longitude",String(cityLongitude));}
       if(submittedQuery.trim())params.set("query",submittedQuery.trim());
@@ -152,6 +155,7 @@ export default function SpesaOffers({city,cityLatitude,cityLongitude,onCityChang
       if (!found.length && cityLatitude !== null && cityLongitude !== null) {
         const nearbyParams = new URLSearchParams(params);
         nearbyParams.delete("city");
+        nearbyParams.set("radius_km", "50");
         nearbyParams.set("sort", "nearest");
         try {
           const nearbyUrl = `/api/prezzi-vista/offers?${nearbyParams.toString()}`;
