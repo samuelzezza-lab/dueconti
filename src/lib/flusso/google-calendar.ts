@@ -36,12 +36,20 @@ function decodeEncryptionKey(encoded: string): Uint8Array {
   return key;
 }
 
+// WebCrypto's DOM typings require an ArrayBuffer-backed BufferSource.
+// Copying also prevents passing a SharedArrayBuffer-backed view at runtime.
+function toArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return copy.buffer;
+}
+
 export async function encryptGoogleRefreshToken(token: string, encodedKey: string): Promise<string> {
   if (!token) throw new Error("Missing Google refresh token.");
   const keyBytes = decodeEncryptionKey(encodedKey);
-  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, false, ["encrypt"]);
+  const key = await crypto.subtle.importKey("raw", toArrayBuffer(keyBytes), { name: "AES-GCM" }, false, ["encrypt"]);
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(token));
+  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv: toArrayBuffer(iv) }, key, toArrayBuffer(new TextEncoder().encode(token)));
   return `v1.${base64UrlEncode(iv)}.${base64UrlEncode(new Uint8Array(ciphertext))}`;
 }
 
@@ -49,11 +57,11 @@ export async function decryptGoogleRefreshToken(ciphertext: string, encodedKey: 
   const [version, ivPart, dataPart, extra] = ciphertext.split(".");
   if (version !== "v1" || !ivPart || !dataPart || extra !== undefined) throw new Error("Unsupported encrypted token format.");
   const keyBytes = decodeEncryptionKey(encodedKey);
-  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, false, ["decrypt"]);
+  const key = await crypto.subtle.importKey("raw", toArrayBuffer(keyBytes), { name: "AES-GCM" }, false, ["decrypt"]);
   const plaintext = await crypto.subtle.decrypt(
-    { name: "AES-GCM", iv: base64UrlDecode(ivPart) },
+    { name: "AES-GCM", iv: toArrayBuffer(base64UrlDecode(ivPart)) },
     key,
-    base64UrlDecode(dataPart)
+    toArrayBuffer(base64UrlDecode(dataPart))
   );
   return new TextDecoder().decode(plaintext);
 }
@@ -187,32 +195,72 @@ export async function getCalendarBusyIntervals(input: {
   return calendar.busy ?? [];
 }
 
+async function stableGoogleEventId(requestId: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", toArrayBuffer(new TextEncoder().encode(requestId)));
+  // Hex is a valid subset of Google's base32hex event-ID alphabet.
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function getGoogleEventById(accessToken: string, calendarId: string, eventId: string): Promise<{ id: string; htmlLink?: string } | null> {
+  try {
+    return await googleRequest<{ id: string; htmlLink?: string }>(
+      accessToken,
+      `/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`
+    );
+  } catch (error) {
+    if (error instanceof GoogleCalendarError && error.status === 404) return null;
+    throw error;
+  }
+}
+
 export async function createApprovedGoogleEvent(accessToken: string, calendarId: string, input: ApprovedCalendarEvent): Promise<{ eventId: string; htmlLink?: string }> {
   if (!input.approvedByUserId || !input.approvedAt || !Number.isFinite(Date.parse(input.approvedAt))) {
     throw new Error("A recorded human approval is required before creating a calendar event.");
   }
-  if (!input.requestId || Date.parse(input.startsAt) >= Date.parse(input.endsAt)) throw new Error("Invalid appointment details.");
+  if (!input.requestId || !Number.isFinite(Date.parse(input.startsAt)) || !Number.isFinite(Date.parse(input.endsAt)) || Date.parse(input.startsAt) >= Date.parse(input.endsAt)) {
+    throw new Error("Invalid appointment details.");
+  }
+
+  // First recover any event created by an earlier version that used the private property.
   const query = new URLSearchParams({ privateExtendedProperty: `flussoRequestId=${input.requestId}`, showDeleted: "false" });
   const existing = await googleRequest<{ items?: { id?: string; htmlLink?: string }[] }>(
     accessToken, `/calendars/${encodeURIComponent(calendarId)}/events?${query.toString()}`
   );
   if (existing.items?.[0]?.id) return { eventId: existing.items[0].id, htmlLink: existing.items[0].htmlLink };
+
+  // A deterministic Google event ID makes retries and concurrent approvals idempotent.
+  const eventId = await stableGoogleEventId(input.requestId);
+  const byId = await getGoogleEventById(accessToken, calendarId, eventId);
+  if (byId) return { eventId: byId.id, htmlLink: byId.htmlLink };
+
   const busy = await getCalendarBusyIntervals({ accessToken, calendarId, timeMin: input.startsAt, timeMax: input.endsAt, timeZone: input.timeZone });
   if (busy.some((interval) => Date.parse(interval.start) < Date.parse(input.endsAt) && Date.parse(input.startsAt) < Date.parse(interval.end))) {
     throw new Error("The selected time is no longer available in Google Calendar.");
   }
-  const created = await googleRequest<{ id: string; htmlLink?: string }>(
-    accessToken,
-    `/calendars/${encodeURIComponent(calendarId)}/events`,
-    { method: "POST", body: JSON.stringify({
-      summary: `Appuntamento · ${input.serviceName.slice(0, 100)}`,
-      description: `Richiesta Flusso: ${input.requestId}`,
-      start: { dateTime: input.startsAt, timeZone: input.timeZone },
-      end: { dateTime: input.endsAt, timeZone: input.timeZone },
-      extendedProperties: { private: { flussoRequestId: input.requestId, flussoApprovedBy: input.approvedByUserId } }
-    }) }
-  );
-  return { eventId: created.id, htmlLink: created.htmlLink };
+
+  try {
+    const created = await googleRequest<{ id: string; htmlLink?: string }>(
+      accessToken,
+      `/calendars/${encodeURIComponent(calendarId)}/events`,
+      { method: "POST", body: JSON.stringify({
+        id: eventId,
+        summary: `Appuntamento · ${input.serviceName.slice(0, 100)}`,
+        description: `Richiesta Flusso: ${input.requestId}`,
+        start: { dateTime: input.startsAt, timeZone: input.timeZone },
+        end: { dateTime: input.endsAt, timeZone: input.timeZone },
+        extendedProperties: { private: { flussoRequestId: input.requestId, flussoApprovedBy: input.approvedByUserId } }
+      }) }
+    );
+    return { eventId: created.id, htmlLink: created.htmlLink };
+  } catch (error) {
+    // A competing request may have inserted the same deterministic ID. A 409
+    // means the insert already exists; fetch it rather than creating another.
+    if (error instanceof GoogleCalendarError && error.status === 409) {
+      const recovered = await getGoogleEventById(accessToken, calendarId, eventId);
+      if (recovered) return { eventId: recovered.id, htmlLink: recovered.htmlLink };
+    }
+    throw error;
+  }
 }
 
 export async function listCalendarEventsIncremental(input: {
