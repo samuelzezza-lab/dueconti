@@ -8,11 +8,12 @@ Questo documento distingue ciò che è già visibile nella demo da ciò che rich
 
 | Funzione | Stato verificato |
 |---|---|
-| Dashboard e navigazione | Demo presente |
+| Dashboard e navigazione | Demo presente; selezione demo estesa a più categorie di Partita IVA |
 | Agenda | Demo locale; non sincronizzata |
 | QR personalizzato | Generazione funzionante e pagina dimostrativa |
+| Configurazione multi-verticale | Profilo generico aggiunto al core; onboarding parametrico completo ancora da sviluppare |
 | Database multiutente | Da collegare |
-| Segretaria telefonica Retell | Da integrare |
+| Segretaria telefonica Retell | Da integrare; prompt base ora impone disclosure AI, minimizzazione e approvazione umana |
 | WhatsApp e SMS | Da integrare |
 | Invio automatico QR dopo prenotazione | Da integrare |
 | Pagina cliente con accesso sicuro | Da completare |
@@ -130,3 +131,11 @@ Non tutte le Partite IVA fissano una visita in studio. Il modello dati deve quin
 - QR e checklist si adattano al servizio: possono chiedere foto del guasto o documenti amministrativi, ma non devono esporre dati personali nell'URL.
 - Tutti i verticali usano la medesima inbox del professionista: approva, propone un'alternativa, rifiuta o assegna a un collaboratore.
 
+
+## Aggiornamento implementazione — 12 dicembre 2026
+
+- Aggiunto il profilo tecnico generico `other` per professionisti e imprese non coperti dai verticali predefiniti.
+- Estesa la selezione del settore nella demo con elettricisti, parrucchieri/barbieri, commercialisti, officine e attività professionali generiche.
+- Aggiornato il prompt operativo condiviso: disclosure AI, approvazione umana predefinita, fallback quando il numero chiamante non è disponibile e minimizzazione dei dati.
+- Aggiunta la baseline privacy/sicurezza in `docs/COMPLIANCE-PRIVACY-AND-SAFETY-BASELINE.md`.
+- Queste modifiche non creano ancora database, autenticazione, telefonia, invio SMS/WhatsApp o notifiche reali. Non usare dati reali nella demo.
