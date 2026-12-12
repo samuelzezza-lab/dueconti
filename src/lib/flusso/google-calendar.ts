@@ -59,14 +59,16 @@ export async function decryptGoogleRefreshToken(ciphertext: string, encodedKey: 
 }
 
 
-export const GOOGLE_CALENDAR_SCOPES = [
+export const GOOGLE_CALENDAR_READ_SCOPES = [
   "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
-  "https://www.googleapis.com/auth/calendar.events.freebusy",
+  "https://www.googleapis.com/auth/calendar.events.freebusy"
+] as const;
+export const GOOGLE_CALENDAR_WRITE_SCOPES = [
   "https://www.googleapis.com/auth/calendar.events"
 ] as const;
 
 export function buildGoogleAuthorizationUrl(input: {
-  clientId: string; redirectUri: string; state: string;
+  clientId: string; redirectUri: string; state: string; writeAccess?: boolean;
 }): string {
   if (!input.clientId || !input.redirectUri || input.state.length < 32) {
     throw new Error("Google OAuth client, redirect URI and a high-entropy state are required.");
@@ -78,7 +80,8 @@ export function buildGoogleAuthorizationUrl(input: {
     access_type: "offline",
     include_granted_scopes: "true",
     state: input.state,
-    scope: GOOGLE_CALENDAR_SCOPES.join(" ")
+    prompt: "consent",
+    scope: [...GOOGLE_CALENDAR_READ_SCOPES, ...(input.writeAccess ? GOOGLE_CALENDAR_WRITE_SCOPES : [])].join(" ")
   });
   return `https://accounts.google.com/o/oauth2/v2/auth?${query.toString()}`;
 }
