@@ -458,6 +458,27 @@
         "freni"
       ],
       "escalation": "Non dare diagnosi né consigliare di guidare un veicolo potenzialmente non sicuro; passare al responsabile o soccorso stradale."
+    }    ,
+    "other": {
+      "id": "other",
+      "label": "Altra attività professionale o impresa",
+      "businessType": "Professionista o impresa con Partita IVA",
+      "fields": [
+        ["nome", "Nome e cognome", true],
+        ["telefono", "Numero di telefono", true],
+        ["servizio", "Servizio o motivo della richiesta", true],
+        ["preferenza", "Giorno o fascia oraria preferita", false],
+        ["note", "Altre informazioni organizzative", false]
+      ],
+      "services": [
+        {"key": "appuntamento", "name": "Appuntamento", "priceLabel": "da configurare", "bookingMode": "request"},
+        {"key": "consulenza", "name": "Consulenza", "priceLabel": "da configurare", "bookingMode": "request"},
+        {"key": "sopralluogo", "name": "Sopralluogo o intervento", "priceLabel": "da configurare", "bookingMode": "request"},
+        {"key": "preventivo", "name": "Richiesta di preventivo", "priceLabel": "da configurare", "bookingMode": "request"}
+      ],
+      "recalls": [],
+      "urgentKeywords": [],
+      "escalation": "Se la richiesta è fuori dalle istruzioni approvate o richiede valutazioni professionali, trasferire a una persona. Non formulare pareri, diagnosi o preventivi vincolanti."
     }
   }
 }
