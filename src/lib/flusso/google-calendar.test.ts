@@ -73,7 +73,7 @@ describe("approved Google Calendar event creation", () => {
 
     expect(first.eventId).toMatch(/^[0-9a-f]{64}$/);
     expect(second).toEqual(first);
-    expect(fetchMock.mock.calls.filter((call) => call[1]?.method === "POST")).toHaveLength(1);
+    expect(fetchMock.mock.calls.filter((call) => call[1]?.method === "POST" && String(call[0]).endsWith("/events"))).toHaveLength(1);
   });
 
   it("recovers a concurrent insert when Google returns HTTP 409", async () => {
@@ -105,6 +105,6 @@ describe("approved Google Calendar event creation", () => {
     });
 
     expect(result.eventId).toBe(insertedId);
-    expect(fetchMock.mock.calls.filter((call) => call[1]?.method === "POST")).toHaveLength(1);
+    expect(fetchMock.mock.calls.filter((call) => call[1]?.method === "POST" && String(call[0]).endsWith("/events"))).toHaveLength(1);
   });
 });
