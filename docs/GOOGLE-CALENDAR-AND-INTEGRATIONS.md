@@ -1,6 +1,6 @@
 # Integrazione Google Calendar e servizi Flusso
 
-Stato: specifica implementativa e schema dati preparatorio. Nessuna credenziale Google è presente nel repository; nessuna connessione reale è attiva finché OAuth, autenticazione e segreti Cloudflare non vengono configurati e testati.
+Stato: specifica implementativa e schema dati preparatorio. Nessuna credenziale Google è presente nel repository; nessuna connessione reale è attiva finché OAuth, autenticazione e segreti Cloudflare non vengono configurati e testati. Il database Flusso deve essere un progetto Supabase separato: non applicare mai queste tabelle al database esistente di Samuel.
 
 ## Comportamento prodotto
 
@@ -60,13 +60,14 @@ Stato: specifica implementativa e schema dati preparatorio. Nessuna credenziale 
 ## Segreti necessari per attivare i collegamenti
 
 Da impostare come Cloudflare Worker secrets/variables, mai in file committati:
-- `GOOGLE_CLIENT_ID`
-- `GOOGLE_CLIENT_SECRET`
-- `GOOGLE_REDIRECT_URI`
+- `FLUSSO_GOOGLE_CLIENT_ID`
+- `FLUSSO_GOOGLE_CLIENT_SECRET`
+- `FLUSSO_GOOGLE_REDIRECT_URI`
 - `FLUSSO_TOKEN_ENCRYPTION_KEY` (32 byte casuali, base64)
-- `SUPABASE_URL`
-- `SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY` (solo server-side)
+- `FLUSSO_SUPABASE_URL` (progetto Supabase dedicato a Flusso)
+- `FLUSSO_SUPABASE_ANON_KEY`
+- `FLUSSO_SUPABASE_SERVICE_ROLE_KEY` (solo server-side)
+- `FLUSSO_SITE_URL`
 - configurazione Supabase Auth URL e redirect allowlist.
 
 Retell, Meta WhatsApp Business, provider SMS/email e Stripe richiedono credenziali e account separati. Le integrazioni non devono essere presentate come attive prima dei test end-to-end.
