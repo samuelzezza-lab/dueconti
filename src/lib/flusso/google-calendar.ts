@@ -123,6 +123,10 @@ export async function createApprovedGoogleEvent(accessToken: string, calendarId:
     throw new Error("A recorded human approval is required before creating a calendar event.");
   }
   if (!input.requestId || Date.parse(input.startsAt) >= Date.parse(input.endsAt)) throw new Error("Invalid appointment details.");
+  const busy = await getCalendarBusyIntervals({ accessToken, calendarId, timeMin: input.startsAt, timeMax: input.endsAt, timeZone: input.timeZone });
+  if (busy.some((interval) => Date.parse(interval.start) < Date.parse(input.endsAt) && Date.parse(input.startsAt) < Date.parse(interval.end))) {
+    throw new Error("The selected time is no longer available in Google Calendar.");
+  }
   const query = new URLSearchParams({ privateExtendedProperty: `flussoRequestId=${input.requestId}`, showDeleted: "false" });
   const existing = await googleRequest<{ items?: { id?: string; htmlLink?: string }[] }>(
     accessToken, `/calendars/${encodeURIComponent(calendarId)}/events?${query.toString()}`
@@ -152,8 +156,42 @@ export async function listCalendarEventsIncremental(input: {
     if (input.timeMax) query.set("timeMax", input.timeMax);
     query.set("maxResults", "2500");
   }
-  return googleRequest(accessTokenPath(input.calendarId, query), input.accessToken) as never;
+  return googleRequest<{ items?: unknown[]; nextSyncToken?: string; nextPageToken?: string }>(
+    input.accessToken,
+    accessTokenPath(input.calendarId, query)
+  ).then((result) => ({ items: result.items ?? [], nextSyncToken: result.nextSyncToken, nextPageToken: result.nextPageToken }));
 }
 function accessTokenPath(calendarId: string, query: URLSearchParams): string {
   return `/calendars/${encodeURIComponent(calendarId)}/events?${query.toString()}`;
+}
+
+export async function updateGoogleEvent(accessToken: string, calendarId: string, eventId: string, patch: {
+  startsAt?: string; endsAt?: string; timeZone: string; serviceName?: string;
+}): Promise<void> {
+  const body: Record<string, unknown> = {};
+  if (patch.startsAt || patch.endsAt) {
+    if (!patch.startsAt || !patch.endsAt || Date.parse(patch.startsAt) >= Date.parse(patch.endsAt)) {
+      throw new Error("Both valid start and end times are required to move an event.");
+    }
+    const busy = await getCalendarBusyIntervals({
+      accessToken, calendarId, timeMin: patch.startsAt, timeMax: patch.endsAt, timeZone: patch.timeZone
+    });
+    if (busy.some((interval) => Date.parse(interval.start) < Date.parse(patch.endsAt!) && Date.parse(patch.startsAt!) < Date.parse(interval.end))) {
+      throw new Error("The proposed time is no longer available in Google Calendar.");
+    }
+    body.start = { dateTime: patch.startsAt, timeZone: patch.timeZone };
+    body.end = { dateTime: patch.endsAt, timeZone: patch.timeZone };
+  }
+  if (patch.serviceName) body.summary = `Appuntamento · ${patch.serviceName.slice(0, 100)}`;
+  await googleRequest(accessToken, `/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`, {
+    method: "PATCH", body: JSON.stringify(body)
+  });
+}
+
+export async function deleteGoogleEvent(accessToken: string, calendarId: string, eventId: string): Promise<void> {
+  await googleRequest<null>(
+    accessToken,
+    `/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`,
+    { method: "DELETE" }
+  );
 }
