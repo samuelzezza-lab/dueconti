@@ -32,6 +32,7 @@ describe("Google refresh-token encryption", () => {
 
 describe("approved Google Calendar event creation", () => {
   it("reuses the same event after a successful insert and a later retry", async () => {
+    let createdId = "";
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const url = String(input);
       const method = init?.method ?? "GET";
@@ -44,12 +45,14 @@ describe("approved Google Calendar event creation", () => {
       }
       if (url.endsWith("/events") && method === "POST") {
         const body = JSON.parse(String(init?.body)) as { id: string };
+        createdId = body.id;
         return new Response(JSON.stringify({ id: body.id, htmlLink: "https://calendar.google.com/event" }), { status: 200 });
       }
-      if (/\/events\/[0-9a-f]{64}$/.test(url)) {
-        if (method === "GET") {
-          return new Response(JSON.stringify({ id: url.split("/").at(-1), htmlLink: "https://calendar.google.com/event" }), { status: 200 });
+      if (/\/events\/[0-9a-f]{64}$/.test(url) && method === "GET") {
+        if (createdId && url.endsWith(`/events/${createdId}`)) {
+          return new Response(JSON.stringify({ id: createdId, htmlLink: "https://calendar.google.com/event" }), { status: 200 });
         }
+        return new Response(JSON.stringify({ error: { errors: [{ reason: "notFound" }] } }), { status: 404 });
       }
       return new Response(JSON.stringify({ error: { errors: [{ reason: "notFound" }] } }), { status: 404 });
     });
