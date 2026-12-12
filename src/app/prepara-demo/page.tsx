@@ -6,7 +6,7 @@ export const metadata: Metadata = {
 };
 
 type Props = {
-  searchParams: Promise<{ attivita?: string; settore?: string; servizio?: string; durata?: string; orari?: string }>;
+  searchParams: Promise<{ attivita?: string; settore?: string; servizio?: string; durata?: string; orari?: string; preparazione?: string; elementi?: string }>;
 };
 
 function safe(value: string | undefined, fallback: string, max = 100): string {
@@ -21,6 +21,8 @@ export default async function PreparationDemoPage({ searchParams }: Props) {
   const service = safe(params.servizio, "Appuntamento");
   const duration = safe(params.durata, "—", 4);
   const hours = safe(params.orari, "Secondo conferma dell'attività", 80);
+  const preparation = safe(params.preparazione, "Contatta l'attività per ricevere le istruzioni approvate.", 500);
+  const checklist = (params.elementi ?? "").split("|").map(x => safe(x, "", 80)).filter(Boolean).slice(0, 4);
 
   return (
     <main style={{minHeight:"100vh",background:"#f3f7fa",padding:"36px 18px",fontFamily:"Arial,sans-serif",color:"#183247"}}>
@@ -43,15 +45,14 @@ export default async function PreparationDemoPage({ searchParams }: Props) {
             <div style={{fontSize:12,color:"#718697",marginTop:5}}>Durata indicativa: {duration} minuti</div>
           </div>
           <h2 style={{fontSize:16,margin:"25px 0 13px"}}>Prima di venire</h2>
-          <div style={{display:"flex",gap:11,alignItems:"flex-start",padding:"12px 0",borderBottom:"1px solid #edf1f4",fontSize:13,lineHeight:1.5}}>
-            <span style={{width:20,height:20,border:"1px solid #cbd9e2",borderRadius:6,flex:"none"}}/>
-            Verifica con l'attività quali documenti sono necessari per il servizio prenotato.
-          </div>
-          <div style={{display:"flex",gap:11,alignItems:"flex-start",padding:"12px 0",borderBottom:"1px solid #edf1f4",fontSize:13,lineHeight:1.5}}>
-            <span style={{width:20,height:20,border:"1px solid #cbd9e2",borderRadius:6,flex:"none"}}/>
-            Prepara eventuali documenti o informazioni che il professionista ti ha già richiesto.
-          </div>
-          <div style={{display:"flex",gap:11,alignItems:"flex-start",padding:"12px 0",borderBottom:"1px solid #edf1f4",fontSize:13,lineHeight:1.5}}>
+          <div style={{background:"#f5f9fc",borderRadius:11,padding:15,marginBottom:12,fontSize:13,lineHeight:1.7,color:"#526d80"}}>{preparation}</div>
+          {checklist.length > 0 ? checklist.map((item, index) => (
+            <div key={index} style={{display:"flex",gap:11,alignItems:"flex-start",padding:"12px 0",borderBottom:"1px solid #edf1f4",fontSize:13,lineHeight:1.5}}>
+              <span style={{width:20,height:20,border:"1px solid #cbd9e2",borderRadius:6,flex:"none"}}/>
+              {item}
+            </div>
+          )) : <p style={{fontSize:12,color:"#718697"}}>L'attività non ha selezionato voci specifiche nella checklist dimostrativa. Contattala per verificare cosa portare.</p>}
+          <div style={{display:"flex",gap:11,alignItems:"flex-start",padding:"12px 0",fontSize:13,lineHeight:1.5}}>
             <span style={{width:20,height:20,border:"1px solid #cbd9e2",borderRadius:6,flex:"none"}}/>
             Se devi modificare l'appuntamento, contatta direttamente l'attività.
           </div>
