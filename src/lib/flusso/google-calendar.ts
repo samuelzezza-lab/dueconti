@@ -1,0 +1,159 @@
+const GOOGLE_API = "https://www.googleapis.com/calendar/v3";
+
+export class GoogleCalendarError extends Error {
+  constructor(message: string, readonly status: number, readonly reason?: string) {
+    super(message);
+    this.name = "GoogleCalendarError";
+  }
+}
+export class GoogleSyncTokenExpiredError extends Error {
+  constructor() { super("Google Calendar sync token expired; run a full sync."); this.name = "GoogleSyncTokenExpiredError"; }
+}
+export type BusyInterval = { start: string; end: string };
+export type ApprovedCalendarEvent = {
+  requestId: string;
+  approvedByUserId: string;
+  approvedAt: string;
+  serviceName: string;
+  startsAt: string;
+  endsAt: string;
+  timeZone: string;
+};
+
+function base64UrlEncode(bytes: Uint8Array): string {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+function base64UrlDecode(value: string): Uint8Array {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
+  return Uint8Array.from(binary, (char) => char.charCodeAt(0));
+}
+function decodeEncryptionKey(encoded: string): Uint8Array {
+  const key = base64UrlDecode(encoded.replace(/\+/g, "-").replace(/\//g, "_"));
+  if (key.byteLength !== 32) throw new Error("FLUSSO_TOKEN_ENCRYPTION_KEY must decode to exactly 32 bytes.");
+  return key;
+}
+
+export async function encryptGoogleRefreshToken(token: string, encodedKey: string): Promise<string> {
+  if (!token) throw new Error("Missing Google refresh token.");
+  const keyBytes = decodeEncryptionKey(encodedKey);
+  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(token));
+  return `v1.${base64UrlEncode(iv)}.${base64UrlEncode(new Uint8Array(ciphertext))}`;
+}
+
+export async function decryptGoogleRefreshToken(ciphertext: string, encodedKey: string): Promise<string> {
+  const [version, ivPart, dataPart, extra] = ciphertext.split(".");
+  if (version !== "v1" || !ivPart || !dataPart || extra !== undefined) throw new Error("Unsupported encrypted token format.");
+  const keyBytes = decodeEncryptionKey(encodedKey);
+  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "AES-GCM" }, false, ["decrypt"]);
+  const plaintext = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: base64UrlDecode(ivPart) },
+    key,
+    base64UrlDecode(dataPart)
+  );
+  return new TextDecoder().decode(plaintext);
+}
+
+type GoogleTokenResponse = { access_token?: string; expires_in?: number; scope?: string; token_type?: string; error?: string };
+export async function refreshGoogleAccessToken(refreshToken: string, env: {
+  GOOGLE_CLIENT_ID: string; GOOGLE_CLIENT_SECRET: string;
+}): Promise<{ accessToken: string; expiresAt: string; scope: string }> {
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) throw new Error("Google OAuth is not configured.");
+  const body = new URLSearchParams({
+    client_id: env.GOOGLE_CLIENT_ID,
+    client_secret: env.GOOGLE_CLIENT_SECRET,
+    refresh_token: refreshToken,
+    grant_type: "refresh_token"
+  });
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body
+  });
+  const result = await response.json() as GoogleTokenResponse;
+  if (!response.ok || !result.access_token) throw new GoogleCalendarError("Google token refresh failed.", response.status, result.error);
+  return {
+    accessToken: result.access_token,
+    expiresAt: new Date(Date.now() + Math.max(60, result.expires_in ?? 3600) * 1000).toISOString(),
+    scope: result.scope ?? ""
+  };
+}
+
+async function googleRequest<T>(accessToken: string, path: string, init: RequestInit = {}): Promise<T> {
+  const response = await fetch(`${GOOGLE_API}${path}`, {
+    ...init,
+    headers: {
+      authorization: `Bearer ${accessToken}`,
+      ...(init.body ? { "content-type": "application/json" } : {}),
+      ...init.headers
+    }
+  });
+  if (response.status === 410) throw new GoogleSyncTokenExpiredError();
+  const data = response.status === 204 ? null : await response.json().catch(() => null);
+  if (!response.ok) {
+    const reason = (data as { error?: { errors?: { reason?: string }[] } } | null)?.error?.errors?.[0]?.reason;
+    throw new GoogleCalendarError("Google Calendar request failed.", response.status, reason);
+  }
+  return data as T;
+}
+
+export async function getCalendarBusyIntervals(input: {
+  accessToken: string; calendarId: string; timeMin: string; timeMax: string; timeZone: string;
+}): Promise<BusyInterval[]> {
+  if (Date.parse(input.timeMin) >= Date.parse(input.timeMax)) throw new Error("Invalid FreeBusy time range.");
+  const result = await googleRequest<{ calendars?: Record<string, { busy?: BusyInterval[]; errors?: unknown[] }> }>(
+    input.accessToken,
+    "/freeBusy",
+    { method: "POST", body: JSON.stringify({
+      timeMin: input.timeMin, timeMax: input.timeMax, timeZone: input.timeZone,
+      items: [{ id: input.calendarId }]
+    }) }
+  );
+  const calendar = result.calendars?.[input.calendarId];
+  if (!calendar || calendar.errors?.length) throw new Error("Google Calendar availability could not be verified.");
+  return calendar.busy ?? [];
+}
+
+export async function createApprovedGoogleEvent(accessToken: string, calendarId: string, input: ApprovedCalendarEvent): Promise<{ eventId: string; htmlLink?: string }> {
+  if (!input.approvedByUserId || !input.approvedAt || !Number.isFinite(Date.parse(input.approvedAt))) {
+    throw new Error("A recorded human approval is required before creating a calendar event.");
+  }
+  if (!input.requestId || Date.parse(input.startsAt) >= Date.parse(input.endsAt)) throw new Error("Invalid appointment details.");
+  const query = new URLSearchParams({ privateExtendedProperty: `flussoRequestId=${input.requestId}`, showDeleted: "false" });
+  const existing = await googleRequest<{ items?: { id?: string; htmlLink?: string }[] }>(
+    accessToken, `/calendars/${encodeURIComponent(calendarId)}/events?${query.toString()}`
+  );
+  if (existing.items?.[0]?.id) return { eventId: existing.items[0].id, htmlLink: existing.items[0].htmlLink };
+  const created = await googleRequest<{ id: string; htmlLink?: string }>(
+    accessToken,
+    `/calendars/${encodeURIComponent(calendarId)}/events`,
+    { method: "POST", body: JSON.stringify({
+      summary: `Appuntamento · ${input.serviceName.slice(0, 100)}`,
+      description: `Richiesta Flusso: ${input.requestId}`,
+      start: { dateTime: input.startsAt, timeZone: input.timeZone },
+      end: { dateTime: input.endsAt, timeZone: input.timeZone },
+      extendedProperties: { private: { flussoRequestId: input.requestId, flussoApprovedBy: input.approvedByUserId } }
+    }) }
+  );
+  return { eventId: created.id, htmlLink: created.htmlLink };
+}
+
+export async function listCalendarEventsIncremental(input: {
+  accessToken: string; calendarId: string; syncToken?: string; timeMin?: string; timeMax?: string;
+}): Promise<{ items: unknown[]; nextSyncToken?: string; nextPageToken?: string }> {
+  const query = new URLSearchParams({ singleEvents: "true", showDeleted: "true" });
+  if (input.syncToken) query.set("syncToken", input.syncToken);
+  else {
+    if (input.timeMin) query.set("timeMin", input.timeMin);
+    if (input.timeMax) query.set("timeMax", input.timeMax);
+    query.set("maxResults", "2500");
+  }
+  return googleRequest(accessTokenPath(input.calendarId, query), input.accessToken) as never;
+}
+function accessTokenPath(calendarId: string, query: URLSearchParams): string {
+  return `/calendars/${encodeURIComponent(calendarId)}/events?${query.toString()}`;
+}
