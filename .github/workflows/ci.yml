@@ -4,6 +4,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -31,9 +32,9 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Build and deploy Cloudflare Worker
-        if: github.event_name == 'push' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: npm run deploy
       - name: Report missing Cloudflare credentials
-        if: github.event_name == 'push' && (env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == '')
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == '')
         run: |
           echo "::warning::Deploy Cloudflare non eseguito: configurare CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID nei GitHub Actions Secrets."
