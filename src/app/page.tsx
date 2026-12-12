@@ -3,7 +3,7 @@ import StudioFlowApp from "@/components/studioflow-app";
 
 export const metadata: Metadata = {
  title: "StudioFlow — La coda operativa dello studio medico",
- description: "Organizza le richieste dei pazienti, assegna responsabilità e tieni sotto controllo le attività amministrative dello studio.",
+ description: "Un unico flusso per messaggi, WhatsApp Business, documenti e attività amministrative dello studio medico.",
  alternates: { canonical: "/" },
  robots: { index: true, follow: true },
 };
