@@ -2,7 +2,8 @@ import { z } from "zod";
 import config from "./verticals.json";
 
 export type VerticalId = "medical" | "veterinary" | "aesthetic_dental" | "physiotherapy" | "automotive";
-type ServiceConfig = { key: string; name: string; priceLabel: string; bookingMode: "request" | "direct" };\ntype VerticalProfile = { label: string; services: ServiceConfig[]; fields: [string, string, boolean][]; recalls: [string, string, string, number | null, boolean][]; urgentKeywords: string[]; escalation: string };
+type ServiceConfig = { key: string; name: string; priceLabel: string; bookingMode: "request" | "direct" };
+type VerticalProfile = { label: string; services: ServiceConfig[]; fields: [string, string, boolean][]; recalls: [string, string, string, number | null, boolean][]; urgentKeywords: string[]; escalation: string };
 const verticals = (config as unknown as { verticals: Record<VerticalId, VerticalProfile> }).verticals;
 export type TenantConfig = {
   tenantId: string; businessName: string; verticalId: VerticalId; timezone: string;
