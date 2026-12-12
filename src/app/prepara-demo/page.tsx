@@ -22,7 +22,7 @@ export default async function PreparationDemoPage({ searchParams }: Props) {
   const duration = safe(params.durata, "—", 4);
   const hours = safe(params.orari, "Secondo conferma dell'attività", 80);
   const preparation = safe(params.preparazione, "Contatta l'attività per ricevere le istruzioni approvate.", 500);
-  const checklist = (params.elementi ?? "").split("|").map(x => safe(x, "", 80)).filter(Boolean).slice(0, 4);
+  const checklist = (params.elementi ?? "").split("|").map(x => safe(x, "", 120)).filter(Boolean).slice(0, 12);
 
   return (
     <main style={{minHeight:"100vh",background:"#f3f7fa",padding:"36px 18px",fontFamily:"Arial,sans-serif",color:"#183247"}}>
@@ -44,7 +44,7 @@ export default async function PreparationDemoPage({ searchParams }: Props) {
             <div style={{fontSize:16,fontWeight:800,marginTop:6}}>{service}</div>
             <div style={{fontSize:12,color:"#718697",marginTop:5}}>Durata indicativa: {duration} minuti</div>
           </div>
-          <h2 style={{fontSize:16,margin:"25px 0 13px"}}>Prima di venire</h2>
+          <h2 style={{fontSize:16,margin:"25px 0 13px"}}>Prima del servizio</h2>
           <div style={{background:"#f5f9fc",borderRadius:11,padding:15,marginBottom:12,fontSize:13,lineHeight:1.7,color:"#526d80"}}>{preparation}</div>
           {checklist.length > 0 ? checklist.map((item, index) => (
             <div key={index} style={{display:"flex",gap:11,alignItems:"flex-start",padding:"12px 0",borderBottom:"1px solid #edf1f4",fontSize:13,lineHeight:1.5}}>
@@ -54,7 +54,7 @@ export default async function PreparationDemoPage({ searchParams }: Props) {
           )) : <p style={{fontSize:12,color:"#718697"}}>L'attività non ha selezionato voci specifiche nella checklist dimostrativa. Contattala per verificare cosa portare.</p>}
           <div style={{display:"flex",gap:11,alignItems:"flex-start",padding:"12px 0",fontSize:13,lineHeight:1.5}}>
             <span style={{width:20,height:20,border:"1px solid #cbd9e2",borderRadius:6,flex:"none"}}/>
-            Se devi modificare l'appuntamento, contatta direttamente l'attività.
+            Per modificare la richiesta o l'appuntamento, contatta direttamente l'attività.
           </div>
           <div style={{background:"#f5f9fc",borderRadius:12,padding:16,marginTop:20}}>
             <div style={{fontSize:10,color:"#8496a5",fontWeight:800,letterSpacing:.7}}>ORARI DELL'ATTIVITÀ</div>
@@ -63,7 +63,7 @@ export default async function PreparationDemoPage({ searchParams }: Props) {
           <div style={{background:"#fff8eb",border:"1px solid #f0e2c9",color:"#806333",padding:14,borderRadius:10,fontSize:11,lineHeight:1.65,marginTop:20}}>
             <b>Importante</b><br/>Questa è una dimostrazione: non conferma una prenotazione e non contiene istruzioni cliniche o amministrative ufficiali. Eventuali preparazioni, documenti obbligatori, ticket o imposte devono essere verificati e approvati dall'attività.
           </div>
-          <p style={{fontSize:10,color:"#91a0ac",lineHeight:1.6,marginBottom:0}}>Pagina dimostrativa senza dati personali e non collegata a un appuntamento reale.</p>
+          <p style={{fontSize:10,color:"#91a0ac",lineHeight:1.6,marginBottom:0}}>Pagina dimostrativa: il QR non contiene nome, numero di telefono o altri dati personali e non è collegato a un appuntamento reale.</p>
         </section>
       </div>
     </main>
