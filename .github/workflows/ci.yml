@@ -1,4 +1,4 @@
-name: ClinicPulse CI
+name: Flusso CI
 on:
   push:
     branches: [main]
