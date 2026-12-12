@@ -1,7 +1,9 @@
 import { z } from "zod";
 import config from "./verticals.json";
 
-export type VerticalId = keyof typeof config.verticals;
+export type VerticalId = "medical" | "veterinary" | "aesthetic_dental" | "physiotherapy" | "automotive";
+type VerticalProfile = { label: string; services: string[]; fields: [string, string, boolean][]; recalls: [string, string, string, number | null, boolean][]; urgentKeywords: string[]; escalation: string };
+const verticals = (config as unknown as { verticals: Record<VerticalId, VerticalProfile> }).verticals;
 export type TenantConfig = {
   tenantId: string; businessName: string; verticalId: VerticalId; timezone: string;
   businessHours: string; services?: string[]; preparationRules?: string[];
@@ -10,7 +12,7 @@ export type TenantConfig = {
 };
 
 export function buildSystemPrompt(tenant: TenantConfig): string {
-  const vertical = config.verticals[tenant.verticalId];
+  const vertical = verticals[tenant.verticalId];
   const recalls = vertical.recalls.filter((r) => (tenant.enabledRecallKeys ?? []).includes(r[0]));
   return [
     "Sei l’assistente operativo di " + tenant.businessName + ".",
