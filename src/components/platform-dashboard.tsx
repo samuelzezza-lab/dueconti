@@ -72,7 +72,6 @@ export default function PlatformDashboard(){
  const generateQr=async()=>{
    setQrLoading(true);
    try{
-     const token=crypto.randomUUID();
      const url=`https://prezzospesa.it/prepara-demo`;
      const data=await QRCode.toDataURL(url,{width:320,margin:2,errorCorrectionLevel:"M",color:{dark:"#173b59",light:"#ffffff"}});
      setQr(data);
