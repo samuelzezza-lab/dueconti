@@ -13,3 +13,28 @@
 @media(max-width:1050px){.cp-workspace{grid-template-columns:165px minmax(0,1fr);gap:20px;padding:25px 20px}.cp-doctor-grid{grid-template-columns:1fr}.cp-sidebar{top:95px}.cp-patient-view{padding-top:32px}}
 @media(max-width:700px){.cp-topbar{height:auto;min-height:68px;padding:11px 14px;gap:10px;flex-wrap:wrap}.cp-brand{font-size:20px}.cp-brand-mark{width:32px;height:32px}.cp-top-meta{display:none}.cp-switch{margin-left:auto}.cp-switch button{font-size:9px;padding:9px 10px}.cp-workspace{display:block;padding:18px 13px 35px}.cp-sidebar{display:none}.cp-page-heading{align-items:flex-start;margin:5px 2px 18px}.cp-page-heading h1{font-size:31px}.cp-page-heading p{font-size:11px}.cp-step-indicator{display:none}.cp-card{padding:15px;border-radius:14px}.cp-doctor-grid{gap:13px}.cp-column{gap:13px}.cp-card-head p,.cp-section-title p{max-width:210px}.cp-count{font-size:7px}.cp-patient-view{padding:26px 13px 40px}.cp-patient-banner{padding:4px 2px 20px}.cp-patient-banner h1{font-size:34px}.cp-patient-banner p{font-size:11px}.cp-patient-badge{width:90px;height:90px;border-radius:14px;flex:none}.cp-patient-badge span{font-size:18px}.cp-patient-badge b{font-size:10px}.cp-patient-badge small{font-size:8px}.cp-patient-actions{display:grid;grid-template-columns:1fr 1fr}.cp-patient-actions button{padding:11px 6px;font-size:9px}.cp-patient-grid{grid-template-columns:1fr}.cp-patient-step{grid-template-columns:52px 1fr 27px;gap:8px}.cp-patient-step-copy p{font-size:10px}.cp-patient-step-copy b{font-size:11px}.cp-two-fields{grid-template-columns:1fr}.cp-medical-disclaimer{font-size:8px;padding:0 14px}.cp-patient-side{grid-template-columns:1fr}.cp-dropzone{min-height:145px}}
 @media print{body,.cp-shell{background:#fff!important}.cp-topbar,.cp-patient-actions,.cp-question-card,.cp-share-box,.cp-medical-disclaimer.cp-bottom-disclaimer,.cp-sidebar{display:none!important}.cp-patient-view{padding:0;max-width:none}.cp-patient-grid{display:block}.cp-patient-side{margin-top:15px}.cp-card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}.cp-patient-step{break-inside:avoid}.cp-patient-banner h1{font-size:28px}.cp-done-check input{display:none}.cp-patient-warning{break-inside:avoid}}
+
+/* ClinicPulse patient signals and family handoff */
+.cp-status-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px;padding:12px 0;margin-top:12px;border-bottom:1px solid #edf1f4}
+.cp-status-strip>b{font-size:10px;color:#36566d}
+.cp-status-strip>div{display:flex;flex-wrap:wrap;gap:6px}
+.cp-status-strip span{font-size:8px;font-weight:800;padding:5px 8px;border-radius:20px;background:#f1f5f8;color:#738796}
+.cp-status-strip span.is-on{background:#e8f6ef;color:#32805a}
+.cp-status-strip span.has-doubts{background:#fff2e4;color:#a86b20}
+.cp-doctor-doubts{margin:11px 0;padding:11px;background:#fff8ee;border:1px solid #f1e4d0;border-radius:10px}
+.cp-doctor-doubts>b{display:block;font-size:10px;color:#855f2d;margin-bottom:7px}
+.cp-doctor-doubts>div{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid #f3eadc}
+.cp-doctor-doubts>div>span{display:grid;place-items:center;flex:none;width:17px;height:17px;border-radius:50%;background:#f4e4c9;color:#9a6b27;font-size:10px;font-weight:900}
+.cp-doctor-doubts p{margin:0;font-size:9px;color:#775d3b;line-height:1.5}
+.cp-doctor-doubts small{display:block;color:#a58d6c;margin-top:3px;font-size:8px}
+.cp-add-files{margin:0 0 9px;background:#f8fbfd}
+.cp-patient-step-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+.cp-patient-step-actions button{border:1px solid #dce7ee;border-radius:8px;padding:8px 10px;background:#fff;color:#45677d;font-size:9px;font-weight:850}
+.cp-patient-step-actions .cp-done-action{background:#eaf4fb;border-color:#cfe3f0;color:#1769aa}
+.cp-patient-step-actions .cp-done-action.completed{background:#eaf6ef;border-color:#d5eadc;color:#367b55}
+.cp-patient-step-actions .cp-doubt-action{background:#fff8ed;border-color:#f0dfc3;color:#986a2b}
+.cp-quick-guidance{grid-column:1/-1;width:100%;margin-top:5px;padding:11px 12px;border:1px solid #d9e9f2;border-radius:10px;background:#f2f8fc}
+.cp-quick-guidance>b{font-size:10px;color:#2d607e}
+.cp-quick-guidance p{font-size:10px;line-height:1.6;color:#58778b;margin:5px 0 8px}
+.cp-quick-guidance button{border:0!important;background:transparent!important;color:#2479ad!important;padding:0!important;text-decoration:underline}
+@media(max-width:700px){.cp-patient-step-actions{grid-column:2/4;justify-content:flex-start}.cp-quick-guidance{grid-column:1/-1}.cp-status-strip{align-items:flex-start;flex-direction:column}}
