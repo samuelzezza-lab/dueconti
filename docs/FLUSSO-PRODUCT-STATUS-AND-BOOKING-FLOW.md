@@ -139,3 +139,11 @@ Non tutte le Partite IVA fissano una visita in studio. Il modello dati deve quin
 - Aggiornato il prompt operativo condiviso: disclosure AI, approvazione umana predefinita, fallback quando il numero chiamante non è disponibile e minimizzazione dei dati.
 - Aggiunta la baseline privacy/sicurezza in `docs/COMPLIANCE-PRIVACY-AND-SAFETY-BASELINE.md`.
 - Queste modifiche non creano ancora database, autenticazione, telefonia, invio SMS/WhatsApp o notifiche reali. Non usare dati reali nella demo.
+
+## Aggiornamento — Google Calendar e separazione dati (12 dicembre 2026)
+
+- Aggiunta libreria server-side preparatoria per OAuth Google, cifratura AES-256-GCM dei refresh token, refresh token, lettura FreeBusy, selezione calendari, sincronizzazione incrementale e creazione evento solo con approvazione umana registrata.
+- Aggiunto schema multi-tenant preparatorio per attività, membri/ruoli, servizi, richieste, appuntamenti, connessioni calendario, audit, QR e outbox.
+- Lo schema SQL è in `docs/sql/flusso`, non in `supabase/migrations`: non deve essere applicato al database esistente di Samuel. Flusso deve avere un progetto Supabase dedicato.
+- Aggiunta la specifica `docs/GOOGLE-CALENDAR-AND-INTEGRATIONS.md` e variabili `FLUSSO_*` separate.
+- Stato: il client Calendar e lo schema sono preparatori; OAuth callback, autenticazione tenant, persistenza token, webhook Google, sync job e UI di connessione non sono ancora cablati. Non dichiarare Google Calendar connesso né usare appuntamenti reali finché il flusso end-to-end non è implementato e testato.
