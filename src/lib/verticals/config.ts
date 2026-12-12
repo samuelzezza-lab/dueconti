@@ -2,11 +2,11 @@ import { z } from "zod";
 import config from "./verticals.json";
 
 export type VerticalId = "medical" | "veterinary" | "aesthetic_dental" | "physiotherapy" | "automotive";
-type VerticalProfile = { label: string; services: string[]; fields: [string, string, boolean][]; recalls: [string, string, string, number | null, boolean][]; urgentKeywords: string[]; escalation: string };
+type ServiceConfig = { key: string; name: string; priceLabel: string; bookingMode: "request" | "direct" };\ntype VerticalProfile = { label: string; services: ServiceConfig[]; fields: [string, string, boolean][]; recalls: [string, string, string, number | null, boolean][]; urgentKeywords: string[]; escalation: string };
 const verticals = (config as unknown as { verticals: Record<VerticalId, VerticalProfile> }).verticals;
 export type TenantConfig = {
   tenantId: string; businessName: string; verticalId: VerticalId; timezone: string;
-  businessHours: string; services?: string[]; preparationRules?: string[];
+  businessHours: string; services?: ServiceConfig[]; preparationRules?: string[];
   enabledRecallKeys?: string[]; publicPhone?: string; escalationPhone?: string;
   calendarId?: string; spreadsheetId?: string; whatsappSenderId?: string; emailFrom?: string;
 };
@@ -18,7 +18,7 @@ export function buildSystemPrompt(tenant: TenantConfig): string {
     "Sei l’assistente operativo di " + tenant.businessName + ".",
     "Settore: " + vertical.label + ".",
     "Fuso orario: " + tenant.timezone + ". Orari: " + tenant.businessHours + ".",
-    "Servizi: " + (tenant.services ?? vertical.services).join("; ") + ".",
+    "Listino servizi: " + (tenant.services ?? vertical.services).map((s) => s.name + " (prezzo: " + (s.priceLabel || "da configurare") + ", prenotazione: " + s.bookingMode + ")").join("; ") + ".",
     "Campi da raccogliere: " + vertical.fields.map((f) => f[1] + (f[2] ? " (obbligatorio)" : " (facoltativo)")).join("; ") + ".",
     "Preparazione approvata: " + ((tenant.preparationRules ?? []).join("; ") || "nessuna: non improvvisare istruzioni") + ".",
     "Richiami attivi: " + (recalls.map((r) => r[1] + " / " + r[2] + (r[3] ? " / " + r[3] + " giorni" : "")).join("; ") || "nessuno") + ".",
