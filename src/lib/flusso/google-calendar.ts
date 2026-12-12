@@ -192,15 +192,15 @@ export async function createApprovedGoogleEvent(accessToken: string, calendarId:
     throw new Error("A recorded human approval is required before creating a calendar event.");
   }
   if (!input.requestId || Date.parse(input.startsAt) >= Date.parse(input.endsAt)) throw new Error("Invalid appointment details.");
-  const busy = await getCalendarBusyIntervals({ accessToken, calendarId, timeMin: input.startsAt, timeMax: input.endsAt, timeZone: input.timeZone });
-  if (busy.some((interval) => Date.parse(interval.start) < Date.parse(input.endsAt) && Date.parse(input.startsAt) < Date.parse(interval.end))) {
-    throw new Error("The selected time is no longer available in Google Calendar.");
-  }
   const query = new URLSearchParams({ privateExtendedProperty: `flussoRequestId=${input.requestId}`, showDeleted: "false" });
   const existing = await googleRequest<{ items?: { id?: string; htmlLink?: string }[] }>(
     accessToken, `/calendars/${encodeURIComponent(calendarId)}/events?${query.toString()}`
   );
   if (existing.items?.[0]?.id) return { eventId: existing.items[0].id, htmlLink: existing.items[0].htmlLink };
+  const busy = await getCalendarBusyIntervals({ accessToken, calendarId, timeMin: input.startsAt, timeMax: input.endsAt, timeZone: input.timeZone });
+  if (busy.some((interval) => Date.parse(interval.start) < Date.parse(input.endsAt) && Date.parse(input.startsAt) < Date.parse(interval.end))) {
+    throw new Error("The selected time is no longer available in Google Calendar.");
+  }
   const created = await googleRequest<{ id: string; htmlLink?: string }>(
     accessToken,
     `/calendars/${encodeURIComponent(calendarId)}/events`,
