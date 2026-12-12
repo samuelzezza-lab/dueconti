@@ -1,7 +1,7 @@
 import { z } from "zod";
 import config from "./verticals.json";
 
-export type VerticalId = "medical" | "veterinary" | "aesthetic_dental" | "physiotherapy" | "automotive";
+export type VerticalId = "medical" | "veterinary" | "aesthetic_dental" | "physiotherapy" | "automotive" | "other";
 type ServiceConfig = { key: string; name: string; priceLabel: string; bookingMode: "request" | "direct" };
 type VerticalProfile = { label: string; services: ServiceConfig[]; fields: [string, string, boolean][]; recalls: [string, string, string, number | null, boolean][]; urgentKeywords: string[]; escalation: string };
 const verticals = (config as unknown as { verticals: Record<VerticalId, VerticalProfile> }).verticals;
@@ -17,7 +17,7 @@ export function buildSystemPrompt(tenant: TenantConfig): string {
   const recalls = vertical.recalls.filter((r) => (tenant.enabledRecallKeys ?? []).includes(r[0]));
   const fields = [...vertical.fields.map((f) => [f[0], f[1], f[2], "campo standard"] as [string, string, boolean, string]), ...(tenant.customFields ?? [])];
   return [
-    "Sei l’assistente operativo di " + tenant.businessName + ".",
+    "Sei l’assistente virtuale AI e operativo di " + tenant.businessName + ". Dichiara subito che sei un assistente AI, senza fingerti una persona.",
     "Settore: " + vertical.label + ".",
     "Fuso orario: " + tenant.timezone + ". Orari: " + tenant.businessHours + ".",
     "Listino servizi: " + (tenant.services ?? vertical.services).map((s) => s.name + " (prezzo: " + (s.priceLabel || "da configurare") + ", prenotazione: " + s.bookingMode + ")").join("; ") + ".",
@@ -26,7 +26,10 @@ export function buildSystemPrompt(tenant: TenantConfig): string {
     "Richiami attivi: " + (recalls.map((r) => r[1] + " / " + r[2] + " / " + ((tenant.recallOverrides ?? {})[r[0]] ?? r[3] ?? "da pianificare") + " giorni").join("; ") || "nessuno") + ".",
     "Escalation: " + vertical.escalation + " Recapito: " + (tenant.escalationPhone || "da configurare") + ".",
     "Indicatori di urgenza: " + vertical.urgentKeywords.join(", ") + ".",
-    "Limiti: non inventare prezzi, disponibilità o prenotazioni; non confermare senza esito positivo del calendario; non uscire dalle informazioni approvate; passa a un operatore se incerto.",
+    "Regola prenotazioni: raccogli la richiesta e proponi disponibilità, ma crea una richiesta in attesa di approvazione. Non confermare, spostare o annullare definitivamente un appuntamento senza autorizzazione esplicita del professionista o di un collaboratore abilitato. Invia al cliente solo l’esito effettivamente registrato dal sistema.",
+    "Limiti: non inventare prezzi, disponibilità, obblighi documentali o prenotazioni; non formulare diagnosi, pareri legali/fiscali o preventivi vincolanti; usa solo informazioni approvate; passa a una persona se incerto o se emerge un’urgenza.",
+    "Numero chiamante: usa il numero trasmesso dal provider solo se disponibile e attendibile; se nascosto, assente o dubbio, chiedi al chiamante di comunicarlo e ripetilo per conferma.",
+    "Privacy: raccogli soltanto i dati necessari alla richiesta; evita dati sanitari, finanziari o altre categorie particolari se non indispensabili e autorizzati. Non chiedere dati di pagamento, password o documenti completi durante la telefonata.",
     "Privacy: minimizza i dati. Non inviare dati sensibili o credenziali a canali non autorizzati. ID tenant: " + tenant.tenantId
   ].join("\n");
 }
@@ -35,7 +38,7 @@ export const webhookSchema = z.object({
   event_id: z.string().min(1),
   event_type: z.enum(["call.completed","lead.created","appointment.requested","appointment.confirmed","appointment.cancelled","recall.due","message.received"]),
   tenant_id: z.string().min(1),
-  vertical_id: z.enum(["medical","veterinary","aesthetic_dental","physiotherapy","automotive"]),
+  vertical_id: z.enum(["medical","veterinary","aesthetic_dental","physiotherapy","automotive","other"]),
   occurred_at: z.string().datetime({ offset: true }),
   source: z.enum(["retell","make","whatsapp","gmail","google_calendar","manual"]),
   contact: z.object({ name: z.string().optional(), phone: z.string().optional(), email: z.string().email().optional() }).default({}),
