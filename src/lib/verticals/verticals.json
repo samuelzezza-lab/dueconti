@@ -1,0 +1,373 @@
+{
+  "version": 1,
+  "core": [
+    "retell_ai",
+    "make_com",
+    "google_calendar",
+    "google_sheets",
+    "whatsapp_business",
+    "gmail"
+  ],
+  "verticals": {
+    "medical": {
+      "id": "medical",
+      "label": "Poliambulatori e studi medici",
+      "businessType": "Struttura sanitaria privata",
+      "fields": [
+        [
+          "nome",
+          "Nome e cognome",
+          true
+        ],
+        [
+          "telefono",
+          "Telefono",
+          true
+        ],
+        [
+          "prestazione",
+          "Prestazione richiesta",
+          true
+        ],
+        [
+          "regime",
+          "Privato o convenzionato",
+          false
+        ],
+        [
+          "codice_fiscale",
+          "Codice fiscale (solo se indispensabile)",
+          false
+        ]
+      ],
+      "services": [
+        "Visita specialistica",
+        "Esame diagnostico",
+        "Informazioni amministrative"
+      ],
+      "recalls": [
+        [
+          "followup",
+          "Controllo successivo",
+          "after_service",
+          null,
+          true
+        ],
+        [
+          "screening",
+          "Richiamo screening",
+          "fixed_interval",
+          365,
+          true
+        ]
+      ],
+      "urgentKeywords": [
+        "dolore intenso",
+        "difficoltà respiratoria",
+        "perdita di coscienza",
+        "emergenza"
+      ],
+      "escalation": "Personale sanitario/servizio di emergenza secondo protocollo della struttura. Nessun triage clinico."
+    },
+    "veterinary": {
+      "id": "veterinary",
+      "label": "Cliniche veterinarie",
+      "businessType": "Clinica veterinaria",
+      "fields": [
+        [
+          "proprietario",
+          "Nome proprietario",
+          true
+        ],
+        [
+          "telefono",
+          "Telefono",
+          true
+        ],
+        [
+          "animale",
+          "Nome animale",
+          true
+        ],
+        [
+          "specie",
+          "Specie",
+          true
+        ],
+        [
+          "razza",
+          "Razza",
+          false
+        ],
+        [
+          "eta",
+          "Età",
+          false
+        ],
+        [
+          "motivo",
+          "Motivo del contatto",
+          true
+        ]
+      ],
+      "services": [
+        "Richiesta urgente",
+        "Visita veterinaria",
+        "Prestazione o procedura"
+      ],
+      "recalls": [
+        [
+          "vaccino",
+          "Vaccinazione annuale",
+          "fixed_interval",
+          365,
+          true
+        ],
+        [
+          "antiparassitario",
+          "Profilassi antiparassitaria stagionale",
+          "seasonal",
+          null,
+          true
+        ],
+        [
+          "post_operatorio",
+          "Controllo post-operatorio",
+          "after_service",
+          null,
+          true
+        ]
+      ],
+      "urgentKeywords": [
+        "ingestione",
+        "veleno",
+        "sostanza tossica",
+        "trauma",
+        "convulsioni",
+        "sanguinamento",
+        "difficoltà respiratoria"
+      ],
+      "escalation": "Ingestione di sostanze, traumi o sintomi acuti: trasferimento immediato al veterinario reperibile; non dare rimedi o dosaggi."
+    },
+    "aesthetic_dental": {
+      "id": "aesthetic_dental",
+      "label": "Estetica avanzata, medicina estetica e odontoiatria",
+      "businessType": "Centro estetico avanzato o studio odontoiatrico",
+      "fields": [
+        [
+          "nome",
+          "Nome e cognome",
+          true
+        ],
+        [
+          "telefono",
+          "Telefono",
+          true
+        ],
+        [
+          "trattamento",
+          "Trattamento richiesto",
+          true
+        ],
+        [
+          "area",
+          "Area interessata",
+          false
+        ],
+        [
+          "preferenza",
+          "Giorno/fascia preferita",
+          false
+        ]
+      ],
+      "services": [
+        "Laser",
+        "Radiofrequenza",
+        "Consulenza medicina estetica",
+        "Igiene dentale",
+        "Sbiancamento"
+      ],
+      "recalls": [
+        [
+          "laser_cycle",
+          "Seduta laser successiva",
+          "fixed_interval",
+          35,
+          true
+        ],
+        [
+          "dental_hygiene",
+          "Richiamo igiene dentale",
+          "fixed_interval",
+          180,
+          true
+        ],
+        [
+          "maintenance",
+          "Mantenimento trattamento",
+          "after_service",
+          null,
+          true
+        ]
+      ],
+      "urgentKeywords": [
+        "dolore forte",
+        "gonfiore improvviso",
+        "reazione",
+        "sanguinamento"
+      ],
+      "escalation": "Dubbi su controindicazioni, preparazione o reazioni: trasferire al professionista. Usare solo istruzioni pre-seduta approvate."
+    },
+    "physiotherapy": {
+      "id": "physiotherapy",
+      "label": "Fisioterapia, osteopatia e riabilitazione",
+      "businessType": "Centro fisioterapico o riabilitativo",
+      "fields": [
+        [
+          "nome",
+          "Nome e cognome",
+          true
+        ],
+        [
+          "telefono",
+          "Telefono",
+          true
+        ],
+        [
+          "servizio",
+          "Valutazione o trattamento",
+          true
+        ],
+        [
+          "professionista",
+          "Professionista preferito",
+          false
+        ],
+        [
+          "fascia",
+          "Fascia oraria preferita",
+          false
+        ],
+        [
+          "sedute",
+          "Sedute residue",
+          false
+        ]
+      ],
+      "services": [
+        "Prima valutazione",
+        "Seduta singola",
+        "Percorso multi-seduta"
+      ],
+      "recalls": [
+        [
+          "check_30",
+          "Richiamo 30 giorni",
+          "after_service",
+          30,
+          false
+        ],
+        [
+          "check_60",
+          "Richiamo 60 giorni",
+          "after_service",
+          60,
+          false
+        ],
+        [
+          "check_90",
+          "Richiamo 90 giorni",
+          "after_service",
+          90,
+          false
+        ]
+      ],
+      "urgentKeywords": [
+        "trauma recente",
+        "dolore improvviso intenso",
+        "perdita di forza",
+        "peggioramento improvviso"
+      ],
+      "escalation": "Sintomi nuovi, gravi o in rapido peggioramento: passaggio al professionista o al servizio di emergenza secondo protocollo."
+    },
+    "automotive": {
+      "id": "automotive",
+      "label": "Officine, carrozzerie e gommisti",
+      "businessType": "Officina meccanica, carrozzeria o gommista",
+      "fields": [
+        [
+          "nome",
+          "Nome cliente",
+          true
+        ],
+        [
+          "telefono",
+          "Telefono",
+          true
+        ],
+        [
+          "targa",
+          "Targa",
+          true
+        ],
+        [
+          "marca_modello",
+          "Marca e modello",
+          true
+        ],
+        [
+          "chilometraggio",
+          "Chilometraggio",
+          false
+        ],
+        [
+          "intervento",
+          "Intervento richiesto",
+          true
+        ],
+        [
+          "scadenza",
+          "Scadenza revisione/manutenzione",
+          false
+        ]
+      ],
+      "services": [
+        "Tagliando/manutenzione",
+        "Cambio gomme",
+        "Revisione",
+        "Carrozzeria/sinistro"
+      ],
+      "recalls": [
+        [
+          "tires",
+          "Cambio gomme stagionale",
+          "seasonal",
+          180,
+          false
+        ],
+        [
+          "annual_service",
+          "Tagliando annuale/chilometrico",
+          "fixed_interval",
+          365,
+          false
+        ],
+        [
+          "inspection_due",
+          "Scadenza revisione",
+          "due_date",
+          null,
+          false
+        ]
+      ],
+      "urgentKeywords": [
+        "incidente",
+        "veicolo fermo",
+        "perdita carburante",
+        "fumo",
+        "freni"
+      ],
+      "escalation": "Non dare diagnosi né consigliare di guidare un veicolo potenzialmente non sicuro; passare al responsabile o soccorso stradale."
+    }
+  }
+}
