@@ -80,7 +80,8 @@ create table if not exists public.flusso_requests (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   created_by uuid references auth.users(id) on delete set null,
-  foreign key (tenant_id,service_id) references public.flusso_services(tenant_id,id)
+  foreign key (tenant_id,service_id) references public.flusso_services(tenant_id,id),
+  unique (tenant_id,id)
 );
 create index if not exists flusso_requests_tenant_status_created_idx
   on public.flusso_requests(tenant_id,status,created_at desc);
@@ -104,7 +105,8 @@ create table if not exists public.flusso_appointments (
   check (ends_at > starts_at),
   foreign key (tenant_id,request_id) references public.flusso_requests(tenant_id,id),
   foreign key (tenant_id,service_id) references public.flusso_services(tenant_id,id),
-  unique (calendar_provider,calendar_id,calendar_event_id)
+  unique (calendar_provider,calendar_id,calendar_event_id),
+  unique (tenant_id,id)
 );
 create index if not exists flusso_appointments_tenant_starts_idx
   on public.flusso_appointments(tenant_id,starts_at) where status in ('pending_approval','confirmed');
@@ -190,33 +192,18 @@ alter table public.flusso_message_outbox enable row level security;
 
 create policy flusso_tenants_read on public.flusso_tenants for select to authenticated
 using (public.flusso_has_membership(id));
-create policy flusso_tenants_update on public.flusso_tenants for update to authenticated
-using (public.flusso_has_role(id,array['owner','admin']))
-with check (public.flusso_has_role(id,array['owner','admin']));
 
 create policy flusso_memberships_read on public.flusso_memberships for select to authenticated
 using (public.flusso_has_membership(tenant_id));
-create policy flusso_memberships_manage on public.flusso_memberships for all to authenticated
-using (public.flusso_has_role(tenant_id,array['owner','admin']))
-with check (public.flusso_has_role(tenant_id,array['owner','admin']));
 
 create policy flusso_services_read on public.flusso_services for select to authenticated
 using (public.flusso_has_membership(tenant_id));
-create policy flusso_services_manage on public.flusso_services for all to authenticated
-using (public.flusso_has_role(tenant_id,array['owner','admin','operator']))
-with check (public.flusso_has_role(tenant_id,array['owner','admin','operator']));
 
 create policy flusso_requests_read on public.flusso_requests for select to authenticated
 using (public.flusso_has_membership(tenant_id));
-create policy flusso_requests_manage on public.flusso_requests for all to authenticated
-using (public.flusso_has_role(tenant_id,array['owner','admin','operator']))
-with check (public.flusso_has_role(tenant_id,array['owner','admin','operator']));
 
 create policy flusso_appointments_read on public.flusso_appointments for select to authenticated
 using (public.flusso_has_membership(tenant_id));
-create policy flusso_appointments_manage on public.flusso_appointments for all to authenticated
-using (public.flusso_has_role(tenant_id,array['owner','admin','operator']))
-with check (public.flusso_has_role(tenant_id,array['owner','admin','operator']));
 
 -- OAuth credentials and QR token hashes are intentionally not readable by normal authenticated users.
 -- Access these tables only through authenticated server routes using the service role.
