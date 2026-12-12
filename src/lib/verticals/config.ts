@@ -39,7 +39,7 @@ export const webhookSchema = z.object({
   occurred_at: z.string().datetime({ offset: true }),
   source: z.enum(["retell","make","whatsapp","gmail","google_calendar","manual"]),
   contact: z.object({ name: z.string().optional(), phone: z.string().optional(), email: z.string().email().optional() }).default({}),
-  request: z.object({ service_key: z.string().optional(), summary: z.string().optional(), status: z.enum(["new","needs_human","pending","confirmed","cancelled","closed"]).default("new"), fields: z.record(z.string(), z.union([z.string(),z.number(),z.boolean(),z.null()])).default({}) }).default({}),
+  request: z.object({ service_key: z.string().optional(), summary: z.string().optional(), status: z.enum(["new","needs_human","pending","confirmed","cancelled","closed"]).default("new"), fields: z.record(z.string(), z.union([z.string(),z.number(),z.boolean(),z.null()])).default({}) }).default({ status: "new", fields: {} }),
   appointment: z.object({ starts_at: z.string().datetime({offset:true}).optional(), ends_at: z.string().datetime({offset:true}).optional(), calendar_event_id: z.string().optional() }).optional(),
   recall: z.object({ rule_key: z.string().optional(), due_at: z.string().datetime({offset:true}).optional(), approved_by_business: z.boolean().default(false) }).optional()
 });
