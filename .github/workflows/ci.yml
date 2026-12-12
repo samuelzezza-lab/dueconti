@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: clinicpulse-${{ github.event.pull_request.number || github.ref }}
+  group: flusso-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 jobs:
   verify:
