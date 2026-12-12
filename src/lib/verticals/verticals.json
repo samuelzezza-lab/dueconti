@@ -41,9 +41,24 @@
         ]
       ],
       "services": [
-        "Visita specialistica",
-        "Esame diagnostico",
-        "Informazioni amministrative"
+        {
+          "key": "visita_specialistica",
+          "name": "Visita specialistica",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        },
+        {
+          "key": "esame_diagnostico",
+          "name": "Esame diagnostico",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        },
+        {
+          "key": "informazioni_amministrative",
+          "name": "Informazioni amministrative",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        }
       ],
       "recalls": [
         [
@@ -111,9 +126,24 @@
         ]
       ],
       "services": [
-        "Richiesta urgente",
-        "Visita veterinaria",
-        "Prestazione o procedura"
+        {
+          "key": "richiesta_urgente",
+          "name": "Richiesta urgente",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        },
+        {
+          "key": "visita_veterinaria",
+          "name": "Visita veterinaria",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        },
+        {
+          "key": "prestazione_o_procedura",
+          "name": "Prestazione o procedura",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        }
       ],
       "recalls": [
         [
@@ -181,11 +211,36 @@
         ]
       ],
       "services": [
-        "Laser",
-        "Radiofrequenza",
-        "Consulenza medicina estetica",
-        "Igiene dentale",
-        "Sbiancamento"
+        {
+          "key": "laser",
+          "name": "Laser",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        },
+        {
+          "key": "radiofrequenza",
+          "name": "Radiofrequenza",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        },
+        {
+          "key": "consulenza_medicina_estetica",
+          "name": "Consulenza medicina estetica",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        },
+        {
+          "key": "igiene_dentale",
+          "name": "Igiene dentale",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        },
+        {
+          "key": "sbiancamento",
+          "name": "Sbiancamento",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        }
       ],
       "recalls": [
         [
@@ -255,9 +310,24 @@
         ]
       ],
       "services": [
-        "Prima valutazione",
-        "Seduta singola",
-        "Percorso multi-seduta"
+        {
+          "key": "prima_valutazione",
+          "name": "Prima valutazione",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        },
+        {
+          "key": "seduta_singola",
+          "name": "Seduta singola",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        },
+        {
+          "key": "percorso_multi_seduta",
+          "name": "Percorso multi-seduta",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        }
       ],
       "recalls": [
         [
@@ -332,10 +402,30 @@
         ]
       ],
       "services": [
-        "Tagliando/manutenzione",
-        "Cambio gomme",
-        "Revisione",
-        "Carrozzeria/sinistro"
+        {
+          "key": "tagliando_manutenzione",
+          "name": "Tagliando/manutenzione",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        },
+        {
+          "key": "cambio_gomme",
+          "name": "Cambio gomme",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        },
+        {
+          "key": "revisione",
+          "name": "Revisione",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        },
+        {
+          "key": "carrozzeria_sinistro",
+          "name": "Carrozzeria/sinistro",
+          "priceLabel": "da configurare",
+          "bookingMode": "request"
+        }
       ],
       "recalls": [
         [
