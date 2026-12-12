@@ -41,6 +41,32 @@ const serviceCatalog:Record<string,{name:string;duration:number;prep:string}[]> 
   {name:"Consulenza tecnica",duration:60,prep:"Preparare planimetrie, documenti catastali o elaborati già disponibili."},
   {name:"Verifica progetto",duration:45,prep:"Portare l'ultima versione degli elaborati e le eventuali osservazioni ricevute."},
  ],
+ "Elettricista":[
+  {name:"Sopralluogo impianto",duration:60,prep:"Condividere indirizzo, descrizione del problema e fotografie solo se sicuro farle."},
+  {name:"Riparazione",duration:60,prep:"Descrivere il guasto. Non intervenire su impianti elettrici pericolosi; attendere il professionista."},
+  {name:"Preventivo",duration:30,prep:"Preparare foto e informazioni dell'impianto, senza eseguire interventi autonomi."},
+ ],
+ "Parrucchiere / barbiere":[
+  {name:"Taglio",duration:30,prep:"Indicare il servizio desiderato e, se utile, mostrare un'immagine di riferimento."},
+  {name:"Colore",duration:90,prep:"Condividere il risultato desiderato e chiedere allo staff eventuali indicazioni preliminari."},
+  {name:"Consulenza",duration:20,prep:"Preparare preferenze e immagini di riferimento."},
+ ],
+ "Commercialista":[
+  {name:"Consulenza",duration:45,prep:"Preparare un elenco sintetico dei quesiti. Non inviare credenziali o documenti fiscali tramite link non protetti."},
+  {name:"Appuntamento dichiarativo",duration:45,prep:"Lo studio comunicherà tramite canale protetto i documenti strettamente necessari."},
+  {name:"Richiesta preventivo",duration:20,prep:"Descrivere il servizio richiesto senza condividere dati fiscali riservati in questa pagina demo."},
+ ],
+ "Officina / meccanico":[
+  {name:"Diagnosi in officina",duration:60,prep:"Indicare marca e modello del veicolo e descrivere il problema. Non guidare se il veicolo non è sicuro."},
+  {name:"Tagliando",duration:90,prep:"Portare il veicolo e, se disponibile, il libretto manutenzione."},
+  {name:"Cambio gomme",duration:45,prep:"Indicare misura pneumatici e preferenza di data, se conosciute."},
+ ],
+ "Altra attività professionale":[
+  {name:"Appuntamento",duration:30,prep:"L'attività confermerà l'appuntamento e comunicherà eventuali istruzioni specifiche."},
+  {name:"Consulenza",duration:45,prep:"Prepara le domande da sottoporre al professionista. Non inviare documenti riservati tramite questa demo."},
+  {name:"Sopralluogo / intervento",duration:60,prep:"Condividere indirizzo e una descrizione organizzativa della richiesta."},
+  {name:"Richiesta preventivo",duration:30,prep:"Descrivere il servizio richiesto; il preventivo sarà valutato e confermato dal professionista."},
+ ],
 };
 const navItems=[["Panoramica","▦"],["Richieste","◷"],["Agenda","▦"],["QR Pre-Visita","▣"],["Comunicazioni","✉"],["Risultati","↗"],["Impostazioni","⚙"]];
 const today="2026-12-14";
@@ -120,7 +146,7 @@ export default function PlatformDashboard(){
    <div className="side-bottom"><small>AMBIENTE DIMOSTRATIVO</small><b>Il tuo lavoro, sempre sotto controllo.</b><p>Le informazioni mostrate sono dati di esempio. Nessuna chiamata o prenotazione reale viene gestita da questa demo.</p></div>
   </aside>
   <section className="main">
-   <header className="topbar"><div className="crumb">Workspace <b> / {section}</b></div><div className="topright"><select className="vertical" value={vertical} onChange={e=>{const v=e.target.value;setVertical(v);setService(serviceCatalog[v][0].name);}}><option>Studio dentistico</option><option>Termoidraulico</option><option>Centro estetico</option><option>Studio legale</option><option>Studio tecnico</option></select><span className="demo">● DEMO</span><div className="avatar">SR</div></div></header>
+   <header className="topbar"><div className="crumb">Workspace <b> / {section}</b></div><div className="topright"><select className="vertical" value={vertical} onChange={e=>{const v=e.target.value;setVertical(v);setService(serviceCatalog[v][0].name);}}><option>Studio dentistico</option><option>Termoidraulico</option><option>Elettricista</option><option>Centro estetico</option><option>Parrucchiere / barbiere</option><option>Studio legale</option><option>Commercialista</option><option>Studio tecnico</option><option>Officina / meccanico</option><option>Altra attività professionale</option></select><span className="demo">● DEMO</span><div className="avatar">SR</div></div></header>
    <div className="workspace">
     <div className="heading"><div><div className="eyebrow">IL TUO CENTRO OPERATIVO <span>•</span> {settings.business.toUpperCase()}</div><h1>{section==="Panoramica"?"Tutto il lavoro, in un unico posto.":section}</h1><p>{section==="Panoramica"?"Recupera richieste, organizza appuntamenti e prepara i clienti senza rincorrere telefonate e messaggi.":section==="QR Pre-Visita"?"Prepara una pagina personalizzata per ogni servizio e condividila con un QR code.": "Gestisci il flusso dei clienti con strumenti semplici, collegati tra loro."}</p></div><div className="actions">{section==="Agenda"?<button className="btn primary" onClick={()=>setShowAppointment(true)}>＋ Nuovo appuntamento</button>:section==="Richieste"?<button className="btn primary" onClick={()=>setShowNew(true)}>＋ Nuova richiesta</button>:null}</div></div>
     {section==="Panoramica"&&<>
