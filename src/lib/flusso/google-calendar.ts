@@ -129,12 +129,12 @@ export async function revokeGoogleToken(token: string): Promise<void> {
 
 type GoogleTokenResponse = { access_token?: string; expires_in?: number; scope?: string; token_type?: string; error?: string };
 export async function refreshGoogleAccessToken(refreshToken: string, env: {
-  GOOGLE_CLIENT_ID: string; GOOGLE_CLIENT_SECRET: string;
+  FLUSSO_GOOGLE_CLIENT_ID: string; FLUSSO_GOOGLE_CLIENT_SECRET: string;
 }): Promise<{ accessToken: string; expiresAt: string; scope: string }> {
-  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) throw new Error("Google OAuth is not configured.");
+  if (!env.FLUSSO_GOOGLE_CLIENT_ID || !env.FLUSSO_GOOGLE_CLIENT_SECRET) throw new Error("Google OAuth is not configured.");
   const body = new URLSearchParams({
-    client_id: env.GOOGLE_CLIENT_ID,
-    client_secret: env.GOOGLE_CLIENT_SECRET,
+    client_id: env.FLUSSO_GOOGLE_CLIENT_ID,
+    client_secret: env.FLUSSO_GOOGLE_CLIENT_SECRET,
     refresh_token: refreshToken,
     grant_type: "refresh_token"
   });
