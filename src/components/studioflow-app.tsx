@@ -15,7 +15,7 @@ const seed:RequestItem[] = [
  {id:"SF-2476",name:"Andrea Gallo",initials:"AG",subject:"Preparazione esame diagnostico",detail:"Chiede conferma dell'orario di digiuno indicato nel foglio consegnato.",kind:"Clinica",source:"Telefono",received:"Ieri, 17:48",status:"In lavorazione",owner:"Dott. Rinaldi",due:"Oggi, 10:30",priority:"Alta",needsDoctor:true,missing:["Conferma istruzioni"],draft:"Buongiorno Andrea, abbiamo inoltrato la richiesta al medico. Non anticipi né modifichi le indicazioni ricevute: attendiamo una conferma dello studio."}
 ];
 
-const nav = [{id:"overview",icon:"▦",label:"Panoramica"},{id:"inbox",icon:"▤",label:"Richieste"},{id:"follow",icon:"◷",label:"Da ricontattare"},{id:"templates",icon:"▧",label:"Risposte rapide"}];
+const nav = [{id:"overview",icon:"▦",label:"Panoramica"},{id:"inbox",icon:"▤",label:"Richieste"},{id:"documents",icon:"▧",label:"Documenti da completare"},{id:"follow",icon:"◷",label:"Da ricontattare"},{id:"templates",icon:"▧",label:"Risposte rapide"}];
 const statusClass = (s:Status) => s==="Nuova"?"new":s==="In lavorazione"?"progress":s==="In attesa"?"waiting":"done";
 
 export default function StudioFlowApp(){
@@ -39,7 +39,7 @@ export default function StudioFlowApp(){
  const filtered=useMemo(()=>items.filter(x=>{
   const matchesQuery=(x.name+" "+x.subject+" "+x.id).toLowerCase().includes(query.toLowerCase());
   const matchesFilter=filter==="Tutte" || x.status===filter || (filter==="Da verificare dal medico" && x.needsDoctor);
-  const matchesSection=section!=="follow" || x.status==="In attesa";
+  const matchesSection=(section!=="follow" || x.status==="In attesa") && (section!=="documents" || x.missing.length>0);
   return matchesQuery&&matchesFilter&&matchesSection;
  }),[items,query,filter,section]);
  const update=(id:string,patch:Partial<RequestItem>)=>setItems(prev=>prev.map(x=>x.id===id?{...x,...patch}:x));
@@ -52,13 +52,13 @@ export default function StudioFlowApp(){
  };
  const complete=()=>{update(current.id,{status:"Completata"});notify("Richiesta contrassegnata come completata.");};
  const copyDraft=async()=>{try{await navigator.clipboard.writeText(current.draft);notify("Bozza copiata. Verificala prima dell'invio.");}catch{notify("Copia non disponibile in questo browser.");}};
- const title=section==="overview"?"Panoramica":section==="inbox"?"Tutte le richieste":section==="follow"?"Da ricontattare":"Risposte rapide";
+ const title=section==="overview"?"Panoramica":section==="inbox"?"Tutte le richieste":section==="documents"?"Documenti da completare":section==="follow"?"Da ricontattare":"Risposte rapide";
  return <main className="sf-app">
   <aside className={`sf-sidebar ${mobileMenu?"sf-sidebar-open":""}`}>
    <a className="sf-brand" href="/"><span className="sf-brand-symbol">S</span><span>studio<span>flow</span></span></a>
    <div className="sf-workspace-switch"><div className="sf-clinic-avatar">SM</div><div><b>Studio Medico Rinaldi</b><small>Workspace demo</small></div><span>⌄</span></div>
    <div className="sf-nav-label">LAVORO</div>
-   {nav.map(n=><button key={n.id} className={`sf-nav-item ${section===n.id?"active":""}`} onClick={()=>{setSection(n.id);setMobileMenu(false);if(n.id==="inbox")setFilter("Tutte");}}><span>{n.icon}</span>{n.label}{n.id==="inbox"&&<i>{counts.open}</i>}</button>)}
+   {nav.map(n=><button key={n.id} className={`sf-nav-item ${section===n.id?"active":""}`} onClick={()=>{setSection(n.id);setMobileMenu(false);if(n.id==="inbox"||n.id==="documents")setFilter("Tutte");}}><span>{n.icon}</span>{n.label}{n.id==="inbox"&&<i>{counts.open}</i>}</button>)}
    <div className="sf-nav-label sf-nav-label-lower">GESTIONE</div>
    <button className="sf-nav-item" onClick={()=>notify("La gestione dei membri sarà attivata nella versione con account.")}><span>♙</span>Team e permessi</button>
    <button className="sf-nav-item" onClick={()=>notify("Le impostazioni saranno disponibili nella versione completa.")}><span>⚙</span>Impostazioni</button>
@@ -68,7 +68,7 @@ export default function StudioFlowApp(){
   <section className="sf-main">
    <header className="sf-topbar"><button className="sf-mobile-menu" onClick={()=>setMobileMenu(v=>!v)}>☰</button><div className="sf-breadcrumb">Studio Medico Rinaldi <span>/</span> <b>{title}</b></div><div className="sf-top-actions"><span className="sf-demo-chip"><i/> Ambiente demo</span><button className="sf-icon-btn" onClick={()=>notify("Nessuna nuova notifica.")}>♧<i/></button><div className="sf-top-avatar">DR</div></div></header>
    <div className="sf-content">
-    <div className="sf-heading-row"><div><div className="sf-eyebrow">OPERATIVITÀ DELLO STUDIO <span>·</span> OGGI</div><h1>{section==="overview"?"Buongiorno, Dottore.":title}</h1><p>{section==="overview"?"Tutto quello che il team deve gestire, in un'unica coda operativa.":"Organizza le richieste in arrivo e rendi visibile il prossimo passo."}</p></div><button className="sf-primary" onClick={()=>setShowNew(true)}><span>＋</span> Nuova richiesta</button></div>
+    <div className="sf-heading-row"><div><div className="sf-eyebrow">OPERATIVITÀ DELLO STUDIO <span>·</span> OGGI</div><h1>{section==="overview"?"Lo studio, sotto controllo.":title}</h1><p>{section==="overview"?"Messaggi, documenti e attività coordinati. Senza cambiare il gestionale che già usi.":"Completa le attività rimaste tra agenda, comunicazioni e documenti."}</p></div><button className="sf-primary" onClick={()=>setShowNew(true)}><span>＋</span> Nuova richiesta</button></div>
     {section==="overview" ? <>
      <div className="sf-kpi-grid">
       <button className="sf-kpi" onClick={()=>{setSection("inbox");setFilter("Tutte");}}><span>RICHIESTE APERTE</span><strong>{counts.open}</strong><small><i className="sf-kpi-dot blue"/> Da prendere in carico o completare</small><b>→</b></button>
@@ -86,6 +86,7 @@ export default function StudioFlowApp(){
        <div className="sf-rule-note"><span>ⓘ</span><p>Le richieste cliniche vengono segnalate al medico. StudioFlow non formula diagnosi né modifica terapie.</p></div>
       </section>
      </div>
+     <section className="sf-panel sf-documents-panel"><div className="sf-panel-head"><div><h2>Visite e documenti da completare</h2><p>Elementi mancanti che possono generare nuovi contatti o rallentare il lavoro.</p></div><button onClick={()=>setSection("documents")}>Apri elenco <span>→</span></button></div><div className="sf-document-list">{items.filter(x=>x.missing.length>0).map(x=><div className="sf-document-row" key={x.id}><div className="sf-person-avatar">{x.initials}</div><div><b>{x.name}</b><small>{x.subject}</small></div><span>{x.missing.length} elementi</span><button onClick={()=>{setActive(x.id);setSection("inbox");}}>Apri →</button></div>)}</div></section>
      <section className="sf-panel sf-flow-panel"><div className="sf-panel-head"><div><h2>Il flusso dello studio</h2><p>Ogni richiesta deve avere un esito tracciabile.</p></div><span className="sf-today-label">OGGI</span></div><div className="sf-flow-steps"><div><span className="sf-flow-number">01</span><b>Ricezione</b><small>Telefono · WhatsApp · Email · Web</small></div><i>→</i><div><span className="sf-flow-number">02</span><b>Organizzazione</b><small>Categoria · Responsabile · Scadenza</small></div><i>→</i><div><span className="sf-flow-number">03</span><b>Verifica</b><small>Segreteria o medico</small></div><i>→</i><div><span className="sf-flow-number">04</span><b>Chiusura</b><small>Risposta e storico attività</small></div></div></section>
     </> : section==="templates" ? <div className="sf-template-grid">{[{t:"Richiesta ricevuta",d:"Conferma di presa in carico",v:"Buongiorno, abbiamo ricevuto la sua richiesta. Il nostro staff la prenderà in carico e le daremo un riscontro appena possibile."},{t:"Documenti mancanti",d:"Richiesta integrazione documentale",v:"Per completare la preparazione della visita, le chiediamo di inviarci i documenti indicati. Per qualsiasi dubbio può contattare la segreteria."},{t:"In revisione medica",d:"Richiesta che richiede il parere del medico",v:"Abbiamo inoltrato la sua richiesta al medico. Non modifichi le indicazioni ricevute fino a quando non avrà ricevuto una conferma dallo studio."},{t:"Appuntamento",d:"Conferma preferenza oraria",v:"Per verificare una nuova disponibilità, ci indica se preferisce un appuntamento al mattino o al pomeriggio?"}].map((x,i)=><div className="sf-template-card" key={x.t}><div className="sf-template-icon">{["✉","▧","✚","◷"][i]}</div><span>MODELLO {String(i+1).padStart(2,"0")}</span><h3>{x.t}</h3><p>{x.d}</p><blockquote>{x.v}</blockquote><button onClick={async()=>{try{await navigator.clipboard.writeText(x.v);notify("Modello copiato negli appunti.");}catch{notify("Copia non disponibile.");}}}>Copia modello →</button></div>)}</div> : <>
      <section className="sf-panel sf-inbox-panel"><div className="sf-inbox-toolbar"><div className="sf-search"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cerca paziente, richiesta o codice..."/></div><div className="sf-filter-pills">{["Tutte","Nuova","In lavorazione","In attesa","Da verificare dal medico"].map(x=><button key={x} className={filter===x?"active":""} onClick={()=>setFilter(x)}>{x}</button>)}</div></div>
@@ -101,7 +102,7 @@ export default function StudioFlowApp(){
       </div>
      </section>
     </>}
-    <footer className="sf-footer"><span>STUDIOFLOW <i>·</i> AMBIENTE DIMOSTRATIVO</span><span>Non è un gestionale clinico e non sostituisce il giudizio del medico.</span></footer>
+    <footer className="sf-footer"><span>STUDIOFLOW <i>·</i> AMBIENTE DIMOSTRATIVO</span><span>Si affianca al gestionale esistente. Nessuna decisione clinica automatica.</span></footer>
    </div>
   </section>
   {showNew&&<div className="sf-modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setShowNew(false);}}><form className="sf-modal" onSubmit={e=>{e.preventDefault();createRequest();}}><div className="sf-modal-head"><div><span>NUOVA ATTIVITÀ</span><h2>Registra una richiesta</h2><p>Inserisci il minimo necessario per assegnare il prossimo passo.</p></div><button type="button" onClick={()=>setShowNew(false)}>×</button></div><label>Nome paziente<input value={newName} onChange={e=>setNewName(e.target.value)} placeholder="Es. Maria Rossi" required/></label><label>Oggetto della richiesta<input value={newSubject} onChange={e=>setNewSubject(e.target.value)} placeholder="Es. Spostamento appuntamento" required/></label><label>Descrizione<textarea value={newDetail} onChange={e=>setNewDetail(e.target.value)} placeholder="Aggiungi solo le informazioni necessarie..." rows={3}/></label><div className="sf-modal-row"><label>Canale<select value={newSource} onChange={e=>setNewSource(e.target.value)}><option>Telefono</option><option>WhatsApp</option><option>Email</option><option>Sportello</option><option>Modulo web</option></select></label><label>Categoria<select value={newKind} onChange={e=>setNewKind(e.target.value as Kind)}><option>Amministrativa</option><option>Appuntamento</option><option>Documenti</option><option>Clinica</option></select></label></div><div className="sf-modal-warning">Non inserire diagnosi, dettagli clinici o dati sanitari non necessari in questa demo.</div><div className="sf-modal-actions"><button type="button" className="sf-secondary" onClick={()=>setShowNew(false)}>Annulla</button><button className="sf-primary" type="submit">Aggiungi alla coda →</button></div></form></div>}
