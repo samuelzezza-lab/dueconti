@@ -58,6 +58,72 @@ export async function decryptGoogleRefreshToken(ciphertext: string, encodedKey: 
   return new TextDecoder().decode(plaintext);
 }
 
+
+export const GOOGLE_CALENDAR_SCOPES = [
+  "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+  "https://www.googleapis.com/auth/calendar.events.freebusy",
+  "https://www.googleapis.com/auth/calendar.events"
+] as const;
+
+export function buildGoogleAuthorizationUrl(input: {
+  clientId: string; redirectUri: string; state: string;
+}): string {
+  if (!input.clientId || !input.redirectUri || input.state.length < 32) {
+    throw new Error("Google OAuth client, redirect URI and a high-entropy state are required.");
+  }
+  const query = new URLSearchParams({
+    client_id: input.clientId,
+    redirect_uri: input.redirectUri,
+    response_type: "code",
+    access_type: "offline",
+    include_granted_scopes: "true",
+    state: input.state,
+    scope: GOOGLE_CALENDAR_SCOPES.join(" ")
+  });
+  return `https://accounts.google.com/o/oauth2/v2/auth?${query.toString()}`;
+}
+
+export async function exchangeGoogleAuthorizationCode(input: {
+  code: string; redirectUri: string; clientId: string; clientSecret: string;
+}): Promise<{ accessToken: string; refreshToken: string; expiresAt: string; grantedScopes: string[] }> {
+  if (!input.code || !input.redirectUri || !input.clientId || !input.clientSecret) {
+    throw new Error("Google OAuth callback is missing required configuration.");
+  }
+  const body = new URLSearchParams({
+    code: input.code, client_id: input.clientId, client_secret: input.clientSecret,
+    redirect_uri: input.redirectUri, grant_type: "authorization_code"
+  });
+  const response = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body
+  });
+  const result = await response.json() as GoogleTokenResponse & { refresh_token?: string };
+  if (!response.ok || !result.access_token || !result.refresh_token) {
+    throw new GoogleCalendarError("Google authorization exchange failed; user may need to reconnect.", response.status, result.error);
+  }
+  return {
+    accessToken: result.access_token,
+    refreshToken: result.refresh_token,
+    expiresAt: new Date(Date.now() + Math.max(60, result.expires_in ?? 3600) * 1000).toISOString(),
+    grantedScopes: (result.scope ?? "").split(" ").filter(Boolean)
+  };
+}
+
+export async function listGoogleCalendars(accessToken: string): Promise<{ id: string; summary: string; primary?: boolean; timeZone?: string }[]> {
+  const result = await googleRequest<{ items?: { id?: string; summary?: string; primary?: boolean; timeZone?: string }[] }>(
+    accessToken, "/users/me/calendarList?minAccessRole=writer&showDeleted=false"
+  );
+  return (result.items ?? []).filter((item): item is { id: string; summary: string; primary?: boolean; timeZone?: string } => Boolean(item.id && item.summary));
+}
+
+export async function revokeGoogleToken(token: string): Promise<void> {
+  const response = await fetch("https://oauth2.googleapis.com/revoke", {
+    method: "POST",
+    headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ token })
+  });
+  if (!response.ok) throw new GoogleCalendarError("Google token revocation failed.", response.status);
+}
+
 type GoogleTokenResponse = { access_token?: string; expires_in?: number; scope?: string; token_type?: string; error?: string };
 export async function refreshGoogleAccessToken(refreshToken: string, env: {
   GOOGLE_CLIENT_ID: string; GOOGLE_CLIENT_SECRET: string;
