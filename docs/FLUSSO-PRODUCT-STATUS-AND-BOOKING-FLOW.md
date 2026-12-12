@@ -87,3 +87,46 @@ Il numero può essere acquisito dal dato CLI/ANI fornito dal provider telefonico
 6. SMS e WhatsApp con template, retry e tracciamento consegna.
 7. Invio automatico QR solo dopo conferma; token sicuri e pagina cliente protetta.
 8. Abbonamenti e billing, dopo misurazione dei costi telefonici e di messaggistica.
+
+
+## Piattaforma universale per Partite IVA: principio non negoziabile
+
+Il prodotto non è un gestionale sanitario e non è riservato ai medici. È una piattaforma SaaS multi-verticale per professionisti, lavoratori autonomi e imprese con Partita IVA che ricevono richieste tramite telefono e canali digitali e devono trasformarle in appuntamenti, sopralluoghi, preventivi o interventi.
+
+Il flusso di approvazione descritto sopra è il comportamento predefinito per **tutti i verticali**: l'AI raccoglie la richiesta, propone una disponibilità e crea una richiesta in attesa; il titolare o un collaboratore autorizzato decide se accettare, proporre un'altra data/ora o rifiutare. Il cliente riceve la comunicazione solo dopo la decisione, salvo messaggi automatici di semplice ricezione della richiesta.
+
+### Verticali iniziali e configurazione
+
+| Attività | Cosa raccoglie l'assistente | Tipo di richiesta / esito |
+|---|---|---|
+| Dentisti e studi medici privati | Prestazione richiesta, preferenze orarie e recapito; minimizzare dati sanitari | Visita da approvare |
+| Idraulici ed elettricisti | Problema descritto, indirizzo, urgenza operativa, foto facoltative | Sopralluogo o intervento da approvare |
+| Avvocati e commercialisti | Materia/servizio richiesto, scadenza dichiarata dal cliente, documenti amministrativi strettamente necessari | Consulenza da approvare |
+| Parrucchieri, barbieri e centri estetici | Trattamento, durata, operatore preferito | Appuntamento da approvare |
+| Meccanici e officine | Veicolo, problema riferito, eventuale targa se necessaria, preferenze | Diagnosi in officina o intervento da approvare |
+| Imprese di pulizia e manutenzione | Tipo di ambiente/intervento, indirizzo, metratura indicativa e frequenza | Sopralluogo o servizio da approvare |
+| Studi tecnici e professionisti immobiliari | Tipo di pratica/servizio, località, documenti richiesti | Consulenza o sopralluogo da approvare |
+| Palestre, personal trainer e consulenti | Tipo di sessione, durata, disponibilità e preferenze | Sessione o incontro da approvare |
+
+Questi sono esempi di configurazioni, non integrazioni già attive. I verticali definitivi vanno scelti in base a domanda, disponibilità a pagare, costo di acquisizione e costo operativo.
+
+### Core comune e moduli configurabili
+
+**Il core comune** gestisce tenant e utenti, chiamate e conversazioni, identificazione del contatto, richieste, disponibilità, approvazioni, notifiche, messaggi, cronologia, QR/link pre-appuntamento, audit e abbonamenti.
+
+**La configurazione del verticale** definisce categorie e servizi, domande consentite, durata, buffer, campi obbligatori, regole di urgenza, calendario/risorse, checklist, template dei messaggi e condizioni di escalation a una persona.
+
+Non creare un'applicazione diversa per ogni categoria: mantenere un solo prodotto parametrico con configurazioni e permessi separati per ciascuna attività.
+
+### Adattamento del concetto di appuntamento
+
+Non tutte le Partite IVA fissano una visita in studio. Il modello dati deve quindi usare un'entità generale chiamata **richiesta** e consentire diversi esiti operativi: appuntamento, sopralluogo, intervento, consulenza, preventivo o richiamata. La UI può mostrare la parola più naturale per il verticale, mantenendo lo stesso motore di stato e approvazione.
+
+### Regole di personalizzazione
+
+- Il professionista può scegliere se richiedere sempre approvazione o abilitare la conferma automatica solo per servizi semplici e slot con regole certe. La modalità iniziale predefinita resta approvazione manuale.
+- L'assistente non formula diagnosi, pareri legali, fiscali o preventivi vincolanti; raccoglie informazioni e applica esclusivamente regole e testi approvati dall'attività.
+- I dati richiesti devono essere specifici per il servizio e minimizzati. I dati sanitari, legali e finanziari richiedono cautele aggiuntive e non vanno raccolti nella demo.
+- QR e checklist si adattano al servizio: possono chiedere foto del guasto o documenti amministrativi, ma non devono esporre dati personali nell'URL.
+- Tutti i verticali usano la medesima inbox del professionista: approva, propone un'alternativa, rifiuta o assegna a un collaboratore.
+
