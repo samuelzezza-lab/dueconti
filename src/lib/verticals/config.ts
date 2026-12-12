@@ -8,21 +8,22 @@ const verticals = (config as unknown as { verticals: Record<VerticalId, Vertical
 export type TenantConfig = {
   tenantId: string; businessName: string; verticalId: VerticalId; timezone: string;
   businessHours: string; services?: ServiceConfig[]; preparationRules?: string[];
-  enabledRecallKeys?: string[]; publicPhone?: string; escalationPhone?: string;
+  enabledRecallKeys?: string[]; recallOverrides?: Record<string, number>; customFields?: [string, string, boolean, string][]; publicPhone?: string; escalationPhone?: string;
   calendarId?: string; spreadsheetId?: string; whatsappSenderId?: string; emailFrom?: string;
 };
 
 export function buildSystemPrompt(tenant: TenantConfig): string {
   const vertical = verticals[tenant.verticalId];
   const recalls = vertical.recalls.filter((r) => (tenant.enabledRecallKeys ?? []).includes(r[0]));
+  const fields = [...vertical.fields.map((f) => [f[0], f[1], f[2], "campo standard"] as [string, string, boolean, string]), ...(tenant.customFields ?? [])];
   return [
     "Sei l’assistente operativo di " + tenant.businessName + ".",
     "Settore: " + vertical.label + ".",
     "Fuso orario: " + tenant.timezone + ". Orari: " + tenant.businessHours + ".",
     "Listino servizi: " + (tenant.services ?? vertical.services).map((s) => s.name + " (prezzo: " + (s.priceLabel || "da configurare") + ", prenotazione: " + s.bookingMode + ")").join("; ") + ".",
-    "Campi da raccogliere: " + vertical.fields.map((f) => f[1] + (f[2] ? " (obbligatorio)" : " (facoltativo)")).join("; ") + ".",
+    "Campi da raccogliere: " + fields.map((f) => f[1] + (f[2] ? " (obbligatorio)" : " (facoltativo)") + " [" + f[3] + "]").join("; ") + ".",
     "Preparazione approvata: " + ((tenant.preparationRules ?? []).join("; ") || "nessuna: non improvvisare istruzioni") + ".",
-    "Richiami attivi: " + (recalls.map((r) => r[1] + " / " + r[2] + (r[3] ? " / " + r[3] + " giorni" : "")).join("; ") || "nessuno") + ".",
+    "Richiami attivi: " + (recalls.map((r) => r[1] + " / " + r[2] + " / " + ((tenant.recallOverrides ?? {})[r[0]] ?? r[3] ?? "da pianificare") + " giorni").join("; ") || "nessuno") + ".",
     "Escalation: " + vertical.escalation + " Recapito: " + (tenant.escalationPhone || "da configurare") + ".",
     "Indicatori di urgenza: " + vertical.urgentKeywords.join(", ") + ".",
     "Limiti: non inventare prezzi, disponibilità o prenotazioni; non confermare senza esito positivo del calendario; non uscire dalle informazioni approvate; passa a un operatore se incerto.",
