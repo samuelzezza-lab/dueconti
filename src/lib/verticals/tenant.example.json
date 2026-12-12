@@ -1,0 +1,32 @@
+{
+  "tenantId": "vet-demo-001",
+  "businessName": "Clinica Veterinaria Demo",
+  "verticalId": "veterinary",
+  "timezone": "Europe/Rome",
+  "businessHours": "Lun-Ven 09:00-19:00",
+  "services": [
+    {
+      "key": "routine",
+      "name": "Visita ordinaria",
+      "priceLabel": "45 EUR",
+      "bookingMode": "request"
+    }
+  ],
+  "preparationRules": [
+    "Nessuna istruzione clinica automatica; per indicazioni chiamare il veterinario."
+  ],
+  "enabledRecallKeys": [
+    "vaccino",
+    "antiparassitario"
+  ],
+  "recallOverrides": {
+    "vaccino": 365
+  },
+  "customFields": [],
+  "publicPhone": "+390000000000",
+  "escalationPhone": "+390000000001",
+  "calendarId": "GOOGLE_CALENDAR_ID_TENANT",
+  "spreadsheetId": "GOOGLE_SHEET_ID_TENANT",
+  "whatsappSenderId": "WHATSAPP_SENDER_TENANT",
+  "emailFrom": "segreteria@example.invalid"
+}
