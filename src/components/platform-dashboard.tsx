@@ -72,10 +72,15 @@ export default function PlatformDashboard(){
  const generateQr=async()=>{
    setQrLoading(true);
    try{
-     const url=`https://prezzospesa.it/prepara-demo`;
-     const data=await QRCode.toDataURL(url,{width:320,margin:2,errorCorrectionLevel:"M",color:{dark:"#173b59",light:"#ffffff"}});
+     const url=new URL("/prepara-demo",window.location.origin);
+     url.searchParams.set("attivita",settings.business);
+     url.searchParams.set("settore",vertical);
+     url.searchParams.set("servizio",selectedService.name);
+     url.searchParams.set("durata",String(selectedService.duration));
+     url.searchParams.set("orari",settings.hours);
+     const data=await QRCode.toDataURL(url.toString(),{width:320,margin:2,errorCorrectionLevel:"M",color:{dark:"#173b59",light:"#ffffff"}});
      setQr(data);
-     flash("QR demo generato: apre la pagina pubblica di esempio.");
+     flash("QR personalizzato generato: contiene il servizio e le informazioni configurate.");
    }catch{flash("Non è stato possibile generare il QR.");}
    finally{setQrLoading(false);}
  };
