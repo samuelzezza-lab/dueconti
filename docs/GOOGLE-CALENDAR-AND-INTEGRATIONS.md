@@ -19,7 +19,7 @@ Stato: specifica implementativa e schema dati preparatorio. Nessuna credenziale 
 
 - Authorization Code flow server-side; redirect URI esatta; state monouso casuale legato a sessione e tenant; protezione CSRF.
 - `access_type=offline` per ricevere un refresh token e `include_granted_scopes=true`; non inviare segreti o token al browser.
-- Richiedere scope minimo: iniziare da free/busy e aggiungere eventi in scrittura soltanto se l'utente abilita la creazione automatica dopo approvazione. La scelta finale va verificata in Google Cloud Console e nella verifica OAuth richiesta da Google.
+- Autorizzazione incrementale: prima `calendar.calendarlist.readonly` + `calendar.events.freebusy` per selezionare il calendario e leggere soltanto gli intervalli occupati; chiedere `calendar.events` solo quando il titolare abilita la scrittura degli eventi dopo approvazione. La scelta finale va verificata in Google Cloud Console e nella verifica OAuth richiesta da Google.
 - Cifrare il refresh token AES-256-GCM lato server con chiave Cloudflare secret; nonce/tag distinti; versionare la chiave e pianificare rotazione.
 - Memorizzare solo ciphertext in `flusso_calendar_connections`; tabella non leggibile da utenti autenticati, accesso server-only.
 - Nessun client secret, token, service-role key o encryption key in GitHub, nel bundle client, nei log o nelle analytics.
