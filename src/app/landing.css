@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{--ink:#17243a;--muted:#6d7b90;--blue:#2768e8;--blue-dark:#1d55c4;--blue-soft:#edf4ff;--line:#e6ebf2;--surface:#fff;--surface-soft:#f7f9fc;--green:#16845c;--amber:#a96d14;--red:#c24747;--sidebar:252px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
