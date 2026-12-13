@@ -4,6 +4,7 @@ on:
     workflows: ["TracciaHR CI"]
     types: [completed]
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
@@ -11,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    if: github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Check Cloudflare credentials
@@ -30,7 +31,7 @@ jobs:
         if: steps.credentials.outputs.available == 'true'
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Set up Node
         if: steps.credentials.outputs.available == 'true'
         uses: actions/setup-node@v5
