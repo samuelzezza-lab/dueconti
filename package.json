@@ -1,6 +1,6 @@
 {
-  "name": "flusso-platform",
-  "version": "0.3.0",
+  "name": "svolta-platform",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -24,7 +24,7 @@
     "geocode:comuni": "tsx scripts/import/geocodifica-comuni.ts",
     "geocode:strutture": "tsx scripts/import/geocodifica-strutture.ts",
     "discover:operators": "tsx scripts/discovery/operatori-osm.ts",
-    "watchdog:operator-prices": "tsx scripts/discovery/prezzi-operatori.ts"
+    "watchdog:operator-prices": "tsx scripts/watchdog-operator-prices.ts"
   },
   "dependencies": {
     "next": "16.5.1",
