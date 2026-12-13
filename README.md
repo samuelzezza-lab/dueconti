@@ -1,41 +1,18 @@
-# TracciaHR
+# VigilaMed — Medical Device Safety Workspace
 
-TracciaHR è un prototipo di workspace per documentare l'uso di strumenti di intelligenza artificiale nei processi di selezione: inventario dei sistemi, processi, revisioni umane, checklist operative ed esportazione delle evidenze.
+MVP dimostrativo per inventariare dispositivi medici, confrontarli con avvisi pubblici di sicurezza e registrare verifiche operative.
 
-## Sito e infrastruttura
+## Funzioni
+- Inventario dispositivi con inserimento manuale e import CSV.
+- Matching testuale preliminare tra fabbricante/modello/codice catalogo e avvisi campione.
+- Registro delle verifiche con note ed esportazione JSON.
+- Interfaccia responsive desktop/mobile.
 
-- Dominio: https://prezzospesa.it
-- Repository: samuelzezza-lab/dueconti
-- Cloudflare Worker: `fudget`
-- Framework: Next.js
-- Deploy target: Cloudflare Workers tramite OpenNext
+## Limiti attuali
+- I dati sono salvati solo nel browser (`localStorage`): non esistono ancora account, database cloud o sincronizzazione multiutente.
+- Gli avvisi sono esempi ricavati da pagine pubbliche del Ministero; non esiste ancora un feed automatico o monitoraggio in tempo reale.
+- Il matching è testuale e può produrre falsi positivi o mancare varianti. Ogni avviso va verificato sulla comunicazione ufficiale.
+- Non inserire dati personali o dati di pazienti.
+- Il prodotto non certifica conformità, non sostituisce le comunicazioni del fabbricante e non impartisce indicazioni cliniche.
 
-## Funzioni presenti nel prototipo
-
-- Registro locale degli strumenti AI e delle finalità.
-- Schede per i processi di selezione.
-- Registro delle revisioni umane con riferimenti pseudonimi.
-- Checklist organizzativa.
-- Esportazione JSON, CSV e stampa PDF.
-- Pagine informative, fonti, privacy e termini preliminari.
-
-## Limiti attuali dichiarati
-
-I dati di lavoro sono salvati nel browser tramite localStorage. Non sono attivi account, database cloud, sincronizzazione tra dispositivi, inviti, pagamenti, notifiche, integrazioni ATS o analisi automatica dei CV. Non inserire dati personali o CV dei candidati.
-
-TracciaHR non prende decisioni di selezione, non assegna punteggi, non certifica la conformità e non fornisce consulenza legale. La checklist è un supporto organizzativo.
-
-Le pagine Privacy e Termini sono preliminari: i dati legali del titolare e i recapiti dovranno essere completati prima dell'apertura commerciale.
-
-## Sviluppo
-
-```bash
-npm install
-npm run dev
-npm run typecheck
-npm test
-npm run build
-npm run cf:build
-```
-
-Per distribuire il Worker configurare le credenziali Cloudflare in un ambiente sicuro e usare `npm run deploy`.
+Fonte: https://www.salute.gov.it/new/it/avvisi/avvisi-di-sicurezza-sui-dispositivi-medici/
