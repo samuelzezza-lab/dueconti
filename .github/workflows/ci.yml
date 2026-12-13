@@ -1,4 +1,4 @@
-name: Svolta CI
+name: TracciaHR CI
 on:
   push:
     branches: [main]
@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: svolta-${{ github.event.pull_request.number || github.ref }}
+  group: tracciahr-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 jobs:
   verify:
