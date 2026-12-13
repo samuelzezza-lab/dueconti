@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
 
 type AiSystem = { id: string; name: string; vendor: string; purpose: string; role: string; useCase: string; createdAt: string };
 type Selection = { id: string; roleTitle: string; department: string; systemId: string; useCase: string; reviewer: string; createdAt: string };
@@ -47,7 +47,7 @@ function download(name: string, value: string, type = "application/json") {
   a.href = url; a.download = name; a.click();
   URL.revokeObjectURL(url);
 }
-function csvCell(value: string) { return '"' + String(value ?? "").replaceAll('"', '""') + '"'; }
+function csvCell(value: string) { return '"' + String(value ?? "").replace(/"/g, '""') + '"'; }
 
 export default function TracciaApp() {
   const pathname = usePathname() || "/";
@@ -185,7 +185,7 @@ export default function TracciaApp() {
                 <section className="panel recent-panel"><div className="panel-heading"><div><span className="eyebrow">TRACCIABILITÀ</span><h2>Ultime revisioni</h2></div><Link href="/selezioni">Apri selezioni ↗</Link></div>
                   {recentReviews.length ? <div className="review-list">{recentReviews.map(r => <article className="review-row" key={r.id}><span className="review-avatar">HR</span><div className="review-copy"><b>{r.candidateRef}</b><p>{r.humanDecision} · {r.reason}</p><small>{data.selections.find(s=>s.id===r.selectionId)?.roleTitle || "Processo di selezione"} · {niceDate(r.createdAt)}</small></div><span className={r.aiSuggestion===r.humanDecision?"state-badge":"state-badge override"}>{r.aiSuggestion===r.humanDecision?"Concorde":"Verifica umana"}</span></article>)}</div> : <div className="empty-state"><span className="empty-icon">▤</span><b>Nessuna revisione registrata</b><p>Quando documenti una decisione umana, il registro apparirà qui.</p><Link href="/selezioni" className="text-link">Crea il primo processo →</Link></div>}
                 </section>
-                <section className="panel progress-panel"><div className="panel-heading"><div><span className="eyebrow">PREPARAZIONE</span><h2>Controlli operativi</h2></div><Link href="/controlli">Apri ↗</Link></div><div className="progress-ring" style={{"--progress": progress} as React.CSSProperties}><div><strong>{progress}%</strong><small>completato</small></div></div><p className="progress-caption">{completedChecks} di {checks.length} controlli segnati come completati.</p><Link href="/controlli" className="button-secondary full-button">Continua i controlli <span>→</span></Link><div className="small-disclaimer">La checklist è un supporto organizzativo, non una certificazione di conformità.</div></section>
+                <section className="panel progress-panel"><div className="panel-heading"><div><span className="eyebrow">PREPARAZIONE</span><h2>Controlli operativi</h2></div><Link href="/controlli">Apri ↗</Link></div><div className="progress-ring" style={{"--progress": progress} as CSSProperties}><div><strong>{progress}%</strong><small>completato</small></div></div><p className="progress-caption">{completedChecks} di {checks.length} controlli segnati come completati.</p><Link href="/controlli" className="button-secondary full-button">Continua i controlli <span>→</span></Link><div className="small-disclaimer">La checklist è un supporto organizzativo, non una certificazione di conformità.</div></section>
               </div>
               <section className="timeline-card"><div><span className="eyebrow">ORIZZONTE NORMATIVO</span><h2>Preparati prima del 2027</h2><p>Le regole per i sistemi AI ad alto rischio dell'Allegato III, inclusi alcuni usi in selezione e gestione del personale, sono previste dal 2 dicembre 2027 secondo il calendario UE aggiornato. Non tutti gli usi dell'AI nel recruiting sono automaticamente ad alto rischio.</p><Link href="/fonti">Consulta le fonti ufficiali →</Link></div><div className="timeline-date"><strong>02</strong><span>DIC</span><b>2027</b><small>Data di applicazione prevista</small></div></section>
             </>
