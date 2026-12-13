@@ -1,7 +1,7 @@
 name: Deploy fudget to Cloudflare
 on:
   workflow_run:
-    workflows: ["Svolta CI"]
+    workflows: ["TracciaHR CI"]
     types: [completed]
     branches: [main]
 permissions:
