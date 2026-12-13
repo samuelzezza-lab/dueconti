@@ -1,34 +1,41 @@
-# Svolta
+# TracciaHR
 
-Svolta è un progetto digitale in fase di sviluppo per semplificare le attività quotidiane tra cinque ambiti: sanità, poste e spedizioni, banche e assicurazioni, pubblica amministrazione, casa e connettività.
+TracciaHR è un prototipo di workspace per documentare l'uso di strumenti di intelligenza artificiale nei processi di selezione: inventario dei sistemi, processi, revisioni umane, checklist operative ed esportazione delle evidenze.
 
-## Sito
+## Sito e infrastruttura
 
-- Dominio previsto: https://prezzospesa.it
+- Dominio: https://prezzospesa.it
+- Repository: samuelzezza-lab/dueconti
+- Cloudflare Worker: `fudget`
 - Framework: Next.js
-- Deploy target: Cloudflare Workers
-- Worker: `fudget`
-- Build Cloudflare: `npm run cf:build`
-- Deploy: `npm run deploy`
+- Deploy target: Cloudflare Workers tramite OpenNext
 
-## Stato del prodotto
+## Funzioni presenti nel prototipo
 
-Il sito pubblico presenta la visione e i cinque ambiti del progetto. Le automazioni non sono ancora attive: non vengono raccolte credenziali, non vengono effettuate prenotazioni e non vengono eseguite operazioni per conto degli utenti.
+- Registro locale degli strumenti AI e delle finalità.
+- Schede per i processi di selezione.
+- Registro delle revisioni umane con riferimenti pseudonimi.
+- Checklist organizzativa.
+- Esportazione JSON, CSV e stampa PDF.
+- Pagine informative, fonti, privacy e termini preliminari.
 
-Il motore operativo verrà progettato in una fase successiva, con integrazioni autorizzate, permessi espliciti e verifiche per ogni operazione.
+## Limiti attuali dichiarati
 
-## Sviluppo locale
+I dati di lavoro sono salvati nel browser tramite localStorage. Non sono attivi account, database cloud, sincronizzazione tra dispositivi, inviti, pagamenti, notifiche, integrazioni ATS o analisi automatica dei CV. Non inserire dati personali o CV dei candidati.
+
+TracciaHR non prende decisioni di selezione, non assegna punteggi, non certifica la conformità e non fornisce consulenza legale. La checklist è un supporto organizzativo.
+
+Le pagine Privacy e Termini sono preliminari: i dati legali del titolare e i recapiti dovranno essere completati prima dell'apertura commerciale.
+
+## Sviluppo
 
 ```bash
 npm install
 npm run dev
-```
-
-Verifiche:
-
-```bash
 npm run typecheck
 npm test
 npm run build
 npm run cf:build
 ```
+
+Per distribuire il Worker configurare le credenziali Cloudflare in un ambiente sicuro e usare `npm run deploy`.
