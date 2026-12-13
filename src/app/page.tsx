@@ -1,5 +1,6 @@
-import TracciaApp from "../components/TracciaApp";
+import FiloMed from "../components/FiloMed";
+import "./filomed.css";
 
 export default function HomePage() {
-  return <TracciaApp />;
+  return <FiloMed />;
 }
