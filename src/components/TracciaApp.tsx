@@ -140,7 +140,7 @@ export default function TracciaApp() {
     download("tracciahr-registro-decisioni.csv", "\uFEFF" + rows.map(row => row.map(csvCell).join(";")).join("\n"), "text/csv;charset=utf-8");
   }
   function setReviewField(selectionId: string, field: string, value: string) {
-    setReviewForms(v => ({ ...v, [selectionId]: { candidateRef: "", aiSuggestion: "Da verificare", humanDecision: "Da approfondire", reason: "", reviewer: "", ...v[selectionId], [field]: value } }));
+    setReviewForms(v => { const current = v[selectionId] || { candidateRef: "", aiSuggestion: "Da verificare", humanDecision: "Da approfondire", reason: "", reviewer: "" }; return { ...v, [selectionId]: { ...current, [field]: value } }; });
   }
   function toggleCheck(id: string) {
     setData(d => ({ ...d, checks: { ...d.checks, [id]: !d.checks[id] } }));
