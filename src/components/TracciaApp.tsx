@@ -63,7 +63,8 @@ export default function TracciaApp() {
   const [selectionSystem, setSelectionSystem] = useState("");
   const [selectionUseCase, setSelectionUseCase] = useState(useCases[0]);
   const [reviewer, setReviewer] = useState("");
-  const [reviewForms, setReviewForms] = useState<Record<string, { candidateRef: string; aiSuggestion: string; humanDecision: string; reason: string; reviewer: string }>>({});\n  const [scopeUseCase, setScopeUseCase] = useState(useCases[0]);
+  const [reviewForms, setReviewForms] = useState<Record<string, { candidateRef: string; aiSuggestion: string; humanDecision: string; reason: string; reviewer: string }>>({});
+  const [scopeUseCase, setScopeUseCase] = useState(useCases[0]);
 
   useEffect(() => {
     try {
@@ -83,7 +84,8 @@ export default function TracciaApp() {
 
   const reviewCount = data.reviews.length;
   const completedChecks = checks.filter(([id]) => data.checks[id]).length;
-  const progress = Math.round((completedChecks / checks.length) * 100);\n  const scopeMayBeHighRisk = scopeUseCase.startsWith("Filtraggio") || scopeUseCase.startsWith("Ranking");
+  const progress = Math.round((completedChecks / checks.length) * 100);
+  const scopeMayBeHighRisk = scopeUseCase.startsWith("Filtraggio") || scopeUseCase.startsWith("Ranking");
   const recentReviews = useMemo(() => [...data.reviews].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 5), [data.reviews]);
   const currentTitle = pathname === "/" ? "Panoramica" :
     pathname === "/selezioni" ? "Selezioni" :
