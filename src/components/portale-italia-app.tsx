@@ -7,6 +7,7 @@ import { normalizeNearbyStores, type NearbyStore } from "@/lib/nearby-stores";
 
 type Section = "home" | "rimborsi" | "appuntamenti" | "monitor" | "spesa";
 type Offer = { name: string; brand?: string; price_eur: number; previous_price_eur?: number; discount_percent?: number; size?: string; unit_price_eur?: number; unit_price_per?: string; store: string; conditions?: string; valid_until?: string; distance_km?: number; availability?: string; url: string; official_flyer_url?: string; image_url?: string };
+type OfferResponse = { query: string; city?: string; total: number; offers: Offer[]; nearest_stores?: NearbyStore[]; distances_from?: "coordinates" | "client_location" | "city_centre"; updated_at?: string; source?: string; note?: string; search_url?: string };
 const nav: {id:Section; label:string; short:string}[] = [
   {id:"home",label:"Home",short:"Inizio"},
   {id:"rimborsi",label:"Rimborsi",short:"Rimborsi"},
