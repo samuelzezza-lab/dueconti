@@ -93,7 +93,7 @@ function searchQueries(q:string,kind:string){
   if(kind==="offers")return [q+" offerte promozioni prezzi aggiornati",q+" prezzo volantino offerta sito venditore"];
   return [q,q+" fonte ufficiale Italia"];
 }
-async function answerWithWorkersAI(message: string): Promise<string | null> {
+async function answerWithWorkersAI(message: string, legalContext = ""): Promise<string | null> {
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   try {
     const { env } = getCloudflareContext();
@@ -106,7 +106,7 @@ async function answerWithWorkersAI(message: string): Promise<string | null> {
     });
     const inference = ai.run("@cf/meta/llama-3.1-8b-instruct-fast", {
       messages: [
-        { role: "system", content: "Sei l'assistente informativo di Portale Italia, in italiano. Rispondi in modo concreto e prudente. Non inventare prezzi, disponibilità, leggi, link o appuntamenti. Distingui sempre le informazioni verificate dalle ipotesi; se non hai dati sufficienti, dichiaralo e indica cosa verificare. Non presentare una ricerca web come conferma di disponibilità in tempo reale. Per questioni legali, sanitarie o finanziarie chiarisci i limiti e indica cosa verificare. Non chiedere codici fiscali, credenziali SPID/CIE o dati sanitari identificativi." },
+        { role: "system", content: "Sei l'assistente informativo di Portale Italia, in italiano. Rispondi in modo concreto e prudente. Non inventare prezzi, disponibilità, leggi, articoli, scadenze, importi, link o appuntamenti. Distingui rimborso del prezzo, compensazione, indennizzo e risarcimento: non sono sinonimi. Verifica prima settore, data, tipo di contratto, causa del disservizio e prove disponibili. Se le fonti fornite non disciplinano il caso, dichiaralo e chiedi i dettagli mancanti; non estendere una norma per analogia come se fosse certa. Distingui sempre le informazioni verificate dalle ipotesi. Non presentare una ricerca web come conferma di disponibilità in tempo reale. Per questioni legali, sanitarie o finanziarie chiarisci i limiti. Non chiedere codici fiscali, credenziali SPID/CIE o dati sanitari identificativi." + (legalContext ? "\n\nFONTI NORMATIVE UFFICIALI DISPONIBILI PER QUESTA RICHIESTA:\n" + legalContext : "") },
         { role: "user", content: message }
       ],
       max_tokens: 420,
@@ -200,9 +200,11 @@ export async function POST(request: Request) {
     if (message.length < 3) return NextResponse.json({ error: "Scrivi una richiesta di almeno 3 caratteri." }, { status: 400 });
     const matchedTopic = matchAssistTopic(message);
     const kind = matchedTopic?.kind ?? classify(message);
+    const legalReferences = kind === "refund" ? getRefundLawReferences(matchedTopic?.id) : [];
+    const legalContext = legalReferences.map(ref => [ref.title, ref.legalBasis, ref.principle, "Limiti: " + ref.caveat, ref.url].join(" | ")).join("\n");
     let answer = answerFor(message, kind);
     const needsAI = kind === "general" || (kind === "refund" && answer.startsWith("Posso aiutarti"));
-    const aiAnswerPromise = needsAI ? answerWithWorkersAI(message) : Promise.resolve(null);
+    const aiAnswerPromise = needsAI ? answerWithWorkersAI(message, legalContext) : Promise.resolve(null);
     let results: Result[] = [];
     let searchNote = "";
     try {
@@ -213,7 +215,7 @@ export async function POST(request: Request) {
     }
     const aiAnswer = await aiAnswerPromise;
     if (aiAnswer) answer = aiAnswer;
-    return NextResponse.json({ answer, kind, recognizedTopic: matchedTopic ? { id: matchedTopic.id, label: matchedTopic.label } : null, legalReferences: kind === "refund" ? getRefundLawReferences(matchedTopic?.id) : [], results, aiUsed: Boolean(aiAnswer), searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ answer, kind, recognizedTopic: matchedTopic ? { id: matchedTopic.id, label: matchedTopic.label } : null, legalReferences, results, aiUsed: Boolean(aiAnswer), searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Non riesco a elaborare la richiesta. Riprova tra poco." }, { status: 500 });
   }
