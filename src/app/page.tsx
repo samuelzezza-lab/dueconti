@@ -1,3 +1,2 @@
-export default function HomePage() {
-  return <main aria-label="Pagina vuota" style={{ minHeight: "100vh", backgroundColor: "#fff" }} />;
-}
+import OperatorClient from "./operator-client";
+export default function HomePage() { return <OperatorClient />; }

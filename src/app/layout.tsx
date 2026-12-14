@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://prezzospesa.it"),
-  title: "PONTE — Il passaggio di cura, verificabile",
-  description: "Control room dimostrativa per monitorare consegna, presa in carico e passaggi tra ospedale e territorio.",
-  applicationName: "PONTE",
+  title: "Operator — AI Business Operator",
+  description: "Workspace operativo aziendale per coordinare attività, back office, incassi e acquisti con controllo umano.",
+  applicationName: "Operator",
 };
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="it"><body>{children}</body></html>;
 }
