@@ -14,9 +14,9 @@ export default function OpenGraphImage() {
       <div style={{ display: "flex", flexDirection: "column", gap: 15 }}>
         <div style={{ fontSize: 66, fontWeight: 800, lineHeight: 1.05, letterSpacing: -3 }}>Un aiuto concreto,</div>
         <div style={{ fontSize: 66, fontWeight: 800, lineHeight: 1.05, letterSpacing: -3, color: "#2868d6" }}>gratuito, ogni giorno.</div>
-        <div style={{ fontSize: 25, color: "#65798a", marginTop: 10 }}>Rimborsi · Prenotazioni · Monitoraggio prezzi · Offerte spesa</div>
+        <div style={{ fontSize: 25, color: "#111111", marginTop: 10 }}>Rimborsi · Prenotazioni · Monitoraggio prezzi · Offerte spesa</div>
       </div>
-      <div style={{ fontSize: 17, color: "#8795a8", letterSpacing: 2 }}>PREZZOSPESA.IT · PORTALE ITALIA</div>
+      <div style={{ fontSize: 17, color: "#111111", letterSpacing: 2 }}>PREZZOSPESA.IT · PORTALE ITALIA</div>
     </div>,
     size
   );
