@@ -103,12 +103,19 @@ function normalize(value: string) {
 
 export function matchAssistTopic(message: string) {
   const normalized = normalize(message);
+  const stopWords = new Set(["del","dello","della","dei","degli","delle","di","da","dal","dai","dalle","in","con","per","tra","fra","il","lo","la","i","gli","le","un","uno","una","e","o","a","che","mi","ho"]);
+  const messageTokens = new Set(normalized.trim().split(/\\s+/).filter(token => token.length > 2 && !stopWords.has(token)));
   let best: { id: string; label: string; kind: AssistKind; score: number } | null = null;
   for (const topic of ASSIST_TOPICS) {
     let score = 0;
     for (const term of [topic.label, ...topic.terms]) {
       const candidate = normalize(term);
-      if (normalized.includes(candidate)) score = Math.max(score, candidate.trim().split(/\s+/).length * 10);
+      const termTokens = candidate.trim().split(/\\s+/).filter(token => token.length > 2 && !stopWords.has(token));
+      if (normalized.includes(candidate)) score = Math.max(score, termTokens.length * 20 + 10);
+      else {
+        const overlap = termTokens.filter(token => messageTokens.has(token)).length;
+        if (overlap >= 2) score = Math.max(score, overlap * 8 + (overlap === termTokens.length ? 4 : 0));
+      }
     }
     if (score > 0 && (!best || score > best.score)) best = { id: topic.id, label: topic.label, kind: topic.kind, score };
   }
