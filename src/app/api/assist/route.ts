@@ -64,7 +64,7 @@ function normalizeRegionText(value:string){return " "+value.toLowerCase().normal
 function regionalAccessLabel(key:string){
  const labels:Record<string,string>={
   abruzzo:"Portale regionale — accesso alle prenotazioni",
-  basilicata:"Informazioni e canali CUP",
+  basilicata:"Prenotazione online — Salute Basilicata",
   calabria:"Prenotazione online — CUP Calabria",
   campania:"Prenotazione online — Sinfonia",
   "emilia-romagna":"Istruzioni e canali per prenotare",
@@ -74,7 +74,7 @@ function regionalAccessLabel(key:string){
   lombardia:"Prenotazione online — Prenota Salute",
   marche:"Prenotazione online — MyCupMarche",
   molise:"Informazioni e canali CUP",
-  piemonte:"Consultazione dell’offerta CUP",
+  piemonte:"Prenotazione online — Salute Piemonte",
   puglia:"Servizi CUP online",
   sardegna:"Prenotazione online — CUP Web",
   sicilia:"Prenotazione online — SovraCUP",
