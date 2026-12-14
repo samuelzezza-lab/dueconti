@@ -23,7 +23,7 @@ Workspace operativo per piccole aziende e studi professionali. Il pilota riunisc
 Seguire [la guida del pilota](docs/PILOT-TEST-GUIDE.md). Utilizzare esclusivamente dati fittizi o anonimizzati. Non inserire dati sanitari, contabili o personali reali.
 
 ## Deployment
-Il Worker di test è separato e si chiama `operator-pilot`; il Worker esistente `fudget` e il relativo dominio non vengono modificati. Il workflow dedicato verifica la disponibilità delle credenziali Cloudflare prima di tentare il deploy.
+Il target di deployment è configurato come Worker separato `operator-pilot`; non riutilizza il Worker esistente `fudget` né modifica il relativo dominio. Il deploy non risulta ancora completato: il workflow controlla le credenziali Cloudflare e salta il rilascio se non sono disponibili.
 
 ## Stato e limiti
 Questa versione serve a validare accesso, isolamento aziendale, persistenza delle attività e usabilità dei tre reparti. AI, import documenti, integrazioni gestionali, scheduler e azioni esterne richiedono implementazione e verifica prima dell'uso operativo.
