@@ -26,7 +26,6 @@ const nextConfig: NextConfig = {
       { source: "/prezzi/:path*", destination: "/#monitor", permanent: false },
       { source: "/metodo/:path*", destination: "/fonti", permanent: false },
       { source: "/guida/:path*", destination: "/chi-siamo", permanent: false },
-      { source: "/guide/:path*", destination: "/chi-siamo", permanent: false },
     ];
   },
   async headers() {
