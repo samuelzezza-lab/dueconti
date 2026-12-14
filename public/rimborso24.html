@@ -147,9 +147,9 @@ function renderGroceryOffers(data){
   const offer=safeUrlG(o.url,['www.prezzinvista.it']);
   const flyer=safeUrlG(o.official_flyer_url,(()=>{try{return [new URL(o.official_flyer_url).hostname]}catch{return []}})());
   const discount=Number.isFinite(Number(o.discount_percent))&&Number(o.discount_percent)>0?'<span class="offer-discount">-'+Number(o.discount_percent)+'%</span>':'';
-  const previous=Number.isFinite(Number(o.previous_price_eur))?'<span class="offer-old">'+euroG(o.previous_price_eur)+'</span>':'';
-  const unit=Number.isFinite(Number(o.unit_price_eur))?'<div class="offer-details">'+euroG(o.unit_price_eur)+' / '+String(o.unit_price_per||'unità').replace(/[<>]/g,'')+'</div>':'';
-  const distance=Number.isFinite(Number(o.distance_km))?Number(o.distance_km).toLocaleString('it-IT',{maximumFractionDigits:1})+' km':'';
+  const previous=o.previous_price_eur!==null&&o.previous_price_eur!==undefined&&Number.isFinite(Number(o.previous_price_eur))?'<span class="offer-old">'+euroG(o.previous_price_eur)+'</span>':'';
+  const unit=o.unit_price_eur!==null&&o.unit_price_eur!==undefined&&Number.isFinite(Number(o.unit_price_eur))?'<div class="offer-details">'+euroG(o.unit_price_eur)+' / '+String(o.unit_price_per||'unità').replace(/[<>]/g,'')+'</div>':'';
+  const distance=o.distance_km!==null&&o.distance_km!==undefined&&Number.isFinite(Number(o.distance_km))?Number(o.distance_km).toLocaleString('it-IT',{maximumFractionDigits:1})+' km':'';
   const nearby=o.availability==='verified_nearby'?'Negozio entro il raggio':o.availability==='nationwide_flyer'?'Volantino nazionale · negozio vicino non verificato':'';
   const cond=o.conditions?'<div class="offer-condition">'+String(o.conditions).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</div>':'';
   const valid='Valida '+dateG(o.valid_from)+' – '+dateG(o.valid_until);
