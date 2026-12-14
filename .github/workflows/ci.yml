@@ -1,4 +1,4 @@
-name: TracciaHR CI
+name: Operator CI
 on:
   push:
     branches: [main]
