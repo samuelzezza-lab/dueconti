@@ -2,7 +2,7 @@ import { parseCurrencyAmount } from "./italian-number";
 
 function classify(q: string) {
   const s = q.toLowerCase();
-  if (/appuntament|prenot|visita|disponibil|medic|dentist|struttur|centro|\bcup\b|\basl\b|ricett|cardiolog|dermatolog|oculist|ortoped|ginecolog|neurolog|pediatr|oncolog|radiolog|ecograf|analisi del sangue/.test(s)) return "appointment";
+  if (/appuntament|prenot|visita|disponibil|medic|dentist|odontoiatr|struttur|centro|\bcup\b|\basl\b|ricett|cardiolog|dermatolog|oculist|ortoped|ginecolog|neurolog|pediatr|oncolog|radiolog|ecograf|mammograf|risonanz|tomograf|\btac\b|fisioterap|psicolog|psichiatr|otorinolaring|urolog|endocrinolog|gastroenterolog|reumatolog|ematolog|allergolog|preliev|analisi del sangue|medico di base|medico di famiglia/.test(s)) return "appointment";
   if (/rimbor|ritard|cancell|disserv|reclam|indennizz|bollett|addebito|pacco smarrit/.test(s)) return "refund";
   if (/offert|scont|promoz|prezz|costa meno|risparm|coupon|volo econom|hotel/.test(s)) return "offers";
   return "general";
