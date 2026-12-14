@@ -1,5 +1,6 @@
 import "./globals.css";
 import "./rimborso24.css";
+import "./portale-italia.css";
 import type { Metadata } from "next";
-export const metadata:Metadata={metadataBase:new URL("https://prezzospesa.it"),title:{default:"Rimborso24 — Rimborsi e appuntamenti",template:"%s | Rimborso24"},description:"Strumenti informativi per capire i propri diritti, preparare reclami e organizzare richieste di appuntamento con operatori e strutture in Italia.",applicationName:"Rimborso24",robots:{index:true,follow:true},openGraph:{type:"website",locale:"it_IT",url:"https://prezzospesa.it",siteName:"Rimborso24",title:"Rimborso24 — Rimborsi e appuntamenti",description:"Prepara richieste chiare, verifica le regole e raggiungi i canali ufficiali."}};
+export const metadata:Metadata={metadataBase:new URL("https://prezzospesa.it"),title:{default:"Portale Italia — Servizi gratuiti per la vita di tutti i giorni",template:"%s | Portale Italia"},description:"Un portale gratuito per gli italiani: rimborsi e reclami, ricerca di appuntamenti, monitoraggio dei prezzi e offerte della spesa.",applicationName:"Portale Italia",robots:{index:true,follow:true},openGraph:{type:"website",locale:"it_IT",url:"https://prezzospesa.it",siteName:"Portale Italia",title:"Portale Italia — Un aiuto gratuito, ogni giorno",description:"Rimborsi, appuntamenti, monitoraggio prezzi e offerte della spesa. Tutto in un unico posto, gratis."}};
 export default function RootLayout({children}:Readonly<{children:React.ReactNode}>){return <html lang="it"><body>{children}</body></html>;}
