@@ -1,0 +1,44 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { GET } from "../src/app/api/offers/route";
+
+afterEach(() => vi.restoreAllMocks());
+
+const request = (query: string) => new Request("https://prezzospesa.it/api/offers" + query);
+
+describe("Portale Italia offers API", () => {
+  it("requires a product query", async () => {
+    const response = await GET(request(""));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: "Inserisci il prodotto da cercare." });
+  });
+
+  it("rejects incomplete coordinates without calling the upstream API", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const response = await GET(request("?query=caffe&latitude=45.4"));
+    expect(response.status).toBe(400);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("rejects coordinates outside valid geographic ranges", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const response = await GET(request("?query=caffe&latitude=120&longitude=9"));
+    expect(response.status).toBe(400);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("forwards a valid nearby search and its radius to Prezzi in Vista", async () => {
+    const payload = { query: "caffè", total: 0, offers: [] };
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify(payload), { status: 200, headers: { "Content-Type": "application/json" } })
+    );
+    const response = await GET(request("?query=caff%C3%A8&latitude=45.4&longitude=9.1&radius_km=5&sort=nearest"));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(payload);
+    const upstream = new URL(String(fetchSpy.mock.calls[0][0]));
+    expect(upstream.hostname).toBe("www.prezzinvista.it");
+    expect(upstream.searchParams.get("latitude")).toBe("45.4");
+    expect(upstream.searchParams.get("longitude")).toBe("9.1");
+    expect(upstream.searchParams.get("radius_km")).toBe("5");
+    expect(upstream.searchParams.get("sort")).toBe("nearest");
+  });
+});
