@@ -69,8 +69,7 @@ export const COMPANY_POLICY_LIBRARY: CompanyPolicyReference[] = [
     checkedAt:"2026-12-14",
     scope:"Richiesta di rimborso tramite gestione prenotazione o modulo, inclusi alcuni casi di irregolarità del volo.",
     caveat:"Per tariffe non rimborsabili e rinunce volontarie possono valere condizioni differenti; verificare tariffa, canale di acquisto e circostanza."
-  }
-
+  },
   {
     id:"lufthansa-refunds", providerId:"lufthansa", company:"Lufthansa",
     title:"Rimborsi dei biglietti", authority:"Lufthansa",
