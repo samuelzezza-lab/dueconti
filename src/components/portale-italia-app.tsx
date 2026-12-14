@@ -5,6 +5,7 @@ import Rimborso24Assistant from "@/components/rimborso24-assistant";
 import { parseEuroAmount } from "@/lib/parse-euro-amount";
 import { normalizeNearbyStores, type NearbyStore } from "@/lib/nearby-stores";
 import { isTrustedOfferUrl, safeOfferImageUrl } from "@/lib/safe-offer-urls";
+import { readJsonResponse } from "@/lib/read-json-response";
 
 type Section = "home" | "rimborsi" | "appuntamenti" | "monitor" | "spesa";
 type Offer = { name: string; brand?: string; price_eur: number; previous_price_eur?: number; discount_percent?: number; size?: string; unit_price_eur?: number; unit_price_per?: string; store: string; conditions?: string; valid_until?: string; distance_km?: number; availability?: string; url: string; official_flyer_url?: string; image_url?: string };
@@ -43,7 +44,7 @@ function PriceMonitor(){
 
   async function callEngine(payload:Record<string,unknown>){
     const response=await fetch(ENGINE_URL+"/functions/v1/portale-engine-api",{method:"POST",headers:{"Content-Type":"application/json",apikey:ENGINE_KEY,Authorization:"Bearer "+ENGINE_KEY},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000),cache:"no-store"});
-    const data=await response.json().catch(()=>({}));
+    const data=await readJsonResponse(response);
     if(!response.ok)throw new Error(typeof data.error==="string"?data.error:"Servizio di monitoraggio non disponibile.");
     return data;
   }
@@ -234,7 +235,7 @@ function GroceryOffers(){
     try{
       const payload={query:query.trim(),limit:25,sort,...(geo?{latitude:geo.latitude,longitude:geo.longitude,radius_km:Number(radius)}:city.trim()?{city:city.trim()}:{})};
       const r=await fetch("/api/offers",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store",signal:AbortSignal.timeout(15000)});
-      const d=await r.json();
+      const d=await readJsonResponse(r);
       if(!r.ok)throw new Error(d.error||"Ricerca non disponibile.");
       const offers:Offer[]=Array.isArray(d.offers)?d.offers.filter((o:unknown)=>!!o&&typeof o==="object"&&typeof (o as Offer).name==="string"&&Number.isFinite((o as Offer).price_eur)&&isTrustedOfferUrl((o as Offer).url)&&(o as Offer).price_eur>=0&&typeof (o as Offer).store==="string"&&(o as Offer).store.trim().length>0).map((offer:Offer)=>({...offer,image_url:safeOfferImageUrl(offer.image_url),previous_price_eur:typeof offer.previous_price_eur==="number"&&Number.isFinite(offer.previous_price_eur)&&offer.previous_price_eur>=0?offer.previous_price_eur:undefined,unit_price_eur:typeof offer.unit_price_eur==="number"&&Number.isFinite(offer.unit_price_eur)&&offer.unit_price_eur>=0?offer.unit_price_eur:undefined,distance_km:typeof offer.distance_km==="number"&&Number.isFinite(offer.distance_km)&&offer.distance_km>=0?offer.distance_km:undefined})):[];
       const nearestStores=normalizeNearbyStores(d.nearest_stores);
