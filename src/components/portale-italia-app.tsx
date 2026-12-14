@@ -278,7 +278,7 @@ export default function PortaleItaliaApp(){
     setApptBusy(true);setApptError("");setApptAnswer("");setApptResults([]);setApptSearch(true);
     try{
       const r=await fetch("/api/assist",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"Come prenotare "+apptQuery+" a "+apptCity+" sito ufficiale appuntamento"}),signal:AbortSignal.timeout(25000)});
-      const d=await r.json();if(!r.ok)throw new Error(d.error||"Ricerca non disponibile.");
+      const d=await readJsonResponse(r);if(!r.ok)throw new Error(typeof d.error==="string"?d.error:"Ricerca non disponibile.");
       setApptAnswer(typeof d.answer==="string"?d.answer:"");setApptResults(d.results||[]);if(!(d.results||[]).length)setApptError(d.searchNote||"Non ho trovato risultati pubblici leggibili.");
     }catch(e){setApptError(e instanceof Error&&e.name==="TimeoutError"?"La ricerca sta impiegando troppo tempo. Riprova tra poco.":e instanceof Error?e.message:"Errore temporaneo.");}
     finally{setApptBusy(false);}
