@@ -16,7 +16,7 @@ const departmentFromDb: Record<StoredDepartment,Exclude<Department,"Tutti">> = {
 const statusFromDb = (status: TaskStatus): Task["status"] => ({ queued: "Da iniziare", running: "In lavorazione", needs_approval: "Da approvare", completed: "Completata", failed: "Bloccata", cancelled: "Annullata" } as const)[status];
 const statusToDb = (status: Task["status"]): TaskStatus => ({ "Da iniziare": "queued", "In lavorazione": "running", "Da approvare": "needs_approval", "Completata": "completed", "Bloccata": "failed", "Annullata": "cancelled" } as const)[status];
 const departments = [
-  { name: "Clinic Ops" as const, icon: "✚", label: "Coordinamento amministrativo", description: "Organizza pratiche, documenti richiesti e attività interne dello studio.", items: ["Verifica documenti", "Attività di reparto", "Promemoria interni"], tone: "mint" },
+  { name: "Clinic Ops" as const, icon: "✚", label: "Coordinamento amministrativo", description: "Organizza pratiche, documenti richiesti e attività interne dello studio.", items: ["Checklist", "Scadenze", "Note operative"], tone: "mint" },
   { name: "Incasso" as const, icon: "€", label: "Controllo manuale degli incassi", description: "Tieni sotto controllo attività su fatture, scadenze e solleciti, senza collegamenti bancari.", items: ["Registro fatture", "Scadenze", "Importazione CSV"], tone: "blue" },
   { name: "Buyer" as const, icon: "↗", label: "Gestione delle attività di acquisto", description: "Raccogli incarichi, verifiche fornitori e confronti da completare. Nessun ordine automatico.", items: ["Richieste interne", "Preventivi", "Confronto prezzi"], tone: "violet" },
 ];
