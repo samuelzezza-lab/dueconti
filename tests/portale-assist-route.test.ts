@@ -12,6 +12,16 @@ describe("Portale Italia assistant API input validation", () => {
     expect(response.status).toBe(400);
   });
 
+  it("rejects oversized bodies even when Content-Length is missing", async () => {
+    const request = new Request("https://prezzospesa.it/api/assist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "cf-connecting-ip": "192.0.2.95" },
+      body: JSON.stringify({ message: "x".repeat(5000) })
+    });
+    const response = await POST(request);
+    expect(response.status).toBe(413);
+  });
+
   it("rejects JSON values that are not request objects", async () => {
     const request = new Request("https://prezzospesa.it/api/assist", {
       method: "POST",
