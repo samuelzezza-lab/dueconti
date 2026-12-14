@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Rimborso24Assistant from "@/components/rimborso24-assistant";
+import { parseEuroAmount } from "@/lib/parse-euro-amount";
 
 type Section = "home" | "rimborsi" | "appuntamenti" | "monitor" | "spesa";
 type Offer = { name: string; brand?: string; price_eur: number; previous_price_eur?: number; discount_percent?: number; size?: string; unit_price_eur?: number; unit_price_per?: string; store: string; conditions?: string; valid_until?: string; distance_km?: number; availability?: string; url: string; official_flyer_url?: string; image_url?: string };
@@ -101,7 +102,7 @@ function PriceMonitor(){
   }
   async function addWatch(e:React.FormEvent){
     e.preventDefault();
-    const amount=Number(target.trim().replace(",","."));
+    const amount=parseEuroAmount(target);
     if(query.trim().length<2||!Number.isFinite(amount)||amount<=0){setMessage("Inserisci un prodotto e un prezzo obiettivo valido.");return;}
     setBusy(true);setMessage("");
     try{
