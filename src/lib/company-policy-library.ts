@@ -70,6 +70,39 @@ export const COMPANY_POLICY_LIBRARY: CompanyPolicyReference[] = [
     scope:"Richiesta di rimborso tramite gestione prenotazione o modulo, inclusi alcuni casi di irregolarità del volo.",
     caveat:"Per tariffe non rimborsabili e rinunce volontarie possono valere condizioni differenti; verificare tariffa, canale di acquisto e circostanza."
   }
+
+  {
+    id:"lufthansa-refunds", providerId:"lufthansa", company:"Lufthansa",
+    title:"Rimborsi dei biglietti", authority:"Lufthansa",
+    url:"https://www.lufthansa.com/it/it/refund.html",
+    checkedAt:"2026-12-14",
+    scope:"Richiesta di rimborso, gestione prenotazione, condizioni per cancellazioni e biglietti parzialmente utilizzati.",
+    caveat:"La rimborsabilità dipende dalla tariffa e dal motivo della richiesta; per prenotazioni tramite agenzia può essere necessario rivolgersi all'emittente."
+  },
+  {
+    id:"vueling-cancelled-flight", providerId:"vueling", company:"Vueling",
+    title:"Voli cancellati: rimborso o trasporto alternativo", authority:"Vueling",
+    url:"https://help.vueling.com/hc/it/articles/23136450765841-Voli-cancellati",
+    checkedAt:"2026-12-14",
+    scope:"Opzioni di rimborso o trasferimento alternativo e informazioni sulla compensazione in caso di cancellazione.",
+    caveat:"Verificare il motivo della cancellazione, l'avviso ricevuto, la prenotazione e le circostanze eccezionali."
+  },
+  {
+    id:"volotea-legal-conditions", providerId:"volotea", company:"Volotea",
+    title:"Condizioni legali e restituzione del prezzo", authority:"Volotea",
+    url:"https://www.volotea.com/it/condizioni-legali/",
+    checkedAt:"2026-12-14",
+    scope:"Condizioni tariffarie, rimborsi, crediti, modifiche e diritti in caso di disservizio.",
+    caveat:"Le condizioni di tariffa e servizi aggiuntivi non possono limitare i diritti inderogabili previsti dal Regolamento (CE) 261/2004."
+  },
+  {
+    id:"tim-complaints", providerId:"tim", company:"TIM",
+    title:"Come inoltrare un reclamo", authority:"TIM",
+    url:"https://www.tim.it/assistenza/per-la-tua-linea/inoltro-reclami",
+    checkedAt:"2026-12-14",
+    scope:"Canali ufficiali per segnalazioni e reclami su linea fissa e mobile e tracciamento delle pratiche.",
+    caveat:"Per termini di risposta e indennizzi verificare la Carta dei Servizi e le condizioni applicabili al servizio e alla data del reclamo."
+  },
 ];
 
 export function getCompanyPolicyReferences(providerId?: string | null) {
