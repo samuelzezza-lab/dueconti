@@ -17,8 +17,8 @@ const statusFromDb = (status: TaskStatus): Task["status"] => ({ queued: "Da iniz
 const statusToDb = (status: Task["status"]): TaskStatus => ({ "Da iniziare": "queued", "In lavorazione": "running", "Da approvare": "needs_approval", "Completata": "completed", "Bloccata": "failed", "Annullata": "cancelled" } as const)[status];
 const departments = [
   { name: "Clinic Ops" as const, icon: "✚", label: "Coordinamento amministrativo", description: "Organizza pratiche, documenti richiesti e attività interne dello studio.", items: ["Verifica documenti", "Attività di reparto", "Promemoria interni"], tone: "mint" },
-  { name: "Incasso" as const, icon: "€", label: "Controllo manuale degli incassi", description: "Tieni sotto controllo attività su fatture, scadenze e solleciti, senza collegamenti bancari.", items: ["Verifica fatture", "Promemoria", "Solleciti da preparare"], tone: "blue" },
-  { name: "Buyer" as const, icon: "↗", label: "Gestione delle attività di acquisto", description: "Raccogli incarichi, verifiche fornitori e confronti da completare. Nessun ordine automatico.", items: ["Richieste interne", "Verifica fornitori", "Confronti manuali"], tone: "violet" },
+  { name: "Incasso" as const, icon: "€", label: "Controllo manuale degli incassi", description: "Tieni sotto controllo attività su fatture, scadenze e solleciti, senza collegamenti bancari.", items: ["Registro fatture", "Scadenze", "Importazione CSV"], tone: "blue" },
+  { name: "Buyer" as const, icon: "↗", label: "Gestione delle attività di acquisto", description: "Raccogli incarichi, verifiche fornitori e confronti da completare. Nessun ordine automatico.", items: ["Richieste interne", "Preventivi", "Confronto prezzi"], tone: "violet" },
 ];
 export default function OperatorClient() {
   const supabase = useMemo(() => getOperatorSupabase(), []);
