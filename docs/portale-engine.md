@@ -28,16 +28,18 @@ La fonte attiva è l'API pubblica `https://www.prezzinvista.it/api/v1/offers`. I
 
 Non è un monitor universale di tutti gli e-commerce, hotel, voli o abbonamenti. Il prezzo e la validità devono sempre essere controllati nella pagina del volantino o nel punto vendita.
 
-### Appuntamenti
-La prima fonte directory attiva è il CUP Piemonte:
-- Portale ufficiale: https://cup.sistemapiemonte.it/web/guest/consultazione-offerta
-- Canale telefonico indicato dalla Regione: 800 000 500.
-- La ricerca per città piemontesi mette in evidenza il CUP regionale e ricerca le pagine ufficiali della struttura.
-- Il registro identifica esplicitamente la fonte come directory pubblica, non come feed di disponibilità.
+### Appuntamenti — copertura nazionale
+Il registro `pi_engine_sources` contiene 21 voci directory per le 20 Regioni e i due sistemi provinciali autonomi di Trento e Bolzano:
+- Abruzzo, Basilicata, Calabria, Campania, Emilia-Romagna, Friuli Venezia Giulia, Lazio, Liguria, Lombardia, Marche, Molise, Piemonte, Puglia, Sardegna, Sicilia, Toscana, Umbria, Valle d'Aosta, Veneto;
+- Provincia autonoma di Trento (TreC+) e Provincia autonoma di Bolzano (SaniBook).
 
-Il CUP regionale integra le agende degli erogatori pubblici e privati accreditati. Il portale consente di consultare l'offerta e cercare la prima disponibilità; alcune operazioni richiedono dati della ricetta o autenticazione. Portale Italia non chiede né conserva SPID, CIE, codice fiscale, NRE o informazioni cliniche e non effettua prenotazioni al posto dell'utente.
+La ricerca appuntamenti riconosce le Regioni, le due Province autonome e numerose città capoluogo/provinciali, quindi mette in evidenza il portale o la pagina sanitaria istituzionale corrispondente prima dei risultati generici. Per le regioni con un sistema distribuito tra aziende sanitarie, la pagina ufficiale rimanda anche ai CUP locali. Le fonti sono link diretti e directory pubbliche, non integrazioni di agende.
 
-Non esiste un feed pubblico di singoli slot utilizzabile per tutte le strutture. Nessuna agenda privata viene interrogata senza API/feed e autorizzazione del titolare. Nessun dato aggregato sui tempi d'attesa viene trasformato in uno slot. Le altre regioni vengono aggiunte soltanto dopo aver verificato il portale e i canali ufficiali.
+Le voci sono contrassegnate `pending_review` per l'accesso automatizzato: `enabled=true` significa che la voce è disponibile come riferimento pubblico nella directory, non che il motore possa interrogare o estrarre dati dal portale. Il campo `config.slot_data` resta `not_accessed` e `config.automated_access` è `false`. La fonte viene mantenuta solo per orientare l'utente verso il canale ufficiale e i requisiti di accesso; i link possono cambiare e vanno verificati direttamente dal cittadino.
+
+**Nota importante sul Trentino:** il vecchio CUP online è stato dismesso dal 1° dicembre 2025; il canale digitale corrente è TreC+. Per l'Alto Adige il portale è SaniBook. Il Molise espone il Call Center Sanitario come canale ufficiale generale; non viene presentato come un portale web di prenotazione.
+
+Il Piano Nazionale Governo Liste di Attesa 2026–2028 prevede l'interoperabilità tra piattaforma nazionale, CUP e sistemi regionali; non equivale però a un'API pubblica che Portale Italia possa usare liberamente per leggere singoli slot. Portale Italia non chiede né conserva SPID, CIE, codice fiscale, NRE o informazioni cliniche e non effettua prenotazioni al posto dell'utente. Nessuna agenda privata viene interrogata senza API/feed e autorizzazione del titolare; nessun dato aggregato sui tempi d'attesa viene trasformato in uno slot.
 
 ## Sicurezza
 - RLS abilitato su tutte le tabelle `pi_engine_*`; accesso diretto anonimo/autenticato revocato.
