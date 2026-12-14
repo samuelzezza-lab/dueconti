@@ -15,7 +15,7 @@ export function answerWithLocalRules(input: string): LocalRuleAnswer {
   if (isTrain) {
     const delay = Number(q.match(/(\d{1,3})\s*(?:min|minuti)\b/)?.[1] || 0);
     if (!delay) return null;
-    const rawPrice = q.match(/(?:€|euro)\s*(\d+(?:[.,]\d{1,3})*)|(\d+(?:[.,]\d{1,3})*)\s*(?:€|euro)/);
+    const rawPrice = q.match(/(?:€|euro)\s*(\d[\d.,\s]*)|(\d[\d.,\s]*)\s*(?:€|euro)/);
     const price = rawPrice ? parseCurrencyAmount(rawPrice[1] || rawPrice[2]) : null;
     const percentage = delay >= 120 ? 50 : delay >= 60 ? 25 : 0;
     let amount = "";
