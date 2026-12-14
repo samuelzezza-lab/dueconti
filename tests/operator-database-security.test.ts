@@ -6,6 +6,7 @@ const hardening = readFileSync("supabase/migrations/202612140002_operator_force_
 const workflows = readFileSync("supabase/migrations/20261214124559_operator_workflows_and_workspace_bootstrap.sql", "utf8");
 const workflowHardening = readFileSync("supabase/migrations/20261214125226_operator_force_rls_for_workflows.sql", "utf8");
 const auditTrail = readFileSync("supabase/migrations/20261214124754_operator_audit_trigger_return_safety.sql", "utf8");
+const invoiceIndex = readFileSync("supabase/migrations/20261214125002_operator_unique_invoice_identity.sql", "utf8");
 
 describe("Operator database security baseline", () => {
   const tables = [
@@ -25,8 +26,8 @@ describe("Operator database security baseline", () => {
   it("enables and forces RLS on every structured workflow table", () => {
     const workflowTables = ["operator_clinic_checks", "operator_receivables", "operator_purchase_requests", "operator_purchase_quotes"];
     for (const table of workflowTables) {
-      expect(workflows).toMatch(new RegExp(`alter table public\\\\.${table} enable row level security`, "i"));
-      expect(workflowHardening).toMatch(new RegExp(`alter table public\\\\.${table} force row level security`, "i"));
+      expect(workflows).toMatch(new RegExp(`alter table public\\.${table} enable row level security`, "i"));
+      expect(workflowHardening).toMatch(new RegExp(`alter table public\\.${table} force row level security`, "i"));
     }
   });
   it("scopes every workflow read and write policy to workspace membership", () => {
@@ -34,6 +35,9 @@ describe("Operator database security baseline", () => {
     expect(workflows).toContain("private.operator_can_operate(workspace_id)");
     expect(workflows).toContain("private.operator_can_manage(workspace_id)");
     expect(workflows).toContain("operator_purchase_quotes.workspace_id");
+  });
+  it("enforces case-insensitive invoice identity within a workspace", () => {
+    expect(invoiceIndex).toContain("create unique index if not exists operator_receivables_workspace_invoice_unique_idx");
   });
   it("keeps the audit trigger in a fixed search path and records only non-sensitive metadata", () => {
     expect(auditTrail).toContain("security definer set search_path=pg_catalog");
