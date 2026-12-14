@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
+import { bestEffortRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
+  const rate = bestEffortRateLimit(request, "offers", 30, 60_000);
+  if (!rate.allowed) return NextResponse.json({ error: "Hai effettuato troppe ricerche. Riprova tra poco." }, { status: 429, headers: { "Retry-After": String(rate.retryAfter), "Cache-Control": "no-store" } });
   const incoming = new URL(request.url);
   const query = (incoming.searchParams.get("query") || "").trim().slice(0, 80);
   const city = (incoming.searchParams.get("city") || "").trim().slice(0, 60);
