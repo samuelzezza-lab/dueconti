@@ -9,7 +9,7 @@
 - `pi_engine_runs`: storico esecuzioni e diagnostica.
 - `portale-engine-api`: creazione, recupero, pausa, riattivazione ed eliminazione dei monitoraggi.
 - `portale-engine-worker`: acquisizione programmata delle offerte e generazione degli eventi.
-- Supabase Cron richiama il worker ogni cinque minuti. Ogni singolo monitoraggio viene interrogato con intervallo minimo di un'ora.
+- Supabase Cron richiama il worker ogni cinque minuti. Il worker è protetto da un segreto casuale custodito in Vault e verificato lato server; non accetta chiamate anonime. Ogni singolo monitoraggio viene interrogato con intervallo minimo di un'ora.
 
 ## Fonti e limiti
 ### Prezzi in Vista
@@ -30,6 +30,7 @@ Il registro contiene una fonte segnaposto disabilitata. Non esiste un feed pubbl
 - RLS abilitato su tutte le tabelle `pi_engine_*`; accesso diretto anonimo/autenticato revocato.
 - Le funzioni server usano la service role esclusivamente lato backend.
 - I token monitor sono casuali, restituiti una sola volta e memorizzati come SHA-256.
+- Il worker non usa la chiave anonima come autorizzazione: il cron invia un segreto Vault verificato da una funzione SQL eseguibile soltanto da `service_role`.
 - Massimo cinque monitoraggi attivi per IP; intervallo minimo 60 minuti; scadenza a 365 giorni.
 - Il worker usa una funzione atomica con `FOR UPDATE SKIP LOCKED` per evitare che due esecuzioni prendano lo stesso monitoraggio.
 - Gli eventi hanno chiavi idempotenti per evitare notifiche duplicate.
