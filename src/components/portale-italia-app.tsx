@@ -77,9 +77,19 @@ function PriceMonitor(){
     if(refreshing||!watches.length)return;
     setRefreshing(true);
     try{
-      const next=await Promise.all(watches.map(w=>refreshOne(w,notify).catch(()=>w)));
-      save(next);
-      setMessage("Stato aggiornato. Il controllo automatico continua sul server anche quando chiudi questa pagina.");
+      const results=await Promise.all(watches.map(async w=>{
+        try{return {watch:await refreshOne(w,notify),ok:true};}
+        catch{return {watch:w,ok:false};}
+      }));
+      save(results.map(result=>result.watch));
+      const succeeded=results.filter(result=>result.ok).length;
+      if(succeeded===results.length){
+        setMessage("Stato aggiornato. Il controllo automatico continua sul server anche quando chiudi questa pagina.");
+      }else if(succeeded>0){
+        setMessage("Aggiornamento parziale: "+succeeded+" monitoraggi su "+results.length+" aggiornati. Gli altri mostrano l'ultimo stato disponibile.");
+      }else{
+        setMessage("Aggiornamento non riuscito. I dati salvati restano disponibili; riprova tra poco.");
+      }
     }finally{setRefreshing(false);}
   }
   async function addWatch(e:React.FormEvent){
