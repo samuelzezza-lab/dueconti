@@ -6,6 +6,10 @@ describe("assistant request classification", () => {
     ["CUP Torino", "appointment"],
     ["Cerco un cardiologo a Milano", "appointment"],
     ["Prenotare una visita dermatologica", "appointment"],
+    ["Cerco una seduta di fisioterapia a Torino", "appointment"],
+    ["Vorrei fare una risonanza magnetica", "appointment"],
+    ["Mi serve uno psicologo a Bologna", "appointment"],
+    ["Devo fare un prelievo del sangue", "appointment"],
     ["Rimborso treno per ritardo", "refund"],
     ["Trova offerte per un volo", "offers"],
   ] as const)("classifies %s as %s", (query, expected) => {
