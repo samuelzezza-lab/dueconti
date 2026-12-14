@@ -68,15 +68,23 @@ function regionalSourcesForQuery(query:string){
 }
 
 const regionalOfficialDomains = ["cup.sistemapiemonte.it","regione.piemonte.it","salutepiemonte.it"];
+const officialCompanyDomains = [
+  "ryanair.com","easyjet.com","ita-airways.com","wizzair.com","lufthansa.com","airfrance.com","klm.com","vueling.com","iberia.com","britishairways.com","emirates.com","qatarairways.com","turkishairlines.com","volotea.com","eurowings.com","austrian.com","swiss.com","flytap.com","norwegian.com","transavia.com",
+  "trenitalia.com","italotreno.com","trenord.it","amazon.it","ebay.it","zalando.it","aliexpress.com","temu.com","shein.com","unieuro.it","mediaworld.it","eprice.it","decathlon.it",
+  "tim.it","vodafone.it","windtre.it","iliad.it","fastweb.it","sky.it","enel.it","eniplenitude.com","edisonenergia.it","sorgenia.it","a2a.it","heracomm.it","irenlucegas.it","acea.it",
+  "intesasanpaolo.com","unicredit.it","bancobpm.it","bper.it","finecobank.com","poste.it","revolut.com","ing.it","generali.it","allianz.it","unipolsai.it","axa.it","zurich.it","realemutua.it","prima.it","verti.it",
+  "brt.it","gls-group.com","dhl.com","ups.com","fedex.com","tnt.com","booking.com","airbnb.it","expedia.it","edreams.it","lastminute.com","netflix.com","disneyplus.com","primevideo.com","spotify.com","dazn.com","nowtv.it"
+];
+
 function isOfficialUrl(value:string){
   try{
     const host=new URL(value).hostname.toLowerCase().replace(/^www\./,"");
     return host.endsWith(".gov.it")||host==="gov.it"||host==="europa.eu"||host.endsWith(".europa.eu")||
-      ["arera.it","agcom.it","bancaditalia.it","enac.gov.it","trenitalia.com","italotreno.it",...regionalOfficialDomains].some(domain=>host===domain||host.endsWith("."+domain)) ||
+      ["arera.it","agcom.it","bancaditalia.it","enac.gov.it","italotreno.com",...officialCompanyDomains,...regionalOfficialDomains].some(domain=>host===domain||host.endsWith("."+domain)) ||
       regionalCupSources.some(source=>{const domain=new URL(source.url).hostname.toLowerCase().replace(/^www\./,"");return host===domain||host.endsWith("."+domain);});
   }catch{return false;}
 }
-function searchQueries(q:string,kind:string){
+function searchQueries(q:string,kind:string,providerName?:string){
   if(kind==="appointment"){
     const base=[q+" prenotazione CUP sito ufficiale",q+" prenota online struttura sanitaria",q+" ASL CUP contatti prenotazioni"];
     const regional=regionalSourcesForQuery(q);
@@ -89,7 +97,8 @@ function searchQueries(q:string,kind:string){
       /(volo|aereo|ryanair|easyjet|ita airways)/.test(s)?"site:europa.eu OR site:enac.gov.it":
       /(luce|gas|bollett|energia)/.test(s)?"site:arera.it":
       /(banca|carta|bonifico|pagamento)/.test(s)?"site:bancaditalia.it":"";
-    return [q+" reclamo rimborso procedura ufficiale",official?official+" "+q+" diritti rimborso":q+" autorità competente normativa"];
+    const companySearch = providerName ? [providerName+" sito ufficiale rimborso reclamo condizioni "+q] : [];
+    return [...companySearch, q+" reclamo rimborso procedura ufficiale", official?official+" "+q+" diritti rimborso":q+" autorità competente normativa"];
   }
   if(kind==="offers")return [q+" offerte promozioni prezzi aggiornati",q+" prezzo volantino offerta sito venditore"];
   return [q,q+" fonte ufficiale Italia"];
@@ -150,8 +159,8 @@ async function searchWeb(q: string): Promise<Result[]> {
   }
   return results;
 }
-async function searchMany(q:string,kind:string):Promise<Result[]>{
-  const batches=await Promise.allSettled(searchQueries(q,kind).map(searchWeb));
+async function searchMany(q:string,kind:string,providerName?:string):Promise<Result[]>{
+  const batches=await Promise.allSettled(searchQueries(q,kind,providerName).map(searchWeb));
   const merged:Result[]=[];
   for(const batch of batches)if(batch.status==="fulfilled")for(const item of batch.value)if(!merged.some(x=>x.url===item.url))merged.push(item);
   if(kind==="appointment"){
@@ -214,7 +223,7 @@ export async function POST(request: Request) {
     let results: Result[] = [];
     let searchNote = "";
     try {
-      results = await searchMany(message, kind);
+      results = await searchMany(message, kind, matchedTopic?.provider);
       if (!results.length) searchNote = "La ricerca pubblica non ha restituito risultati leggibili in questo momento. Prova con il nome esatto della struttura o dell'azienda.";
     } catch {
       searchNote = "Il motore di ricerca pubblico non è raggiungibile in questo momento. Puoi riprovare tra poco.";
