@@ -75,8 +75,6 @@ function isOfficialUrl(value:string){
 }
 function searchQueries(q:string,kind:string){
   if(kind==="appointment"){
-    const s=q.toLowerCase();
-    const isPiemonte=/\b(torino|piemonte|asti|alessandria|cuneo|novara|biella|vercelli|verbano|cusio|ossola)\b/.test(s);
     const base=[q+" prenotazione CUP sito ufficiale",q+" prenota online struttura sanitaria",q+" ASL CUP contatti prenotazioni"];
     const regional=regionalSourcesForQuery(q);
     for(const source of regional)base.unshift("site:"+new URL(source.url).hostname+" "+q+" prenotazioni sanitarie");
