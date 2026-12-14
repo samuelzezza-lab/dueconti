@@ -198,8 +198,12 @@ export async function POST(request: Request) {
   try {
     const contentLength = Number(request.headers.get("content-length") || 0);
     if (contentLength > 4096) return NextResponse.json({ error: "La richiesta è troppo lunga." }, { status: 413 });
+    let raw: string;
+    try { raw = await request.text(); }
+    catch { return NextResponse.json({ error: "Formato della richiesta non valido." }, { status: 400 }); }
+    if (new TextEncoder().encode(raw).byteLength > 4096) return NextResponse.json({ error: "La richiesta è troppo lunga." }, { status: 413 });
     let parsed: unknown;
-    try { parsed = await request.json(); }
+    try { parsed = JSON.parse(raw); }
     catch { return NextResponse.json({ error: "Formato della richiesta non valido." }, { status: 400 }); }
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return NextResponse.json({ error: "Formato della richiesta non valido." }, { status: 400 });
     const body = parsed as { message?: unknown };
