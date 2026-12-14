@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import { answerWithLocalRules } from "../lib/client-rules";
 
 type SearchResult = { title: string; url: string; snippet: string; official?: boolean; accessLabel?: string };
@@ -12,6 +12,12 @@ export default function Rimborso24Assistant() {
   const [messages, setMessages] = useState<Message[]>([{ role: "assistant", text: "Ciao! Sono l’assistente di Portale Italia. Posso cercare offerte e pagine ufficiali per appuntamenti, aiutarti con reclami e calcoli. Scrivi cosa ti serve: cercherò sul web e ti mostrerò i collegamenti verificabili." }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const chatRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const chat = chatRef.current;
+    if (chat) chat.scrollTop = chat.scrollHeight;
+  }, [messages, loading]);
 
   async function send(text: string) {
     const value = text.trim();
@@ -26,12 +32,15 @@ export default function Rimborso24Assistant() {
     }
     setLoading(true);
     try {
-      const response = await fetch("/api/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: value }) });
+      const response = await fetch("/api/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: value }), signal: AbortSignal.timeout(25000) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Richiesta non riuscita.");
       setMessages(old => [...old, { role: "assistant", text: data.answer, results: data.results || [], note: data.searchNote, limitation: data.limitations, checkedAt: data.checkedAt }]);
     } catch (error) {
-      setMessages(old => [...old, { role: "assistant", text: error instanceof Error ? error.message : "Errore temporaneo. Riprova." }]);
+      const message = error instanceof Error && error.name === "TimeoutError"
+        ? "La ricerca sta impiegando troppo tempo. Riprova tra poco."
+        : error instanceof Error ? error.message : "Errore temporaneo. Riprova.";
+      setMessages(old => [...old, { role: "assistant", text: message }]);
     } finally { setLoading(false); }
   }
 
@@ -39,7 +48,7 @@ export default function Rimborso24Assistant() {
 
   return <section className="r24-assistant" id="assistente">
     <div className="r24-assistant-head"><div><div className="r24-kicker">ASSISTENTE DI RICERCA · SU RICHIESTA</div><h2>Chiedi a Portale Italia</h2><p>Regole e calcoli semplici direttamente nel browser; ricerca web e AI solo quando servono. Nessun prezzo o appuntamento inventato.</p></div><span className="r24-live"><i/> RICERCA SU RICHIESTA</span></div>
-    <div className="r24-chat" aria-live="polite">
+    <div className="r24-chat" ref={chatRef} aria-live="polite">
       {messages.map((m, i) => <article key={i} className={"r24-message " + m.role}><div className="r24-message-role">{m.role === "user" ? "TU" : "PORTALE ITALIA"}</div><p>{m.text}</p>
         {m.results?.length ? <div className="r24-results"><b>Risultati trovati sul web</b>{m.results.map((r, n) => <a key={r.url + n} href={r.url} target="_blank" rel="noopener noreferrer"><strong>{r.title}</strong><span>{r.snippet}</span>{r.accessLabel ? <small className="r24-access-label">{r.accessLabel}</small> : null}<small>{r.official ? "Fonte istituzionale" : new URL(r.url).hostname} ↗</small></a>)}</div> : null}
         {m.note ? <p className="r24-search-note">{m.note}</p> : null}
