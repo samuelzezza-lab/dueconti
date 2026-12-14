@@ -13,7 +13,7 @@ const euro=(cents:number)=>new Intl.NumberFormat("it-IT",{style:"currency",curre
 const date=(value:string|null|undefined)=>value?new Date(value+"T00:00:00").toLocaleDateString("it-IT"):"—";
 const moneyToCents=(value:string)=>parseCsvMoney(value);
 function parseCsvDate(value:string):string|null{
- const v=value.trim();if(/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return v;
+ const v=value.trim();if(/^\\d{4}-\\d{2}-\\d{2}$/.test(v)){const d=new Date(v+"T00:00:00");return Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==v?null:v;}
  const m=v.match(/^(\\d{1,2})[\\/. -](\\d{1,2})[\\/. -](\\d{4})$/);
  if(!m)return null;const day=m[1].padStart(2,"0"),month=m[2].padStart(2,"0"),year=m[3];const iso=year+"-"+month+"-"+day;
  const d=new Date(iso+"T00:00:00");return d.getFullYear()===Number(year)&&d.getMonth()+1===Number(month)&&d.getDate()===Number(day)?iso:null;
@@ -28,6 +28,14 @@ function parseCsvRows(text:string):string[][]{
  const rows:string[][]=[];let row:string[]=[];let cell="";let quoted=false;
  for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(ch===delimiter&&!quoted){row.push(cell.trim());cell="";}else if((ch==="\\n"||ch==="\\r")&&!quoted){if(ch==="\\r"&&text[i+1]==="\\n")i++;row.push(cell.trim());cell="";if(row.some(x=>x!==""))rows.push(row);row=[];}else cell+=ch;}
  row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);return rows;
+}
+function friendlyError(error:unknown,fallback:string):string{
+ const message=error instanceof Error?error.message:String(error||"");
+ if(/duplicate key|unique constraint/i.test(message))return "Questa fattura o questo elemento risulta già registrato. Controlla i dati e riprova.";
+ if(/row-level security|permission denied|not allowed/i.test(message))return "Non hai i permessi necessari per questa operazione nel workspace.";
+ if(/invalid input syntax|check constraint|date/time field/i.test(message))return "Controlla il formato delle date e degli importi inseriti.";
+ if(/failed to fetch|network|fetch error/i.test(message))return "Connessione non disponibile. Controlla la rete e riprova.";
+ return fallback;
 }
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 
@@ -84,7 +92,7 @@ export default function OperatorWorkflows({supabase,workspaceId,userId,active}:{
     if(a.error)throw a.error;if(b.error)throw b.error;
     setRequests((a.data||[]) as PurchaseRequest[]);setQuotes((b.data||[]) as PurchaseQuote[]);
    }
-  }catch(e){setNotice(e instanceof Error?e.message:"Non è stato possibile caricare i dati.")}
+  }catch(e){setNotice(friendlyError(e,"Non è stato possibile caricare i dati."))}
   finally{setLoading(false)}
  },[active,supabase,workspaceId]);
  useEffect(()=>{void load()},[load]);
@@ -115,46 +123,46 @@ export default function OperatorWorkflows({supabase,workspaceId,userId,active}:{
    const duplicate=parsed.find(x=>existing.has((x.customer_name+"|"+x.invoice_number).toLocaleLowerCase("it-IT")));
    if(duplicate)throw new Error("La fattura "+duplicate.invoice_number+" risulta già presente nel workspace.");
    setCsvPreview(parsed);setCsvFileName(file.name);setNotice(parsed.length+" righe validate. Controlla l'anteprima prima di importare.");
-  }catch(e){setNotice(e instanceof Error?e.message:"CSV non valido.");}
+  }catch(e){setNotice(friendlyError(e,"CSV non valido."));}
  }
  async function importCsv(){
   if(!csvPreview.length)return;setSaving(true);
   try{const rows=csvPreview.map(x=>({...x,workspace_id:workspaceId,created_by:userId,status:"open"}));const r=await supabase.from("operator_receivables").insert(rows).select("id,customer_name,invoice_number,issue_date,due_date,amount_cents,status,paid_at,notes");if(r.error)throw r.error;setReceivables(v=>[...v,...(r.data||[]) as Receivable[]].sort((a,b)=>a.due_date.localeCompare(b.due_date)));setNotice("Importate "+csvPreview.length+" fatture. Nessun pagamento o sollecito è stato eseguito.");setCsvPreview([]);setCsvFileName("");}
-  catch(e){setNotice(e instanceof Error?e.message:"Importazione non riuscita.");}finally{setSaving(false)}
+  catch(e){setNotice(friendlyError(e,"Importazione non riuscita."));}finally{setSaving(false)}
  }
  async function saveClinic(){
   if(clinicTitle.trim().length<2)return;setSaving(true);
   try{const payload={title:clinicTitle.trim(),area:clinicArea,due_date:clinicDue||null,notes:clinicNotes.trim(),updated_at:new Date().toISOString()};const r=editingClinicId?await supabase.from("operator_clinic_checks").update(payload).eq("id",editingClinicId).eq("workspace_id",workspaceId).select("id,title,area,due_date,status,notes").single():await supabase.from("operator_clinic_checks").insert({...payload,workspace_id:workspaceId,created_by:userId,status:"todo"}).select("id,title,area,due_date,status,notes").single();if(r.error)throw r.error;setChecks(v=>(editingClinicId?v.map(x=>x.id===editingClinicId?r.data as ClinicCheck:x):[...v,r.data as ClinicCheck]).sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999")));setClinicTitle("");setClinicNotes("");setClinicDue("");setEditingClinicId(null);setShowForm(false);setNotice(editingClinicId?"Checklist aggiornata.":"Checklist aggiunta e salvata.");}
-  catch(e){setNotice(e instanceof Error?e.message:"Salvataggio non riuscito")}finally{setSaving(false)}
+  catch(e){setNotice(friendlyError(e,"Salvataggio non riuscito."))}finally{setSaving(false)}
  }
  async function setCheckStatus(row:ClinicCheck,status:ClinicCheck["status"]){
   setSaving(true);try{const r=await supabase.from("operator_clinic_checks").update({status,updated_at:new Date().toISOString()}).eq("id",row.id).eq("workspace_id",workspaceId).select("id").single();if(r.error)throw r.error;setChecks(v=>v.map(x=>x.id===row.id?{...x,status}:x));}
-  catch(e){setNotice(e instanceof Error?e.message:"Aggiornamento non riuscito")}finally{setSaving(false)}
+  catch(e){setNotice(friendlyError(e,"Aggiornamento non riuscito."))}finally{setSaving(false)}
  }
  async function saveReceivable(){
   const cents=moneyToCents(amount);
   if(customer.trim().length<2||!invoice.trim()||!Number.isFinite(cents)||cents<=0||!issueDate||!dueDate||dueDate<issueDate)return;
   setSaving(true);
   try{const payload={customer_name:customer.trim(),invoice_number:invoice.trim(),issue_date:issueDate,due_date:dueDate,amount_cents:cents,notes:invoiceNotes.trim(),updated_at:new Date().toISOString()};const r=editingReceivableId?await supabase.from("operator_receivables").update(payload).eq("id",editingReceivableId).eq("workspace_id",workspaceId).select("id,customer_name,invoice_number,issue_date,due_date,amount_cents,status,paid_at,notes").single():await supabase.from("operator_receivables").insert({...payload,workspace_id:workspaceId,created_by:userId,status:"open"}).select("id,customer_name,invoice_number,issue_date,due_date,amount_cents,status,paid_at,notes").single();if(r.error)throw r.error;setReceivables(v=>(editingReceivableId?v.map(x=>x.id===editingReceivableId?r.data as Receivable:x):[...v,r.data as Receivable]).sort((a,b)=>a.due_date.localeCompare(b.due_date)));setCustomer("");setInvoice("");setAmount("");setInvoiceNotes("");setEditingReceivableId(null);setShowForm(false);setNotice(editingReceivableId?"Fattura aggiornata.":"Partita inserita. Nessun pagamento o sollecito è stato eseguito.");}
-  catch(e){setNotice(e instanceof Error?e.message:"Salvataggio non riuscito")}finally{setSaving(false)}
+  catch(e){setNotice(friendlyError(e,"Salvataggio non riuscito."))}finally{setSaving(false)}
  }
  async function setReceivableStatus(row:Receivable,status:Receivable["status"]){
   setSaving(true);try{const r=await supabase.from("operator_receivables").update({status,paid_at:status==="paid"?today():null,updated_at:new Date().toISOString()}).eq("id",row.id).eq("workspace_id",workspaceId).select("id").single();if(r.error)throw r.error;setReceivables(v=>v.map(x=>x.id===row.id?{...x,status,paid_at:status==="paid"?today():null}:x));}
-  catch(e){setNotice(e instanceof Error?e.message:"Aggiornamento non riuscito")}finally{setSaving(false)}
+  catch(e){setNotice(friendlyError(e,"Aggiornamento non riuscito."))}finally{setSaving(false)}
  }
  async function saveRequest(){
   if(requestTitle.trim().length<2)return;setSaving(true);
   try{const payload={title:requestTitle.trim(),description:requestDescription.trim(),needed_by:neededBy||null,updated_at:new Date().toISOString()};const r=editingRequestId?await supabase.from("operator_purchase_requests").update(payload).eq("id",editingRequestId).eq("workspace_id",workspaceId).select("id,title,description,needed_by,status").single():await supabase.from("operator_purchase_requests").insert({...payload,workspace_id:workspaceId,created_by:userId,status:"collecting_quotes"}).select("id,title,description,needed_by,status").single();if(r.error)throw r.error;setRequests(v=>editingRequestId?v.map(x=>x.id===editingRequestId?r.data as PurchaseRequest:x):[r.data as PurchaseRequest,...v]);setRequestTitle("");setRequestDescription("");setNeededBy("");setEditingRequestId(null);setShowForm(false);setNotice(editingRequestId?"Richiesta aggiornata.":"Richiesta acquisto creata. Nessun ordine è stato emesso.");}
-  catch(e){setNotice(e instanceof Error?e.message:"Salvataggio non riuscito")}finally{setSaving(false)}
+  catch(e){setNotice(friendlyError(e,"Salvataggio non riuscito."))}finally{setSaving(false)}
  }
  async function saveQuote(){
   if(!showQuoteFor||quoteSupplier.trim().length<2)return;const cents=moneyToCents(quoteAmount);if(!Number.isFinite(cents)||cents<=0)return;setSaving(true);
   try{const payload={supplier_name:quoteSupplier.trim(),amount_cents:cents,delivery_days:quoteDelivery?Number(quoteDelivery):null,valid_until:quoteValid||null,notes:quoteNotes.trim()};const r=editingQuoteId?await supabase.from("operator_purchase_quotes").update(payload).eq("id",editingQuoteId).eq("workspace_id",workspaceId).select("id,request_id,supplier_name,amount_cents,delivery_days,valid_until,notes").single():await supabase.from("operator_purchase_quotes").insert({...payload,workspace_id:workspaceId,request_id:showQuoteFor,created_by:userId}).select("id,request_id,supplier_name,amount_cents,delivery_days,valid_until,notes").single();if(r.error)throw r.error;setQuotes(v=>(editingQuoteId?v.map(x=>x.id===editingQuoteId?r.data as PurchaseQuote:x):[...v,r.data as PurchaseQuote]).sort((a,b)=>a.amount_cents-b.amount_cents));setQuoteSupplier("");setQuoteAmount("");setQuoteDelivery("");setQuoteValid("");setQuoteNotes("");setEditingQuoteId(null);setShowQuoteFor(null);setNotice(editingQuoteId?"Preventivo aggiornato.":"Preventivo registrato e aggiunto al confronto.");}
-  catch(e){setNotice(e instanceof Error?e.message:"Salvataggio preventivo non riuscito")}finally{setSaving(false)}
+  catch(e){setNotice(friendlyError(e,"Salvataggio preventivo non riuscito."))}finally{setSaving(false)}
  }
  async function updateRequest(row:PurchaseRequest,status:PurchaseRequest["status"]){
   setSaving(true);try{const r=await supabase.from("operator_purchase_requests").update({status,updated_at:new Date().toISOString()}).eq("id",row.id).eq("workspace_id",workspaceId).select("id").single();if(r.error)throw r.error;setRequests(v=>v.map(x=>x.id===row.id?{...x,status}:x));}
-  catch(e){setNotice(e instanceof Error?e.message:"Aggiornamento non riuscito")}finally{setSaving(false)}
+  catch(e){setNotice(friendlyError(e,"Aggiornamento non riuscito."))}finally{setSaving(false)}
  }
  const euroInput=(label:string,value:string,set:(v:string)=>void)=><label className="ow-field">{label}<span><b>€</b><input inputMode="decimal" value={value} onChange={e=>set(e.target.value)} placeholder="0,00"/></span></label>;
  return <section className="ow-module">
