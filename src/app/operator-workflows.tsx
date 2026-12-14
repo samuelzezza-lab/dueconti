@@ -1,0 +1,121 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { getOperatorSupabase } from "@/lib/operator/supabase";
+
+type SupabaseClient = ReturnType<typeof getOperatorSupabase>;
+type Department = "Clinic Ops" | "Incasso" | "Buyer";
+type ClinicCheck = { id:string; title:string; area:string; due_date:string|null; status:"todo"|"in_progress"|"done"|"blocked"; notes:string };
+type Receivable = { id:string; customer_name:string; invoice_number:string; issue_date:string; due_date:string; amount_cents:number; status:"open"|"paid"|"disputed"|"cancelled"; paid_at:string|null; notes:string };
+type PurchaseRequest = { id:string; title:string; description:string; needed_by:string|null; status:"draft"|"collecting_quotes"|"review"|"approved"|"rejected"|"cancelled" };
+type PurchaseQuote = { id:string; request_id:string; supplier_name:string; amount_cents:number; delivery_days:number|null; valid_until:string|null; notes:string };
+const euro=(cents:number)=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(cents/100);
+const date=(value:string|null|undefined)=>value?new Date(value+"T00:00:00").toLocaleDateString("it-IT"):"—";
+const moneyToCents=(value:string)=>Math.round(Number(value.replace(",", "."))*100);
+const today=()=>new Date().toISOString().slice(0,10);
+
+export default function OperatorWorkflows({supabase,workspaceId,userId,active}:{supabase:SupabaseClient;workspaceId:string;userId:string;active:Department}){
+ const [checks,setChecks]=useState<ClinicCheck[]>([]);
+ const [receivables,setReceivables]=useState<Receivable[]>([]);
+ const [requests,setRequests]=useState<PurchaseRequest[]>([]);
+ const [quotes,setQuotes]=useState<PurchaseQuote[]>([]);
+ const [loading,setLoading]=useState(true);
+ const [saving,setSaving]=useState(false);
+ const [notice,setNotice]=useState("");
+ const [showForm,setShowForm]=useState(false);
+ const [showQuoteFor,setShowQuoteFor]=useState<string|null>(null);
+ const [query,setQuery]=useState("");
+ const [clinicTitle,setClinicTitle]=useState("");
+ const [clinicArea,setClinicArea]=useState("Amministrazione");
+ const [clinicDue,setClinicDue]=useState("");
+ const [clinicNotes,setClinicNotes]=useState("");
+ const [customer,setCustomer]=useState("");
+ const [invoice,setInvoice]=useState("");
+ const [issueDate,setIssueDate]=useState(today());
+ const [dueDate,setDueDate]=useState(today());
+ const [amount,setAmount]=useState("");
+ const [invoiceNotes,setInvoiceNotes]=useState("");
+ const [requestTitle,setRequestTitle]=useState("");
+ const [requestDescription,setRequestDescription]=useState("");
+ const [neededBy,setNeededBy]=useState("");
+ const [quoteSupplier,setQuoteSupplier]=useState("");
+ const [quoteAmount,setQuoteAmount]=useState("");
+ const [quoteDelivery,setQuoteDelivery]=useState("");
+ const [quoteValid,setQuoteValid]=useState("");
+ const [quoteNotes,setQuoteNotes]=useState("");
+
+ const load=useCallback(async()=>{
+  setLoading(true);setNotice("");
+  try{
+   if(active==="Clinic Ops"){
+    const r=await supabase.from("operator_clinic_checks").select("id,title,area,due_date,status,notes").eq("workspace_id",workspaceId).order("due_date",{ascending:true,nullsFirst:false}).limit(250);
+    if(r.error)throw r.error;setChecks((r.data||[]) as ClinicCheck[]);
+   }else if(active==="Incasso"){
+    const r=await supabase.from("operator_receivables").select("id,customer_name,invoice_number,issue_date,due_date,amount_cents,status,paid_at,notes").eq("workspace_id",workspaceId).order("due_date",{ascending:true}).limit(500);
+    if(r.error)throw r.error;setReceivables((r.data||[]) as Receivable[]);
+   }else{
+    const [a,b]=await Promise.all([
+     supabase.from("operator_purchase_requests").select("id,title,description,needed_by,status").eq("workspace_id",workspaceId).order("created_at",{ascending:false}).limit(250),
+     supabase.from("operator_purchase_quotes").select("id,request_id,supplier_name,amount_cents,delivery_days,valid_until,notes").eq("workspace_id",workspaceId).order("amount_cents",{ascending:true}).limit(1000)
+    ]);
+    if(a.error)throw a.error;if(b.error)throw b.error;
+    setRequests((a.data||[]) as PurchaseRequest[]);setQuotes((b.data||[]) as PurchaseQuote[]);
+   }
+  }catch(e){setNotice(e instanceof Error?e.message:"Non è stato possibile caricare i dati.")}
+  finally{setLoading(false)}
+ },[active,supabase,workspaceId]);
+ useEffect(()=>{void load()},[load]);
+ const filteredChecks=useMemo(()=>checks.filter(x=>(x.title+" "+x.area+" "+x.notes).toLowerCase().includes(query.toLowerCase())),[checks,query]);
+ const filteredReceivables=useMemo(()=>receivables.filter(x=>(x.customer_name+" "+x.invoice_number).toLowerCase().includes(query.toLowerCase())),[receivables,query]);
+ const filteredRequests=useMemo(()=>requests.filter(x=>(x.title+" "+x.description).toLowerCase().includes(query.toLowerCase())),[requests,query]);
+ const openReceivables=receivables.filter(x=>x.status==="open"||x.status==="disputed");
+ const overdue=receivables.filter(x=>x.status==="open"&&x.due_date<today());
+ const outstanding=openReceivables.reduce((sum,x)=>sum+Number(x.amount_cents),0);
+ const totalQuotes=quotes.length;
+ async function saveClinic(){
+  if(clinicTitle.trim().length<2)return;setSaving(true);
+  try{const r=await supabase.from("operator_clinic_checks").insert({workspace_id:workspaceId,created_by:userId,title:clinicTitle.trim(),area:clinicArea,due_date:clinicDue||null,notes:clinicNotes.trim(),status:"todo"}).select("id,title,area,due_date,status,notes").single();if(r.error)throw r.error;setChecks(v=>[...v,r.data as ClinicCheck].sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999")));setClinicTitle("");setClinicNotes("");setClinicDue("");setShowForm(false);setNotice("Checklist aggiunta e salvata.");}
+  catch(e){setNotice(e instanceof Error?e.message:"Salvataggio non riuscito")}finally{setSaving(false)}
+ }
+ async function setCheckStatus(row:ClinicCheck,status:ClinicCheck["status"]){
+  setSaving(true);try{const r=await supabase.from("operator_clinic_checks").update({status,updated_at:new Date().toISOString()}).eq("id",row.id).eq("workspace_id",workspaceId).select("id").single();if(r.error)throw r.error;setChecks(v=>v.map(x=>x.id===row.id?{...x,status}:x));}
+  catch(e){setNotice(e instanceof Error?e.message:"Aggiornamento non riuscito")}finally{setSaving(false)}
+ }
+ async function saveReceivable(){
+  const cents=moneyToCents(amount);
+  if(customer.trim().length<2||!invoice.trim()||!Number.isFinite(cents)||cents<=0||!issueDate||!dueDate||dueDate<issueDate)return;
+  setSaving(true);
+  try{const r=await supabase.from("operator_receivables").insert({workspace_id:workspaceId,created_by:userId,customer_name:customer.trim(),invoice_number:invoice.trim(),issue_date:issueDate,due_date:dueDate,amount_cents:cents,notes:invoiceNotes.trim(),status:"open"}).select("id,customer_name,invoice_number,issue_date,due_date,amount_cents,status,paid_at,notes").single();if(r.error)throw r.error;setReceivables(v=>[...v,r.data as Receivable].sort((a,b)=>a.due_date.localeCompare(b.due_date)));setCustomer("");setInvoice("");setAmount("");setInvoiceNotes("");setShowForm(false);setNotice("Partita inserita. Nessun pagamento o sollecito è stato eseguito.");}
+  catch(e){setNotice(e instanceof Error?e.message:"Salvataggio non riuscito")}finally{setSaving(false)}
+ }
+ async function setReceivableStatus(row:Receivable,status:Receivable["status"]){
+  setSaving(true);try{const r=await supabase.from("operator_receivables").update({status,paid_at:status==="paid"?today():null,updated_at:new Date().toISOString()}).eq("id",row.id).eq("workspace_id",workspaceId).select("id").single();if(r.error)throw r.error;setReceivables(v=>v.map(x=>x.id===row.id?{...x,status,paid_at:status==="paid"?today():null}:x));}
+  catch(e){setNotice(e instanceof Error?e.message:"Aggiornamento non riuscito")}finally{setSaving(false)}
+ }
+ async function saveRequest(){
+  if(requestTitle.trim().length<2)return;setSaving(true);
+  try{const r=await supabase.from("operator_purchase_requests").insert({workspace_id:workspaceId,created_by:userId,title:requestTitle.trim(),description:requestDescription.trim(),needed_by:neededBy||null,status:"collecting_quotes"}).select("id,title,description,needed_by,status").single();if(r.error)throw r.error;setRequests(v=>[r.data as PurchaseRequest,...v]);setRequestTitle("");setRequestDescription("");setNeededBy("");setShowForm(false);setNotice("Richiesta acquisto creata. Nessun ordine è stato emesso.");}
+  catch(e){setNotice(e instanceof Error?e.message:"Salvataggio non riuscito")}finally{setSaving(false)}
+ }
+ async function saveQuote(){
+  if(!showQuoteFor||quoteSupplier.trim().length<2)return;const cents=moneyToCents(quoteAmount);if(!Number.isFinite(cents)||cents<=0)return;setSaving(true);
+  try{const r=await supabase.from("operator_purchase_quotes").insert({workspace_id:workspaceId,request_id:showQuoteFor,created_by:userId,supplier_name:quoteSupplier.trim(),amount_cents:cents,delivery_days:quoteDelivery?Number(quoteDelivery):null,valid_until:quoteValid||null,notes:quoteNotes.trim()}).select("id,request_id,supplier_name,amount_cents,delivery_days,valid_until,notes").single();if(r.error)throw r.error;setQuotes(v=>[...v,r.data as PurchaseQuote].sort((a,b)=>a.amount_cents-b.amount_cents));setQuoteSupplier("");setQuoteAmount("");setQuoteDelivery("");setQuoteValid("");setQuoteNotes("");setShowQuoteFor(null);setNotice("Preventivo registrato e aggiunto al confronto.");}
+  catch(e){setNotice(e instanceof Error?e.message:"Salvataggio preventivo non riuscito")}finally{setSaving(false)}
+ }
+ async function updateRequest(row:PurchaseRequest,status:PurchaseRequest["status"]){
+  setSaving(true);try{const r=await supabase.from("operator_purchase_requests").update({status,updated_at:new Date().toISOString()}).eq("id",row.id).eq("workspace_id",workspaceId).select("id").single();if(r.error)throw r.error;setRequests(v=>v.map(x=>x.id===row.id?{...x,status}:x));}
+  catch(e){setNotice(e instanceof Error?e.message:"Aggiornamento non riuscito")}finally{setSaving(false)}
+ }
+ const euroInput=(label:string,value:string,set:(v:string)=>void)=><label className="ow-field">{label}<span><b>€</b><input inputMode="decimal" value={value} onChange={e=>set(e.target.value)} placeholder="0,00"/></span></label>;
+ return <section className="ow-module">
+  <div className="ow-heading"><div><div className="ow-kicker">STRUMENTO OPERATIVO</div><h2>{active==="Clinic Ops"?"Checklist di reparto":active==="Incasso"?"Scadenzario incassi":"Richieste e preventivi"}</h2><p>{active==="Clinic Ops"?"Verifica attività amministrative e documentali, senza inserire dati clinici o identificativi dei pazienti.":active==="Incasso"?"Registra manualmente le fatture da monitorare. Non collega banche e non esegue pagamenti.":"Raccogli richieste e confronta preventivi. La piattaforma non invia ordini ai fornitori."}</p></div><button className="ow-primary" onClick={()=>setShowForm(v=>!v)}>{showForm?"Chiudi":"＋ "+(active==="Clinic Ops"?"Nuova voce":active==="Incasso"?"Registra fattura":"Nuova richiesta")}</button></div>
+  {notice&&<div className="ow-notice" role="status">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
+  {active==="Incasso"&&<div className="ow-stats"><article><small>DA INCASSARE</small><b>{euro(outstanding)}</b></article><article><small>SCADUTE</small><b>{overdue.length}</b></article><article><small>REGISTRAZIONI</small><b>{receivables.length}</b></article></div>}
+  {active==="Buyer"&&<div className="ow-stats"><article><small>RICHIESTE</small><b>{requests.length}</b></article><article><small>PREVENTIVI RACCOLTI</small><b>{totalQuotes}</b></article><article><small>DA VALUTARE</small><b>{requests.filter(x=>x.status==="review"||x.status==="collecting_quotes").length}</b></article></div>}
+  <div className="ow-toolbar"><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Cerca in questo reparto…"/><button onClick={()=>void load()} disabled={loading||saving}>Aggiorna</button></div>
+  {loading?<div className="ow-empty">Caricamento dati…</div>:active==="Clinic Ops"?<div className="ow-list">{filteredChecks.length===0?<div className="ow-empty"><b>Nessuna voce in checklist</b><span>Aggiungi il primo controllo amministrativo o organizzativo.</span></div>:filteredChecks.map(row=><article className="ow-row" key={row.id}><div className="ow-row-main"><b>{row.title}</b><small>{row.area} · Scadenza {date(row.due_date)}</small>{row.notes&&<p>{row.notes}</p>}</div><select disabled={saving} value={row.status} onChange={e=>void setCheckStatus(row,e.target.value as ClinicCheck["status"])}><option value="todo">Da fare</option><option value="in_progress">In corso</option><option value="done">Completata</option><option value="blocked">Bloccata</option></select></article>)}</div>:active==="Incasso"?<div className="ow-list">{filteredReceivables.length===0?<div className="ow-empty"><b>Nessuna fattura registrata</b><span>Inserisci una fattura per iniziare a monitorare le scadenze.</span></div>:filteredReceivables.map(row=><article className="ow-row" key={row.id}><div className="ow-row-main"><b>{row.customer_name} <small>#{row.invoice_number}</small></b><small>Emessa {date(row.issue_date)} · Scadenza {date(row.due_date)}</small>{row.notes&&<p>{row.notes}</p>}</div><div className="ow-row-end"><b>{euro(Number(row.amount_cents))}</b><span className={"ow-status "+(row.status==="paid"?"paid":row.status==="disputed"?"disputed":row.status==="cancelled"?"cancelled":row.due_date<today()?"overdue":"open")}>{row.status==="paid"?"Incassata":row.status==="disputed"?"Contestata":row.status==="cancelled"?"Annullata":row.due_date<today()?"Scaduta":"Aperta"}</span><select disabled={saving} value={row.status} onChange={e=>void setReceivableStatus(row,e.target.value as Receivable["status"])}><option value="open">Aperta</option><option value="paid">Segna incassata</option><option value="disputed">Contestata</option><option value="cancelled">Annullata</option></select></div></article>)}</div>:<div className="ow-list">{filteredRequests.length===0?<div className="ow-empty"><b>Nessuna richiesta acquisto</b><span>Crea una richiesta interna e registra i preventivi ricevuti.</span></div>:filteredRequests.map(row=>{const qs=quotes.filter(q=>q.request_id===row.id).sort((a,b)=>a.amount_cents-b.amount_cents);return <article className="ow-request" key={row.id}><div className="ow-request-top"><div><b>{row.title}</b><small>{row.needed_by?"Necessario entro "+date(row.needed_by):"Nessuna data richiesta"} · {qs.length} preventiv"+(qs.length===1?"o":"i")}</small>{row.description&&<p>{row.description}</p>}</div><span className="ow-status open">{({draft:"Bozza",collecting_quotes:"Raccolta offerte",review:"Da valutare",approved:"Approvata internamente",rejected:"Rifiutata",cancelled:"Annullata"} as Record<string,string>)[row.status]}</span></div>{qs.length>0&&<div className="ow-quotes">{qs.map((q,i)=><div key={q.id}><span>{i===0?"Miglior prezzo · ":""}{q.supplier_name}</span><b>{euro(Number(q.amount_cents))}</b><small>{q.delivery_days===null?"Consegna n.d.":q.delivery_days+" gg"}{q.valid_until?" · Valido fino al "+date(q.valid_until):""}</small></div>)}</div>}<div className="ow-actions"><button onClick={()=>setShowQuoteFor(row.id)}>＋ Aggiungi preventivo</button><select disabled={saving} value={row.status} onChange={e=>void updateRequest(row,e.target.value as PurchaseRequest["status"])}><option value="draft">Bozza</option><option value="collecting_quotes">Raccolta offerte</option><option value="review">Da valutare</option><option value="approved">Approvata internamente</option><option value="rejected">Rifiutata</option><option value="cancelled">Annullata</option></select></div></article>})}</div>}
+  {showForm&&<div className="ow-form">{active==="Clinic Ops"?<><h3>Nuova voce di checklist</h3><label className="ow-field">Attività<input maxLength={200} value={clinicTitle} onChange={e=>setClinicTitle(e.target.value)} placeholder="Es. Verificare modulistica aggiornata"/></label><label className="ow-field">Area<select value={clinicArea} onChange={e=>setClinicArea(e.target.value)}>{["Amministrazione","Accoglienza","Documentazione","Struttura","Organizzazione"].map(x=><option key={x}>{x}</option>)}</select></label><label className="ow-field">Scadenza<input type="date" value={clinicDue} onChange={e=>setClinicDue(e.target.value)}/></label><label className="ow-field">Note operative<textarea maxLength={4000} value={clinicNotes} onChange={e=>setClinicNotes(e.target.value)} placeholder="Solo informazioni amministrative. Non inserire dati di pazienti."/></label><button className="ow-primary" disabled={saving||clinicTitle.trim().length<2} onClick={()=>void saveClinic()}>{saving?"Salvataggio…":"Salva voce"}</button></>:active==="Incasso"?<><h3>Registra una fattura</h3><label className="ow-field">Cliente / debitore<input maxLength={160} value={customer} onChange={e=>setCustomer(e.target.value)} placeholder="Nome azienda o cliente"/></label><label className="ow-field">Numero fattura<input maxLength={80} value={invoice} onChange={e=>setInvoice(e.target.value)} placeholder="Es. FT-2026-001"/></label><div className="ow-form-grid"><label className="ow-field">Data emissione<input type="date" value={issueDate} onChange={e=>setIssueDate(e.target.value)}/></label><label className="ow-field">Scadenza<input type="date" value={dueDate} onChange={e=>setDueDate(e.target.value)}/></label></div>{euroInput("Importo (EUR)",amount,setAmount)}<label className="ow-field">Note<input maxLength={4000} value={invoiceNotes} onChange={e=>setInvoiceNotes(e.target.value)} placeholder="Riferimento interno facoltativo"/></label><button className="ow-primary" disabled={saving||customer.trim().length<2||!invoice.trim()||!amount||moneyToCents(amount)<=0||dueDate<issueDate} onClick={()=>void saveReceivable()}>{saving?"Salvataggio…":"Registra fattura"}</button></>:<><h3>Nuova richiesta di acquisto</h3><label className="ow-field">Cosa serve?<input maxLength={200} value={requestTitle} onChange={e=>setRequestTitle(e.target.value)} placeholder="Es. Materiale per ufficio"/></label><label className="ow-field">Descrizione e requisiti<textarea maxLength={4000} value={requestDescription} onChange={e=>setRequestDescription(e.target.value)} placeholder="Specifiche, quantità, vincoli e note"/></label><label className="ow-field">Necessario entro<input type="date" value={neededBy} onChange={e=>setNeededBy(e.target.value)}/></label><button className="ow-primary" disabled={saving||requestTitle.trim().length<2} onClick={()=>void saveRequest()}>{saving?"Salvataggio…":"Crea richiesta"}</button></>}</div>}
+  {showQuoteFor&&<div className="ow-overlay"><div className="ow-form ow-quote-form"><button className="ow-close" onClick={()=>setShowQuoteFor(null)}>×</button><h3>Registra un preventivo ricevuto</h3><label className="ow-field">Fornitore<input maxLength={160} value={quoteSupplier} onChange={e=>setQuoteSupplier(e.target.value)} placeholder="Nome fornitore"/></label>{euroInput("Totale offerta (EUR)",quoteAmount,setQuoteAmount)}<label className="ow-field">Consegna prevista (giorni)<input type="number" min="0" max="3650" value={quoteDelivery} onChange={e=>setQuoteDelivery(e.target.value)}/></label><label className="ow-field">Offerta valida fino al<input type="date" value={quoteValid} onChange={e=>setQuoteValid(e.target.value)}/></label><label className="ow-field">Note<textarea maxLength={3000} value={quoteNotes} onChange={e=>setQuoteNotes(e.target.value)}/></label><div className="ow-actions"><button onClick={()=>setShowQuoteFor(null)}>Annulla</button><button className="ow-primary" disabled={saving||quoteSupplier.trim().length<2||!quoteAmount||moneyToCents(quoteAmount)<=0||(quoteDelivery!==""&&(!Number.isInteger(Number(quoteDelivery))||Number(quoteDelivery)<0||Number(quoteDelivery)>3650))} onClick={()=>void saveQuote()}>{saving?"Salvataggio…":"Salva preventivo"}</button></div></div></div>}
+  <p className="ow-footnote">I dati sono visibili solo ai membri autorizzati del workspace. Lo strumento registra informazioni operative: non emette fatture, non incassa denaro, non effettua ordini e non invia comunicazioni.</p>
+ </section>;
+}
