@@ -33,6 +33,7 @@ function PriceMonitor(){
   const [refreshing,setRefreshing]=useState(false);
   const [message,setMessage]=useState("");
   const [restoreCode,setRestoreCode]=useState("");
+  const [recoveryCode,setRecoveryCode]=useState("");
   const [permission,setPermission]=useState<NotificationPermission|"unsupported">("unsupported");
   const [ready,setReady]=useState(false);
   const [knownEvents,setKnownEvents]=useState<string[]>([]);
@@ -116,7 +117,7 @@ function PriceMonitor(){
   }
   async function copyCode(w:PersistentWatch){
     try{await navigator.clipboard.writeText(w.token);setMessage("Codice di recupero copiato. Conservalo per riaprire il monitoraggio su un altro dispositivo.");}
-    catch{setMessage("Copia non disponibile: seleziona e conserva il codice mostrato nel dettaglio.");}
+    catch{setRecoveryCode(w.token);setMessage("Copia automatica non disponibile: copia il codice qui sotto.");}
   }
   async function enableNotifications(){
     if(!("Notification" in window)){setPermission("unsupported");setMessage("Questo browser non supporta le notifiche.");return;}
@@ -135,6 +136,7 @@ function PriceMonitor(){
       </form>
       {message&&<div className="pi-inline-message" role="status">{message}</div>}
       <button className="pi-notify-toggle" onClick={enableNotifications}><span>◉</span> {permission==="granted"?"Avvisi browser attivi":"Attiva avvisi browser"}</button>
+      {recoveryCode&&<div className="pi-restore-box"><b>Codice di recupero</b><input readOnly value={recoveryCode} onFocus={e=>e.currentTarget.select()}/><button type="button" onClick={()=>setRecoveryCode("")}>Nascondi codice</button></div>}
       <div className="pi-restore-box"><b>Hai già un codice di recupero?</b><input value={restoreCode} onChange={e=>setRestoreCode(e.target.value)} placeholder="Incolla il codice di 64 caratteri" maxLength={64}/><button type="button" onClick={restore} disabled={busy||restoreCode.trim().length!==64}>Recupera monitoraggio</button></div>
     </div>
     <div className="pi-panel pi-watch-list">
