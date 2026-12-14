@@ -121,21 +121,34 @@ function searchQueries(q:string,kind:string){
   return [q,q+" fonte ufficiale Italia"];
 }
 async function answerWithWorkersAI(message: string): Promise<string | null> {
+  let timeoutId: ReturnType<typeof setTimeout> | undefined;
   try {
     const { env } = getCloudflareContext();
     const ai = (env as unknown as { AI?: { run: (model: string, input: unknown) => Promise<unknown> } }).AI;
     if (!ai) return null;
-    const result = await ai.run("@cf/meta/llama-3.1-8b-instruct-fast", {
+
+    // Non lasciare che un'inferenza lenta blocchi la risposta dell'assistente.
+    const timeout = new Promise<null>(resolve => {
+      timeoutId = setTimeout(() => resolve(null), 8_000);
+    });
+    const inference = ai.run("@cf/meta/llama-3.1-8b-instruct-fast", {
       messages: [
-        { role: "system", content: "Sei l'assistente informativo di Portale Italia, in italiano. Rispondi in modo concreto e prudente. Non inventare prezzi, disponibilità, leggi, link o appuntamenti. Per questioni legali, sanitarie o finanziarie chiarisci i limiti e indica cosa verificare. Non chiedere codici fiscali, credenziali SPID/CIE o dati sanitari identificativi." },
+        { role: "system", content: "Sei l'assistente informativo di Portale Italia, in italiano. Rispondi in modo concreto e prudente. Non inventare prezzi, disponibilità, leggi, link o appuntamenti. Distingui sempre le informazioni verificate dalle ipotesi; se non hai dati sufficienti, dichiaralo e indica cosa verificare. Non presentare una ricerca web come conferma di disponibilità in tempo reale. Per questioni legali, sanitarie o finanziarie chiarisci i limiti e indica cosa verificare. Non chiedere codici fiscali, credenziali SPID/CIE o dati sanitari identificativi." },
         { role: "user", content: message }
       ],
       max_tokens: 420,
       temperature: 0.2
-    }) as { response?: unknown };
-    return typeof result?.response === "string" && result.response.trim() ? result.response.trim() : null;
+    }).then(result => {
+      const response = (result as { response?: unknown })?.response;
+      return typeof response === "string" && response.trim()
+        ? response.trim().slice(0, 3_000)
+        : null;
+    }).catch(() => null);
+    return await Promise.race([inference, timeout]);
   } catch {
     return null;
+  } finally {
+    if (timeoutId !== undefined) clearTimeout(timeoutId);
   }
 }
 
