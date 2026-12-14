@@ -192,6 +192,22 @@ async function searchMany(q:string,kind:string):Promise<Result[]>{
   return merged.sort((a,b)=>Number(b.official)-Number(a.official)).slice(0,8);
 }
 
+function methodNotAllowed() {
+  return NextResponse.json(
+    { error: "Metodo HTTP non consentito. Usa POST per inviare la richiesta." },
+    { status: 405, headers: { Allow: "POST, OPTIONS", "Cache-Control": "no-store" } }
+  );
+}
+
+// Return structured errors instead of Next.js' default plain-text 405 response.
+export async function GET() { return methodNotAllowed(); }
+export async function PUT() { return methodNotAllowed(); }
+export async function PATCH() { return methodNotAllowed(); }
+export async function DELETE() { return methodNotAllowed(); }
+export async function OPTIONS() {
+  return new NextResponse(null, { status: 204, headers: { Allow: "POST, OPTIONS", "Cache-Control": "no-store" } });
+}
+
 export async function POST(request: Request) {
   const rate = bestEffortRateLimit(request, "assist", 10, 60_000);
   if (!rate.allowed) return NextResponse.json({ error: "Hai effettuato troppe richieste. Riprova tra poco." }, { status: 429, headers: { "Retry-After": String(rate.retryAfter), "Cache-Control": "no-store" } });
