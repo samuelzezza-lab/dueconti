@@ -4,6 +4,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { answerFor, classify } from "../../../lib/assist-rules";
 import { matchAssistTopic } from "../../../lib/assist-intents";
 import { getRefundLawReferences } from "../../../lib/refund-law-library";
+import { getCompanyPolicyReferences } from "../../../lib/company-policy-library";
 
 export const dynamic = "force-dynamic";
 
@@ -201,7 +202,11 @@ export async function POST(request: Request) {
     const matchedTopic = matchAssistTopic(message);
     const kind = matchedTopic?.kind ?? classify(message);
     const legalReferences = kind === "refund" ? getRefundLawReferences(matchedTopic?.id) : [];
-    const legalContext = legalReferences.map(ref => [ref.title, ref.legalBasis, ref.principle, "Limiti: " + ref.caveat, ref.url].join(" | ")).join("\n");
+    const companyPolicyReferences = kind === "refund" ? getCompanyPolicyReferences(matchedTopic?.providerId) : [];
+    const legalContext = [
+      ...legalReferences.map(ref => [ref.title, ref.legalBasis, ref.principle, "Limiti: " + ref.caveat, ref.url].join(" | ")),
+      ...companyPolicyReferences.map(ref => ["Condizioni aziendali " + ref.company, ref.title, ref.scope, "Limiti: " + ref.caveat, ref.url].join(" | "))
+    ].join("\n");
     let answer = answerFor(message, kind);
     const needsAI = kind === "general" || (kind === "refund" && answer.startsWith("Posso aiutarti"));
     const aiAnswerPromise = needsAI ? answerWithWorkersAI(message, legalContext) : Promise.resolve(null);
@@ -215,7 +220,7 @@ export async function POST(request: Request) {
     }
     const aiAnswer = await aiAnswerPromise;
     if (aiAnswer) answer = aiAnswer;
-    return NextResponse.json({ answer, kind, recognizedTopic: matchedTopic ? { id: matchedTopic.id, label: matchedTopic.label } : null, legalReferences, results, aiUsed: Boolean(aiAnswer), searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ answer, kind, recognizedTopic: matchedTopic ? { id: matchedTopic.id, label: matchedTopic.label, provider: matchedTopic.provider ?? null, providerId: matchedTopic.providerId ?? null, sector: matchedTopic.sector ?? null } : null, legalReferences, companyPolicyReferences, results, aiUsed: Boolean(aiAnswer), searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Non riesco a elaborare la richiesta. Riprova tra poco." }, { status: 500 });
   }
