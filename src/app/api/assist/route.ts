@@ -68,6 +68,11 @@ function regionalSourcesForQuery(query:string){
 }
 
 const regionalOfficialDomains = ["cup.sistemapiemonte.it","regione.piemonte.it","salutepiemonte.it"];
+const officialAuthorityDomains = [
+  "normattiva.it","autorita-trasporti.it","ivass.it","agcm.it","consob.it",
+  "arbitrobancariofinanziario.it","garanteprivacy.it","arera.it","agcom.it",
+  "bancaditalia.it","enac.gov.it","mimit.gov.it"
+];
 const officialCompanyDomains = [
   "ryanair.com","easyjet.com","ita-airways.com","wizzair.com","lufthansa.com","airfrance.com","klm.com","vueling.com","iberia.com","britishairways.com","emirates.com","qatarairways.com","turkishairlines.com","volotea.com","eurowings.com","austrian.com","swiss.com","flytap.com","norwegian.com","transavia.com",
   "trenitalia.com","italotreno.com","trenord.it","amazon.it","ebay.it","zalando.it","aliexpress.com","temu.com","shein.com","unieuro.it","mediaworld.it","eprice.it","decathlon.it",
@@ -80,7 +85,7 @@ function isOfficialUrl(value:string){
   try{
     const host=new URL(value).hostname.toLowerCase().replace(/^www\./,"");
     return host.endsWith(".gov.it")||host==="gov.it"||host==="europa.eu"||host.endsWith(".europa.eu")||
-      ["arera.it","agcom.it","bancaditalia.it","enac.gov.it","italotreno.com",...officialCompanyDomains,...regionalOfficialDomains].some(domain=>host===domain||host.endsWith("."+domain)) ||
+      [...officialAuthorityDomains,"italotreno.com",...officialCompanyDomains,...regionalOfficialDomains].some(domain=>host===domain||host.endsWith("."+domain)) ||
       regionalCupSources.some(source=>{const domain=new URL(source.url).hostname.toLowerCase().replace(/^www\./,"");return host===domain||host.endsWith("."+domain);});
   }catch{return false;}
 }
