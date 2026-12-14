@@ -19,7 +19,7 @@ const pages: Record<PortaleInfoKind, { eyebrow: string; title: string; intro: st
       { title: "Offerte e prezzi dei volantini", paragraphs: ["La ricerca offerte usa l'API pubblica di Prezzi in Vista, senza chiave API. I risultati provengono dai volantini disponibili e ogni scheda rimanda alla pagina dell'offerta sul sito della fonte.", "I prezzi sono indicativi e possono dipendere dal punto vendita, dal periodo e da condizioni come tessere fedeltà o quantità minime. Fa fede il prezzo esposto dal negozio."] },
       { title: "Ricerca di appuntamenti e procedure", paragraphs: ["Le ricerche di pagine pubbliche usano DuckDuckGo. I risultati sono collegamenti da verificare: non rappresentano disponibilità in tempo reale e non confermano un appuntamento."] },
       { title: "Posizione e prossimità", paragraphs: ["La posizione del dispositivo viene richiesta solo se premi «Usa la mia posizione». Le coordinate sono inoltrate al servizio Prezzi in Vista per filtrare i negozi entro il raggio mostrato. Portale Italia non salva queste coordinate nel profilo o in un account."] },
-      { title: "Collegamenti utili", paragraphs: ["Prezzi in Vista: https://www.prezzinvista.it/ — API e documentazione: https://www.prezzinvista.it/developers/ — condizioni d'uso: https://www.prezzinvista.it/condizioni-uso/."] }
+      { title: "Collegamenti utili", paragraphs: ["Sito ufficiale: https://www.prezzinvista.it/ — API e documentazione: https://www.prezzinvista.it/developers/ — condizioni d'uso: https://www.prezzinvista.it/condizioni-uso/."] }
     ]
   },
   privacy: {
@@ -59,7 +59,7 @@ export default function PortaleInfoPage({ kind }: { kind: PortaleInfoKind }) {
       <h1>{page.title}</h1>
       <p className="pi-info-intro">{page.intro}</p>
       {page.notice && <div className="pi-info-notice">{page.notice}</div>}
-      {page.sections.map(section => <section key={section.title}><h2>{section.title}</h2>{section.paragraphs.map((paragraph,i) => <p key={i}>{paragraph.startsWith("http") ? <a href={paragraph.split(" — ")[0]} target="_blank" rel="noreferrer">{paragraph.split(" — ")[0]}</a> : paragraph}</p>)}</section>)}
+      {page.sections.map(section => <section key={section.title}><h2>{section.title}</h2>{section.paragraphs.map((paragraph,i) => <p key={i}>{paragraph.split(/(https?:\\/\\/[^\\s]+)/g).map((part,index)=>part.startsWith("http")?<a key={index} href={part.replace(/[.,]+$/,"")} target="_blank" rel="noreferrer">{part}</a>:part)}</p>)}</section>)}
     </article>
     <footer className="pi-info-footer"><a href="/fonti">Fonti e metodo</a><a href="/privacy">Privacy</a><a href="/termini">Termini</a></footer>
   </main>;
