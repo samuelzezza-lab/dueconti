@@ -197,3 +197,9 @@
   .pi-app .pi-nav button.active{background:#eaf2ff;color:#174ea6}
   .pi-app .pi-header-cta{display:none}
 }
+
+/* Monitor actions are text buttons: keep their labels readable and let them wrap on small screens. */
+.pi-app .pi-watch-item .pi-watch-tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.pi-app .pi-watch-item .pi-watch-tools button{width:auto;height:auto;min-height:36px;padding:8px 10px;border:1px solid #dce5ef;border-radius:8px;background:#f7f9fc;color:#18324f;font:700 12px/1.2 'DM Sans';white-space:nowrap}
+.pi-app .pi-watch-item .pi-watch-tools button:hover{border-color:#9bb9e8;background:#edf4ff;color:#174ea6}
+.pi-app .pi-watch-item .pi-watch-tools button:disabled{opacity:.55;cursor:not-allowed}
