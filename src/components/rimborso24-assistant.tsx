@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { answerWithLocalRules } from "../lib/client-rules";
+import { readJsonResponse } from "../lib/read-json-response";
 
 type SearchResult = { title: string; url: string; snippet: string; official?: boolean; accessLabel?: string };
 type Message = { role: "user" | "assistant"; text: string; results?: SearchResult[]; note?: string; limitation?: string; checkedAt?: string };
@@ -33,7 +34,7 @@ export default function Rimborso24Assistant() {
     setLoading(true);
     try {
       const response = await fetch("/api/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: value }), signal: AbortSignal.timeout(25000) });
-      const data = await response.json();
+      const data = await readJsonResponse(response);
       if (!response.ok) throw new Error(data.error || "Richiesta non riuscita.");
       setMessages(old => [...old, { role: "assistant", text: data.answer, results: data.results || [], note: data.searchNote, limitation: data.limitations, checkedAt: data.checkedAt }]);
     } catch (error) {
