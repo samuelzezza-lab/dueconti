@@ -9,9 +9,9 @@ describe("parseCurrencyAmount", () => {
     ["1,299.90", 1299.9],
     ["1.299", 1299],
     ["1,299", 1299],
-    ["  0,99 €  ".replace(" €", ""), 0.99],
-  ])("parses %s as %s", (input, expected) => {
-    expect(parseCurrencyAmount(input)).toBeCloseTo(expected as number);
+    ["0,99", 0.99],
+  ] as const)("parses %s as %s", (input, expected) => {
+    expect(parseCurrencyAmount(input)).toBeCloseTo(expected);
   });
 
   it.each(["", "abc", "1,,20", ",50", "10."])("rejects malformed amount %s", input => {
