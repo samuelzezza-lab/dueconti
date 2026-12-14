@@ -85,15 +85,8 @@ export default function OperatorClient() {
       const result=await supabase.from("operator_workspaces").insert({name,created_by:session.user.id}).select("id,name").single();
       if(result.error)throw result.error;
       setWorkspaceId(result.data.id);setWorkspaceName(result.data.name);
-      const demoRows = [
-        {workspace_id:result.data.id,department:"clinic_ops",title:"Preparare checklist amministrativa",description:"Verificare documenti logistici richiesti prima dell'appuntamento. Dati dimostrativi.",status:"queued",priority:3,created_by:session.user.id},
-        {workspace_id:result.data.id,department:"incasso",title:"Controllare fatture in scadenza",description:"Esempio di controllo scadenze: nessuna fattura reale importata.",status:"queued",priority:3,created_by:session.user.id},
-        {workspace_id:result.data.id,department:"buyer",title:"Confrontare preventivi fornitore",description:"Esempio di confronto: inserire offerte fittizie prima della valutazione.",status:"queued",priority:3,created_by:session.user.id}
-      ];
-      const seeded = await supabase.from("operator_tasks").insert(demoRows).select("id,department,title,description,status,created_at,due_at,priority");
-      if(seeded.error) throw seeded.error;
-      setTasks((seeded.data||[]).map((row:any)=>({id:row.id,department:departmentFromDb[row.department as StoredDepartment],title:row.title,detail:row.description||"",status:statusFromDb(row.status as TaskStatus),time:new Date(row.created_at).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short"}),dueAt:row.due_at||null,priority:row.priority??3})));
-      setNotice("Workspace creato con tre attività di esempio. Puoi modificarle o completarle; nessuna azione esterna è attiva.");
+      setTasks([]);
+      setNotice("Workspace creato. Ora puoi inserire le attività reali della tua azienda: nessun dato dimostrativo è stato aggiunto.");
     }catch(e){setNotice(e instanceof Error?e.message:"Creazione workspace non riuscita")}finally{setBusy(false)}
   }
   async function addTask(){
