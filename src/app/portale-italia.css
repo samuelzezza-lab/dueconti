@@ -119,3 +119,8 @@
 .pi-app .pi-free-stamp b { color: #2363d5 !important; }
 .pi-app .pi-float-card b { color: #17966e !important; }
 .pi-app .pi-float-card.float-b b { color: #2463d4 !important; }
+
+
+.pi-fixed-back{position:fixed;top:92px;left:max(16px,calc((100vw - 1220px)/2));z-index:40;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid #dce5ef;border-radius:10px;background:#fff;color:#111;font:800 12px 'DM Sans',sans-serif;box-shadow:0 6px 20px #163c6512;cursor:pointer}
+.pi-fixed-back:hover{border-color:#9bb8e8;background:#f7faff}
+@media(max-width:700px){.pi-fixed-back{top:78px;left:14px}}
