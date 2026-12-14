@@ -40,7 +40,7 @@ function buildSearch(q: string, kind: string) {
 
 async function searchWeb(q: string): Promise<Result[]> {
   const url = "https://html.duckduckgo.com/html/?q=" + encodeURIComponent(q);
-  const response = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; Rimborso24/1.0)", "Accept": "text/html" }, signal: AbortSignal.timeout(9000) });
+  const response = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; PortaleItalia/1.0)", "Accept": "text/html" }, signal: AbortSignal.timeout(9000) });
   if (!response.ok) throw new Error("search_unavailable");
   const html = await response.text();
   const results: Result[] = [];
