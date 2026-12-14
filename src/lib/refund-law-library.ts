@@ -63,7 +63,7 @@ export const REFUND_LAW_LIBRARY: RefundLawReference[] = [
     authority:"EUR-Lex",
     legalBasis:"Regolamento (CE) n. 261/2004, in particolare artt. 5, 7, 8 e 9",
     url:"https://eur-lex.europa.eu/eli/reg/2004/261/oj?locale=it",
-    topics:["flight-delay","flight-cancel","flight-overbook","flight-reroute"],
+    topics:["flight-delay","flight-cancel","flight-overbook","flight-reroute","flight-baggage-lost","flight-baggage-damage","flight-baggage-delay"],
     principle:"Regola assistenza, scelta tra rimborso e riprotezione e compensazione pecuniaria in specifiche ipotesi di cancellazione, ritardo e negato imbarco.",
     caveat:"Verificare ambito geografico, vettore operativo, ritardo all'arrivo, preavviso, riprotezione e circostanze eccezionali. Rimborso del biglietto e compensazione sono diritti distinti.",
     checkedAt:"2026-12-14"
@@ -87,7 +87,7 @@ export const REFUND_LAW_LIBRARY: RefundLawReference[] = [
     url:"https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32015L2302",
     topics:["package-holiday","hotel-cancel","travel"],
     principle:"Regola la risoluzione del pacchetto turistico, le spese eventualmente dovute e il rimborso in specifiche ipotesi di annullamento.",
-    caveat:"Non confondere un pacchetto turistico con una prenotazione alberghiera o un volo acquistati separatamente. La causa della cancellazione cambia l'esito.",
+    caveat:"Non confondere un pacchetto turistico con una prenotazione alberghiera o un volo acquistati separatamente. Le modifiche europee con applicazione prevista dal 2028/2029 non vanno applicate come diritto già vigente nel 2026.",
     checkedAt:"2026-12-14"
   },
   {
@@ -145,6 +145,51 @@ export const REFUND_LAW_LIBRARY: RefundLawReference[] = [
     caveat:"È una guida istituzionale utile per comprendere la disciplina, ma in caso di conflitto prevalgono la legge vigente e la valutazione documentale del caso.",
     checkedAt:"2026-12-14"
   }
+
+  {
+    id:"air-baggage-montreal",
+    title:"Bagagli aerei: Convenzione di Montreal e responsabilità del vettore",
+    authority:"ENAC",
+    legalBasis:"Convenzione di Montreal del 1999; Regolamento (CE) n. 2027/97 come modificato",
+    url:"https://www.enac.gov.it/argomento-faq/diritti-dei-passeggeri/",
+    topics:["flight-baggage-lost","flight-baggage-damage","flight-baggage-delay"],
+    principle:"La disciplina internazionale regola la responsabilità del vettore per distruzione, perdita, danno e ritardo nella riconsegna del bagaglio.",
+    caveat:"Perdita, danno e ritardo hanno presupposti e termini di denuncia differenti. Occorre conservare il PIR, le ricevute e le comunicazioni e verificare la versione vigente della Convenzione e i limiti applicabili.",
+    checkedAt:"2026-12-14"
+  },
+  {
+    id:"enac-air-claims",
+    title:"Come presentare un reclamo per cancellazione, ritardo o negato imbarco",
+    authority:"ENAC",
+    legalBasis:"Regolamento (CE) n. 261/2004 e normativa nazionale di attuazione",
+    url:"https://www.enac.gov.it/passeggeri/diritti-dei-passeggeri/modalita-di-reclamo-per-negato-imbarco-cancellazione-ritardo",
+    topics:["flight-delay","flight-cancel","flight-overbook","flight-reroute"],
+    principle:"Il reclamo va rivolto in prima battuta alla compagnia aerea che ha emesso il biglietto e, nei viaggi tutto compreso, anche al tour operator secondo il caso.",
+    caveat:"La pagina ENAC indica termini e modalità di reclamo; il termine cautelativo suggerito non sostituisce la verifica della prescrizione applicabile al caso concreto.",
+    checkedAt:"2026-12-14"
+  },
+  {
+    id:"art-rail-passengers",
+    title:"Tutela dei diritti dei passeggeri ferroviari",
+    authority:"Autorità di Regolazione dei Trasporti",
+    legalBasis:"Regolamento (UE) 2021/782 e D.Lgs. 17 aprile 2014, n. 70",
+    url:"https://www.autorita-trasporti.it/tutela-diritti-dei-passeggeri-trasporto-ferroviario/",
+    topics:["rail-delay","rail-cancel","rail-strike","rail-connection","rail-refund","rail-accessibility"],
+    principle:"ART vigila sui diritti dei passeggeri ferroviari e indica i rimedi per ritardi, coincidenze perse, soppressioni, assistenza e reclami.",
+    caveat:"Verificare eventuali esenzioni per servizi specifici, il contratto di trasporto e le procedure applicabili all'impresa ferroviaria.",
+    checkedAt:"2026-12-14"
+  },
+  {
+    id:"agcom-conciliaweb",
+    title:"ConciliaWeb per controversie telefoniche, Internet e pay TV",
+    authority:"AGCOM / MIMIT",
+    legalBasis:"Disciplina AGCOM delle procedure di risoluzione delle controversie tra utenti e operatori",
+    url:"https://www.mimit.gov.it/it/sceglialternativa/strumenti/conciliaweb-agcom",
+    topics:["tel-billing","tel-outage","tel-switch","tel-cancel","tel-refund","tel-contract","tel-price","tel-roaming","tel-device","tel-tv"],
+    principle:"La procedura consente di gestire controversie su fatture anomale, addebiti, disservizi, ritardi nei rimborsi, portabilità e recesso.",
+    caveat:"Prima di avviare la conciliazione occorre seguire il percorso di reclamo previsto e verificare competenza, documentazione e condizioni di ammissibilità.",
+    checkedAt:"2026-12-14"
+  },
 ];
 
 export function getRefundLawReferences(topicId?: string | null) {
