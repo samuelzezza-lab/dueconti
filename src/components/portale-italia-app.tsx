@@ -287,7 +287,7 @@ export default function PortaleItaliaApp(){
     window.addEventListener("keydown",closeOnEscape);
     return ()=>window.removeEventListener("keydown",closeOnEscape);
   },[mobileMenuOpen]);
-  function go(id:Section){setSection(id);setMobileMenuOpen(false);window.history.pushState({}, "", id==="home"?"/":"/#"+id);window.scrollTo({top:0,behavior:"smooth"});}
+  function go(id:Section){setMobileMenuOpen(false);const target=id==="home"?"/":"/#"+id;const current=window.location.pathname+window.location.hash;if(section!==id)window.history.pushState({}, "", target);else if(current!==target)window.history.replaceState({}, "", target);setSection(id);window.scrollTo({top:0,behavior:"smooth"});}
   return <div className="pi-app">
     <header className="pi-header"><div className="pi-header-inner"><Brand onClick={()=>go("home")}/><nav id="pi-primary-navigation" className={`pi-nav${mobileMenuOpen?" is-open":""}`} aria-label="Sezioni principali">{nav.slice(1).map(n=><button key={n.id} className={section===n.id?"active":""} aria-current={section===n.id?"page":undefined} onClick={()=>go(n.id)}>{n.label}</button>)}</nav><button className="pi-header-cta" onClick={()=>go("spesa")}>Cerca offerte <span>↗</span></button><button type="button" className="pi-mobile-menu" onClick={()=>setMobileMenuOpen(open=>!open)} aria-label={mobileMenuOpen?"Chiudi il menu":"Apri il menu"} aria-expanded={mobileMenuOpen} aria-controls="pi-primary-navigation">{mobileMenuOpen?"✕":"☰"}</button></div></header>
     <main id="inizio">
