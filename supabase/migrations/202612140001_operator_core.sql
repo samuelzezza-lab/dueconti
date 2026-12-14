@@ -109,7 +109,25 @@ as $$ select exists (select 1 from public.operator_memberships m where m.workspa
 
 create or replace function public.operator_can_manage(target_workspace uuid)
 returns boolean language sql stable security definer set search_path = public
-as $$ select exists (select 1 from public.operator_memberships m where m.workspace_id = target_workspace and m.user_id = auth.uid() and m.role in ('owner','admin')); $$;
+as $ select exists (select 1 from public.operator_memberships m where m.workspace_id = target_workspace and m.user_id = auth.uid() and m.role in ('owner','admin')); $;
+
+create or replace function public.operator_can_operate(target_workspace uuid)
+returns boolean language sql stable security definer set search_path = public
+as $ select exists (select 1 from public.operator_memberships m where m.workspace_id = target_workspace and m.user_id = auth.uid() and m.role in ('owner','admin','operator')); $;
+
+-- Workspace creator is atomically made its first owner; clients cannot self-assign owner.
+create or replace function public.operator_bootstrap_owner()
+returns trigger language plpgsql security definer set search_path = public
+as $
+begin
+  insert into public.operator_memberships(workspace_id,user_id,role)
+  values (new.id,new.created_by,'owner');
+  return new;
+end;
+$;
+create trigger operator_workspace_bootstrap_owner
+  after insert on public.operator_workspaces
+  for each row execute function public.operator_bootstrap_owner();
 
 alter table public.operator_workspaces enable row level security;
 alter table public.operator_memberships enable row level security;
@@ -129,17 +147,17 @@ create policy "admins can update memberships" on public.operator_memberships for
 create policy "admins can remove memberships" on public.operator_memberships for delete using (public.operator_can_manage(workspace_id) and role <> 'owner');
 
 create policy "members can read knowledge" on public.operator_knowledge_sources for select using (public.operator_is_member(workspace_id));
-create policy "operators can add knowledge" on public.operator_knowledge_sources for insert with check (public.operator_is_member(workspace_id) and created_by = auth.uid());
+create policy "operators can add knowledge" on public.operator_knowledge_sources for insert with check (public.operator_can_operate(workspace_id) and created_by = auth.uid());
 create policy "admins can update knowledge" on public.operator_knowledge_sources for update using (public.operator_can_manage(workspace_id)) with check (public.operator_can_manage(workspace_id));
 create policy "admins can delete knowledge" on public.operator_knowledge_sources for delete using (public.operator_can_manage(workspace_id));
 
 create policy "members can read tasks" on public.operator_tasks for select using (public.operator_is_member(workspace_id));
 create policy "operators can create tasks" on public.operator_tasks for insert with check (public.operator_is_member(workspace_id) and created_by = auth.uid());
-create policy "operators can update tasks" on public.operator_tasks for update using (exists(select 1 from public.operator_memberships m where m.workspace_id = workspace_id and m.user_id = auth.uid() and m.role in ('owner','admin','operator'))) with check (public.operator_is_member(workspace_id));
+create policy "operators can update tasks" on public.operator_tasks for update using (public.operator_can_operate(operator_tasks.workspace_id)) with check (public.operator_can_operate(operator_tasks.workspace_id));
 
 create policy "members can read approvals" on public.operator_approvals for select using (public.operator_is_member(workspace_id));
 create policy "operators can request approvals" on public.operator_approvals for insert with check (public.operator_is_member(workspace_id) and requested_by = auth.uid() and status = 'pending');
-create policy "admins can decide approvals" on public.operator_approvals for update using (public.operator_can_manage(workspace_id) and status = 'pending') with check (public.operator_can_manage(workspace_id) and status in ('approved','rejected','expired'));
+create policy "admins can decide approvals" on public.operator_approvals for update using (public.operator_can_manage(operator_approvals.workspace_id) and status = 'pending' and requested_by <> auth.uid()) with check (public.operator_can_manage(operator_approvals.workspace_id) and status in ('approved','rejected','expired') and decided_by = auth.uid() and requested_by <> auth.uid());
 
 create policy "members can read own workspace runs" on public.operator_agent_runs for select using (public.operator_is_member(workspace_id));
 create policy "members can read audit" on public.operator_audit_events for select using (public.operator_is_member(workspace_id));
