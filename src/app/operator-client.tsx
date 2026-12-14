@@ -52,7 +52,7 @@ export default function OperatorClient() {
     setWorkspaceId(wid); setWorkspaceName(workspace.data.name);
     const result = await supabase.from("operator_tasks").select("id,department,title,description,status,created_at,due_at,priority").eq("workspace_id",wid).order("created_at",{ascending:false}).limit(100);
     if (result.error) throw result.error;
-    setTasks((result.data||[]).map((row:any)=>({id:row.id,department:departmentFromDb[row.department as StoredDepartment],title:row.title,detail:row.description||"",status:statusFromDb(row.status as TaskStatus),time:new Date(row.created_at).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short"}),dueAt:row.due_at||null,priority:row.priority??3,dueAt:row.due_at||null,priority:row.priority??3})));
+    setTasks((result.data||[]).map((row:any)=>({id:row.id,department:departmentFromDb[row.department as StoredDepartment],title:row.title,detail:row.description||"",status:statusFromDb(row.status as TaskStatus),time:new Date(row.created_at).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short"}),dueAt:row.due_at||null,priority:row.priority??3})));
   },[supabase]);
 
   useEffect(()=>{
