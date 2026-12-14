@@ -58,6 +58,20 @@ describe("Portale Italia official appointment channels", () => {
     expect(data.answer).toContain("SPID/CIE");
   });
 
+  it("classifies plural complaints as refund requests", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("search unavailable")));
+    const request = new Request("https://prezzospesa.it/api/assist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "cf-connecting-ip": "192.0.2.93" },
+      body: JSON.stringify({ message: "Trova il canale reclami ufficiale di Enel Energia" })
+    });
+    const response = await POST(request);
+    const data = await response.json();
+    expect(response.status).toBe(200);
+    expect(data.kind).toBe("refund");
+    expect(data.answer).toContain("reclamo energia");
+  });
+
   it("does not claim the Piemonte CUP is relevant to a city outside Piemonte", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("search unavailable")));
     const request = new Request("https://prezzospesa.it/api/assist", {
