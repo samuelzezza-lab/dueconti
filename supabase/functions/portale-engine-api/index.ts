@@ -7,6 +7,10 @@ const rate = new Map<string,{count:number;reset:number}>();
 function limited(key:string,max=20,windowMs=60000){const now=Date.now();if(rate.size>2000){for(const [k,v] of rate)if(v.reset<=now)rate.delete(k);}const old=rate.get(key);if(!old||old.reset<=now){rate.set(key,{count:1,reset:now+windowMs});return false;}old.count++;return old.count>max;}
 async function sha(value:string){const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return [...new Uint8Array(bytes)].map(v=>v.toString(16).padStart(2,"0")).join("");}
 function token(){return [...crypto.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,"0")).join("");}
+function safeEqual(a:string,b:string){if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
+function b64url(bytes:Uint8Array){return btoa(String.fromCharCode(...bytes)).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"");}
+function fromB64url(value:string){const s=value.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(s+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));}
+const allowedPushHosts=["fcm.googleapis.com","updates.push.services.mozilla.com","push.services.mozilla.com","web.push.apple.com"];
 Deno.serve(async req=>{
  const origin=req.headers.get("origin");const reply=(body:unknown,status=200)=>json(body,status,origin);
  if(origin&&!allowedOrigins.has(origin))return reply({error:"Origine non autorizzata."},403);
@@ -22,6 +26,36 @@ Deno.serve(async req=>{
   let body:Record<string,unknown>;try{body=JSON.parse(raw);}catch{return reply({error:"JSON non valido."},400);}
   if(!body||typeof body!=="object"||Array.isArray(body))return reply({error:"Richiesta non valida."},400);
   const action=String(body.action??"");
+  if(action==="push_config"){
+   const {data:keys,error}=await db.rpc("pi_engine_get_vapid_keys");
+   if(error)throw error;
+   const record=Array.isArray(keys)?keys[0]:keys;
+   if(!record?.public_key)return reply({enabled:false,error:"Push non configurato."},503);
+   return reply({enabled:true,public_key:record.public_key});
+  }
+  if(action==="push_setup"){
+   const supplied=req.headers.get("x-engine-secret")??"";
+   const {data:expected,error:secretError}=await db.rpc("pi_engine_get_worker_secret");
+   if(secretError||typeof expected!=="string"||!safeEqual(supplied,expected))return reply({error:"Non autorizzato."},401);
+   const {data:existing,error:existingError}=await db.rpc("pi_engine_get_vapid_keys");
+   if(existingError)throw existingError;
+   const current=Array.isArray(existing)?existing[0]:existing;
+   if(current?.public_key&&current?.private_key)return reply({configured:true,public_key:current.public_key});
+   const pair=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+   const publicJwk=await crypto.subtle.exportKey("jwk",pair.publicKey);
+   const privateJwk=await crypto.subtle.exportKey("jwk",pair.privateKey);
+   if(!publicJwk.x||!publicJwk.y||!privateJwk.d)throw new Error("vapid_key_generation_failed");
+   const publicKey=b64url(new Uint8Array([4,...fromB64url(publicJwk.x),...fromB64url(publicJwk.y)]));
+   const {data:stored,error:storeError}=await db.rpc("pi_engine_store_vapid_keys",{p_public_key:publicKey,p_private_key:privateJwk.d});
+   if(storeError)throw storeError;
+   if(!stored){
+    const {data:keys,error}=await db.rpc("pi_engine_get_vapid_keys");
+    if(error)throw error;
+    const record=Array.isArray(keys)?keys[0]:keys;
+    return reply({configured:true,public_key:record?.public_key});
+   }
+   return reply({configured:true,public_key:publicKey});
+  }
   if(action==="create"){
    const q=body.query&&typeof body.query==="object"&&!Array.isArray(body.query)?body.query as Record<string,unknown>:{};
    const product=String(q.product??"").trim().slice(0,80),city=String(q.city??"").trim().slice(0,60),target=Number(q.target_price),type=String(body.monitor_type??"price");
@@ -38,6 +72,35 @@ Deno.serve(async req=>{
   const accessToken=String(body.access_token??"");if(accessToken.length!==64||!/^[a-f0-9]+$/i.test(accessToken))return reply({error:"Codice di accesso non valido."},401);
   const hash=await sha(accessToken),{data:monitor,error}=await db.from("pi_engine_monitors").select("id,monitor_type,query,status,interval_minutes,created_at,ip_hash").eq("access_token_hash",hash).maybeSingle();
   if(error)throw error;if(!monitor)return reply({error:"Monitoraggio non trovato."},404);
+  if(action==="push_status"){
+   const {count,error:countError}=await db.from("pi_engine_push_subscriptions").select("id",{count:"exact",head:true}).eq("monitor_id",monitor.id);
+   if(countError)throw countError;
+   return reply({enabled:(count??0)>0,subscriptions:count??0});
+  }
+  if(action==="push_subscribe"){
+   const subscription=body.subscription&&typeof body.subscription==="object"&&!Array.isArray(body.subscription)?body.subscription as Record<string,unknown>:{};
+   const endpoint=String(subscription.endpoint??"");
+   const keys=subscription.keys&&typeof subscription.keys==="object"&&!Array.isArray(subscription.keys)?subscription.keys as Record<string,unknown>:{};
+   const p256dh=String(keys.p256dh??""),auth=String(keys.auth??"");
+   let parsed:URL;try{parsed=new URL(endpoint);}catch{return reply({error:"Endpoint push non valido."},400);}
+   if(parsed.protocol!=="https:"||endpoint.length>2048||!allowedPushHosts.some(host=>parsed.hostname===host||parsed.hostname.endsWith("."+host)))return reply({error:"Provider push non supportato."},400);
+   if(!/^[A-Za-z0-9_-]{80,100}$/.test(p256dh)||!/^[A-Za-z0-9_-]{20,30}$/.test(auth))return reply({error:"Chiavi push non valide."},400);
+   const endpointHash=await sha(endpoint);
+   const {error:upsertError}=await db.from("pi_engine_push_subscriptions").upsert({monitor_id:monitor.id,endpoint,endpoint_hash:endpointHash,p256dh,auth,updated_at:new Date().toISOString()},{onConflict:"monitor_id,endpoint_hash"});
+   if(upsertError)throw upsertError;
+   return reply({subscribed:true});
+  }
+  if(action==="push_unsubscribe"){
+   const endpoint=String(body.endpoint??"");
+   let parsed:URL;try{parsed=new URL(endpoint);}catch{return reply({error:"Endpoint push non valido."},400);}
+   if(parsed.protocol!=="https:"||endpoint.length>2048)return reply({error:"Endpoint push non valido."},400);
+   const endpointHash=await sha(endpoint);
+   const {error:deleteError}=await db.from("pi_engine_push_subscriptions").delete().eq("monitor_id",monitor.id).eq("endpoint_hash",endpointHash);
+   if(deleteError)throw deleteError;
+   const {count,error:countError}=await db.from("pi_engine_push_subscriptions").select("id",{count:"exact",head:true}).eq("endpoint_hash",endpointHash);
+   if(countError)throw countError;
+   return reply({unsubscribed:true,still_used:(count??0)>0});
+  }
   if(action==="events"){
    const {data:events,error:eventError}=await db.from("pi_engine_events").select("id,title,message,payload,created_at,read_at").eq("monitor_id",monitor.id).order("created_at",{ascending:false}).limit(50);
    if(eventError)throw eventError;return reply({monitor,events:events??[]});
