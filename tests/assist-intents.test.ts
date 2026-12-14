@@ -49,5 +49,11 @@ describe("Portale Italia intent catalog", () => {
     expect(matchAssistTopic("Enel mi ha mandato una bolletta doppia")?.providerId).toBe("enel-energia");
     expect(matchAssistTopic("Revolut ha addebitato un pagamento non autorizzato")?.providerId).toBe("revolut");
     expect(matchAssistTopic("DHL ha smarrito il pacco")?.providerId).toBe("dhl");
+    // Parole comuni che in passato coincidevano con alias troppo corti:
+    // non devono far attribuire una richiesta a un'azienda per errore.
+    expect(matchAssistTopic("Il treno regionale è arrivato con tre giorni di ritardo")?.providerId).not.toBe("trenitalia");
+    expect(matchAssistTopic("Ho ricevuto la prima fattura e non capisco il totale")?.providerId).not.toBe("prima");
+    expect(matchAssistTopic("Ora ho un problema con il rinnovo del servizio")?.providerId).not.toBe("now");
+    expect(matchAssistTopic("Ho tre addebiti sulla carta")?.providerId).not.toBe("windtre");
   });
 });
