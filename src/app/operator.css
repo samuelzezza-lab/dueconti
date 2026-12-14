@@ -39,3 +39,55 @@
 
 .op-task-deadline{font-size:8px;font-weight:750;color:#9a6b22;background:#fff5e5;padding:5px 7px;border-radius:6px;white-space:nowrap}.op-field textarea{width:100%;resize:vertical;min-height:84px;border:1px solid #dfe6ee;border-radius:8px;padding:11px;font:inherit;color:#2b3f59;background:#fff;line-height:1.5}.op-field input:focus,.op-field select:focus,.op-field textarea:focus{outline:3px solid #2768d922;border-color:#7da5e8}
 @media(max-width:760px){.op-task-deadline{margin-left:41px}.op-task-time{font-size:8px}}
+
+/* Readability pass: stronger hierarchy and comfortable text sizes. */
+.op-workspace-label{font-size:10px}
+.op-nav{font-size:13px}
+.op-breadcrumb{font-size:12px}
+.op-demo-pill{font-size:10px}
+.op-help{font-size:12px}
+.op-eyebrow{font-size:10px}
+.op-welcome-row p{font-size:14px}
+.op-metric-label{font-size:10px}
+.op-metric small{font-size:11px}
+.op-section-heading h2,.op-panel h2{font-size:20px}
+.op-muted{font-size:11px}
+.op-department-card h3{font-size:18px}
+.op-department-card>b{font-size:12px}
+.op-department-card p{font-size:12px}
+.op-chip-row span{font-size:10px}
+.op-filter button{font-size:11px}
+.op-task-copy b{font-size:13px}
+.op-task-dept{font-size:10px}
+.op-task-copy p{font-size:11px}
+.op-task-time{font-size:10px}
+.op-status{font-size:9px}
+.op-row-action{font-size:11px}
+.op-control-line{font-size:11px}
+.op-control-line b{font-size:9px}
+.op-agent-panel p{font-size:12px}
+.op-setup-label{font-size:9px}
+.op-footer{font-size:9px}
+.op-sidebar-bottom b{font-size:12px}
+.op-sidebar-bottom small{font-size:10px}
+.op-field{font-size:12px}
+.op-field input,.op-field select,.op-field textarea{font-size:14px}
+.op-auth-card>p{font-size:13px}
+.op-auth-card>small{font-size:11px}
+.op-auth-submit{font-size:13px}
+.op-auth-switch{font-size:12px}
+.op-preview-hero>p{font-size:16px}
+.op-preview-modules .op-department-card p{font-size:13px}
+@media(max-width:760px){
+ .op-nav{font-size:11px}
+ .op-welcome-row p{font-size:13px}
+ .op-metric-label{font-size:8px}
+ .op-metric small{font-size:9px}
+ .op-filter button{font-size:10px}
+ .op-task-copy b{font-size:12px}
+ .op-task-copy p{font-size:11px}
+ .op-status{font-size:9px}
+ .op-control-line{font-size:10px}
+ .op-field{font-size:12px}
+ .op-preview-hero>p{font-size:14px}
+}
