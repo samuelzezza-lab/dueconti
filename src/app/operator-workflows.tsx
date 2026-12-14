@@ -11,7 +11,7 @@ type PurchaseRequest = { id:string; title:string; description:string; needed_by:
 type PurchaseQuote = { id:string; request_id:string; supplier_name:string; amount_cents:number; delivery_days:number|null; valid_until:string|null; notes:string };
 const euro=(cents:number)=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(cents/100);
 const date=(value:string|null|undefined)=>value?new Date(value+"T00:00:00").toLocaleDateString("it-IT"):"—";
-const moneyToCents=(value:string)=>Math.round(Number(value.replace(",", "."))*100);
+const moneyToCents=(value:string)=>parseCsvMoney(value);
 function parseCsvDate(value:string):string|null{
  const v=value.trim();if(/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return v;
  const m=v.match(/^(\\d{1,2})[\\/. -](\\d{1,2})[\\/. -](\\d{4})$/);
@@ -29,7 +29,7 @@ function parseCsvRows(text:string):string[][]{
  for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(ch===delimiter&&!quoted){row.push(cell.trim());cell="";}else if((ch==="\\n"||ch==="\\r")&&!quoted){if(ch==="\\r"&&text[i+1]==="\\n")i++;row.push(cell.trim());cell="";if(row.some(x=>x!==""))rows.push(row);row=[];}else cell+=ch;}
  row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);return rows;
 }
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 
 export default function OperatorWorkflows({supabase,workspaceId,userId,active}:{supabase:SupabaseClient;workspaceId:string;userId:string;active:Department}){
  const [checks,setChecks]=useState<ClinicCheck[]>([]);
