@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const migration = readFileSync("supabase/migrations/202612140001_operator_core.sql", "utf8");
+const hardening = readFileSync("supabase/migrations/202612140002_operator_force_rls.sql", "utf8");
 
 describe("Operator database security baseline", () => {
   const tables = [
@@ -11,6 +12,11 @@ describe("Operator database security baseline", () => {
   it("enables RLS on every tenant data table", () => {
     for (const table of tables) {
       expect(migration).toMatch(new RegExp(`alter table public\\.${table} enable row level security`, "i"));
+    }
+  });
+  it("forces RLS on every tenant table in the follow-up hardening migration", () => {
+    for (const table of tables) {
+      expect(hardening).toMatch(new RegExp(`alter table public\\.${table} force row level security`, "i"));
     }
   });
   it("keeps SECURITY DEFINER helpers in the private schema with a fixed search path", () => {
