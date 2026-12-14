@@ -1,6 +1,6 @@
-function parseCsvDate(value:string):string|null{
+export function parseCsvDate(value:string):string|null{
  const v=value.trim();
- if(/^\\d{4}-\\d{2}-\\d{2}$/.test(v)){
+ if(v.length===10&&v[4]==="-"&&v[7]==="-"){
   const [y,m,day]=v.split("-").map(Number);
   const d=new Date(y,m-1,day);
   return d.getFullYear()===y&&d.getMonth()+1===m&&d.getDate()===day?v:null;
@@ -12,7 +12,7 @@ function parseCsvDate(value:string):string|null{
  const d=new Date(Number(year),Number(month)-1,Number(day));
  return d.getFullYear()===Number(year)&&d.getMonth()+1===Number(month)&&d.getDate()===Number(day)?iso:null;
 }
-function parseCsvMoney(value:string):number{
+export function parseCsvMoney(value:string):number{
  let v=value.trim().replace(/[€\s]/g,"").replace(/−/g,"-");
  if(v.includes(",")&&v.includes(".")){
   if(v.lastIndexOf(",")>v.lastIndexOf("."))v=v.replace(/\./g,"").replace(",",".");
@@ -21,7 +21,7 @@ function parseCsvMoney(value:string):number{
  const n=Number(v);
  return Number.isFinite(n)?Math.round(n*100):0;
 }
-function parseCsvRows(text:string):string[][]{
+export function parseCsvRows(text:string):string[][]{
  const clean=text.replace(/^\uFEFF/,"");
  const sample=clean.split(/\r?\n/,1)[0]||"";
  const delimiter=[";",",","\t"].sort((a,b)=>sample.split(b).length-sample.split(a).length)[0];
