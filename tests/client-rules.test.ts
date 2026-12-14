@@ -3,7 +3,7 @@ import { answerWithLocalRules } from "../src/lib/client-rules";
 
 describe("browser refund rules", () => {
   it("uses the same Italian currency parsing as the server", () => {
-    const result = answerWithLocalRules("Treno con 90 minuti di ritardo, biglietto 1.299,90 €");
+    const result = answerWithLocalRules("Treno con 90 minuti di ritardo, biglietto 1 299,90 €");
     expect(result?.kind).toBe("train");
     expect(result?.answer).toContain("324.98 €");
   });
