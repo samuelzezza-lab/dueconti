@@ -1,4 +1,4 @@
-export type JsonResponse = Record<string, unknown>;
+export type JsonResponse = Record<string, any>;
 
 /** Read JSON without assuming that every proxy/CDN error is JSON. */
 export async function readJsonResponse(response: Response): Promise<JsonResponse> {
