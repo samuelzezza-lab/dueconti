@@ -15,7 +15,7 @@ describe("Operator database security baseline", () => {
   });
   it("keeps SECURITY DEFINER helpers in the private schema with a fixed search path", () => {
     expect(migration).toContain("create schema if not exists private");
-    expect(migration).not.toMatch(/function public\\.operator_/i);
+    expect(migration).not.toMatch(/function public\.operator_/i);
     expect(migration.match(/security definer set search_path = pg_catalog/gi)?.length).toBe(4);
     expect(migration).toContain("revoke all on function private.operator_bootstrap_owner() from public, anon, authenticated");
   });
