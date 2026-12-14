@@ -25,7 +25,15 @@ La fonte attiva è l'API pubblica `https://www.prezzinvista.it/api/v1/offers`. I
 Non è un monitor universale di tutti gli e-commerce, hotel, voli o abbonamenti. Il prezzo e la validità devono sempre essere controllati nella pagina del volantino o nel punto vendita.
 
 ### Appuntamenti
-Il registro contiene una fonte segnaposto disabilitata. Non esiste un feed pubblico di singoli slot per tutte le strutture. La ricerca di pagine e canali ufficiali resta distinta dalla disponibilità reale. Nessuna agenda privata viene interrogata senza API/feed e autorizzazione del titolare. Nessun dato aggregato sui tempi d'attesa viene trasformato in uno slot.
+La prima fonte directory attiva è il CUP Piemonte:
+- Portale ufficiale: https://cup.sistemapiemonte.it/web/guest/consultazione-offerta
+- Canale telefonico indicato dalla Regione: 800 000 500.
+- La ricerca per città piemontesi mette in evidenza il CUP regionale e ricerca le pagine ufficiali della struttura.
+- Il registro identifica esplicitamente la fonte come directory pubblica, non come feed di disponibilità.
+
+Il CUP regionale integra le agende degli erogatori pubblici e privati accreditati. Il portale consente di consultare l'offerta e cercare la prima disponibilità; alcune operazioni richiedono dati della ricetta o autenticazione. Portale Italia non chiede né conserva SPID, CIE, codice fiscale, NRE o informazioni cliniche e non effettua prenotazioni al posto dell'utente.
+
+Non esiste un feed pubblico di singoli slot utilizzabile per tutte le strutture. Nessuna agenda privata viene interrogata senza API/feed e autorizzazione del titolare. Nessun dato aggregato sui tempi d'attesa viene trasformato in uno slot. Le altre regioni vengono aggiunte soltanto dopo aver verificato il portale e i canali ufficiali.
 
 ## Sicurezza
 - RLS abilitato su tutte le tabelle `pi_engine_*`; accesso diretto anonimo/autenticato revocato.
