@@ -10,7 +10,7 @@ export async function readJsonResponse(response: Response): Promise<JsonResponse
   let value: unknown;
   try { value = JSON.parse(raw); }
   catch {
-    const detail = raw.replace(/\\s+/g, " ").trim().slice(0, 180);
+    const detail = raw.replace(/\s+/g, " ").trim().slice(0, 180);
     const methodNotAllowed = response.status === 405 || /method not allowed/i.test(detail);
     throw new Error(methodNotAllowed
       ? `Il servizio ha rifiutato il metodo HTTP (405). Controlla endpoint e metodo della richiesta. Risposta: ${detail}`
