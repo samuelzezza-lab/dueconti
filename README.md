@@ -1,29 +1,37 @@
-# Operator — AI Business Operator
+# Operator — Workspace operativo aziendale
 
-Workspace operativo per piccole aziende e studi professionali. Il pilota riunisce tre reparti in un'unica area aziendale:
+Operator riunisce in un solo workspace tre flussi amministrativi. Il prodotto attuale è un **pilota operativo assistito**, non un agente AI autonomo.
 
-- **Clinic Ops** — checklist e pratiche amministrative, senza dati clinici.
-- **Incasso** — attività di controllo scadenze e preparazione amministrativa.
-- **Buyer** — richieste e attività di confronto fornitori.
+## Reparti
 
-## Versione pilota
-- Accesso con email e password tramite Supabase Auth.
-- Workspace aziendali con ruoli e isolamento tramite Row Level Security.
-- Attività persistenti nel database, con creazione e aggiornamento dello stato.
-- Tre attività dimostrative inserite alla creazione del workspace.
-- Nessun provider AI o sistema esterno collegato: email, pagamenti, fatture e ordini non vengono inviati o modificati.
+- **Clinic Ops** — checklist amministrative e organizzative con scadenze, stati e note. Non inserire dati clinici o identificativi dei pazienti.
+- **Incasso** — registro manuale delle fatture da monitorare, scadenze, stati di incasso e importazione CSV con anteprima, controlli e rilevamento duplicati. Non si collega alle banche e non esegue pagamenti.
+- **Buyer** — richieste d'acquisto, registrazione e confronto dei preventivi ricevuti. L'approvazione è interna: non vengono inviati ordini.
+
+## Funzioni condivise
+
+- Anteprima pubblica senza account; accesso operativo con Supabase Auth email/password.
+- Workspace aziendali con ruolo proprietario assegnato automaticamente alla creazione.
+- Dati persistenti e separazione per workspace tramite RLS e FORCE RLS.
+- Modifica di checklist, fatture, richieste e preventivi.
+- Registro automatico delle modifiche, consultabile dai membri del workspace.
+- Nessun invio email, pagamento, emissione di fatture, ordine a fornitori o modifica di sistemi esterni.
 
 ## Database
-- Progetto primario pilota: `cetoufgylarhsvjbmbxb` (autenticazione e workspace).
-- Progetto secondario esistente: `eivmktaoxyynjhhwmeri` (schema predisposto per staging isolato).
-- Nessun terzo progetto creato.
-- Le sette tabelle operative hanno RLS e FORCE RLS attivi in entrambi i database.
 
-## Test aziendale
-Seguire [la guida del pilota](docs/PILOT-TEST-GUIDE.md). Utilizzare esclusivamente dati fittizi o anonimizzati. Non inserire dati sanitari, contabili o personali reali.
+- Runtime primario: progetto Supabase `cetoufgylarhsvjbmbxb`.
+- Progetto secondario già esistente: `eivmktaoxyynjhhwmeri`, mantenuto allineato come staging.
+- Undici tabelle Operator, tutte con RLS attiva; le nuove tabelle dei reparti hanno anche FORCE RLS.
+- Le migration applicate ai database sono versionate in `supabase/migrations`.
+
+## Test
+
+Seguire [la guida di test](docs/PILOT-TEST-GUIDE.md). Utilizzare esclusivamente dati sintetici o anonimizzati. Non inserire cartelle cliniche, referti, IBAN, fatture reali o dati personali di pazienti/clienti.
 
 ## Deployment
-Il target di deployment è configurato come Worker separato `operator-pilot`; non riutilizza il Worker esistente `fudget` né modifica il relativo dominio. Il deploy non risulta ancora completato: il workflow controlla le credenziali Cloudflare e salta il rilascio se non sono disponibili.
 
-## Stato e limiti
-Questa versione serve a validare accesso, isolamento aziendale, persistenza delle attività e usabilità dei tre reparti. AI, import documenti, integrazioni gestionali, scheduler e azioni esterne richiedono implementazione e verifica prima dell'uso operativo.
+Il target resta il Worker Cloudflare esistente `fudget` sul dominio `prezzospesa.it`. Non viene creato un Worker alternativo e non viene modificata la configurazione del dominio. La pubblicazione non è considerata completata finché il workflow non esegue davvero il deploy e il dominio non viene verificato: i controlli CI possono essere verdi anche quando il rilascio viene saltato per credenziali Cloudflare mancanti.
+
+## Limiti dichiarati
+
+Non sono ancora presenti un provider AI, automazioni 24/7, scheduler, collegamenti bancari, emissione o invio di fatture, invio di email, ordini automatici, OCR documentale o integrazioni gestionali. Non presentare queste funzioni come già disponibili.
