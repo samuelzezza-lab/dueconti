@@ -3,24 +3,24 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   metadataBase: new URL("https://prezzospesa.it"),
   title: {
-    default: "Operator — Workspace operativo aziendale",
-    template: "%s | Operator",
+    default: "Rimborso24 — Rimborsi, visite e appuntamenti",
+    template: "%s | Rimborso24",
   },
-  description: "Un workspace per coordinare checklist amministrative, scadenze di incasso, richieste d'acquisto e preventivi. Ogni azione resta sotto controllo umano.",
-  applicationName: "Operator",
+  description: "Strumenti gratuiti per orientarti nei reclami, preparare richieste di appuntamento e confrontare preventivi per visite. Prezzi e disponibilità vanno verificati direttamente con le strutture.",
+  applicationName: "Rimborso24",
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     locale: "it_IT",
     url: "https://prezzospesa.it",
-    siteName: "Operator",
-    title: "Operator — Il lavoro operativo, sotto il tuo controllo",
-    description: "Checklist, scadenze e acquisti in un unico workspace aziendale.",
+    siteName: "Rimborso24",
+    title: "Rimborso24 — Rimborsi, visite e appuntamenti",
+    description: "Assistenza gratuita per preparare richieste e confrontare preventivi in modo trasparente.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Operator — Workspace operativo aziendale",
-    description: "Coordina il lavoro operativo e mantieni il controllo.",
+    title: "Rimborso24 — Rimborsi, visite e appuntamenti",
+    description: "Strumenti gratuiti per orientarti e preparare le tue richieste.",
   },
 };
 
