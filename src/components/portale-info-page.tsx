@@ -1,0 +1,66 @@
+export type PortaleInfoKind = "about" | "sources" | "privacy" | "terms";
+
+const pages: Record<PortaleInfoKind, { eyebrow: string; title: string; intro: string; sections: { title: string; paragraphs: string[] }[]; notice?: string }> = {
+  about: {
+    eyebrow: "IL PROGETTO",
+    title: "Un portale utile, senza complicazioni.",
+    intro: "Portale Italia nasce per riunire strumenti pratici che aiutano a orientarsi tra diritti, appuntamenti e spese quotidiane.",
+    sections: [
+      { title: "Perché esiste", paragraphs: ["Informazioni e procedure sono spesso sparse tra siti diversi, moduli e pagine difficili da trovare. Portale Italia prova a rendere il primo passo più semplice, con un punto di partenza gratuito e comprensibile.", "L'obiettivo è aiutare le persone a trovare informazioni e fonti verificabili, senza promettere risultati che dipendono da aziende, strutture o negozi."] },
+      { title: "Cosa puoi fare", paragraphs: ["Puoi orientarti su rimborsi e reclami, cercare pagine pubbliche per prenotare, seguire le offerte disponibili nei volantini e impostare monitoraggi di prezzo sul dispositivo che stai usando."] },
+      { title: "Cosa non facciamo", paragraphs: ["Non effettuiamo prenotazioni, non accediamo alle agende private, non inviamo reclami per conto tuo e non garantiamo prezzi o disponibilità. Le decisioni finali restano sempre tue e vanno verificate con la fonte ufficiale."] }
+    ]
+  },
+  sources: {
+    eyebrow: "TRASPARENZA",
+    title: "Fonti e metodo.",
+    intro: "Indichiamo da dove arrivano i dati e cosa puoi aspettarti da ciascuna funzione.",
+    sections: [
+      { title: "Offerte e prezzi dei volantini", paragraphs: ["La ricerca offerte usa l'API pubblica di Prezzi in Vista, senza chiave API. I risultati provengono dai volantini disponibili e ogni scheda rimanda alla pagina dell'offerta sul sito della fonte.", "I prezzi sono indicativi e possono dipendere dal punto vendita, dal periodo e da condizioni come tessere fedeltà o quantità minime. Fa fede il prezzo esposto dal negozio."] },
+      { title: "Ricerca di appuntamenti e procedure", paragraphs: ["Le ricerche di pagine pubbliche usano DuckDuckGo. I risultati sono collegamenti da verificare: non rappresentano disponibilità in tempo reale e non confermano un appuntamento."] },
+      { title: "Posizione e prossimità", paragraphs: ["La posizione del dispositivo viene richiesta solo se premi «Usa la mia posizione». Le coordinate sono inoltrate al servizio Prezzi in Vista per filtrare i negozi entro il raggio mostrato. Portale Italia non salva queste coordinate nel profilo o in un account."] },
+      { title: "Collegamenti utili", paragraphs: ["Prezzi in Vista: https://www.prezzinvista.it/ — API e documentazione: https://www.prezzinvista.it/developers/ — condizioni d'uso: https://www.prezzinvista.it/condizioni-uso/."] }
+    ]
+  },
+  privacy: {
+    eyebrow: "DATI PERSONALI",
+    title: "Informativa privacy.",
+    intro: "Questa pagina descrive i trattamenti tecnici della versione attuale di Portale Italia, che non richiede account e non gestisce pagamenti.",
+    notice: "Informativa preliminare: prima della pubblicazione definitiva devono essere completati i dati identificativi e i recapiti del titolare del trattamento.",
+    sections: [
+      { title: "Dati che inserisci", paragraphs: ["Quando cerchi un appuntamento, il testo della richiesta viene inviato dal server di Portale Italia a DuckDuckGo per ottenere risultati pubblici. Quando cerchi offerte, il prodotto, il comune o le coordinate scelte vengono inoltrati a Prezzi in Vista tramite la sua API.", "Non chiediamo nome, email, password, dati di pagamento o documenti personali. Non inserire dati sanitari o informazioni riservate nelle ricerche."] },
+      { title: "Monitoraggi salvati sul dispositivo", paragraphs: ["La lista dei prodotti monitorati viene salvata nel localStorage del browser sul dispositivo in uso. Non è sincronizzata con un account o con altri dispositivi. Puoi eliminare i singoli monitoraggi dall'interfaccia o cancellare i dati del sito dalle impostazioni del browser.", "Le notifiche vengono mostrate tramite la funzione del browser, solo se concedi il permesso. In questa versione i controlli periodici funzionano mentre la pagina resta aperta."] },
+      { title: "Posizione", paragraphs: ["La geolocalizzazione non viene richiesta automaticamente. Se premi il pulsante dedicato, il browser chiede il consenso e Portale Italia inoltra latitudine e longitudine a Prezzi in Vista per cercare negozi entro 15 km. Puoi rimuovere la posizione prima di una nuova ricerca."] },
+      { title: "Fornitori e dati tecnici", paragraphs: ["Il sito è distribuito tramite l'infrastruttura Cloudflare. I fornitori tecnici possono trattare dati di connessione e log necessari a sicurezza, funzionamento e prevenzione degli abusi. Le ricerche possono essere inoltrate ai servizi esterni indicati nella pagina Fonti e metodo.", "La versione attuale non prevede account, pagamenti, pubblicità personalizzata o sincronizzazione cloud dei monitoraggi."] },
+      { title: "Titolare e diritti", paragraphs: ["I dati identificativi e i recapiti del titolare del trattamento devono essere completati prima dell'apertura pubblica definitiva. Per questo motivo questa informativa è da considerarsi preliminare e non sostituisce una valutazione legale sul trattamento effettivamente attivato."] }
+    ]
+  },
+  terms: {
+    eyebrow: "CONDIZIONI DEL SERVIZIO",
+    title: "Termini di utilizzo.",
+    intro: "Portale Italia offre gratuitamente strumenti informativi per orientarsi tra procedure, prenotazioni e offerte.",
+    notice: "Condizioni preliminari: i recapiti del gestore devono essere completati prima della pubblicazione definitiva.",
+    sections: [
+      { title: "Uso gratuito", paragraphs: ["Le funzioni disponibili sono offerte senza abbonamento e senza pagamento. Il servizio può essere aggiornato, limitato o sospeso per manutenzione o per ragioni tecniche."] },
+      { title: "Rimborsi e reclami", paragraphs: ["I contenuti sono orientativi e non costituiscono consulenza legale, fiscale o professionale. Le condizioni e i diritti dipendono dal caso concreto: verifica sempre le fonti ufficiali e le condizioni applicabili. Portale Italia non invia reclami né richieste di rimborso al posto tuo."] },
+      { title: "Prenotazioni", paragraphs: ["La ricerca individua pagine pubbliche e canali di contatto. Non accede alle agende private, non mostra disponibilità in tempo reale e non conclude prenotazioni. L'appuntamento esiste solo dopo la conferma della struttura."] },
+      { title: "Prezzi e monitoraggi", paragraphs: ["Le offerte provengono dai volantini indicizzati da Prezzi in Vista e possono essere soggette a disponibilità, periodo e condizioni del negozio. Il prezzo esposto dal punto vendita prevale. I monitoraggi sono locali al browser e non inviano notifiche quando la pagina è chiusa."] },
+      { title: "Responsabilità e fonti esterne", paragraphs: ["Portale Italia non è il venditore dei prodotti né il gestore dei servizi di prenotazione. I collegamenti esterni sono forniti per consultare le fonti: verifica sempre prezzi, condizioni, orari e procedure direttamente presso il soggetto competente."] }
+    ]
+  }
+};
+
+export default function PortaleInfoPage({ kind }: { kind: PortaleInfoKind }) {
+  const page = pages[kind];
+  return <main className="pi-info-page">
+    <header className="pi-info-header"><a href="/" className="pi-info-brand"><span>PI</span> Portale Italia</a><a href="/">Torna al portale ↗</a></header>
+    <article className="pi-info-content">
+      <div className="pi-eyebrow">{page.eyebrow}</div>
+      <h1>{page.title}</h1>
+      <p className="pi-info-intro">{page.intro}</p>
+      {page.notice && <div className="pi-info-notice">{page.notice}</div>}
+      {page.sections.map(section => <section key={section.title}><h2>{section.title}</h2>{section.paragraphs.map((paragraph,i) => <p key={i}>{paragraph.startsWith("http") ? <a href={paragraph.split(" — ")[0]} target="_blank" rel="noreferrer">{paragraph.split(" — ")[0]}</a> : paragraph}</p>)}</section>)}
+    </article>
+    <footer className="pi-info-footer"><a href="/fonti">Fonti e metodo</a><a href="/privacy">Privacy</a><a href="/termini">Termini</a></footer>
+  </main>;
+}
