@@ -5,10 +5,10 @@ type Topic = { id: string; label: string; terms: string[]; kind: AssistKind };
 // Catalogo di argomenti riconoscibili. Le varianti linguistiche vengono incrociate
 // con richieste reali: non sono 1.000 regole legali, ma esempi di comprensione.
 export const ASSIST_TOPICS: Topic[] = [
-  { id:"rail-delay", label:"ritardo del treno", kind:"refund", terms:["treno in ritardo","ritardo trenitalia","ritardo italo","treno cancellato","coincidenza persa"] },
+  { id:"rail-delay", label:"ritardo del treno", kind:"refund", terms:["treno in ritardo","ritardo treno","treno ritardo","ritardo trenitalia","trenitalia ritardo","ritardo italo","treno cancellato","coincidenza persa"] },
   { id:"rail-cancel", label:"treno cancellato", kind:"refund", terms:["cancellazione treno","treno soppresso","treno non partito","corsa ferroviaria soppressa"] },
   { id:"rail-strike", label:"sciopero ferroviario", kind:"refund", terms:["sciopero treni","sciopero ferroviario","treno per sciopero","fasce garantite"] },
-  { id:"flight-delay", label:"ritardo del volo", kind:"refund", terms:["volo in ritardo","aereo in ritardo","ritardo aereo","arrivo in ritardo"] },
+  { id:"flight-delay", label:"ritardo del volo", kind:"refund", terms:["volo in ritardo","ritardo volo","ritardo di un volo","aereo in ritardo","ritardo aereo","arrivo in ritardo"] },
   { id:"flight-cancel", label:"volo cancellato", kind:"refund", terms:["cancellazione volo","volo soppresso","aereo cancellato","flight cancelled"] },
   { id:"flight-overbook", label:"overbooking aereo", kind:"refund", terms:["overbooking","imbarco negato","negato imbarco","posto venduto due volte"] },
   { id:"flight-baggage", label:"bagaglio aereo smarrito o danneggiato", kind:"refund", terms:["bagaglio smarrito","valigia persa","perso la valigia","mi hanno perso la valigia","bagaglio danneggiato","valigia rotta","bagaglio in ritardo"] },
