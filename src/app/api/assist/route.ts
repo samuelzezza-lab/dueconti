@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { bestEffortRateLimit } from "../../../lib/rate-limit";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export const dynamic = "force-dynamic";
 
@@ -119,6 +120,25 @@ function searchQueries(q:string,kind:string){
   if(kind==="offers")return [q+" offerte promozioni prezzi aggiornati",q+" prezzo volantino offerta sito venditore"];
   return [q,q+" fonte ufficiale Italia"];
 }
+async function answerWithWorkersAI(message: string): Promise<string | null> {
+  try {
+    const { env } = getCloudflareContext();
+    const ai = (env as unknown as { AI?: { run: (model: string, input: unknown) => Promise<unknown> } }).AI;
+    if (!ai) return null;
+    const result = await ai.run("@cf/meta/llama-3.1-8b-instruct", {
+      messages: [
+        { role: "system", content: "Sei l'assistente informativo di Portale Italia, in italiano. Rispondi in modo concreto e prudente. Non inventare prezzi, disponibilità, leggi, link o appuntamenti. Per questioni legali, sanitarie o finanziarie chiarisci i limiti e indica cosa verificare. Non chiedere codici fiscali, credenziali SPID/CIE o dati sanitari identificativi." },
+        { role: "user", content: message }
+      ],
+      max_tokens: 420,
+      temperature: 0.2
+    }) as { response?: unknown };
+    return typeof result?.response === "string" && result.response.trim() ? result.response.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
 async function searchWeb(q: string): Promise<Result[]> {
   const url = "https://html.duckduckgo.com/html/?q=" + encodeURIComponent(q);
   const response = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; PortaleItalia/1.0)", "Accept": "text/html" }, signal: AbortSignal.timeout(9000) });
@@ -173,7 +193,9 @@ export async function POST(request: Request) {
     const message = typeof body.message === "string" ? body.message.trim().slice(0, 700) : "";
     if (message.length < 3) return NextResponse.json({ error: "Scrivi una richiesta di almeno 3 caratteri." }, { status: 400 });
     const kind = classify(message);
-    const answer = answerFor(message, kind);
+    let answer = answerFor(message, kind);
+    const needsAI = kind === "general" || (kind === "refund" && answer.startsWith("Posso aiutarti"));
+    const aiAnswerPromise = needsAI ? answerWithWorkersAI(message) : Promise.resolve(null);
     let results: Result[] = [];
     let searchNote = "";
     try {
@@ -182,7 +204,9 @@ export async function POST(request: Request) {
     } catch {
       searchNote = "Il motore di ricerca pubblico non è raggiungibile in questo momento. Puoi riprovare tra poco.";
     }
-    return NextResponse.json({ answer, kind, results, searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
+    const aiAnswer = await aiAnswerPromise;
+    if (aiAnswer) answer = aiAnswer;
+    return NextResponse.json({ answer, kind, aiUsed: Boolean(aiAnswer), results, searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Non riesco a elaborare la richiesta. Riprova tra poco." }, { status: 500 });
   }
