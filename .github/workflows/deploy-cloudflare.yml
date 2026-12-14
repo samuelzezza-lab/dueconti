@@ -1,4 +1,4 @@
-name: Deploy Rimborso24 to Cloudflare (existing fudget)
+name: Deploy Samuel to Cloudflare (existing fudget)
 on:
   workflow_run:
     workflows: ["Operator CI"]
