@@ -28,12 +28,17 @@ function PriceMonitor(){
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const [permission,setPermission]=useState<NotificationPermission|"unsupported">("unsupported");
+  const [hydrated,setHydrated]=useState(false);
 
   useEffect(()=>{
-    try { const saved=localStorage.getItem("portale-italia-watches"); if(saved) setWatches(JSON.parse(saved)); } catch {}
+    try {
+      const saved=localStorage.getItem("portale-italia-watches");
+      if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))setWatches(parsed.filter((w):w is Watch=>!!w&&typeof w.id==="string"&&typeof w.query==="string"&&typeof w.target==="number"));}
+    } catch { localStorage.removeItem("portale-italia-watches"); }
     if("Notification" in window) setPermission(Notification.permission);
+    setHydrated(true);
   },[]);
-  useEffect(()=>{try{localStorage.setItem("portale-italia-watches",JSON.stringify(watches));}catch{}},[watches]);
+  useEffect(()=>{if(!hydrated)return;try{localStorage.setItem("portale-italia-watches",JSON.stringify(watches));}catch{}},[watches,hydrated]);
 
   async function checkWatch(w:Watch, notify:boolean):Promise<number|null>{
     const params=new URLSearchParams({query:w.query,limit:"25",sort:"price"});
