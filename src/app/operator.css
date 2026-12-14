@@ -191,3 +191,13 @@
 @media(max-width:760px){.ow-import-label{flex:1}.ow-toolbar button{min-width:76px}}
 
 .ow-csv-hint{margin:-7px 0 14px;color:#8594a6;font-size:10px;line-height:1.55}
+
+/* Interaction states and accessibility polish */
+.op-primary,.op-secondary,.op-nav,.op-row-action,.ow-primary,.ow-edit,.ow-actions button,.ow-toolbar button{transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.op-primary:hover,.ow-primary:hover:not(:disabled){background:#1e59c2;box-shadow:0 5px 14px #2768d926;transform:translateY(-1px)}
+.op-secondary:hover,.ow-edit:hover,.ow-actions button:hover,.ow-toolbar button:hover{border-color:#b9cce6;background:#f5f8fd}
+.op-nav:not(:disabled):hover{background:#f4f7fb;color:#315f9d}
+.op-task:hover,.ow-row:hover,.ow-request:hover{border-color:#d6e2f1;box-shadow:0 4px 14px rgba(27,48,77,.045)}
+.op-row-action:hover{color:#1e5fc8}
+.op-shell button:focus-visible,.op-public-preview button:focus-visible,.op-auth-shell button:focus-visible,.ow-module button:focus-visible,.ow-module input:focus-visible,.ow-module select:focus-visible,.ow-module textarea:focus-visible{outline:3px solid #6fa1ed77;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.op-shell *,.op-public-preview *,.op-auth-shell *,.ow-module *,.oa-panel *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
