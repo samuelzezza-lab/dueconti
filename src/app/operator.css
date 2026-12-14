@@ -203,3 +203,6 @@
 @media(prefers-reduced-motion:reduce){.op-shell *,.op-public-preview *,.op-auth-shell *,.ow-module *,.oa-panel *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 @media(max-width:760px){.ow-toolbar{flex-wrap:wrap}.ow-toolbar input{flex:1 1 100%;width:100%}.ow-toolbar button,.ow-import-label{flex:1 1 0;min-width:0;padding-left:8px;padding-right:8px}}
+
+.op-mobile-logout{display:none;border:1px solid #e1e8f0;border-radius:8px;background:#fff;color:#5a6e85;padding:7px 10px;font-size:10px;font-weight:750}
+@media(max-width:760px){.op-mobile-logout{display:inline-flex;align-items:center;justify-content:center}.op-top-actions{gap:7px}.op-top-actions .op-user{display:none}}
