@@ -18,14 +18,20 @@ Deno.serve(async req=>{
    try{
     const q=monitor.query??{},product=String(q.product??"").trim().slice(0,80),city=String(q.city??"").trim().slice(0,60),target=Number(q.target_price);
     if(product.length<2||!Number.isFinite(target)||target<=0)throw new Error("invalid_monitor_query");
-    const params=new URLSearchParams({query:product,limit:"25",sort:"price"});if(city)params.set("city",city);
+    const params=new URLSearchParams({query:product,limit:"10",sort:"price"});if(city)params.set("city",city);
     const endpoint=new URL(source.base_url);endpoint.search=params.toString();if(endpoint.hostname!=="www.prezzinvista.it"||endpoint.protocol!=="https:")throw new Error("source_host_not_allowed");
     const response=await fetch(endpoint.toString(),{headers:{Accept:"application/json","User-Agent":"PortaleItalia/1.0 (+https://prezzospesa.it)"},signal:AbortSignal.timeout(12000)});
     if(!response.ok)throw new Error("offers_http_"+response.status);
     const body=await response.json(),offers=Array.isArray(body?.offers)?body.offers:[];fetched=offers.length;
-    for(const offer of offers.slice(0,25)){
+    const normalize=(value:string)=>value.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const requestedTokens=normalize(product).split(/\\s+/).filter((part:string)=>part.length>=2);
+    for(const offer of offers.slice(0,10)){
      const name=typeof offer?.name==="string"?offer.name.trim().slice(0,180):"",price=Number(offer?.price_eur),href=typeof offer?.url==="string"?offer.url:"";
      let parsed:URL;try{parsed=new URL(href);}catch{continue;}if(!name||!Number.isFinite(price)||price<=0||parsed.protocol!=="https:")continue;
+     const normalizedName=normalize(name),matched=requestedTokens.filter((part:string)=>normalizedName.includes(part)).length;
+     const matchRatio=requestedTokens.length?matched/requestedTokens.length:0;
+     const minimumRatio=requestedTokens.length===1?1:requestedTokens.length<=3?0.67:0.75;
+     if(matchRatio<minimumRatio)continue;
      const validUntil=typeof offer.valid_until==="string"&&!Number.isNaN(Date.parse(offer.valid_until))?new Date(offer.valid_until).toISOString():null;if(validUntil&&Date.parse(validUntil)<Date.now())continue;
      const payload={name,price_eur:price,previous_price_eur:Number.isFinite(Number(offer.previous_price_eur))?Number(offer.previous_price_eur):null,discount_percent:Number.isFinite(Number(offer.discount_percent))?Number(offer.discount_percent):null,store:String(offer.store??"").slice(0,120),city,valid_until:validUntil,size:offer.size??null,unit_price_eur:offer.unit_price_eur??null,unit_price_per:offer.unit_price_per??null,conditions:offer.conditions??null,official_flyer_url:offer.official_flyer_url??null};
      const checksum=await sha(JSON.stringify({href,price,validUntil,payload})),externalKey=await sha(href);
