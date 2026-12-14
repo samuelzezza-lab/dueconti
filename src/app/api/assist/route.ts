@@ -51,7 +51,7 @@ async function searchWeb(q: string): Promise<Result[]> {
       if (href.startsWith("//")) href = "https:" + href;
       const parsed = new URL(href);
       const target = parsed.searchParams.get("uddg");
-      if (target) href = decodeURIComponent(target);
+      if (target) href = target;
       const valid = new URL(href);
       if (!["http:", "https:"].includes(valid.protocol)) continue;
     } catch { continue; }
