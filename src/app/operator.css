@@ -36,3 +36,6 @@
 .op-modal-actions{flex-wrap:wrap}
 .op-secondary:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:760px){.op-modal-actions>*{flex:1 1 100%}.op-modal-actions .op-secondary,.op-modal-actions .op-primary{min-height:43px}}
+
+.op-task-deadline{font-size:8px;font-weight:750;color:#9a6b22;background:#fff5e5;padding:5px 7px;border-radius:6px;white-space:nowrap}.op-field textarea{width:100%;resize:vertical;min-height:84px;border:1px solid #dfe6ee;border-radius:8px;padding:11px;font:inherit;color:#2b3f59;background:#fff;line-height:1.5}.op-field input:focus,.op-field select:focus,.op-field textarea:focus{outline:3px solid #2768d922;border-color:#7da5e8}
+@media(max-width:760px){.op-task-deadline{margin-left:41px}.op-task-time{font-size:8px}}
