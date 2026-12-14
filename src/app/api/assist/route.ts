@@ -91,7 +91,7 @@ async function searchMany(q:string,kind:string):Promise<Result[]>{
   const merged:Result[]=[];
   for(const batch of batches)if(batch.status==="fulfilled")for(const item of batch.value)if(!merged.some(x=>x.url===item.url))merged.push(item);
   if(kind==="appointment" && /\\b(torino|piemonte|asti|alessandria|cuneo|novara|biella|vercelli|verbano|cusio|ossola)\\b/i.test(q) && !merged.some(x=>x.url==="https://cup.sistemapiemonte.it/web/guest/consultazione-offerta")){
-    merged.unshift({title:"CUP Piemonte — prenota visite ed esami",url:"https://cup.sistemapiemonte.it/web/guest/consultazione-offerta",snippet:"Portale ufficiale regionale per consultare l'offerta e cercare appuntamenti. Il sistema propone la migliore disponibilità CUP; per alcune funzioni sono richiesti i dati della ricetta o l'autenticazione prevista dal servizio.",official:true});
+    merged.unshift({title:"CUP Piemonte — prenota visite ed esami",url:"https://cup.sistemapiemonte.it/web/guest/consultazione-offerta",snippet:"Portale ufficiale regionale per consultare l'offerta e cercare appuntamenti. Il CUP indica la prima disponibilità; puoi anche contattare il numero verde 800 000 500. Per alcune funzioni sono richiesti i dati della ricetta o l'autenticazione prevista dal servizio.",official:true});
   }
   return merged.sort((a,b)=>Number(b.official)-Number(a.official)).slice(0,8);
 }
