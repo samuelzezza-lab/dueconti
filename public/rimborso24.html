@@ -10,10 +10,46 @@
 @media(max-width:800px){.topin{gap:12px;flex-wrap:wrap}.nav{order:3;width:100%;margin:0;overflow:auto}.nav button{flex:1;padding:10px 9px}.wrap{padding-top:25px}.hero{align-items:flex-start;flex-direction:column}.span5,.span7{grid-column:span 12}.legal{grid-template-columns:1fr}.fields.three{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.topin{padding:10px 14px}.brand{font-size:19px}.wrap{padding:22px 14px 40px}.card{padding:17px;border-radius:15px}.sectors{grid-template-columns:repeat(2,minmax(0,1fr))}.fields,.fields.three{grid-template-columns:1fr}.free{align-self:flex-start}.quote{align-items:flex-start}.quote strong{font-size:15px}.footerin{display:block}.footerin span{display:block;margin:4px 0}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Offerte spesa — Prezzi in Vista */
+#view-groceries .offer-toolbar{display:grid;grid-template-columns:minmax(0,2fr) minmax(150px,1fr) minmax(120px,.8fr) minmax(130px,.8fr);gap:12px}
+#view-groceries .offer-toolbar .field{min-width:0}
+#view-groceries .offer-actions{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+#view-groceries .offer-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:10px}
+#view-groceries .offer-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:18px}
+#view-groceries .offer-card{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#fff;min-width:0;display:flex;flex-direction:column}
+#view-groceries .offer-image{height:150px;background:#f4f7f9;display:grid;place-items:center;overflow:hidden}
+#view-groceries .offer-image img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+#view-groceries .offer-image .no-image{font-size:12px;color:#91a1ad;font-weight:700}
+#view-groceries .offer-body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
+#view-groceries .offer-store{font-size:10px;font-weight:900;color:var(--blue);text-transform:uppercase;letter-spacing:.6px}
+#view-groceries .offer-name{font-size:13px;line-height:1.4;font-weight:800;color:var(--navy);min-height:36px}
+#view-groceries .offer-price-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#view-groceries .offer-price{font-size:25px;line-height:1;font-weight:900;letter-spacing:-1px;color:var(--blue)}
+#view-groceries .offer-old{font-size:11px;color:#8998a3;text-decoration:line-through}
+#view-groceries .offer-discount{font-size:9px;font-weight:900;color:#13734c;background:#eaf8f0;padding:5px 7px;border-radius:20px}
+#view-groceries .offer-details{font-size:10px;color:#6d8090;line-height:1.6}
+#view-groceries .offer-condition{font-size:10px;color:#805d2e;background:#fff8eb;border:1px solid #f0dfc0;padding:8px;border-radius:8px;line-height:1.5}
+#view-groceries .offer-links{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:5px}
+#view-groceries .offer-links a{font-size:10px;font-weight:800;text-decoration:none;padding:9px 10px;border-radius:9px;background:#eef5fa;color:#245c83}
+#view-groceries .offer-links a.primary{background:#1769aa;color:#fff}
+#view-groceries .offer-empty{padding:26px 18px;text-align:center;border:1px dashed #cbd9e3;border-radius:14px;color:#718495;font-size:12px;line-height:1.7;background:#fbfdff}
+#view-groceries .offer-stores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:13px}
+#view-groceries .near-store{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:10px;line-height:1.5;color:#607587}
+#view-groceries .near-store b{display:block;color:var(--navy);margin-bottom:3px}
+#view-groceries .offer-pagination{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:18px}
+#view-groceries .offer-pagination button{border:1px solid var(--line);background:#fff;color:var(--blue);padding:9px 13px;border-radius:9px;font-weight:800;font-size:10px}
+#view-groceries .offer-pagination button:disabled{opacity:.4;cursor:not-allowed}
+#view-groceries .offer-status{font-size:11px;color:#718495;line-height:1.6}
+#view-groceries .offer-summary{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 15px;border-radius:12px;background:#f1f7fb;border:1px solid #dceaf3}
+#view-groceries .offer-summary b{color:var(--navy)}
+@media(max-width:900px){#view-groceries .offer-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}#view-groceries .offer-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#view-groceries .offer-toolbar{grid-template-columns:1fr}#view-groceries .offer-results{grid-template-columns:1fr}#view-groceries .offer-image{height:180px}#view-groceries .offer-stores{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
-<header class="top"><div class="topin"><div class="brand"><span class="mark">R24</span><span>Rimborso24<small>ASSISTENZA GRATUITA · ITALIA</small></span></div><nav class="nav" aria-label="Sezioni principali"><button type="button" class="active" data-tab="refund">Rimborsi</button><button type="button" data-tab="visits">Confronta visite</button><button type="button" data-tab="appointment">Appuntamenti</button></nav></div></header>
+<header class="top"><div class="topin"><div class="brand"><span class="mark">R24</span><span>Rimborso24<small>ASSISTENZA GRATUITA · ITALIA</small></span></div><nav class="nav" aria-label="Sezioni principali"><button type="button" class="active" data-tab="refund">Rimborsi</button><button type="button" data-tab="visits">Confronta visite</button><button type="button" data-tab="appointment">Appuntamenti</button><button type="button" data-tab="groceries">Offerte spesa</button></nav></div></header>
 <main class="wrap">
 <section id="view-refund" class="view">
 <div class="hero"><div><div class="eyebrow">ASSISTENZA PRATICA <b>·</b> SENZA COSTI</div><h1>Hai avuto un disservizio?<br><em>Vediamo cosa puoi fare.</em></h1><p>Descrivi il problema, individua il percorso corretto e prepara una richiesta chiara. Nessun reclamo viene inviato senza il tuo intervento.</p></div><span class="free">100% gratuito</span></div>
@@ -41,6 +77,32 @@
 <div class="hero"><div><div class="eyebrow">RICHIESTA <b>·</b> APPUNTAMENTO</div><h1>Prepara una richiesta.<br><em>La conferma resta alla struttura.</em></h1><p>Compila i dati essenziali e genera un messaggio pronto da inviare al centro medico o all'ente tramite il suo canale ufficiale.</p></div><span class="free">Gratuito</span></div>
 <div class="grid"><article class="card span7"><div class="cardhead"><div><h2>Dati della richiesta</h2><p class="sub">Inserisci solo le informazioni necessarie per chiedere disponibilità.</p></div><span class="pill">BOZZA</span></div><div class="fields"><div class="field"><label for="apptType">Tipo di struttura</label><select id="apptType"><option>Studio medico / Poliambulatorio</option><option>Ospedale / CUP</option><option>Centro diagnostico</option><option>Altro</option></select></div><div class="field"><label for="apptName">Struttura / sede</label><input id="apptName" placeholder="Nome della struttura"></div><div class="field"><label for="apptPerson">Nome e cognome</label><input id="apptPerson" placeholder="Il tuo nome"></div><div class="field"><label for="apptEmail">Email o telefono di ricontatto</label><input id="apptEmail" placeholder="Recapito da comunicare"></div><div class="field"><label for="apptDate">Data preferita</label><input id="apptDate" type="date"></div><div class="field"><label for="apptTime">Fascia oraria</label><select id="apptTime"><option>Indifferente</option><option>Mattina</option><option>Pomeriggio</option><option>Prima disponibilità</option></select></div></div><div class="field" style="margin-top:13px"><label for="apptReason">Prestazione richiesta (senza dettagli clinici)</label><input id="apptReason" placeholder="Es. visita cardiologica"></div><div class="btnline"><button type="button" class="btn" id="prepareAppt">Prepara richiesta</button><button type="button" class="btn green" id="copyAppt">Copia messaggio</button></div></article><article class="card span5"><div class="cardhead"><div><h2>Prima di inviare</h2><p class="sub">Tre controlli importanti.</p></div><span class="pill">TRASPARENZA</span></div><div class="summary"><div class="summaryrow"><span>Disponibilità</span><b>Da verificare</b></div><div class="summaryrow"><span>Prezzo</span><b>Da chiedere alla struttura</b></div><div class="summaryrow"><span>Conferma</span><b>Solo dalla struttura</b></div></div><div class="notice">La generazione del messaggio non prenota l'appuntamento, non contatta la struttura e non blocca un posto. Attendi una conferma esplicita dal centro.</div><div class="field" style="margin-top:15px"><label for="apptMessage">Messaggio pronto da inviare</label><textarea id="apptMessage" style="min-height:220px" placeholder="Il messaggio apparirà qui dopo la compilazione."></textarea></div></article></div>
 </section>
+
+<section id="view-groceries" class="view hidden">
+<div class="hero"><div><div class="eyebrow">SPESA INTELLIGENTE <b>·</b> OFFERTE REALI</div><h1>La spesa costa meno.<br><em>Trova le offerte vicino a te.</em></h1><p>Cerca un prodotto nei volantini attivi di supermercati e discount italiani. Confronta prezzo, formato, costo al chilo e distanza del punto vendita.</p></div><span class="free">Dati aggiornati dai volantini</span></div>
+<div class="grid">
+<article class="card span12">
+<div class="cardhead"><div><h2>Cerca tra le offerte</h2><p class="sub">Scrivi un prodotto o una marca: ad esempio caffè, pasta Barilla, olio EVO, detersivo o pannolini.</p></div><span class="pill">PREZZI IN VISTA</span></div>
+<div class="offer-toolbar">
+<div class="field"><label for="groceryQuery">Cosa stai cercando?</label><input id="groceryQuery" maxlength="80" placeholder="Es. caffè Lavazza, pasta, olio..." autocomplete="off"></div>
+<div class="field"><label for="groceryCity">Comune (facoltativo)</label><input id="groceryCity" maxlength="60" placeholder="Es. Roma, Milano, Bari"></div>
+<div class="field"><label for="groceryRadius">Raggio</label><select id="groceryRadius"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="20">20 km</option><option value="30">30 km</option><option value="50">50 km</option></select></div>
+<div class="field"><label for="grocerySort">Ordina per</label><select id="grocerySort"><option value="price">Prezzo più basso</option><option value="unit_price">Prezzo al kg/litro</option><option value="nearest">Negozio più vicino</option><option value="discount">Sconto maggiore</option><option value="relevance">Più pertinenti</option></select></div>
+<div class="field"><label for="groceryMax">Prezzo massimo (€)</label><input id="groceryMax" type="number" min="0" max="100000" step="0.01" placeholder="Nessun limite"></div>
+<div class="field"><label for="groceryStore">Insegna (facoltativa)</label><input id="groceryStore" maxlength="40" placeholder="Es. Conad, Lidl"></div>
+<div class="field"><label for="groceryDiscount">Promozioni</label><select id="groceryDiscount"><option value="false">Tutte le offerte</option><option value="true">Solo con prezzo precedente</option></select></div>
+<div class="offer-actions"><button type="button" class="btn" id="grocerySearch">Cerca offerte</button><button type="button" class="btn ghost" id="groceryLocation">Usa la mia posizione</button></div>
+</div>
+<p class="hint">La posizione è facoltativa: viene usata solo per questa ricerca e non viene salvata. Se non indichi un comune, la ricerca copre l'Italia. I prezzi dei volantini sono indicativi: in negozio fa fede il prezzo esposto.</p>
+<div id="groceryFeedback" class="offer-status" role="status" aria-live="polite" style="margin-top:15px">Inserisci un prodotto e avvia la ricerca per vedere le offerte disponibili.</div>
+<div id="grocerySummary" class="hidden" style="margin-top:13px"></div>
+<div id="groceryResults" class="offer-results"></div>
+<div id="groceryStores" class="hidden"></div>
+<div id="groceryPagination" class="offer-pagination hidden"><button type="button" id="groceryPrev">← Precedenti</button><span id="groceryPageLabel" class="offer-status"></span><button type="button" id="groceryNext">Successive →</button></div>
+</article>
+<article class="card span12"><div class="cardhead"><div><h2>Come leggere le offerte</h2><p class="sub">Prezzo, formato e condizioni sono importanti quanto lo sconto.</p></div><span class="pill">TRASPARENZA</span></div><div class="legal"><article><h3>Prezzo comparabile</h3><p>Quando disponibile, mostriamo anche il prezzo al kg, al litro o al pezzo: così puoi confrontare confezioni di dimensioni diverse.</p></article><article><h3>Validità e condizioni</h3><p>Ogni offerta riporta le date del volantino e le eventuali condizioni, come carta fedeltà, coupon o quantità minima.</p></article><article><h3>Fonte verificabile</h3><p>Ogni risultato rimanda alla pagina dell'offerta e, quando disponibile, al volantino ufficiale della catena.</p></article></div><p class="source" style="margin-top:14px">Dati forniti da <a href="https://www.prezzinvista.it/" target="_blank" rel="noopener noreferrer">Prezzi in Vista</a>. I volantini vengono riletti periodicamente; la disponibilità effettiva e il prezzo applicato vanno verificati nel punto vendita.</p></article>
+</div></section>
+
 </main>
 <footer class="footer"><div class="footerin"><span><b>Rimborso24</b> · Servizio gratuito di orientamento e preparazione richieste.</span><span>Non è un ente pubblico, un intermediario sanitario o un servizio di prenotazione certificato.</span><span>Non vengono inviati messaggi né confermati appuntamenti automaticamente.</span></div></footer><div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <script>
@@ -68,6 +130,67 @@ $('clearQuotes').addEventListener('click',()=>{quotes=[];renderQuotes();toast('C
 function buildAppt(){return `Oggetto: Richiesta disponibilità appuntamento — ${$('apptReason').value.trim()||'Prestazione da definire'}\n\nBuongiorno,\n\ndesidero chiedere informazioni sulla disponibilità per il seguente appuntamento.\n\nStruttura: ${$('apptName').value.trim()||'[Nome struttura]'}\nTipologia: ${$('apptType').value}\nPrestazione: ${$('apptReason').value.trim()||'[Prestazione]'}\nData preferita: ${$('apptDate').value||'Flessibile'}\nFascia: ${$('apptTime').value}\nNominativo: ${$('apptPerson').value.trim()||'[Nome e cognome]'}\nRecapito: ${$('apptEmail').value.trim()||'[Email o telefono]'}\n\nVi chiedo cortesemente di comunicarmi disponibilità, prezzo totale ed eventuali documenti necessari.\n\nGrazie, cordiali saluti.`}
 $('prepareAppt').addEventListener('click',()=>{$('apptMessage').value=buildAppt();toast('Richiesta preparata: non è una prenotazione.')});$('copyAppt').addEventListener('click',()=>{if(!$('apptMessage').value.trim())$('apptMessage').value=buildAppt();copyText($('apptMessage').value,'apptMessage')});
 const today=new Date().toISOString().slice(0,10);['apptDate','availability'].forEach(id=>$(id).min=today);
+
+/* Prezzi in Vista — ricerca offerte volantini */
+const groceryState={page:1,pages:1,city:'',coords:null,loading:false,lastQuery:''};
+const euroG=n=>Number(n).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+const safeUrlG=(value,hosts)=>{try{const u=new URL(value);return u.protocol==='https:'&&hosts.includes(u.hostname)?u.href:null}catch{return null}};
+const dateG=value=>{if(!value)return 'Non indicata';const d=new Date(value+'T12:00:00');return Number.isNaN(d.getTime())?value:d.toLocaleDateString('it-IT',{day:'2-digit',month:'short',year:'numeric'})};
+function groceryMessage(message){$('groceryFeedback').textContent=message}
+function renderGroceryOffers(data){
+ const rows=Array.isArray(data.offers)?data.offers:[];
+ $('grocerySummary').classList.remove('hidden');
+ $('grocerySummary').innerHTML='<div class="offer-summary"><span><b>'+Number(data.total||rows.length).toLocaleString('it-IT')+'</b> offerte trovate · <b>'+Number(data.chains_searched||0)+'</b> insegne controllate</span><span class="offer-meta">Dati aggiornati: '+(data.updated_at?new Date(data.updated_at).toLocaleString('it-IT'):'non indicato')+'</span></div>';
+ if(!rows.length){$('groceryResults').innerHTML='<div class="offer-empty" style="grid-column:1/-1"><b>Nessuna offerta trovata con questi criteri.</b><br>Prova un nome più generico, aumenta il raggio o rimuovi il prezzo massimo. Non mostriamo prezzi inventati.</div>';$('groceryStores').classList.add('hidden');return}
+ $('groceryResults').innerHTML=rows.map(o=>{
+  const image=safeUrlG(o.image_url,['www.prezzinvista.it']);
+  const offer=safeUrlG(o.url,['www.prezzinvista.it']);
+  const flyer=safeUrlG(o.official_flyer_url,(()=>{try{return [new URL(o.official_flyer_url).hostname]}catch{return []}})());
+  const discount=Number.isFinite(Number(o.discount_percent))&&Number(o.discount_percent)>0?'<span class="offer-discount">-'+Number(o.discount_percent)+'%</span>':'';
+  const previous=Number.isFinite(Number(o.previous_price_eur))?'<span class="offer-old">'+euroG(o.previous_price_eur)+'</span>':'';
+  const unit=Number.isFinite(Number(o.unit_price_eur))?'<div class="offer-details">'+euroG(o.unit_price_eur)+' / '+String(o.unit_price_per||'unità').replace(/[<>]/g,'')+'</div>':'';
+  const distance=Number.isFinite(Number(o.distance_km))?Number(o.distance_km).toLocaleString('it-IT',{maximumFractionDigits:1})+' km':'';
+  const nearby=o.availability==='verified_nearby'?'Negozio entro il raggio':o.availability==='nationwide_flyer'?'Volantino nazionale · negozio vicino non verificato':'';
+  const cond=o.conditions?'<div class="offer-condition">'+String(o.conditions).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</div>':'';
+  const valid='Valida '+dateG(o.valid_from)+' – '+dateG(o.valid_until);
+  return '<article class="offer-card"><div class="offer-image">'+(image?'<img loading="lazy" src="'+image+'" alt="'+String(o.name||'Prodotto').replace(/["<>]/g,'')+'" onerror="this.parentElement.innerHTML=\'<span class=&quot;no-image&quot;>Immagine non disponibile</span>\'">':'<span class="no-image">Offerta volantino</span>')+'</div><div class="offer-body"><div class="offer-store">'+String(o.store||'Negozio').replace(/[&<>]/g,'')+(distance?' · '+distance:'')+'</div><div class="offer-name">'+String(o.name||'Prodotto').replace(/[&<>]/g,'')+'</div><div class="offer-price-row"><span class="offer-price">'+euroG(o.price_eur)+'</span>'+previous+discount+'</div><div class="offer-details">'+String(o.size||'Formato non indicato').replace(/[&<>]/g,'')+(o.brand?' · '+String(o.brand).replace(/[&<>]/g,''):'')+'</div>'+unit+'<div class="offer-details">'+valid+(nearby?' · '+nearby:'')+'</div>'+cond+'<div class="offer-links">'+(offer?'<a class="primary" href="'+offer+'" target="_blank" rel="noopener noreferrer">Vedi offerta ↗</a>':'')+(flyer?'<a href="'+flyer+'" target="_blank" rel="noopener noreferrer">Volantino ufficiale ↗</a>':'')+'</div></div></article>'
+ }).join('');
+ const stores=Array.isArray(data.nearest_stores)?data.nearest_stores:[];
+ if(stores.length){$('groceryStores').classList.remove('hidden');$('groceryStores').innerHTML='<h3 style="font-size:13px;margin:20px 0 9px">Punti vendita più vicini per insegna</h3><div class="offer-stores">'+stores.slice(0,9).map(s=>'<div class="near-store"><b>'+String(s.store||s.name||'Negozio').replace(/[&<>]/g,'')+(Number.isFinite(Number(s.distance_km))?' · '+Number(s.distance_km).toLocaleString('it-IT',{maximumFractionDigits:1})+' km':'')+'</b>'+String(s.address||'Indirizzo non disponibile').replace(/[&<>]/g,'')+(s.opening_hours?'<br>'+String(s.opening_hours).replace(/[&<>]/g,''):'')+'</div>').join('')+'</div>'}else $('groceryStores').classList.add('hidden');
+}
+async function searchGroceries(){
+ const query=$('groceryQuery').value.trim(),city=$('groceryCity').value.trim(),maxRaw=$('groceryMax').value.trim(),sort=$('grocerySort').value;
+ if(!query){groceryMessage('Scrivi il prodotto che vuoi cercare.');$('groceryQuery').focus();return}
+ if(maxRaw!==''&&(!Number.isFinite(Number(maxRaw))||Number(maxRaw)<0)){groceryMessage('Inserisci un prezzo massimo valido.');return}
+ if(sort==='nearest'&&!city&&!groceryState.coords){groceryMessage('Per ordinare per distanza, inserisci un comune oppure usa la tua posizione.');return}
+ const params=new URLSearchParams({query,limit:'12',page:String(groceryState.page),radius_km:$('groceryRadius').value,sort:sort==='nearest'&&!city&&!groceryState.coords?'price':sort,discounted_only:$('groceryDiscount').value});
+ if(city)params.set('city',city);
+ if(groceryState.coords){params.set('latitude',String(groceryState.coords.latitude));params.set('longitude',String(groceryState.coords.longitude))}
+ if(maxRaw!=='')params.set('max_price_eur',String(Number(maxRaw)));
+ const store=$('groceryStore').value.trim();if(store)params.set('stores',store);
+ $('grocerySearch').disabled=true;$('grocerySearch').textContent='Ricerca…';$('groceryResults').innerHTML='';$('groceryStores').classList.add('hidden');$('grocerySummary').classList.add('hidden');$('groceryPagination').classList.add('hidden');groceryMessage('Sto consultando i volantini attivi. Attendi qualche secondo…');
+ try{
+  const response=await fetch('https://www.prezzinvista.it/api/v1/offers?'+params.toString(),{method:'GET',headers:{Accept:'application/json'},cache:'no-store',signal:AbortSignal.timeout(14000)});
+  let data;try{data=await response.json()}catch{throw new Error('La fonte ha restituito una risposta non leggibile. Riprova tra poco.')}
+  if(!response.ok){const msg=data?.error?.message|| (response.status===429?'Troppe ricerche in poco tempo. Attendi un minuto.':'La fonte non è momentaneamente disponibile (HTTP '+response.status+').');throw new Error(msg)}
+  if(!Array.isArray(data.offers))throw new Error('La risposta della fonte non contiene un elenco di offerte valido.');
+  groceryState.pages=Math.max(1,Number(data.pages)||1);groceryState.lastQuery=query;renderGroceryOffers(data);
+  groceryMessage('Ricerca completata. '+(data.city?'Zona: '+data.city+' · ':'')+'Fonte: Prezzi in Vista. I prezzi sono quelli indicati nei volantini e vanno verificati in negozio.');
+  $('groceryPagination').classList.toggle('hidden',groceryState.pages<=1);$('groceryPageLabel').textContent='Pagina '+groceryState.page+' di '+groceryState.pages;$('groceryPrev').disabled=groceryState.page<=1;$('groceryNext').disabled=groceryState.page>=groceryState.pages;
+ }catch(error){const msg=error&&error.name==='TimeoutError'?'La ricerca sta impiegando troppo tempo. Controlla la connessione e riprova.':error instanceof TypeError?'Non riesco a raggiungere Prezzi in Vista. Verifica la connessione e riprova.':(error?.message||'Errore temporaneo durante la ricerca.');groceryMessage(msg);$('groceryResults').innerHTML='<div class="offer-empty" style="grid-column:1/-1">'+String(msg).replace(/[&<>]/g,'')+'</div>'}
+ finally{$('grocerySearch').disabled=false;$('grocerySearch').textContent='Cerca offerte'}
+}
+$('grocerySearch').addEventListener('click',()=>{groceryState.page=1;searchGroceries()});
+$('groceryQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();groceryState.page=1;searchGroceries()}});
+$('groceryPrev').addEventListener('click',()=>{if(groceryState.page>1){groceryState.page--;searchGroceries()}});
+$('groceryNext').addEventListener('click',()=>{if(groceryState.page<groceryState.pages){groceryState.page++;searchGroceries()}});
+$('groceryLocation').addEventListener('click',()=>{
+ if(!navigator.geolocation){groceryMessage('La geolocalizzazione non è supportata da questo browser. Puoi inserire il comune manualmente.');return}
+ $('groceryLocation').disabled=true;$('groceryLocation').textContent='Rilevamento…';
+ navigator.geolocation.getCurrentPosition(pos=>{groceryState.coords={latitude:Number(pos.coords.latitude.toFixed(5)),longitude:Number(pos.coords.longitude.toFixed(5))};$('groceryCity').value='';groceryState.page=1;groceryMessage('Posizione acquisita per questa ricerca. Premi “Cerca offerte” per vedere i negozi vicini.');$('groceryLocation').disabled=false;$('groceryLocation').textContent='Posizione acquisita'},err=>{const message=err.code===1?'Hai negato il permesso di posizione. Puoi cercare inserendo il comune.':'Non è stato possibile rilevare la posizione. Inserisci il comune manualmente.';groceryMessage(message);$('groceryLocation').disabled=false;$('groceryLocation').textContent='Usa la mia posizione'},{enableHighAccuracy:false,timeout:9000,maximumAge:60000})
+});
+$('groceryCity').addEventListener('input',()=>{if($('groceryCity').value.trim())groceryState.coords=null});
+
 })();
 </script>
 </body></html>
