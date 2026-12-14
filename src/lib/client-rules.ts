@@ -25,8 +25,8 @@ export function answerWithLocalRules(input: string): LocalRuleAnswer {
     const delayMinutes = delayMatch ? (delayMatch[3] ? Number(delayMatch[3]) : Number(delayMatch[1]) * 60 + Number(delayMatch[2] || 0)) : 0;
     const distance = Number(q.match(/(\d{3,5})\s*km\b/)?.[1] || 0);
     if (!delayMinutes || !distance) return null;
-    const intraEu = /\\b(intra\\s*ue|interno\\s*ue|dentro\\s*(?:l[’']?ue|unione europea)|solo\\s*ue)\\b/.test(q);
-    const extraEu = /\\b(extra\\s*ue|fuori\\s*(?:dall[’']?ue|dall[’']?unione europea)|non\\s*ue)\\b/.test(q);
+    const intraEu = /\b(intra\s*ue|interno\s*ue|dentro\s*(?:l[’']?ue|unione europea)|solo\s*ue)\b/.test(q);
+    const extraEu = /\b(extra\s*ue|fuori\s*(?:dall[’']?ue|dall[’']?unione europea)|non\s*ue)\b/.test(q);
     if (distance > 3500 && !intraEu && !extraEu) return null;
     const amount = distance <= 1500 ? 250 : distance <= 3500 || intraEu ? 400 : 600;
     const eligibleDelay = delayMinutes >= 180;
