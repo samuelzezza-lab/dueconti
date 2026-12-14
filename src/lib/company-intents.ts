@@ -115,7 +115,7 @@ const ISSUES: Record<ProviderSector, Issue[]> = {
     {id:"flight-cancel",label:"cancellazione del volo",aliases:["volo cancellato","cancellazione volo","volo soppresso"]},
     {id:"flight-delay",label:"ritardo all'arrivo",aliases:["volo in ritardo","ritardo volo","arrivo in ritardo"]},
     {id:"flight-overbooking",label:"negato imbarco e overbooking",aliases:["overbooking","imbarco negato","negato imbarco"]},
-    {id:"flight-baggage-lost",label:"bagaglio smarrito",aliases:["bagaglio smarrito","valigia persa","bagaglio non arrivato"]},
+    {id:"flight-baggage-lost",label:"bagaglio smarrito",aliases:["bagaglio smarrito","valigia persa","perso la valigia","smarrito la valigia","bagaglio non arrivato"]},
     {id:"flight-baggage-damage",label:"bagaglio danneggiato",aliases:["bagaglio danneggiato","valigia rotta","valigia danneggiata"]},
     {id:"flight-baggage-delay",label:"consegna bagaglio in ritardo",aliases:["bagaglio in ritardo","valigia in ritardo","bagaglio consegnato tardi"]},
     {id:"flight-connection",label:"coincidenza persa",aliases:["coincidenza persa","scalo perso","connessione persa"]},
@@ -202,7 +202,7 @@ const ISSUES: Record<ProviderSector, Issue[]> = {
     {id:"ins-legal",label:"tutela legale e spese legali",aliases:["tutela legale","spese avvocato assicurazione","polizza legale"]}
   ],
   courier: [
-    {id:"courier-lost",label:"pacco smarrito",aliases:["pacco perso","spedizione smarrita","corriere ha perso pacco"]},
+    {id:"courier-lost",label:"pacco smarrito",aliases:["pacco perso","spedizione smarrita","corriere ha perso pacco","smarrito il pacco","pacco smarrito"]},
     {id:"courier-damage",label:"pacco danneggiato",aliases:["pacco rotto","collo danneggiato","merce rotta consegna"]},
     {id:"courier-delay",label:"consegna in ritardo",aliases:["corriere in ritardo","pacco consegnato tardi","spedizione ferma"]},
     {id:"courier-delivered",label:"consegnato ma non ricevuto",aliases:["risulta consegnato ma non ricevuto","pacco non ricevuto","consegnato a sconosciuto"]},
