@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { bestEffortRateLimit } from "@/lib/rate-limit";
+import { bestEffortRateLimit } from "../../../lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
