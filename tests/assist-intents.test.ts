@@ -13,7 +13,7 @@ describe("Portale Italia intent catalog", () => {
 
   it("contains at least 1,000 distinct natural-language examples", () => {
     const unique = new Set(ASSIST_TRAINING_EXAMPLES.map(item => item.text));
-    expect(ASSIST_TRAINING_EXAMPLES.length).toBeGreaterThanOrEqual(1_000);
+    expect(ASSIST_TRAINING_EXAMPLES.length).toBeGreaterThanOrEqual(20_000);
     expect(unique.size).toBe(ASSIST_TRAINING_EXAMPLES.length);
   });
 
