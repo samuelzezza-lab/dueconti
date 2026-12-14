@@ -1,7 +1,7 @@
-name: Deploy Samuel to Cloudflare (existing fudget)
+name: Deploy Portale Italia to Cloudflare (existing fudget)
 on:
   workflow_run:
-    workflows: ["Operator CI"]
+    workflows: ["Portale Italia CI"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
