@@ -99,7 +99,7 @@ export default function OperatorWorkflows({supabase,workspaceId,userId,active}:{
  const filteredChecks=useMemo(()=>checks.filter(x=>(x.title+" "+x.area+" "+x.notes).toLowerCase().includes(query.toLowerCase())),[checks,query]);
  const filteredReceivables=useMemo(()=>receivables.filter(x=>(x.customer_name+" "+x.invoice_number).toLowerCase().includes(query.toLowerCase())),[receivables,query]);
  const filteredRequests=useMemo(()=>requests.filter(x=>(x.title+" "+x.description).toLowerCase().includes(query.toLowerCase())),[requests,query]);
- const openReceivables=receivables.filter(x=>x.status==="open"||x.status==="disputed");
+ const openReceivables=receivables.filter(x=>x.status==="open");
  const overdue=receivables.filter(x=>x.status==="open"&&x.due_date<today());
  const outstanding=openReceivables.reduce((sum,x)=>sum+Number(x.amount_cents),0);
  const totalQuotes=quotes.length;
