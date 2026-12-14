@@ -132,8 +132,8 @@ export function matchAssistTopic(message: string) {
     // da solo un'azienda: il nome del fornitore deve comparire davvero.
     const companyScore = Math.max(...topic.companyAliases.map(alias => {
       const candidate = normalize(alias);
-      if (normalized.includes(candidate)) return 100 + candidate.trim().split(/\\s+/).length;
-      const tokens = candidate.trim().split(/\\s+/).filter(token => token.length > 2 && !stopWords.has(token));
+      if (normalized.includes(candidate)) return 100 + candidate.trim().split(/\s+/).length;
+      const tokens = candidate.trim().split(/\s+/).filter(token => token.length > 2 && !stopWords.has(token));
       if (tokens.length < 2) return 0;
       const overlap = tokens.filter(token => messageTokens.has(token)).length;
       return overlap >= 2 ? overlap * 12 + (overlap === tokens.length ? 6 : 0) : 0;
