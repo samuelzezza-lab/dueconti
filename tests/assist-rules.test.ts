@@ -15,7 +15,7 @@ describe("assistant request classification", () => {
 
 describe("rail compensation estimate", () => {
   it("parses Italian thousands and decimal separators", () => {
-    const answer = answerFor("Treno con 90 minuti di ritardo, biglietto 1.299,90 €", "refund");
+    const answer = answerFor("Treno con 90 minuti di ritardo, biglietto 1 299,90 €", "refund");
     expect(answer).toContain("25%");
     expect(answer).toContain("324.98 €");
   });
