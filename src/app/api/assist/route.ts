@@ -93,7 +93,7 @@ function searchQueries(q:string,kind:string,providerName?:string){
   }
   if(kind==="refund"){
     const s=q.toLowerCase();
-    const official=/(treno|trenitalia|italo)/.test(s)?"site:trenitalia.com OR site:italotreno.it":
+    const official=/(treno|trenitalia|italo)/.test(s)?"site:trenitalia.com OR site:italotreno.com":
       /(volo|aereo|ryanair|easyjet|ita airways)/.test(s)?"site:europa.eu OR site:enac.gov.it":
       /(luce|gas|bollett|energia)/.test(s)?"site:arera.it":
       /(banca|carta|bonifico|pagamento)/.test(s)?"site:bancaditalia.it":"";
