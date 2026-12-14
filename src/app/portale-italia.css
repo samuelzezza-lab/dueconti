@@ -250,3 +250,43 @@
 .pi-app .pi-offer-size,
 .pi-app .pi-offer-body>a,
 .pi-app .pi-footer-bottom{font-size:11px}
+
+/* Assistente prenotazioni: interfaccia conversazionale accessibile e responsive. */
+.pi-app .pi-appointment-chat{max-width:820px;margin:22px auto 0;overflow:hidden;border:1px solid #dfe7f1;border-radius:18px;background:#fff;box-shadow:0 16px 42px #17365b0b}
+.pi-app .pi-appointment-chat-head{display:flex;align-items:center;gap:12px;padding:17px 20px;border-bottom:1px solid #e8edf4;background:#f8faff}
+.pi-app .pi-appointment-avatar{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:#205fd0;color:#fff;font:800 13px Manrope}
+.pi-app .pi-appointment-chat-head>div{display:grid;gap:3px;min-width:0}
+.pi-app .pi-appointment-chat-head>div b{font-size:14px;color:#142d49}
+.pi-app .pi-appointment-chat-head>div small{font-size:12px;color:#4b5e74}
+.pi-app .pi-appointment-online{display:flex;align-items:center;gap:6px;margin-left:auto;color:#285d42;font-size:11px;font-weight:800}
+.pi-app .pi-appointment-online i{width:7px;height:7px;border-radius:50%;background:#20a36b}
+.pi-app .pi-appointment-messages{display:grid;gap:12px;padding:20px;background:#fbfcfe}
+.pi-app .pi-appointment-bubble{max-width:min(100%,620px);padding:14px 16px;border:1px solid #e2e9f2;border-radius:14px;background:#fff;color:#111}
+.pi-app .pi-appointment-bubble b{display:block;color:#142d49;font-size:14px}
+.pi-app .pi-appointment-bubble p{margin:6px 0 0;color:#26384d;font-size:13px;line-height:1.65}
+.pi-app .pi-appointment-bubble span{display:block;margin-top:4px;color:#31465f;font-size:12px}
+.pi-app .pi-appointment-bubble.pi-appointment-user{justify-self:end;max-width:85%;background:#eaf2ff;border-color:#cdddf6}
+.pi-app .pi-appointment-bubble.pi-appointment-user b{overflow-wrap:anywhere}
+.pi-app .pi-appointment-loading{display:flex;align-items:center;gap:9px;color:#1b3655;font-size:13px}
+.pi-app .pi-appointment-loading span{width:9px;height:9px;margin:0;border-radius:50%;background:#2868d6;animation:pi-appointment-pulse 1s ease-in-out infinite}
+@keyframes pi-appointment-pulse{50%{opacity:.25;transform:scale(.75)}}
+.pi-app .pi-appointment-form{display:grid;grid-template-columns:1.3fr 1fr auto;align-items:end;gap:12px;padding:18px 20px;border-top:1px solid #e8edf4}
+.pi-app .pi-appointment-form label{display:grid;gap:7px;color:#142d49;font-size:12px;font-weight:800}
+.pi-app .pi-appointment-form input{width:100%;min-width:0;padding:13px 12px;border:1px solid #cfd9e6;border-radius:9px;background:#fff;color:#111;font:500 14px 'DM Sans'}
+.pi-app .pi-appointment-form .pi-button{min-height:44px;white-space:nowrap}
+.pi-app .pi-appointment-privacy{grid-column:1/-1;margin:0;color:#26384d;font-size:11px;line-height:1.55}
+.pi-app .pi-appointment-found{max-width:820px;margin:18px auto 0;padding:22px;border:1px solid #dfe7f1;border-radius:16px;background:#fff}
+.pi-app .pi-appointment-found h2{margin:7px 0;color:#142d49;font:800 21px Manrope}
+.pi-app .pi-appointment-found>p{margin:0 0 15px;color:#26384d;font-size:13px;line-height:1.65}
+.pi-app .pi-appointment-limit{margin-top:16px;padding:14px 15px;border:1px solid #ead9ae;border-radius:11px;background:#fffaf0}
+.pi-app .pi-appointment-limit b{color:#5d471b;font-size:13px}
+.pi-app .pi-appointment-limit p{margin:5px 0 0;color:#3e3421;font-size:12px;line-height:1.65}
+@media(max-width:768px){
+ .pi-app .pi-appointment-chat-head{padding:14px}
+ .pi-app .pi-appointment-messages{padding:14px}
+ .pi-app .pi-appointment-form{grid-template-columns:1fr;padding:14px}
+ .pi-app .pi-appointment-form .pi-button{width:100%;white-space:normal}
+ .pi-app .pi-appointment-privacy{grid-column:auto}
+ .pi-app .pi-appointment-found{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){.pi-app .pi-appointment-loading span{animation:none}}
