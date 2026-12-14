@@ -1,6 +1,9 @@
 import { parseCurrencyAmount } from "./italian-number";
+import { matchAssistTopic } from "./assist-intents";
 
 function classify(q: string) {
+  const matchedTopic = matchAssistTopic(q);
+  if (matchedTopic) return matchedTopic.kind;
   const s = q.toLowerCase();
   if (/appuntament|prenot|visita|disponibil|medic|dentist|odontoiatr|struttur|centro|\bcup\b|\basl\b|ricett|cardiolog|dermatolog|oculist|ortoped|ginecolog|neurolog|pediatr|oncolog|radiolog|ecograf|mammograf|risonanz|tomograf|\btac\b|fisioterap|psicolog|psichiatr|otorinolaring|urolog|endocrinolog|gastroenterolog|reumatolog|ematolog|allergolog|preliev|analisi del sangue|esame del sangue|vaccin|medico di base|medico di famiglia/.test(s)) return "appointment";
   if (/rimbor|ritard|cancell|disserv|reclam|indennizz|bollett|addebito|pacco smarrit/.test(s)) return "refund";
