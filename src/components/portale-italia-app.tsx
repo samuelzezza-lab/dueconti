@@ -6,6 +6,7 @@ import { parseEuroAmount } from "@/lib/parse-euro-amount";
 import { normalizeNearbyStores, type NearbyStore } from "@/lib/nearby-stores";
 import { isTrustedOfferUrl, safeOfferImageUrl } from "@/lib/safe-offer-urls";
 import { readJsonResponse } from "@/lib/read-json-response";
+import { normalizeEngineEvents, type EngineEvent } from "@/lib/engine-events";
 
 type Section = "home" | "rimborsi" | "appuntamenti" | "monitor" | "spesa";
 type Offer = { name: string; brand?: string; price_eur: number; previous_price_eur?: number; discount_percent?: number; size?: string; unit_price_eur?: number; unit_price_per?: string; store: string; conditions?: string; valid_until?: string; distance_km?: number; availability?: string; url: string; official_flyer_url?: string; image_url?: string };
@@ -23,7 +24,6 @@ const fmtDate=(s?:string)=>{if(!s)return "";const date=new Date(/^\d{4}-\d{2}-\d
 function Brand({onClick}:{onClick?:()=>void}){return <a className="pi-brand" href="#inizio" onClick={event=>{event.preventDefault();onClick?.();}} aria-label="Portale Italia home"><span className="pi-brand-mark"><span>PI</span><i/></span><span><b>portale<span>italia</span></b><small>STRUMENTI GRATUITI, PER TUTTI</small></span></a>}
 
 function PriceMonitor(){
-  type EngineEvent={id:string;title:string;message:string;payload:Record<string,unknown>;created_at:string;read_at:string|null};
   type PersistentWatch={id:string;token:string;query:string;city:string;target:number;status:string;events:EngineEvent[];lastCheckedAt?:string;pushEnabled?:boolean};
   const ENGINE_URL="https://eivmktaoxyynjhhwmeri.supabase.co";
   const ENGINE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpdm1rdGFveHl5bmpoaHdtZXJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NTY5MzAsImV4cCI6MjA5NDQzMjkzMH0.XHBMsPMBJgtKU14kbS0tYqWUCTULZrVy69NG0T_MWMw";
@@ -54,7 +54,7 @@ function PriceMonitor(){
       callEngine({action:"events",access_token:w.token}),
       callEngine({action:"push_status",access_token:w.token}).catch(()=>({enabled:false}))
     ]);
-    const incoming=(Array.isArray(data.events)?data.events:[]) as EngineEvent[];
+    const incoming=normalizeEngineEvents(data.events);
     if(notify&&!w.pushEnabled&&"Notification" in window&&Notification.permission==="granted"){
       const known=new Set(knownEvents);
       for(const event of incoming){if(!known.has(event.id))new Notification("Portale Italia · "+event.title,{body:event.message});}
@@ -68,7 +68,7 @@ function PriceMonitor(){
       const raw=localStorage.getItem(STORAGE_KEY);
       const saved=raw?JSON.parse(raw):[];
       if(Array.isArray(saved)){
-        const valid=saved.filter((w:any)=>w&&typeof w.token==="string"&&w.token.length===64&&typeof w.query==="string").slice(0,20) as PersistentWatch[];
+        const valid=saved.filter((w:any)=>w&&typeof w.id==="string"&&w.id.length<=128&&typeof w.token==="string"&&/^[a-f0-9]{64}$/i.test(w.token)&&typeof w.query==="string"&&w.query.trim().length>0&&w.query.length<=80&&typeof w.city==="string"&&w.city.length<=60&&Number.isFinite(w.target)&&w.target>0&&["active","paused","completed","expired"].includes(w.status)).slice(0,20).map((w:any)=>({...w,events:normalizeEngineEvents(w.events),pushEnabled:w.pushEnabled===true})) as PersistentWatch[];
         save(valid);
         void Promise.all(valid.map(w=>refreshOne({...w,events:w.events??[]}).catch(()=>w))).then(next=>{
           const refreshed=new Map(next.map(w=>[w.id,w]));
@@ -117,12 +117,12 @@ function PriceMonitor(){
   }
   async function restore(){
     const candidate=restoreCode.trim();
-    if(candidate.length!==64){setMessage("Il codice deve contenere 64 caratteri.");return;}
+    if(!/^[a-f0-9]{64}$/i.test(candidate)){setMessage("Inserisci un codice di recupero valido di 64 caratteri.");return;}
     setBusy(true);
     try{
       const data=await callEngine({action:"events",access_token:candidate}),m=data.monitor,q=m.query??{};
       const pushStatus=await callEngine({action:"push_status",access_token:candidate}).catch(()=>({enabled:false}));
-      const w:PersistentWatch={id:m.id,token:candidate,query:String(q.product??"Monitoraggio"),city:String(q.city??""),target:Number(q.target_price)||0,status:String(m.status??"active"),events:data.events??[],pushEnabled:!!pushStatus.enabled};
+      const w:PersistentWatch={id:m.id,token:candidate,query:String(q.product??"Monitoraggio"),city:String(q.city??""),target:Number(q.target_price)||0,status:String(m.status??"active"),events:normalizeEngineEvents(data.events),pushEnabled:!!pushStatus.enabled};
       save([w,...watchesRef.current.filter(x=>x.id!==w.id)]);setRestoreCode("");setMessage("Monitoraggio recuperato correttamente.");
     }catch(err){setMessage(err instanceof Error?err.message:"Codice non valido.");}
     finally{setBusy(false);}
