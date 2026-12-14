@@ -179,3 +179,6 @@
 .oa-error{padding:10px 12px;margin:12px 0;background:#fff4f2;border:1px solid #f3d9d5;border-radius:8px;color:#a44c43;font-size:11px}
 .oa-foot{padding-top:13px;border-top:1px solid #edf1f5;color:#8a98a8;font-size:10px;line-height:1.55}
 @media(max-width:760px){.oa-panel{padding:17px 13px}.oa-heading{display:grid}.oa-heading button{width:100%}.oa-row time{font-size:9px}.oa-row b{font-size:11px}}
+
+.ow-edit{min-height:32px;padding:0 10px;border:1px solid #e0e7ef;border-radius:8px;background:#fff;color:#3e6596;font-size:10px;font-weight:750;cursor:pointer}.ow-edit:hover{background:#f2f7ff;border-color:#cdddf5}
+@media(max-width:760px){.ow-row-end .ow-edit{width:100%}}
