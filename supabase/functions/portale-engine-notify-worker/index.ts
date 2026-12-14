@@ -58,6 +58,9 @@ Deno.serve(async req=>{
     sent++;
    }catch(error){
     const statusCode=Number((error as {statusCode?:number;status?:number})?.statusCode??(error as {status?:number})?.status??0);
+    const errorName=error instanceof Error?error.name:"unknown";
+    const safeDetail=String(error).replace(/https?:\\/\\/[^\\s]+/g,"[push-endpoint]").slice(0,140);
+    console.warn("web_push_delivery_failed",{statusCode,errorName,detail:safeDetail});
     const attempts=delivery.attempts+1;
     if(statusCode===404||statusCode===410){
      await db.from("pi_engine_push_deliveries").update({status:"failed",attempts,error_code:"subscription_expired",updated_at:new Date().toISOString()}).eq("id",delivery.id);
@@ -68,7 +71,7 @@ Deno.serve(async req=>{
      failed++;
     }else{
      const delayMinutes=Math.min(60,2**attempts*2);
-     await db.from("pi_engine_push_deliveries").update({status:"queued",attempts,next_attempt_at:new Date(Date.now()+delayMinutes*60000).toISOString(),error_code:statusCode?"push_http_"+statusCode:"push_network_error",updated_at:new Date().toISOString()}).eq("id",delivery.id);
+     await db.from("pi_engine_push_deliveries").update({status:"queued",attempts,next_attempt_at:new Date(Date.now()+delayMinutes*60000).toISOString(),error_code:statusCode?"push_http_"+statusCode:"push_network_"+errorName.toLowerCase().replace(/[^a-z0-9]+/g,"_"),updated_at:new Date().toISOString()}).eq("id",delivery.id);
      retried++;
     }
    }
