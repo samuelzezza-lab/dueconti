@@ -8,7 +8,7 @@ type Message = { role: "user" | "assistant"; text: string; results?: SearchResul
 const suggestions = ["Trova offerte per un volo Roma–Londra a gennaio", "Cerca come prenotare una visita cardiologica a Torino", "Il mio treno è arrivato con 90 minuti di ritardo: cosa mi spetta?", "Trova il canale reclami ufficiale di Enel Energia"];
 
 export default function Rimborso24Assistant() {
-  const [messages, setMessages] = useState<Message[]>([{ role: "assistant", text: "Ciao! Sono l’assistente operativo di Rimborso24. Posso cercare offerte e pagine ufficiali per appuntamenti, aiutarti con reclami e calcoli. Scrivi cosa ti serve: cercherò sul web e ti mostrerò i collegamenti verificabili." }]);
+  const [messages, setMessages] = useState<Message[]>([{ role: "assistant", text: "Ciao! Sono l’assistente di Portale Italia. Posso cercare offerte e pagine ufficiali per appuntamenti, aiutarti con reclami e calcoli. Scrivi cosa ti serve: cercherò sul web e ti mostrerò i collegamenti verificabili." }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -31,9 +31,9 @@ export default function Rimborso24Assistant() {
   function submit(e: FormEvent) { e.preventDefault(); void send(input); }
 
   return <section className="r24-assistant" id="assistente">
-    <div className="r24-assistant-head"><div><div className="r24-kicker">ASSISTENTE OPERATIVO · SEMPRE DISPONIBILE</div><h2>Chiedi a Rimborso24</h2><p>Ricerca web pubblica, regole strutturate e calcoli trasparenti. Nessun prezzo o appuntamento inventato.</p></div><span className="r24-live"><i/> ONLINE</span></div>
+    <div className="r24-assistant-head"><div><div className="r24-kicker">ASSISTENTE DI RICERCA · SU RICHIESTA</div><h2>Chiedi a Portale Italia</h2><p>Ricerca web pubblica, regole strutturate e calcoli trasparenti. Nessun prezzo o appuntamento inventato.</p></div><span className="r24-live"><i/> RICERCA SU RICHIESTA</span></div>
     <div className="r24-chat" aria-live="polite">
-      {messages.map((m, i) => <article key={i} className={"r24-message " + m.role}><div className="r24-message-role">{m.role === "user" ? "TU" : "RIMBORSO24"}</div><p>{m.text}</p>
+      {messages.map((m, i) => <article key={i} className={"r24-message " + m.role}><div className="r24-message-role">{m.role === "user" ? "TU" : "PORTALE ITALIA"}</div><p>{m.text}</p>
         {m.results?.length ? <div className="r24-results"><b>Risultati trovati sul web</b>{m.results.map((r, n) => <a key={r.url + n} href={r.url} target="_blank" rel="noopener noreferrer"><strong>{r.title}</strong><span>{r.snippet}</span><small>{new URL(r.url).hostname} ↗</small></a>)}</div> : null}
         {m.note ? <p className="r24-search-note">{m.note}</p> : null}
         {m.limitation ? <small className="r24-limitation">{m.limitation}</small> : null}
