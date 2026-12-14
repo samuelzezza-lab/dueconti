@@ -157,12 +157,12 @@ create policy "admins can update memberships" on public.operator_memberships for
 create policy "admins can remove memberships" on public.operator_memberships for delete to authenticated using (private.operator_can_manage(workspace_id) and role <> 'owner');
 
 create policy "members can read knowledge" on public.operator_knowledge_sources for select to authenticated using (private.operator_is_member(workspace_id));
-create policy "operators can add knowledge" on public.operator_knowledge_sources for insert to authenticated with check (private.operator_can_operate(workspace_id) and created_by = (select auth.uid()));
+create policy "operators can add knowledge" on public.operator_knowledge_sources for insert to authenticated with check (private.operator_can_operate(workspace_id) and created_by = (select auth.uid()) and trust_level = 'unverified' and status = 'draft');
 create policy "admins can update knowledge" on public.operator_knowledge_sources for update to authenticated using (private.operator_can_manage(workspace_id)) with check (private.operator_can_manage(workspace_id));
 create policy "admins can delete knowledge" on public.operator_knowledge_sources for delete to authenticated using (private.operator_can_manage(workspace_id));
 
 create policy "members can read tasks" on public.operator_tasks for select to authenticated using (private.operator_is_member(workspace_id));
-create policy "operators can create tasks" on public.operator_tasks for insert to authenticated with check (private.operator_can_operate(workspace_id) and created_by = (select auth.uid()));
+create policy "operators can create tasks" on public.operator_tasks for insert to authenticated with check (private.operator_can_operate(workspace_id) and created_by = (select auth.uid()) and status = 'queued');
 create policy "operators can update tasks" on public.operator_tasks for update to authenticated using (private.operator_can_operate(operator_tasks.workspace_id)) with check (private.operator_can_operate(operator_tasks.workspace_id));
 
 create policy "members can read approvals" on public.operator_approvals for select to authenticated using (private.operator_is_member(workspace_id));
