@@ -91,3 +91,31 @@
   color: #111111 !important;
   opacity: 1 !important;
 }
+
+
+/* Mantieni gli accenti del brand e il contrasto sulle superfici blu. */
+.pi-app .pi-brand b span,
+.pi-app .pi-feature-icon,
+.pi-app .pi-eyebrow > span,
+.pi-app .pi-trust-line span:first-child,
+.pi-app .pi-watch-item span.pi-price-hit { color: inherit !important; }
+.pi-app .pi-brand b span { color: #2b68d4 !important; }
+.pi-app .pi-feature-icon { color: var(--pi-feature-icon-color, #2463d5) !important; }
+.pi-app .feature-blue .pi-feature-icon { color: #2868d6 !important; }
+.pi-app .feature-purple .pi-feature-icon { color: #7955c9 !important; }
+.pi-app .feature-orange .pi-feature-icon { color: #ce812c !important; }
+.pi-app .feature-green .pi-feature-icon { color: #19986d !important; }
+.pi-app .pi-eyebrow > span { background: #32c79a; }
+.pi-app .pi-trust-line span:first-child { color: #087647 !important; }
+.pi-app .pi-watch-item span.pi-price-hit { color: #087647 !important; }
+.pi-app .pi-visual-card,
+.pi-app .pi-visual-card :where(span,b,i) { color: #ffffff !important; }
+.pi-app .pi-visual-card .pi-visual-top i { color: #9cf2d5 !important; }
+.pi-app .pi-visual-card .pi-visual-big b { color: #a7d7ff !important; }
+.pi-app .pi-visual-card .pi-visual-foot { color: #c6d9f2 !important; }
+.pi-app .pi-visual-card .pi-visual-foot b { color: #ffffff !important; }
+.pi-app .pi-button-primary,
+.pi-app .pi-button-primary :where(span) { color: #ffffff !important; }
+.pi-app .pi-free-stamp b { color: #2363d5 !important; }
+.pi-app .pi-float-card b { color: #17966e !important; }
+.pi-app .pi-float-card.float-b b { color: #2463d4 !important; }
