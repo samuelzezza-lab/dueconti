@@ -27,6 +27,8 @@ function PriceMonitor(){
   const [watches,setWatches]=useState<Watch[]>([]);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
+  const [refreshing,setRefreshing]=useState(false);
+  const [refreshMessage,setRefreshMessage]=useState("");
   const [permission,setPermission]=useState<NotificationPermission|"unsupported">("unsupported");
   const [hydrated,setHydrated]=useState(false);
 
@@ -73,6 +75,15 @@ function PriceMonitor(){
     const id=window.setInterval(()=>{watches.forEach(w=>{void checkWatch(w,true).catch(()=>{});});},10*60*1000);
     return ()=>window.clearInterval(id);
   },[watches]);
+  async function refreshAll(){
+    if(refreshing||!watches.length)return;
+    setRefreshing(true);setRefreshMessage("");
+    try{
+      const prices=await Promise.all(watches.map(w=>checkWatch(w,true).catch(()=>null)));
+      const found=prices.filter(price=>price!==null).length;
+      setRefreshMessage(found?"Controllati "+found+" monitoraggi: trovate offerte verificabili.":"Controllo completato: nessuna offerta verificabile trovata.");
+    }finally{setRefreshing(false);}
+  }
   async function enableNotifications(){
     if(!("Notification" in window)){setMessage("Questo browser non supporta le notifiche.");return;}
     const p=await Notification.requestPermission();setPermission(p);
@@ -93,7 +104,7 @@ function PriceMonitor(){
       <button className="pi-notify-toggle" onClick={enableNotifications}><span>◉</span> {permission==="granted"?"Notifiche attive su questo dispositivo":"Attiva le notifiche"}</button>
     </div>
     <div className="pi-panel pi-watch-list">
-      <div className="pi-panel-top"><div><div className="pi-panel-eyebrow">I TUOI MONITORAGGI</div><h2>Prezzi che stai seguendo</h2></div><span className="pi-count">{watches.length}</span></div>
+      <div className="pi-panel-top"><div><div className="pi-panel-eyebrow">I TUOI MONITORAGGI</div><h2>Prezzi che stai seguendo</h2></div><div className="pi-watch-tools"><button className="pi-refresh-button" onClick={refreshAll} disabled={refreshing||watches.length===0}>{refreshing?"Controllo…":"Controlla ora"}</button><span className="pi-count">{watches.length}</span></div></div>{refreshMessage&&<div className="pi-inline-message">{refreshMessage}</div>}
       {watches.length===0?<div className="pi-empty"><span>⌁</span><b>Ancora nessun prodotto</b><p>Il tuo primo monitoraggio comparirà qui.</p></div>:<div className="pi-watch-items">{watches.map(w=><article className="pi-watch-item" key={w.id}><div><b>{w.query}</b><small>{w.city||"Tutta Italia"} · Obiettivo {euro(w.target)}</small>{w.lastPrice!==undefined&&<span className={w.lastPrice<=w.target?"pi-price-hit":""}>Ultimo prezzo trovato: {euro(w.lastPrice)}</span>}{w.checkedAt&&<small>Controllato {new Date(w.checkedAt).toLocaleString("it-IT")}</small>}</div><button aria-label={"Elimina "+w.query} onClick={()=>setWatches(old=>old.filter(x=>x.id!==w.id))}>×</button></article>)}</div>}
       <div className="pi-monitor-disclaimer">Nota importante: in questa prima versione i controlli si ripetono ogni 10 minuti mentre la pagina resta aperta. I monitoraggi sono salvati in questo browser. Le notifiche non arrivano se il browser viene chiuso. I volantini non coprono ogni modello o negozio online.</div>
     </div>
