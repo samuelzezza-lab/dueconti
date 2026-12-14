@@ -124,3 +124,7 @@
 .pi-fixed-back{position:fixed;top:92px;left:max(16px,calc((100vw - 1220px)/2));z-index:40;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid #dce5ef;border-radius:10px;background:#fff;color:#111;font:800 12px 'DM Sans',sans-serif;box-shadow:0 6px 20px #163c6512;cursor:pointer}
 .pi-fixed-back:hover{border-color:#9bb8e8;background:#f7faff}
 @media(max-width:700px){.pi-fixed-back{top:78px;left:14px}}
+
+
+/* Etichetta esplicita del canale CUP, distinta dal dominio della fonte. */
+.r24-access-label{display:inline-flex!important;align-self:flex-start;max-width:100%;margin-top:7px;padding:5px 9px;border:1px solid #c9dafa;border-radius:7px;background:#edf4ff;color:#12366b!important;font-size:12px!important;font-weight:700;line-height:1.35;white-space:normal}
