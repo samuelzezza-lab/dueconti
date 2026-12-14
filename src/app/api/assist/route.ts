@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { bestEffortRateLimit } from "../../../lib/rate-limit";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { answerFor, classify } from "../../../lib/assist-rules";
+import { matchAssistTopic } from "../../../lib/assist-intents";
 
 export const dynamic = "force-dynamic";
 
@@ -196,7 +197,8 @@ export async function POST(request: Request) {
     const body = parsed as { message?: unknown };
     const message = typeof body.message === "string" ? body.message.trim().slice(0, 700) : "";
     if (message.length < 3) return NextResponse.json({ error: "Scrivi una richiesta di almeno 3 caratteri." }, { status: 400 });
-    const kind = classify(message);
+    const matchedTopic = matchAssistTopic(message);
+    const kind = matchedTopic?.kind ?? classify(message);
     let answer = answerFor(message, kind);
     const needsAI = kind === "general" || (kind === "refund" && answer.startsWith("Posso aiutarti"));
     const aiAnswerPromise = needsAI ? answerWithWorkersAI(message) : Promise.resolve(null);
@@ -210,7 +212,7 @@ export async function POST(request: Request) {
     }
     const aiAnswer = await aiAnswerPromise;
     if (aiAnswer) answer = aiAnswer;
-    return NextResponse.json({ answer, kind, aiUsed: Boolean(aiAnswer), results, searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ answer, kind, recognizedTopic: matchedTopic ? { id: matchedTopic.id, label: matchedTopic.label } : null, results, aiUsed: Boolean(aiAnswer), searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Non riesco a elaborare la richiesta. Riprova tra poco." }, { status: 500 });
   }
