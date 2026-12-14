@@ -68,7 +68,7 @@ function PriceMonitor(){
     if("Notification" in window)setPermission(Notification.permission);
     setReady(true);
   },[]);
-  useEffect(()=>{if(!ready)return;const id=window.setInterval(()=>{if(document.visibilityState==="visible")void refreshAll(true);},60000);return()=>window.clearInterval(id);},[ready,watches,knownEvents]);
+  useEffect(()=>{if(!ready)return;const id=window.setInterval(()=>{if(document.visibilityState==="visible")void refreshAll(true);},60000);return()=>window.clearInterval(id);},[ready,watches,knownEvents,refreshing]);
   async function refreshAll(notify=false){
     if(refreshing||!watches.length)return;
     setRefreshing(true);
