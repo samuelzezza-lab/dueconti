@@ -34,6 +34,12 @@ jobs:
       - name: Install dependencies
         if: steps.credentials.outputs.available == 'true'
         run: npm install --no-audit --no-fund
+      - name: Verify TypeScript
+        if: steps.credentials.outputs.available == 'true'
+        run: npm run typecheck
+      - name: Run regression tests
+        if: steps.credentials.outputs.available == 'true'
+        run: npm test
       - name: Build isolated Operator Worker
         if: steps.credentials.outputs.available == 'true'
         env:
