@@ -3,14 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Rimborso24Assistant from "@/components/rimborso24-assistant";
 import { parseEuroAmount } from "@/lib/parse-euro-amount";
-import { normalizeNearbyStores, type NearbyStore } from "@/lib/nearby-stores";
 import { isTrustedOfferUrl, safeOfferImageUrl } from "@/lib/safe-offer-urls";
 import { readJsonResponse } from "@/lib/read-json-response";
 import { normalizeEngineEvents, type EngineEvent } from "@/lib/engine-events";
 
 type Section = "home" | "rimborsi" | "appuntamenti" | "monitor" | "spesa";
 type Offer = { name: string; brand?: string; price_eur: number; previous_price_eur?: number; discount_percent?: number; size?: string; unit_price_eur?: number; unit_price_per?: string; store: string; conditions?: string; valid_until?: string; distance_km?: number; availability?: string; url: string; official_flyer_url?: string; image_url?: string };
-type OfferResponse = { query: string; city?: string; total: number; offers: Offer[]; nearest_stores?: NearbyStore[]; distances_from?: "coordinates" | "client_location" | "city_centre"; updated_at?: string; source?: string; note?: string; search_url?: string };
+type OfferResponse = { query: string; city?: string; total: number; offers: Offer[]; updated_at?: string; source?: string; note?: string; search_url?: string };
 const nav: {id:Section; label:string; short:string}[] = [
   {id:"home",label:"Home",short:"Inizio"},
   {id:"rimborsi",label:"Rimborsi",short:"Rimborsi"},
@@ -217,8 +216,6 @@ function GroceryOffers(){
   const [geo,setGeo]=useState<{latitude:number;longitude:number}|null>(null);
   const [locating,setLocating]=useState(false);
   const [data,setData]=useState<OfferResponse|null>(null);
-  const [selectedStoreId,setSelectedStoreId]=useState<string|null>(null);
-  const [showStoreMap,setShowStoreMap]=useState(false);
   const [searchScope,setSearchScope]=useState("");
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
@@ -238,17 +235,10 @@ function GroceryOffers(){
       const d=await readJsonResponse(r);
       if(!r.ok)throw new Error(d.error||"Ricerca non disponibile.");
       const offers:Offer[]=Array.isArray(d.offers)?d.offers.filter((o:unknown)=>!!o&&typeof o==="object"&&typeof (o as Offer).name==="string"&&Number.isFinite((o as Offer).price_eur)&&isTrustedOfferUrl((o as Offer).url)&&(o as Offer).price_eur>=0&&typeof (o as Offer).store==="string"&&(o as Offer).store.trim().length>0).map((offer:Offer)=>({...offer,image_url:safeOfferImageUrl(offer.image_url),previous_price_eur:typeof offer.previous_price_eur==="number"&&Number.isFinite(offer.previous_price_eur)&&offer.previous_price_eur>=0?offer.previous_price_eur:undefined,unit_price_eur:typeof offer.unit_price_eur==="number"&&Number.isFinite(offer.unit_price_eur)&&offer.unit_price_eur>=0?offer.unit_price_eur:undefined,distance_km:typeof offer.distance_km==="number"&&Number.isFinite(offer.distance_km)&&offer.distance_km>=0?offer.distance_km:undefined})):[];
-      const nearestStores=normalizeNearbyStores(d.nearest_stores);
-      setSelectedStoreId(nearestStores[0]?.id??null);
-      setShowStoreMap(false);
-      setData({query:typeof d.query==="string"?d.query:query.trim(),city:typeof d.city==="string"?d.city:undefined,total:Number.isFinite(d.total)?d.total:offers.length,offers,nearest_stores:nearestStores,distances_from:["coordinates","client_location","city_centre"].includes(d.distances_from)?d.distances_from:undefined,updated_at:typeof d.updated_at==="string"?d.updated_at:undefined,note:typeof d.note==="string"?d.note:undefined,search_url:typeof d.search_url==="string"?d.search_url:undefined} as OfferResponse);
+      setData({query:typeof d.query==="string"?d.query:query.trim(),city:typeof d.city==="string"?d.city:undefined,total:Number.isFinite(d.total)?d.total:offers.length,offers,updated_at:typeof d.updated_at==="string"?d.updated_at:undefined,note:typeof d.note==="string"?d.note:undefined,search_url:typeof d.search_url==="string"?d.search_url:undefined} as OfferResponse);
     }catch(e){setError(e instanceof Error&&e.name==="TimeoutError"?"La ricerca sta impiegando troppo tempo. Riprova tra poco.":e instanceof Error?e.message:"Errore durante la ricerca.");}
     finally{setBusy(false);}
   }
-  const selectedStore=data?.nearest_stores?.find(store=>store.id===selectedStoreId)??data?.nearest_stores?.[0]??null;
-  const storeMapUrl=selectedStore?(()=>{const lat=selectedStore.latitude,lon=selectedStore.longitude;const bbox=[lon-0.012,lat-0.009,lon+0.012,lat+0.009].map(value=>value.toFixed(5)).join("%2C");return "https://www.openstreetmap.org/export/embed.html?bbox="+bbox+"&layer=mapnik&marker="+lat.toFixed(5)+"%2C"+lon.toFixed(5);})():"";
-  const selectedStoreLink=selectedStore?"https://www.openstreetmap.org/?mlat="+selectedStore.latitude+"&mlon="+selectedStore.longitude+"#map=16/"+selectedStore.latitude+"/"+selectedStore.longitude:"#";
-  const storeDistanceNote=data?.distances_from==="city_centre"?"Le distanze sono misurate dal centro di "+(data.city||city||"la città selezionata")+".":data?.distances_from==="coordinates"||data?.distances_from==="client_location"?"Le distanze sono misurate dalla posizione condivisa per questa ricerca.":"Indirizzi e distanze sono quelli comunicati dalla fonte.";
   return <div className="pi-grocery">
     <div className="pi-panel pi-search-panel"><div className="pi-panel-eyebrow">PREZZI IN VISTA · DATI AGGIORNATI DAI VOLANTINI</div><h2>Confronta le offerte vicino a te.</h2><p>Cerca un prodotto e confronta le offerte dei volantini italiani, con negozio, prezzo e scadenza.</p>
       <form className="pi-offer-form" onSubmit={search}><label className="pi-search-field"><span>Che cosa cerchi?</span><input value={query} onChange={e=>{setQuery(e.target.value);setData(null);setSearchScope("");setError("");}} placeholder="Es. caffè, detersivo, pasta, TV…" /></label><label><span>La tua città</span><input value={city} onChange={e=>{setCity(e.target.value);setData(null);setSearchScope("");setError("");if(e.target.value.trim()){setGeo(null);setSort("relevance");}}} placeholder="Es. Roma"/></label><label><span>Ordina per</span><select value={sort} onChange={e=>{setSort(e.target.value);setData(null);setSearchScope("");setError("");}}><option value="relevance">Più pertinenti</option><option value="price">Prezzo più basso</option><option value="unit_price">Prezzo al kg/litro</option><option value="discount">Sconto maggiore</option>{geo&&<option value="nearest">Più vicino</option>}</select></label><button className="pi-button pi-button-primary" disabled={busy}>{busy?"Cerco…":"Cerca offerte →"}</button></form>
