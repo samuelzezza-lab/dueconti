@@ -16,6 +16,8 @@ describe("CSV import helpers", () => {
     expect(parseCsvMoney("1234,56")).toBe(123456);
     expect(parseCsvMoney("1,234.56")).toBe(123456);
     expect(parseCsvMoney("1250.00")).toBe(125000);
+    expect(parseCsvMoney("1.234")).toBe(123400);
+    expect(parseCsvMoney("1.234.567")).toBe(123456700);
     expect(parseCsvMoney("non valido")).toBe(0);
   });
 
