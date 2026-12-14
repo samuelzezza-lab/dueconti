@@ -23,28 +23,42 @@ Deno.serve(async req=>{
    try{
     const q=monitor.query??{},product=String(q.product??"").trim().slice(0,80),city=String(q.city??"").trim().slice(0,60),target=Number(q.target_price);
     if(product.length<2||!Number.isFinite(target)||target<=0)throw new Error("invalid_monitor_query");
-    const params=new URLSearchParams({query:product,limit:"10",sort:"price"});if(city)params.set("city",city);
+    const params=new URLSearchParams({query:product,limit:"25",sort:"relevance"});if(city)params.set("city",city);
     const endpoint=new URL(source.base_url);endpoint.search=params.toString();if(endpoint.hostname!=="www.prezzinvista.it"||endpoint.protocol!=="https:")throw new Error("source_host_not_allowed");
     const response=await fetch(endpoint.toString(),{headers:{Accept:"application/json","User-Agent":"PortaleItalia/1.0 (+https://prezzospesa.it)"},signal:AbortSignal.timeout(12000)});
     if(!response.ok)throw new Error("offers_http_"+response.status);
     const body=await response.json(),offers=Array.isArray(body?.offers)?body.offers:[];fetched=offers.length;
-    const normalize=(value:string)=>value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-    const requestedTokens=normalize(product).split(/\s+/).filter((part:string)=>part.length>=2);
-    for(const offer of offers.slice(0,10)){
+    const normalize=(value:string)=>value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
+    const normalizedQuery=normalize(product),requestedTokens=normalizedQuery.split(" ").filter((part:string)=>part.length>=2);
+    const rankedOffers=offers.map((offer:any,index:number)=>{
+     const name=typeof offer?.name==="string"?offer.name.trim().slice(0,180):"",normalizedName=normalize(name),words=normalizedName.split(" ");
+     const positions=requestedTokens.map((part:string)=>words.indexOf(part));
+     if(!name||!requestedTokens.length||positions.some((position:number)=>position<0)||(positions[0]??99)>1)return {offer,index,score:0};
+     const first=positions[0]??99,spread=Math.max(...positions)-Math.min(...positions);
+     const score=normalizedName===normalizedQuery?1200:normalizedName.startsWith(normalizedQuery)?1000:normalizedName.includes(normalizedQuery)?900-first:600-first*20-spread*5;
+     return {offer,index,score};
+    }).filter((item:any)=>item.score>0).sort((a:any,b:any)=>b.score-a.score||a.index-b.index);
+    for(const ranked of rankedOffers.slice(0,10)){
+     const offer=ranked.offer;
      const name=typeof offer?.name==="string"?offer.name.trim().slice(0,180):"",price=Number(offer?.price_eur),href=typeof offer?.url==="string"?offer.url:"";
      let parsed:URL;try{parsed=new URL(href);}catch{continue;}if(!name||!Number.isFinite(price)||price<=0||parsed.protocol!=="https:")continue;
-     const normalizedName=normalize(name),matched=requestedTokens.filter((part:string)=>normalizedName.includes(part)).length;
-     const matchRatio=requestedTokens.length?matched/requestedTokens.length:0;
-     const minimumRatio=requestedTokens.length===1?1:requestedTokens.length<=3?0.67:0.75;
-     if(matchRatio<minimumRatio)continue;
      const validUntil=typeof offer.valid_until==="string"&&!Number.isNaN(Date.parse(offer.valid_until))?new Date(offer.valid_until).toISOString():null;if(validUntil&&Date.parse(validUntil)<Date.now())continue;
      const payload={name,price_eur:price,previous_price_eur:Number.isFinite(Number(offer.previous_price_eur))?Number(offer.previous_price_eur):null,discount_percent:Number.isFinite(Number(offer.discount_percent))?Number(offer.discount_percent):null,store:String(offer.store??"").slice(0,120),city,valid_until:validUntil,size:offer.size??null,unit_price_eur:offer.unit_price_eur??null,unit_price_per:offer.unit_price_per??null,conditions:offer.conditions??null,official_flyer_url:offer.official_flyer_url??null};
      const checksum=await sha(JSON.stringify({href,price,validUntil,payload})),externalKey=await sha(href);
-     const {data:obs,error:obsError}=await db.from("pi_engine_observations").insert({source_id:source.id,observation_type:"offer",external_key:externalKey,title:name,payload,source_url:href,observed_at:new Date().toISOString(),valid_until:validUntil,verification_status:"verified",checksum}).select("id").maybeSingle();
-     if(obsError)throw obsError;if(obs?.id){inserted++;
+     const observationRow={source_id:source.id,observation_type:"offer",external_key:externalKey,title:name,payload,source_url:href,observed_at:new Date().toISOString(),valid_until:validUntil,verification_status:"verified",checksum};
+     const {data:obs,error:obsError}=await db.from("pi_engine_observations").upsert(observationRow,{onConflict:"source_id,external_key,checksum",ignoreDuplicates:true}).select("id").maybeSingle();
+     if(obsError)throw obsError;
+     let observationId=obs?.id??null;
+     if(!observationId){
+      const {data:existingObservation,error:existingObservationError}=await db.from("pi_engine_observations").select("id").eq("source_id",source.id).eq("external_key",externalKey).eq("checksum",checksum).maybeSingle();
+      if(existingObservationError)throw existingObservationError;
+      observationId=existingObservation?.id??null;
+     }
+     if(observationId){if(obs?.id)inserted++;
       if(price<=target){
        const eventKey=await sha(externalKey+":"+price+":"+(validUntil??""));
-       const {data:event,error:eventError}=await db.from("pi_engine_events").insert({monitor_id:monitor.id,observation_id:obs.id,event_key:eventKey,title:"Prezzo obiettivo raggiunto",message:name+" è disponibile a "+new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(price)+(city?" a "+city:"")+".",payload:{price_eur:price,target_price:target,store:payload.store,url:href,valid_until:validUntil,source:"Prezzi in Vista"}}).select("id").maybeSingle();
+       const eventRow={monitor_id:monitor.id,observation_id:observationId,event_key:eventKey,title:"Prezzo obiettivo raggiunto",message:name+" è disponibile a "+new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(price)+(city?" a "+city:"")+".",payload:{price_eur:price,target_price:target,store:payload.store,url:href,valid_until:validUntil,source:"Prezzi in Vista"}};
+       const {data:event,error:eventError}=await db.from("pi_engine_events").upsert(eventRow,{onConflict:"monitor_id,event_key",ignoreDuplicates:true}).select("id").maybeSingle();
        if(eventError)throw eventError;if(event?.id){
         eventCount++;
         await db.from("pi_engine_notifications").upsert({event_id:event.id,channel:"in_app",status:"queued"},{onConflict:"event_id,channel",ignoreDuplicates:true});
