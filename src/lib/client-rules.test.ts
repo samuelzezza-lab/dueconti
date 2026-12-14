@@ -20,6 +20,11 @@ describe("browser-side EU compensation estimates", () => {
     expect(result?.answer).toContain("400 €");
   });
 
+  it("uses the 600 euro band for long extra-EU flights", () => {
+    const result = answerWithLocalRules("Volo extra UE in ritardo di 4 ore, distanza 4000 km");
+    expect(result?.answer).toContain("600 €");
+  });
+
   it("does not guess the compensation band for an unspecified route over 3,500 km", () => {
     expect(answerWithLocalRules("Volo in ritardo di 4 ore, distanza 4000 km")).toBeNull();
   });
