@@ -91,3 +91,5 @@
  .op-field{font-size:12px}
  .op-preview-hero>p{font-size:14px}
 }
+
+.op-empty{display:grid;justify-items:center;gap:9px;padding:38px 20px}.op-empty-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#edf3ff;color:#2868d4;font-size:20px}.op-empty strong{font-size:14px;color:#314761}.op-empty p{max-width:330px;margin:0 0 7px;font-size:11px;line-height:1.55;color:#8795a6}.op-empty .op-primary{font-size:11px}
