@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { answerWithLocalRules } from "../lib/client-rules";
 
 type SearchResult = { title: string; url: string; snippet: string; official?: boolean; accessLabel?: string };
 type Message = { role: "user" | "assistant"; text: string; results?: SearchResult[]; note?: string; limitation?: string; checkedAt?: string };
@@ -17,6 +18,12 @@ export default function Rimborso24Assistant() {
     if (!value || loading) return;
     setMessages(old => [...old, { role: "user", text: value }]);
     setInput("");
+    const localAnswer = answerWithLocalRules(value);
+    if (localAnswer) {
+      setMessages(old => [...old, { role: "assistant", text: localAnswer.answer, limitation: "Calcolo eseguito nel browser: non consuma richieste AI. Stima informativa, da verificare sulle condizioni del vettore." }]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const response = await fetch("/api/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: value }) });
@@ -31,7 +38,7 @@ export default function Rimborso24Assistant() {
   function submit(e: FormEvent) { e.preventDefault(); void send(input); }
 
   return <section className="r24-assistant" id="assistente">
-    <div className="r24-assistant-head"><div><div className="r24-kicker">ASSISTENTE DI RICERCA · SU RICHIESTA</div><h2>Chiedi a Portale Italia</h2><p>Ricerca web pubblica, regole strutturate e calcoli trasparenti. Nessun prezzo o appuntamento inventato.</p></div><span className="r24-live"><i/> RICERCA SU RICHIESTA</span></div>
+    <div className="r24-assistant-head"><div><div className="r24-kicker">ASSISTENTE DI RICERCA · SU RICHIESTA</div><h2>Chiedi a Portale Italia</h2><p>Regole e calcoli semplici direttamente nel browser; ricerca web e AI solo quando servono. Nessun prezzo o appuntamento inventato.</p></div><span className="r24-live"><i/> RICERCA SU RICHIESTA</span></div>
     <div className="r24-chat" aria-live="polite">
       {messages.map((m, i) => <article key={i} className={"r24-message " + m.role}><div className="r24-message-role">{m.role === "user" ? "TU" : "PORTALE ITALIA"}</div><p>{m.text}</p>
         {m.results?.length ? <div className="r24-results"><b>Risultati trovati sul web</b>{m.results.map((r, n) => <a key={r.url + n} href={r.url} target="_blank" rel="noopener noreferrer"><strong>{r.title}</strong><span>{r.snippet}</span>{r.accessLabel ? <small className="r24-access-label">{r.accessLabel}</small> : null}<small>{r.official ? "Fonte istituzionale" : new URL(r.url).hostname} ↗</small></a>)}</div> : null}
@@ -43,6 +50,6 @@ export default function Rimborso24Assistant() {
     </div>
     <div className="r24-suggestions">{suggestions.map(s => <button key={s} onClick={() => void send(s)} disabled={loading}>{s}</button>)}</div>
     <form className="r24-chat-form" onSubmit={submit}><input value={input} onChange={e => setInput(e.target.value)} placeholder="Es. Trova un appuntamento in una struttura a Bologna…" maxLength={700} aria-label="Scrivi la tua richiesta"/><button className="r24-primary" disabled={loading || input.trim().length < 3}>Invia richiesta →</button></form>
-    <p className="r24-chat-foot">Il servizio cerca pagine pubbliche al momento della richiesta. Non accede ad agende private, non effettua prenotazioni e non invia reclami al posto tuo. Le ricerche non restano attive in background e non generano notifiche automatiche.</p>
+    <p className="r24-chat-foot">I calcoli standard vengono eseguiti sul tuo dispositivo senza chiamare l'AI. Le domande complesse possono usare Workers AI; ricerche e disponibilità dipendono dai servizi esterni. Non accede ad agende private, non effettua prenotazioni e non invia reclami al posto tuo.</p>
   </section>;
 }
