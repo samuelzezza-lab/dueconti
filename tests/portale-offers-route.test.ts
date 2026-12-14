@@ -26,6 +26,13 @@ describe("Portale Italia offers API", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it("requires coordinates when sorting by nearest", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const response = await GET(request("?query=caffe&sort=nearest"));
+    expect(response.status).toBe(400);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it("rejects radius values that are not offered by the interface", async () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     const response = await GET(request("?query=caffe&latitude=45.4&longitude=9.1&radius_km=15"));
