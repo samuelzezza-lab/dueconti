@@ -93,3 +93,67 @@
 }
 
 .op-empty{display:grid;justify-items:center;gap:9px;padding:38px 20px}.op-empty-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#edf3ff;color:#2868d4;font-size:20px}.op-empty strong{font-size:14px;color:#314761}.op-empty p{max-width:330px;margin:0 0 7px;font-size:11px;line-height:1.55;color:#8795a6}.op-empty .op-primary{font-size:11px}
+
+/* Structured department tools */
+.ow-module{margin:28px 0 34px;padding:26px;background:#fff;border:1px solid #e4eaf1;border-radius:16px;box-shadow:0 7px 24px rgba(27,48,77,.035)}
+.ow-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:22px;padding-bottom:21px;border-bottom:1px solid #edf1f5}
+.ow-kicker{font-size:10px;font-weight:850;letter-spacing:1.2px;color:#3972cf}
+.ow-heading h2{margin:7px 0 6px;font-size:22px;letter-spacing:-.6px;color:#1b3049}
+.ow-heading p{max-width:660px;margin:0;color:#77879a;font-size:13px;line-height:1.6}
+.ow-primary{min-height:40px;padding:0 15px;border:0;border-radius:9px;background:#2868d9;color:white;font-size:12px;font-weight:750;cursor:pointer;white-space:nowrap}
+.ow-primary:disabled{opacity:.5;cursor:not-allowed}
+.ow-notice{display:flex;justify-content:space-between;align-items:center;gap:14px;margin:16px 0;padding:12px 14px;border:1px solid #dce8f8;background:#f4f8ff;color:#315b94;border-radius:9px;font-size:12px;line-height:1.5}
+.ow-notice button,.ow-close{border:0;background:transparent;color:inherit;font-size:19px;cursor:pointer}
+.ow-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.ow-stats article{padding:14px 16px;border:1px solid #e8edf3;border-radius:11px;background:#fbfcfe;display:grid;gap:7px}
+.ow-stats small{font-size:9px;letter-spacing:.8px;font-weight:850;color:#8795a7}
+.ow-stats b{font-size:21px;letter-spacing:-.5px;color:#213b59;font-variant-numeric:tabular-nums}
+.ow-toolbar{display:flex;gap:9px;margin:17px 0}
+.ow-toolbar input{flex:1;min-width:0;height:39px;border:1px solid #e0e7ef;border-radius:8px;padding:0 12px;font-size:12px;color:#273e59}
+.ow-toolbar button,.ow-actions button{border:1px solid #e0e7ef;background:#fff;color:#48617e;border-radius:8px;padding:0 12px;font-size:11px;font-weight:700;cursor:pointer}
+.ow-list{display:grid;gap:9px}
+.ow-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 16px;border:1px solid #e9eef4;border-radius:11px;background:#fff}
+.ow-row-main{min-width:0;display:grid;gap:5px}
+.ow-row-main>b,.ow-row-main>b small{font-size:13px;color:#263e59}
+.ow-row-main>b small{font-size:11px;color:#7a8ba0;font-weight:650}
+.ow-row-main>small,.ow-request-top small{font-size:10px;color:#8593a4}
+.ow-row-main p,.ow-request-top p{margin:2px 0 0;color:#687b91;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.ow-row select,.ow-row-end select,.ow-actions select{height:34px;border:1px solid #e2e8ef;border-radius:8px;background:#fff;padding:0 9px;color:#435a73;font-size:10px;font-weight:700;max-width:160px}
+.ow-row-end{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.ow-row-end>b{font-size:14px;color:#263e59;font-variant-numeric:tabular-nums}
+.ow-status{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:800;white-space:nowrap;background:#f1f5fa;color:#63768d}
+.ow-status.paid{background:#eaf7ef;color:#28784b}.ow-status.disputed{background:#fff4e5;color:#99651b}.ow-status.cancelled{background:#f0f2f5;color:#7e8997}.ow-status.overdue{background:#fff0ee;color:#b24b42}.ow-status.open{background:#edf4ff;color:#3269bd}
+.ow-empty{display:grid;gap:7px;justify-items:center;text-align:center;padding:35px 18px;border:1px dashed #dce4ed;border-radius:11px;color:#304760}
+.ow-empty b{font-size:13px}.ow-empty span{font-size:11px;color:#8190a2}
+.ow-form{display:grid;gap:13px;margin:17px 0;padding:19px;border:1px solid #e2eaf4;border-radius:12px;background:#f8faff}
+.ow-form h3{margin:0 0 3px;font-size:15px;color:#253d59}
+.ow-field{display:grid;gap:6px;color:#52677f;font-size:11px;font-weight:750}
+.ow-field input,.ow-field select,.ow-field textarea{width:100%;min-height:39px;border:1px solid #dce5ef;border-radius:8px;background:white;padding:9px 11px;color:#263d57;font:inherit;font-size:12px;outline:none}
+.ow-field textarea{min-height:80px;resize:vertical;line-height:1.5}
+.ow-field input:focus,.ow-field select:focus,.ow-field textarea:focus{border-color:#7da5e8;box-shadow:0 0 0 3px #2768d918}
+.ow-field>span{display:flex;align-items:center;border:1px solid #dce5ef;border-radius:8px;background:white;padding-left:11px;color:#8493a4}
+.ow-field>span input{border:0;box-shadow:none!important}
+.ow-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ow-request{padding:16px;border:1px solid #e6ecf3;border-radius:12px}
+.ow-request-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.ow-request-top>div{display:grid;gap:5px;min-width:0}
+.ow-request-top b{font-size:13px;color:#263e59}
+.ow-quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin:14px 0}
+.ow-quotes>div{display:grid;gap:4px;padding:10px 12px;background:#f6f8fb;border-radius:9px}
+.ow-quotes span{font-size:10px;color:#657991}.ow-quotes b{font-size:15px;color:#233c5a;font-variant-numeric:tabular-nums}.ow-quotes small{font-size:9px;color:#8a98a8}
+.ow-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ow-actions button,.ow-actions select{min-height:34px}
+.ow-overlay{position:fixed;inset:0;z-index:90;background:#15263d66;display:grid;place-items:center;padding:18px}
+.ow-quote-form{position:relative;width:min(520px,100%);max-height:90vh;overflow:auto;background:white;box-shadow:0 22px 70px #10233c33}
+.ow-close{position:absolute;right:13px;top:10px}
+.ow-footnote{margin:18px 0 0;padding-top:13px;border-top:1px solid #edf1f5;color:#8996a6;font-size:10px;line-height:1.6}
+@media(max-width:760px){
+ .ow-module{margin:20px 0;padding:17px 13px;border-radius:12px}
+ .ow-heading{display:grid;gap:14px}.ow-heading h2{font-size:19px}.ow-heading p{font-size:12px}.ow-heading .ow-primary{width:100%}
+ .ow-stats{gap:7px}.ow-stats article{padding:11px 9px}.ow-stats small{font-size:8px}.ow-stats b{font-size:16px}
+ .ow-row{align-items:flex-start;flex-direction:column;gap:10px}.ow-row select{max-width:none;width:100%}
+ .ow-row-end{width:100%;justify-content:space-between}.ow-row-end select{flex:1}
+ .ow-request-top{display:grid}.ow-form-grid{grid-template-columns:1fr}
+ .ow-actions{width:100%}.ow-actions>*{flex:1}
+ .ow-toolbar input{font-size:12px}
+}
