@@ -10,3 +10,7 @@ binding = "ASSETS"
 
 [observability]
 enabled = true
+
+
+[ai]
+binding = "AI"
