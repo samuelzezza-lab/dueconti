@@ -44,10 +44,9 @@ function PriceMonitor(){
     const cheapest=(data.offers||[]).reduce((min,o)=>Math.min(min,o.price_eur),Infinity);
     if(!Number.isFinite(cheapest)) return;
     const crossed=cheapest<=w.target;
-    if(notify && crossed && !w.alerted && "Notification" in window && Notification.permission==="granted"){
-      new Notification("Portale Italia: prezzo raggiunto",{body:w.query+" è disponibile a "+euro(cheapest)+(w.city?" vicino a "+w.city:"")});
-    }
-    setWatches(old=>old.map(x=>x.id===w.id?{...x,lastPrice:cheapest,checkedAt:new Date().toISOString(),alerted:x.alerted||crossed}:x));
+    const didNotify=notify && crossed && !w.alerted && "Notification" in window && Notification.permission==="granted";
+    if(didNotify){new Notification("Portale Italia: prezzo raggiunto",{body:w.query+" è disponibile a "+euro(cheapest)+(w.city?" vicino a "+w.city:"")});}
+    setWatches(old=>old.map(x=>x.id===w.id?{...x,lastPrice:cheapest,checkedAt:new Date().toISOString(),alerted:x.alerted||didNotify}:x));
   }
   async function addWatch(e:React.FormEvent){
     e.preventDefault();
