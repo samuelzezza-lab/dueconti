@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-const publicPaths = ["/", "/favicon.ico", "/robots.txt", "/sitemap.xml", "/opengraph-image"];
+const publicPaths = ["/", "/favicon.ico", "/icon.svg", "/robots.txt", "/sitemap.xml", "/opengraph-image"];
 function withSecurityHeaders(response: NextResponse) {
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "DENY");
