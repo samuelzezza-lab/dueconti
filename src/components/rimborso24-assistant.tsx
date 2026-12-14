@@ -7,7 +7,8 @@ import { getRefundLawReferences } from "../lib/refund-law-library";
 
 type SearchResult = { title: string; url: string; snippet: string; official?: boolean; accessLabel?: string };
 type LegalReference = { id: string; title: string; authority: string; legalBasis: string; url: string; principle: string; caveat: string };
-type Message = { role: "user" | "assistant"; text: string; results?: SearchResult[]; legalReferences?: LegalReference[]; note?: string; limitation?: string; checkedAt?: string };
+type CompanyPolicyReference = { id: string; company: string; title: string; authority: string; url: string; scope: string; caveat: string };
+type Message = { role: "user" | "assistant"; text: string; results?: SearchResult[]; legalReferences?: LegalReference[]; companyPolicyReferences?: CompanyPolicyReference[]; note?: string; limitation?: string; checkedAt?: string };
 
 const suggestions = ["Trova offerte per un volo Roma–Londra a gennaio", "Cerca come prenotare una visita cardiologica a Torino", "Il mio treno è arrivato con 90 minuti di ritardo: cosa mi spetta?", "Trova il canale reclami ufficiale di Enel Energia"];
 
@@ -38,7 +39,7 @@ export default function Rimborso24Assistant() {
       const response = await fetch("/api/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: value }), signal: AbortSignal.timeout(25000) });
       const data = await readJsonResponse(response);
       if (!response.ok) throw new Error(data.error || "Richiesta non riuscita.");
-      setMessages(old => [...old, { role: "assistant", text: data.answer, results: data.results || [], legalReferences: data.legalReferences || [], note: data.searchNote, limitation: data.limitations, checkedAt: data.checkedAt }]);
+      setMessages(old => [...old, { role: "assistant", text: data.answer, results: data.results || [], legalReferences: data.legalReferences || [], companyPolicyReferences: data.companyPolicyReferences || [], note: data.searchNote, limitation: data.limitations, checkedAt: data.checkedAt }]);
     } catch (error) {
       const message = error instanceof Error && error.name === "TimeoutError"
         ? "La ricerca sta impiegando troppo tempo. Riprova tra poco."
@@ -55,6 +56,7 @@ export default function Rimborso24Assistant() {
       {messages.map((m, i) => <article key={i} className={"r24-message " + m.role}><div className="r24-message-role">{m.role === "user" ? "TU" : "PORTALE ITALIA"}</div><p>{m.text}</p>
         {m.results?.length ? <div className="r24-results"><b>Risultati trovati sul web</b>{m.results.map((r, n) => <a key={r.url + n} href={r.url} target="_blank" rel="noopener noreferrer"><strong>{r.title}</strong><span>{r.snippet}</span>{r.accessLabel ? <small className="r24-access-label">{r.accessLabel}</small> : null}<small>{r.official ? "Fonte istituzionale" : new URL(r.url).hostname} ↗</small></a>)}</div> : null}
         {m.legalReferences?.length ? <div className="r24-results"><b>Norme e fonti ufficiali da consultare</b>{m.legalReferences.map(ref => <a key={ref.id} href={ref.url} target="_blank" rel="noopener noreferrer"><strong>{ref.title}</strong><span>{ref.legalBasis} · {ref.authority}</span><span>{ref.principle}</span><small>Apri la fonte ufficiale ↗</small></a>)}</div> : null}
+        {m.companyPolicyReferences?.length ? <div className="r24-results"><b>Condizioni ufficiali della compagnia</b>{m.companyPolicyReferences.map(ref => <a key={ref.id} href={ref.url} target="_blank" rel="noopener noreferrer"><strong>{ref.company} — {ref.title}</strong><span>{ref.scope}</span><small>Pagina ufficiale · verificata il 14/12/2026 ↗</small></a>)}</div> : null}
         {m.note ? <p className="r24-search-note">{m.note}</p> : null}
         {m.limitation ? <small className="r24-limitation">{m.limitation}</small> : null}
         {m.checkedAt ? <small className="r24-checked">Ricerca eseguita: {new Date(m.checkedAt).toLocaleString("it-IT")}</small> : null}
