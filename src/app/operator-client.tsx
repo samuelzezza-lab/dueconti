@@ -63,7 +63,7 @@ export default function OperatorClient() {
   useEffect(()=>{
     if(!supabase){setLoading(false);return;}
     supabase.auth.getSession().then(async ({data,error})=>{if(error) setNotice(error.message);setSession(data.session);if(data.session)try{await loadWorkspace(data.session.user.id)}catch(e){setNotice(e instanceof Error?e.message:"Errore caricamento workspace")}setLoading(false)});
-    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,next)=>{setSession(next);if(!next){setWorkspaceId(null);setTasks([])}else if(event==="PASSWORD_RECOVERY"){setRecoveryMode(true);setShowAuth(true);setNotice("");}else if(event==="SIGNED_IN"){void Promise.resolve().then(()=>loadWorkspace(next.user.id)).catch(e=>setNotice(e instanceof Error?e.message:"Errore caricamento workspace"));}});
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,next)=>{setSession(next);if(!next){setWorkspaceId(null);setTasks([]);setRecoveryMode(false);setNewPassword("")}else if(event==="PASSWORD_RECOVERY"){setRecoveryMode(true);setShowAuth(true);setNotice("");}else if(event==="SIGNED_IN"){void Promise.resolve().then(()=>loadWorkspace(next.user.id)).catch(e=>setNotice(e instanceof Error?e.message:"Errore caricamento workspace"));}});
     return ()=>subscription.unsubscribe();
   },[supabase,loadWorkspace]);
 
