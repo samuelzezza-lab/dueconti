@@ -21,6 +21,7 @@ export async function GET(request: Request) {
   const hasLatitude = latitudeRaw !== null;
   const hasLongitude = longitudeRaw !== null;
   if (hasLatitude !== hasLongitude) return NextResponse.json({ error: "Per cercare vicino a te servono entrambe le coordinate." }, { status: 400 });
+  if (sort === "nearest" && !hasLatitude) return NextResponse.json({ error: "Per ordinare per distanza devi prima condividere la posizione." }, { status: 400 });
   const latitude = hasLatitude ? Number(latitudeRaw) : null;
   const longitude = hasLongitude ? Number(longitudeRaw) : null;
   const radius = Number(radiusRaw);
