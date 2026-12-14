@@ -129,7 +129,7 @@ export function matchAssistTopic(message: string) {
 
   for (const topic of COMPANY_ISSUE_TOPICS) {
     const companyScore = Math.max(...topic.companyAliases.map(alias => termScore(alias, 1)), 0);
-    const issueScore = Math.max(...topic.issueAliases.map(alias => termScore(alias, 1)), 0);
+    const issueScore = Math.max(...[topic.issue, ...topic.issueAliases].map(alias => termScore(alias, 1)), 0);
     if (companyScore === 0 || issueScore === 0) continue;
     const score = companyScore + issueScore + 80;
     if (!best || score > best.score) best = {
