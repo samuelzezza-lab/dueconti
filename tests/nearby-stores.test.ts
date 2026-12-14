@@ -36,8 +36,12 @@ describe("normalizeNearbyStores", () => {
     expect(normalizeNearbyStores([{ name: "Bad", latitude: 100, longitude: 12 }, null, "invalid"])).toEqual([]);
   });
 
-  it("does not turn missing distances into zero kilometres", () => {
-    const [store] = normalizeNearbyStores([{ name: "MD", latitude: 45, longitude: 9, distance_km: null }]);
-    expect(store.distance_km).toBeUndefined();
+  it("does not turn missing or blank distances into zero kilometres", () => {
+    const [missing, blank] = normalizeNearbyStores([
+      { name: "MD", latitude: 45, longitude: 9, distance_km: null },
+      { name: "Coop", latitude: 44, longitude: 10, distance_km: " " }
+    ]);
+    expect(missing.distance_km).toBeUndefined();
+    expect(blank.distance_km).toBeUndefined();
   });
 });
