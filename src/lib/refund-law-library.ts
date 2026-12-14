@@ -1,0 +1,156 @@
+export type RefundLawReference = {
+  id: string;
+  title: string;
+  authority: string;
+  legalBasis: string;
+  url: string;
+  topics: string[];
+  principle: string;
+  caveat: string;
+  checkedAt: string;
+};
+
+// Indice iniziale di fonti primarie e autorità. I testi ufficiali restano la fonte
+// prevalente: le regole dipendono da date, contratto, settore ed eccezioni.
+export const REFUND_LAW_LIBRARY: RefundLawReference[] = [
+  {
+    id:"consumer-code",
+    title:"Codice del consumo — testo vigente",
+    authority:"Normattiva",
+    legalBasis:"D.Lgs. 6 settembre 2005, n. 206, testo consolidato",
+    url:"https://www.normattiva.it/eli/id/2005/10/08/005G0232/CONSOLIDATED/20250521",
+    topics:["ecommerce","subscriptions","consumer","warranty","services","events"],
+    principle:"È la fonte quadro italiana per i rapporti tra consumatori e professionisti: contratti a distanza, recesso, garanzia legale, pratiche commerciali e rimedi.",
+    caveat:"Non esiste un diritto universale al rimborso per ogni acquisto: vanno individuati tipo di contratto, eccezioni, disciplina speciale e versione vigente alla data del fatto.",
+    checkedAt:"2026-12-14"
+  },
+  {
+    id:"distance-withdrawal",
+    title:"Direttiva sui diritti dei consumatori — recesso e restituzione dei pagamenti",
+    authority:"EUR-Lex",
+    legalBasis:"Direttiva 2011/83/UE, artt. 9, 13 e 16; attuazione nel Codice del consumo",
+    url:"https://eur-lex.europa.eu/eli/dir/2011/83/oj/eng",
+    topics:["ecommerce","subscriptions","digital-content","distance-contract"],
+    principle:"Disciplina il recesso nei contratti a distanza e gli obblighi di rimborso del professionista quando il recesso è esercitabile.",
+    caveat:"Esistono esclusioni e casi in cui il diritto si perde o cambia, tra cui varie prestazioni con data specifica, beni personalizzati e contenuti digitali alle condizioni di legge. Non applicare automaticamente il termine di 14 giorni a ogni acquisto.",
+    checkedAt:"2026-12-14"
+  },
+  {
+    id:"goods-conformity",
+    title:"Vendita di beni e garanzia di conformità",
+    authority:"EUR-Lex",
+    legalBasis:"Direttiva (UE) 2019/771; recepimento italiano nel Codice del consumo",
+    url:"https://eur-lex.europa.eu/eli/dir/2019/771/oj",
+    topics:["warranty","ecommerce-defect","ecommerce-wrong","price-reduction"],
+    principle:"Per i beni non conformi sono previsti rimedi graduati, tra cui riparazione o sostituzione e, alle condizioni di legge, riduzione del prezzo o risoluzione del contratto.",
+    caveat:"Il rimborso immediato non è sempre il primo rimedio: valutare gravità, possibilità, tempi, proporzionalità e presupposti della risoluzione.",
+    checkedAt:"2026-12-14"
+  },
+  {
+    id:"civil-sale-warranty",
+    title:"Codice civile — garanzia per i vizi della cosa venduta",
+    authority:"Normattiva",
+    legalBasis:"Regio decreto 16 marzo 1942, n. 262, artt. 1490 e 1492",
+    url:"https://www.normattiva.it/atto/caricaDettaglioAtto?atto.articolo.numero=1490&atto.articolo.sottoArticolo=1&atto.articolo.tipoArticolo=2&atto.codiceRedazionale=042U0262&atto.dataPubblicazioneGazzetta=1942-04-04",
+    topics:["warranty","business-to-business","civil-sale"],
+    principle:"Prevede la garanzia del venditore per i vizi rilevanti e, nei casi disciplinati, la scelta tra risoluzione e riduzione del prezzo.",
+    caveat:"Nei rapporti con un consumatore prevale la disciplina speciale del Codice del consumo; termini e presupposti civilistici non vanno trasferiti automaticamente.",
+    checkedAt:"2026-12-14"
+  },
+  {
+    id:"air-passengers",
+    title:"Diritti dei passeggeri aerei",
+    authority:"EUR-Lex",
+    legalBasis:"Regolamento (CE) n. 261/2004, in particolare artt. 5, 7, 8 e 9",
+    url:"https://eur-lex.europa.eu/eli/reg/2004/261/oj",
+    topics:["flight-delay","flight-cancel","flight-overbook","flight-reroute"],
+    principle:"Regola assistenza, scelta tra rimborso e riprotezione e compensazione pecuniaria in specifiche ipotesi di cancellazione, ritardo e negato imbarco.",
+    caveat:"Verificare ambito geografico, vettore operativo, ritardo all'arrivo, preavviso, riprotezione e circostanze eccezionali. Rimborso del biglietto e compensazione sono diritti distinti.",
+    checkedAt:"2026-12-14"
+  },
+  {
+    id:"rail-passengers",
+    title:"Diritti dei passeggeri ferroviari",
+    authority:"EUR-Lex",
+    legalBasis:"Regolamento (UE) 2021/782, artt. 18 e 19",
+    url:"https://eur-lex.europa.eu/eli/reg/2021/782/oj",
+    topics:["rail-delay","rail-cancel","rail-strike","rail-reroute"],
+    principle:"Disciplina rimborso o itinerario alternativo quando è prevedibile un ritardo all'arrivo di almeno 60 minuti e la compensazione per ritardo, nei casi previsti.",
+    caveat:"Distinguere rimborso del viaggio non effettuato, prosecuzione/riprotezione e compensazione per ritardo; verificare eccezioni, titolo di viaggio e condizioni applicabili.",
+    checkedAt:"2026-12-14"
+  },
+  {
+    id:"package-travel",
+    title:"Pacchetti turistici e diritti del viaggiatore",
+    authority:"EUR-Lex",
+    legalBasis:"Direttiva (UE) 2015/2302, in particolare art. 12",
+    url:"https://eur-lex.europa.eu/legal-content/IT/TXT/?uri=CELEX:32015L2302",
+    topics:["package-holiday","hotel-cancel","travel"],
+    principle:"Regola la risoluzione del pacchetto turistico, le spese eventualmente dovute e il rimborso in specifiche ipotesi di annullamento.",
+    caveat:"Non confondere un pacchetto turistico con una prenotazione alberghiera o un volo acquistati separatamente. La causa della cancellazione cambia l'esito.",
+    checkedAt:"2026-12-14"
+  },
+  {
+    id:"payment-services",
+    title:"Servizi di pagamento — operazioni non autorizzate o inesatte",
+    authority:"Normattiva",
+    legalBasis:"D.Lgs. 27 gennaio 2010, n. 11, e successive modifiche",
+    url:"https://www.normattiva.it/eli/id/2010/02/13/010G0027/CONSOLIDATED",
+    topics:["bank-unauthorized","bank-card","bank-transfer","bank-direct-debit"],
+    principle:"Disciplina la responsabilità dei prestatori di servizi di pagamento, la segnalazione delle operazioni non autorizzate o inesatte e il ripristino del conto nei casi previsti.",
+    caveat:"Non ogni truffa o pagamento contestato dà automaticamente diritto al rimborso: contano autorizzazione, autenticazione, condotta delle parti, tempestività e prove.",
+    checkedAt:"2026-12-14"
+  },
+  {
+    id:"energy-tiqv",
+    title:"Qualità commerciale e indennizzi automatici nei settori energia",
+    authority:"ARERA",
+    legalBasis:"TIQV — testo vigente dal 1° gennaio 2026 e relativi provvedimenti",
+    url:"https://www.arera.it/fileadmin/allegati/docs/16/TIQV_Allegato_A_in_vigore_dal_1_gennaio_2026.pdf",
+    topics:["energy-bill","energy-double","energy-switch","energy-interruption"],
+    principle:"Definisce standard specifici e generali per reclami e prestazioni commerciali, con indennizzi automatici quando ricorrono le condizioni previste.",
+    caveat:"Importo, standard, esclusioni e modalità dipendono dalla prestazione e dal testo vigente alla data del disservizio; non applicare una cifra unica a ogni bolletta contestata.",
+    checkedAt:"2026-12-14"
+  },
+  {
+    id:"telecom-indemnities",
+    title:"Indennizzi e controversie nelle comunicazioni elettroniche",
+    authority:"AGCOM",
+    legalBasis:"Delibera n. 347/18/CONS e successive modifiche e integrazioni",
+    url:"https://www.agcom.it/provvedimenti/delibera-347-18-cons",
+    topics:["telecom-billing","telecom-outage","telecom-switch","public-transport"],
+    principle:"Contiene il regolamento sugli indennizzi applicabili nelle controversie tra utenti e operatori di comunicazioni elettroniche.",
+    caveat:"La fattispecie concreta, la durata, il contratto, gli indennizzi già riconosciuti e le modifiche successive incidono sul calcolo.",
+    checkedAt:"2026-12-14"
+  },
+  {
+    id:"insurance-complaints",
+    title:"Reclami assicurativi",
+    authority:"IVASS",
+    legalBasis:"Procedura reclami e disposizioni di vigilanza IVASS",
+    url:"https://www.ivass.it/consumatori/reclami/",
+    topics:["insurance-claim","insurance-policy"],
+    principle:"Il reclamo va presentato prima all'impresa o all'intermediario competente; IVASS indica il termine di risposta e i passaggi successivi.",
+    caveat:"La procedura di reclamo non equivale automaticamente all'accoglimento del sinistro o al diritto al rimborso: servono polizza, garanzie, esclusioni e documenti.",
+    checkedAt:"2026-12-14"
+  },
+  {
+    id:"banking-guidance",
+    title:"Guida Banca d'Italia alle operazioni di pagamento non autorizzate",
+    authority:"Banca d'Italia",
+    legalBasis:"D.Lgs. 11/2010 e disciplina europea dei servizi di pagamento",
+    url:"https://economiapertutti.bancaditalia.it/notizie-e-rubriche/notizie/operazioni-di-pagamento-non-autorizzate/",
+    topics:["bank-unauthorized","bank-card","bank-transfer"],
+    principle:"Spiega come disconoscere un'operazione e quali obblighi gravano sul prestatore di servizi di pagamento.",
+    caveat:"È una guida istituzionale utile per comprendere la disciplina, ma in caso di conflitto prevalgono la legge vigente e la valutazione documentale del caso.",
+    checkedAt:"2026-12-14"
+  }
+];
+
+export function getRefundLawReferences(topicId?: string | null) {
+  if (!topicId) return REFUND_LAW_LIBRARY.filter(item => item.id === "consumer-code");
+  const matches = REFUND_LAW_LIBRARY.filter(item => item.topics.includes(topicId));
+  if (matches.some(item => item.id === "consumer-code")) return matches;
+  const general = REFUND_LAW_LIBRARY.find(item => item.id === "consumer-code");
+  return general ? [...matches, general] : matches;
+}
