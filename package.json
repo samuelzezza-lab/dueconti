@@ -1,5 +1,5 @@
 {
-  "name": "tracciahr",
+  "name": "operator-workspace",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -8,23 +8,10 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "download:reali": "node scripts/import/download-reali.mjs",
-    "import:reali": "node scripts/import/reali.mjs",
-    "sync:copertura-comuni": "tsx scripts/import/aggiorna-copertura-comuni.ts",
-    "import:tariffe-citta": "tsx scripts/import/tariffe-citta.ts",
-    "seed:prestazioni": "tsx scripts/import/seed-prestazioni.ts",
-    "checksum:tariffari": "node scripts/import/checksum-documento.mjs",
     "cf:build": "opennextjs-cloudflare build",
     "preview": "opennextjs-cloudflare build && wrangler dev",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "cf:upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
-    "watchdog:normativo": "tsx scripts/watchdog-normativo.ts",
-    "watchdog:tariffari": "tsx scripts/watchdog-tariffari.ts",
-    "watchdog:feeds": "tsx scripts/watchdog-feeds.ts",
-    "geocode:comuni": "tsx scripts/import/geocodifica-comuni.ts",
-    "geocode:strutture": "tsx scripts/import/geocodifica-strutture.ts",
-    "discover:operators": "tsx scripts/discovery/operatori-osm.ts",
-    "watchdog:operator-prices": "tsx scripts/discovery/prezzi-operatori.ts"
+    "cf:upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload"
   },
   "dependencies": {
     "next": "16.5.1",
