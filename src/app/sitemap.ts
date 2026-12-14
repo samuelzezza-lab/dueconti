@@ -1,10 +1,12 @@
 import type { MetadataRoute } from "next";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{
-    url: process.env.NEXT_PUBLIC_SITE_URL || "https://prezzospesa.it",
+  const base = process.env.NEXT_PUBLIC_SITE_URL || "https://prezzospesa.it";
+  const paths = ["/", "/chi-siamo", "/fonti", "/privacy", "/termini"];
+  return paths.map((path) => ({
+    url: new URL(path, base).toString(),
     lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: 1,
-  }];
+    changeFrequency: path === "/" ? "weekly" : "monthly",
+    priority: path === "/" ? 1 : 0.4,
+  }));
 }
