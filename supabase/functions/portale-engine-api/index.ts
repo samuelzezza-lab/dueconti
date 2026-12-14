@@ -100,8 +100,24 @@ Deno.serve(async req=>{
    let parsed:URL;try{parsed=new URL(endpoint);}catch{return reply({error:"Endpoint push non valido."},400);}
    if(parsed.protocol!=="https:"||endpoint.length>2048)return reply({error:"Endpoint push non valido."},400);
    const endpointHash=await sha(endpoint);
+   const {data:subscriptions,error:subscriptionsError}=await db.from("pi_engine_push_subscriptions").select("id").eq("monitor_id",monitor.id).eq("endpoint_hash",endpointHash);
+   if(subscriptionsError)throw subscriptionsError;
+   const subscriptionIds=(subscriptions??[]).map((x:any)=>x.id);
+   let affectedNotifications:string[]=[];
+   if(subscriptionIds.length){
+    const {data:deliveries,error:deliveryError}=await db.from("pi_engine_push_deliveries").select("notification_id").in("subscription_id",subscriptionIds).eq("status","queued");
+    if(deliveryError)throw deliveryError;
+    affectedNotifications=[...new Set((deliveries??[]).map((x:any)=>x.notification_id))];
+   }
    const {error:deleteError}=await db.from("pi_engine_push_subscriptions").delete().eq("monitor_id",monitor.id).eq("endpoint_hash",endpointHash);
    if(deleteError)throw deleteError;
+   for(const notificationId of affectedNotifications){
+    const {data:remaining,error:remainingError}=await db.from("pi_engine_push_deliveries").select("status").eq("notification_id",notificationId);
+    if(remainingError)throw remainingError;
+    const states=(remaining??[]).map((x:any)=>x.status);
+    const status=states.includes("queued")?"queued":states.includes("sent")?"sent":states.length?"failed":"suppressed";
+    await db.from("pi_engine_notifications").update({status,sent_at:status==="sent"?new Date().toISOString():null,error_code:status==="suppressed"?"user_unsubscribed":null}).eq("id",notificationId);
+   }
    const {count,error:countError}=await db.from("pi_engine_push_subscriptions").select("id",{count:"exact",head:true}).eq("endpoint_hash",endpointHash);
    if(countError)throw countError;
    return reply({unsubscribed:true,still_used:(count??0)>0});
