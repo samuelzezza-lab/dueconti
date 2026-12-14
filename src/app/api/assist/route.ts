@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { bestEffortRateLimit } from "../../../lib/rate-limit";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { parseCurrencyAmount } from "../../../lib/italian-number";
 
 export const dynamic = "force-dynamic";
 
@@ -19,20 +20,8 @@ function answerFor(q: string, kind: string) {
   const s = q.toLowerCase();
   if (kind === "refund" && /(treno|trenitalia|italo)/.test(s)) {
     const min = Number(s.match(/(\d{1,3})\s*(?:min|minuti)/)?.[1] || 0);
-    const priceRaw = s.match(/(?:€|euro)\s*(\d[\d.,]*|\d[\d.,]*)|(\d[\d.,]*)\s*(?:€|euro)/)?.slice(1).find(Boolean) || "0";
-    const comma = priceRaw.lastIndexOf(",");
-    const dot = priceRaw.lastIndexOf(".");
-    let normalizedPrice = priceRaw;
-    if (comma >= 0 && dot >= 0) {
-      normalizedPrice = comma > dot
-        ? priceRaw.replace(/\./g, "").replace(",", ".")
-        : priceRaw.replace(/,/g, "");
-    } else if (comma >= 0) {
-      normalizedPrice = priceRaw.replace(",", ".");
-    } else if (dot >= 0 && priceRaw.length - dot - 1 === 3) {
-      normalizedPrice = priceRaw.replace(/\./g, "");
-    }
-    const price = Number(normalizedPrice);
+    const priceRaw = s.match(/(?:€|euro)\s*(\d[\d.,]*)|(\d[\d.,]*)\s*(?:€|euro)/)?.slice(1).find(Boolean);
+    const price = priceRaw ? parseCurrencyAmount(priceRaw) ?? 0 : 0;
     const pct = min >= 120 ? 50 : min >= 60 ? 25 : 0;
     if (min) { const gross = price * pct / 100; const estimate = price ? (gross > 0 && gross < 4 ? " Il calcolo percentuale sarebbe " + gross.toFixed(2) + " €, ma non viene normalmente corrisposto perché inferiore alla soglia minima di 4 €." : " Su un biglietto di " + price.toFixed(2) + " €, la stima è " + gross.toFixed(2) + " €.") : "Indica anche il prezzo del biglietto per calcolare l’importo."; return "Per un ritardo ferroviario di " + min + " minuti, la percentuale teorica prevista dal Regolamento UE 2021/782 è " + pct + "% (25% tra 60 e 119 minuti; 50% da 120 minuti)." + estimate + " Restano da verificare tratta, titolo di viaggio, condizioni ed eventuali esclusioni."; }
   }
