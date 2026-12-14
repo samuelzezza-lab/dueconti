@@ -11,8 +11,8 @@ type TaskStatus = "queued" | "running" | "needs_approval" | "completed" | "faile
 type Task = { id: string; department: Exclude<Department,"Tutti">; title: string; detail: string; status: "Da iniziare" | "In lavorazione" | "Da approvare" | "Completata" | "Bloccata" | "Annullata"; time: string; dueAt: string | null; priority: number };
 const departmentToDb: Record<Exclude<Department,"Tutti">,StoredDepartment> = { "Clinic Ops":"clinic_ops", Incasso:"incasso", Buyer:"buyer" };
 const departmentFromDb: Record<StoredDepartment,Exclude<Department,"Tutti">> = { clinic_ops:"Clinic Ops", incasso:"Incasso", buyer:"Buyer" };
-const statusFromDb = (status: TaskStatus): Task["status"] => ({ queued: "Da iniziare", running: "In lavorazione", needs_approval: "Da approvare", completed: "Completata", failed: "Bloccata", cancelled: "Annullata" })[status];
-const statusToDb = (status: Task["status"]): TaskStatus => ({ "Da iniziare": "queued", "In lavorazione": "running", "Da approvare": "needs_approval", "Completata": "completed", "Bloccata": "failed", "Annullata": "cancelled" })[status];
+const statusFromDb = (status: TaskStatus): Task["status"] => ({ queued: "Da iniziare", running: "In lavorazione", needs_approval: "Da approvare", completed: "Completata", failed: "Bloccata", cancelled: "Annullata" } as const)[status];
+const statusToDb = (status: Task["status"]): TaskStatus => ({ "Da iniziare": "queued", "In lavorazione": "running", "Da approvare": "needs_approval", "Completata": "completed", "Bloccata": "failed", "Annullata": "cancelled" } as const)[status];
 const departments = [
   { name: "Clinic Ops" as const, icon: "✚", label: "Back office per studi sanitari", description: "Checklist amministrative, documenti richiesti e pratiche incomplete.", items: ["Checklist per prestazione", "Richieste di integrazione", "Riepiloghi amministrativi"], tone: "mint" },
   { name: "Incasso" as const, icon: "€", label: "Gestione delle fatture da incassare", description: "Scadenze, riconciliazioni assistite e bozze di sollecito.", items: ["Importazione CSV", "Scadenzario", "Bozze di comunicazione"], tone: "blue" },
