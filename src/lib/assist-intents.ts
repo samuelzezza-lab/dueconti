@@ -90,14 +90,24 @@ const FRAMES = [
 
 export const ASSIST_ALL_TOPICS = [...ASSIST_TOPICS, ...COMPANY_ISSUE_TOPICS];
 
-export const ASSIST_TRAINING_EXAMPLES = ASSIST_TOPICS.flatMap(topic =>
-  FRAMES.map((frame, index) => ({
-    id: topic.id + "-" + String(index + 1).padStart(2, "0"),
-    kind: topic.kind,
-    topicId: topic.id,
-    text: frame.replaceAll("{topic}", topic.label)
-  }))
-);
+export const ASSIST_TRAINING_EXAMPLES = [
+  ...ASSIST_TOPICS.flatMap(topic =>
+    FRAMES.map((frame, index) => ({
+      id: topic.id + "-" + String(index + 1).padStart(2, "0"),
+      kind: topic.kind,
+      topicId: topic.id,
+      text: frame.replaceAll("{topic}", topic.label)
+    }))
+  ),
+  ...COMPANY_ISSUE_TOPICS.flatMap(topic =>
+    FRAMES.map((frame, index) => ({
+      id: topic.id + "-" + String(index + 1).padStart(2, "0"),
+      kind: topic.kind,
+      topicId: topic.id,
+      text: frame.replaceAll("{topic}", topic.label)
+    }))
+  )
+];
 
 function normalize(value: string) {
   return " " + value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
