@@ -107,6 +107,7 @@ function GroceryOffers(){
   const [geo,setGeo]=useState<{latitude:number;longitude:number}|null>(null);
   const [locating,setLocating]=useState(false);
   const [data,setData]=useState<OfferResponse|null>(null);
+  const [searchScope,setSearchScope]=useState("");
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   function useMyLocation(){
@@ -118,6 +119,7 @@ function GroceryOffers(){
     e?.preventDefault();
     if(query.trim().length<2){setError("Scrivi il prodotto che vuoi cercare.");return;}
     setBusy(true);setError("");setData(null);
+    setSearchScope(geo?"entro 15 km dalla tua posizione":city.trim()?"a "+city.trim():"in Italia");
     try{
       const p=new URLSearchParams({query:query.trim(),limit:"25",sort});
       if(geo){p.set("latitude",String(geo.latitude));p.set("longitude",String(geo.longitude));p.set("radius_km","15");}
@@ -125,7 +127,8 @@ function GroceryOffers(){
       const r=await fetch("/api/offers?"+p.toString(),{cache:"no-store"});
       const d=await r.json();
       if(!r.ok)throw new Error(d.error||"Ricerca non disponibile.");
-      setData(d as OfferResponse);
+      const offers=Array.isArray(d.offers)?d.offers.filter((o:unknown)=>!!o&&typeof o==="object"&&typeof (o as Offer).name==="string"&&Number.isFinite((o as Offer).price_eur)&&typeof (o as Offer).url==="string"&&/^https?:\\/\\//.test((o as Offer).url)):[];
+      setData({query:typeof d.query==="string"?d.query:query.trim(),city:typeof d.city==="string"?d.city:undefined,total:Number.isFinite(d.total)?d.total:offers.length,offers,updated_at:typeof d.updated_at==="string"?d.updated_at:undefined,note:typeof d.note==="string"?d.note:undefined,search_url:typeof d.search_url==="string"?d.search_url:undefined} as OfferResponse);
     }catch(e){setError(e instanceof Error?e.message:"Errore durante la ricerca.");}
     finally{setBusy(false);}
   }
@@ -135,7 +138,7 @@ function GroceryOffers(){
       <div className="pi-location-row"><button type="button" className="pi-location-button" onClick={useMyLocation} disabled={locating}>{locating?"Rilevo la posizione…":"◎ Usa la mia posizione"}</button>{geo&&<span>Raggio di ricerca: 15 km · <button type="button" onClick={()=>{setGeo(null);setSort("relevance");}}>Rimuovi posizione</button></span>}</div><div className="pi-source-note">Fonte: <a href="https://www.prezzinvista.it/" target="_blank" rel="noreferrer">Prezzi in Vista</a>. Dati pubblici dei volantini, API gratuita senza chiave. Se scegli la posizione, le coordinate sono usate per filtrare i negozi entro 15 km e inviate a Prezzi in Vista per la ricerca; non vengono salvate da Portale Italia. Il prezzo esposto in negozio prevale.</div>
     </div>
     {error&&<div className="pi-error">{error}</div>}
-    {data&&<div className="pi-results-head"><div><div className="pi-panel-eyebrow">RISULTATI PER {data.query.toUpperCase()}</div><h3>{data.total} offerte trovate {data.city?"a "+data.city:"in Italia"}</h3></div>{data.updated_at&&<small>Aggiornato {new Date(data.updated_at).toLocaleString("it-IT")}</small>}</div>}
+    {data&&<div className="pi-results-head"><div><div className="pi-panel-eyebrow">RISULTATI PER {data.query.toUpperCase()}</div><h3>{data.total} offerte trovate {searchScope||"in Italia"}</h3></div>{data.updated_at&&<small>Aggiornato {new Date(data.updated_at).toLocaleString("it-IT")}</small>}</div>}
     {data&&data.offers.length===0&&<div className="pi-empty"><b>Nessuna offerta trovata</b><p>Prova con un nome più semplice o un’altra città.</p></div>}
     {data&&data.offers.length>0&&<div className="pi-offer-grid">{data.offers.map((o,i)=><article className="pi-offer-card" key={o.url+i}>{o.image_url?<img src={o.image_url} alt="" loading="lazy"/>:<div className="pi-offer-placeholder">€</div>}<div className="pi-offer-body"><small>{o.store}{o.distance_km!==undefined?" · "+o.distance_km.toFixed(1)+" km":""}</small><h4>{o.name}</h4>{o.size&&<span className="pi-offer-size">{o.size}</span>}<div className="pi-offer-price">{euro(o.price_eur)}{o.previous_price_eur&&<del>{euro(o.previous_price_eur)}</del>}</div>{o.unit_price_eur!==undefined&&<small>{euro(o.unit_price_eur)} / {o.unit_price_per}</small>}{o.conditions&&<small className="pi-condition">{o.conditions}</small>}{o.valid_until&&<small>Valida fino al {fmtDate(o.valid_until)}</small>}<a href={o.url} target="_blank" rel="noreferrer">Vedi offerta e volantino ↗</a></div></article>)}</div>}
     {data&&<p className="pi-source-note">Fonte: <a href="https://www.prezzinvista.it/" target="_blank" rel="noreferrer">Prezzi in Vista</a>. {data.note||"Prezzi indicativi da volantini ufficiali."} <a href={data.search_url||"https://www.prezzinvista.it/"} target="_blank" rel="noreferrer">Apri tutti i risultati ↗</a></p>}
