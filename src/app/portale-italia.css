@@ -233,3 +233,9 @@
   .pi-app .pi-store-list{order:2;grid-template-columns:1fr 1fr;max-height:260px}
 }
 @media(max-width:420px){.pi-app .pi-store-list{grid-template-columns:1fr}}
+
+.pi-app .pi-map-placeholder{display:grid;place-content:center;justify-items:center;gap:10px;height:340px;padding:22px;text-align:center}
+.pi-app .pi-map-placeholder b{color:#183754;font-size:16px}
+.pi-app .pi-map-placeholder p{max-width:320px;margin:0;color:#53677d;font-size:13px;line-height:1.5}
+.pi-app .pi-map-placeholder button{min-height:42px;padding:10px 16px;border:0;border-radius:9px;background:#1758a8;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
+@media(max-width:700px){.pi-app .pi-map-placeholder{height:280px}}
