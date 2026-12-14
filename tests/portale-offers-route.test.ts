@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GET } from "../src/app/api/offers/route";
+import { GET, POST } from "../src/app/api/offers/route";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -24,6 +24,26 @@ describe("Portale Italia offers API", () => {
     const response = await GET(request("?query=caffe&latitude=120&longitude=9"));
     expect(response.status).toBe(400);
     expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("accepts nearby search coordinates in a POST body without a query string", async () => {
+    const payload = { query: "caffè", total: 0, offers: [] };
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify(payload), { status: 200, headers: { "Content-Type": "application/json" } })
+    );
+    const request = new Request("https://prezzospesa.it/api/offers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "cf-connecting-ip": "192.0.2.96" },
+      body: JSON.stringify({ query: "caffè", latitude: 45.4, longitude: 9.1, radius_km: 5, sort: "nearest", limit: 25 })
+    });
+    const response = await POST(request);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(payload);
+    expect(request.url).toBe("https://prezzospesa.it/api/offers");
+    const upstream = new URL(String(fetchSpy.mock.calls[0][0]));
+    expect(upstream.searchParams.get("latitude")).toBe("45.4");
+    expect(upstream.searchParams.get("longitude")).toBe("9.1");
+    expect(upstream.searchParams.get("radius_km")).toBe("5");
   });
 
   it("requires coordinates when sorting by nearest", async () => {
