@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tracciahr-${{ github.event.pull_request.number || github.ref }}
+  group: portale-italia-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 jobs:
   verify:
