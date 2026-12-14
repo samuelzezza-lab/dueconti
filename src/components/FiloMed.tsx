@@ -1,48 +1,265 @@
 "use client";
-import {useEffect,useMemo,useState} from "react";
-type Request={id:number,name:string,kind:string,channel:string,when:string,summary:string,status:"Nuova"|"In lavorazione"|"Chiusa",priority:"Normale"|"Da valutare",assigned:string};
-type Patient={id:number,name:string,visit:string,doctor:string,reason:string,docs:string[],missing:string[],status:string};
-type Follow={id:number,name:string,task:string,due:string,owner:string,done:boolean,detail:string};
-const initialRequests:Request[]=[
-{id:1,name:"Elena Bianchi",kind:"Invio referti",channel:"WhatsApp",when:"09:14",summary:"Ha ricevuto gli esami richiesti e chiede come inviarli prima del controllo.",status:"Nuova",priority:"Normale",assigned:"Segreteria"},
-{id:2,name:"Marco Ferri",kind:"Prima visita",channel:"Telefono",when:"09:02",summary:"Vuole prenotare una prima visita. Non sa quali documenti portare.",status:"Nuova",priority:"Normale",assigned:"Segreteria"},
-{id:3,name:"Giulia Romano",kind:"Richiesta informazioni",channel:"Email",when:"Ieri",summary:"Chiede copia del piano ricevuto durante l'ultima visita.",status:"In lavorazione",priority:"Normale",assigned:"Segreteria"},
-{id:4,name:"Paolo Greco",kind:"Esito esame",channel:"Portale",when:"Ieri",summary:"Ha caricato un documento in attesa di revisione del medico.",status:"Nuova",priority:"Da valutare",assigned:"Medico"},
-{id:5,name:"Sara Conti",kind:"Spostamento appuntamento",channel:"Telefono",when:"Ieri",summary:"Chiede di spostare il controllo già fissato.",status:"Chiusa",priority:"Normale",assigned:"Segreteria"}];
-const initialPatients:Patient[]=[
-{id:1,name:"Luca Moretti",visit:"Oggi · 10:30",doctor:"Dott. Riva",reason:"Prima visita · Ortopedia",docs:["Questionario pre-visita","Referto radiografia"],missing:["Immagini radiografiche"],status:"Da preparare"},
-{id:2,name:"Anna Gallo",visit:"Oggi · 11:15",doctor:"Dott.ssa Serra",reason:"Controllo · Cardiologia",docs:["Questionario aggiornato","Esami ematici"],missing:[],status:"Pronta"},
-{id:3,name:"Davide Costa",visit:"Domani · 09:00",doctor:"Dott. Riva",reason:"Controllo · Ortopedia",docs:["Questionario pre-visita"],missing:["Referti precedenti","Terapie in corso"],status:"In attesa"}];
-const initialFollow:Follow[]=[
-{id:1,name:"Anna Gallo",task:"Confermare ricezione del referto",due:"Oggi",owner:"Segreteria",done:false,detail:"Controllo cardiologico"},
-{id:2,name:"Luca Moretti",task:"Richiedere immagini radiografiche",due:"Prima della visita",owner:"Segreteria",done:false,detail:"Documentazione incompleta"},
-{id:3,name:"Giulia Romano",task:"Inviare riepilogo del piano concordato",due:"Oggi",owner:"Segreteria",done:false,detail:"Dopo visita"},
-{id:4,name:"Davide Costa",task:"Verificare arrivo dei referti precedenti",due:"Domani",owner:"Segreteria",done:false,detail:"Preparazione controllo"},
-{id:5,name:"Marco Ferri",task:"Inviare istruzioni per la prima visita",due:"Completata",owner:"Segreteria",done:true,detail:"Prima visita"}];
-const key="filomed.demo.v1";
-export default function FiloMed(){
-const [tab,setTab]=useState("home"),[requests,setRequests]=useState(initialRequests),[patients,setPatients]=useState(initialPatients),[tasks,setTasks]=useState(initialFollow),[ready,setReady]=useState(false),[search,setSearch]=useState(""),[showNew,setShowNew]=useState(false),[toast,setToast]=useState(""),[detail,setDetail]=useState<number|null>(null),[newName,setNewName]=useState(""),[newSummary,setNewSummary]=useState(""),[newKind,setNewKind]=useState("Richiesta paziente");
-useEffect(()=>{try{const raw=localStorage.getItem(key);if(raw){const d=JSON.parse(raw);if(d.requests)setRequests(d.requests);if(d.patients)setPatients(d.patients);if(d.tasks)setTasks(d.tasks);}}catch{}setReady(true)},[]);
-useEffect(()=>{if(ready)localStorage.setItem(key,JSON.stringify({requests,patients,tasks}))},[requests,patients,tasks,ready]);
-const pending=requests.filter(x=>x.status!=="Chiusa").length,missing=patients.filter(x=>x.missing.length).length,openTasks=tasks.filter(x=>!x.done).length;
-const nav=[["home","Panoramica"],["requests","Richieste"],["prep","Prima della visita"],["follow","Dopo la visita"]];
-const filtered=requests.filter(x=>(x.name+" "+x.kind+" "+x.summary).toLowerCase().includes(search.toLowerCase()));
-function addRequest(e:React.FormEvent){e.preventDefault();if(!newName.trim()||!newSummary.trim())return;setRequests(v=>[{id:Date.now(),name:newName,kind:newKind,channel:"Inserimento manuale",when:"Adesso",summary:newSummary,status:"Nuova",priority:"Normale",assigned:"Da assegnare"},...v]);setNewName("");setNewSummary("");setShowNew(false);setToast("Richiesta aggiunta alla coda.");}
-function closeRequest(id:number){setRequests(v=>v.map(x=>x.id===id?{...x,status:"Chiusa"}:x));setToast("Richiesta chiusa.");}
-function toggleTask(id:number){setTasks(v=>v.map(x=>x.id===id?{...x,done:!x.done}:x));}
-function toggleDoc(id:number,doc:string){setPatients(v=>v.map(p=>p.id===id?{...p,missing:p.missing.includes(doc)?p.missing.filter(x=>x!==doc):[...p.missing,doc],docs:p.docs.includes(doc)?p.docs.filter(x=>x!==doc):[...p.docs,doc],status:(p.missing.length===1&&p.missing.includes(doc))?"Pronta":"Da preparare"}:p));}
-function reset(){setRequests(initialRequests);setPatients(initialPatients);setTasks(initialFollow);setToast("Demo ripristinata.");}
-return <div className="fm-shell"><aside className="fm-side"><a className="fm-logo" href="#"><span className="fm-logo-icon">f.</span><span>filo<span>med</span></span></a><div className="fm-clinic"><div className="fm-clinic-mark">SC</div><div><b>Studio Clinico Demo</b><small>Workspace dimostrativo</small></div><span>⌄</span></div><small className="fm-nav-label">IL TUO STUDIO</small>{nav.map(([id,label])=><button key={id} onClick={()=>{setTab(id);setSearch("")}} className={"fm-nav "+(tab===id?"active":"")}><span className="fm-nav-icon">{id==="home"?"⌂":id==="requests"?"☷":id==="prep"?"▣":"↗"}</span>{label}{id==="requests"&&pending>0?<i>{pending}</i>:null}{id==="follow"&&openTasks>0?<i>{openTasks}</i>:null}</button>)}<div className="fm-side-bottom"><div className="fm-avatar">DR</div><div><b>Dr. Riva</b><small>Medico · Amministratore</small></div><button aria-label="Impostazioni">···</button></div></aside>
-<main className="fm-main"><header className="fm-top"><div><span>Studio Clinico Demo</span><b>/</b><strong>{nav.find(n=>n[0]===tab)?.[1]}</strong></div><div className="fm-top-right"><span className="fm-demo-pill">● DEMO INTERATTIVA</span><button onClick={reset}>Ripristina demo</button><div className="fm-user">DR</div></div></header><div className="fm-content">
-<div className="fm-demo-note"><span>AMBIENTE DIMOSTRATIVO</span><p>Dati e pazienti sono fittizi e salvati solo in questo browser. Non inserire dati sanitari reali.</p></div>
-{toast?<button className="fm-toast" onClick={()=>setToast("")}>{toast}　×</button>:null}
-{tab==="home"? <><div className="fm-welcome"><div><div className="fm-eyebrow">MARTEDÌ · LA TUA GIORNATA, IN ORDINE</div><h1>Buongiorno, Dottore.</h1><p>Le richieste, le visite da preparare e le attività da chiudere. Tutto quello che non deve sfuggirti.</p></div><button className="fm-primary" onClick={()=>{setTab("requests");setShowNew(true)}}>＋ Nuova richiesta</button></div>
-<div className="fm-kpis"><button onClick={()=>setTab("requests")}><span className="fm-kpi-icon blue">☷</span><small>Richieste aperte</small><strong>{pending}</strong><em>Da gestire <span>→</span></em></button><button onClick={()=>setTab("prep")}><span className="fm-kpi-icon violet">▣</span><small>Visite da preparare</small><strong>{missing}</strong><em>Documenti mancanti <span>→</span></em></button><button onClick={()=>setTab("follow")}><span className="fm-kpi-icon amber">↗</span><small>Attività da chiudere</small><strong>{openTasks}</strong><em>Follow-up aperti <span>→</span></em></button></div>
-<div className="fm-columns"><section className="fm-card fm-card-wide"><div className="fm-card-head"><div><div className="fm-eyebrow">LA TUA ATTENZIONE</div><h2>Da gestire oggi</h2></div><button className="fm-text-btn" onClick={()=>setTab("requests")}>Vedi tutte le richieste →</button></div>{requests.filter(x=>x.status!=="Chiusa").slice(0,3).map(r=><div className="fm-inbox-row" key={r.id}><div className={"fm-person "+(r.priority==="Da valutare"?"alert":"")}>{r.name.split(" ").map(s=>s[0]).slice(0,2).join("")}</div><div className="fm-inbox-info"><b>{r.name}</b><span>{r.kind} · {r.channel}</span><p>{r.summary}</p></div><span className={"fm-tag "+(r.priority==="Da valutare"?"warning":"neutral")}>{r.priority==="Da valutare"?"Da valutare":r.status}</span><button className="fm-arrow" onClick={()=>{setTab("requests");setDetail(r.id)}}>→</button></div>)}{pending===0?<div className="fm-empty">Nessuna richiesta aperta.</div>:null}</section><section className="fm-card"><div className="fm-card-head"><div><div className="fm-eyebrow">AGENDA PREPARATA</div><h2>Prossime visite</h2></div><button className="fm-text-btn" onClick={()=>setTab("prep")}>Apri →</button></div>{patients.slice(0,3).map(p=><div className="fm-visit-row" key={p.id}><div className="fm-time">{p.visit.split("·")[1]?.trim()}</div><div><b>{p.name}</b><span>{p.reason}</span><small className={p.missing.length?"fm-missing":"fm-ready"}>{p.missing.length?p.missing.length+" elementi mancanti":"Documentazione pronta"}</small></div></div>)}</section></div>
-<div className="fm-bottom-grid"><div className="fm-card fm-process"><div className="fm-eyebrow">UN UNICO PERCORSO</div><h2>Dal primo messaggio alla chiusura.</h2><p>Ogni richiesta segue un percorso semplice. Niente messaggi persi, visite improvvisate o attività dimenticate.</p><div className="fm-steps"><div><i>01</i><b>Raccogli</b><span>Una coda ordinata per ogni richiesta.</span></div><div><i>02</i><b>Prepara</b><span>Arrivi alla visita con le informazioni necessarie.</span></div><div><i>03</i><b>Completa</b><span>Le attività successive restano aperte finché non sono chiuse.</span></div></div></div><div className="fm-card fm-quote"><div className="fm-eyebrow">IL PRINCIPIO</div><div className="fm-quote-mark">“</div><h3>Il lavoro non finisce quando il paziente esce dallo studio.</h3><p>FiloMed tiene insieme ciò che succede prima, durante e dopo la visita. Il medico decide sempre; il sistema mantiene il filo.</p></div></div></>:null}
-{tab==="requests"?<><div className="fm-page-title"><div><div className="fm-eyebrow">01 / INGRESSO</div><h1>Richieste dei pazienti</h1><p>Una sola coda per richieste, messaggi e documenti. Ogni elemento ha uno stato e un responsabile.</p></div><button className="fm-primary" onClick={()=>setShowNew(!showNew)}>＋ Aggiungi richiesta</button></div>{showNew?<form className="fm-new-form" onSubmit={addRequest}><h3>Nuova richiesta</h3><div className="fm-form-grid"><label>Nome paziente<input value={newName} onChange={e=>setNewName(e.target.value)} placeholder="Es. Mario Rossi" required/></label><label>Tipo<select value={newKind} onChange={e=>setNewKind(e.target.value)}><option>Richiesta paziente</option><option>Prima visita</option><option>Invio referti</option><option>Informazioni</option><option>Modifica appuntamento</option></select></label><label className="fm-full">Descrizione<textarea value={newSummary} onChange={e=>setNewSummary(e.target.value)} placeholder="Descrivi brevemente la richiesta…" required/></label></div><div className="fm-form-actions"><button type="button" className="fm-secondary" onClick={()=>setShowNew(false)}>Annulla</button><button className="fm-primary">Salva richiesta</button></div></form>:null}<div className="fm-toolbar"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="⌕  Cerca paziente o richiesta…"/><span>{filtered.length} richieste</span></div><div className="fm-request-list">{filtered.map(r=><article className="fm-request" key={r.id}><div className="fm-request-top"><div className="fm-person">{r.name.split(" ").map(s=>s[0]).slice(0,2).join("")}</div><div className="fm-request-main"><b>{r.name}</b><span>{r.kind} · {r.channel} · {r.when}</span></div><span className={"fm-tag "+(r.status==="Chiusa"?"success":r.priority==="Da valutare"?"warning":"neutral")}>{r.status==="Chiusa"?"Chiusa":r.priority==="Da valutare"?"Da valutare":r.status}</span></div><p>{r.summary}</p><div className="fm-request-bottom"><span>Responsabile: <b>{r.assigned}</b></span><div><button className="fm-secondary" onClick={()=>setDetail(detail===r.id?null:r.id)}>{detail===r.id?"Chiudi dettagli":"Dettagli"}</button>{r.status!=="Chiusa"?<button className="fm-primary small" onClick={()=>closeRequest(r.id)}>Segna risolta ✓</button>:null}</div></div>{detail===r.id?<div className="fm-detail"><b>Prossimo passaggio</b><p>Verificare la richiesta e assegnarla al ruolo competente. Nessuna risposta clinica viene generata automaticamente.</p><label>Assegnazione<select value={r.assigned} onChange={e=>setRequests(v=>v.map(x=>x.id===r.id?{...x,assigned:e.target.value,status:"In lavorazione"}:x))}><option>Da assegnare</option><option>Segreteria</option><option>Medico</option></select></label></div>:null}</article>)}{filtered.length===0?<div className="fm-empty">Nessuna richiesta trovata.</div>:null}</div></>:null}
-{tab==="prep"?<><div className="fm-page-title"><div><div className="fm-eyebrow">02 / PRIMA</div><h1>Visite pronte, prima che inizino.</h1><p>Individua in anticipo cosa manca, raccogli i documenti e riduci i chiarimenti durante la visita.</p></div><span className="fm-count-pill">{patients.length} visite in programma</span></div><div className="fm-info-banner"><b>Il controllo resta al medico.</b><span>Le checklist sono organizzative e configurabili dallo studio: non valutano sintomi e non stabiliscono priorità cliniche.</span></div><div className="fm-patient-grid">{patients.map(p=><article className="fm-patient-card" key={p.id}><div className="fm-patient-head"><div className="fm-person">{p.name.split(" ").map(s=>s[0]).slice(0,2).join("")}</div><span className={"fm-tag "+(p.missing.length?"warning":"success")}>{p.missing.length?"Da completare":"Pronta"}</span></div><h3>{p.name}</h3><p>{p.reason}</p><div className="fm-visit-meta"><span>◷ {p.visit}</span><span>◉ {p.doctor}</span></div><div className="fm-checklist"><b>Documentazione</b>{[...p.docs,...p.missing].filter((x,i,a)=>a.indexOf(x)===i).map(doc=><label key={doc}><input type="checkbox" checked={p.docs.includes(doc)} onChange={()=>toggleDoc(p.id,doc)}/><span>{doc}</span></label>)}</div><div className="fm-progress"><span style={{width:Math.round(p.docs.length/Math.max(1,p.docs.length+p.missing.length)*100)+"%"}}/></div><small>{p.docs.length} di {p.docs.length+p.missing.length} elementi raccolti</small></article>)}</div></>:null}
-{tab==="follow"?<><div className="fm-page-title"><div><div className="fm-eyebrow">03 / DOPO</div><h1>Non lasciare attività in sospeso.</h1><p>Le attività successive alla visita restano visibili fino alla loro chiusura. Il team sa cosa fare e per chi.</p></div><span className="fm-count-pill">{openTasks} da completare</span></div><div className="fm-follow-summary"><div><small>Attività aperte</small><strong>{openTasks}</strong></div><div><small>Completate</small><strong>{tasks.filter(t=>t.done).length}</strong></div><div><small>Totale attività</small><strong>{tasks.length}</strong></div></div><div className="fm-card fm-follow-card"><div className="fm-card-head"><div><div className="fm-eyebrow">ELENCO OPERATIVO</div><h2>Attività successive</h2></div><span className="fm-tag neutral">Aggiornamento manuale</span></div>{tasks.map(t=><div className={"fm-task "+(t.done?"is-done":"")} key={t.id}><button className="fm-check" onClick={()=>toggleTask(t.id)}>{t.done?"✓":""}</button><div className="fm-task-main"><b>{t.task}</b><span>{t.name} · {t.detail}</span></div><span className="fm-task-owner">{t.owner}</span><span className="fm-task-due">{t.done?"Completata":t.due}</span></div>)}</div><div className="fm-info-banner"><b>Nessuna decisione clinica automatica.</b><span>Il sistema ricorda le attività decise dal professionista; non formula diagnosi, terapie o raccomandazioni.</span></div></>:null}
-<div className="fm-footer">FILOMED · WORKFLOW DIMOSTRATIVO <span>Prototipo locale · Nessun dato sanitario reale</span></div>
-</div></main></div>
+
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+
+type Status = "In attesa" | "Integrazione richiesta" | "Accettato" | "In ritardo";
+type Handoff = {
+  id: string;
+  patient: string;
+  origin: string;
+  destination: string;
+  service: string;
+  owner: string;
+  deadline: string;
+  created: string;
+  status: Status;
+  note: string;
+  events: { time: string; title: string; detail: string; kind: "system" | "action" | "alert" }[];
+};
+
+const seed: Handoff[] = [
+  { id: "PT-2048", patient: "Paziente demo A", origin: "Ospedale San Marco", destination: "COT Distretto Centro", service: "Attivazione assistenza domiciliare", owner: "Team COT · Centro", deadline: "Oggi, 14:30", created: "Oggi, 09:12", status: "In attesa", note: "Piano di continuità inviato. In attesa di conferma formale della presa in carico.", events: [
+    { time: "09:12", title: "Passaggio creato", detail: "Reparto dimissioni · Ospedale San Marco", kind: "system" },
+    { time: "09:16", title: "Richiesta trasmessa", detail: "Destinatario: COT Distretto Centro", kind: "system" },
+    { time: "09:17", title: "Consegna registrata", detail: "Il sistema ha registrato l'invio del pacchetto demo.", kind: "system" }
+  ]},
+  { id: "PT-2047", patient: "Paziente demo B", origin: "Ospedale San Marco", destination: "ADI Distretto Nord", service: "Valutazione assistenza domiciliare", owner: "Coordinamento ADI", deadline: "Oggi, 11:00", created: "Oggi, 08:42", status: "In ritardo", note: "La richiesta risulta consegnata, ma non è stata ancora accettata dal destinatario.", events: [
+    { time: "08:42", title: "Passaggio creato", detail: "Reparto dimissioni · Ospedale San Marco", kind: "system" },
+    { time: "08:49", title: "Richiesta trasmessa", detail: "Destinatario: ADI Distretto Nord", kind: "system" },
+    { time: "11:01", title: "Scadenza superata", detail: "Nessuna conferma di presa in carico registrata.", kind: "alert" }
+  ]},
+  { id: "PT-2046", patient: "Paziente demo C", origin: "Ospedale San Marco", destination: "COT Distretto Ovest", service: "Continuità assistenziale territoriale", owner: "Team COT · Ovest", deadline: "Oggi, 16:00", created: "Ieri, 16:24", status: "Integrazione richiesta", note: "Il destinatario ha chiesto un'integrazione documentale prima di accettare il passaggio.", events: [
+    { time: "16:24", title: "Passaggio creato", detail: "Reparto dimissioni · Ospedale San Marco", kind: "system" },
+    { time: "16:28", title: "Richiesta trasmessa", detail: "Destinatario: COT Distretto Ovest", kind: "system" },
+    { time: "09:05", title: "Integrazione richiesta", detail: "Serve conferma del recapito del referente territoriale.", kind: "alert" }
+  ]},
+  { id: "PT-2045", patient: "Paziente demo D", origin: "Ospedale San Marco", destination: "ADI Distretto Centro", service: "Avvio assistenza domiciliare", owner: "Coordinamento ADI", deadline: "Oggi, 10:00", created: "Ieri, 14:08", status: "Accettato", note: "La struttura destinataria ha confermato la presa in carico.", events: [
+    { time: "14:08", title: "Passaggio creato", detail: "Reparto dimissioni · Ospedale San Marco", kind: "system" },
+    { time: "14:12", title: "Richiesta trasmessa", detail: "Destinatario: ADI Distretto Centro", kind: "system" },
+    { time: "08:31", title: "Presa in carico accettata", detail: "Conferma registrata dal Coordinamento ADI.", kind: "action" }
+  ]}
+];
+
+const storageKey = "ponte.handoff.demo.v1";
+const statusClass: Record<Status, string> = {
+  "In attesa": "waiting",
+  "Integrazione richiesta": "review",
+  "Accettato": "accepted",
+  "In ritardo": "late"
+};
+
+function initials(value: string) {
+  return value.split(" ").filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+}
+
+export default function FiloMed() {
+  const [cases, setCases] = useState<Handoff[]>(seed);
+  const [selectedId, setSelectedId] = useState("PT-2048");
+  const [filter, setFilter] = useState<"Tutti" | Status>("Tutti");
+  const [query, setQuery] = useState("");
+  const [showCreate, setShowCreate] = useState(false);
+  const [showAsk, setShowAsk] = useState(false);
+  const [toast, setToast] = useState("");
+  const [ready, setReady] = useState(false);
+  const [newPatient, setNewPatient] = useState("");
+  const [newOrigin, setNewOrigin] = useState("Ospedale San Marco");
+  const [newDestination, setNewDestination] = useState("COT Distretto Centro");
+  const [newService, setNewService] = useState("Attivazione assistenza domiciliare");
+  const [newDeadline, setNewDeadline] = useState("Oggi, 16:00");
+  const [requestText, setRequestText] = useState("Confermare il referente operativo e la disponibilità alla presa in carico.");
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Handoff[];
+        if (Array.isArray(parsed) && parsed.length) setCases(parsed);
+      }
+    } catch {}
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (ready) localStorage.setItem(storageKey, JSON.stringify(cases));
+  }, [cases, ready]);
+
+  const selected = cases.find(item => item.id === selectedId) ?? cases[0];
+  const visible = useMemo(() => cases.filter(item => {
+    const matchesFilter = filter === "Tutti" || item.status === filter;
+    const matchesQuery = (item.id + " " + item.patient + " " + item.origin + " " + item.destination + " " + item.service).toLowerCase().includes(query.toLowerCase());
+    return matchesFilter && matchesQuery;
+  }), [cases, filter, query]);
+
+  const waiting = cases.filter(item => item.status === "In attesa").length;
+  const late = cases.filter(item => item.status === "In ritardo").length;
+  const accepted = cases.filter(item => item.status === "Accettato").length;
+
+  function notify(message: string) {
+    setToast(message);
+    window.setTimeout(() => setToast(""), 3200);
+  }
+
+  function addEvent(id: string, status: Status, title: string, detail: string, kind: "system" | "action" | "alert" = "action") {
+    const now = new Intl.DateTimeFormat("it-IT", { hour: "2-digit", minute: "2-digit" }).format(new Date());
+    setCases(current => current.map(item => item.id === id ? {
+      ...item,
+      status,
+      events: [{ time: now, title, detail, kind }, ...item.events]
+    } : item));
+  }
+
+  function acceptHandoff() {
+    if (!selected) return;
+    addEvent(selected.id, "Accettato", "Presa in carico accettata", "Conferma registrata dal destinatario · Demo locale.");
+    notify("Presa in carico confermata nel prototipo.");
+  }
+
+  function askIntegration(event: FormEvent) {
+    event.preventDefault();
+    if (!selected || !requestText.trim()) return;
+    addEvent(selected.id, "Integrazione richiesta", "Integrazione richiesta", requestText.trim());
+    setShowAsk(false);
+    notify("Richiesta di integrazione registrata.");
+  }
+
+  function simulateOverdue() {
+    if (!selected) return;
+    addEvent(selected.id, "In ritardo", "Scadenza superata", "Scenario simulato: il destinatario non ha confermato entro il termine.", "alert");
+    notify("Scenario di ritardo simulato.");
+  }
+
+  function createHandoff(event: FormEvent) {
+    event.preventDefault();
+    if (!newPatient.trim()) return;
+    const id = "PT-" + (2050 + cases.length);
+    const item: Handoff = {
+      id,
+      patient: newPatient.trim(),
+      origin: newOrigin,
+      destination: newDestination,
+      service: newService,
+      owner: "Da assegnare",
+      deadline: newDeadline,
+      created: "Adesso",
+      status: "In attesa",
+      note: "Passaggio creato nel prototipo. In attesa di conferma del destinatario.",
+      events: [
+        { time: "Adesso", title: "Passaggio creato", detail: "Operatore dimissioni · Demo locale", kind: "system" },
+        { time: "Adesso", title: "Richiesta pronta per l'invio", detail: "Nessuna integrazione esterna è collegata in questa demo.", kind: "system" }
+      ]
+    };
+    setCases(current => [item, ...current]);
+    setSelectedId(id);
+    setFilter("Tutti");
+    setQuery("");
+    setShowCreate(false);
+    setNewPatient("");
+    notify("Nuovo passaggio creato.");
+  }
+
+  function resetDemo() {
+    setCases(seed);
+    setSelectedId("PT-2048");
+    setFilter("Tutti");
+    setQuery("");
+    notify("Scenario demo ripristinato.");
+  }
+
+  function exportReport() {
+    const rows = [["ID", "Paziente demo", "Origine", "Destinazione", "Servizio", "Stato", "Scadenza"], ...cases.map(item => [item.id, item.patient, item.origin, item.destination, item.service, item.status, item.deadline])];
+    const csv = rows.map(row => row.map(value => '"' + String(value).replaceAll('"', '""') + '"').join(";")).join("\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "ponte-report-demo.csv";
+    anchor.click();
+    URL.revokeObjectURL(url);
+    notify("Report demo esportato.");
+  }
+
+  if (!selected) return null;
+
+  return (
+    <div className="pt-shell">
+      <aside className="pt-sidebar">
+        <a className="pt-brand" href="#"><span className="pt-brand-mark">P</span><span>ponte<span>.</span></span></a>
+        <div className="pt-workspace"><span className="pt-workspace-icon">OS</span><div><b>Ospedale San Marco</b><small>Unità dimissioni · Demo</small></div><span className="pt-chevron">⌄</span></div>
+        <div className="pt-nav-label">CONTROL ROOM</div>
+        <button className="pt-nav active"><span>◫</span>Panoramica</button>
+        <button className="pt-nav" onClick={() => { setFilter("Tutti"); setQuery(""); }}><span>⇄</span>Passaggi di cura <i>{cases.length}</i></button>
+        <button className="pt-nav" onClick={() => setFilter("In ritardo")}><span>◷</span>Eccezioni e ritardi {late > 0 && <i className="hot">{late}</i>}</button>
+        <button className="pt-nav" onClick={exportReport}><span>▤</span>Esporta report</button>
+        <div className="pt-sidebar-bottom"><div className="pt-shield">✓</div><b>Tracciabilità operativa</b><p>Ogni passaggio ha un destinatario, uno stato e una cronologia delle conferme.</p><span className="pt-demo-tag">AMBIENTE DIMOSTRATIVO</span></div>
+        <div className="pt-profile"><span className="pt-profile-avatar">DR</span><div><b>Direzione sanitaria</b><small>Workspace demo</small></div><span>···</span></div>
+      </aside>
+
+      <main className="pt-main">
+        <header className="pt-topbar">
+          <div className="pt-breadcrumb">Continuità assistenziale <span>/</span> <b>Control room</b></div>
+          <div className="pt-top-actions"><span className="pt-live"><i/> DEMO LOCALE</span><button onClick={resetDemo}>Ripristina demo</button><span className="pt-top-avatar">DR</span></div>
+        </header>
+
+        <div className="pt-content">
+          <div className="pt-demo-warning"><span>DATI FITTIZI</span><p>Prototipo interattivo: i dati restano in questo browser. Non inserire informazioni sanitarie o identificative reali.</p></div>
+
+          <section className="pt-heading">
+            <div><div className="pt-eyebrow">IL PERCORSO NON SI FERMA ALLA DIMISSIONE</div><h1>Il passaggio è completo<br/><em>solo quando qualcuno lo accetta.</em></h1><p>Una control room per rendere visibili consegna, presa in carico, richieste di integrazione e ritardi tra ospedale e territorio.</p></div>
+            <div className="pt-heading-actions"><button className="pt-button secondary" onClick={exportReport}>↓ Esporta dati</button><button className="pt-button primary" onClick={() => setShowCreate(true)}>＋ Nuovo passaggio</button></div>
+          </section>
+
+          <section className="pt-metrics">
+            <button className="pt-metric" onClick={() => setFilter("In attesa")}><span className="pt-metric-icon blue">⇄</span><span className="pt-metric-label">In attesa di accettazione</span><strong>{waiting}</strong><small>Consegnati, non ancora presi in carico <b>→</b></small></button>
+            <button className="pt-metric" onClick={() => setFilter("In ritardo")}><span className="pt-metric-icon red">◷</span><span className="pt-metric-label">Oltre la scadenza</span><strong>{late}</strong><small>Richiedono verifica operativa <b>→</b></small></button>
+            <button className="pt-metric" onClick={() => setFilter("Accettato")}><span className="pt-metric-icon green">✓</span><span className="pt-metric-label">Presa in carico confermata</span><strong>{accepted}</strong><small>Passaggi con conferma registrata <b>→</b></small></button>
+            <div className="pt-metric-insight"><span className="pt-insight-icon">✳</span><div><b>La differenza è nella conferma.</b><p>“Inviato” non significa “preso in carico”. PONTE separa i due eventi e rende visibili i passaggi ancora aperti.</p></div></div>
+          </section>
+
+          <section className="pt-board">
+            <div className="pt-board-list">
+              <div className="pt-board-head"><div><div className="pt-eyebrow">MONITORAGGIO OPERATIVO</div><h2>Passaggi di cura</h2></div><span className="pt-total">{visible.length} RECORD</span></div>
+              <div className="pt-filters"><div className="pt-filter-tabs">{(["Tutti", "In attesa", "In ritardo", "Accettato"] as const).map(item => <button key={item} className={filter === item ? "selected" : ""} onClick={() => setFilter(item)}>{item}</button>)}</div><input value={query} onChange={event => setQuery(event.target.value)} placeholder="Cerca ID, struttura…"/></div>
+              <div className="pt-list-head"><span>PAZIENTE / RIFERIMENTO</span><span>DESTINAZIONE</span><span>STATO</span></div>
+              <div className="pt-records">
+                {visible.map(item => <button key={item.id} className={"pt-record " + (selectedId === item.id ? "chosen" : "")} onClick={() => setSelectedId(item.id)}>
+                  <span className="pt-record-person"><i>{initials(item.patient)}</i><span><b>{item.patient}</b><small>{item.id} · {item.service}</small></span></span>
+                  <span className="pt-record-destination"><b>{item.destination}</b><small>Da {item.origin}</small></span>
+                  <span className={"pt-status " + statusClass[item.status]}>{item.status}</span>
+                </button>)}
+                {visible.length === 0 && <div className="pt-empty">Nessun passaggio corrisponde ai filtri selezionati.</div>}
+              </div>
+              <div className="pt-board-foot"><span>Ambiente demo · nessun invio esterno</span><button onClick={() => { setFilter("Tutti"); setQuery(""); }}>Mostra tutti ↗</button></div>
+            </div>
+
+            <aside className="pt-detail">
+              <div className="pt-detail-top"><div><div className="pt-eyebrow">SCHEDA PASSAGGIO</div><span className="pt-reference">{selected.id}</span></div><span className={"pt-status " + statusClass[selected.status]}>{selected.status}</span></div>
+              <h3>{selected.patient}</h3><p className="pt-detail-service">{selected.service}</p>
+              <div className="pt-route">
+                <div className="pt-route-node done"><i>1</i><span><b>{selected.origin}</b><small>Passaggio preparato · {selected.created}</small></span></div>
+                <div className={"pt-route-line " + (selected.status === "Accettato" ? "done" : "")}></div>
+                <div className={"pt-route-node " + (selected.status === "Accettato" ? "done" : selected.status === "In ritardo" ? "late" : "current")}><i>{selected.status === "Accettato" ? "✓" : "2"}</i><span><b>{selected.destination}</b><small>{selected.status === "Accettato" ? "Presa in carico confermata" : selected.status === "Integrazione richiesta" ? "In attesa di integrazione" : selected.status === "In ritardo" ? "Conferma non ricevuta entro la scadenza" : "In attesa di conferma del destinatario"}</small></span></div>
+              </div>
+              <div className="pt-deadline"><span>SCADENZA OPERATIVA</span><b className={selected.status === "In ritardo" ? "late-text" : ""}>◷ {selected.deadline}</b><small>Scadenza dimostrativa, non collegata a un sistema reale.</small></div>
+              <div className="pt-detail-meta"><div><small>RESPONSABILE</small><b>{selected.owner}</b></div><div><small>ORIGINE</small><b>{selected.origin}</b></div></div>
+              <div className="pt-note"><b>Nota del passaggio</b><p>{selected.note}</p></div>
+              <div className="pt-actions">
+                {selected.status !== "Accettato" && <button className="pt-button primary full" onClick={acceptHandoff}>✓ Registra presa in carico</button>}
+                {selected.status !== "Accettato" && <button className="pt-button secondary full" onClick={() => setShowAsk(true)}>↗ Richiedi integrazione</button>}
+                {selected.status === "In attesa" && <button className="pt-simulate" onClick={simulateOverdue}>Simula mancata risposta / ritardo</button>}
+                {selected.status === "Accettato" && <div className="pt-confirmed">✓ Conferma di presa in carico registrata</div>}
+              </div>
+              <div className="pt-history"><div className="pt-history-head"><b>Cronologia verificabile</b><span>{selected.events.length} EVENTI</span></div>{selected.events.map((event, index) => <div className="pt-event" key={event.time + event.title + index}><i className={event.kind}>{event.kind === "alert" ? "!" : event.kind === "action" ? "✓" : "·"}</i><span><b>{event.title}</b><small>{event.detail}</small></span><time>{event.time}</time></div>)}</div>
+            </aside>
+          </section>
+
+          <footer className="pt-footer"><span>PONTE · PROTOTIPO DI WORKFLOW</span><span>Demo locale · Stati e cronologia modificabili solo in questo browser</span></footer>
+        </div>
+      </main>
+
+      {showCreate && <div className="pt-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setShowCreate(false); }}><form className="pt-modal" onSubmit={createHandoff}><div className="pt-modal-head"><div><div className="pt-eyebrow">NUOVO FLUSSO</div><h2>Crea un passaggio di cura</h2></div><button type="button" onClick={() => setShowCreate(false)}>×</button></div><p>Registra il destinatario e la scadenza entro cui attendere una conferma. Tutto resta nella demo locale.</p><label>Riferimento paziente demo<input value={newPatient} onChange={event => setNewPatient(event.target.value)} placeholder="Es. Paziente demo E" required/></label><div className="pt-modal-grid"><label>Struttura di origine<select value={newOrigin} onChange={event => setNewOrigin(event.target.value)}><option>Ospedale San Marco</option><option>Ospedale Santa Lucia</option><option>Presidio Nord</option></select></label><label>Destinatario<select value={newDestination} onChange={event => setNewDestination(event.target.value)}><option>COT Distretto Centro</option><option>COT Distretto Nord</option><option>COT Distretto Ovest</option><option>ADI Distretto Centro</option><option>ADI Distretto Nord</option><option>Medico di medicina generale</option></select></label></div><label>Tipo di attivazione<select value={newService} onChange={event => setNewService(event.target.value)}><option>Attivazione assistenza domiciliare</option><option>Valutazione assistenza domiciliare</option><option>Continuità assistenziale territoriale</option><option>Follow-up territoriale</option></select></label><label>Scadenza operativa<select value={newDeadline} onChange={event => setNewDeadline(event.target.value)}><option>Oggi, 14:00</option><option>Oggi, 16:00</option><option>Domani, 09:00</option><option>Domani, 12:00</option></select></label><div className="pt-modal-actions"><button type="button" className="pt-button secondary" onClick={() => setShowCreate(false)}>Annulla</button><button className="pt-button primary">Crea passaggio →</button></div></form></div>}
+
+      {showAsk && <div className="pt-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setShowAsk(false); }}><form className="pt-modal compact" onSubmit={askIntegration}><div className="pt-modal-head"><div><div className="pt-eyebrow">AZIONE SUL PASSAGGIO {selected.id}</div><h2>Richiedi un'integrazione</h2></div><button type="button" onClick={() => setShowAsk(false)}>×</button></div><p>La richiesta viene aggiunta alla cronologia demo e il passaggio cambia stato.</p><label>Informazione da integrare<textarea value={requestText} onChange={event => setRequestText(event.target.value)} rows={4}/></label><div className="pt-modal-actions"><button type="button" className="pt-button secondary" onClick={() => setShowAsk(false)}>Annulla</button><button className="pt-button primary">Registra richiesta</button></div></form></div>}
+
+      {toast && <div className="pt-toast" role="status">{toast}</div>}
+    </div>
+  );
 }
