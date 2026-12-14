@@ -35,18 +35,19 @@ function PriceMonitor(){
   },[]);
   useEffect(()=>{try{localStorage.setItem("portale-italia-watches",JSON.stringify(watches));}catch{}},[watches]);
 
-  async function checkWatch(w:Watch, notify:boolean){
+  async function checkWatch(w:Watch, notify:boolean):Promise<number|null>{
     const params=new URLSearchParams({query:w.query,limit:"25",sort:"price"});
     if(w.city) params.set("city",w.city);
     const res=await fetch("/api/offers?"+params.toString(),{cache:"no-store"});
     const data=await res.json() as OfferResponse;
     if(!res.ok) throw new Error("Controllo temporaneamente non disponibile.");
     const cheapest=(data.offers||[]).reduce((min,o)=>Math.min(min,o.price_eur),Infinity);
-    if(!Number.isFinite(cheapest)) return;
+    if(!Number.isFinite(cheapest)) return null;
     const crossed=cheapest<=w.target;
     const didNotify=notify && crossed && !w.alerted && "Notification" in window && Notification.permission==="granted";
     if(didNotify){new Notification("Portale Italia: prezzo raggiunto",{body:w.query+" è disponibile a "+euro(cheapest)+(w.city?" vicino a "+w.city:"")});}
     setWatches(old=>old.map(x=>x.id===w.id?{...x,lastPrice:cheapest,checkedAt:new Date().toISOString(),alerted:x.alerted||didNotify}:x));
+    return cheapest;
   }
   async function addWatch(e:React.FormEvent){
     e.preventDefault();
@@ -55,8 +56,8 @@ function PriceMonitor(){
     setBusy(true);setMessage("");
     const w:Watch={id:crypto.randomUUID(),query:query.trim(),city:city.trim(),target:t};
     try {
-      await checkWatch(w,false);
-      setWatches(old=>[w,...old]);
+      const firstPrice=await checkWatch(w,false);
+      setWatches(old=>[{...w,lastPrice:firstPrice??undefined,checkedAt:firstPrice!==null?new Date().toISOString():undefined},...old]);
       setQuery("");setTarget("");
       setMessage("Monitoraggio aggiunto. Il primo controllo è stato eseguito.");
     } catch {setMessage("Non trovo offerte verificabili per questo prodotto in questo momento. Riprova con un nome più preciso.");}
@@ -135,14 +136,15 @@ export default function PortaleItaliaApp(){
   const [apptSearch,setApptSearch]=useState(false);
   const [apptBusy,setApptBusy]=useState(false);
   const [apptResults,setApptResults]=useState<{title:string;url:string;snippet:string}[]>([]);
+  const [apptAnswer,setApptAnswer]=useState("");
   const [apptError,setApptError]=useState("");
   async function findAppointment(e:React.FormEvent){
     e.preventDefault();if(apptQuery.trim().length<3)return;
-    setApptBusy(true);setApptError("");setApptResults([]);setApptSearch(true);
+    setApptBusy(true);setApptError("");setApptAnswer("");setApptResults([]);setApptSearch(true);
     try{
       const r=await fetch("/api/assist",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"Come prenotare "+apptQuery+" a "+apptCity+" sito ufficiale appuntamento"})});
       const d=await r.json();if(!r.ok)throw new Error(d.error||"Ricerca non disponibile.");
-      setApptResults(d.results||[]);if(!(d.results||[]).length)setApptError(d.searchNote||"Non ho trovato risultati pubblici leggibili.");
+      setApptAnswer(typeof d.answer==="string"?d.answer:"");setApptResults(d.results||[]);if(!(d.results||[]).length)setApptError(d.searchNote||"Non ho trovato risultati pubblici leggibili.");
     }catch(e){setApptError(e instanceof Error?e.message:"Errore temporaneo.");}
     finally{setApptBusy(false);}
   }
@@ -161,7 +163,7 @@ export default function PortaleItaliaApp(){
       </div></section>
       <section className="pi-promise"><div className="pi-promise-icon">♡</div><div><div className="pi-eyebrow">IL NOSTRO IMPEGNO</div><h2>Un servizio utile non dovrebbe essere un lusso.</h2><p>Abbiamo creato Portale Italia con un’idea semplice: mettere strumenti pratici alla portata di tutti. Nessun costo per usare le funzioni, nessun abbonamento nascosto. Le informazioni sono presentate con trasparenza, così puoi decidere in autonomia.</p></div></section></>}
       {section==="rimborsi"&&<section className="pi-page"><div className="pi-page-intro"><div className="pi-eyebrow">01 / TUTELE E DIRITTI</div><h1>Hai avuto un problema?<br/><em>Vediamo cosa puoi fare.</em></h1><p>Racconta cosa è successo. Ti aiutiamo a individuare la procedura e a trovare i canali ufficiali.</p></div><div className="pi-two-col"><div className="pi-panel"><h2>Parti dalla tua situazione</h2><p>Scrivi il problema con parole semplici: ad esempio «treno in ritardo di 90 minuti» oppure «pacco mai arrivato».</p><Rimborso24Assistant/></div><div className="pi-panel pi-help-panel"><div className="pi-panel-eyebrow">COME FUNZIONA</div><h2>Un passo alla volta</h2><ol><li><b>Racconta</b><span>Descrivi il disservizio e l’azienda coinvolta.</span></li><li><b>Verifica</b><span>Controlla regole, importi e condizioni del tuo caso.</span></li><li><b>Prepara</b><span>Ottieni una bozza da controllare e inviare tramite canali ufficiali.</span></li></ol><div className="pi-small-note">Le stime sono informative: il diritto al rimborso dipende dai dettagli e dalle condizioni applicabili.</div></div></div></section>}
-      {section==="appuntamenti"&&<section className="pi-page"><div className="pi-page-intro"><div className="pi-eyebrow">02 / PRENOTAZIONI</div><h1>Il prossimo appuntamento,<br/><em>più facile da trovare.</em></h1><p>Indica che cosa ti serve e in quale città. Cerchiamo pagine pubbliche, contatti e sistemi ufficiali di prenotazione.</p></div><div className="pi-panel pi-appointment-panel"><form onSubmit={findAppointment}><label>Che appuntamento cerchi?<input value={apptQuery} onChange={e=>setApptQuery(e.target.value)} placeholder="Es. visita dermatologica, rinnovo carta d’identità…" required/></label><label>In quale città?<input value={apptCity} onChange={e=>setApptCity(e.target.value)} placeholder="Es. Firenze" required/></label><button className="pi-button pi-button-primary" disabled={apptBusy}>{apptBusy?"Cerco strutture e canali…":"Cerca appuntamento →"}</button></form><p className="pi-source-note">La ricerca individua canali pubblici. La disponibilità in agenda e la prenotazione devono essere confermate dalla struttura.</p></div>{apptError&&<div className="pi-error">{apptError}</div>}{apptSearch&&apptResults.length>0&&<div className="pi-search-results">{apptResults.map((r,i)=><a key={r.url+i} href={r.url} target="_blank" rel="noreferrer"><b>{r.title}</b><span>{r.snippet}</span><small>{new URL(r.url).hostname} ↗</small></a>)}</div>}</section>}
+      {section==="appuntamenti"&&<section className="pi-page"><div className="pi-page-intro"><div className="pi-eyebrow">02 / PRENOTAZIONI</div><h1>Il prossimo appuntamento,<br/><em>più facile da trovare.</em></h1><p>Indica che cosa ti serve e in quale città. Cerchiamo pagine pubbliche, contatti e sistemi ufficiali di prenotazione.</p></div><div className="pi-panel pi-appointment-panel"><form onSubmit={findAppointment}><label>Che appuntamento cerchi?<input value={apptQuery} onChange={e=>setApptQuery(e.target.value)} placeholder="Es. visita dermatologica, rinnovo carta d’identità…" required/></label><label>In quale città?<input value={apptCity} onChange={e=>setApptCity(e.target.value)} placeholder="Es. Firenze" required/></label><button className="pi-button pi-button-primary" disabled={apptBusy}>{apptBusy?"Cerco strutture e canali…":"Cerca appuntamento →"}</button></form><p className="pi-source-note">La ricerca individua canali pubblici. La disponibilità in agenda e la prenotazione devono essere confermate dalla struttura.</p></div>}{apptSearch&&apptAnswer&&<div className="pi-panel"><div className="pi-panel-eyebrow">INDICAZIONI PER LA RICHIESTA</div><p>{apptAnswer}</p></div>}{apptBusy&&<div className="pi-panel">Sto cercando pagine ufficiali e canali di prenotazione…</div>}{apptError&&<div className="pi-error">{apptError}</div>}{apptSearch&&apptResults.length>0&&<div className="pi-search-results">{apptResults.map((r,i)=><a key={r.url+i} href={r.url} target="_blank" rel="noreferrer"><b>{r.title}</b><span>{r.snippet}</span><small>{new URL(r.url).hostname} ↗</small></a>)}</div>}</section>}
       {section==="monitor"&&<section className="pi-page"><div className="pi-page-intro"><div className="pi-eyebrow">03 / ACQUISTA AL MOMENTO GIUSTO</div><h1>Non pagare più del necessario.<br/><em>Monitora il prezzo.</em></h1><p>Televisori, elettrodomestici, tecnologia e prodotti di uso quotidiano: scegli il tuo obiettivo e segui le offerte che troviamo.</p></div><PriceMonitor/></section>}
       {section==="spesa"&&<section className="pi-page"><div className="pi-page-intro"><div className="pi-eyebrow">04 / SPESA INTELLIGENTE</div><h1>La spesa di ogni giorno,<br/><em>al prezzo giusto.</em></h1><p>Confronta le offerte dei volantini italiani. Cerca un prodotto e scopri dove costa meno, con scadenze e negozi.</p></div><GroceryOffers/></section>}
     </main>
