@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Rimborso24Assistant from "@/components/rimborso24-assistant";
 
 type Section = "home" | "rimborsi" | "appuntamenti" | "monitor" | "spesa";
@@ -29,6 +29,7 @@ function PriceMonitor(){
   const [city,setCity]=useState("");
   const [target,setTarget]=useState("");
   const [watches,setWatches]=useState<PersistentWatch[]>([]);
+  const watchesRef=useRef<PersistentWatch[]>([]);
   const [busy,setBusy]=useState(false);
   const [refreshing,setRefreshing]=useState(false);
   const [message,setMessage]=useState("");
@@ -44,7 +45,7 @@ function PriceMonitor(){
     if(!response.ok)throw new Error(typeof data.error==="string"?data.error:"Servizio di monitoraggio non disponibile.");
     return data;
   }
-  function save(next:PersistentWatch[]){setWatches(next);try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next.map(w=>({id:w.id,token:w.token,query:w.query,city:w.city,target:w.target,status:w.status,lastCheckedAt:w.lastCheckedAt,pushEnabled:!!w.pushEnabled}))));}catch{}}
+  function save(next:PersistentWatch[]){watchesRef.current=next;setWatches(next);try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next.map(w=>({id:w.id,token:w.token,query:w.query,city:w.city,target:w.target,status:w.status,lastCheckedAt:w.lastCheckedAt,pushEnabled:!!w.pushEnabled}))));}catch{}}
   async function refreshOne(w:PersistentWatch,notify=false){
     const [data,pushStatus]=await Promise.all([
       callEngine({action:"events",access_token:w.token}),
@@ -65,8 +66,13 @@ function PriceMonitor(){
       const saved=raw?JSON.parse(raw):[];
       if(Array.isArray(saved)){
         const valid=saved.filter((w:any)=>w&&typeof w.token==="string"&&w.token.length===64&&typeof w.query==="string").slice(0,20) as PersistentWatch[];
-        setWatches(valid);
-        void Promise.all(valid.map(w=>refreshOne({...w,events:w.events??[]}).catch(()=>w))).then(next=>save(next));
+        save(valid);
+        void Promise.all(valid.map(w=>refreshOne({...w,events:w.events??[]}).catch(()=>w))).then(next=>{
+          const refreshed=new Map(next.map(w=>[w.id,w]));
+          // Merge only into monitors that still exist: never overwrite a monitor added or
+          // deleted while the initial server refresh was in flight.
+          save(watchesRef.current.map(w=>refreshed.get(w.id)??w));
+        });
       }
     }catch{}
     if("Notification" in window)setPermission(Notification.permission);
@@ -81,7 +87,8 @@ function PriceMonitor(){
         try{return {watch:await refreshOne(w,notify),ok:true};}
         catch{return {watch:w,ok:false};}
       }));
-      save(results.map(result=>result.watch));
+      const refreshed=new Map(results.map(result=>[result.watch.id,result.watch]));
+      save(watchesRef.current.map(w=>refreshed.get(w.id)??w));
       const succeeded=results.filter(result=>result.ok).length;
       if(succeeded===results.length){
         setMessage("Stato aggiornato. Il controllo automatico continua sul server anche quando chiudi questa pagina.");
@@ -100,7 +107,7 @@ function PriceMonitor(){
     try{
       const data=await callEngine({action:"create",monitor_type:"price",query:{product:query.trim(),city:city.trim(),target_price:amount},interval_minutes:60});
       const w:PersistentWatch={id:data.monitor.id,token:data.access_token,query:query.trim(),city:city.trim(),target:amount,status:"active",events:[],pushEnabled:false};
-      save([w,...watches]);setQuery("");setTarget("");
+      save([w,...watchesRef.current]);setQuery("");setTarget("");
       setMessage("Monitoraggio salvato sul server. Il primo controllo automatico partirà entro 5 minuti.");
     }catch(err){setMessage(err instanceof Error?err.message:"Non è stato possibile creare il monitoraggio.");}
     finally{setBusy(false);}
@@ -113,19 +120,19 @@ function PriceMonitor(){
       const data=await callEngine({action:"events",access_token:candidate}),m=data.monitor,q=m.query??{};
       const pushStatus=await callEngine({action:"push_status",access_token:candidate}).catch(()=>({enabled:false}));
       const w:PersistentWatch={id:m.id,token:candidate,query:String(q.product??"Monitoraggio"),city:String(q.city??""),target:Number(q.target_price)||0,status:String(m.status??"active"),events:data.events??[],pushEnabled:!!pushStatus.enabled};
-      save([w,...watches.filter(x=>x.id!==w.id)]);setRestoreCode("");setMessage("Monitoraggio recuperato correttamente.");
+      save([w,...watchesRef.current.filter(x=>x.id!==w.id)]);setRestoreCode("");setMessage("Monitoraggio recuperato correttamente.");
     }catch(err){setMessage(err instanceof Error?err.message:"Codice non valido.");}
     finally{setBusy(false);}
   }
   async function remove(w:PersistentWatch){
     setBusy(true);
-    try{await callEngine({action:"delete",access_token:w.token});save(watches.filter(x=>x.id!==w.id));setMessage("Monitoraggio eliminato.");}
+    try{await callEngine({action:"delete",access_token:w.token});save(watchesRef.current.filter(x=>x.id!==w.id));setMessage("Monitoraggio eliminato.");}
     catch(err){setMessage(err instanceof Error?err.message:"Non è stato possibile eliminare il monitoraggio.");}
     finally{setBusy(false);}
   }
   async function toggle(w:PersistentWatch){
     setBusy(true);
-    try{await callEngine({action:w.status==="active"?"pause":"resume",access_token:w.token});save(watches.map(x=>x.id===w.id?{...x,status:w.status==="active"?"paused":"active"}:x));}
+    try{await callEngine({action:w.status==="active"?"pause":"resume",access_token:w.token});save(watchesRef.current.map(x=>x.id===w.id?{...x,status:w.status==="active"?"paused":"active"}:x));}
     catch(err){setMessage(err instanceof Error?err.message:"Operazione non riuscita.");}
     finally{setBusy(false);}
   }
@@ -152,7 +159,7 @@ function PriceMonitor(){
       let subscription=await registration.pushManager.getSubscription();
       if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeVapidKey(config.public_key) as BufferSource});
       await callEngine({action:"push_subscribe",access_token:w.token,subscription:subscription.toJSON()});
-      save(watches.map(x=>x.id===w.id?{...x,pushEnabled:true}:x));
+      save(watchesRef.current.map(x=>x.id===w.id?{...x,pushEnabled:true}:x));
       setMessage("Notifiche push configurate per questo monitoraggio. Il server proverà a inviare gli avvisi anche a sito chiuso; la consegna dipende dal browser, dal dispositivo e dalle autorizzazioni.");
     }catch(error){setMessage(error instanceof Error?error.message:"Non è stato possibile attivare le notifiche push.");}
     finally{setBusy(false);}
@@ -166,7 +173,7 @@ function PriceMonitor(){
         const result=await callEngine({action:"push_unsubscribe",access_token:w.token,endpoint:subscription.endpoint});
         if(!result.still_used)await subscription.unsubscribe();
       }
-      save(watches.map(x=>x.id===w.id?{...x,pushEnabled:false}:x));
+      save(watchesRef.current.map(x=>x.id===w.id?{...x,pushEnabled:false}:x));
       setMessage("Notifiche push disattivate per questo monitoraggio.");
     }catch(error){setMessage(error instanceof Error?error.message:"Non è stato possibile disattivare le notifiche push.");}
     finally{setBusy(false);}
