@@ -86,6 +86,11 @@ Deno.serve(async req=>{
    if(parsed.protocol!=="https:"||endpoint.length>2048||!allowedPushHosts.some(host=>parsed.hostname===host||parsed.hostname.endsWith("."+host)))return reply({error:"Provider push non supportato."},400);
    if(!/^[A-Za-z0-9_-]{80,100}$/.test(p256dh)||!/^[A-Za-z0-9_-]{20,30}$/.test(auth))return reply({error:"Chiavi push non valide."},400);
    const endpointHash=await sha(endpoint);
+   const {count:subscriptionCount,error:subscriptionCountError}=await db.from("pi_engine_push_subscriptions").select("id",{count:"exact",head:true}).eq("monitor_id",monitor.id);
+   if(subscriptionCountError)throw subscriptionCountError;
+   const {data:existingSubscription,error:existingSubscriptionError}=await db.from("pi_engine_push_subscriptions").select("id").eq("monitor_id",monitor.id).eq("endpoint_hash",endpointHash).maybeSingle();
+   if(existingSubscriptionError)throw existingSubscriptionError;
+   if(!existingSubscription&&(subscriptionCount??0)>=5)return reply({error:"Puoi collegare al massimo 5 dispositivi per monitoraggio."},429);
    const {error:upsertError}=await db.from("pi_engine_push_subscriptions").upsert({monitor_id:monitor.id,endpoint,endpoint_hash:endpointHash,p256dh,auth,updated_at:new Date().toISOString()},{onConflict:"monitor_id,endpoint_hash"});
    if(upsertError)throw upsertError;
    return reply({subscribed:true});
