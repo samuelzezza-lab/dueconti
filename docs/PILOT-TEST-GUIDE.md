@@ -1,24 +1,41 @@
-# Guida test aziendale — Operator
+# Guida di test — Operator
 
-## Obiettivo
-Validare i flussi di lavoro e la persistenza del workspace con dati sintetici o anonimizzati.
+## Prima di iniziare
+Usa un account email di test e un workspace con nome fittizio. Non inserire dati reali di pazienti, clienti, fornitori, fatture, coordinate bancarie o documenti sanitari.
 
-## Accesso
-1. Aprire l'ambiente di test predisposto dal team.
-2. Registrare un account con email aziendale e password (almeno 8 caratteri).
-3. Se la conferma email è attiva, confermare l'indirizzo e accedere.
-4. Creare il workspace con il nome dell'azienda.
+## Accesso e workspace
+1. Apri l'anteprima pubblica: deve essere consultabile senza registrazione.
+2. Crea un account con email e password oppure accedi a un account di test esistente.
+3. Se la conferma email è attiva, conferma l'indirizzo e torna ad accedere.
+4. Crea il workspace. L'account che lo crea deve ricevere automaticamente il ruolo proprietario.
+5. Ricarica la pagina e verifica che il workspace venga ritrovato.
 
-## Prove obbligatorie
-- Creare un'attività in ciascuno dei tre reparti.
-- Ricaricare la pagina: le attività devono rimanere presenti.
-- Aprire un'attività, marcarla completata e ricaricare: lo stato deve restare aggiornato.
-- Creare un secondo account e un secondo workspace: non deve vedere le attività del primo.
-- Provare accesso, uscita e nuovo accesso.
-- Verificare che non partano email, pagamenti, ordini o modifiche a sistemi esterni.
+## Clinic Ops
+1. Crea una voce di checklist amministrativa.
+2. Imposta area e scadenza.
+3. Modifica il titolo o le note e cambia lo stato.
+4. Verifica che le modifiche restino salvate dopo il ricaricamento.
 
-## Dati da usare
-Solo nominativi fittizi, importi di prova, fornitori simulati e documenti sintetici. Non caricare cartelle cliniche, referti, IBAN, fatture reali o dati personali di pazienti/clienti.
+## Incasso
+1. Registra una fattura fittizia con numero, cliente, date e importo.
+2. Modifica i dati e controlla che la scadenza venga aggiornata.
+3. Cambia lo stato in incassata, contestata e aperta.
+4. Prepara un CSV di prova con intestazioni `cliente;numero_fattura;data_emissione;scadenza;importo;note`.
+5. Carica il CSV, controlla l'anteprima e importa.
+6. Riprova a importare la stessa fattura: il duplicato deve essere bloccato.
 
-## Perimetro del pilota
-La versione pilota persiste workspace e attività su Supabase. Il motore AI, l'importazione documentale, le integrazioni contabili, gli invii e gli ordini non sono ancora attivi. Il test valuta usabilità, flussi e isolamento tra aziende, non l'automazione completa.
+## Buyer
+1. Crea una richiesta d'acquisto fittizia.
+2. Registra almeno due preventivi con prezzi e tempi diversi.
+3. Verifica l'ordinamento per prezzo, modifica un preventivo e aggiorna lo stato della richiesta.
+4. Conferma che nessun ordine venga inviato.
+
+## Registro attività e isolamento
+1. Crea o modifica un elemento in ciascun reparto.
+2. Apri il Registro attività: devono comparire gli eventi senza note o dati personali.
+3. Crea un secondo account e un secondo workspace.
+4. Verifica che il secondo account non possa leggere i dati del primo.
+5. Esci, rientra e verifica la persistenza della sessione e dei dati.
+
+## Perimetro
+Il pilota non invia email, non paga, non emette fatture, non ordina, non si collega a banche e non usa un motore AI. Il test valuta i flussi manuali, la persistenza, l'usabilità e l'isolamento tra aziende.
