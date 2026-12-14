@@ -173,7 +173,7 @@ create policy "members can read own workspace runs" on public.operator_agent_run
 create policy "members can read audit" on public.operator_audit_events for select to authenticated using (private.operator_is_member(workspace_id));
 
 -- Narrow column grants prevent tenant reassignment and mutation of approved payloads.
-revoke all on public.operator_workspaces, public.operator_memberships, public.operator_knowledge_sources, public.operator_tasks, public.operator_approvals, public.operator_agent_runs, public.operator_audit_events from anon, authenticated;
+revoke all on public.operator_workspaces, public.operator_memberships, public.operator_knowledge_sources, public.operator_tasks, public.operator_approvals, public.operator_agent_runs, public.operator_audit_events from public, anon, authenticated;
 grant select on public.operator_workspaces, public.operator_memberships, public.operator_knowledge_sources, public.operator_tasks, public.operator_approvals, public.operator_agent_runs, public.operator_audit_events to authenticated;
 grant insert (name,created_by) on public.operator_workspaces to authenticated;
 grant update (name,updated_at) on public.operator_workspaces to authenticated;
