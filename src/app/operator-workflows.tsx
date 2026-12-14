@@ -33,7 +33,7 @@ function friendlyError(error:unknown,fallback:string):string{
  const message=error instanceof Error?error.message:String(error||"");
  if(/duplicate key|unique constraint/i.test(message))return "Questa fattura o questo elemento risulta già registrato. Controlla i dati e riprova.";
  if(/row-level security|permission denied|not allowed/i.test(message))return "Non hai i permessi necessari per questa operazione nel workspace.";
- if(/invalid input syntax|check constraint|date/time field/i.test(message))return "Controlla il formato delle date e degli importi inseriti.";
+ if(/invalid input syntax|check constraint|date.*field/i.test(message))return "Controlla il formato delle date e degli importi inseriti.";
  if(/failed to fetch|network|fetch error/i.test(message))return "Connessione non disponibile. Controlla la rete e riprova.";
  return fallback;
 }
