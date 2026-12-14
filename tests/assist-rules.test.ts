@@ -10,6 +10,8 @@ describe("assistant request classification", () => {
     ["Vorrei fare una risonanza magnetica", "appointment"],
     ["Mi serve uno psicologo a Bologna", "appointment"],
     ["Devo fare un prelievo del sangue", "appointment"],
+    ["Vorrei prenotare un esame del sangue", "appointment"],
+    ["Dove posso fare un vaccino a Milano?", "appointment"],
     ["Rimborso treno per ritardo", "refund"],
     ["Trova offerte per un volo", "offers"],
   ] as const)("classifies %s as %s", (query, expected) => {
