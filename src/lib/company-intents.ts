@@ -31,7 +31,7 @@ const PROVIDERS: Provider[] = [
     ["transavia","Transavia",["transavia"]]
   ].map(([id,name,aliases])=>({id:String(id),name:String(name),aliases:aliases as string[],sector:"airline" as const})),
   ...[
-    ["trenitalia","Trenitalia",["trenitalia","frecciarossa","frecciargento","frecciabianca","intercity","regionale"]],
+    ["trenitalia","Trenitalia",["trenitalia","frecciarossa","frecciargento","frecciabianca"]],
     ["italo","Italo",["italo","italo treno","ntv"]],
     ["trenord","Trenord",["trenord"]]
   ].map(([id,name,aliases])=>({id:String(id),name:String(name),aliases:aliases as string[],sector:"rail" as const})),
@@ -50,7 +50,7 @@ const PROVIDERS: Provider[] = [
   ...[
     ["tim","TIM",["tim","telecom italia"]],
     ["vodafone","Vodafone",["vodafone"]],
-    ["windtre","WindTre",["windtre","wind tre","wind","tre"]],
+    ["windtre","WindTre",["windtre","wind tre","wind"]],
     ["iliad","Iliad",["iliad"]],
     ["fastweb","Fastweb",["fastweb"]],
     ["sky","Sky",["sky italia","sky"]]
@@ -82,7 +82,7 @@ const PROVIDERS: Provider[] = [
     ["axa","AXA",["axa"]],
     ["zurich","Zurich",["zurich"]],
     ["reale-mutua","Reale Mutua",["reale mutua"]],
-    ["prima","Prima Assicurazioni",["prima assicurazioni","prima"]],
+    ["prima","Prima Assicurazioni",["prima assicurazioni"]],
     ["verti","Verti",["verti"]]
   ].map(([id,name,aliases])=>({id:String(id),name:String(name),aliases:aliases as string[],sector:"insurance" as const})),
   ...[
@@ -106,7 +106,7 @@ const PROVIDERS: Provider[] = [
     ["prime-video","Prime Video",["prime video","amazon prime video"]],
     ["spotify","Spotify",["spotify"]],
     ["dazn","DAZN",["dazn"]],
-    ["now","NOW",["now tv","now"]]
+    ["now","NOW",["now tv"]]
   ].map(([id,name,aliases])=>({id:String(id),name:String(name),aliases:aliases as string[],sector:"streaming" as const}))
 ];
 
