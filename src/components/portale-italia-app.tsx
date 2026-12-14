@@ -154,7 +154,14 @@ export default function PortaleItaliaApp(){
     finally{setApptBusy(false);}
   }
   const active=useMemo(()=>nav.find(n=>n.id===section),[section]);
-  function go(id:Section){setSection(id);window.scrollTo({top:0,behavior:"smooth"});}
+  useEffect(()=>{
+    const syncFromUrl=()=>{const id=window.location.hash.slice(1) as Section;setSection(nav.some(n=>n.id===id)?id:"home");window.scrollTo({top:0,behavior:"auto"});};
+    const initial=window.location.hash.slice(1) as Section;
+    if(nav.some(n=>n.id===initial))setSection(initial);
+    window.addEventListener("popstate",syncFromUrl);
+    return ()=>window.removeEventListener("popstate",syncFromUrl);
+  },[]);
+  function go(id:Section){setSection(id);window.history.pushState({}, "", id==="home"?"/":"/#"+id);window.scrollTo({top:0,behavior:"smooth"});}
   return <div className="pi-app">
     <header className="pi-header"><div className="pi-header-inner"><Brand onClick={()=>go("home")}/><nav className="pi-nav" aria-label="Sezioni principali">{nav.slice(1).map(n=><button key={n.id} className={section===n.id?"active":""} onClick={()=>go(n.id)}>{n.label}</button>)}</nav><button className="pi-header-cta" onClick={()=>go("spesa")}>Cerca offerte <span>↗</span></button><button className="pi-mobile-menu" onClick={()=>go(section==="home"?"rimborsi":"home")} aria-label="Vai alla home">☰</button></div></header>
     <main id="inizio">
