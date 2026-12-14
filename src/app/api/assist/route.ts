@@ -167,7 +167,7 @@ async function searchWeb(q: string): Promise<Result[]> {
       const target = parsed.searchParams.get("uddg");
       if (target) href = target;
       const valid = new URL(href);
-      if (!["http:", "https:"].includes(valid.protocol)) continue;
+      if (valid.protocol !== "https:") continue;
     } catch { continue; }
     const title = clean(match[2] || "");
     const snippet = clean(match[3] || match[4] || "");
