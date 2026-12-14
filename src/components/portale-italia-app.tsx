@@ -18,7 +18,7 @@ const nav: {id:Section; label:string; short:string}[] = [
 const euro=(n:number)=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(n);
 const fmtDate=(s?:string)=>s?new Date(s+"T12:00:00").toLocaleDateString("it-IT",{day:"2-digit",month:"short"}):"";
 
-function Brand({onClick}:{onClick?:()=>void}){return <a className="pi-brand" href="#inizio" onClick={onClick} aria-label="Portale Italia home"><span className="pi-brand-mark"><span>PI</span><i/></span><span><b>portale<span>italia</span></b><small>STRUMENTI GRATUITI, PER TUTTI</small></span></a>}
+function Brand({onClick}:{onClick?:()=>void}){return <a className="pi-brand" href="#inizio" onClick={event=>{event.preventDefault();onClick?.();}} aria-label="Portale Italia home"><span className="pi-brand-mark"><span>PI</span><i/></span><span><b>portale<span>italia</span></b><small>STRUMENTI GRATUITI, PER TUTTI</small></span></a>}
 
 function PriceMonitor(){
   const [query,setQuery]=useState("");
