@@ -59,7 +59,7 @@ export default function PortaleInfoPage({ kind }: { kind: PortaleInfoKind }) {
       <h1>{page.title}</h1>
       <p className="pi-info-intro">{page.intro}</p>
       {page.notice && <div className="pi-info-notice">{page.notice}</div>}
-      {page.sections.map(section => <section key={section.title}><h2>{section.title}</h2>{section.paragraphs.map((paragraph,i) => <p key={i}>{paragraph.split(/(https?:\\/\\/[^\\s]+)/g).map((part,index)=>part.startsWith("http")?<a key={index} href={part.replace(/[.,]+$/,"")} target="_blank" rel="noreferrer">{part}</a>:part)}</p>)}</section>)}
+      {page.sections.map(section => <section key={section.title}><h2>{section.title}</h2>{section.paragraphs.map((paragraph,i) => <p key={i}>{paragraph.split(" ").map((part,index)=><span key={index}>{index>0?" ":""}{part.startsWith("http")?<a key={index+"link"} href={part.replace(/[.,]+$/,"")} target="_blank" rel="noreferrer">{part}</a>:part}</span>)}</p>)}</section>)}
     </article>
     <footer className="pi-info-footer"><a href="/fonti">Fonti e metodo</a><a href="/privacy">Privacy</a><a href="/termini">Termini</a></footer>
   </main>;
