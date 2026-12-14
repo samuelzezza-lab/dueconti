@@ -1,3 +1,2 @@
-export default function HomePage() {
-  return <main aria-label="Pagina vuota" style={{ width: "100%", minHeight: "100svh", background: "#ffffff" }} />;
-}
+import Rimborso24App from "@/components/rimborso24-app";
+export default function HomePage(){return <Rimborso24App/>;}
