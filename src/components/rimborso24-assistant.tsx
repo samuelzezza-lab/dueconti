@@ -4,6 +4,8 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { answerWithLocalRules } from "../lib/client-rules";
 import { readJsonResponse } from "../lib/read-json-response";
 import { getRefundLawReferences } from "../lib/refund-law-library";
+import { getCompanyPolicyReferences } from "../lib/company-policy-library";
+import { matchAssistTopic } from "../lib/assist-intents";
 
 type SearchResult = { title: string; url: string; snippet: string; official?: boolean; accessLabel?: string };
 type LegalReference = { id: string; title: string; authority: string; legalBasis: string; url: string; principle: string; caveat: string };
@@ -30,7 +32,9 @@ export default function Rimborso24Assistant() {
     setInput("");
     const localAnswer = answerWithLocalRules(value);
     if (localAnswer) {
-      setMessages(old => [...old, { role: "assistant", text: localAnswer.answer, legalReferences: getRefundLawReferences(localAnswer.kind === "train" ? "rail-delay" : "flight-delay"), limitation: "Calcolo eseguito nel browser: non consuma richieste AI. Stima informativa, da verificare sulle condizioni del vettore." }]);
+      const matchedTopic = matchAssistTopic(value);
+      const lawTopicId = matchedTopic?.id?.split(":").pop() || (localAnswer.kind === "train" ? "rail-delay" : "flight-delay");
+      setMessages(old => [...old, { role: "assistant", text: localAnswer.answer, legalReferences: getRefundLawReferences(lawTopicId), companyPolicyReferences: getCompanyPolicyReferences(matchedTopic?.providerId), limitation: "Calcolo eseguito nel browser: non consuma richieste AI. Stima informativa, da verificare sulle condizioni del vettore." }]);
       setLoading(false);
       return;
     }
