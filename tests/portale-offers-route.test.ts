@@ -27,7 +27,7 @@ describe("Portale Italia offers API", () => {
   });
 
   it("accepts nearby search coordinates in a POST body without a query string", async () => {
-    const payload = { query: "caffè", total: 0, offers: [] };
+    const payload = { query: "caffè", total: 0, offers: [], nearest_stores: [{ chain: "Conad", address: "Via Roma 1, Torino", latitude: 45.07, longitude: 7.68, distance_km: 2.4 }] };
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response(JSON.stringify(payload), { status: 200, headers: { "Content-Type": "application/json" } })
     );
