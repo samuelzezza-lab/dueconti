@@ -17,6 +17,12 @@ export function answerWithLocalRules(input: string): LocalRuleAnswer {
     if (!delay) return null;
     const rawPrice = q.match(/(?:€|euro)\s*(\d[\d.,\s]*)|(\d[\d.,\s]*)\s*(?:€|euro)/);
     const price = rawPrice ? parseCurrencyAmount(rawPrice[1] || rawPrice[2]) : null;
+    if (delay >= 30 && delay < 60 && /(frecciarossa|frecciargento|frecciabianca|freccialink)/.test(q)) {
+      return {
+        kind: "train",
+        answer: "Per i servizi Freccia di Trenitalia, un ritardo all'arrivo tra 30 e 59 minuti dà diritto, secondo le condizioni pubblicate dalla compagnia, a un bonus pari al 25% del prezzo del biglietto. Il bonus non è monetizzabile e non si cumula con l'indennità per ritardi da 60 minuti. Verifica la corsa e le condizioni aggiornate nella pagina ufficiale Trenitalia."
+      };
+    }
     const percentage = delay >= 120 ? 50 : delay >= 60 ? 25 : 0;
     let amount = "";
     if (price !== null) {
