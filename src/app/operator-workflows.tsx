@@ -20,14 +20,14 @@ function parseCsvDate(value:string):string|null{
 }
 function parseCsvMoney(value:string):number{
  let v=value.trim().replace(/[€\\s]/g,"");
- if(v.includes(",")&&v.includes("."))v=v.replace(/\\./g,"").replace(",",".");else v=v.replace(",",".");
+ if(v.includes(",")&&v.includes(".")){if(v.lastIndexOf(",")>v.lastIndexOf("."))v=v.replace(/\\./g,"").replace(",",".");else v=v.replace(/,/g,"");}else v=v.replace(",",".");
  const n=Number(v);return Number.isFinite(n)?Math.round(n*100):0;
 }
 function parseCsvRows(text:string):string[][]{
  const sample=text.split(/\\r?\\n/,1)[0]||"";const delimiter=[ ";",",","\\t" ].sort((a,b)=>sample.split(b).length-sample.split(a).length)[0];
  const rows:string[][]=[];let row:string[]=[];let cell="";let quoted=false;
  for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else quoted=!quoted;}else if(ch===delimiter&&!quoted){row.push(cell.trim());cell="";}else if((ch==="\\n"||ch==="\\r")&&!quoted){if(ch==="\\r"&&text[i+1]==="\\n")i++;row.push(cell.trim());cell="";if(row.some(x=>x!==""))rows.push(row);row=[];}else cell+=ch;}
- row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);return rows;
+ if(quoted)throw new Error("CSV non valido: controlla le virgolette.");row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);return rows;
 }
 function friendlyError(error:unknown,fallback:string):string{
  const message=error instanceof Error?error.message:String(error||"");
@@ -115,7 +115,7 @@ export default function OperatorWorkflows({supabase,workspaceId,userId,active}:{
    if(Object.values(ix).slice(0,5).some(i=>i<0))throw new Error("Intestazioni non riconosciute. Servono: cliente, numero_fattura, data_emissione, scadenza, importo.");
    const parsed=rows.slice(1).map((r,index)=>{
     const get=(i:number)=>i<0?"":(r[i]||"").trim();const issue=parseCsvDate(get(ix.issue));const due=parseCsvDate(get(ix.due));const amountCents=parseCsvMoney(get(ix.amount));const customerName=get(ix.customer);const invoiceNo=get(ix.invoice);
-    if(customerName.length<2||!invoiceNo||!issue||!due||due<issue||amountCents<=0)throw new Error("Riga "+(index+2)+": controlla cliente, numero, date e importo.");
+    if(customerName.length<2||customerName.length>160||!invoiceNo||invoiceNo.length>80||!issue||!due||due<issue||amountCents<=0||amountCents>999999999999||get(ix.notes).length>4000)throw new Error("Riga "+(index+2)+": controlla lunghezze, cliente, numero, date, importo e note.");
     return {customer_name:customerName,invoice_number:invoiceNo,issue_date:issue,due_date:due,amount_cents:amountCents,notes:get(ix.notes)};
    });
    const seen=new Set<string>();for(const row of parsed){const key=(row.customer_name+"|"+row.invoice_number).toLocaleLowerCase("it-IT");if(seen.has(key))throw new Error("Il file contiene una fattura duplicata: "+row.invoice_number);seen.add(key);}
