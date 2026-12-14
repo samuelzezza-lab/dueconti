@@ -34,7 +34,7 @@ export default function BackButton() {
     previousPath.current = pathname;
   }, [pathname]);
 
-  if (pathname === "/" || ["/chi-siamo", "/fonti", "/privacy", "/termini", "/security"].includes(pathname) || pathname === "/guide" || pathname.startsWith("/guide/") || pathname.startsWith("/quiz-universitari/")) return null;
+  if (!canGoBack || pathname === "/" || ["/chi-siamo", "/fonti", "/privacy", "/termini", "/security"].includes(pathname) || pathname === "/guide" || pathname.startsWith("/guide/") || pathname.startsWith("/quiz-universitari/")) return null;
 
   const goBack = () => {
     if (canGoBack && window.history.length > 1) {
@@ -45,7 +45,7 @@ export default function BackButton() {
   };
 
   return (
-    <button type="button" className="samuel-fixed-back" onClick={goBack} aria-label="Torna alla pagina precedente">
+    <button type="button" className="pi-fixed-back" onClick={goBack} aria-label="Torna alla pagina precedente">
       <span aria-hidden="true">←</span> Indietro
     </button>
   );
