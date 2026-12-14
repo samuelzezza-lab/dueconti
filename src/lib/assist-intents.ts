@@ -100,7 +100,7 @@ export const ASSIST_TRAINING_EXAMPLES = [
     }))
   ),
   ...COMPANY_ISSUE_TOPICS.flatMap(topic =>
-    FRAMES.map((frame, index) => ({
+    [FRAMES[0], FRAMES[6], FRAMES[16]].map((frame, index) => ({
       id: topic.id + "-" + String(index + 1).padStart(2, "0"),
       kind: topic.kind,
       topicId: topic.id,
