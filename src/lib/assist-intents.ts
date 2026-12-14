@@ -1,3 +1,4 @@
+import { COMPANY_ISSUE_TOPICS } from "./company-intents";
 export type AssistKind = "refund" | "appointment" | "offers" | "general";
 
 type Topic = { id: string; label: string; terms: string[]; kind: AssistKind };
@@ -87,6 +88,8 @@ const FRAMES = [
   "Vorrei capire se posso ottenere un risarcimento per {topic}."
 ] as const;
 
+export const ASSIST_ALL_TOPICS = [...ASSIST_TOPICS, ...COMPANY_ISSUE_TOPICS];
+
 export const ASSIST_TRAINING_EXAMPLES = ASSIST_TOPICS.flatMap(topic =>
   FRAMES.map((frame, index) => ({
     id: topic.id + "-" + String(index + 1).padStart(2, "0"),
@@ -104,19 +107,30 @@ function normalize(value: string) {
 export function matchAssistTopic(message: string) {
   const normalized = normalize(message);
   const stopWords = new Set(["del","dello","della","dei","degli","delle","di","da","dal","dai","dalle","in","con","per","tra","fra","il","lo","la","i","gli","le","un","uno","una","e","o","a","che","mi","ho"]);
-  const messageTokens = new Set(normalized.trim().split(/\\s+/).filter(token => token.length > 2 && !stopWords.has(token)));
-  let best: { id: string; label: string; kind: AssistKind; score: number } | null = null;
+  const messageTokens = new Set(normalized.trim().split(/\s+/).filter(token => token.length > 2 && !stopWords.has(token)));
+  const termScore = (term: string, minimumOverlap = 2) => {
+    const candidate = normalize(term);
+    if (normalized.includes(candidate)) return 100 + candidate.trim().split(/\s+/).length;
+    const tokens = candidate.trim().split(/\s+/).filter(token => token.length > 2 && !stopWords.has(token));
+    const overlap = tokens.filter(token => messageTokens.has(token)).length;
+    return overlap >= minimumOverlap ? overlap * 12 + (overlap === tokens.length ? 6 : 0) : 0;
+  };
+  let best: { id: string; label: string; kind: AssistKind; score: number; providerId?: string; provider?: string; sector?: string } | null = null;
+
+  for (const topic of COMPANY_ISSUE_TOPICS) {
+    const companyScore = Math.max(...topic.companyAliases.map(alias => termScore(alias, 1)), 0);
+    const issueScore = Math.max(...topic.issueAliases.map(alias => termScore(alias, 1)), 0);
+    if (companyScore === 0 || issueScore === 0) continue;
+    const score = companyScore + issueScore + 80;
+    if (!best || score > best.score) best = {
+      id: topic.id, label: topic.label, kind: topic.kind, score,
+      providerId: topic.providerId, provider: topic.provider, sector: topic.sector
+    };
+  }
+
   for (const topic of ASSIST_TOPICS) {
     let score = 0;
-    for (const term of [topic.label, ...topic.terms]) {
-      const candidate = normalize(term);
-      const termTokens = candidate.trim().split(/\\s+/).filter(token => token.length > 2 && !stopWords.has(token));
-      if (normalized.includes(candidate)) score = Math.max(score, termTokens.length * 20 + 10);
-      else {
-        const overlap = termTokens.filter(token => messageTokens.has(token)).length;
-        if (overlap >= 2) score = Math.max(score, overlap * 8 + (overlap === termTokens.length ? 4 : 0));
-      }
-    }
+    for (const term of [topic.label, ...topic.terms]) score = Math.max(score, termScore(term, 2));
     if (score > 0 && (!best || score > best.score)) best = { id: topic.id, label: topic.label, kind: topic.kind, score };
   }
   return best;
