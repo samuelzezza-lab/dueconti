@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { bestEffortRateLimit } from "../../../lib/rate-limit";
+import { filterRelevantOffers, rankOfferResults } from "../../../lib/offer-ranking";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +39,11 @@ export async function GET(request: Request) {
     });
     const data = await response.json();
     if (!response.ok) return NextResponse.json({ error: data?.error?.message || "Il servizio offerte non è disponibile in questo momento." }, { status: response.status === 429 ? 503 : response.status });
-    return NextResponse.json(data, { headers: { "Cache-Control": "no-store" } });
+    const sourceOffers = Array.isArray(data?.offers) ? data.offers : [];
+    const offers = sort === "relevance"
+      ? rankOfferResults(sourceOffers, query)
+      : filterRelevantOffers(sourceOffers, query);
+    return NextResponse.json({ ...data, offers, total: offers.length }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Non riesco a raggiungere Prezzi in Vista. Riprova tra poco." }, { status: 503 });
   } finally { clearTimeout(timeout); }
