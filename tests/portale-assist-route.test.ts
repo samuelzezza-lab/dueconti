@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { POST } from "../src/app/api/assist/route";
 
 describe("Portale Italia assistant API input validation", () => {
@@ -30,5 +30,46 @@ describe("Portale Italia assistant API input validation", () => {
     });
     const response = await POST(request);
     expect(response.status).toBe(413);
+  });
+});
+
+
+describe("Portale Italia official appointment channels", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("returns the official CUP Piemonte portal for Turin even if public search is unavailable", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("search unavailable")));
+    const request = new Request("https://prezzospesa.it/api/assist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "cf-connecting-ip": "192.0.2.91" },
+      body: JSON.stringify({ message: "visita dermatologica a Torino" })
+    });
+    const response = await POST(request);
+    const data = await response.json();
+    expect(response.status).toBe(200);
+    expect(data.kind).toBe("appointment");
+    expect(data.results).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        url: "https://cup.sistemapiemonte.it/web/guest/consultazione-offerta",
+        official: true
+      })
+    ]));
+    expect(data.answer).toContain("CUP regionale");
+    expect(data.answer).toContain("SPID/CIE");
+  });
+
+  it("does not claim the Piemonte CUP is relevant to a city outside Piemonte", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("search unavailable")));
+    const request = new Request("https://prezzospesa.it/api/assist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "cf-connecting-ip": "192.0.2.92" },
+      body: JSON.stringify({ message: "visita dermatologica a Firenze" })
+    });
+    const response = await POST(request);
+    const data = await response.json();
+    expect(response.status).toBe(200);
+    expect(data.results).not.toEqual(expect.arrayContaining([
+      expect.objectContaining({ url: "https://cup.sistemapiemonte.it/web/guest/consultazione-offerta" })
+    ]));
   });
 });
