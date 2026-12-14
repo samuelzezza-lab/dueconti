@@ -16,7 +16,7 @@ Deno.serve(async req=>{
   const {data:source,error:sourceError}=await db.from("pi_engine_sources").select("id,base_url,interval_minutes,enabled,permission_status").eq("source_key","prezzi-in-vista-offers").single();
   if(sourceError||!source||!source.enabled||source.permission_status!=="approved_limited")return json({status:"source_disabled"},409);
   const {data:monitors,error:claimError}=await db.rpc("pi_engine_claim_due_monitors",{p_limit:30});if(claimError)throw claimError;
-  const due=(monitors??[]).filter((m:any)=>["offer","price"].includes(m.monitor_type)),results=[];
+  const due=(monitors??[]).filter((m:any)=>["offer","price"].includes(m.monitor_type)),results=[];let anyError=false;
   for(const monitor of due){
    const run=await db.from("pi_engine_runs").insert({source_id:source.id,monitor_id:monitor.id,status:"running"}).select("id").single(),runId=run.data?.id;
    let fetched=0,inserted=0,eventCount=0,errorCode:string|null=null;
@@ -49,12 +49,14 @@ Deno.serve(async req=>{
       }
      }
     }
-   }catch(e){errorCode=e instanceof Error?e.message:"source_error";}
+   }catch(e){errorCode=e instanceof Error?e.message:"source_error";anyError=true;}
    if(runId)await db.from("pi_engine_runs").update({status:errorCode?"failed":"succeeded",completed_at:new Date().toISOString(),fetched_count:fetched,inserted_count:inserted,error_code:errorCode}).eq("id",runId);
-   await db.from("pi_engine_monitors").update({last_checked_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",monitor.id);
+   const monitorUpdate:Record<string,unknown>={last_checked_at:new Date().toISOString(),updated_at:new Date().toISOString()};
+   if(errorCode)monitorUpdate.next_check_at=new Date(Date.now()+15*60000).toISOString();
+   await db.from("pi_engine_monitors").update(monitorUpdate).eq("id",monitor.id);
    results.push({monitor_id:monitor.id,fetched,inserted,events:eventCount,error:errorCode});
   }
-  await db.from("pi_engine_sources").update({last_checked_at:new Date().toISOString(),next_check_at:new Date(Date.now()+source.interval_minutes*60000).toISOString(),last_status:"succeeded",last_error_code:null}).eq("id",source.id);
+  await db.from("pi_engine_sources").update({last_checked_at:new Date().toISOString(),next_check_at:new Date(Date.now()+source.interval_minutes*60000).toISOString(),last_status:anyError?"partial":"succeeded",last_error_code:anyError?"monitor_check_failed":null}).eq("id",source.id);
   return json({status:"ok",processed:due.length,results,started_at:started});
  }catch(e){console.error("portale-engine-worker",e);return json({error:"worker_failed"},500);}
 });
