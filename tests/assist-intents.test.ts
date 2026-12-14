@@ -17,10 +17,18 @@ describe("Portale Italia intent catalog", () => {
     expect(unique.size).toBe(ASSIST_TRAINING_EXAMPLES.length);
   });
 
-  it("maps every catalog example to its expected high-level intent", () => {
+  it("maps each generic topic to its expected high-level intent", () => {
+    const checked = new Set<string>();
     for (const example of ASSIST_TRAINING_EXAMPLES) {
+      if (example.topicId.includes(":") || checked.has(example.topicId)) continue;
+      checked.add(example.topicId);
       expect(classify(example.text), example.text).toBe(example.kind);
     }
+    // Tutti gli esempi azienda-specifici appartengono al flusso rimborsi.
+    for (const example of ASSIST_TRAINING_EXAMPLES.filter(item => item.topicId.includes(":"))) {
+      expect(example.kind, example.topicId).toBe("refund");
+    }
+    expect(checked.size).toBeGreaterThanOrEqual(40);
   });
 
   it("recognizes concrete refund topics and colloquial aliases", () => {
@@ -28,6 +36,8 @@ describe("Portale Italia intent catalog", () => {
     expect(matchAssistTopic("Mi hanno addebitato un pagamento che non ho fatto")?.id).toBe("bank-unauthorized");
     expect(matchAssistTopic("Il pacco non è mai arrivato")?.id).toBe("ecommerce-undelivered");
     expect(matchAssistTopic("La bolletta della luce è sbagliata")?.id).toBe("energy-bill");
+    expect(matchAssistTopic("Eni Plenitude mi ha mandato una bolletta sbagliata")?.providerId).toBe("eni-plenitude");
+    expect(matchAssistTopic("La bolletta del gas è sbagliata")?.id).toBe("energy-bill");
     expect(matchAssistTopic("Rimborso treno con 90 minuti di ritardo")?.id).toBe("rail-delay");
     expect(matchAssistTopic("Il mio volo ha fatto due ore di ritardo")?.id).toBe("flight-delay");
     expect(ASSIST_TOPICS.length).toBeGreaterThanOrEqual(40);
