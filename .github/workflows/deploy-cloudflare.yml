@@ -25,7 +25,8 @@ jobs:
             echo "available=true" >> "$GITHUB_OUTPUT"
           else
             echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "Cloudflare deploy skipped: add CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets."
+            echo "::error::Cloudflare publication cannot start: deployment authorization is unavailable."
+            exit 1
           fi
       - name: Checkout verified commit
         if: steps.credentials.outputs.available == 'true'
