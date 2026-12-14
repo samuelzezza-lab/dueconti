@@ -35,6 +35,36 @@ function answerFor(q: string, kind: string) {
   return "Posso cercare informazioni pubbliche, offerte, canali di prenotazione e procedure di reclamo. Scrivi il nome della struttura o dell'azienda e la città, oppure descrivi il problema in modo concreto.";
 }
 
+const regionalCupSources = [
+{key:"abruzzo",name:"Abruzzo",aliases:["abruzzo","l aquila","teramo","pescara","chieti","avezzano","sulmona"],url:"https://sanita.regione.abruzzo.it/canale-assistenza-territoriale/cup",label:"CUP Abruzzo — informazioni e prenotazioni",snippet:"Servizi online regionali, call center 800 827 827 da fisso e 0872 226 da mobile, farmacie e sportelli."},
+{key:"basilicata",name:"Basilicata",aliases:["basilicata","potenza","matera"],url:"https://www.salute.basilicata.it/servizi-agli-assistiti/prenotazioni/",label:"Salute Basilicata — prenotazioni",snippet:"Pagina ufficiale per prenotare visite ed esami. Servizio online in progressivo aggiornamento; call center 800 814 814."},
+{key:"calabria",name:"Calabria",aliases:["calabria","catanzaro","cosenza","crotone","reggio calabria","vibo valentia"],url:"https://prenota.regione.calabria.it/",label:"CUP Calabria — portale regionale",snippet:"Portale regionale per la gestione delle prenotazioni sanitarie. Verifica le prestazioni e le modalità disponibili."},
+{key:"campania",name:"Campania",aliases:["campania","napoli","salerno","caserta","avellino","benevento"],url:"https://sinfonia.regione.campania.it/preview/cup",label:"Sinfonia — CUP Campania",snippet:"Portale ufficiale per prenotare visite ed esami presso gli enti aderenti, gestire appuntamenti e pagare le prestazioni. Può essere richiesto il numero NRE."},
+{key:"emilia-romagna",name:"Emilia-Romagna",aliases:["emilia romagna","bologna","modena","parma","reggio emilia","ferrara","ravenna","rimini","forli","cesena","piacenza"],url:"https://salute.regione.emilia-romagna.it/cure-primarie/visite-ed-esami/per-prenotare",label:"Salute Emilia-Romagna — come prenotare",snippet:"La Regione indica CUP, farmacie, sportelli, Fascicolo Sanitario Elettronico, app ER Salute e CupWeb."},
+{key:"friuli-venezia-giulia",name:"Friuli Venezia Giulia",aliases:["friuli venezia giulia","friuli","fvg","trieste","udine","pordenone","gorizia"],url:"https://servizionline.sanita.fvg.it/prenotazioni/#/index_rossa",label:"Servizi online Sanità FVG — prenotazioni",snippet:"Portale regionale dei servizi online per la prenotazione sanitaria. Verifica nel portale le prestazioni e le modalità di accesso."},
+{key:"lazio",name:"Lazio",aliases:["lazio","roma","latina","frosinone","viterbo","rieti"],url:"https://salutelazio.it/it/servizi/prenotazioni",label:"Salute Lazio — prenota visite ed esami",snippet:"Pagina ufficiale che raccoglie Prenota Smart, Fascicolo Sanitario, ReCUP telefonico e altri canali. Non tutte le prestazioni sono prenotabili online."},
+{key:"liguria",name:"Liguria",aliases:["liguria","genova","savona","imperia","la spezia","spezia"],url:"https://www.regione.liguria.it/homepage-salute/come-fare-per/cup-liguria.html",label:"CUP Liguria — canali ufficiali",snippet:"La Regione indica Prenoto Salute, CUP 010 538 3400, sportelli, farmacie e medici aderenti."},
+{key:"lombardia",name:"Lombardia",aliases:["lombardia","milano","bergamo","brescia","como","cremona","lecco","lodi","mantova","monza","pavia","sondrio","varese"],url:"https://www.prenotasalute.regione.lombardia.it/sito/",label:"Prenota Salute — Lombardia",snippet:"Portale regionale per prenotare visite ed esami, consultare le prime disponibilità e gestire gli appuntamenti. Per alcune prenotazioni servono ricetta e tessera sanitaria."},
+{key:"marche",name:"Marche",aliases:["marche","ancona","pesaro","urbino","macerata","fermo","ascoli piceno"],url:"https://mycupmarche.it/",label:"MyCupMarche — prenotazioni",snippet:"Portale regionale per prenotare e gestire visite ed esami online. Verifica requisiti e prestazioni ammesse."},
+{key:"molise",name:"Molise",aliases:["molise","campobasso","isernia","termoli"],url:"https://www.regione.molise.it/flex/cm/pages/ServeBLOB.php/L/IT/IDPagina/17990",label:"Regione Molise — Call Center Sanitario",snippet:"Per prenotare, spostare e annullare visite: 800 639 595 da fisso e 0875 75 26 26 da cellulare. Disponibili anche sportelli CUP e app."},
+{key:"piemonte",name:"Piemonte",aliases:["piemonte","torino","asti","alessandria","cuneo","novara","biella","vercelli","verbano","cusio","ossola","verbania"],url:"https://cup.sistemapiemonte.it/web/guest/consultazione-offerta",label:"CUP Piemonte — consultazione offerta",snippet:"Portale ufficiale per consultare l'offerta e cercare la prima disponibilità. Numero verde 800 000 500. Alcune operazioni richiedono ricetta o autenticazione."},
+{key:"puglia",name:"Puglia",aliases:["puglia","bari","taranto","brindisi","foggia","lecce","barletta","andria","trani"],url:"https://www.sanita.puglia.it/web/pugliasalute",label:"PugliaSalute — servizi sanitari regionali",snippet:"Portale regionale con servizi CUP online, prenotazione e disdetta di visite ed esami. I canali possono variare per azienda sanitaria e prestazione."},
+{key:"sardegna",name:"Sardegna",aliases:["sardegna","cagliari","sassari","nuoro","oristano","olbia","carbonia","iglesias","lanusei","sanluri"],url:"https://cupweb.sardegnasalute.it/prenota",label:"CUP Web — Sardegna",snippet:"Portale regionale per consultare disponibilità e prenotare, modificare o annullare prestazioni specialistiche."},
+{key:"sicilia",name:"Sicilia",aliases:["sicilia","palermo","catania","messina","siracusa","ragusa","trapani","agrigento","enna","caltanissetta"],url:"https://sovracup.regione.sicilia.it/home",label:"SovraCUP — Sicilia",snippet:"Portale regionale per la prenotazione di prestazioni sanitarie. Le prestazioni accessibili possono dipendere dalla struttura e dalla ricetta."},
+{key:"toscana",name:"Toscana",aliases:["toscana","firenze","prato","pistoia","lucca","pisa","livorno","arezzo","siena","grosseto","massa","carrara"],url:"https://prenota.sanita.toscana.it/#/prenotazione",label:"CUP Online — Toscana",snippet:"Portale regionale per prenotare visite specialistiche e diagnostica. Per molte prestazioni servono codice fiscale e NRE; alcune seguono canali separati."},
+{key:"umbria",name:"Umbria",aliases:["umbria","perugia","terni","foligno","spoleto","citta di castello"],url:"https://accessounico.regione.umbria.it/it/enti-partecipanti/enti/regione-umbria/salute/prenotare-una-prestazione-sanitaria/",label:"UAU Umbria — prenotare una prestazione",snippet:"Scheda ufficiale del servizio CUP regionale: prenotazione online, app UmbriaFacile e numeri 800 636363 / 075 5402963."},
+{key:"valle-aosta",name:"Valle d’Aosta",aliases:["valle d aosta","valle d'aosta","aosta"],url:"https://www.fse.vda.it/fse-home/home.html",label:"Fascicolo Sanitario — Valle d’Aosta",snippet:"Accesso ai servizi sanitari digitali regionali. Per modalità CUP e canali telefonici consulta le indicazioni dell'Azienda USL regionale."},
+{key:"veneto",name:"Veneto",aliases:["veneto","venezia","verona","padova","treviso","vicenza","belluno","rovigo"],url:"https://salute.regione.veneto.it/fse-e-servizi-online/fascicolo-sanitario-elettronico-regionale/fse-prenotare-visite-ed-esami",label:"Sanità km zero — prenotazioni Veneto",snippet:"Portale regionale per prenotare alcune visite ed esami dal Fascicolo Sanitario. È possibile scegliere un CUP del SSR; la disponibilità varia per prestazione."},
+{key:"trento",name:"Provincia autonoma di Trento",aliases:["provincia di trento","provincia autonoma di trento","trentino","trento","rovereto","arco","cles","cavalese","borgo valsugana"],url:"https://trec.trentinosalute.net/web/guest/login-idm",label:"TreC+ — prenotazioni Trentino",snippet:"Dal 1° dicembre 2025 il precedente portale CUP online è stato dismesso: le prenotazioni digitali sono su TreC+. Resta il CUP telefonico 0461 379400."},
+{key:"bolzano",name:"Provincia autonoma di Bolzano",aliases:["provincia di bolzano","provincia autonoma di bolzano","alto adige","sudtirolo","bolzano","merano","bressanone","brunico"],url:"https://appcuppmobile.civis.bz.it/welcome?lang=IT",label:"SaniBook — Alto Adige",snippet:"Portale provinciale per prenotare e gestire appuntamenti sanitari, con accesso SPID/CIE o modalità senza registrazione tramite tessera sanitaria."}
+] as const;
+function normalizeRegionText(value:string){return " "+value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()+" ";}
+function regionalSourcesForQuery(query:string){
+ const normalized=normalizeRegionText(query);
+ if(normalized.includes(" trentino alto adige "))return regionalCupSources.filter(x=>x.key==="trento"||x.key==="bolzano");
+ return regionalCupSources.filter(region=>region.aliases.some(alias=>normalized.includes(normalizeRegionText(alias))));
+}
+
 const regionalOfficialDomains = ["cup.sistemapiemonte.it","regione.piemonte.it","salutepiemonte.it"];
 function isOfficialUrl(value:string){
   try{
@@ -48,7 +78,8 @@ function searchQueries(q:string,kind:string){
     const s=q.toLowerCase();
     const isPiemonte=/\b(torino|piemonte|asti|alessandria|cuneo|novara|biella|vercelli|verbano|cusio|ossola)\b/.test(s);
     const base=[q+" prenotazione CUP sito ufficiale",q+" prenota online struttura sanitaria",q+" ASL CUP contatti prenotazioni"];
-    if(isPiemonte)base.unshift("site:cup.sistemapiemonte.it "+q+" consultazione offerta prenotazione");
+    const regional=regionalSourcesForQuery(q);
+    for(const source of regional)base.unshift("site:"+new URL(source.url).hostname+" "+q+" prenotazioni sanitarie");
     return base;
   }
   if(kind==="refund"){
@@ -90,8 +121,11 @@ async function searchMany(q:string,kind:string):Promise<Result[]>{
   const batches=await Promise.allSettled(searchQueries(q,kind).map(searchWeb));
   const merged:Result[]=[];
   for(const batch of batches)if(batch.status==="fulfilled")for(const item of batch.value)if(!merged.some(x=>x.url===item.url))merged.push(item);
-  if(kind==="appointment" && /\b(torino|piemonte|asti|alessandria|cuneo|novara|biella|vercelli|verbano|cusio|ossola)\b/i.test(q) && !merged.some(x=>x.url==="https://cup.sistemapiemonte.it/web/guest/consultazione-offerta")){
-    merged.unshift({title:"CUP Piemonte — prenota visite ed esami",url:"https://cup.sistemapiemonte.it/web/guest/consultazione-offerta",snippet:"Portale ufficiale regionale per consultare l'offerta e cercare appuntamenti. Il CUP indica la prima disponibilità; puoi anche contattare il numero verde 800 000 500. Per alcune funzioni sono richiesti i dati della ricetta o l'autenticazione prevista dal servizio.",official:true});
+  if(kind==="appointment"){
+    const regional=regionalSourcesForQuery(q);
+    for(const source of regional.slice().reverse()){
+      if(!merged.some(item=>item.url===source.url))merged.unshift({title:source.label+" — "+source.name,url:source.url,snippet:source.snippet,official:true});
+    }
   }
   return merged.sort((a,b)=>Number(b.official)-Number(a.official)).slice(0,8);
 }
