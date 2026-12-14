@@ -32,13 +32,6 @@ function answerFor(q: string, kind: string) {
   return "Posso cercare informazioni pubbliche, offerte, canali di prenotazione e procedure di reclamo. Scrivi il nome della struttura o dell'azienda e la città, oppure descrivi il problema in modo concreto.";
 }
 
-function buildSearch(q: string, kind: string) {
-  if (kind === "appointment") return q + " prenotazione appuntamento disponibilità sito ufficiale";
-  if (kind === "offers") return q + " offerte promozioni prezzi aggiornati";
-  if (kind === "refund") return q + " reclamo rimborso assistenza ufficiale normativa";
-  return q;
-}
-
 function isOfficialUrl(value:string){
   try{
     const host=new URL(value).hostname.toLowerCase().replace(/^www\./,"");
