@@ -13,7 +13,7 @@ const euro=(cents:number)=>new Intl.NumberFormat("it-IT",{style:"currency",curre
 const date=(value:string|null|undefined)=>value?new Date(value+"T00:00:00").toLocaleDateString("it-IT"):"—";
 const moneyToCents=(value:string)=>parseCsvMoney(value);
 function parseCsvDate(value:string):string|null{
- const v=value.trim();if(/^\\d{4}-\\d{2}-\\d{2}$/.test(v)){const d=new Date(v+"T00:00:00");return Number.isNaN(d.getTime())||d.toISOString().slice(0,10)!==v?null:v;}
+ const v=value.trim();if(/^\\d{4}-\\d{2}-\\d{2}$/.test(v)){const [y,m,day]=v.split("-").map(Number);const d=new Date(y,m-1,day);return d.getFullYear()===y&&d.getMonth()+1===m&&d.getDate()===day?v:null;}
  const m=v.match(/^(\\d{1,2})[\\/. -](\\d{1,2})[\\/. -](\\d{4})$/);
  if(!m)return null;const day=m[1].padStart(2,"0"),month=m[2].padStart(2,"0"),year=m[3];const iso=year+"-"+month+"-"+day;
  const d=new Date(iso+"T00:00:00");return d.getFullYear()===Number(year)&&d.getMonth()+1===Number(month)&&d.getDate()===Number(day)?iso:null;
