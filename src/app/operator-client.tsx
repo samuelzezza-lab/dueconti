@@ -119,7 +119,7 @@ export default function OperatorClient() {
       const row=result.data;
       const saved:Task={id:row.id,department:departmentFromDb[row.department as StoredDepartment],title:row.title,detail:row.description||"",status:statusFromDb(row.status as TaskStatus),time:new Date(row.created_at).toLocaleString("it-IT",{dateStyle:"short",timeStyle:"short"}),dueAt:row.due_at||null,priority:row.priority??3};
       setTasks(cur=>editingTaskId?cur.map(t=>t.id===editingTaskId?saved:t):[saved,...cur]);
-      setNewTitle("");setNewDescription("");setNewDueAt("");setNewPriority(3);setEditingTaskId(null);setShowNew(false);setActive("Tutti");setNotice(editingTaskId?"Attività aggiornata. Le modifiche sono state salvate nel workspace.":"Attività salvata nel database aziendale. Nessuna azione esterna è stata avviata.");
+      setNewTitle("");setNewDescription("");setNewDueAt("");setNewPriority(3);setEditingTaskId(null);setShowNew(false);setNotice(editingTaskId?"Attività aggiornata. Le modifiche sono state salvate nel workspace.":"Attività salvata nel database aziendale. Nessuna azione esterna è stata avviata.");
     }catch(e){setNotice(e instanceof Error?e.message:"Salvataggio non riuscito")}finally{setBusy(false)}
   }
   async function updateTask(id:string,nextStatus:Task["status"]){
