@@ -160,3 +160,12 @@
  .pi-app .pi-feature small,.pi-app .pi-panel label,.pi-app .pi-offer-form label{font-size:11px}
  .pi-info-content section p{font-size:13px}
 }
+
+
+/* Sezione di posizionamento: distingue strumenti verificabili dalle sole risposte generate. */
+.pi-app .pi-ai-contrast{display:grid;grid-template-columns:52px minmax(0,1fr);align-items:start;gap:20px;max-width:1160px;margin:34px auto 10px;padding:28px 32px;border:1px solid #d8e5f7;border-radius:18px;background:linear-gradient(115deg,#f3f7ff 0%,#fff 78%);box-shadow:0 12px 34px #17365b08}
+.pi-app .pi-ai-contrast-mark{width:48px;height:48px;display:grid;place-items:center;border-radius:14px;background:#1f5ed1;color:#fff;font:800 14px Manrope,sans-serif;letter-spacing:-.5px}
+.pi-app .pi-ai-contrast .pi-eyebrow{margin:0 0 8px;color:#245fc4!important;font-weight:800;letter-spacing:.08em}
+.pi-app .pi-ai-contrast h2{max-width:760px;margin:0 0 9px;color:#102744;font:800 clamp(21px,3vw,29px)/1.2 Manrope,sans-serif;letter-spacing:-.7px}
+.pi-app .pi-ai-contrast p{max-width:850px;margin:0;color:#17263a!important;font-size:15px;line-height:1.7}
+@media(max-width:700px){.pi-app .pi-ai-contrast{grid-template-columns:38px minmax(0,1fr);gap:13px;margin:22px 14px 8px;padding:20px 17px;border-radius:14px}.pi-app .pi-ai-contrast-mark{width:38px;height:38px;border-radius:11px;font-size:12px}.pi-app .pi-ai-contrast p{font-size:13px;line-height:1.65}}
