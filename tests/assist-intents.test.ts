@@ -20,6 +20,8 @@ describe("Portale Italia intent catalog", () => {
     expect(matchAssistTopic("Mi hanno addebitato un pagamento che non ho fatto")?.id).toBe("bank-unauthorized");
     expect(matchAssistTopic("Il pacco non è mai arrivato")?.id).toBe("ecommerce-undelivered");
     expect(matchAssistTopic("La bolletta della luce è sbagliata")?.id).toBe("energy-bill");
+    expect(matchAssistTopic("Rimborso treno con 90 minuti di ritardo")?.id).toBe("rail-delay");
+    expect(matchAssistTopic("Il mio volo ha fatto due ore di ritardo")?.id).toBe("flight-delay");
     expect(ASSIST_TOPICS.length).toBeGreaterThanOrEqual(40);
   });
 });
