@@ -46,10 +46,18 @@
 @media(max-width:900px){#view-groceries .offer-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}#view-groceries .offer-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){#view-groceries .offer-toolbar{grid-template-columns:1fr}#view-groceries .offer-results{grid-template-columns:1fr}#view-groceries .offer-image{height:180px}#view-groceries .offer-stores{grid-template-columns:1fr}}
 
+
+/* Assistente sanitario e Radar */
+.assistant-topics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.assistant-topics .sector{min-height:84px}
+#view-monitor .card{min-width:0}
+#view-monitor iframe{min-height:1000px}
+@media(max-width:800px){.assistant-topics{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.assistant-topics{grid-template-columns:1fr}#view-monitor iframe{height:1750px}}
 </style>
 </head>
 <body>
-<header class="top"><div class="topin"><div class="brand"><span class="mark">S</span><span>Samuel<small>ASSISTENTE GRATUITO · ITALIA</small></span></div><nav class="nav" aria-label="Sezioni principali"><button type="button" class="active" data-tab="refund">Rimborsi</button><button type="button" data-tab="visits">Confronta visite</button><button type="button" data-tab="appointment">Appuntamenti</button><button type="button" data-tab="groceries">Offerte spesa</button></nav></div></header>
+<header class="top"><div class="topin"><div class="brand"><span class="mark">S</span><span>Samuel<small>ASSISTENTE GRATUITO · ITALIA</small></span></div><nav class="nav" aria-label="Sezioni principali"><button type="button" class="active" data-tab="refund">Rimborsi</button><button type="button" data-tab="health">Assistente sanitario</button><button type="button" data-tab="visits">Confronta visite</button><button type="button" data-tab="appointment">Appuntamenti</button><button type="button" data-tab="groceries">Offerte spesa</button><button type="button" data-tab="monitor">Monitora prezzi</button></nav></div></header>
 <main class="wrap">
 <section id="view-refund" class="view">
 <div class="hero"><div><div class="eyebrow">ASSISTENZA PRATICA <b>·</b> SENZA COSTI</div><h1>Hai avuto un disservizio?<br><em>Vediamo cosa puoi fare.</em></h1><p>Descrivi il problema, individua il percorso corretto e prepara una richiesta chiara. Nessun reclamo viene inviato senza il tuo intervento.</p></div><span class="free">100% gratuito</span></div>
@@ -103,15 +111,81 @@
 <article class="card span12"><div class="cardhead"><div><h2>Come leggere le offerte</h2><p class="sub">Prezzo, formato e condizioni sono importanti quanto lo sconto.</p></div><span class="pill">TRASPARENZA</span></div><div class="legal"><article><h3>Prezzo comparabile</h3><p>Quando disponibile, mostriamo anche il prezzo al kg, al litro o al pezzo: così puoi confrontare confezioni di dimensioni diverse.</p></article><article><h3>Validità e condizioni</h3><p>Ogni offerta riporta le date del volantino e le eventuali condizioni, come carta fedeltà, coupon o quantità minima.</p></article><article><h3>Fonte verificabile</h3><p>Ogni risultato rimanda alla pagina dell'offerta e, quando disponibile, al volantino ufficiale della catena.</p></article></div><p class="source" style="margin-top:14px">Dati forniti da <a href="https://www.prezzinvista.it/" target="_blank" rel="noopener noreferrer">Prezzi in Vista</a>. I volantini vengono riletti periodicamente; la disponibilità effettiva e il prezzo applicato vanno verificati nel punto vendita.</p></article>
 </div></section>
 
+
+<section id="view-health" class="view hidden">
+<div class="hero"><div><div class="eyebrow">SALUTE <b>·</b> ASSISTENZA GUIDATA</div><h1>La burocrazia sanitaria,<br><em>un passaggio alla volta.</em></h1><p>Un assistente gratuito per orientarti tra ricette, ticket, liste d’attesa e richieste alle strutture. Non formula diagnosi e non sostituisce medici o personale sanitario.</p></div><span class="free">Gratuito</span></div>
+<div class="grid">
+<article class="card span5"><div class="cardhead"><div><h2>Di cosa hai bisogno?</h2><p class="sub">Scegli l’argomento: ti indico il percorso più adatto.</p></div><span class="pill">ASSISTENTE</span></div>
+<div class="sectors assistant-topics">
+<button type="button" class="sector active" data-health-topic="ticket"><b>Ricetta e ticket</b><span>Regime tariffario e prescrizione</span></button>
+<button type="button" class="sector" data-health-topic="wait"><b>Liste d’attesa</b><span>Priorità e percorso di tutela</span></button>
+<button type="button" class="sector" data-health-topic="appointment"><b>Appuntamento</b><span>Richiesta, modifica o informazioni</span></button>
+<button type="button" class="sector" data-health-topic="documents"><b>Documenti e referti</b><span>Come chiedere chiarimenti</span></button>
+</div>
+<div class="field"><label for="healthQuestion">Vuoi aggiungere una domanda? (facoltativo)</label><textarea id="healthQuestion" placeholder="Scrivi solo una richiesta amministrativa. Non inserire diagnosi, referti, codici fiscali o dati sanitari personali."></textarea></div>
+<div class="btnline"><button type="button" class="btn" id="healthAsk">Prepara indicazioni</button><button type="button" class="btn ghost" id="healthClear">Cancella</button></div>
+<p class="hint">Le risposte sono guidate da regole e fonti pubbliche: non è una chat clinica né un servizio di emergenza.</p></article>
+<article class="card span7"><div class="cardhead"><div><h2>Il percorso consigliato</h2><p class="sub">Informazioni pratiche e collegamenti diretti ai servizi.</p></div><span class="pill">PASSI VERIFICABILI</span></div>
+<div id="healthAnswer" class="result" aria-live="polite"><strong>Ricetta e ticket</strong><p class="sub">Per verificare il regime tariffario conta la data di prescrizione, non quella della prenotazione. Puoi controllare il percorso e la regione nella pagina dedicata.</p><div class="btnline"><a class="btn" href="/ticket">Verifica ricetta e ticket ↗</a></div></div>
+<div class="notice">Se hai sintomi gravi o pensi che ci sia un’emergenza, chiama subito il 112/118. Non aspettare una risposta online. Per diagnosi, farmaci, dosaggi o modifiche di terapia contatta un professionista sanitario.</div>
+</article>
+</div>
+</section>
+<section id="view-monitor" class="view hidden">
+<div class="hero"><div><div class="eyebrow">MONITORAGGIO <b>·</b> PREZZI E DISPONIBILITÀ</div><h1>Non controllare ogni giorno.<br><em>Imposta un obiettivo.</em></h1><p>Crea un monitoraggio, definisci zona e soglia e ricevi un avviso quando il sistema registra una variazione verificata.</p></div><span class="free">Gratis</span></div>
+<div class="card span12" style="padding:0;overflow:hidden"><iframe title="Monitora prezzi — Radar" src="/radar" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="display:block;width:100%;height:1450px;border:0;background:#f8fafc" allow="notifications"></iframe></div>
+<p class="hint">La copertura dipende dalle fonti autorizzate e dai servizi verificati disponibili nel catalogo. Gli avvisi del browser richiedono il permesso e la pagina aperta; non sono ancora attive notifiche email o push quando il browser è chiuso.</p>
+</section>
 </main>
 <footer class="footer"><div class="footerin"><span><b>Samuel</b> · Assistente gratuito per salute, spesa e risparmio.</span><span>Non è un ente pubblico, un intermediario sanitario o un servizio di prenotazione certificato.</span><span>Non vengono inviati messaggi né confermati appuntamenti automaticamente.</span></div></footer><div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <script>
 (()=>{'use strict';
+
+/* Rimuove eventuali service worker obsoleti senza cancellare dati locali o ricette. */
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>{
+  const hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.getRegistrations().then(async regs=>{
+   if(!regs.length)return;
+   await Promise.all(regs.map(reg=>reg.unregister()));
+   if(hadController&&!sessionStorage.getItem("samuel-sw-refresh-v1")){
+    sessionStorage.setItem("samuel-sw-refresh-v1","1");
+    window.location.reload();
+   }
+  }).catch(()=>{});
+ });
+}
+
 const $=id=>document.getElementById(id);let sector='Treni',quotes=[];let toastTimer;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(msg){$('toast').textContent=msg;$('toast').classList.remove('hidden');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.add('hidden'),3200)}
 function tab(name){document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));$('view-'+name).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));window.scrollTo({top:0,behavior:'smooth'})}
 document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>tab(b.dataset.tab)));
+
+const healthGuidance={
+ ticket:{title:"Ricetta e ticket",body:"La tariffa nazionale e il ticket effettivo non sono la stessa cosa. Per il regime applicabile conta la data di prescrizione; il costo a carico del cittadino dipende anche da regione, esenzioni e regole locali.",href:"/ticket",label:"Verifica ricetta e ticket"},
+ wait:{title:"Liste d’attesa",body:"Controlla la classe di priorità indicata sulla prescrizione (U, B, D o P) e il tempo massimo previsto. Se una prestazione di primo accesso non viene garantita entro il limite, chiedi all’azienda sanitaria di attivare il percorso di tutela regionale.",href:"/attese",label:"Consulta liste d’attesa"},
+ appointment:{title:"Appuntamento",body:"Per chiedere, modificare o cancellare un appuntamento usa il CUP o il canale ufficiale della struttura. Puoi preparare un messaggio senza condividere dati clinici; la prenotazione è valida solo dopo conferma esplicita.",href:null,label:null},
+ documents:{title:"Documenti e referti",body:"Per chiarire un referto, una prescrizione o un’istruzione clinica rivolgiti al professionista che l’ha emessa. Non interpretare autonomamente valori, non modificare terapie e non sospendere farmaci.",href:null,label:null}
+};
+let healthTopic="ticket";
+function renderHealth(){
+ const item=healthGuidance[healthTopic];
+ const q=$("healthQuestion").value.trim().toLowerCase();
+ let extra="";
+ if(/emergenz|non respiro|dolore forte al petto|perdo conoscenza|ictus|svenimento/.test(q)) extra="<div class=\"notice\">Potrebbe essere urgente: chiama subito il 112/118. Non attendere una risposta online.</div>";
+ else if(/prenot|sposta|cancell|appuntament/.test(q)) healthTopic="appointment";
+ else if(/attesa|cup|priorit|lista/.test(q)) healthTopic="wait";
+ else if(/ricetta|ticket|prescrizion|impegnativa/.test(q)) healthTopic="ticket";
+ const selected=healthGuidance[healthTopic];
+ $("healthAnswer").innerHTML="<strong>"+selected.title+"</strong><p class=\"sub\">"+selected.body+"</p>"+(selected.href?'<div class="btnline"><a class="btn" href="'+selected.href+'">'+selected.label+' ↗</a></div>':(healthTopic==="appointment"?'<div class="btnline"><button type="button" class="btn" id="healthGoAppointment">Prepara una richiesta ↗</button></div>':''))+extra;
+ const go=$("healthGoAppointment");if(go)go.addEventListener("click",()=>tab("appointment"));
+ document.querySelectorAll("[data-health-topic]").forEach(b=>b.classList.toggle("active",b.dataset.healthTopic===healthTopic));
+}
+document.querySelectorAll("[data-health-topic]").forEach(b=>b.addEventListener("click",()=>{healthTopic=b.dataset.healthTopic;renderHealth()}));
+$("healthAsk").addEventListener("click",renderHealth);
+$("healthClear").addEventListener("click",()=>{$("healthQuestion").value="";healthTopic="ticket";renderHealth()});
+
 function setSector(next){sector=next;document.querySelectorAll('.sector').forEach(b=>b.classList.toggle('active',b.dataset.sector===next));$('activeSector').textContent=next.toUpperCase();$('trainFields').classList.toggle('hidden',next!=='Treni');$('flightFields').classList.toggle('hidden',next!=='Voli');$('genericFields').classList.toggle('hidden',next==='Treni'||next==='Voli');updateEstimate()}
 document.querySelectorAll('.sector').forEach(b=>b.addEventListener('click',()=>setSector(b.dataset.sector)));
 function euro(n){return Number(n||0).toLocaleString('it-IT',{style:'currency',currency:'EUR'})}
