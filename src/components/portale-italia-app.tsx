@@ -58,7 +58,7 @@ function PriceMonitor(){
   }
   async function addWatch(e:React.FormEvent){
     e.preventDefault();
-    const t=Number(target);
+    const t=Number(target.trim().replace(",", "."));
     if(query.trim().length<2||!Number.isFinite(t)||t<=0){setMessage("Inserisci un prodotto e un prezzo obiettivo valido.");return;}
     setBusy(true);setMessage("");
     const w:Watch={id:crypto.randomUUID(),query:query.trim(),city:city.trim(),target:t};
