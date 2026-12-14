@@ -4,7 +4,7 @@ const allowedOrigins = new Set(["https://prezzospesa.it", "https://www.prezzospe
 const cors = (origin: string | null) => ({ ...(origin && allowedOrigins.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}), "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" });
 const json = (body: unknown, status=200, origin: string | null=null) => new Response(JSON.stringify(body), { status, headers: { ...cors(origin), "Content-Type":"application/json; charset=utf-8", "Cache-Control":"no-store" } });
 const rate = new Map<string,{count:number;reset:number}>();
-function limited(key:string,max=20,windowMs=60000){const now=Date.now();const old=rate.get(key);if(!old||old.reset<=now){rate.set(key,{count:1,reset:now+windowMs});return false;}old.count++;return old.count>max;}
+function limited(key:string,max=20,windowMs=60000){const now=Date.now();if(rate.size>2000){for(const [k,v] of rate)if(v.reset<=now)rate.delete(k);}const old=rate.get(key);if(!old||old.reset<=now){rate.set(key,{count:1,reset:now+windowMs});return false;}old.count++;return old.count>max;}
 async function sha(value:string){const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return [...new Uint8Array(bytes)].map(v=>v.toString(16).padStart(2,"0")).join("");}
 function token(){return [...crypto.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,"0")).join("");}
 Deno.serve(async req=>{
@@ -32,18 +32,28 @@ Deno.serve(async req=>{
    if(countError)throw countError;
    if((count??0)>=5)return reply({error:"Hai già raggiunto il limite di 5 monitoraggi attivi per questo indirizzo. Elimina o metti in pausa un monitoraggio per crearne un altro."},429);
    const interval=Math.max(60,Math.min(1440,Number(body.interval_minutes)||60)),accessToken=token(),hash=await sha(accessToken);
-   const {data,error}=await db.from("pi_engine_monitors").insert({access_token_hash:hash,ip_hash:ipHash,monitor_type:type,query:{product,city,target_price:target},interval_minutes:interval,next_check_at:new Date().toISOString()}).select("id,monitor_type,query,status,interval_minutes,created_at").single();
+   const {data,error}=await db.from("pi_engine_monitors").insert({access_token_hash:hash,ip_hash:ipHash,monitor_type:type,query:{product,city,target_price:target},interval_minutes:interval,next_check_at:new Date().toISOString(),expires_at:new Date(Date.now()+365*86400000).toISOString()}).select("id,monitor_type,query,status,interval_minutes,created_at").single();
    if(error)throw error;return reply({monitor:data,access_token:accessToken});
   }
   const accessToken=String(body.access_token??"");if(accessToken.length!==64||!/^[a-f0-9]+$/i.test(accessToken))return reply({error:"Codice di accesso non valido."},401);
-  const hash=await sha(accessToken),{data:monitor,error}=await db.from("pi_engine_monitors").select("id,monitor_type,query,status,interval_minutes,created_at").eq("access_token_hash",hash).maybeSingle();
+  const hash=await sha(accessToken),{data:monitor,error}=await db.from("pi_engine_monitors").select("id,monitor_type,query,status,interval_minutes,created_at,ip_hash").eq("access_token_hash",hash).maybeSingle();
   if(error)throw error;if(!monitor)return reply({error:"Monitoraggio non trovato."},404);
   if(action==="events"){
    const {data:events,error:eventError}=await db.from("pi_engine_events").select("id,title,message,payload,created_at,read_at").eq("monitor_id",monitor.id).order("created_at",{ascending:false}).limit(50);
    if(eventError)throw eventError;return reply({monitor,events:events??[]});
   }
-  if(["pause","resume","delete"].includes(action)){
-   const status=action==="pause"?"paused":action==="resume"?"active":"deleted";
+  if(action==="delete"){
+   const {error:deleteError}=await db.from("pi_engine_monitors").delete().eq("id",monitor.id);
+   if(deleteError)throw deleteError;
+   return reply({deleted:true});
+  }
+  if(action==="pause"||action==="resume"){
+   if(action==="resume"){
+    const {count,error:countError}=await db.from("pi_engine_monitors").select("id",{count:"exact",head:true}).eq("ip_hash",monitor.ip_hash).eq("status","active");
+    if(countError)throw countError;
+    if((count??0)>=5&&monitor.status!=="active")return reply({error:"Hai già 5 monitoraggi attivi. Mettine in pausa o eliminane uno prima di riattivare questo."},429);
+   }
+   const status=action==="pause"?"paused":"active";
    const {data,error:updateError}=await db.from("pi_engine_monitors").update({status,updated_at:new Date().toISOString(),next_check_at:new Date().toISOString()}).eq("id",monitor.id).select("id,status").single();
    if(updateError)throw updateError;return reply({monitor:data});
   }
