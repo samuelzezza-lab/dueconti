@@ -34,7 +34,7 @@ function PriceMonitor(){
     try {
       const saved=localStorage.getItem("portale-italia-watches");
       if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))setWatches(parsed.filter((w):w is Watch=>!!w&&typeof w.id==="string"&&typeof w.query==="string"&&typeof w.target==="number"));}
-    } catch { localStorage.removeItem("portale-italia-watches"); }
+    } catch {}
     if("Notification" in window) setPermission(Notification.permission);
     setHydrated(true);
   },[]);
