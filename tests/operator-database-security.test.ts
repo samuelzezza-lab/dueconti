@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 const migration = readFileSync("supabase/migrations/202612140001_operator_core.sql", "utf8");
 const hardening = readFileSync("supabase/migrations/202612140002_operator_force_rls.sql", "utf8");
 const workflows = readFileSync("supabase/migrations/20261214124559_operator_workflows_and_workspace_bootstrap.sql", "utf8");
+const quotePolicyFix = readFileSync("supabase/migrations/20261214124603_operator_purchase_quote_tenant_policy_fix.sql", "utf8");
 const workflowHardening = readFileSync("supabase/migrations/20261214125226_operator_force_rls_for_workflows.sql", "utf8");
 const auditTrail = readFileSync("supabase/migrations/20261214124754_operator_audit_trigger_return_safety.sql", "utf8");
 const invoiceIndex = readFileSync("supabase/migrations/20261214125002_operator_unique_invoice_identity.sql", "utf8");
@@ -34,7 +35,7 @@ describe("Operator database security baseline", () => {
     expect(workflows).toContain("private.operator_is_member(workspace_id)");
     expect(workflows).toContain("private.operator_can_operate(workspace_id)");
     expect(workflows).toContain("private.operator_can_manage(workspace_id)");
-    expect(workflows).toContain("operator_purchase_quotes.workspace_id");
+    expect(quotePolicyFix).toContain("operator_purchase_quotes.workspace_id");
   });
   it("enforces case-insensitive invoice identity within a workspace", () => {
     expect(invoiceIndex).toContain("create unique index if not exists operator_receivables_workspace_invoice_unique_idx");
