@@ -26,6 +26,13 @@ describe("Portale Italia offers API", () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it("rejects radius values that are not offered by the interface", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const response = await GET(request("?query=caffe&latitude=45.4&longitude=9.1&radius_km=15"));
+    expect(response.status).toBe(400);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
   it("forwards a valid nearby search and its radius to Prezzi in Vista", async () => {
     const payload = { query: "caffè", total: 0, offers: [] };
     const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(

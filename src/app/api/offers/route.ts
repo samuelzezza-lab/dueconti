@@ -12,7 +12,7 @@ export async function GET(request: Request) {
   const sort = incoming.searchParams.get("sort") || "relevance";
   const latitudeRaw = incoming.searchParams.get("latitude");
   const longitudeRaw = incoming.searchParams.get("longitude");
-  const radiusRaw = incoming.searchParams.get("radius_km") || "15";
+  const radiusRaw = incoming.searchParams.get("radius_km") || "10";
   const limitRaw = Number(incoming.searchParams.get("limit") || 12);
   const limit = Number.isInteger(limitRaw) ? Math.min(25, Math.max(1, limitRaw)) : 12;
   if (!query) return NextResponse.json({ error: "Inserisci il prodotto da cercare." }, { status: 400 });
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
   const longitude = hasLongitude ? Number(longitudeRaw) : null;
   const radius = Number(radiusRaw);
   if (hasLatitude && (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude! < -90 || latitude! > 90 || longitude! < -180 || longitude! > 180)) return NextResponse.json({ error: "Coordinate non valide." }, { status: 400 });
-  if (!Number.isInteger(radius) || radius < 1 || radius > 50) return NextResponse.json({ error: "Il raggio deve essere compreso tra 1 e 50 km." }, { status: 400 });
+  if (![5, 10, 20, 30].includes(radius)) return NextResponse.json({ error: "Scegli un raggio di 5, 10, 20 o 30 km." }, { status: 400 });
   const params = new URLSearchParams({ query, limit: String(limit), sort });
   if (hasLatitude && latitude !== null && longitude !== null) { params.set("latitude", String(latitude)); params.set("longitude", String(longitude)); params.set("radius_km", String(radius)); }
   else if (city) params.set("city", city);

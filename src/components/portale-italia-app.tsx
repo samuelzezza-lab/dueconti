@@ -193,6 +193,7 @@ function GroceryOffers(){
   const [query,setQuery]=useState("");
   const [city,setCity]=useState("");
   const [sort,setSort]=useState("relevance");
+  const [radius,setRadius]=useState("10");
   const [geo,setGeo]=useState<{latitude:number;longitude:number}|null>(null);
   const [locating,setLocating]=useState(false);
   const [data,setData]=useState<OfferResponse|null>(null);
@@ -208,10 +209,10 @@ function GroceryOffers(){
     e?.preventDefault();
     if(query.trim().length<2){setError("Scrivi il prodotto che vuoi cercare.");return;}
     setBusy(true);setError("");setData(null);
-    setSearchScope(geo?"entro 15 km dalla tua posizione":city.trim()?"a "+city.trim():"in Italia");
+    setSearchScope(geo?"entro "+radius+" km dalla tua posizione":city.trim()?"a "+city.trim():"in Italia");
     try{
       const p=new URLSearchParams({query:query.trim(),limit:"25",sort});
-      if(geo){p.set("latitude",String(geo.latitude));p.set("longitude",String(geo.longitude));p.set("radius_km","15");}
+      if(geo){p.set("latitude",String(geo.latitude));p.set("longitude",String(geo.longitude));p.set("radius_km",radius);}
       else if(city.trim())p.set("city",city.trim());
       const r=await fetch("/api/offers?"+p.toString(),{cache:"no-store"});
       const d=await r.json();
@@ -224,7 +225,7 @@ function GroceryOffers(){
   return <div className="pi-grocery">
     <div className="pi-panel pi-search-panel"><div className="pi-panel-eyebrow">PREZZI IN VISTA · DATI AGGIORNATI DAI VOLANTINI</div><h2>Trova il prezzo migliore vicino a te.</h2><p>Cerca un prodotto e confronta le offerte dei volantini italiani, con negozio, prezzo e scadenza.</p>
       <form className="pi-offer-form" onSubmit={search}><label className="pi-search-field"><span>Che cosa cerchi?</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Es. caffè, detersivo, pasta, TV…" /></label><label><span>La tua città</span><input value={city} onChange={e=>{setCity(e.target.value);if(e.target.value.trim())setGeo(null);}} placeholder="Es. Roma"/></label><label><span>Ordina per</span><select value={sort} onChange={e=>setSort(e.target.value)}><option value="relevance">Più pertinenti</option><option value="price">Prezzo più basso</option><option value="unit_price">Prezzo al kg/litro</option><option value="discount">Sconto maggiore</option>{geo&&<option value="nearest">Più vicino</option>}</select></label><button className="pi-button pi-button-primary" disabled={busy}>{busy?"Cerco…":"Cerca offerte →"}</button></form>
-      <div className="pi-location-row"><button type="button" className="pi-location-button" onClick={useMyLocation} disabled={locating}>{locating?"Rilevo la posizione…":"◎ Usa la mia posizione"}</button>{geo&&<span>Raggio di ricerca: 15 km · <button type="button" onClick={()=>{setGeo(null);setSort("relevance");}}>Rimuovi posizione</button></span>}</div><div className="pi-source-note">Fonte: <a href="https://www.prezzinvista.it/" target="_blank" rel="noreferrer">Prezzi in Vista</a>. Dati pubblici dei volantini, API gratuita senza chiave. Se scegli la posizione, le coordinate sono usate per filtrare i negozi entro 15 km e inviate a Prezzi in Vista per la ricerca; non vengono salvate da Portale Italia. Il prezzo esposto in negozio prevale.</div>
+      <div className="pi-location-row"><button type="button" className="pi-location-button" onClick={useMyLocation} disabled={locating}>{locating?"Rilevo la posizione…":"◎ Usa la mia posizione"}</button>{geo&&<span>Raggio di ricerca: <select aria-label="Raggio di ricerca" value={radius} onChange={e=>setRadius(e.target.value)}><option value="5">5 km</option><option value="10">10 km</option><option value="20">20 km</option><option value="30">30 km</option></select> · <button type="button" onClick={()=>{setGeo(null);setSort("relevance");}}>Rimuovi posizione</button></span>}</div><div className="pi-source-note">Fonte: <a href="https://www.prezzinvista.it/" target="_blank" rel="noreferrer">Prezzi in Vista</a>. Dati pubblici dei volantini, API gratuita senza chiave. Se scegli la posizione, le coordinate sono usate per filtrare i negozi entro il raggio scelto e inviate a Prezzi in Vista per la ricerca; non vengono salvate da Portale Italia. Il prezzo esposto in negozio prevale.</div>
     </div>
     {error&&<div className="pi-error">{error}</div>}
     {data&&<div className="pi-results-head"><div><div className="pi-panel-eyebrow">RISULTATI PER {data.query.toUpperCase()}</div><h3>{data.total} offerte trovate {searchScope||"in Italia"}</h3></div>{data.updated_at&&<small>Aggiornato {new Date(data.updated_at).toLocaleString("it-IT")}</small>}</div>}
