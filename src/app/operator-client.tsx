@@ -66,6 +66,7 @@ export default function OperatorClient() {
         : await supabase.auth.signInWithPassword({email:email.trim(),password});
       if(result.error)throw result.error;
       if(!result.data.session){setNotice("Registrazione ricevuta. Controlla la casella email per confermare l'indirizzo, poi accedi.");return;}
+      if (!result.data.user) throw new Error("Account non disponibile dopo l’accesso.");
       setSession(result.data.session);
       await loadWorkspace(result.data.user.id);
       setNotice("Accesso effettuato. I dati vengono salvati nel workspace aziendale.");
