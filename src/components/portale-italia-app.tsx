@@ -235,7 +235,7 @@ function GroceryOffers(){
       const r=await fetch("/api/offers?"+p.toString(),{cache:"no-store"});
       const d=await r.json();
       if(!r.ok)throw new Error(d.error||"Ricerca non disponibile.");
-      const offers=Array.isArray(d.offers)?d.offers.filter((o:unknown)=>!!o&&typeof o==="object"&&typeof (o as Offer).name==="string"&&Number.isFinite((o as Offer).price_eur)&&typeof (o as Offer).url==="string"&&((o as Offer).url.startsWith("https://")||(o as Offer).url.startsWith("http://"))):[];
+      const offers:Offer[]=Array.isArray(d.offers)?d.offers.filter((o:unknown)=>!!o&&typeof o==="object"&&typeof (o as Offer).name==="string"&&Number.isFinite((o as Offer).price_eur)&&typeof (o as Offer).url==="string"&&(o as Offer).url.startsWith("https://")).map((offer:Offer)=>({...offer,distance_km:typeof offer.distance_km==="number"&&Number.isFinite(offer.distance_km)?offer.distance_km:undefined})):[];
       setData({query:typeof d.query==="string"?d.query:query.trim(),city:typeof d.city==="string"?d.city:undefined,total:Number.isFinite(d.total)?d.total:offers.length,offers,updated_at:typeof d.updated_at==="string"?d.updated_at:undefined,note:typeof d.note==="string"?d.note:undefined,search_url:typeof d.search_url==="string"?d.search_url:undefined} as OfferResponse);
     }catch(e){setError(e instanceof Error?e.message:"Errore durante la ricerca.");}
     finally{setBusy(false);}
