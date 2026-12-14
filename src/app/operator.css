@@ -29,3 +29,5 @@
 .op-preview-steps b{color:#2866d1;font-size:13px}
 .op-preview-footer{text-align:center;padding:25px;border-top:1px solid #e7edf2;color:#96a3b1;font-size:10px}
 @media(max-width:760px){.op-preview-header{height:70px;padding:0 17px}.op-preview-note{display:none}.op-preview-hero{padding:65px 20px 48px}.op-preview-hero h1{letter-spacing:-1.6px}.op-preview-hero>p{font-size:13px}.op-preview-modules{grid-template-columns:1fr;padding:0 17px 38px}.op-preview-modules .op-department-card p{min-height:0}.op-preview-bottom{margin:0 17px 40px;padding:24px;grid-template-columns:1fr;gap:18px}}
+
+.op-nav-soon{opacity:.62;cursor:not-allowed!important}.op-nav-soon small{margin-left:auto;font-size:7px;letter-spacing:.5px;font-weight:800;color:#9aa8b8}
