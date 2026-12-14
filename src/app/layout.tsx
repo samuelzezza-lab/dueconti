@@ -3,24 +3,24 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   metadataBase: new URL("https://prezzospesa.it"),
   title: {
-    default: "Rimborso24 — Rimborsi, visite, offerte spesa e appuntamenti",
-    template: "%s | Rimborso24",
+    default: "Samuel — Salute, spesa e risparmio in un unico assistente gratuito",
+    template: "%s | Samuel",
   },
-  description: "Strumenti gratuiti per rimborsi, confronto visite, appuntamenti e offerte spesa nei volantini italiani. Dati dei prezzi forniti da Prezzi in Vista.",
-  applicationName: "Rimborso24",
+  description: "Assistente gratuito per orientarti tra rimborsi, visite, appuntamenti e offerte spesa in Italia.",
+  applicationName: "Samuel",
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     locale: "it_IT",
     url: "https://prezzospesa.it",
-    siteName: "Rimborso24",
-    title: "Rimborso24 — Rimborsi, visite, offerte spesa e appuntamenti",
-    description: "Assistenza gratuita per preparare richieste e confrontare preventivi in modo trasparente.",
+    siteName: "Samuel",
+    title: "Samuel — Rimborsi, visite, offerte spesa e appuntamenti",
+    description: "Un unico punto di partenza per salute, spesa e risparmio quotidiano.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Rimborso24 — Rimborsi, visite, offerte spesa e appuntamenti",
-    description: "Strumenti gratuiti per orientarti e preparare le tue richieste.",
+    title: "Samuel — Rimborsi, visite, offerte spesa e appuntamenti",
+    description: "Un assistente gratuito per salute, spesa e risparmio.",
   },
 };
 
