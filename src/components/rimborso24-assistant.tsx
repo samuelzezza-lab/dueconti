@@ -1,0 +1,48 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+
+type SearchResult = { title: string; url: string; snippet: string };
+type Message = { role: "user" | "assistant"; text: string; results?: SearchResult[]; note?: string; limitation?: string; checkedAt?: string };
+
+const suggestions = ["Trova offerte per un volo Roma–Londra a gennaio", "Cerca come prenotare una visita cardiologica a Torino", "Il mio treno è arrivato con 90 minuti di ritardo: cosa mi spetta?", "Trova il canale reclami ufficiale di Enel Energia"];
+
+export default function Rimborso24Assistant() {
+  const [messages, setMessages] = useState<Message[]>([{ role: "assistant", text: "Ciao! Sono l’assistente operativo di Rimborso24. Posso cercare offerte e pagine ufficiali per appuntamenti, aiutarti con reclami e calcoli. Scrivi cosa ti serve: cercherò sul web e ti mostrerò i collegamenti verificabili." }]);
+  const [input, setInput] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function send(text: string) {
+    const value = text.trim();
+    if (!value || loading) return;
+    setMessages(old => [...old, { role: "user", text: value }]);
+    setInput("");
+    setLoading(true);
+    try {
+      const response = await fetch("/api/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: value }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Richiesta non riuscita.");
+      setMessages(old => [...old, { role: "assistant", text: data.answer, results: data.results || [], note: data.searchNote, limitation: data.limitations, checkedAt: data.checkedAt }]);
+    } catch (error) {
+      setMessages(old => [...old, { role: "assistant", text: error instanceof Error ? error.message : "Errore temporaneo. Riprova." }]);
+    } finally { setLoading(false); }
+  }
+
+  function submit(e: FormEvent) { e.preventDefault(); void send(input); }
+
+  return <section className="r24-assistant" id="assistente">
+    <div className="r24-assistant-head"><div><div className="r24-kicker">ASSISTENTE OPERATIVO · SEMPRE DISPONIBILE</div><h2>Chiedi a Rimborso24</h2><p>Ricerca web pubblica, regole strutturate e calcoli trasparenti. Nessun prezzo o appuntamento inventato.</p></div><span className="r24-live"><i/> ONLINE</span></div>
+    <div className="r24-chat" aria-live="polite">
+      {messages.map((m, i) => <article key={i} className={"r24-message " + m.role}><div className="r24-message-role">{m.role === "user" ? "TU" : "RIMBORSO24"}</div><p>{m.text}</p>
+        {m.results?.length ? <div className="r24-results"><b>Risultati trovati sul web</b>{m.results.map((r, n) => <a key={r.url + n} href={r.url} target="_blank" rel="noopener noreferrer"><strong>{r.title}</strong><span>{r.snippet}</span><small>{new URL(r.url).hostname} ↗</small></a>)}</div> : null}
+        {m.note ? <p className="r24-search-note">{m.note}</p> : null}
+        {m.limitation ? <small className="r24-limitation">{m.limitation}</small> : null}
+        {m.checkedAt ? <small className="r24-checked">Ricerca eseguita: {new Date(m.checkedAt).toLocaleString("it-IT")}</small> : null}
+      </article>)}
+      {loading ? <div className="r24-typing"><i/><i/><i/> Sto cercando fonti e risultati pubblici…</div> : null}
+    </div>
+    <div className="r24-suggestions">{suggestions.map(s => <button key={s} onClick={() => void send(s)} disabled={loading}>{s}</button>)}</div>
+    <form className="r24-chat-form" onSubmit={submit}><input value={input} onChange={e => setInput(e.target.value)} placeholder="Es. Trova un appuntamento in una struttura a Bologna…" maxLength={700} aria-label="Scrivi la tua richiesta"/><button className="r24-primary" disabled={loading || input.trim().length < 3}>Invia richiesta →</button></form>
+    <p className="r24-chat-foot">Il servizio cerca pagine pubbliche al momento della richiesta. Non accede ad agende private, non effettua prenotazioni e non invia reclami al posto tuo. Le ricerche non restano attive in background e non generano notifiche automatiche.</p>
+  </section>;
+}
