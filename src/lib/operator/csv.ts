@@ -17,7 +17,7 @@ export function parseCsvMoney(value:string):number{
  if(v.includes(",")&&v.includes(".")){
   if(v.lastIndexOf(",")>v.lastIndexOf("."))v=v.replace(/\./g,"").replace(",",".");
   else v=v.replace(/,/g,"");
- }else if(v.includes(","))v=v.replace(",",".");
+ }else if(v.includes(","))v=v.replace(",",".");else if(/^\\d{1,3}(?:\\.\\d{3})+$/.test(v))v=v.replace(/\\./g,"");
  const n=Number(v);
  return Number.isFinite(n)?Math.round(n*100):0;
 }
