@@ -1,4 +1,4 @@
-name: Operator CI
+name: Portale Italia CI
 on:
   push:
     branches: [main]
