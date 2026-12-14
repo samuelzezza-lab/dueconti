@@ -102,6 +102,39 @@ export const COMPANY_POLICY_LIBRARY: CompanyPolicyReference[] = [
     scope:"Canali ufficiali per segnalazioni e reclami su linea fissa e mobile e tracciamento delle pratiche.",
     caveat:"Per termini di risposta e indennizzi verificare la Carta dei Servizi e le condizioni applicabili al servizio e alla data del reclamo."
   },
+
+  {
+    id:"air-france-passenger-rights", providerId:"air-france", company:"Air France",
+    title:"Assistenza e indennizzo in caso di disservizio", authority:"Air France",
+    url:"https://wwws.airfrance.it/information/legal/assistance-et-indemnisation",
+    checkedAt:"2026-12-14",
+    scope:"Diritti in caso di cancellazione, ritardo, negato imbarco, assistenza, spese e declassamento.",
+    caveat:"La pagina consultata riporta un aggiornamento editoriale precedente; verificare sempre il Regolamento CE 261/2004 e le condizioni valide alla data del volo."
+  },
+  {
+    id:"klm-cancel-refund", providerId:"klm", company:"KLM",
+    title:"Annullare un volo, rimborsi e indennizzi", authority:"KLM",
+    url:"https://www.klm.it/information/manage-booking/cancel-flight",
+    checkedAt:"2026-12-14",
+    scope:"Gestione prenotazione, opzioni di rimborso, condizioni tariffarie e voli cancellati.",
+    caveat:"Il rimborso volontario dipende da tratta, classe e tipo di biglietto; per acquisti tramite agenzia contattare l'emittente."
+  },
+  {
+    id:"iberia-changes-refunds", providerId:"iberia", company:"Iberia",
+    title:"Cambio volo e rimborso dei biglietti", authority:"Iberia",
+    url:"https://www.iberia.com/it/cambi-e-rimborsi/",
+    checkedAt:"2026-12-14",
+    scope:"Gestione online di modifiche e rimborsi, condizioni tariffarie, tasse aeroportuali e tracciamento delle richieste.",
+    caveat:"La pagina distingue rimborsi volontari da disservizi operativi. La tariffa e il canale d'acquisto determinano le opzioni."
+  },
+  {
+    id:"british-airways-disruption", providerId:"british-airways", company:"British Airways",
+    title:"Ritardi, cancellazioni e rimborsi", authority:"British Airways",
+    url:"https://www.britishairways.com/content/it/it/information/delayed-or-cancelled-flights",
+    checkedAt:"2026-12-14",
+    scope:"Opzioni per ritardi, cancellazioni, spese ragionevoli, rimborsi e compensazione.",
+    caveat:"Verificare il vettore operativo, la prenotazione, il motivo del disservizio e l'ambito del Regolamento CE 261/2004."
+  },
 ];
 
 export function getCompanyPolicyReferences(providerId?: string | null) {
