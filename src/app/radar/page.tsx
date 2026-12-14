@@ -16,8 +16,8 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 type Service = { id: string; nome: string; categoria: string; numero_operatori: number; numero_prezzi: number };
 
 async function getServices(): Promise<Service[]> {
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_OPERATOR_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_OPERATOR_SUPABASE_PUBLISHABLE_KEY;
   if (!base || !key) return [];
   try {
     const response = await fetch(
