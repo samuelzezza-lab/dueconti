@@ -239,3 +239,19 @@
 .pi-app .pi-map-placeholder p{max-width:320px;margin:0;color:#53677d;font-size:13px;line-height:1.5}
 .pi-app .pi-map-placeholder button{min-height:42px;padding:10px 16px;border:0;border-radius:9px;background:#1758a8;color:#fff;font-size:13px;font-weight:800;cursor:pointer}
 @media(max-width:700px){.pi-app .pi-map-placeholder{height:280px}}
+
+
+/* Minimum readable size for supporting text and offer metadata. */
+.pi-app .pi-trust-line,
+.pi-app .pi-small-note,
+.pi-app .pi-monitor-disclaimer,
+.pi-app .pi-location-row>span,
+.pi-app .pi-source-note,
+.pi-app .pi-search-results small,
+.pi-app .pi-watch-item small,
+.pi-app .pi-offer-form label,
+.pi-app .pi-results-head>small,
+.pi-app .pi-offer-body>small,
+.pi-app .pi-offer-size,
+.pi-app .pi-offer-body>a,
+.pi-app .pi-footer-bottom{font-size:11px}
