@@ -70,7 +70,7 @@ function isOfficialUrl(value:string){
     const host=new URL(value).hostname.toLowerCase().replace(/^www\./,"");
     return host.endsWith(".gov.it")||host==="gov.it"||host==="europa.eu"||host.endsWith(".europa.eu")||
       ["arera.it","agcom.it","bancaditalia.it","enac.gov.it","trenitalia.com","italotreno.it",...regionalOfficialDomains].some(domain=>host===domain||host.endsWith("."+domain)) ||
-      regionalCupSources.some(source=>{const domain=new URL(source.url).hostname.toLowerCase().replace(/^www\\./,"");return host===domain||host.endsWith("."+domain);});
+      regionalCupSources.some(source=>{const domain=new URL(source.url).hostname.toLowerCase().replace(/^www\./,"");return host===domain||host.endsWith("."+domain);});
   }catch{return false;}
 }
 function searchQueries(q:string,kind:string){
