@@ -11,7 +11,7 @@ function classify(q: string) {
   const s = q.toLowerCase();
   if (/appuntament|prenot|visita|disponibil|medic|dentist|struttur|centro/.test(s)) return "appointment";
   if (/offert|scont|promoz|prezz|costa meno|risparm|coupon|volo econom|hotel/.test(s)) return "offers";
-  if (/rimbor|ritard|cancell|disserv|reclamo|indennizz|bollett|addebito|pacco smarrit/.test(s)) return "refund";
+  if (/rimbor|ritard|cancell|disserv|reclam|indennizz|bollett|addebito|pacco smarrit/.test(s)) return "refund";
   return "general";
 }
 
