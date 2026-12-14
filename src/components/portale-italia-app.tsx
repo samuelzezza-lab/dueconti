@@ -6,7 +6,6 @@ import Rimborso24Assistant from "@/components/rimborso24-assistant";
 type Section = "home" | "rimborsi" | "appuntamenti" | "monitor" | "spesa";
 type Offer = { name: string; brand?: string; price_eur: number; previous_price_eur?: number; discount_percent?: number; size?: string; unit_price_eur?: number; unit_price_per?: string; store: string; conditions?: string; valid_until?: string; distance_km?: number; availability?: string; url: string; official_flyer_url?: string; image_url?: string };
 type OfferResponse = { query: string; city?: string; total: number; offers: Offer[]; updated_at?: string; source?: string; note?: string; search_url?: string };
-type Watch = { id: string; query: string; city: string; target: number; lastPrice?: number; checkedAt?: string; alerted?: boolean };
 
 const nav: {id:Section; label:string; short:string}[] = [
   {id:"home",label:"Home",short:"Inizio"},
@@ -21,92 +20,127 @@ const fmtDate=(s?:string)=>s?new Date(s+"T12:00:00").toLocaleDateString("it-IT",
 function Brand({onClick}:{onClick?:()=>void}){return <a className="pi-brand" href="#inizio" onClick={event=>{event.preventDefault();onClick?.();}} aria-label="Portale Italia home"><span className="pi-brand-mark"><span>PI</span><i/></span><span><b>portale<span>italia</span></b><small>STRUMENTI GRATUITI, PER TUTTI</small></span></a>}
 
 function PriceMonitor(){
+  type EngineEvent={id:string;title:string;message:string;payload:Record<string,unknown>;created_at:string;read_at:string|null};
+  type PersistentWatch={id:string;token:string;query:string;city:string;target:number;status:string;events:EngineEvent[];lastCheckedAt?:string};
+  const ENGINE_URL="https://eivmktaoxyynjhhwmeri.supabase.co";
+  const ENGINE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVpdm1rdGFveHl5bmpoaHdtZXJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg4NTY5MzAsImV4cCI6MjA5NDQzMjkzMH0.XHBMsPMBJgtKU14kbS0tYqWUCTULZrVy69NG0T_MWMw";
+  const STORAGE_KEY="portale-italia-engine-watches-v1";
   const [query,setQuery]=useState("");
   const [city,setCity]=useState("");
   const [target,setTarget]=useState("");
-  const [watches,setWatches]=useState<Watch[]>([]);
+  const [watches,setWatches]=useState<PersistentWatch[]>([]);
   const [busy,setBusy]=useState(false);
-  const [message,setMessage]=useState("");
   const [refreshing,setRefreshing]=useState(false);
-  const [refreshMessage,setRefreshMessage]=useState("");
+  const [message,setMessage]=useState("");
+  const [restoreCode,setRestoreCode]=useState("");
   const [permission,setPermission]=useState<NotificationPermission|"unsupported">("unsupported");
-  const [hydrated,setHydrated]=useState(false);
+  const [ready,setReady]=useState(false);
+  const [knownEvents,setKnownEvents]=useState<string[]>([]);
 
+  async function callEngine(payload:Record<string,unknown>){
+    const response=await fetch(ENGINE_URL+"/functions/v1/portale-engine-api",{method:"POST",headers:{"Content-Type":"application/json",apikey:ENGINE_KEY,Authorization:"Bearer "+ENGINE_KEY},body:JSON.stringify(payload),signal:AbortSignal.timeout(15000),cache:"no-store"});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(typeof data.error==="string"?data.error:"Servizio di monitoraggio non disponibile.");
+    return data;
+  }
+  function save(next:PersistentWatch[]){setWatches(next);try{localStorage.setItem(STORAGE_KEY,JSON.stringify(next.map(w=>({id:w.id,token:w.token,query:w.query,city:w.city,target:w.target,status:w.status,lastCheckedAt:w.lastCheckedAt}))));}catch{}}
+  async function refreshOne(w:PersistentWatch,notify=false){
+    const data=await callEngine({action:"events",access_token:w.token});
+    const incoming=(Array.isArray(data.events)?data.events:[]) as EngineEvent[];
+    if(notify&&"Notification" in window&&Notification.permission==="granted"){
+      const known=new Set(knownEvents);
+      for(const event of incoming){if(!known.has(event.id))new Notification("Portale Italia · "+event.title,{body:event.message});}
+      setKnownEvents(old=>[...new Set([...old,...incoming.map(e=>e.id)])].slice(-300));
+    }else setKnownEvents(old=>[...new Set([...old,...incoming.map(e=>e.id)])].slice(-300));
+    const monitor=data.monitor??{};
+    return {...w,status:String(monitor.status??w.status),events:incoming,lastCheckedAt:new Date().toISOString()};
+  }
   useEffect(()=>{
-    try {
-      const saved=localStorage.getItem("portale-italia-watches");
-      if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))setWatches(parsed.filter((w):w is Watch=>!!w&&typeof w.id==="string"&&typeof w.query==="string"&&typeof w.target==="number"));}
-    } catch {}
-    if("Notification" in window) setPermission(Notification.permission);
-    setHydrated(true);
+    try{
+      const raw=localStorage.getItem(STORAGE_KEY);
+      const saved=raw?JSON.parse(raw):[];
+      if(Array.isArray(saved)){
+        const valid=saved.filter((w:any)=>w&&typeof w.token==="string"&&w.token.length===64&&typeof w.query==="string").slice(0,20) as PersistentWatch[];
+        setWatches(valid);
+        void Promise.all(valid.map(w=>refreshOne({...w,events:w.events??[]}).catch(()=>w))).then(next=>save(next));
+      }
+    }catch{}
+    if("Notification" in window)setPermission(Notification.permission);
+    setReady(true);
   },[]);
-  useEffect(()=>{if(!hydrated)return;try{localStorage.setItem("portale-italia-watches",JSON.stringify(watches));}catch{}},[watches,hydrated]);
-
-  async function checkWatch(w:Watch, notify:boolean):Promise<number|null>{
-    const params=new URLSearchParams({query:w.query,limit:"25",sort:"price"});
-    if(w.city) params.set("city",w.city);
-    const res=await fetch("/api/offers?"+params.toString(),{cache:"no-store"});
-    const data=await res.json() as OfferResponse;
-    if(!res.ok) throw new Error("Controllo temporaneamente non disponibile.");
-    const cheapest=(data.offers||[]).reduce((min,o)=>Math.min(min,o.price_eur),Infinity);
-    if(!Number.isFinite(cheapest)) return null;
-    const crossed=cheapest<=w.target;
-    const didNotify=notify && crossed && !w.alerted && "Notification" in window && Notification.permission==="granted";
-    if(didNotify){new Notification("Portale Italia: prezzo raggiunto",{body:w.query+" è disponibile a "+euro(cheapest)+(w.city?" vicino a "+w.city:"")});}
-    setWatches(old=>old.map(x=>x.id===w.id?{...x,lastPrice:cheapest,checkedAt:new Date().toISOString(),alerted:x.alerted||didNotify}:x));
-    return cheapest;
+  useEffect(()=>{if(!ready)return;const id=window.setInterval(()=>{if(document.visibilityState==="visible")void refreshAll(true);},60000);return()=>window.clearInterval(id);},[ready,watches,knownEvents]);
+  async function refreshAll(notify=false){
+    if(refreshing||!watches.length)return;
+    setRefreshing(true);
+    try{
+      const next=await Promise.all(watches.map(w=>refreshOne(w,notify).catch(()=>w)));
+      save(next);
+      setMessage("Stato aggiornato. Il controllo automatico continua sul server anche quando chiudi questa pagina.");
+    }finally{setRefreshing(false);}
   }
   async function addWatch(e:React.FormEvent){
     e.preventDefault();
-    const t=Number(target.trim().replace(",", "."));
-    if(query.trim().length<2||!Number.isFinite(t)||t<=0){setMessage("Inserisci un prodotto e un prezzo obiettivo valido.");return;}
+    const amount=Number(target.trim().replace(",","."));
+    if(query.trim().length<2||!Number.isFinite(amount)||amount<=0){setMessage("Inserisci un prodotto e un prezzo obiettivo valido.");return;}
     setBusy(true);setMessage("");
-    const w:Watch={id:crypto.randomUUID(),query:query.trim(),city:city.trim(),target:t};
-    try {
-      const firstPrice=await checkWatch(w,false);
-      setWatches(old=>[{...w,lastPrice:firstPrice??undefined,checkedAt:firstPrice!==null?new Date().toISOString():undefined},...old]);
-      setQuery("");setTarget("");
-      setMessage("Monitoraggio aggiunto. Il primo controllo è stato eseguito.");
-    } catch {setMessage("Non trovo offerte verificabili per questo prodotto in questo momento. Riprova con un nome più preciso.");}
+    try{
+      const data=await callEngine({action:"create",monitor_type:"price",query:{product:query.trim(),city:city.trim(),target_price:amount},interval_minutes:60});
+      const w:PersistentWatch={id:data.monitor.id,token:data.access_token,query:query.trim(),city:city.trim(),target:amount,status:"active",events:[]};
+      save([w,...watches]);setQuery("");setTarget("");
+      setMessage("Monitoraggio salvato sul server. Il primo controllo automatico partirà entro 5 minuti.");
+    }catch(err){setMessage(err instanceof Error?err.message:"Non è stato possibile creare il monitoraggio.");}
     finally{setBusy(false);}
   }
-  useEffect(()=>{
-    if(!watches.length)return;
-    const id=window.setInterval(()=>{watches.forEach(w=>{void checkWatch(w,true).catch(()=>{});});},10*60*1000);
-    return ()=>window.clearInterval(id);
-  },[watches]);
-  async function refreshAll(){
-    if(refreshing||!watches.length)return;
-    setRefreshing(true);setRefreshMessage("");
+  async function restore(){
+    const candidate=restoreCode.trim();
+    if(candidate.length!==64){setMessage("Il codice deve contenere 64 caratteri.");return;}
+    setBusy(true);
     try{
-      const prices=await Promise.all(watches.map(w=>checkWatch(w,true).catch(()=>null)));
-      const found=prices.filter(price=>price!==null).length;
-      setRefreshMessage(found?"Controllati "+found+" monitoraggi: trovate offerte verificabili.":"Controllo completato: nessuna offerta verificabile trovata.");
-    }finally{setRefreshing(false);}
+      const data=await callEngine({action:"events",access_token:candidate}),m=data.monitor,q=m.query??{};
+      const w:PersistentWatch={id:m.id,token:candidate,query:String(q.product??"Monitoraggio"),city:String(q.city??""),target:Number(q.target_price)||0,status:String(m.status??"active"),events:data.events??[]};
+      save([w,...watches.filter(x=>x.id!==w.id)]);setRestoreCode("");setMessage("Monitoraggio recuperato correttamente.");
+    }catch(err){setMessage(err instanceof Error?err.message:"Codice non valido.");}
+    finally{setBusy(false);}
+  }
+  async function remove(w:PersistentWatch){
+    setBusy(true);
+    try{await callEngine({action:"delete",access_token:w.token});save(watches.filter(x=>x.id!==w.id));setMessage("Monitoraggio eliminato.");}
+    catch(err){setMessage(err instanceof Error?err.message:"Non è stato possibile eliminare il monitoraggio.");}
+    finally{setBusy(false);}
+  }
+  async function toggle(w:PersistentWatch){
+    setBusy(true);
+    try{await callEngine({action:w.status==="active"?"pause":"resume",access_token:w.token});save(watches.map(x=>x.id===w.id?{...x,status:w.status==="active"?"paused":"active"}:x));}
+    catch(err){setMessage(err instanceof Error?err.message:"Operazione non riuscita.");}
+    finally{setBusy(false);}
+  }
+  async function copyCode(w:PersistentWatch){
+    try{await navigator.clipboard.writeText(w.token);setMessage("Codice di recupero copiato. Conservalo per riaprire il monitoraggio su un altro dispositivo.");}
+    catch{setMessage("Copia non disponibile: seleziona e conserva il codice mostrato nel dettaglio.");}
   }
   async function enableNotifications(){
-    if(!("Notification" in window)){setMessage("Questo browser non supporta le notifiche.");return;}
-    const p=await Notification.requestPermission();setPermission(p);
-    setMessage(p==="granted"?"Notifiche attivate su questo dispositivo.":"Permesso notifiche non concesso.");
+    if(!("Notification" in window)){setPermission("unsupported");setMessage("Questo browser non supporta le notifiche.");return;}
+    const p=await Notification.requestPermission();setPermission(p);setMessage(p==="granted"?"Avvisi del browser attivati quando Portale Italia è aperto.":"Permesso notifiche non concesso.");
   }
   return <div className="pi-monitor-layout">
     <div className="pi-panel pi-monitor-form">
       <div className="pi-panel-eyebrow">IL TUO PREZZO, SOTTO CONTROLLO</div>
       <h2>Che cosa vuoi tenere d’occhio?</h2>
-      <p>Scrivi il prodotto, scegli la città e indica quanto vorresti spendere. Cerchiamo le offerte presenti nei volantini disponibili.</p>
+      <p>Il monitoraggio viene salvato sul server: il motore ricontrolla le offerte dei volantini anche quando non sei sul sito.</p>
       <form onSubmit={addWatch}>
-        <label>Prodotto o modello<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Es. TV Samsung 55 pollici, olio EVO…" maxLength={80}/></label>
-        <label>Città (facoltativa)<input value={city} onChange={e=>setCity(e.target.value)} placeholder="Es. Bologna"/></label>
-        <label>Avvisami quando scende a<input type="number" min="0.01" step="0.01" value={target} onChange={e=>setTarget(e.target.value)} placeholder="Es. 299,00"/></label>
-        <button className="pi-button pi-button-primary" disabled={busy}>{busy?"Controllo in corso…":"Attiva monitoraggio →"}</button>
+        <label>Prodotto o modello<input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Es. caffè, TV Samsung 55 pollici…" maxLength={80}/></label>
+        <label>Città (facoltativa)<input value={city} onChange={e=>setCity(e.target.value)} placeholder="Es. Torino"/></label>
+        <label>Avvisami quando scende a<input inputMode="decimal" value={target} onChange={e=>setTarget(e.target.value)} placeholder="Es. 299,00"/></label>
+        <button className="pi-button pi-button-primary" disabled={busy}>{busy?"Salvataggio…":"Attiva monitoraggio →"}</button>
       </form>
-      {message&&<div className="pi-inline-message">{message}</div>}
-      <button className="pi-notify-toggle" onClick={enableNotifications}><span>◉</span> {permission==="granted"?"Notifiche attive su questo dispositivo":"Attiva le notifiche"}</button>
+      {message&&<div className="pi-inline-message" role="status">{message}</div>}
+      <button className="pi-notify-toggle" onClick={enableNotifications}><span>◉</span> {permission==="granted"?"Avvisi browser attivi":"Attiva avvisi browser"}</button>
+      <div className="pi-restore-box"><b>Hai già un codice di recupero?</b><input value={restoreCode} onChange={e=>setRestoreCode(e.target.value)} placeholder="Incolla il codice di 64 caratteri" maxLength={64}/><button type="button" onClick={restore} disabled={busy||restoreCode.trim().length!==64}>Recupera monitoraggio</button></div>
     </div>
     <div className="pi-panel pi-watch-list">
-      <div className="pi-panel-top"><div><div className="pi-panel-eyebrow">I TUOI MONITORAGGI</div><h2>Prezzi che stai seguendo</h2></div><div className="pi-watch-tools"><button className="pi-refresh-button" onClick={refreshAll} disabled={refreshing||watches.length===0}>{refreshing?"Controllo…":"Controlla ora"}</button><span className="pi-count">{watches.length}</span></div></div>{refreshMessage&&<div className="pi-inline-message">{refreshMessage}</div>}
-      {watches.length===0?<div className="pi-empty"><span>⌁</span><b>Ancora nessun prodotto</b><p>Il tuo primo monitoraggio comparirà qui.</p></div>:<div className="pi-watch-items">{watches.map(w=><article className="pi-watch-item" key={w.id}><div><b>{w.query}</b><small>{w.city||"Tutta Italia"} · Obiettivo {euro(w.target)}</small>{w.lastPrice!==undefined&&<span className={w.lastPrice<=w.target?"pi-price-hit":""}>Ultimo prezzo trovato: {euro(w.lastPrice)}</span>}{w.checkedAt&&<small>Controllato {new Date(w.checkedAt).toLocaleString("it-IT")}</small>}</div><button aria-label={"Elimina "+w.query} onClick={()=>setWatches(old=>old.filter(x=>x.id!==w.id))}>×</button></article>)}</div>}
-      <div className="pi-monitor-disclaimer">Nota importante: in questa prima versione i controlli si ripetono ogni 10 minuti mentre la pagina resta aperta. I monitoraggi sono salvati in questo browser. Le notifiche non arrivano se il browser viene chiuso. I volantini non coprono ogni modello o negozio online: non è un monitor universale di hotel, voli o abbonamenti.</div>
+      <div className="pi-panel-top"><div><div className="pi-panel-eyebrow">I TUOI MONITORAGGI</div><h2>Prezzi che stai seguendo</h2></div><div className="pi-watch-tools"><button className="pi-refresh-button" onClick={()=>void refreshAll(false)} disabled={refreshing||watches.length===0}>{refreshing?"Aggiornamento…":"Aggiorna"}</button><span className="pi-count">{watches.length}</span></div></div>
+      {!watches.length?<div className="pi-empty"><span>⌁</span><b>Ancora nessun prodotto</b><p>Il primo monitoraggio comparirà qui e continuerà anche a pagina chiusa.</p></div>:<div className="pi-watch-items">{watches.map(w=><article className="pi-watch-item" key={w.id}><div><b>{w.query}</b><small>{w.city||"Tutta Italia"} · Obiettivo {euro(w.target)}</small><small>{w.status==="active"?"Monitoraggio attivo sul server":w.status==="paused"?"In pausa":"Non attivo"}</small>{w.lastCheckedAt&&<small>Ultimo aggiornamento {new Date(w.lastCheckedAt).toLocaleString("it-IT")}</small>}<div className="pi-watch-tools"><button onClick={()=>void toggle(w)} disabled={busy}>{w.status==="active"?"Metti in pausa":"Riattiva"}</button><button onClick={()=>void copyCode(w)}>Copia codice</button><button onClick={()=>void remove(w)} disabled={busy}>Elimina</button></div>{w.events.slice(0,5).map(event=><div className="pi-inline-message" key={event.id}><b>{event.title}</b><p>{event.message}</p>{typeof event.payload?.url==="string"&&<a href={event.payload.url} target="_blank" rel="noreferrer">Apri offerta e fonte ↗</a>}<small>{new Date(event.created_at).toLocaleString("it-IT")}</small></div>)}</div></article>)}</div>}
+      <div className="pi-monitor-disclaimer">Il motore controlla le offerte disponibili nei volantini di Prezzi in Vista con cadenza oraria. Non copre tutti gli e-commerce o i prezzi di hotel, voli e abbonamenti. Gli avvisi salvati sul server sono consultabili al ritorno sul sito; gli avvisi browser richiedono il browser aperto e il relativo permesso. Ogni offerta rimanda alla fonte originale.</div>
     </div>
   </div>
 }
