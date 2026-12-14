@@ -27,8 +27,12 @@ Deno.serve(async req=>{
    const product=String(q.product??"").trim().slice(0,80),city=String(q.city??"").trim().slice(0,60),target=Number(q.target_price),type=String(body.monitor_type??"price");
    if(!["offer","price"].includes(type))return reply({error:"Il monitoraggio appuntamenti richiede una fonte con disponibilità autorizzate e non è ancora attivabile."},409);
    if(product.length<2||!Number.isFinite(target)||target<=0||target>1000000)return reply({error:"Inserisci un prodotto e un prezzo obiettivo valido."},400);
+   const ipHash=await sha(ip+url);
+   const {count,error:countError}=await db.from("pi_engine_monitors").select("id",{count:"exact",head:true}).eq("ip_hash",ipHash).eq("status","active");
+   if(countError)throw countError;
+   if((count??0)>=5)return reply({error:"Hai già raggiunto il limite di 5 monitoraggi attivi per questo indirizzo. Elimina o metti in pausa un monitoraggio per crearne un altro."},429);
    const interval=Math.max(60,Math.min(1440,Number(body.interval_minutes)||60)),accessToken=token(),hash=await sha(accessToken);
-   const {data,error}=await db.from("pi_engine_monitors").insert({access_token_hash:hash,monitor_type:type,query:{product,city,target_price:target},interval_minutes:interval,next_check_at:new Date().toISOString()}).select("id,monitor_type,query,status,interval_minutes,created_at").single();
+   const {data,error}=await db.from("pi_engine_monitors").insert({access_token_hash:hash,ip_hash:ipHash,monitor_type:type,query:{product,city,target_price:target},interval_minutes:interval,next_check_at:new Date().toISOString()}).select("id,monitor_type,query,status,interval_minutes,created_at").single();
    if(error)throw error;return reply({monitor:data,access_token:accessToken});
   }
   const accessToken=String(body.access_token??"");if(accessToken.length!==64||!/^[a-f0-9]+$/i.test(accessToken))return reply({error:"Codice di accesso non valido."},401);
