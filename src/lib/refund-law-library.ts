@@ -74,7 +74,7 @@ export const REFUND_LAW_LIBRARY: RefundLawReference[] = [
     authority:"EUR-Lex",
     legalBasis:"Regolamento (UE) 2021/782, artt. 18 e 19",
     url:"https://eur-lex.europa.eu/eli/reg/2021/782/oj?locale=it",
-    topics:["rail-delay","rail-cancel","rail-strike","rail-reroute"],
+    topics:["rail-delay","rail-cancel","rail-strike","rail-reroute","rail-connection","rail-refund","rail-accessibility"],
     principle:"Disciplina rimborso o itinerario alternativo quando è prevedibile un ritardo all'arrivo di almeno 60 minuti e la compensazione per ritardo, nei casi previsti.",
     caveat:"Distinguere rimborso del viaggio non effettuato, prosecuzione/riprotezione e compensazione per ritardo; verificare eccezioni, titolo di viaggio e condizioni applicabili.",
     checkedAt:"2026-12-14"
@@ -96,7 +96,7 @@ export const REFUND_LAW_LIBRARY: RefundLawReference[] = [
     authority:"Normattiva",
     legalBasis:"D.Lgs. 27 gennaio 2010, n. 11, e successive modifiche",
     url:"https://www.normattiva.it/eli/id/2010/02/13/010G0027/CONSOLIDATED",
-    topics:["bank-unauthorized","bank-card","bank-transfer","bank-direct-debit"],
+    topics:["bank-unauthorized","bank-card","bank-transfer","bank-direct-debit","bank-fees","bank-atm","bank-refund","bank-fraud"],
     principle:"Disciplina la responsabilità dei prestatori di servizi di pagamento, la segnalazione delle operazioni non autorizzate o inesatte e il ripristino del conto nei casi previsti.",
     caveat:"Non ogni truffa o pagamento contestato dà automaticamente diritto al rimborso: contano autorizzazione, autenticazione, condotta delle parti, tempestività e prove.",
     checkedAt:"2026-12-14"
@@ -107,7 +107,7 @@ export const REFUND_LAW_LIBRARY: RefundLawReference[] = [
     authority:"ARERA",
     legalBasis:"TIQV — testo vigente dal 1° gennaio 2026 e relativi provvedimenti",
     url:"https://www.arera.it/fileadmin/allegati/docs/16/TIQV_Allegato_A_in_vigore_dal_1_gennaio_2026.pdf",
-    topics:["energy-bill","energy-double","energy-switch","energy-interruption"],
+    topics:["energy-bill","energy-estimate","energy-double","energy-switch","energy-cancel","energy-interruption","energy-refund","energy-price","energy-meter","energy-compensation"],
     principle:"Definisce standard specifici e generali per reclami e prestazioni commerciali, con indennizzi automatici quando ricorrono le condizioni previste.",
     caveat:"Importo, standard, esclusioni e modalità dipendono dalla prestazione e dal testo vigente alla data del disservizio; non applicare una cifra unica a ogni bolletta contestata.",
     checkedAt:"2026-12-14"
@@ -129,7 +129,7 @@ export const REFUND_LAW_LIBRARY: RefundLawReference[] = [
     authority:"IVASS",
     legalBasis:"Procedura reclami e disposizioni di vigilanza IVASS",
     url:"https://www.ivass.it/consumatori/reclami/",
-    topics:["insurance-claim","insurance-policy"],
+    topics:["insurance-claim","insurance-policy","ins-claim","ins-delay","ins-denial","ins-policy","ins-premium","ins-car","ins-home","ins-health","ins-travel","ins-legal"],
     principle:"Il reclamo va presentato prima all'impresa o all'intermediario competente; IVASS indica il termine di risposta e i passaggi successivi.",
     caveat:"La procedura di reclamo non equivale automaticamente all'accoglimento del sinistro o al diritto al rimborso: servono polizza, garanzie, esclusioni e documenti.",
     checkedAt:"2026-12-14"
