@@ -205,7 +205,7 @@
 .pi-app .pi-watch-item .pi-watch-tools button:disabled{opacity:.55;cursor:not-allowed}
 
 /* Visible keyboard focus for navigation, actions and editorial links. */
-.pi-app button:focus-visible,.pi-app a:focus-visible,.samuel-info-page button:focus-visible,.samuel-info-page a:focus-visible{outline:3px solid #76a9ed;outline-offset:3px}
+.pi-app button:focus-visible,.pi-app a:focus-visible,.pi-app input:focus-visible,.pi-app select:focus-visible,.pi-app textarea:focus-visible,.pi-info-page button:focus-visible,.pi-info-page a:focus-visible,.pi-info-page input:focus-visible,.pi-info-page select:focus-visible,.pi-info-page textarea:focus-visible{outline:3px solid #76a9ed;outline-offset:3px}
 
 /* Nearby store selector and OpenStreetMap view for flyer offers. */
 .pi-app .pi-store-map{margin:22px 0 28px;padding:20px;border:1px solid #dfe8f2;border-radius:16px;background:#fff}
