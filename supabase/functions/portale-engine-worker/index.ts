@@ -23,8 +23,8 @@ Deno.serve(async req=>{
     const response=await fetch(endpoint.toString(),{headers:{Accept:"application/json","User-Agent":"PortaleItalia/1.0 (+https://prezzospesa.it)"},signal:AbortSignal.timeout(12000)});
     if(!response.ok)throw new Error("offers_http_"+response.status);
     const body=await response.json(),offers=Array.isArray(body?.offers)?body.offers:[];fetched=offers.length;
-    const normalize=(value:string)=>value.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
-    const requestedTokens=normalize(product).split(/\\s+/).filter((part:string)=>part.length>=2);
+    const normalize=(value:string)=>value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+    const requestedTokens=normalize(product).split(/\s+/).filter((part:string)=>part.length>=2);
     for(const offer of offers.slice(0,10)){
      const name=typeof offer?.name==="string"?offer.name.trim().slice(0,180):"",price=Number(offer?.price_eur),href=typeof offer?.url==="string"?offer.url:"";
      let parsed:URL;try{parsed=new URL(href);}catch{continue;}if(!name||!Number.isFinite(price)||price<=0||parsed.protocol!=="https:")continue;
