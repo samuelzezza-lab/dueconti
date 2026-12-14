@@ -3,6 +3,7 @@ import { bestEffortRateLimit } from "../../../lib/rate-limit";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { answerFor, classify } from "../../../lib/assist-rules";
 import { matchAssistTopic } from "../../../lib/assist-intents";
+import { getRefundLawReferences } from "../../../lib/refund-law-library";
 
 export const dynamic = "force-dynamic";
 
@@ -212,7 +213,7 @@ export async function POST(request: Request) {
     }
     const aiAnswer = await aiAnswerPromise;
     if (aiAnswer) answer = aiAnswer;
-    return NextResponse.json({ answer, kind, recognizedTopic: matchedTopic ? { id: matchedTopic.id, label: matchedTopic.label } : null, results, aiUsed: Boolean(aiAnswer), searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ answer, kind, recognizedTopic: matchedTopic ? { id: matchedTopic.id, label: matchedTopic.label } : null, legalReferences: kind === "refund" ? getRefundLawReferences(matchedTopic?.id) : [], results, aiUsed: Boolean(aiAnswer), searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Non riesco a elaborare la richiesta. Riprova tra poco." }, { status: 500 });
   }
