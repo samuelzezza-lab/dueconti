@@ -1,5 +1,5 @@
-import TracciaApp from "../../components/TracciaApp";
+import { redirect } from "next/navigation";
 
-export default function Page() {
-  return <TracciaApp />;
+export default function LegacyGuideRoute() {
+  redirect("/guide");
 }
