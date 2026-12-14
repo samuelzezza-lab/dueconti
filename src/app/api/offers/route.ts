@@ -55,8 +55,17 @@ async function searchOffers(request: Request, input: SearchInput) {
       signal: controller.signal,
       cache: "no-store"
     });
-    const data = await response.json();
-    if (!response.ok) return NextResponse.json({ error: data?.error?.message || "Il servizio offerte non è disponibile in questo momento." }, { status: response.status === 429 ? 503 : response.status });
+    const raw = await response.text();
+    let data: any;
+    try { data = JSON.parse(raw); }
+    catch {
+      const upstreamStatus = response.status === 405 ? 503 : response.status >= 500 ? 503 : 502;
+      return NextResponse.json({ error: response.status === 405
+        ? "Il servizio delle offerte ha rifiutato il metodo HTTP richiesto. Riprova tra poco."
+        : "Il servizio delle offerte ha restituito una risposta non valida. Riprova tra poco." }, { status: upstreamStatus, headers: { "Cache-Control": "no-store" } });
+    }
+    if (!data || typeof data !== "object" || Array.isArray(data)) return NextResponse.json({ error: "Risposta non valida dal servizio delle offerte." }, { status: 502 });
+    if (!response.ok) return NextResponse.json({ error: data?.error?.message || data?.message || "Il servizio offerte non è disponibile in questo momento." }, { status: response.status === 429 || response.status === 405 ? 503 : response.status >= 500 ? 503 : 502, headers: { "Cache-Control": "no-store" } });
     const sourceOffers = Array.isArray(data?.offers) ? data.offers : [];
     const offers = sort === "relevance"
       ? rankOfferResults(sourceOffers, query)
