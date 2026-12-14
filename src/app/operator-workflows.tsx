@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { getOperatorSupabase } from "@/lib/operator/supabase";
+import { parseCsvDate, parseCsvMoney, parseCsvRows } from "@/lib/operator/csv";
 
 type SupabaseClient = ReturnType<typeof getOperatorSupabase>;
 type Department = "Clinic Ops" | "Incasso" | "Buyer";
@@ -12,51 +13,6 @@ type PurchaseQuote = { id:string; request_id:string; supplier_name:string; amoun
 const euro=(cents:number)=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(cents/100);
 const date=(value:string|null|undefined)=>value?new Date(value+"T00:00:00").toLocaleDateString("it-IT"):"—";
 const moneyToCents=(value:string)=>parseCsvMoney(value);
-function parseCsvDate(value:string):string|null{
- const v=value.trim();
- if(/^\\d{4}-\\d{2}-\\d{2}$/.test(v)){
-  const [y,m,day]=v.split("-").map(Number);
-  const d=new Date(y,m-1,day);
-  return d.getFullYear()===y&&d.getMonth()+1===m&&d.getDate()===day?v:null;
- }
- const match=v.match(/^(\d{1,2})[\/. -](\d{1,2})[\/. -](\d{4})$/);
- if(!match)return null;
- const day=match[1].padStart(2,"0"),month=match[2].padStart(2,"0"),year=match[3];
- const iso=year+"-"+month+"-"+day;
- const d=new Date(Number(year),Number(month)-1,Number(day));
- return d.getFullYear()===Number(year)&&d.getMonth()+1===Number(month)&&d.getDate()===Number(day)?iso:null;
-}
-function parseCsvMoney(value:string):number{
- let v=value.trim().replace(/[€\s]/g,"").replace(/−/g,"-");
- if(v.includes(",")&&v.includes(".")){
-  if(v.lastIndexOf(",")>v.lastIndexOf("."))v=v.replace(/\./g,"").replace(",",".");
-  else v=v.replace(/,/g,"");
- }else if(v.includes(","))v=v.replace(",",".");
- const n=Number(v);
- return Number.isFinite(n)?Math.round(n*100):0;
-}
-function parseCsvRows(text:string):string[][]{
- const clean=text.replace(/^\uFEFF/,"");
- const sample=clean.split(/\r?\n/,1)[0]||"";
- const delimiter=[";",",","\t"].sort((a,b)=>sample.split(b).length-sample.split(a).length)[0];
- const rows:string[][]=[];let row:string[]=[];let cell="";let quoted=false;
- for(let i=0;i<clean.length;i++){
-  const ch=clean[i];
-  if(ch==='"'){
-   if(quoted&&clean[i+1]==='"'){cell+='"';i++;}
-   else quoted=!quoted;
-  }else if(ch===delimiter&&!quoted){row.push(cell.trim());cell="";}
-  else if((ch==="\n"||ch==="\r")&&!quoted){
-   if(ch==="\r"&&clean[i+1]==="\n")i++;
-   row.push(cell.trim());cell="";
-   if(row.some(x=>x!==""))rows.push(row);
-   row=[];
-  }else cell+=ch;
- }
- if(quoted)throw new Error("CSV non valido: controlla le virgolette.");
- row.push(cell.trim());if(row.some(x=>x!==""))rows.push(row);
- return rows;
-}
 function friendlyError(error:unknown,fallback:string):string{
  const message=error instanceof Error?error.message:String(error||"");
  if(/duplicate key|unique constraint/i.test(message))return "Questa fattura o questo elemento risulta già registrato. Controlla i dati e riprova.";
