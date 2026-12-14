@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 
-type SearchResult = { title: string; url: string; snippet: string; official?: boolean };
+type SearchResult = { title: string; url: string; snippet: string; official?: boolean; accessLabel?: string };
 type Message = { role: "user" | "assistant"; text: string; results?: SearchResult[]; note?: string; limitation?: string; checkedAt?: string };
 
 const suggestions = ["Trova offerte per un volo Roma–Londra a gennaio", "Cerca come prenotare una visita cardiologica a Torino", "Il mio treno è arrivato con 90 minuti di ritardo: cosa mi spetta?", "Trova il canale reclami ufficiale di Enel Energia"];
@@ -34,7 +34,7 @@ export default function Rimborso24Assistant() {
     <div className="r24-assistant-head"><div><div className="r24-kicker">ASSISTENTE DI RICERCA · SU RICHIESTA</div><h2>Chiedi a Portale Italia</h2><p>Ricerca web pubblica, regole strutturate e calcoli trasparenti. Nessun prezzo o appuntamento inventato.</p></div><span className="r24-live"><i/> RICERCA SU RICHIESTA</span></div>
     <div className="r24-chat" aria-live="polite">
       {messages.map((m, i) => <article key={i} className={"r24-message " + m.role}><div className="r24-message-role">{m.role === "user" ? "TU" : "PORTALE ITALIA"}</div><p>{m.text}</p>
-        {m.results?.length ? <div className="r24-results"><b>Risultati trovati sul web</b>{m.results.map((r, n) => <a key={r.url + n} href={r.url} target="_blank" rel="noopener noreferrer"><strong>{r.title}</strong><span>{r.snippet}</span><small>{r.official ? "Fonte istituzionale" : new URL(r.url).hostname} ↗</small></a>)}</div> : null}
+        {m.results?.length ? <div className="r24-results"><b>Risultati trovati sul web</b>{m.results.map((r, n) => <a key={r.url + n} href={r.url} target="_blank" rel="noopener noreferrer"><strong>{r.title}</strong><span>{r.snippet}</span>{r.accessLabel ? <small className="r24-access-label">{r.accessLabel}</small> : null}<small>{r.official ? "Fonte istituzionale" : new URL(r.url).hostname} ↗</small></a>)}</div> : null}
         {m.note ? <p className="r24-search-note">{m.note}</p> : null}
         {m.limitation ? <small className="r24-limitation">{m.limitation}</small> : null}
         {m.checkedAt ? <small className="r24-checked">Ricerca eseguita: {new Date(m.checkedAt).toLocaleString("it-IT")}</small> : null}
