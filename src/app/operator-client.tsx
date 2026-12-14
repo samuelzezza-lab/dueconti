@@ -38,6 +38,7 @@ export default function OperatorClient() {
   const [email,setEmail] = useState("");
   const [password,setPassword] = useState("");
   const [newPassword,setNewPassword] = useState("");
+  const [confirmPassword,setConfirmPassword] = useState("");
   const [recoveryMode,setRecoveryMode] = useState(false);
   const [company,setCompany] = useState("");
   const [authMode,setAuthMode] = useState<"login"|"signup">("signup");
@@ -63,7 +64,7 @@ export default function OperatorClient() {
   useEffect(()=>{
     if(!supabase){setLoading(false);return;}
     supabase.auth.getSession().then(async ({data,error})=>{if(error) setNotice(error.message);setSession(data.session);if(data.session)try{await loadWorkspace(data.session.user.id)}catch(e){setNotice(e instanceof Error?e.message:"Errore caricamento workspace")}setLoading(false)});
-    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,next)=>{setSession(next);if(!next){setWorkspaceId(null);setTasks([]);setRecoveryMode(false);setNewPassword("")}else if(event==="PASSWORD_RECOVERY"){setRecoveryMode(true);setShowAuth(true);setNotice("");}else if(event==="SIGNED_IN"){void Promise.resolve().then(()=>loadWorkspace(next.user.id)).catch(e=>setNotice(e instanceof Error?e.message:"Errore caricamento workspace"));}});
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,next)=>{setSession(next);if(!next){setWorkspaceId(null);setTasks([]);setRecoveryMode(false);setNewPassword("");setConfirmPassword("")}else if(event==="PASSWORD_RECOVERY"){setRecoveryMode(true);setShowAuth(true);setNotice("");}else if(event==="SIGNED_IN"){void Promise.resolve().then(()=>loadWorkspace(next.user.id)).catch(e=>setNotice(e instanceof Error?e.message:"Errore caricamento workspace"));}});
     return ()=>subscription.unsubscribe();
   },[supabase,loadWorkspace]);
 
@@ -90,9 +91,9 @@ export default function OperatorClient() {
     finally{setBusy(false);}
   }
   async function saveNewPassword(){
-    if(!supabase||newPassword.length<8){setNotice("La nuova password deve contenere almeno 8 caratteri.");return;}
+    if(!supabase||newPassword.length<8){setNotice("La nuova password deve contenere almeno 8 caratteri.");return;}if(newPassword!==confirmPassword){setNotice("Le due password non coincidono.");return;}
     setBusy(true);setNotice("");
-    try{const result=await supabase.auth.updateUser({password:newPassword});if(result.error)throw result.error;setRecoveryMode(false);setNewPassword("");if(result.data.user)await loadWorkspace(result.data.user.id);setNotice("Password aggiornata correttamente.");}
+    try{const result=await supabase.auth.updateUser({password:newPassword});if(result.error)throw result.error;setRecoveryMode(false);setNewPassword("");setConfirmPassword("");if(result.data.user)await loadWorkspace(result.data.user.id);setNotice("Password aggiornata correttamente.");}
     catch(e){setNotice(e instanceof Error?e.message:"Aggiornamento della password non riuscito.");}
     finally{setBusy(false);}
   }
@@ -132,7 +133,7 @@ export default function OperatorClient() {
   const dueSoon=tasks.filter(t=>t.dueAt&&new Date(t.dueAt).getTime()<=Date.now()+7*24*60*60*1000&&t.status!=="Completata"&&t.status!=="Annullata").length;
   if(loading)return <main className="op-auth-shell"><div className="op-auth-card">Caricamento workspace…</div></main>;
   if(!supabase)return <main className="op-auth-shell"><div className="op-auth-card"><div className="op-brand-mark">O</div><h1>Operator</h1><p>Configurazione database mancante. L'accesso aziendale non è ancora attivo.</p><small>Controllare le variabili NEXT_PUBLIC_OPERATOR_SUPABASE_URL e NEXT_PUBLIC_OPERATOR_SUPABASE_PUBLISHABLE_KEY.</small></div></main>;
-  if(recoveryMode&&session)return <main className="op-auth-shell"><section className="op-auth-card"><div className="op-brand-mark">O</div><div className="op-eyebrow">SICUREZZA ACCOUNT</div><h1>Imposta una nuova password</h1><p>Scegli una password di almeno 8 caratteri per proteggere il tuo workspace.</p><label className="op-field">Nuova password<input type="password" autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="Almeno 8 caratteri"/></label><button className="op-primary op-auth-submit" disabled={busy||newPassword.length<8} onClick={saveNewPassword}>{busy?"Aggiornamento…":"Salva nuova password"}</button>{notice&&<p className="op-auth-notice" role="status">{notice}</p>}</section></main>;
+  if(recoveryMode&&session)return <main className="op-auth-shell"><section className="op-auth-card"><div className="op-brand-mark">O</div><div className="op-eyebrow">SICUREZZA ACCOUNT</div><h1>Imposta una nuova password</h1><p>Scegli una password di almeno 8 caratteri per proteggere il tuo workspace.</p><label className="op-field">Nuova password<input type="password" autoComplete="new-password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} placeholder="Almeno 8 caratteri"/></label><label className="op-field">Conferma nuova password<input type="password" autoComplete="new-password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} placeholder="Ripeti la password"/></label><button className="op-primary op-auth-submit" disabled={busy||newPassword.length<8||newPassword!==confirmPassword} onClick={saveNewPassword}>{busy?"Aggiornamento…":"Salva nuova password"}</button>{notice&&<p className="op-auth-notice" role="status">{notice}</p>}</section></main>;
   if(!session&&!showAuth)return <main className="op-public-preview">
     <header className="op-preview-header"><a className="op-brand" href="#"><span className="op-brand-mark">O</span><span>operator<span className="op-brand-dot">.</span></span></a><span className="op-preview-note">PIATTAFORMA OPERATIVA AZIENDALE</span><button className="op-primary" onClick={()=>{setShowAuth(true);setAuthMode("signup")}}>Accedi / Crea account</button></header>
     <section className="op-preview-hero"><div className="op-eyebrow">UN SOLO CENTRO OPERATIVO</div><h1>Il lavoro operativo,<br/><em>sotto il tuo controllo.</em></h1><p>Esplora i tre reparti e prova il workspace: puoi gestire checklist, registrare fatture, importare CSV e confrontare preventivi. Automazioni e integrazioni esterne non sono ancora attive.</p><button className="op-primary" onClick={()=>{setShowAuth(true);setAuthMode("signup")}}>Crea il tuo workspace <span>→</span></button><div className="op-preview-trust">ANTEPRIMA PUBBLICA · NESSUNA REGISTRAZIONE PER ESPLORARE</div></section>
