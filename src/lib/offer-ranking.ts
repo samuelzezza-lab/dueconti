@@ -18,7 +18,7 @@ export function offerRelevanceScore(name: string, query: string): number {
   // "caffè" should match coffee first, not "budino al caffè".
   if (firstPosition > 1) return 0;
   const spread = Math.max(...positions) - Math.min(...positions);
-  if (normalizedName.startsWith(normalizedQuery)) return 1000 - words.length;
+  if (normalizedName.startsWith(normalizedQuery)) return 1000;
   if (normalizedName.includes(normalizedQuery)) return 900 - firstPosition;
   return 600 - firstPosition * 20 - spread * 5;
 }
