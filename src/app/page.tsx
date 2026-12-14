@@ -1,2 +1,2 @@
-import Rimborso24App from "@/components/rimborso24-app";
-export default function HomePage(){return <Rimborso24App/>;}
+import PortaleItaliaApp from "@/components/portale-italia-app";
+export default function HomePage(){return <PortaleItaliaApp/>;}
