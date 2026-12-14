@@ -1,0 +1,49 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
+async function sha(value:string){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+const timedFetch:typeof fetch=(input,init={})=>fetch(input,{...init,signal:AbortSignal.timeout(15000)});
+Deno.serve(async req=>{
+ if(req.method!=="POST")return json({error:"Method not allowed"},405);
+ const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");if(!url||!key)return json({error:"Backend unavailable"},503);
+ const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:timedFetch}}),started=new Date().toISOString();
+ try{
+  const {data:source,error:sourceError}=await db.from("pi_engine_sources").select("id,base_url,interval_minutes,enabled,permission_status").eq("source_key","prezzi-in-vista-offers").single();
+  if(sourceError||!source||!source.enabled||source.permission_status!=="approved_limited")return json({status:"source_disabled"},409);
+  const {data:monitors,error:claimError}=await db.rpc("pi_engine_claim_due_monitors",{p_limit:30});if(claimError)throw claimError;
+  const due=(monitors??[]).filter((m:any)=>["offer","price"].includes(m.monitor_type)),results=[];
+  for(const monitor of due){
+   const run=await db.from("pi_engine_runs").insert({source_id:source.id,monitor_id:monitor.id,status:"running"}).select("id").single(),runId=run.data?.id;
+   let fetched=0,inserted=0,eventCount=0,errorCode:string|null=null;
+   try{
+    const q=monitor.query??{},product=String(q.product??"").trim().slice(0,80),city=String(q.city??"").trim().slice(0,60),target=Number(q.target_price);
+    if(product.length<2||!Number.isFinite(target)||target<=0)throw new Error("invalid_monitor_query");
+    const params=new URLSearchParams({query:product,limit:"25",sort:"price"});if(city)params.set("city",city);
+    const endpoint=new URL(source.base_url);endpoint.search=params.toString();if(endpoint.hostname!=="www.prezzinvista.it"||endpoint.protocol!=="https:")throw new Error("source_host_not_allowed");
+    const response=await fetch(endpoint.toString(),{headers:{Accept:"application/json","User-Agent":"PortaleItalia/1.0 (+https://prezzospesa.it)"},signal:AbortSignal.timeout(12000)});
+    if(!response.ok)throw new Error("offers_http_"+response.status);
+    const body=await response.json(),offers=Array.isArray(body?.offers)?body.offers:[];fetched=offers.length;
+    for(const offer of offers.slice(0,25)){
+     const name=typeof offer?.name==="string"?offer.name.trim().slice(0,180):"",price=Number(offer?.price_eur),href=typeof offer?.url==="string"?offer.url:"";
+     let parsed:URL;try{parsed=new URL(href);}catch{continue;}if(!name||!Number.isFinite(price)||price<=0||parsed.protocol!=="https:")continue;
+     const validUntil=typeof offer.valid_until==="string"&&!Number.isNaN(Date.parse(offer.valid_until))?new Date(offer.valid_until).toISOString():null;if(validUntil&&Date.parse(validUntil)<Date.now())continue;
+     const payload={name,price_eur:price,previous_price_eur:Number.isFinite(Number(offer.previous_price_eur))?Number(offer.previous_price_eur):null,discount_percent:Number.isFinite(Number(offer.discount_percent))?Number(offer.discount_percent):null,store:String(offer.store??"").slice(0,120),city,valid_until:validUntil,size:offer.size??null,unit_price_eur:offer.unit_price_eur??null,unit_price_per:offer.unit_price_per??null,conditions:offer.conditions??null,official_flyer_url:offer.official_flyer_url??null};
+     const checksum=await sha(JSON.stringify({href,price,validUntil,payload})),externalKey=await sha(href);
+     const {data:obs,error:obsError}=await db.from("pi_engine_observations").insert({source_id:source.id,observation_type:"offer",external_key:externalKey,title:name,payload,source_url:href,observed_at:new Date().toISOString(),valid_until:validUntil,verification_status:"verified",checksum}).select("id").maybeSingle();
+     if(obsError)throw obsError;if(obs?.id){inserted++;
+      if(price<=target){
+       const eventKey=await sha(externalKey+":"+price+":"+(validUntil??""));
+       const {data:event,error:eventError}=await db.from("pi_engine_events").insert({monitor_id:monitor.id,observation_id:obs.id,event_key:eventKey,title:"Prezzo obiettivo raggiunto",message:name+" è disponibile a "+new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(price)+(city?" a "+city:"")+".",payload:{price_eur:price,target_price:target,store:payload.store,url:href,valid_until:validUntil,source:"Prezzi in Vista"}}).select("id").maybeSingle();
+       if(eventError)throw eventError;if(event?.id){eventCount++;await db.from("pi_engine_notifications").insert({event_id:event.id,channel:"in_app",status:"queued"});}
+      }
+     }
+    }
+   }catch(e){errorCode=e instanceof Error?e.message:"source_error";}
+   if(runId)await db.from("pi_engine_runs").update({status:errorCode?"failed":"succeeded",completed_at:new Date().toISOString(),fetched_count:fetched,inserted_count:inserted,error_code:errorCode}).eq("id",runId);
+   await db.from("pi_engine_monitors").update({last_checked_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",monitor.id);
+   results.push({monitor_id:monitor.id,fetched,inserted,events:eventCount,error:errorCode});
+  }
+  await db.from("pi_engine_sources").update({last_checked_at:new Date().toISOString(),next_check_at:new Date(Date.now()+source.interval_minutes*60000).toISOString(),last_status:"succeeded",last_error_code:null}).eq("id",source.id);
+  return json({status:"ok",processed:due.length,results,started_at:started});
+ }catch(e){console.error("portale-engine-worker",e);return json({error:"worker_failed"},500);}
+});
