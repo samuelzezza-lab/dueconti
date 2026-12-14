@@ -5,12 +5,16 @@
 - `pi_engine_monitors`: monitoraggi persistenti. Il browser conserva solo il token di recupero; nel database è conservato il suo hash.
 - `pi_engine_observations`: osservazioni minimizzate, con fonte, URL originale, data, validità, checksum e stato di verifica.
 - `pi_engine_events`: eventi idempotenti associati al monitoraggio.
-- `pi_engine_notifications`: coda canali; per ora è attivo soltanto il canale in-app.
+- `pi_engine_notifications`: coda canali in-app e push.
+- `pi_engine_push_subscriptions` e `pi_engine_push_deliveries`: sottoscrizioni browser e coda di consegna per singolo dispositivo, con retry e rimozione automatica degli endpoint scaduti.
 - `pi_engine_runs`: storico esecuzioni e diagnostica.
 - `portale-engine-api`: creazione, recupero, pausa, riattivazione ed eliminazione dei monitoraggi.
 - `portale-engine-worker`: acquisizione programmata delle offerte e generazione degli eventi.
+- `portale-engine-notify-worker`: invio Web Push con VAPID, cifratura del payload, retry progressivi e rimozione delle sottoscrizioni scadute.
+- Web Push non richiede un account Firebase/Expo o un provider commerciale: ogni browser usa il proprio servizio push. L'utente deve concedere il permesso e può revocarlo dal sito o dal browser.
 - Supabase Cron richiama il worker ogni cinque minuti. Il worker è protetto da un segreto casuale custodito in Vault e verificato lato server; non accetta chiamate anonime. Ogni singolo monitoraggio viene interrogato con intervallo minimo di un'ora.
 - Un secondo job giornaliero elimina monitoraggi scaduti e diagnostica più vecchia di 90 giorni; le osservazioni senza eventi collegati vengono eliminate dopo 90 giorni.
+- Un terzo job richiama il dispatcher push ogni minuto. Il worker principale accoda una consegna per ciascun dispositivo iscritto.
 
 ## Fonti e limiti
 ### Prezzi in Vista
@@ -46,7 +50,7 @@ Non esiste un feed pubblico di singoli slot utilizzabile per tutte le strutture.
 - Gli eventi hanno chiavi idempotenti per evitare notifiche duplicate.
 
 ## Da completare
-- Notifiche email e Web Push con provider, consenso, gestione revoca e credenziali.
+- Test reale end-to-end delle notifiche push su Chrome, Firefox e Safari; il backend è già attivo, ma la consegna su un dispositivo reale non è ancora stata verificata.
 - Connettori per agende di prenotazione soltanto dopo accordi o documentazione API/feed autorizzati.
 - Connettori e fonti specifiche per rimborsi e prezzi di altri settori.
 - Test automatici d'integrazione e monitoraggio degli errori del worker.
