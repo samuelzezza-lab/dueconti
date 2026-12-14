@@ -125,7 +125,7 @@ async function answerWithWorkersAI(message: string): Promise<string | null> {
     const { env } = getCloudflareContext();
     const ai = (env as unknown as { AI?: { run: (model: string, input: unknown) => Promise<unknown> } }).AI;
     if (!ai) return null;
-    const result = await ai.run("@cf/meta/llama-3.1-8b-instruct", {
+    const result = await ai.run("@cf/meta/llama-3.1-8b-instruct-fast", {
       messages: [
         { role: "system", content: "Sei l'assistente informativo di Portale Italia, in italiano. Rispondi in modo concreto e prudente. Non inventare prezzi, disponibilità, leggi, link o appuntamenti. Per questioni legali, sanitarie o finanziarie chiarisci i limiti e indica cosa verificare. Non chiedere codici fiscali, credenziali SPID/CIE o dati sanitari identificativi." },
         { role: "user", content: message }
