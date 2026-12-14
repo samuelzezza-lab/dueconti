@@ -14,12 +14,19 @@ self.addEventListener("push",event=>{
 self.addEventListener("notificationclick",event=>{
   event.notification.close();
   const raw=event.notification.data&&typeof event.notification.data.url==="string"?event.notification.data.url:"/";
-  const parsedTarget=new URL(raw,self.location.origin);
-  const target=parsedTarget.origin===self.location.origin?parsedTarget.href:self.location.origin+"/";
-  event.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
+  let target=self.location.origin+"/";
+  try{
+    const parsedTarget=new URL(raw,self.location.origin);
+    if(parsedTarget.origin===self.location.origin)target=parsedTarget.href;
+  }catch{
+    // Un URL non valido non deve interrompere l'apertura della notifica.
+  }
+  event.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(async list=>{
     for(const client of list){
-      if(new URL(client.url).origin===self.location.origin){
-        if("navigate" in client)client.navigate(target);
+      let sameOrigin=false;
+      try{sameOrigin=new URL(client.url).origin===self.location.origin;}catch{}
+      if(sameOrigin){
+        if("navigate" in client)await client.navigate(target);
         return client.focus();
       }
     }
