@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://prezzospesa.it"),
   title: "Operator — AI Business Operator",
-  description: "Piattaforma dimostrativa per coordinare Clinic Ops, Incasso e Buyer con controllo umano delle operazioni.",
+  description: "Workspace operativo aziendale per coordinare attività, back office, incassi e acquisti con controllo umano.",
   applicationName: "Operator",
 };
 
