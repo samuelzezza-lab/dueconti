@@ -189,3 +189,5 @@
 .ow-csv-preview>div:first-child{display:grid;gap:4px}.ow-csv-preview b{font-size:13px;color:#294c7c}.ow-csv-preview span{font-size:10px;color:#70839b}
 .ow-csv-sample{display:grid;gap:5px;padding:10px;background:#fff;border:1px solid #e5edf8;border-radius:8px}.ow-csv-sample span{font-size:10px;color:#526984}
 @media(max-width:760px){.ow-import-label{flex:1}.ow-toolbar button{min-width:76px}}
+
+.ow-csv-hint{margin:-7px 0 14px;color:#8594a6;font-size:10px;line-height:1.55}
