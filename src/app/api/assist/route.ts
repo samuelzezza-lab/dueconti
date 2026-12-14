@@ -60,9 +60,30 @@ const regionalCupSources = [
 ] as const;
 function normalizeRegionText(value:string){return " "+value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()+" ";}
 function regionalAccessLabel(key:string){
- if(key==="emilia-romagna"||key==="molise"||key==="valle-aosta"||key==="veneto")return "Istruzioni e canali CUP";
- if(key==="piemonte")return "Consultazione dell’offerta CUP";
- return "Portale CUP online";
+ const labels:Record<string,string>={
+  abruzzo:"Portale regionale — accesso alle prenotazioni",
+  basilicata:"Informazioni e canali CUP",
+  calabria:"Prenotazione online — CUP Calabria",
+  campania:"Prenotazione online — Sinfonia",
+  "emilia-romagna":"Istruzioni e canali per prenotare",
+  "friuli-venezia-giulia":"Servizi CUP online",
+  lazio:"Portale regionale — più canali di prenotazione",
+  liguria:"Prenotazione online — Prenoto Salute",
+  lombardia:"Prenotazione online — Prenota Salute",
+  marche:"Prenotazione online — MyCupMarche",
+  molise:"Informazioni e canali CUP",
+  piemonte:"Consultazione dell’offerta CUP",
+  puglia:"Servizi CUP online",
+  sardegna:"Prenotazione online — CUP Web",
+  sicilia:"Prenotazione online — SovraCUP",
+  toscana:"Prenotazione online — CUP Online",
+  umbria:"Prenotazione online — CUP Online",
+  "valle-aosta":"Informazioni e accesso ai servizi sanitari",
+  veneto:"Prenotazione dal Fascicolo Sanitario",
+  trento:"Prenotazione online — TreC+",
+  bolzano:"Prenotazione online — SaniBook"
+ };
+ return labels[key] ?? "Verifica le modalità CUP regionali";
 }
 function regionalSourcesForQuery(query:string){
  const normalized=normalizeRegionText(query);
