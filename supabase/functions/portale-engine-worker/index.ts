@@ -45,7 +45,21 @@ Deno.serve(async req=>{
       if(price<=target){
        const eventKey=await sha(externalKey+":"+price+":"+(validUntil??""));
        const {data:event,error:eventError}=await db.from("pi_engine_events").insert({monitor_id:monitor.id,observation_id:obs.id,event_key:eventKey,title:"Prezzo obiettivo raggiunto",message:name+" è disponibile a "+new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR"}).format(price)+(city?" a "+city:"")+".",payload:{price_eur:price,target_price:target,store:payload.store,url:href,valid_until:validUntil,source:"Prezzi in Vista"}}).select("id").maybeSingle();
-       if(eventError)throw eventError;if(event?.id){eventCount++;await db.from("pi_engine_notifications").insert({event_id:event.id,channel:"in_app",status:"queued"});}
+       if(eventError)throw eventError;if(event?.id){
+        eventCount++;
+        await db.from("pi_engine_notifications").upsert({event_id:event.id,channel:"in_app",status:"queued"},{onConflict:"event_id,channel",ignoreDuplicates:true});
+        const {data:subscriptions,error:subscriptionError}=await db.from("pi_engine_push_subscriptions").select("id").eq("monitor_id",monitor.id).limit(10);
+        if(subscriptionError)throw subscriptionError;
+        if(subscriptions?.length){
+         const {data:notification,error:notificationError}=await db.from("pi_engine_notifications").upsert({event_id:event.id,channel:"push",status:"queued"},{onConflict:"event_id,channel",ignoreDuplicates:true}).select("id").single();
+         if(notificationError)throw notificationError;
+         if(notification?.id){
+          const deliveries=subscriptions.map((sub:any)=>({notification_id:notification.id,subscription_id:sub.id,status:"queued"}));
+          const {error:deliveryError}=await db.from("pi_engine_push_deliveries").upsert(deliveries,{onConflict:"notification_id,subscription_id",ignoreDuplicates:true});
+          if(deliveryError)throw deliveryError;
+         }
+        }
+       }
       }
      }
     }
