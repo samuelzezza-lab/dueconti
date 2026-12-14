@@ -1,11 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-
-const publicPaths = new Set([
-  "/", "/chi-siamo", "/fonti", "/privacy", "/termini", "/guide",
-  "/favicon.ico", "/icon.svg", "/manifest.webmanifest", "/sw.js",
-  "/robots.txt", "/sitemap.xml", "/opengraph-image",
-]);
-const publicApiPaths = new Set(["/api/offers", "/api/assist"]);
+import { isPublicApiPath, isPublicRequestPath } from "./lib/public-paths";
 
 function withSecurityHeaders(response: NextResponse) {
   response.headers.set("X-Content-Type-Options", "nosniff");
@@ -22,13 +16,14 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Keep the Portale Italia APIs available; unrelated legacy API routes stay closed.
-  if (pathname.startsWith("/api/") && !publicApiPaths.has(pathname)) {
+  if (pathname.startsWith("/api/") && !isPublicApiPath(pathname)) {
     return withSecurityHeaders(new NextResponse(null, { status: 404 }));
   }
 
-  // Serve the current product, its legal/editorial pages and its guide articles.
-  const isGuideArticle = pathname.startsWith("/guide/") && pathname.length > "/guide/".length;
-  if (publicPaths.has(pathname) || isGuideArticle || pathname.startsWith("/_next/")) {
+  // Pass public pages AND public API routes to their actual handlers.
+  // If an allowed API falls through here, the redirect to "/" turns its
+  // request into a homepage request and produces a misleading HTTP 405.
+  if (isPublicRequestPath(pathname)) {
     return withSecurityHeaders(NextResponse.next());
   }
 
