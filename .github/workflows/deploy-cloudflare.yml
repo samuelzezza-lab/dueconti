@@ -1,7 +1,7 @@
-name: Deploy fudget to Cloudflare
+name: Deploy Operator to Cloudflare (existing fudget)
 on:
   workflow_run:
-    workflows: ["TracciaHR CI"]
+    workflows: ["Operator CI"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
