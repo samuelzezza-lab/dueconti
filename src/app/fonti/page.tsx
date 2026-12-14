@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import PortaleInfoPage from "@/components/portale-info-page";
 
 export default function Page() {
-  redirect("/");
+  return <PortaleInfoPage kind="sources" />;
 }
