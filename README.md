@@ -6,7 +6,7 @@ Portale Italia è un portale gratuito pensato per rendere più semplici alcune a
 
 - **Rimborsi e reclami** — informazioni orientative, regole strutturate e ricerca di fonti pubbliche per individuare la procedura corretta. Non è consulenza legale e non invia reclami al posto dell'utente.
 - **Prenotazioni** — ricerca di pagine pubbliche, strutture e canali ufficiali. Non accede alle agende private e non conferma appuntamenti.
-- **Monitora prezzi** — consente di impostare un prezzo obiettivo per un prodotto e controllare le offerte disponibili nei volantini indicizzati da Prezzi in Vista. In questa versione i monitoraggi restano nel browser e i controlli periodici funzionano mentre la pagina è aperta; non sono ancora notifiche server-side 24/7.
+- **Monitora prezzi** — i monitoraggi vengono salvati sul server e un worker Supabase programmato controlla ogni ora le offerte dei volantini indicizzati da Prezzi in Vista, anche a pagina chiusa. Gli eventi sono persistenti e si ritrovano con il codice di recupero. Non copre tutti gli e-commerce, hotel, voli o abbonamenti; gli avvisi browser richiedono il browser aperto.
 - **Offerte spesa** — ricerca offerte dei volantini tramite l'API pubblica di Prezzi in Vista. È possibile indicare un comune o, dopo aver dato il consenso al browser, usare la posizione per cercare entro 15 km.
 
 ## Fonti e limiti dei dati
@@ -14,8 +14,8 @@ Portale Italia è un portale gratuito pensato per rendere più semplici alcune a
 - Le offerte e i relativi collegamenti provengono da [Prezzi in Vista](https://www.prezzinvista.it/). Ogni offerta rimanda alla propria pagina fonte. I prezzi dei volantini sono indicativi: fa fede il prezzo esposto dal punto vendita.
 - La ricerca di appuntamenti e canali pubblici usa DuckDuckGo. I risultati non rappresentano disponibilità in tempo reale.
 - Le coordinate GPS vengono richieste solo quando l'utente preme il pulsante dedicato e vengono inoltrate al servizio di ricerca per filtrare i negozi vicini.
-- Non sono presenti account, pagamenti, prenotazioni automatiche o invio automatico di reclami.
-- La lista dei monitoraggi è salvata in localStorage sul dispositivo. Cancellando i dati del sito dal browser, la lista può andare persa.
+- Non sono presenti pagamenti, prenotazioni automatiche o invio automatico di reclami. Gli appuntamenti non sono ancora collegati a calendari con slot in tempo reale: la ricerca individua fonti e canali ufficiali.
+- Il browser conserva soltanto i codici di accesso dei monitoraggi; il database conserva richieste ed eventi. Conserva il codice di recupero per riaprire un monitoraggio da un altro dispositivo.
 
 ## Sviluppo
 
@@ -38,4 +38,4 @@ La pubblicazione non è considerata completata finché il workflow non esegue il
 
 ## Stato
 
-La build Next.js e l'artefatto OpenNext vengono verificati in CI. Le funzioni dichiarate come non ancora disponibili — sincronizzazione cloud, notifiche quando il browser è chiuso, disponibilità appuntamenti in tempo reale e automazioni autonome — non devono essere presentate come già attive.
+La build Next.js e l'artefatto OpenNext vengono verificati in CI. Il monitoraggio dei volantini è attivo lato server con controlli programmati ogni cinque minuti e intervallo minimo di un'ora per singolo monitoraggio. Le notifiche email/push e la disponibilità appuntamenti in tempo reale non sono ancora attive e non devono essere presentate come tali.
