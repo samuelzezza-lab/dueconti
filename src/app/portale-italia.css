@@ -222,7 +222,7 @@
 .pi-app .pi-store-list button small{color:#174ea6;font-size:11px;font-weight:800}
 .pi-app .pi-store-map-frame{position:relative;min-width:0;min-height:320px;overflow:hidden;border:1px solid #dce5ef;border-radius:12px;background:#edf2f7}
 .pi-app .pi-store-map-frame iframe{display:block;width:100%;height:340px;border:0}
-.pi-app .pi-map-attribution{position:absolute;right:5px;bottom:5px;padding:3px 6px;border-radius:4px;background:#ffffffdf;color:#33465d;font-size:9px;pointer-events:none}
+.pi-app .pi-map-attribution{position:absolute;right:5px;bottom:5px;padding:3px 6px;border-radius:4px;background:#ffffffdf;color:#33465d;font-size:9px;text-decoration:underline}
 @media(max-width:700px){
   .pi-app .pi-store-map{padding:14px;margin:18px 0 22px}
   .pi-app .pi-store-map-heading{display:grid;gap:9px}
