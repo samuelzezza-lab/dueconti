@@ -128,3 +128,35 @@
 
 /* Etichetta esplicita del canale CUP, distinta dal dominio della fonte. */
 .r24-access-label{display:inline-flex!important;align-self:flex-start;max-width:100%;margin-top:7px;padding:5px 9px;border:1px solid #c9dafa;border-radius:7px;background:#edf4ff;color:#12366b!important;font-size:12px!important;font-weight:700;line-height:1.35;white-space:normal}
+
+
+/* Leggibilità: dimensioni minime coerenti su desktop e mobile. */
+.pi-app .pi-brand small{font-size:9px}
+.pi-app .pi-eyebrow,.pi-app .pi-panel-eyebrow{font-size:11px}
+.pi-app .pi-hero-copy>p,.pi-app .pi-page-intro>p{font-size:16px}
+.pi-app .pi-intro-strip p,.pi-app .pi-section-heading p,.pi-app .pi-promise p{font-size:14px;line-height:1.75}
+.pi-app .pi-feature small{font-size:10px}
+.pi-app .pi-feature p{font-size:13px;line-height:1.65}
+.pi-app .pi-panel>p,.pi-app .pi-help-panel li span,.pi-app .pi-source-note,.pi-app .pi-search-results span{font-size:13px;line-height:1.65}
+.pi-app .pi-panel label,.pi-app .pi-offer-form label{font-size:12px}
+.pi-app .pi-small-note,.pi-app .pi-monitor-disclaimer{font-size:12px;line-height:1.65;color:#111!important}
+.pi-app .pi-watch-item b{font-size:14px}
+.pi-app .pi-watch-item small{font-size:12px;line-height:1.5}
+.pi-app .pi-watch-item button{font-size:12px}
+.pi-app .pi-offer-form input,.pi-app .pi-offer-form select{font-size:14px}
+.pi-app .pi-offer-body>small{font-size:11px}
+.pi-app .pi-offer-body h4{font-size:14px;line-height:1.45}
+.pi-app .pi-offer-size{font-size:12px}
+.pi-app .pi-offer-body>a{font-size:12px}
+.pi-app .pi-footer-main p,.pi-app .pi-footer-bottom{font-size:11px}
+.pi-app .pi-footer-info-links a,.pi-app .pi-footer-links button{font-size:12px}
+.pi-info-content section p{font-size:14px;line-height:1.8}
+.pi-info-notice{font-size:13px}
+.pi-info-footer a{font-size:12px}
+
+@media(max-width:700px){
+ .pi-app .pi-hero-copy>p,.pi-app .pi-page-intro>p{font-size:14px}
+ .pi-app .pi-feature p,.pi-app .pi-panel>p,.pi-app .pi-source-note{font-size:13px}
+ .pi-app .pi-feature small,.pi-app .pi-panel label,.pi-app .pi-offer-form label{font-size:11px}
+ .pi-info-content section p{font-size:13px}
+}
