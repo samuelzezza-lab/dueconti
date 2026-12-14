@@ -126,6 +126,9 @@ async function searchMany(q:string,kind:string):Promise<Result[]>{
     for(const source of regional.slice().reverse()){
       if(!merged.some(item=>item.url===source.url))merged.unshift({title:source.label+" — "+source.name,url:source.url,snippet:source.snippet,official:true});
     }
+    if(!regional.length&&!merged.some(item=>item.url==="https://www.salute.gov.it/new/it/tema/ricetta-elettronica-e-cup/cerca-il-cup-della-tua-regione-0/")){
+      merged.unshift({title:"Ministero della Salute — cerca il CUP della tua Regione",url:"https://www.salute.gov.it/new/it/tema/ricetta-elettronica-e-cup/cerca-il-cup-della-tua-regione-0/",snippet:"Mappa istituzionale per individuare il portale e le modalità di accesso al CUP della propria Regione o Provincia autonoma.",official:true});
+    }
   }
   return merged.sort((a,b)=>Number(b.official)-Number(a.official)).slice(0,8);
 }
