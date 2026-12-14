@@ -27,7 +27,7 @@ function answerFor(q: string, kind: string) {
   if (kind === "refund" && /(luce|gas|bollett|energia)/.test(s)) return "Per un reclamo energia, conserva bollette, contratto, letture e numeri delle segnalazioni. Il TIQV ARERA prevede in generale una risposta motivata entro 30 giorni solari; gli indennizzi automatici si applicano solo nei casi e secondo gli standard previsti. Posso aiutarti a preparare un reclamo mirato.";
   if (kind === "refund" && /(banca|carta|bonifico|pagamento)/.test(s)) return "Per i reclami bancari, il termine generale di risposta è 60 giorni; per i servizi di pagamento è 15 giorni lavorativi, con estensione fino a 35 nei casi eccezionali previsti. Se c'è un'operazione non autorizzata, contatta subito la banca e blocca lo strumento.";
   if (kind === "appointment") {
-    const isPiemonte = /\\b(torino|piemonte|asti|alessandria|cuneo|novara|biella|vercelli|verbano|cusio|ossola)\\b/.test(s);
+    const isPiemonte = /\b(torino|piemonte|asti|alessandria|cuneo|novara|biella|vercelli|verbano|cusio|ossola)\b/.test(s);
     return "Cerco strutture e canali ufficiali. " + (isPiemonte ? "Per il Piemonte puoi usare il CUP regionale, che riunisce le agende delle aziende sanitarie e degli erogatori accreditati. " : "") + "I risultati non mostrano necessariamente agende aggiornate: l'appuntamento è effettivo solo dopo la conferma del CUP o della struttura. Non inserire qui codice fiscale, credenziali SPID/CIE o dati della ricetta.";
   }
   if (kind === "offers") return "Cerco offerte e pagine pubbliche aggiornate. Prezzi, disponibilità e condizioni possono cambiare: controlla sempre la pagina del venditore prima di acquistare. Non invento sconti né prezzi che non riesco a verificare.";
@@ -46,7 +46,7 @@ function isOfficialUrl(value:string){
 function searchQueries(q:string,kind:string){
   if(kind==="appointment"){
     const s=q.toLowerCase();
-    const isPiemonte=/\\b(torino|piemonte|asti|alessandria|cuneo|novara|biella|vercelli|verbano|cusio|ossola)\\b/.test(s);
+    const isPiemonte=/\b(torino|piemonte|asti|alessandria|cuneo|novara|biella|vercelli|verbano|cusio|ossola)\b/.test(s);
     const base=[q+" prenotazione CUP sito ufficiale",q+" prenota online struttura sanitaria",q+" ASL CUP contatti prenotazioni"];
     if(isPiemonte)base.unshift("site:cup.sistemapiemonte.it "+q+" consultazione offerta prenotazione");
     return base;
@@ -90,7 +90,7 @@ async function searchMany(q:string,kind:string):Promise<Result[]>{
   const batches=await Promise.allSettled(searchQueries(q,kind).map(searchWeb));
   const merged:Result[]=[];
   for(const batch of batches)if(batch.status==="fulfilled")for(const item of batch.value)if(!merged.some(x=>x.url===item.url))merged.push(item);
-  if(kind==="appointment" && /\\b(torino|piemonte|asti|alessandria|cuneo|novara|biella|vercelli|verbano|cusio|ossola)\\b/i.test(q) && !merged.some(x=>x.url==="https://cup.sistemapiemonte.it/web/guest/consultazione-offerta")){
+  if(kind==="appointment" && /\b(torino|piemonte|asti|alessandria|cuneo|novara|biella|vercelli|verbano|cusio|ossola)\b/i.test(q) && !merged.some(x=>x.url==="https://cup.sistemapiemonte.it/web/guest/consultazione-offerta")){
     merged.unshift({title:"CUP Piemonte — prenota visite ed esami",url:"https://cup.sistemapiemonte.it/web/guest/consultazione-offerta",snippet:"Portale ufficiale regionale per consultare l'offerta e cercare appuntamenti. Il CUP indica la prima disponibilità; puoi anche contattare il numero verde 800 000 500. Per alcune funzioni sono richiesti i dati della ricetta o l'autenticazione prevista dal servizio.",official:true});
   }
   return merged.sort((a,b)=>Number(b.official)-Number(a.official)).slice(0,8);
