@@ -3,7 +3,7 @@ import { bestEffortRateLimit } from "../../../lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-type Result = { title: string; url: string; snippet: string };
+type Result = { title: string; url: string; snippet: string; official: boolean };
 const clean = (s: string) => s.replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/\s+/g, " ").trim();
 
 function classify(q: string) {
@@ -39,13 +39,33 @@ function buildSearch(q: string, kind: string) {
   return q;
 }
 
+function isOfficialUrl(value:string){
+  try{
+    const host=new URL(value).hostname.toLowerCase().replace(/^www\\./,"");
+    return host.endsWith(".gov.it")||host==="gov.it"||host==="europa.eu"||host.endsWith(".europa.eu")||
+      ["arera.it","agcom.it","bancaditalia.it","enac.gov.it","trenitalia.com","italotreno.it"].some(domain=>host===domain||host.endsWith("."+domain));
+  }catch{return false;}
+}
+function searchQueries(q:string,kind:string){
+  if(kind==="appointment")return [q+" prenotazione CUP sito ufficiale",q+" prenota online struttura sanitaria",q+" ASL CUP contatti prenotazioni"];
+  if(kind==="refund"){
+    const s=q.toLowerCase();
+    const official=/(treno|trenitalia|italo)/.test(s)?"site:trenitalia.com OR site:italotreno.it":
+      /(volo|aereo|ryanair|easyjet|ita airways)/.test(s)?"site:europa.eu OR site:enac.gov.it":
+      /(luce|gas|bollett|energia)/.test(s)?"site:arera.it":
+      /(banca|carta|bonifico|pagamento)/.test(s)?"site:bancaditalia.it":"";
+    return [q+" reclamo rimborso procedura ufficiale",official?official+" "+q+" diritti rimborso":q+" autorità competente normativa"];
+  }
+  if(kind==="offers")return [q+" offerte promozioni prezzi aggiornati",q+" prezzo volantino offerta sito venditore"];
+  return [q,q+" fonte ufficiale Italia"];
+}
 async function searchWeb(q: string): Promise<Result[]> {
   const url = "https://html.duckduckgo.com/html/?q=" + encodeURIComponent(q);
   const response = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; PortaleItalia/1.0)", "Accept": "text/html" }, signal: AbortSignal.timeout(9000) });
   if (!response.ok) throw new Error("search_unavailable");
   const html = await response.text();
   const results: Result[] = [];
-  const re = /<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?(?:<a[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/a>|<div[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/div>)/g;
+  const re = /<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\\s\\S]*?)<\\/a>[\\s\\S]*?(?:<a[^>]*class="result__snippet"[^>]*>([\\s\\S]*?)<\\/a>|<div[^>]*class="result__snippet"[^>]*>([\\s\\S]*?)<\\/div>)/g;
   for (const match of html.matchAll(re)) {
     let href = match[1];
     try {
@@ -58,10 +78,16 @@ async function searchWeb(q: string): Promise<Result[]> {
     } catch { continue; }
     const title = clean(match[2] || "");
     const snippet = clean(match[3] || match[4] || "");
-    if (title && !results.some(r => r.url === href)) results.push({ title, url: href, snippet });
-    if (results.length >= 6) break;
+    if (title && !results.some(r => r.url === href)) results.push({ title, url: href, snippet, official:isOfficialUrl(href) });
+    if (results.length >= 8) break;
   }
   return results;
+}
+async function searchMany(q:string,kind:string):Promise<Result[]>{
+  const batches=await Promise.allSettled(searchQueries(q,kind).map(searchWeb));
+  const merged:Result[]=[];
+  for(const batch of batches)if(batch.status==="fulfilled")for(const item of batch.value)if(!merged.some(x=>x.url===item.url))merged.push(item);
+  return merged.sort((a,b)=>Number(b.official)-Number(a.official)).slice(0,8);
 }
 
 export async function POST(request: Request) {
@@ -82,7 +108,7 @@ export async function POST(request: Request) {
     let results: Result[] = [];
     let searchNote = "";
     try {
-      results = await searchWeb(buildSearch(message, kind));
+      results = await searchMany(message, kind);
       if (!results.length) searchNote = "La ricerca pubblica non ha restituito risultati leggibili in questo momento. Prova con il nome esatto della struttura o dell'azienda.";
     } catch {
       searchNote = "Il motore di ricerca pubblico non è raggiungibile in questo momento. Puoi riprovare tra poco.";
