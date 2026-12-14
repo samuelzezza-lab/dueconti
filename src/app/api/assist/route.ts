@@ -3,7 +3,7 @@ import { bestEffortRateLimit } from "../../../lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-type Result = { title: string; url: string; snippet: string; official: boolean };
+type Result = { title: string; url: string; snippet: string; official: boolean; accessLabel?: string };
 const clean = (s: string) => s.replace(/<[^>]*>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#x27;|&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/\s+/g, " ").trim();
 
 function classify(q: string) {
@@ -59,6 +59,11 @@ const regionalCupSources = [
 {key:"bolzano",name:"Provincia autonoma di Bolzano",aliases:["provincia di bolzano","provincia autonoma di bolzano","alto adige","sudtirolo","bolzano","merano","bressanone","brunico"],url:"https://appcuppmobile.civis.bz.it/welcome?lang=IT",label:"SaniBook — Alto Adige",snippet:"Portale provinciale per prenotare e gestire appuntamenti sanitari, con accesso SPID/CIE o modalità senza registrazione tramite tessera sanitaria."}
 ] as const;
 function normalizeRegionText(value:string){return " "+value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()+" ";}
+function regionalAccessLabel(key:string){
+ if(key==="emilia-romagna"||key==="molise"||key==="valle-aosta"||key==="veneto")return "Istruzioni e canali CUP";
+ if(key==="piemonte")return "Consultazione dell’offerta CUP";
+ return "Portale CUP online";
+}
 function regionalSourcesForQuery(query:string){
  const normalized=normalizeRegionText(query);
  if(normalized.includes(" trentino alto adige "))return regionalCupSources.filter(x=>x.key==="trento"||x.key==="bolzano");
@@ -124,10 +129,10 @@ async function searchMany(q:string,kind:string):Promise<Result[]>{
   if(kind==="appointment"){
     const regional=regionalSourcesForQuery(q);
     for(const source of regional.slice().reverse()){
-      if(!merged.some(item=>item.url===source.url))merged.unshift({title:source.label+" — "+source.name,url:source.url,snippet:source.snippet,official:true});
+      if(!merged.some(item=>item.url===source.url))merged.unshift({title:source.label+" — "+source.name,url:source.url,snippet:source.snippet,official:true,accessLabel:regionalAccessLabel(source.key)});
     }
     if(!regional.length&&!merged.some(item=>item.url==="https://www.salute.gov.it/new/it/tema/ricetta-elettronica-e-cup/cerca-il-cup-della-tua-regione-0/")){
-      merged.unshift({title:"Ministero della Salute — cerca il CUP della tua Regione",url:"https://www.salute.gov.it/new/it/tema/ricetta-elettronica-e-cup/cerca-il-cup-della-tua-regione-0/",snippet:"Mappa istituzionale per individuare il portale e le modalità di accesso al CUP della propria Regione o Provincia autonoma.",official:true});
+      merged.unshift({title:"Ministero della Salute — cerca il CUP della tua Regione",url:"https://www.salute.gov.it/new/it/tema/ricetta-elettronica-e-cup/cerca-il-cup-della-tua-regione-0/",snippet:"Mappa istituzionale per individuare il portale e le modalità di accesso al CUP della propria Regione o Provincia autonoma.",official:true,accessLabel:"Mappa e istruzioni regionali"});
     }
   }
   return merged.sort((a,b)=>Number(b.official)-Number(a.official)).slice(0,8);
