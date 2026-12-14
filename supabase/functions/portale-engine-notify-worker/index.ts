@@ -59,7 +59,7 @@ Deno.serve(async req=>{
    }catch(error){
     const statusCode=Number((error as {statusCode?:number;status?:number})?.statusCode??(error as {status?:number})?.status??0);
     const errorName=error instanceof Error?error.name:"unknown";
-    const safeDetail=String(error).replace(/https?:\\/\\/[^\\s]+/g,"[push-endpoint]").slice(0,140);
+    const safeDetail=String(error).split("https://")[0].slice(0,140);
     console.warn("web_push_delivery_failed",{statusCode,errorName,detail:safeDetail});
     const attempts=delivery.attempts+1;
     if(statusCode===404||statusCode===410){
