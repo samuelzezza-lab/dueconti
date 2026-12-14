@@ -229,10 +229,8 @@ function GroceryOffers(){
     setBusy(true);setError("");setData(null);
     setSearchScope(geo?"entro "+radius+" km dalla tua posizione":city.trim()?"a "+city.trim():"in Italia");
     try{
-      const p=new URLSearchParams({query:query.trim(),limit:"25",sort});
-      if(geo){p.set("latitude",String(geo.latitude));p.set("longitude",String(geo.longitude));p.set("radius_km",radius);}
-      else if(city.trim())p.set("city",city.trim());
-      const r=await fetch("/api/offers?"+p.toString(),{cache:"no-store"});
+      const payload={query:query.trim(),limit:25,sort,...(geo?{latitude:geo.latitude,longitude:geo.longitude,radius_km:Number(radius)}:city.trim()?{city:city.trim()}:{})};
+      const r=await fetch("/api/offers",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store",signal:AbortSignal.timeout(15000)});
       const d=await r.json();
       if(!r.ok)throw new Error(d.error||"Ricerca non disponibile.");
       const offers:Offer[]=Array.isArray(d.offers)?d.offers.filter((o:unknown)=>!!o&&typeof o==="object"&&typeof (o as Offer).name==="string"&&Number.isFinite((o as Offer).price_eur)&&typeof (o as Offer).url==="string"&&(o as Offer).url.startsWith("https://")).map((offer:Offer)=>({...offer,distance_km:typeof offer.distance_km==="number"&&Number.isFinite(offer.distance_km)?offer.distance_km:undefined})):[];
