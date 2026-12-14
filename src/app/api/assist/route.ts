@@ -70,9 +70,11 @@ export async function POST(request: Request) {
   try {
     const contentLength = Number(request.headers.get("content-length") || 0);
     if (contentLength > 4096) return NextResponse.json({ error: "La richiesta è troppo lunga." }, { status: 413 });
-    let body: { message?: unknown };
-    try { body = await request.json() as { message?: unknown }; }
+    let parsed: unknown;
+    try { parsed = await request.json(); }
     catch { return NextResponse.json({ error: "Formato della richiesta non valido." }, { status: 400 }); }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return NextResponse.json({ error: "Formato della richiesta non valido." }, { status: 400 });
+    const body = parsed as { message?: unknown };
     const message = typeof body.message === "string" ? body.message.trim().slice(0, 700) : "";
     if (message.length < 3) return NextResponse.json({ error: "Scrivi una richiesta di almeno 3 caratteri." }, { status: 400 });
     const kind = classify(message);
