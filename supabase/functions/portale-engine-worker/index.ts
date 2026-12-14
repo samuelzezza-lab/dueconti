@@ -3,10 +3,15 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 const json=(body:unknown,status=200)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"}});
 async function sha(value:string){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
 const timedFetch:typeof fetch=(input,init={})=>fetch(input,{...init,signal:AbortSignal.timeout(15000)});
+function safeEqual(a:string,b:string){if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
 Deno.serve(async req=>{
  if(req.method!=="POST")return json({error:"Method not allowed"},405);
  const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");if(!url||!key)return json({error:"Backend unavailable"},503);
- const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:timedFetch}}),started=new Date().toISOString();
+ const db=createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false},global:{fetch:timedFetch}});
+ const supplied=req.headers.get("x-engine-secret")??"";
+ const {data:expected,error:secretError}=await db.rpc("pi_engine_get_worker_secret");
+ if(secretError||typeof expected!=="string"||!safeEqual(supplied,expected))return json({error:"Unauthorized"},401);
+ const started=new Date().toISOString();
  try{
   const {data:source,error:sourceError}=await db.from("pi_engine_sources").select("id,base_url,interval_minutes,enabled,permission_status").eq("source_key","prezzi-in-vista-offers").single();
   if(sourceError||!source||!source.enabled||source.permission_status!=="approved_limited")return json({status:"source_disabled"},409);
