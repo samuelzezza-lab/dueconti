@@ -73,3 +73,21 @@
 .pi-app .pi-nav button:hover,.pi-app .pi-nav button.active{color:#1f5ed1}
 .pi-app .pi-feature>b,.pi-app .pi-source-note a,.pi-app .pi-location-row>span button,.pi-app .pi-footer-bottom a{color:#174ea6}
 .pi-app .pi-trust-line span:first-child,.pi-app .pi-watch-item span.pi-price-hit{color:#087647}
+
+
+/* Contrasto elevato: tutto il testo neutro del portale in nero scuro. */
+.pi-app, .pi-app :where(p,small,label,span,li,dt,dd,figcaption,summary,blockquote),
+.pi-app :where(input,textarea,select)::placeholder,
+.pi-app :where(.pi-muted,.muted,.text-muted,.secondary,.subtle,.description,.caption,.helper,.hint,.eyebrow,.subtitle,.lead),
+.pi-info-content, .pi-info-content :where(p,small,li,span,label),
+.pi-app :where(.pi-nav button,.pi-footer-links a,.pi-footer-links button,.pi-footer-bottom),
+.pi-app :where(.pi-card,.pi-panel,.pi-feature,.pi-watch-item,.pi-offer-card) :where(p,small,span,label) {
+  color: #111111 !important;
+}
+.pi-app :where(input,textarea,select) {
+  color: #111111 !important;
+}
+.pi-app :where(input,textarea,select)::placeholder {
+  color: #111111 !important;
+  opacity: 1 !important;
+}
