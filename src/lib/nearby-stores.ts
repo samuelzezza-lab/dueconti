@@ -38,7 +38,8 @@ export function normalizeNearbyStores(value: unknown): NearbyStore[] {
     const address = storeText(item.address ?? item.full_address ?? nested.address);
     const city = storeText(item.city ?? nested.city);
     const distanceValue = item.distance_km ?? nested.distance_km;
-    const distance = distanceValue === null || distanceValue === undefined ? Number.NaN : Number(distanceValue);
+    const hasDistance = (typeof distanceValue === "number" && Number.isFinite(distanceValue)) || (typeof distanceValue === "string" && distanceValue.trim().length > 0);
+    const distance = hasDistance ? Number(distanceValue) : Number.NaN;
     const openingHours = storeText(item.opening_hours ?? item.hours ?? nested.opening_hours);
 
     return [{
