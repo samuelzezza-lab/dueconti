@@ -41,7 +41,7 @@ function buildSearch(q: string, kind: string) {
 
 function isOfficialUrl(value:string){
   try{
-    const host=new URL(value).hostname.toLowerCase().replace(/^www\\./,"");
+    const host=new URL(value).hostname.toLowerCase().replace(/^www\./,"");
     return host.endsWith(".gov.it")||host==="gov.it"||host==="europa.eu"||host.endsWith(".europa.eu")||
       ["arera.it","agcom.it","bancaditalia.it","enac.gov.it","trenitalia.com","italotreno.it"].some(domain=>host===domain||host.endsWith("."+domain));
   }catch{return false;}
@@ -65,7 +65,7 @@ async function searchWeb(q: string): Promise<Result[]> {
   if (!response.ok) throw new Error("search_unavailable");
   const html = await response.text();
   const results: Result[] = [];
-  const re = /<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\\s\\S]*?)<\\/a>[\\s\\S]*?(?:<a[^>]*class="result__snippet"[^>]*>([\\s\\S]*?)<\\/a>|<div[^>]*class="result__snippet"[^>]*>([\\s\\S]*?)<\\/div>)/g;
+  const re = /<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>[\s\S]*?(?:<a[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/a>|<div[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/div>)/g;
   for (const match of html.matchAll(re)) {
     let href = match[1];
     try {
