@@ -58,7 +58,7 @@ const regionalCupSources = [
 {key:"trento",name:"Provincia autonoma di Trento",aliases:["provincia di trento","provincia autonoma di trento","trentino","trento","rovereto","arco","cles","cavalese","borgo valsugana"],url:"https://trec.trentinosalute.net/web/guest/login-idm",label:"TreC+ — prenotazioni Trentino",snippet:"Dal 1° dicembre 2025 il precedente portale CUP online è stato dismesso: le prenotazioni digitali sono su TreC+. Resta il CUP telefonico 0461 379400."},
 {key:"bolzano",name:"Provincia autonoma di Bolzano",aliases:["provincia di bolzano","provincia autonoma di bolzano","alto adige","sudtirolo","bolzano","merano","bressanone","brunico"],url:"https://appcuppmobile.civis.bz.it/welcome?lang=IT",label:"SaniBook — Alto Adige",snippet:"Portale provinciale per prenotare e gestire appuntamenti sanitari, con accesso SPID/CIE o modalità senza registrazione tramite tessera sanitaria."}
 ] as const;
-function normalizeRegionText(value:string){return " "+value.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()+" ";}
+function normalizeRegionText(value:string){return " "+value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim()+" ";}
 function regionalSourcesForQuery(query:string){
  const normalized=normalizeRegionText(query);
  if(normalized.includes(" trentino alto adige "))return regionalCupSources.filter(x=>x.key==="trento"||x.key==="bolzano");
