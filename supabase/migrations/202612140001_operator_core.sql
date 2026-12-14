@@ -1,0 +1,152 @@
+-- Operator core: tenant-scoped operational memory, approvals and audit trail.
+-- Additive migration. Does not alter existing TracciaHR/Radar tables.
+create extension if not exists pgcrypto;
+
+create table if not exists public.operator_workspaces (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 2 and 120),
+  created_by uuid not null references auth.users(id) on delete restrict,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.operator_memberships (
+  workspace_id uuid not null references public.operator_workspaces(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  role text not null check (role in ('owner','admin','operator','viewer')),
+  created_at timestamptz not null default now(),
+  primary key (workspace_id, user_id)
+);
+
+create table if not exists public.operator_knowledge_sources (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references public.operator_workspaces(id) on delete cascade,
+  department text not null check (department in ('clinic_ops','incasso','buyer','general')),
+  title text not null check (char_length(title) between 1 and 240),
+  source_type text not null check (source_type in ('procedure','template','policy','imported_document')),
+  content text not null check (char_length(content) <= 100000),
+  content_sha256 text not null,
+  trust_level text not null default 'unverified' check (trust_level in ('unverified','reviewed','approved')),
+  status text not null default 'draft' check (status in ('draft','active','archived')),
+  created_by uuid not null references auth.users(id) on delete restrict,
+  reviewed_by uuid references auth.users(id) on delete set null,
+  reviewed_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (workspace_id, content_sha256)
+);
+
+create table if not exists public.operator_tasks (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references public.operator_workspaces(id) on delete cascade,
+  department text not null check (department in ('clinic_ops','incasso','buyer')),
+  title text not null check (char_length(title) between 1 and 240),
+  description text not null default '' check (char_length(description) <= 12000),
+  status text not null default 'queued' check (status in ('queued','running','needs_approval','completed','failed','cancelled')),
+  priority smallint not null default 3 check (priority between 1 and 5),
+  created_by uuid not null references auth.users(id) on delete restrict,
+  assigned_to uuid references auth.users(id) on delete set null,
+  due_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.operator_approvals (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references public.operator_workspaces(id) on delete cascade,
+  task_id uuid references public.operator_tasks(id) on delete set null,
+  action_type text not null check (action_type in ('send_message','issue_invoice','record_payment','place_order','delete_business_record')),
+  payload jsonb not null,
+  payload_sha256 text not null,
+  status text not null default 'pending' check (status in ('pending','approved','rejected','expired','consumed')),
+  requested_by uuid not null references auth.users(id) on delete restrict,
+  decided_by uuid references auth.users(id) on delete restrict,
+  expires_at timestamptz not null,
+  decided_at timestamptz,
+  consumed_at timestamptz,
+  created_at timestamptz not null default now(),
+  check (expires_at > created_at)
+);
+
+create table if not exists public.operator_agent_runs (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references public.operator_workspaces(id) on delete cascade,
+  task_id uuid references public.operator_tasks(id) on delete set null,
+  prompt_version text not null,
+  model_provider text not null,
+  model_name text not null,
+  input_sha256 text not null,
+  output_sha256 text,
+  status text not null check (status in ('started','succeeded','failed','blocked')),
+  token_input integer check (token_input is null or token_input >= 0),
+  token_output integer check (token_output is null or token_output >= 0),
+  error_code text,
+  created_at timestamptz not null default now(),
+  completed_at timestamptz
+);
+
+create table if not exists public.operator_audit_events (
+  id bigint generated always as identity primary key,
+  workspace_id uuid not null references public.operator_workspaces(id) on delete cascade,
+  actor_id uuid references auth.users(id) on delete set null,
+  event_type text not null check (char_length(event_type) between 1 and 100),
+  entity_type text not null check (char_length(entity_type) between 1 and 80),
+  entity_id text,
+  outcome text not null check (outcome in ('success','denied','failed','pending')),
+  details jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists operator_tasks_workspace_status_idx on public.operator_tasks(workspace_id,status,created_at desc);
+create index if not exists operator_knowledge_active_idx on public.operator_knowledge_sources(workspace_id,department,status,trust_level);
+create index if not exists operator_approvals_pending_idx on public.operator_approvals(workspace_id,status,expires_at);
+create index if not exists operator_runs_workspace_created_idx on public.operator_agent_runs(workspace_id,created_at desc);
+create index if not exists operator_audit_workspace_created_idx on public.operator_audit_events(workspace_id,created_at desc);
+
+create or replace function public.operator_is_member(target_workspace uuid)
+returns boolean language sql stable security definer set search_path = public
+as $$ select exists (select 1 from public.operator_memberships m where m.workspace_id = target_workspace and m.user_id = auth.uid()); $$;
+
+create or replace function public.operator_can_manage(target_workspace uuid)
+returns boolean language sql stable security definer set search_path = public
+as $$ select exists (select 1 from public.operator_memberships m where m.workspace_id = target_workspace and m.user_id = auth.uid() and m.role in ('owner','admin')); $$;
+
+alter table public.operator_workspaces enable row level security;
+alter table public.operator_memberships enable row level security;
+alter table public.operator_knowledge_sources enable row level security;
+alter table public.operator_tasks enable row level security;
+alter table public.operator_approvals enable row level security;
+alter table public.operator_agent_runs enable row level security;
+alter table public.operator_audit_events enable row level security;
+
+create policy "workspace members can read workspace" on public.operator_workspaces for select using (public.operator_is_member(id));
+create policy "authenticated users can create workspace" on public.operator_workspaces for insert to authenticated with check (created_by = auth.uid());
+create policy "workspace admins can update workspace" on public.operator_workspaces for update using (public.operator_can_manage(id)) with check (public.operator_can_manage(id));
+
+create policy "members can read memberships" on public.operator_memberships for select using (public.operator_is_member(workspace_id));
+create policy "admins can add memberships" on public.operator_memberships for insert with check (public.operator_can_manage(workspace_id) and role <> 'owner');
+create policy "admins can update memberships" on public.operator_memberships for update using (public.operator_can_manage(workspace_id) and role <> 'owner') with check (public.operator_can_manage(workspace_id) and role <> 'owner');
+create policy "admins can remove memberships" on public.operator_memberships for delete using (public.operator_can_manage(workspace_id) and role <> 'owner');
+
+create policy "members can read knowledge" on public.operator_knowledge_sources for select using (public.operator_is_member(workspace_id));
+create policy "operators can add knowledge" on public.operator_knowledge_sources for insert with check (public.operator_is_member(workspace_id) and created_by = auth.uid());
+create policy "admins can update knowledge" on public.operator_knowledge_sources for update using (public.operator_can_manage(workspace_id)) with check (public.operator_can_manage(workspace_id));
+create policy "admins can delete knowledge" on public.operator_knowledge_sources for delete using (public.operator_can_manage(workspace_id));
+
+create policy "members can read tasks" on public.operator_tasks for select using (public.operator_is_member(workspace_id));
+create policy "operators can create tasks" on public.operator_tasks for insert with check (public.operator_is_member(workspace_id) and created_by = auth.uid());
+create policy "operators can update tasks" on public.operator_tasks for update using (exists(select 1 from public.operator_memberships m where m.workspace_id = workspace_id and m.user_id = auth.uid() and m.role in ('owner','admin','operator'))) with check (public.operator_is_member(workspace_id));
+
+create policy "members can read approvals" on public.operator_approvals for select using (public.operator_is_member(workspace_id));
+create policy "operators can request approvals" on public.operator_approvals for insert with check (public.operator_is_member(workspace_id) and requested_by = auth.uid() and status = 'pending');
+create policy "admins can decide approvals" on public.operator_approvals for update using (public.operator_can_manage(workspace_id) and status = 'pending') with check (public.operator_can_manage(workspace_id) and status in ('approved','rejected','expired'));
+
+create policy "members can read own workspace runs" on public.operator_agent_runs for select using (public.operator_is_member(workspace_id));
+create policy "members can read audit" on public.operator_audit_events for select using (public.operator_is_member(workspace_id));
+
+-- No client-side write policy for model runs or audit events: trusted server only.
+revoke all on public.operator_agent_runs, public.operator_audit_events from anon, authenticated;
+grant select on public.operator_agent_runs, public.operator_audit_events to authenticated;
+grant select, insert, update, delete on public.operator_workspaces, public.operator_memberships, public.operator_knowledge_sources, public.operator_tasks, public.operator_approvals to authenticated;
+grant usage, select on sequence public.operator_audit_events_id_seq to service_role;
+grant all on public.operator_agent_runs, public.operator_audit_events to service_role;
