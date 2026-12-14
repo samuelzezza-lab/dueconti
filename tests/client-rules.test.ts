@@ -13,6 +13,13 @@ describe("browser refund rules", () => {
     expect(result?.answer).toContain("inferiore alla soglia minima di 4 €");
   });
 
+  it("recognizes Trenitalia Frecce bonus for a 30-to-59-minute arrival delay", () => {
+    const result = answerWithLocalRules("Frecciarossa Trenitalia con 45 minuti di ritardo");
+    expect(result?.kind).toBe("train");
+    expect(result?.answer).toContain("bonus pari al 25%");
+    expect(result?.answer).toContain("non è monetizzabile");
+  });
+
   it("requires the flight arrival delay to reach three hours", () => {
     const result = answerWithLocalRules("Volo in ritardo di 2 ore, distanza 1200 km");
     expect(result?.kind).toBe("flight");
