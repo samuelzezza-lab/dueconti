@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
-export default function LegacyRoute() {
-  redirect("/guida");
+export default function Page() {
+  redirect("/");
 }
