@@ -201,7 +201,8 @@ export async function POST(request: Request) {
     if (message.length < 3) return NextResponse.json({ error: "Scrivi una richiesta di almeno 3 caratteri." }, { status: 400 });
     const matchedTopic = matchAssistTopic(message);
     const kind = matchedTopic?.kind ?? classify(message);
-    const legalReferences = kind === "refund" ? getRefundLawReferences(matchedTopic?.id) : [];
+    const legalTopicId = matchedTopic?.id?.split(":").pop() ?? matchedTopic?.id;
+    const legalReferences = kind === "refund" ? getRefundLawReferences(legalTopicId) : [];
     const companyPolicyReferences = kind === "refund" ? getCompanyPolicyReferences(matchedTopic?.providerId) : [];
     const legalContext = [
       ...legalReferences.map(ref => [ref.title, ref.legalBasis, ref.principle, "Limiti: " + ref.caveat, ref.url].join(" | ")),
