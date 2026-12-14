@@ -1,22 +1,6 @@
 export type LocalRuleAnswer = { answer: string; kind: "train" | "flight" } | null;
 
-function parseItalianNumber(value: string): number {
-  const raw = value.trim().replace(/\s/g, "");
-  const comma = raw.lastIndexOf(",");
-  const dot = raw.lastIndexOf(".");
-  let normalized = raw;
-  if (comma >= 0 && dot >= 0) {
-    normalized = comma > dot
-      ? raw.replace(/\./g, "").replace(",", ".")
-      : raw.replace(/,/g, "");
-  } else if (comma >= 0) {
-    normalized = raw.replace(",", ".");
-  } else if (dot >= 0) {
-    const decimals = raw.length - dot - 1;
-    normalized = decimals === 3 ? raw.replace(/\./g, "") : raw;
-  }
-  return Number(normalized);
-}
+import { parseCurrencyAmount } from "./italian-number";
 
 function parseDistance(value: string): number {
   return Number(value.replace(/[.,\s]/g, ""));
@@ -32,7 +16,7 @@ export function answerWithLocalRules(input: string): LocalRuleAnswer {
     const delay = Number(q.match(/(\d{1,3})\s*(?:min|minuti)\b/)?.[1] || 0);
     if (!delay) return null;
     const rawPrice = q.match(/(?:€|euro)\s*(\d+(?:[.,]\d{1,3})*)|(\d+(?:[.,]\d{1,3})*)\s*(?:€|euro)/);
-    const price = rawPrice ? parseItalianNumber(rawPrice[1] || rawPrice[2]) : null;
+    const price = rawPrice ? parseCurrencyAmount(rawPrice[1] || rawPrice[2]) : null;
     const percentage = delay >= 120 ? 50 : delay >= 60 ? 25 : 0;
     let amount = "";
     if (price !== null) {
