@@ -144,8 +144,7 @@ export const REFUND_LAW_LIBRARY: RefundLawReference[] = [
     principle:"Spiega come disconoscere un'operazione e quali obblighi gravano sul prestatore di servizi di pagamento.",
     caveat:"È una guida istituzionale utile per comprendere la disciplina, ma in caso di conflitto prevalgono la legge vigente e la valutazione documentale del caso.",
     checkedAt:"2026-12-14"
-  }
-
+  },
   {
     id:"air-baggage-montreal",
     title:"Bagagli aerei: Convenzione di Montreal e responsabilità del vettore",
