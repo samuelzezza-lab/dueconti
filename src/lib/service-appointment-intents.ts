@@ -53,6 +53,16 @@ export const SERVICE_APPOINTMENT_CATEGORIES: ServiceAppointmentCategory[] = [
   { id: "speech-therapist", label: "logopedista", aliases: ["logopedista","centro logopedia"], group: "health" },
   { id: "dietitian", label: "nutrizionista", aliases: ["nutrizionista","dietologo","dietista"], group: "health" },
   { id: "ophthalmologist", label: "oculista", aliases: ["oculista","studio oculistico","centro oculistico","visita oculistica","oculistica"], group: "health" },
+  { id: "plumber", label: "idraulico", aliases: ["idraulico","idraulica","pronto intervento idraulico","impianto idraulico"], group: "commercial" },
+  { id: "electrician", label: "elettricista", aliases: ["elettricista","impianto elettrico","elettricista civile"], group: "commercial" },
+  { id: "boiler-technician", label: "tecnico caldaie", aliases: ["caldaista","tecnico caldaia","manutenzione caldaia","assistenza caldaia"], group: "commercial" },
+  { id: "air-conditioning-technician", label: "tecnico climatizzazione", aliases: ["tecnico climatizzazione","assistenza condizionatori","installatore climatizzatori","manutenzione climatizzatore"], group: "commercial" },
+  { id: "locksmith", label: "fabbro", aliases: ["fabbro","serratura","pronto intervento serrature","riparazione serratura"], group: "commercial" },
+  { id: "building-contractor", label: "impresa edile", aliases: ["impresa edile","ditta ristrutturazioni","muratore","ristrutturazione casa"], group: "commercial" },
+  { id: "window-installer", label: "serramentista", aliases: ["serramentista","installazione infissi","riparazione finestre","installazione serramenti"], group: "commercial" },
+  { id: "auto-body-shop", label: "carrozzeria", aliases: ["carrozzeria","carrozziere","riparazione carrozzeria","verniciatura auto"], group: "commercial" },
+  { id: "auto-electrician", label: "elettrauto", aliases: ["elettrauto","officina elettrauto","impianto elettrico auto"], group: "commercial" },
+  { id: "car-inspection", label: "centro revisioni auto", aliases: ["centro revisioni","revisione auto","revisione automobile"], group: "commercial" },
   { id: "employment-agency", label: "agenzia per il lavoro", aliases: ["agenzia per il lavoro","agenzia interinale"], group: "commercial" },
 ];
 
