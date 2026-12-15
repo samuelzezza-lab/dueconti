@@ -81,6 +81,6 @@ revoke all on function public.cleanup_expired_booking_jobs() from public, anon, 
 DO $$
 BEGIN
  IF NOT EXISTS (SELECT 1 FROM cron.job WHERE jobname='portale-booking-zero-retention-cleanup') THEN
-  PERFORM cron.schedule('portale-booking-zero-retention-cleanup','*/5 * * * *','select public.cleanup_expired_booking_jobs();');
+  PERFORM cron.schedule('portale-booking-zero-retention-cleanup','* * * * *','select public.cleanup_expired_booking_jobs();');
  END IF;
 END $$;
