@@ -227,8 +227,9 @@ export async function POST(request: Request) {
     const message = typeof body.message === "string" ? body.message.trim().slice(0, 700) : "";
     if (message.length < 3) return NextResponse.json({ error: "Scrivi una richiesta di almeno 3 caratteri." }, { status: 400 });
     const matchedTopic = matchAssistTopic(message);
-    const serviceAppointment = matchServiceAppointment(message);
-    const kind = serviceAppointment ? "appointment" : matchedTopic?.kind ?? classify(message);
+    const inferredKind = matchedTopic?.kind ?? classify(message);
+    const serviceAppointment = inferredKind === "refund" ? null : matchServiceAppointment(message);
+    const kind = serviceAppointment ? "appointment" : inferredKind;
     const legalTopicId = matchedTopic?.id?.split(":").pop() ?? matchedTopic?.id;
     if (kind === "appointment" && serviceAppointment?.id === "post-office") {
       return NextResponse.json({
