@@ -23,7 +23,8 @@ Nessun connettore è approvato/attivo. Poste, banche, Comuni, servizi locali e s
 5. Solo allora abilitare la riga del connettore nel registry e mostrare il mandato dinamico.
 
 ## Limiti attuali
-- Gli stati `QUEUED`, `SEARCHING_SLOT`, `WAITING_USER_OTP`, `CONFIRMED`, `FAILED` sono previsti nel database; il percorso OTP dipende dall'adapter e dalla UI specifica.\n- Il trasporto one-time della ricevuta è implementato; il QR/codice reale dipende dal connettore che lo riceverà dal portale esterno.
+- Gli stati `QUEUED`, `SEARCHING_SLOT`, `WAITING_USER_OTP`, `CONFIRMED`, `FAILED` sono previsti nel database; il percorso OTP dipende dall'adapter e dalla UI specifica.
+- Il trasporto one-time della ricevuta è implementato; il QR/codice reale dipende dal connettore che lo riceverà dal portale esterno.
 - Non sono implementati adapter Poste, bancari, comunali o sanitari.
 - L'intake richiede una sessione Supabase Auth; il widget chat non ha ancora un flusso di autenticazione/prenotazione integrato.
 - Nessuna prenotazione è stata eseguita o simulata.
