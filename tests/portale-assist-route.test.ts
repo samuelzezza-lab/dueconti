@@ -158,6 +158,29 @@ describe("Portale Italia official appointment channels", () => {
     expect(queries).not.toContain("piede");
   });
 
+  it("sends only service category and region for non-health appointments", async () => {
+    const requested: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+      requested.push(String(input));
+      return new Response("<html></html>", { status: 200, headers: { "Content-Type": "text/html" } });
+    }));
+    const request = new Request("https://prezzospesa.it/api/assist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "cf-connecting-ip": "192.0.2.112" },
+      body: JSON.stringify({ message: "prenotare il veterinario a Torino per Marco Rossi, telefono 3331234567, il cane ha una patologia" })
+    });
+    const response = await POST(request);
+    const data = await response.json();
+    expect(response.status).toBe(200);
+    expect(data.kind).toBe("appointment");
+    const queries = requested.map(value => new URL(value).searchParams.get("q") || "").join(" ").toLowerCase();
+    expect(queries).toContain("veterinario");
+    expect(queries).toContain("piemonte");
+    expect(queries).not.toContain("marco");
+    expect(queries).not.toContain("3331234567");
+    expect(queries).not.toContain("patologia");
+  });
+
   it("does not claim the Piemonte CUP is relevant to a city outside Piemonte", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("search unavailable")));
     const request = new Request("https://prezzospesa.it/api/assist", {
