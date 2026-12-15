@@ -82,8 +82,8 @@ end;
 $$;
 
 create or replace function public.booking_get_job_status(p_job_id uuid,p_access_token text)
-returns jsonb language sql security definer set search_path=pg_catalog,public
-as $$
+returns jsonb language sql security definer set search_path=pg_catalog,public,extensions
+as $
  select case when j.access_token_hash=encode(digest(p_access_token,'sha256'),'hex') and j.expires_at>now()
  then jsonb_build_object('status',j.status,'failure_code',j.failure_code,'expires_at',j.expires_at,'receipt_ready',j.status='CONFIRMED' and j.receipt_expires_at>now())
  else null end from public.booking_jobs j where j.job_id=p_job_id
