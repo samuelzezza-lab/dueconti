@@ -131,6 +131,31 @@ describe("Portale Italia official appointment channels", () => {
     expect(data.kind).toBe("refund");
   });
 
+
+  it("does not forward free-text health details to external search or Workers AI", async () => {
+    const requested: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+      requested.push(String(input));
+      return new Response("<html></html>", { status: 200, headers: { "Content-Type": "text/html" } });
+    }));
+    const request = new Request("https://prezzospesa.it/api/assist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "cf-connecting-ip": "192.0.2.111" },
+      body: JSON.stringify({ message: "vorrei una visita al piede a Torino, ho dolore al tallone" })
+    });
+    const response = await POST(request);
+    const data = await response.json();
+    expect(response.status).toBe(200);
+    expect(data.kind).toBe("appointment");
+    const queries = requested.map(value => {
+      const url = new URL(value);
+      return url.searchParams.get("q") || "";
+    }).join(" ").toLowerCase();
+    expect(queries).not.toContain("dolore");
+    expect(queries).not.toContain("tallone");
+    expect(queries).not.toContain("piede");
+  });
+
   it("does not claim the Piemonte CUP is relevant to a city outside Piemonte", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("search unavailable")));
     const request = new Request("https://prezzospesa.it/api/assist", {
