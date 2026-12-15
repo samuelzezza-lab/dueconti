@@ -10,7 +10,7 @@ type Message={role:"user"|"assistant";text:string;results?:SearchResult[];action
 const starters=["Controlla questa bolletta","Voglio recuperare un rimborso","Aiutami con una pratica burocratica"];
 
 export default function Rimborso24Assistant(){
- const [messages,setMessages]=useState<Message[]>([{role:"assistant",text:"Ciao! Sono il tuo assistente di Portale Italia. Raccontami cosa è successo o cosa devi fare: analizzerò il problema e ti aiuterò a preparare i passaggi concreti."}]);
+ const [messages,setMessages]=useState<Message[]>([{role:"assistant",text:"Ciao! Sono l’assistente AI di Portale Italia. Posso aiutarti a orientarti, trovare fonti e preparare i prossimi passaggi. Le risposte automatiche possono contenere errori: verifica sempre le fonti ufficiali prima di agire."}]);
  const [input,setInput]=useState("");const [loading,setLoading]=useState(false);const chatRef=useRef<HTMLDivElement>(null);
  useEffect(()=>{const el=chatRef.current;if(el)el.scrollTop=el.scrollHeight;},[messages,loading]);
  useEffect(()=>{const handler=(event:Event)=>{const prompt=(event as CustomEvent<string>).detail;if(typeof prompt==="string"){setInput(prompt);document.getElementById("assistente")?.scrollIntoView({behavior:"smooth"});}};window.addEventListener("portale-prompt",handler);return()=>window.removeEventListener("portale-prompt",handler);},[]);
@@ -31,6 +31,6 @@ export default function Rimborso24Assistant(){
   </div>
   <div className="pi-bot-starters">{starters.map(s=><button type="button" key={s} onClick={()=>void send(s)} disabled={loading}>{s}</button>)}</div>
   <form className="pi-bot-form" onSubmit={submit}><textarea value={input} onChange={e=>setInput(e.target.value)} placeholder="Scrivi qui cosa ti serve…" rows={2} maxLength={700} aria-label="La tua richiesta"/><button type="submit" disabled={loading||input.trim().length<3} aria-label="Invia richiesta">↑</button></form>
-  <p className="pi-bot-disclaimer">Non inserire password, codici SPID/CIE o dati personali delicati. L’assistente prepara analisi e documenti; invii, pagamenti e prenotazioni vengono eseguiti solo quando esiste un collegamento autorizzato e con le conferme necessarie.</p>
+  <p className="pi-bot-disclaimer">Stai interagendo con un sistema di intelligenza artificiale. Non inserire password, codici SPID/CIE o dati personali delicati. L’assistente prepara analisi e documenti; invii, pagamenti e prenotazioni vengono eseguiti solo quando esiste un collegamento autorizzato e con le conferme necessarie.</p>
  </div>;
 }
