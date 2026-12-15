@@ -2,8 +2,8 @@ import { parseCurrencyAmount } from "./italian-number";
 import { matchAssistTopic } from "./assist-intents";
 
 export function isPosteAppointmentRequest(q: string) {
-  const s = q.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
-  const mentionsPoste = /\\bposte(?: italiane)?\\b|\\buffici?o postale\\b/.test(s);
+  const s = q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const mentionsPoste = /\bposte(?: italiane)?\b|\buffici?o postale\b/.test(s);
   const asksAppointment = /appuntament|prenot|visita|andare allo sportello|sportello|ticket|turno|mettermi in fila/.test(s);
   return mentionsPoste && asksAppointment;
 }
