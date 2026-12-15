@@ -103,11 +103,26 @@ const APPOINTMENT_FRAMES = [
   "Mi aiuti a trovare il canale ufficiale per {topic}?"
 ] as const;
 
+const OFFER_FRAMES = [
+  "Quanto costa {topic}?",
+  "Dove posso trovare {topic}?",
+  "Mi trovi un'offerta aggiornata per {topic}?",
+  "Quali negozi propongono {topic}?",
+  "Vorrei confrontare i prezzi per {topic}.",
+  "Ci sono sconti o promozioni su {topic}?",
+  "Qual è il prezzo più conveniente per {topic}?",
+  "Mi cerchi il volantino con {topic}?",
+  "Quali alternative economiche ci sono per {topic}?",
+  "Vorrei acquistare {topic}: dove conviene?",
+  "Controlla disponibilità e prezzo di {topic}.",
+  "Puoi cercare offerte reali relative a {topic}?"
+] as const;
+
 export const ASSIST_ALL_TOPICS = [...ASSIST_TOPICS, ...COMPANY_ISSUE_TOPICS];
 
 export const ASSIST_TRAINING_EXAMPLES = [
   ...ASSIST_TOPICS.flatMap(topic =>
-    (topic.kind === "appointment" ? APPOINTMENT_FRAMES : FRAMES).map((frame, index) => ({
+    (topic.kind === "appointment" ? APPOINTMENT_FRAMES : topic.kind === "offers" ? OFFER_FRAMES : FRAMES).map((frame, index) => ({
       id: topic.id + "-" + String(index + 1).padStart(2, "0"),
       kind: topic.kind,
       topicId: topic.id,
