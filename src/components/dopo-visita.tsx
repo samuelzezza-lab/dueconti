@@ -3,24 +3,28 @@
 import { useEffect, useMemo, useState } from "react";
 import QRCode from "qrcode";
 
-type View = "medico" | "paziente";
-type Item = { id: string; label: string; detail: string };
+type Audience = "professionista" | "cliente";
+type Area = "Banca" | "Sanità" | "Commercialista" | "Azienda" | "Ufficio pubblico" | "Altro";
+type Task = { id: string; text: string };
 
-const initialItems: Item[] = [
-  { id: "documento", label: "Consulta il documento consegnato", detail: "Leggi il documento originale della visita." },
-  { id: "esami", label: "Prepara gli esami richiesti", detail: "Porta con te i referti indicati dal medico." },
-  { id: "controllo", label: "Tieni a portata le indicazioni", detail: "Mostra questa scheda al prossimo appuntamento." },
+const areas: Area[] = ["Banca", "Sanità", "Commercialista", "Azienda", "Ufficio pubblico", "Altro"];
+const starterTasks: Task[] = [
+  { id: "1", text: "Controlla le informazioni nel documento" },
+  { id: "2", text: "Prepara i documenti richiesti" },
+  { id: "3", text: "Rispetta la scadenza indicata dall'ufficio" },
 ];
 
-export default function DopoVisita() {
-  const [view, setView] = useState<View>("medico");
+export default function Pratica() {
+  const [audience, setAudience] = useState<Audience>("professionista");
+  const [area, setArea] = useState<Area>("Banca");
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
-  const [title, setTitle] = useState("Indicazioni dopo la visita");
-  const [summary, setSummary] = useState("Segui le indicazioni riportate nel documento consegnato dal medico. In caso di dubbi, contatta lo studio.");
-  const [items, setItems] = useState<Item[]>(initialItems);
+  const [title, setTitle] = useState("Documenti per la tua pratica");
+  const [summary, setSummary] = useState("Abbiamo organizzato qui il documento e i prossimi passaggi da completare.");
+  const [tasks, setTasks] = useState<Task[]>(starterTasks);
+  const [deadline, setDeadline] = useState("");
   const [qr, setQr] = useState("");
-  const [token, setToken] = useState("");
+  const [reference, setReference] = useState("");
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
@@ -30,101 +34,116 @@ export default function DopoVisita() {
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  const ready = Boolean(file && title.trim() && summary.trim());
-  const completed = useMemo(() => items.filter(x => x.label.trim()).length, [items]);
+  const valid = Boolean(file && title.trim() && summary.trim());
+  const taskCount = useMemo(() => tasks.filter(task => task.text.trim()).length, [tasks]);
 
-  async function createDemo() {
-    if (!ready) return;
-    const id = crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase();
-    setToken(id);
-    // QR contains only a random demo reference, never patient or clinical information.
-    const image = await QRCode.toDataURL("DOPOVISITA-DEMO:" + id, { width: 240, margin: 1, color: { dark: "#123d5b", light: "#ffffff" } });
-    setQr(image);
-    setNotice("Anteprima creata solo in questo browser. Non è un accesso paziente reale.");
+  async function createPreview() {
+    if (!valid) return;
+    const id = crypto.randomUUID().replaceAll("-", "").slice(0, 10).toUpperCase();
+    setReference(id);
+    const data = await QRCode.toDataURL("PRATICA-DEMO:" + id, {
+      width: 220, margin: 1,
+      color: { dark: "#dce9ff", light: "#101a2b" },
+    });
+    setQr(data);
+    setNotice("Anteprima locale generata. Il codice non apre una pratica reale.");
   }
 
-  function clearDraft() {
-    setFile(null); setQr(""); setToken(""); setNotice("");
-    setTitle("Indicazioni dopo la visita");
-    setSummary("Segui le indicazioni riportate nel documento consegnato dal medico. In caso di dubbi, contatta lo studio.");
-    setItems(initialItems);
+  function updateTask(id: string, text: string) {
+    setTasks(current => current.map(task => task.id === id ? { ...task, text } : task));
   }
 
-  function updateItem(id: string, value: string) {
-    setItems(current => current.map(item => item.id === id ? { ...item, label: value } : item));
+  function reset() {
+    setFile(null); setQr(""); setReference(""); setNotice("");
+    setTitle("Documenti per la tua pratica");
+    setSummary("Abbiamo organizzato qui il documento e i prossimi passaggi da completare.");
+    setTasks(starterTasks); setDeadline("");
   }
 
-  return <main className="dv-app">
-    <header className="dv-header">
-      <a className="dv-brand" href="/"><span className="dv-logo">d<span>.</span></span><span><b>dopo visita</b><small>Le indicazioni, sempre con te.</small></span></a>
-      <nav><a href="#come-funziona">Come funziona</a><a href="#sicurezza">Sicurezza</a><a href="#studi">Per gli studi</a></nav>
-      <a className="dv-header-cta" href="#prova">Prova il prototipo <span>↗</span></a>
+  return <main className="pr-app">
+    <header className="pr-header">
+      <a className="pr-brand" href="#" aria-label="Pratica home"><span className="pr-mark">p<span>.</span></span><span><b>pratica</b><small>Documenti chiari. Prossimi passi.</small></span></a>
+      <nav><a href="#funziona">Come funziona</a><a href="#strumento">Lo strumento</a><a href="#sicurezza">Sicurezza</a></nav>
+      <button className="pr-login" onClick={() => document.getElementById("strumento")?.scrollIntoView({ behavior: "smooth" })}>Apri la demo <span>↗</span></button>
     </header>
 
-    <section className="dv-hero">
-      <div className="dv-hero-copy">
-        <span className="dv-kicker"><i/> CONTINUITÀ DOPO LA VISITA</span>
-        <h1>La visita finisce.<br/><em>Le indicazioni restano.</em></h1>
-        <p>Un modo semplice per consegnare al paziente documenti e indicazioni post-visita: il medico usa il telefono, il paziente apre un accesso dedicato.</p>
-        <div className="dv-hero-actions"><a className="dv-primary" href="#prova">Prova il flusso <span>→</span></a><a className="dv-text-link" href="#come-funziona">Scopri come funziona</a></div>
-        <div className="dv-proof"><span>✓ Nessuna app da installare per il paziente</span><span>✓ Pensato per lo smartphone del medico</span></div>
+    <section className="pr-hero">
+      <div className="pr-hero-copy">
+        <div className="pr-eyebrow"><i/> UNA PIATTAFORMA, OGNI SETTORE</div>
+        <h1>Un documento.<br/><em>Tutti i prossimi passi.</em></h1>
+        <p>Pratica trasforma documenti e comunicazioni in una pagina semplice da consultare, con riepiloghi e attività da completare. Per professionisti, uffici e clienti.</p>
+        <div className="pr-actions"><a className="pr-primary" href="#strumento">Prova l'esperienza <span>→</span></a><a className="pr-secondary" href="#funziona">Scopri come funziona</a></div>
+        <div className="pr-trust"><span><b>01</b> Carica o fotografa</span><span><b>02</b> Organizza le informazioni</span><span><b>03</b> Consegna con un QR</span></div>
       </div>
-      <div className="dv-hero-art">
-        <div className="dv-art-glow"/>
-        <div className="dv-phone dv-phone-back"><div className="dv-phone-camera"/><div className="dv-paper"><span>STUDIO MEDICO</span><b>Indicazioni<br/>post-visita</b><i/><i/><i/><i/><small>Documento dimostrativo</small></div></div>
-        <div className="dv-phone dv-phone-front"><div className="dv-phone-notch"/><div className="dv-screen-top"><span>09:41</span><span>•••</span></div><div className="dv-patient-mark">d.</div><small>DOPO LA VISITA</small><h3>Le tue indicazioni</h3><div className="dv-screen-card"><b>Documento</b><span>Apri il foglio consegnato</span></div><div className="dv-screen-card"><b>Prossimi passi</b><span>Le attività concordate con il medico</span></div><div className="dv-screen-check">✓ <span>Accesso protetto</span></div></div>
-        <div className="dv-float-tag"><span>↗</span> Un passaggio semplice</div>
-      </div>
-    </section>
-
-    <section className="dv-strip"><div><b>Per il medico</b><span>Una foto, pochi passaggi, invio guidato.</span></div><div><b>Per il paziente</b><span>Documenti e istruzioni in un unico posto.</span></div><div><b>Per lo studio</b><span>Un servizio leggero, senza nuovo hardware.</span></div></section>
-
-    <section className="dv-how" id="come-funziona">
-      <div className="dv-section-intro"><span className="dv-kicker">UN FLUSSO, DUE ESPERIENZE</span><h2>Dalla scrivania del medico<br/>al telefono del paziente.</h2><p>Il prodotto deve adattarsi al lavoro dello studio, non aggiungere burocrazia.</p></div>
-      <div className="dv-steps">
-        <article><span>01</span><div className="dv-step-icon">▧</div><h3>Il medico fotografa</h3><p>Usa la fotocamera dello smartphone per acquisire il documento o le indicazioni da consegnare.</p></article>
-        <article><span>02</span><div className="dv-step-icon">✓</div><h3>Controlla e conferma</h3><p>Rivede il documento e, se serve, aggiunge una breve lista di attività. Nessuna interpretazione clinica automatica.</p></article>
-        <article><span>03</span><div className="dv-step-icon">⌗</div><h3>Consegna il QR</h3><p>Il paziente riceve un codice per aprire il proprio spazio protetto, senza installare un'app.</p></article>
+      <div className="pr-visual" aria-label="Anteprima illustrativa di una pratica digitale">
+        <div className="pr-orbit pr-orbit-one"/><div className="pr-orbit pr-orbit-two"/>
+        <div className="pr-doc-float"><div className="pr-doc-top"><span>DOCUMENTO</span><span>PDF</span></div><div className="pr-doc-icon">▤</div><b>Richiesta documenti</b><i/><i/><i/><div className="pr-doc-stamp">DA COMPLETARE</div></div>
+        <div className="pr-device"><div className="pr-device-bar"><span>9:41</span><span>•••</span></div><div className="pr-mini-brand">p.</div><small>LA TUA AREA</small><h3>La tua pratica</h3><p>Riepilogo e prossimi passaggi</p><div className="pr-mini-card"><span className="pr-mini-symbol">▤</span><span><b>Documento</b><small>Apri il file condiviso</small></span><strong>↗</strong></div><div className="pr-mini-card"><span className="pr-mini-symbol">✓</span><span><b>Attività</b><small>3 passaggi da completare</small></span><strong>→</strong></div><div className="pr-mini-progress"><span/><span/></div><div className="pr-mini-caption">Tutto in un unico posto.</div></div>
+        <div className="pr-floating-note"><span>✓</span> Un percorso più semplice</div>
       </div>
     </section>
 
-    <section className="dv-demo" id="prova">
-      <div className="dv-demo-heading"><div><span className="dv-kicker">PROTOTIPO INTERATTIVO</span><h2>Prova il flusso di una visita.</h2><p>Carica un documento di prova e guarda come potrebbe apparire la consegna. Usa esclusivamente immagini e dati fittizi.</p></div><span className="dv-demo-badge">AMBIENTE DIMOSTRATIVO</span></div>
-      <div className="dv-workspace">
-        <div className="dv-workspace-top"><div className="dv-tabs"><button className={view === "medico" ? "active" : ""} onClick={() => setView("medico")}>Vista medico</button><button className={view === "paziente" ? "active" : ""} onClick={() => setView("paziente")}>Vista paziente</button></div><span><i/> DATI NON INVIATI</span></div>
-        {view === "medico" ? <div className="dv-doctor-grid">
-          <div className="dv-upload-column">
-            <div className="dv-field-label">1. DOCUMENTO DA CONSEGNARE</div>
-            <label className="dv-upload">
-              {preview ? <img src={preview} alt="Anteprima del documento selezionato"/> : <><span className="dv-upload-icon">＋</span><b>Scatta una foto o scegli un'immagine</b><small>Su smartphone si apre la fotocamera posteriore. Solo immagini, massimo 10 MB.</small></>}
-              <input type="file" accept="image/*" capture="environment" onChange={e => { const next = e.target.files?.[0] ?? null; if (next && next.size > 10 * 1024 * 1024) { setNotice("Il file supera 10 MB. Scegli un'immagine più leggera."); e.target.value = ""; return; } setFile(next); setQr(""); setNotice(""); }}/>
-            </label>
-            {file && <div className="dv-file-row"><span>▧ {file.name}</span><button onClick={() => {setFile(null);setQr("");}}>Rimuovi</button></div>}
-            <div className="dv-field-label dv-field-gap">2. RIEPILOGO PER IL PAZIENTE</div>
-            <label className="dv-input-label">Titolo<input value={title} onChange={e => setTitle(e.target.value)} maxLength={70}/></label>
-            <label className="dv-input-label">Messaggio dello studio<textarea value={summary} onChange={e => setSummary(e.target.value)} rows={3} maxLength={500}/></label>
-          </div>
-          <div className="dv-instructions">
-            <div className="dv-field-label">3. PROMEMORIA FACOLTATIVI</div>
-            <p>Puoi rendere più chiare le indicazioni già concordate con il medico. Non inserire diagnosi o terapie nel prototipo.</p>
-            {items.map((item, index) => <label className="dv-reminder" key={item.id}><span>{index + 1}</span><input value={item.label} onChange={e => updateItem(item.id, e.target.value)} maxLength={90}/></label>)}
-            <div className="dv-demo-callout"><b>Controllo del medico</b><span>Nel prodotto reale, il medico deve approvare ogni informazione prima della consegna. Il sistema non interpreta né modifica le indicazioni cliniche.</span></div>
-            <button className="dv-primary dv-create" disabled={!ready} onClick={createDemo}>Genera anteprima QR <span>→</span></button>
-            {notice && <p className="dv-notice">{notice}</p>}
-            {qr && <div className="dv-qr-result"><img src={qr} alt="QR code dimostrativo"/><div><b>Codice dimostrativo creato</b><span>Riferimento {token}</span><small>Non apre un documento da un altro dispositivo e non deve essere usato con pazienti.</small></div></div>}
-          </div>
-        </div> : <div className="dv-patient-view">
-          <div className="dv-patient-card"><div className="dv-patient-header"><span className="dv-patient-logo">d.</span><span>SPAZIO PAZIENTE · ANTEPRIMA</span><span className="dv-lock">⌑ Protetto</span></div><span className="dv-kicker">DOPO LA VISITA</span><h3>{title || "Le tue indicazioni"}</h3><p>{summary}</p>{preview && <img className="dv-patient-document" src={preview} alt="Documento dimostrativo"/>}<div className="dv-patient-tasks"><b>Le cose da ricordare</b>{items.filter(x => x.label.trim()).map((item,i)=><div key={item.id}><span>{i+1}</span>{item.label}</div>)}</div><small>Questa è soltanto un'anteprima locale: non è un fascicolo sanitario né un servizio di conservazione clinica.</small></div>
-        </div>}
-      </div>
-      <div className="dv-demo-disclaimer"><b>Importante:</b> questo prototipo non carica file su server, non crea account e non consegna documenti reali. Non inserire dati personali, referti, prescrizioni o fotografie di pazienti. QR e schermate sono dimostrativi.
+    <section className="pr-audience">
+      <div><span className="pr-label">PROGETTATO PER PIÙ SETTORI</span><b>Un solo strumento, esigenze diverse.</b></div>
+      <div className="pr-area-list">{areas.map(item => <span key={item}>{item}</span>)}</div>
+    </section>
+
+    <section className="pr-how" id="funziona">
+      <div className="pr-section-head"><div className="pr-eyebrow">DAL DOCUMENTO ALL'AZIONE</div><h2>Meno passaggi persi.<br/><em>Più chiarezza per tutti.</em></h2><p>Chi lavora crea una consegna ordinata. Chi la riceve sa dove trovare il documento e cosa fare dopo.</p></div>
+      <div className="pr-steps">
+        <article><span className="pr-step-number">01 / ACQUISISCI</span><div className="pr-step-icon">↗</div><h3>Fotografa o carica</h3><p>Parti da una foto, un PDF o un documento già pronto. Nessuna procedura complicata.</p></article>
+        <article><span className="pr-step-number">02 / ORGANIZZA</span><div className="pr-step-icon">⌘</div><h3>Riepiloga e verifica</h3><p>Le informazioni diventano un riepilogo leggibile e una lista di passaggi, controllati da chi prepara la pratica.</p></article>
+        <article><span className="pr-step-number">03 / CONDIVIDI</span><div className="pr-step-icon">▦</div><h3>Consegna al cliente</h3><p>Un QR porta alla pagina dedicata, dove consultare documenti, istruzioni e attività.</p></article>
       </div>
     </section>
 
-    <section className="dv-security" id="sicurezza"><div><span className="dv-kicker">PRIVACY PROGETTATA PRIMA DEL CODICE</span><h2>I contenuti clinici<br/><em>non devono essere visibili al gestore.</em></h2><p>La versione reale dovrà cifrare i documenti sul dispositivo prima dell'invio, separare le chiavi dai dati e impedire al gestore della piattaforma di decifrare i contenuti. Anche metadati e accessi richiedono protezione.</p></div><div className="dv-security-list"><article><span>01</span><div><b>Cifratura lato dispositivo</b><p>Il server conserva dati cifrati; le chiavi restano sotto il controllo degli utenti autorizzati.</p></div></article><article><span>02</span><div><b>Accesso verificato</b><p>Il QR identifica una consegna, ma non basta da solo per leggere informazioni sanitarie.</p></div></article><article><span>03</span><div><b>Tracce senza contenuti</b><p>Log tecnici minimizzati, senza registrare diagnosi, testo dei documenti o immagini.</p></div></article><article><span>04</span><div><b>Controllo e revoca</b><p>Il medico può verificare il destinatario, revocare l'accesso e correggere una consegna prima dell'invio.</p></div></article></div></section>
+    <section className="pr-demo" id="strumento">
+      <div className="pr-demo-head"><div><div className="pr-eyebrow">ESPERIENZA INTERATTIVA</div><h2>Entra in Pratica.</h2><p>Prova il flusso con un documento fittizio. Questa demo funziona soltanto nel browser.</p></div><span className="pr-demo-status"><i/> PROTOTIPO LOCALE</span></div>
+      <div className="pr-console">
+        <aside className="pr-sidebar"><div className="pr-side-label">AREA DI LAVORO</div><button className={audience === "professionista" ? "pr-side-active" : ""} onClick={() => setAudience("professionista")}><span>▣</span> Professionista</button><button className={audience === "cliente" ? "pr-side-active" : ""} onClick={() => setAudience("cliente")}><span>◉</span> Cliente</button><div className="pr-side-bottom"><span className="pr-side-avatar">P</span><span><b>Pratica demo</b><small>Ambiente dimostrativo</small></span></div></aside>
+        <div className="pr-main-panel">
+          <div className="pr-panel-top"><div><span>WORKSPACE</span><b>{audience === "professionista" ? "Crea una consegna" : "Anteprima cliente"}</b></div><span className="pr-private"><i/> DATI NON INVIATI</span></div>
+          {audience === "professionista" ? <div className="pr-editor">
+            <div className="pr-editor-main">
+              <div className="pr-field-title"><span>01</span> CONTESTO DELLA PRATICA</div>
+              <label className="pr-form-label">Settore<select value={area} onChange={e => setArea(e.target.value as Area)}>{areas.map(item => <option key={item}>{item}</option>)}</select></label>
+              <div className="pr-field-title pr-space"><span>02</span> DOCUMENTO</div>
+              <label className="pr-file">
+                {preview ? <img src={preview} alt="Anteprima del documento caricato"/> : <><span className="pr-upload-icon">＋</span><b>Carica un documento o scatta una foto</b><small>Immagini e PDF · massimo 10 MB · solo file dimostrativi</small></>}
+                <input type="file" accept="image/*,application/pdf" capture="environment" onChange={e => { const next = e.target.files?.[0] ?? null; if (next && next.size > 10 * 1024 * 1024) { setNotice("Il file supera 10 MB."); e.target.value = ""; return; } setFile(next); setQr(""); setNotice(""); }}/>
+              </label>
+              {file && <div className="pr-file-meta"><span>▤ {file.name}</span><button onClick={() => {setFile(null);setQr("");}}>Rimuovi</button></div>}
+              <div className="pr-field-title pr-space"><span>03</span> INFORMAZIONI PER IL CLIENTE</div>
+              <label className="pr-form-label">Titolo<input value={title} onChange={e => setTitle(e.target.value)} maxLength={80}/></label>
+              <label className="pr-form-label">Riepilogo<textarea value={summary} onChange={e => setSummary(e.target.value)} rows={3} maxLength={600}/></label>
+            </div>
+            <div className="pr-editor-side">
+              <div className="pr-field-title"><span>04</span> PROSSIMI PASSAGGI</div>
+              <p>Inserisci le attività che il cliente deve ricordare. Nel prodotto completo potranno essere suggerite dall'AI e poi verificate.</p>
+              {tasks.map((task, index) => <label className="pr-task-input" key={task.id}><span>{String(index + 1).padStart(2, "0")}</span><input value={task.text} onChange={e => updateTask(task.id, e.target.value)} maxLength={110}/></label>)}
+              <button className="pr-add-task" onClick={() => setTasks(current => [...current, { id: crypto.randomUUID(), text: "" }])}>＋ Aggiungi un passaggio</button>
+              <label className="pr-form-label pr-deadline">Scadenza (facoltativa)<input type="date" value={deadline} onChange={e => setDeadline(e.target.value)}/></label>
+              <div className="pr-review-note"><b>Verifica prima della consegna</b><span>Chi crea la pratica deve controllare e approvare ogni informazione. Nessun invio automatico.</span></div>
+              <button className="pr-primary pr-generate" disabled={!valid} onClick={createPreview}>Genera QR dimostrativo <span>→</span></button>
+              {notice && <p className="pr-notice">{notice}</p>}
+              {qr && <div className="pr-qr-result"><img src={qr} alt="QR code dimostrativo"/><span><b>QR creato</b><small>Riferimento {reference}</small><small>Non apre una pagina da altri dispositivi.</small></span></div>}
+              <button className="pr-reset" onClick={reset}>Azzera la demo</button>
+            </div>
+          </div> : <div className="pr-client-preview">
+            <div className="pr-client-card"><div className="pr-client-top"><span className="pr-mini-brand">p.</span><span>AREA CLIENTE <b>· {area.toUpperCase()}</b></span><span className="pr-secure">◈ DEMO</span></div><div className="pr-eyebrow">LA TUA PRATICA</div><h3>{title || "La tua pratica"}</h3><p>{summary}</p>{preview && <img className="pr-client-file" src={preview} alt="Documento dimostrativo"/>}{file?.type === "application/pdf" && <div className="pr-pdf-placeholder">▤ {file.name} · PDF selezionato</div>}<div className="pr-client-list"><b>Prossimi passaggi</b>{tasks.filter(task => task.text.trim()).map((task, index) => <div key={task.id}><span>{String(index + 1).padStart(2, "0")}</span>{task.text}</div>)}</div>{deadline && <div className="pr-client-deadline">◷ Scadenza indicata: {deadline}</div>}<small>Anteprima locale. Non è una consegna reale e non contiene dati di un cliente.</small></div>
+          </div>}
+        </div>
+      </div>
+      <div className="pr-demo-warning"><b>Solo dimostrazione:</b> i file restano nel browser. Non sono caricati su un server, non viene chiamata l'API Claude e il QR contiene soltanto un riferimento casuale, non un collegamento a documenti reali. Usa esclusivamente dati inventati.</div>
+    </section>
 
-    <section className="dv-pilot" id="studi"><div><span className="dv-kicker">PRIMO PASSO: UNO STUDIO MEDICO</span><h2>Costruiamolo insieme<br/>a chi lo userà davvero.</h2><p>La prima validazione deve avvenire con professionisti disponibili a mettere alla prova il flusso, misurare i tempi e segnalare ogni passaggio inutile.</p></div><div className="dv-pilot-card"><b>Test iniziale consigliato</b><ul><li>1 medico referente</li><li>20–30 consegne simulate</li><li>Misurazione del tempo per invio</li><li>Test di comprensione con pazienti volontari</li><li>Revisione privacy e sicurezza prima dei dati reali</li></ul><span>Prima si valida il flusso. Poi si costruisce l'infrastruttura clinica.</span></div></section>
+    <section className="pr-ai">
+      <div><div className="pr-eyebrow">INTELLIGENZA ARTIFICIALE, CON CONTROLLO</div><h2>Capire un documento<br/><em>è solo l'inizio.</em></h2><p>La direzione del prodotto è aiutare a trasformare contenuti complessi in un riepilogo chiaro, attività e scadenze. L'AI potrà preparare una bozza; il professionista mantiene sempre il controllo prima della condivisione.</p></div>
+      <div className="pr-ai-card"><div className="pr-ai-card-top"><span>PRATICA INTELLIGENTE</span><span>IN PROGETTAZIONE</span></div><div className="pr-ai-file"><span>▤</span><div><b>Documento caricato</b><small>Foto, PDF o scansione</small></div><span className="pr-ai-check">✓</span></div><div className="pr-ai-line"/><div className="pr-ai-output"><span>RIEPILOGO</span><b>Informazioni principali</b><i/><i/><i className="short"/></div><div className="pr-ai-output pr-ai-output-task"><span>AZIONI DA VERIFICARE</span><b>Passaggi suggeriti</b><div>01&nbsp; Attività da completare</div><div>02&nbsp; Documento da preparare</div></div><div className="pr-ai-foot">La bozza non viene condivisa senza approvazione.</div></div>
+    </section>
 
-    <footer className="dv-footer"><a className="dv-brand dv-brand-light" href="#"><span className="dv-logo">d<span>.</span></span><span><b>dopo visita</b><small>Le indicazioni, sempre con te.</small></span></a><div><a href="#come-funziona">Come funziona</a><a href="#sicurezza">Sicurezza</a><a href="#studi">Progetto pilota</a></div><p>Prototipo in fase di validazione. Non sostituisce prescrizioni, cartelle cliniche o indicazioni del professionista sanitario.</p></footer>
+    <section className="pr-security" id="sicurezza"><div><div className="pr-eyebrow">PRIVACY E AFFIDABILITÀ</div><h2>I tuoi documenti<br/><em>meritano attenzione.</em></h2><p>La versione reale dovrà proteggere i documenti in base alla sensibilità dei dati, con accessi verificati, conservazione controllata e cifratura. Le garanzie tecniche e legali saranno definite e verificate prima del lancio.</p></div><div className="pr-security-points"><article><span>01</span><div><b>Accesso riservato</b><p>Un QR non deve essere sufficiente da solo per aprire documenti sensibili.</p></div></article><article><span>02</span><div><b>Controllo del professionista</b><p>Riepiloghi e attività devono essere verificati prima di essere consegnati.</p></div></article><article><span>03</span><div><b>Dati protetti</b><p>Architettura, cifratura, permessi e tempi di conservazione progettati prima dei dati reali.</p></div></article></div></section>
+
+    <footer className="pr-footer"><a className="pr-brand pr-brand-footer" href="#"><span className="pr-mark">p<span>.</span></span><span><b>pratica</b><small>Documenti chiari. Prossimi passi.</small></span></a><div><a href="#funziona">Come funziona</a><a href="#strumento">Prova la demo</a><a href="#sicurezza">Sicurezza</a></div><p>Pratica è un prototipo in fase di progettazione. Non usare documenti reali o dati personali.</p><span className="pr-copyright">© 2026 PRATICA</span></footer>
   </main>;
 }
