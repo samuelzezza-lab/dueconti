@@ -47,7 +47,7 @@ function normalize(value: string) {
 
 export function matchServiceAppointment(message: string) {
   const normalized = normalize(message);
-  if (!ACTION_TERMS.some(term => normalized.includes(normalize(term)))) return null;
+  if (!ACTION_TERMS.some(term => normalized.includes(normalize(term).trim()))) return null;
   let best: { category: ServiceAppointmentCategory; score: number } | null = null;
   for (const category of SERVICE_APPOINTMENT_CATEGORIES) for (const alias of category.aliases) {
     const candidate = normalize(alias);
