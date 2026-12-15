@@ -43,7 +43,7 @@ describe("Editorial guide quality", () => {
   it("publishes a curated set of eight in-depth guides with source links", () => {
     expect(guides).toHaveLength(8);
     for (const guide of guides) {
-      const wordCount = guide.sections.flatMap(section => section.paragraphs).join(" ").split(/\\s+/).length;
+      const wordCount = guide.sections.flatMap(section => section.paragraphs).join(" ").split(/\s+/).length;
       expect(wordCount, guide.slug).toBeGreaterThanOrEqual(500);
       expect(guide.sections.length, guide.slug).toBeGreaterThanOrEqual(5);
       expect(getGuideSources(guide).length, guide.slug).toBeGreaterThanOrEqual(2);
