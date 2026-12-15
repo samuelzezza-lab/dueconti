@@ -37,7 +37,6 @@ function Colosseum(){return <svg className="pd-colosseum" viewBox="0 0 380 250" 
 
 export default function PortaleItaliaApp(){
  const [active,setActive]=useState("Assistente AI");
- const [notice,setNotice]=useState("");
  const start=(prompt:string)=>{setActive("Assistente AI");window.dispatchEvent(new CustomEvent("portale-prompt",{detail:prompt}));document.getElementById("pd-chat")?.scrollIntoView({behavior:"smooth",block:"center"});};
  const nav=["Assistente AI","Le mie pratiche","Documenti","Notifiche","Impostazioni"];
  return <div className="pd-shell">
@@ -60,7 +59,6 @@ export default function PortaleItaliaApp(){
     </section>
     <section className="pd-services" id="pd-services"><h2><span>⚡</span> I nostri servizi principali</h2><div className="pd-service-row">{services.map(s=><button key={s.id} className={"pd-service "+s.color} onClick={()=>start(s.prompt)}><span>{s.icon}</span><b>{s.title}<br/>{s.sub}</b><i>›</i></button>)}</div></section>
     <section className="pd-chat-panel" id="pd-chat"><Rimborso24Assistant/></section>
-    {notice?<p className="pd-notice">{notice}</p>:null}
    </main>
    <aside className="pd-rightbar">
     <section className="pd-progress-card"><h2><i/> Pratica in corso</h2><ol><li className="done"><b>✓</b><span>Analisi documento<strong>Completata</strong></span></li><li className="current"><b>✓</b><span>Verifica errori<strong>In corso...</strong></span></li><li><b>•</b><span>Preparazione reclamo</span></li><li><b>•</b><span>Invio e conferma</span></li></ol><div className="pd-progress"><span/><b>70%</b></div><small>Esempio di avanzamento: non rappresenta una pratica reale.</small></section>
