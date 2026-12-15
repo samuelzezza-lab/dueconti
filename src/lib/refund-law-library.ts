@@ -118,7 +118,7 @@ export const REFUND_LAW_LIBRARY: RefundLawReference[] = [
     authority:"AGCOM",
     legalBasis:"Delibera n. 347/18/CONS e successive modifiche e integrazioni",
     url:"https://www.agcom.it/provvedimenti/delibera-347-18-cons",
-    topics:["telecom-billing","telecom-outage","telecom-switch","public-transport"],
+    topics:["telecom-billing","telecom-outage","telecom-switch"],
     principle:"Contiene il regolamento sugli indennizzi applicabili nelle controversie tra utenti e operatori di comunicazioni elettroniche.",
     caveat:"La fattispecie concreta, la durata, il contratto, gli indennizzi già riconosciuti e le modifiche successive incidono sul calcolo.",
     checkedAt:"2026-12-14"
@@ -189,6 +189,18 @@ export const REFUND_LAW_LIBRARY: RefundLawReference[] = [
     caveat:"Prima di avviare la conciliazione occorre seguire il percorso di reclamo previsto e verificare competenza, documentazione e condizioni di ammissibilità.",
     checkedAt:"2026-12-14"
   },
+,
+  {
+    id:"agcom-postal-indennizzi",
+    title:"Reclami e indennizzi per servizi postali e corrieri",
+    authority:"AGCOM",
+    legalBasis:"Delibere AGCOM 184/13/CONS e 323/23/CONS; disciplina vigente sui servizi postali",
+    url:"https://www.agcom.it/competenze/servizi-postali/vigilanza-e-tutela-degli-utenti-nel-settore-postale/controversie-tra-utenti-ed-operatori",
+    topics:["postal","courier-lost","courier-damage","courier-delay","courier-delivered","courier-pickup","courier-refund"],
+    principle:"Per i disservizi postali, inclusi quelli dei corrieri quando operano come fornitori di servizi postali, occorre prima presentare reclamo all'operatore. Se la risposta non è soddisfacente o manca nei termini, sono previste procedure di conciliazione e successiva definizione della controversia; il regolamento AGCOM prevede specifici indennizzi nei casi applicabili.",
+    caveat:"Non esiste un rimborso automatico uguale per ogni pacco perso o in ritardo. Verificare il prodotto acquistato, la Carta dei servizi, le condizioni contrattuali, la prova del contenuto e del valore, la responsabilità e le esclusioni. L'indennizzo AGCOM non coincide con il risarcimento integrale del danno.",
+    checkedAt:"2026-12-15"
+  }
 ];
 
 export function getRefundLawReferences(topicId?: string | null) {
