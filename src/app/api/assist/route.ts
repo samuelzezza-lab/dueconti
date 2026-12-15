@@ -5,6 +5,8 @@ import { answerFor, classify } from "../../../lib/assist-rules";
 import { matchAssistTopic } from "../../../lib/assist-intents";
 import { matchServiceAppointment } from "../../../lib/service-appointment-intents";
 import { getServicePreparation } from "../../../lib/service-preparation";
+import { getServiceKnowledge } from "../../../lib/service-knowledge";
+import { getServiceActionPlan } from "../../../lib/service-action-plans";
 import { getRefundLawReferences } from "../../../lib/refund-law-library";
 import { getCompanyPolicyReferences } from "../../../lib/company-policy-library";
 
@@ -237,6 +239,8 @@ export async function POST(request: Request) {
         kind: "appointment",
         recognizedTopic: { id: "post-office", label: "Appuntamento presso Poste Italiane", provider: "Poste Italiane", providerId: "poste-italiane", sector: "servizi postali" },
         preparation: getServicePreparation("post-office", "general", "Poste Italiane"),
+        serviceKnowledge: getServiceKnowledge(message, null, "post-office"),
+        actionPlan: getServiceActionPlan(message, null, "post-office"),
         legalReferences: [],
         companyPolicyReferences: [],
         results: [{ title: "Poste Italiane — Cerca ufficio e prenota", url: "https://www.poste.it/uffici-postali/", snippet: "Cerca un Ufficio Postale, scegli il servizio e prenota un appuntamento allo sportello o con un consulente. Le date e gli orari vengono mostrati dal sistema ufficiale.", official: true, accessLabel: "Prenotazione ufficiale Poste Italiane" }],
@@ -248,7 +252,13 @@ export async function POST(request: Request) {
     }
     const legalReferences = kind === "refund" ? getRefundLawReferences(legalTopicId) : [];
     const companyPolicyReferences = kind === "refund" ? getCompanyPolicyReferences(matchedTopic?.providerId) : [];
+    const serviceKnowledge = getServiceKnowledge(message, legalTopicId, serviceAppointment?.id);
+    const actionPlan = getServiceActionPlan(message, legalTopicId, serviceAppointment?.id);
     const legalContext = [
+      "SETTORE RICONOSCIUTO: " + serviceKnowledge.label,
+      ...serviceKnowledge.principles.map(x => "Principio: " + x),
+      ...serviceKnowledge.workflow.map((x,i) => "Procedura " + (i+1) + ": " + x),
+      ...serviceKnowledge.sources.map(ref => [ref.title, ref.basis, ref.applies, "Limiti: " + ref.limitation, ref.url].join(" | ")),
       ...legalReferences.map(ref => [ref.title, ref.legalBasis, ref.principle, "Limiti: " + ref.caveat, ref.url].join(" | ")),
       ...companyPolicyReferences.map(ref => ["Condizioni aziendali " + ref.company, ref.title, ref.scope, "Limiti: " + ref.caveat, ref.url].join(" | "))
     ].join("\n");
@@ -257,8 +267,6 @@ export async function POST(request: Request) {
         ? "Ho riconosciuto la richiesta: " + serviceAppointment.label + ". Se si tratta di una prestazione tramite Servizio Sanitario Nazionale, a Torino il riferimento è il CUP regionale del Piemonte (CUP Piemonte): puoi consultare l’offerta e verificare il percorso di prenotazione. Alcune operazioni richiedono ricetta elettronica e autenticazione SPID/CIE. Per una visita privata, invece, il canale può essere quello diretto della struttura. Non mostro date o orari finché non sono verificati nel sistema ufficiale."
         : "Ho riconosciuto il servizio richiesto: " + serviceAppointment.label + ". Sto cercando il canale ufficiale nella località indicata. Le disponibilità e l’eventuale prenotazione saranno considerate confermate soltanto se mostrate dal sistema del fornitore."
       : answerFor(message, kind);
-    const needsAI = kind === "general" || (kind === "refund" && answer.startsWith("Posso aiutarti"));
-    const aiAnswerPromise = needsAI ? answerWithWorkersAI(message, legalContext) : Promise.resolve(null);
     let results: Result[] = [];
     let searchNote = "";
     try {
@@ -268,9 +276,10 @@ export async function POST(request: Request) {
       searchNote = "Il motore di ricerca pubblico non è raggiungibile in questo momento. Puoi riprovare tra poco.";
     }
     const appointmentContext = serviceAppointment ? ["Categoria riconosciuta: " + serviceAppointment.label, "Preparazione orientativa: " + JSON.stringify(getServicePreparation(serviceAppointment.id, serviceAppointment.group, serviceAppointment.label)), "Risultati ufficiali trovati: " + JSON.stringify(results.filter(item => item.official).map(item => ({ title: item.title, url: item.url, snippet: item.snippet })))].join("\n") : "";
-    const aiAnswer = kind === "appointment" ? await answerWithWorkersAI(message, appointmentContext) : await aiAnswerPromise;
+    const verifiedContext = [legalContext, "RISPOSTA BASE DA MANTENERE SE CORRETTA: " + answer, appointmentContext, "RISULTATI UFFICIALI: " + JSON.stringify(results.filter(item => item.official).map(item => ({title:item.title,url:item.url,snippet:item.snippet})))].filter(Boolean).join("\n");
+    const aiAnswer = await answerWithWorkersAI(message, verifiedContext);
     if (aiAnswer) answer = aiAnswer;
-    return NextResponse.json({ answer, kind, recognizedTopic: serviceAppointment ? { id: serviceAppointment.id, label: serviceAppointment.label, provider: null, providerId: null, sector: serviceAppointment.group } : matchedTopic ? { id: matchedTopic.id, label: matchedTopic.label, provider: matchedTopic.provider ?? null, providerId: matchedTopic.providerId ?? null, sector: matchedTopic.sector ?? null } : null, preparation: serviceAppointment ? getServicePreparation(serviceAppointment.id, serviceAppointment.group, serviceAppointment.label) : null, legalReferences, companyPolicyReferences, results, aiUsed: Boolean(aiAnswer), searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ answer, kind, recognizedTopic: serviceAppointment ? { id: serviceAppointment.id, label: serviceAppointment.label, provider: null, providerId: null, sector: serviceAppointment.group } : matchedTopic ? { id: matchedTopic.id, label: matchedTopic.label, provider: matchedTopic.provider ?? null, providerId: matchedTopic.providerId ?? null, sector: matchedTopic.sector ?? null } : null, preparation: serviceAppointment ? getServicePreparation(serviceAppointment.id, serviceAppointment.group, serviceAppointment.label) : null, serviceKnowledge, actionPlan, legalReferences, companyPolicyReferences, results, aiUsed: Boolean(aiAnswer), searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Non riesco a elaborare la richiesta. Riprova tra poco." }, { status: 500 });
   }
