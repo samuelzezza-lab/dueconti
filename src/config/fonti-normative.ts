@@ -11,6 +11,7 @@ export const FONTI_NORMATIVE_WATCH = [
 { id:"PNGLA_2026_2028", ente:"Ministero della Salute — PNGLA 2026–2028", url:"https://www.salute.gov.it/new/it/tema/liste-di-attesa/piano-nazionale-governo-liste-di-attesa/", ambito:"classi di priorità, CUP, tempi massimi e percorsi di tutela" },
 { id:"ARERA_TIQV_2026", ente:"ARERA — TIQV 2026", url:"https://www.arera.it/fileadmin/allegati/docs/25/399-2025-R-com.pdf", ambito:"reclami energia, rettifiche e indennizzi automatici" },
 { id:"ARERA_399_2025", ente:"ARERA — Delibera 399/2025/R/com", url:"https://www.arera.it/atti-e-provvedimenti/dettaglio/25/399-25", ambito:"aggiornamento qualità servizi vendita luce e gas dal 2026" },
+{ id:"ARERA_TIQV_2027", ente:"ARERA — Delibera 213/2026/R/com", url:"https://www.arera.it/atti-e-provvedimenti/dettaglio/26/213-26", ambito:"nuovo TIQV approvato nel 2026, efficace dal 1 gennaio 2027" },
 { id:"IVASS_AAS_2026", ente:"IVASS — Arbitro Assicurativo", url:"https://www.ivass.it/consumatori/aas/index.html", ambito:"reclami e ricorsi assicurativi dal 15 gennaio 2026" },
 { id:"AGCOM_POSTALE", ente:"AGCOM — controversie servizi postali", url:"https://www.agcom.it/competenze/servizi-postali/vigilanza-e-tutela-degli-utenti-nel-settore-postale/controversie-tra-utenti-ed-operatori", ambito:"reclami, conciliazione e indennizzi postali" },
 { id:"PSD2_NORMATTIVA", ente:"Normattiva — servizi di pagamento", url:"https://www.normattiva.it/eli/id/2010/02/13/010G0027/CONSOLIDATED", ambito:"operazioni di pagamento non autorizzate o inesatte" },
