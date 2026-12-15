@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Rimborso24Assistant from "@/components/rimborso24-assistant";
 
 const services = [
@@ -44,7 +44,7 @@ function AgendaPanel({kind}:{kind:"citizen"|"business"}){
  const [ready,setReady]=useState(false);
  useEffect(()=>{try{const raw=window.localStorage.getItem(key);if(raw){const parsed=JSON.parse(raw);if(Array.isArray(parsed))setItems(parsed.filter(x=>x&&typeof x.title==="string"&&typeof x.date==="string"));}}catch{}setReady(true);},[key]);
  useEffect(()=>{if(ready)window.localStorage.setItem(key,JSON.stringify(items));},[items,key,ready]);
- function add(e:React.FormEvent){e.preventDefault();if(!title.trim()||!date)return;setItems(old=>[...old,{id:crypto.randomUUID(),title:title.trim(),date,done:false}].sort((a,b)=>a.date.localeCompare(b.date)));setTitle("");setDate("");}
+ function add(e:FormEvent){e.preventDefault();if(!title.trim()||!date)return;setItems(old=>[...old,{id:crypto.randomUUID(),title:title.trim(),date,done:false}].sort((a,b)=>a.date.localeCompare(b.date)));setTitle("");setDate("");}
  function toggle(id:string){setItems(old=>old.map(x=>x.id===id?{...x,done:!x.done}:x));}
  function remove(id:string){setItems(old=>old.filter(x=>x.id!==id));}
  function exportCalendar(){if(!items.length)return;const stamp=(d:string)=>d.replace(/[-:]/g,"")+"T090000";const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Portale Italia//Agenda//IT","CALSCALE:GREGORIAN",...items.filter(x=>!x.done).flatMap(x=>["BEGIN:VEVENT","UID:"+x.id+"@prezzospesa.it","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,""),"DTSTART:"+stamp(x.date),"DTEND:"+stamp(x.date).replace("T090000","T093000"),"SUMMARY:"+x.title.replace(/[\\,;]/g,"\\$&"),"END:VEVENT"]),"END:VCALENDAR"];const blob=new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="agenda-portale-italia.ics";a.click();URL.revokeObjectURL(url);}
@@ -82,9 +82,7 @@ function ServiceWorkspace({kind}:{kind:"citizen"|"business"}){
  </main>;
 }
 export default function PortaleItaliaApp({mode="choice"}:{mode?:"choice"|"citizen"|"business"}){
- const [active,setActive]=useState("Assistente AI");
  if(mode==="citizen"||mode==="business")return <ServiceWorkspace kind={mode}/>;
- if(mode==="business")return null;
  return <main className="pd-choice-page">
   <header className="pd-choice-header"><a className="pd-brand" href="/"><span className="pd-logo"><BrandMark/></span><span><b>Portale Italia</b><small>Il tuo assistente digitale per l'Italia</small></span></a></header>
   <section className="pd-choice-content"><span className="pd-choice-kicker">BENVENUTO SU PORTALE ITALIA</span><h1>Come vuoi utilizzare il portale?</h1><p>Scegli il tuo profilo per entrare nell'area dedicata.</p>
