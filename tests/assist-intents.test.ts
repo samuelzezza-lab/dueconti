@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ASSIST_ALL_TOPICS, ASSIST_TRAINING_EXAMPLES, ASSIST_TOPICS, matchAssistTopic } from "../src/lib/assist-intents";
 import { COMPANY_ISSUE_TOPICS, COMPANY_TOPIC_COUNT, PROVIDER_DIRECTORY } from "../src/lib/company-intents";
-import { classify } from "../src/lib/assist-rules";
+import { classify, isPosteAppointmentRequest } from "../src/lib/assist-rules";
 import { getRefundLawReferences } from "../src/lib/refund-law-library";
 
 describe("Portale Italia intent catalog", () => {
@@ -24,6 +24,14 @@ describe("Portale Italia intent catalog", () => {
       expect(getRefundLawReferences(topic).some(item => item.id === "agcom-postal-indennizzi"), topic).toBe(true);
     }
     expect(getRefundLawReferences("public-transport").some(item => item.id === "telecom-indemnities")).toBe(false);
+  });
+
+  it("routes Poste appointment requests to the postal appointment flow, not the regional health CUP", () => {
+    expect(isPosteAppointmentRequest("visita alle poste a Torino")).toBe(true);
+    expect(isPosteAppointmentRequest("devo prenotare un appuntamento allo sportello di Poste Italiane")).toBe(true);
+    expect(isPosteAppointmentRequest("rimborso per pacco perso spedito con Poste Italiane")).toBe(false);
+    expect(isPosteAppointmentRequest("visita dermatologica a Torino")).toBe(false);
+    expect(classify("visita alle poste a Torino")).toBe("appointment");
   });
 
   it("maps each generic topic to its expected high-level intent", () => {
