@@ -1,6 +1,6 @@
-import FinancePlatform from "@/components/finance-platform";
-import "./finance-platform.css";
+import DopoVisita from "@/components/dopo-visita";
+import "./dopo-visita.css";
 
 export default function HomePage() {
-  return <FinancePlatform />;
+  return <DopoVisita />;
 }
