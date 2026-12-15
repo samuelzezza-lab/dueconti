@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ASSIST_ALL_TOPICS, ASSIST_TRAINING_EXAMPLES, ASSIST_TOPICS, matchAssistTopic } from "../src/lib/assist-intents";
 import { COMPANY_ISSUE_TOPICS, COMPANY_TOPIC_COUNT, PROVIDER_DIRECTORY } from "../src/lib/company-intents";
-import { classify, isPosteAppointmentRequest } from "../src/lib/assist-rules";
+import { classify } from "../src/lib/assist-rules";
+import { SERVICE_APPOINTMENT_CATEGORIES, SERVICE_APPOINTMENT_EXAMPLES, matchServiceAppointment } from "../src/lib/service-appointment-intents";
 import { getRefundLawReferences } from "../src/lib/refund-law-library";
 
 describe("Portale Italia intent catalog", () => {
@@ -26,12 +27,25 @@ describe("Portale Italia intent catalog", () => {
     expect(getRefundLawReferences("public-transport").some(item => item.id === "telecom-indemnities")).toBe(false);
   });
 
-  it("routes Poste appointment requests to the postal appointment flow, not the regional health CUP", () => {
-    expect(isPosteAppointmentRequest("visita alle poste a Torino")).toBe(true);
-    expect(isPosteAppointmentRequest("devo prenotare un appuntamento allo sportello di Poste Italiane")).toBe(true);
-    expect(isPosteAppointmentRequest("rimborso per pacco perso spedito con Poste Italiane")).toBe(false);
-    expect(isPosteAppointmentRequest("visita dermatologica a Torino")).toBe(false);
+  it("recognizes more than 300 appointment examples across public and private services", () => {
+    expect(SERVICE_APPOINTMENT_CATEGORIES.length).toBeGreaterThanOrEqual(30);
+    expect(SERVICE_APPOINTMENT_EXAMPLES.length).toBeGreaterThanOrEqual(300);
+    expect(new Set(SERVICE_APPOINTMENT_EXAMPLES.map(item => item.text)).size).toBe(SERVICE_APPOINTMENT_EXAMPLES.length);
+    for (const example of SERVICE_APPOINTMENT_EXAMPLES) {
+      expect(matchServiceAppointment(example.text)?.id, example.text).toBe(example.categoryId);
+      expect(classify(example.text), example.text).toBe("appointment");
+    }
+  });
+
+  it("routes Poste, banks and veterinarians to the right appointment category, not the CUP", () => {
+    expect(matchServiceAppointment("visita alle poste a Torino")?.id).toBe("post-office");
+    expect(matchServiceAppointment("appuntamento in banca Intesa a Torino")?.id).toBe("bank");
+    expect(matchServiceAppointment("devo prenotare una visita dal veterinario a Torino")?.id).toBe("veterinary");
+    expect(matchServiceAppointment("rimborso per pacco perso spedito con Poste Italiane")).toBeNull();
+    expect(matchServiceAppointment("visita dermatologica a Torino")?.group).toBe("health");
     expect(classify("visita alle poste a Torino")).toBe("appointment");
+    expect(classify("appuntamento in banca a Torino")).toBe("appointment");
+    expect(classify("prenotare veterinario a Torino")).toBe("appointment");
   });
 
   it("maps each generic topic to its expected high-level intent", () => {
