@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { bestEffortRateLimit } from "../../../lib/rate-limit";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { answerFor, classify } from "../../../lib/assist-rules";
+import { answerFor, classify, isPosteAppointmentRequest } from "../../../lib/assist-rules";
 import { matchAssistTopic } from "../../../lib/assist-intents";
 import { getRefundLawReferences } from "../../../lib/refund-law-library";
 import { getCompanyPolicyReferences } from "../../../lib/company-policy-library";
@@ -216,6 +216,20 @@ export async function POST(request: Request) {
     const matchedTopic = matchAssistTopic(message);
     const kind = matchedTopic?.kind ?? classify(message);
     const legalTopicId = matchedTopic?.id?.split(":").pop() ?? matchedTopic?.id;
+    if (kind === "appointment" && isPosteAppointmentRequest(message)) {
+      return NextResponse.json({
+        answer: "Per prenotare un appuntamento o un turno alle Poste, usa il servizio ufficiale “Cerca ufficio e prenota”. Puoi scegliere l’Ufficio Postale, il servizio e tra le date e gli orari effettivamente disponibili. Poste indica anche la prenotazione tramite App Poste Italiane o al numero 06 4526 4526, attivo 24 ore su 24 e 7 giorni su 7. Non posso vedere o confermare da qui gli slot del tuo account: la scelta e la conferma restano sul portale ufficiale.",
+        kind: "appointment",
+        recognizedTopic: { id: "poste-appointment", label: "Appuntamento presso Poste Italiane", provider: "Poste Italiane", providerId: "poste-italiane", sector: "servizi postali" },
+        legalReferences: [],
+        companyPolicyReferences: [],
+        results: [{ title: "Poste Italiane — Cerca ufficio e prenota", url: "https://www.poste.it/uffici-postali/", snippet: "Cerca un Ufficio Postale, scegli il servizio e prenota un appuntamento allo sportello o con un consulente. Le date e gli orari vengono mostrati dal sistema ufficiale.", official: true, accessLabel: "Prenotazione ufficiale Poste Italiane" }],
+        aiUsed: false,
+        searchNote: "",
+        checkedAt: new Date().toISOString(),
+        limitations: "Le disponibilità effettive sono visibili e confermabili soltanto nel sistema ufficiale Poste Italiane."
+      }, { headers: { "Cache-Control": "no-store" } });
+    }
     const legalReferences = kind === "refund" ? getRefundLawReferences(legalTopicId) : [];
     const companyPolicyReferences = kind === "refund" ? getCompanyPolicyReferences(matchedTopic?.providerId) : [];
     const legalContext = [
