@@ -21,7 +21,7 @@ Deno.serve(async req=>{
  catch{return reply({error:"Richiesta non valida."},400);}
  const connectorKey=String(body.connector_key??"").trim(),category=String(body.category??"");
  if(!/^[a-z0-9][a-z0-9_-]{1,99}$/.test(connectorKey)||!["STANDARD","HEALTH"].includes(category))return reply({error:"Connettore o categoria non validi."},400);
- const {data:connector,error:connectorError}=await db.from("booking_connector_registry").select("connector_key,category,enabled,approval_status,adapter_kind").eq("connector_key",connectorKey).maybeSingle();
+ const {data:connector,error:connectorError}=await db.from("booking_connector_registry").select("connector_key,category,enabled,approval_status,adapter_kind,allowed_fields,required_fields").eq("connector_key",connectorKey).maybeSingle();
  if(connectorError)return reply({error:"Impossibile verificare il connettore."},503);
  if(!connector||!connector.enabled||connector.approval_status!=="approved")return reply({error:"Per questo servizio non è ancora disponibile un connettore di prenotazione autorizzato. Non abbiamo acquisito né conservato i dati inseriti."},409);
  if(connector.category!==category)return reply({error:"La categoria non corrisponde al connettore."},400);
@@ -30,11 +30,13 @@ Deno.serve(async req=>{
  if(category==="HEALTH"&&!healthConsent)return reply({error:"Per questa procedura è richiesto un consenso esplicito valido al trattamento dei dati sanitari."},400);
  if(category==="STANDARD"&&healthConsent)return reply({error:"Consenso sanitario non pertinente."},400);
  const p=body.personal_data&&typeof body.personal_data==="object"&&!Array.isArray(body.personal_data)?body.personal_data as Record<string,unknown>:{};
- const personal={first_name:String(p.first_name??"").trim(),last_name:String(p.last_name??"").trim(),email:String(p.email??"").trim(),phone:String(p.phone??"").trim(),tax_code:String(p.tax_code??"").trim().toUpperCase()};
- if(!personal.first_name||!personal.last_name||personal.first_name.length>80||personal.last_name.length>80)return reply({error:"Nome e cognome sono obbligatori."},400);
- if(personal.email&&!validEmail(personal.email))return reply({error:"Indirizzo email non valido."},400);
- if(personal.phone.length>32||personal.tax_code.length>16)return reply({error:"Controlla telefono o codice fiscale."},400);
- if(Object.values(personal).every(v=>!v))return reply({error:"Inserisci i dati richiesti dal connettore."},400);
+ const allowedFields=Array.isArray(connector.allowed_fields)?connector.allowed_fields.filter((x:unknown)=>["first_name","last_name","email","phone","tax_code"].includes(String(x))):[];
+ const requiredFields=Array.isArray(connector.required_fields)?connector.required_fields.map(String):[];
+ const personal:Record<string,string>={};
+ for(const field of allowedFields){const value=String(p[field]??"").trim();if(value)personal[field]=field==="tax_code"?value.toUpperCase():value;}
+ if(requiredFields.some((field:string)=>!personal[field]))return reply({error:"Mancano alcuni dati richiesti da questo ente."},400);
+ if(personal.first_name&&personal.first_name.length>80||personal.last_name&&personal.last_name.length>80||personal.email&& !validEmail(personal.email)||personal.phone&&personal.phone.length>32||personal.tax_code&&personal.tax_code.length>16)return reply({error:"Controlla i dati inseriti."},400);
+ if(!Object.keys(personal).length)return reply({error:"Il connettore non richiede dati personali oppure non è configurato correttamente."},400);
  const ip=(req.headers.get("cf-connecting-ip")??req.headers.get("x-forwarded-for")?.split(",")[0]??"unknown").slice(0,100);
  const policyVersion=String(body.policy_version??"").slice(0,40);
  const mandateText=String(body.mandate_text??"").slice(0,2000);
