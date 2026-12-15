@@ -88,11 +88,26 @@ const FRAMES = [
   "Vorrei capire se posso ottenere un risarcimento per {topic}."
 ] as const;
 
+const APPOINTMENT_FRAMES = [
+  "Come posso prenotare {topic}?",
+  "Vorrei fissare un appuntamento per {topic}.",
+  "Qual è il sito ufficiale per prenotare {topic}?",
+  "Come posso spostare un appuntamento relativo a {topic}?",
+  "Ci sono disponibilità per {topic}?",
+  "Vorrei sapere come accedere al servizio {topic}.",
+  "Devo prenotare una visita o un servizio: {topic}.",
+  "Come posso contattare la struttura per {topic}?",
+  "Quali documenti servono per prenotare {topic}?",
+  "Vorrei cancellare o modificare la prenotazione per {topic}.",
+  "Quali sono gli orari e i canali per {topic}?",
+  "Mi aiuti a trovare il canale ufficiale per {topic}?"
+] as const;
+
 export const ASSIST_ALL_TOPICS = [...ASSIST_TOPICS, ...COMPANY_ISSUE_TOPICS];
 
 export const ASSIST_TRAINING_EXAMPLES = [
   ...ASSIST_TOPICS.flatMap(topic =>
-    FRAMES.map((frame, index) => ({
+    (topic.kind === "appointment" ? APPOINTMENT_FRAMES : FRAMES).map((frame, index) => ({
       id: topic.id + "-" + String(index + 1).padStart(2, "0"),
       kind: topic.kind,
       topicId: topic.id,
