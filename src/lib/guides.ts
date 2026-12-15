@@ -1,853 +1,210 @@
-export type Guide = { slug:string; title:string; category:string; excerpt:string; paragraphs:string[] };
-export const guides:Guide[] = [
-  {
-    "slug": "fare-un-budget-mensile",
-    "title": "Come creare un budget mensile realistico",
-    "category": "Organizzazione",
-    "excerpt": "Un budget utile non deve prevedere ogni centesimo: deve aiutarti a capire dove vanno i soldi e quali spese puoi sostenere.",
-    "paragraphs": [
-      "Parti dalle entrate nette che puoi considerare affidabili. Segna poi le spese fisse, come affitto, abbonamenti, trasporti e utenze. Non dimenticare le spese periodiche: assicurazione, tasse universitarie, manutenzione e regali non arrivano ogni mese, ma vanno comunque previste. Dividi il loro importo annuale per dodici e crea una piccola quota mensile.",
-      "Per le spese variabili usa gli estratti conto o gli scontrini degli ultimi due o tre mesi. Una media è spesso più realistica di una cifra scelta a sensazione. Lascia una voce per imprevisti e aggiorna il piano quando cambiano entrate o abitudini. Il budget non serve a punirti: serve a rendere visibili le scelte e a evitare che una spesa dimenticata comprometta il resto del mese.",
-      "Un controllo utile consiste nel confrontare il piano con quanto è successo davvero alla fine del mese. Se una categoria supera spesso la cifra prevista, non significa necessariamente che tu abbia sbagliato: forse la stima iniziale era troppo bassa o sono cambiate le condizioni. Aggiorna il budget usando i dati reali e conserva una piccola flessibilità per i mesi diversi dal solito."
-    ]
-  },
-  {
-    "slug": "spesa-settimanale",
-    "title": "Come organizzare la spesa settimanale senza sprechi",
-    "category": "Spesa",
-    "excerpt": "Una lista ragionata riduce acquisti dimenticati, doppioni e prodotti che finiscono nella pattumiera.",
-    "paragraphs": [
-      "Prima di scrivere la lista, controlla frigorifero, freezer e dispensa. Annota gli alimenti da consumare prima e costruisci intorno a quelli alcuni pasti semplici. Poi aggiungi gli ingredienti mancanti, distinguendo ciò che serve davvero da ciò che sarebbe soltanto comodo avere. Pianificare non significa preparare un menu rigido: puoi lasciare uno o due pasti flessibili per gli imprevisti.",
-      "Raggruppa gli articoli per reparto e indica quantità approssimative. Se compri prodotti freschi, considera quante persone mangeranno a casa e in quali giorni. Una confezione grande non è automaticamente conveniente se una parte verrà buttata. Dopo la spesa conserva gli alimenti correttamente e porta avanti quelli con scadenza più vicina. Alla settimana successiva, usa ciò che hai imparato per correggere quantità e lista.",
-      "Per rendere il metodo più semplice, scegli un giorno fisso della settimana per controllare la lista e un momento al mese per rivedere la spesa complessiva. Non è necessario registrare ogni dettaglio immediatamente se questo rende il processo pesante: puoi raccogliere gli scontrini e inserirli in un momento dedicato. L'importante è non perdere le informazioni essenziali."
-    ]
-  },
-  {
-    "slug": "prezzo-al-chilo",
-    "title": "Prezzo al chilo e al litro: come confrontare davvero i prodotti",
-    "category": "Prezzi",
-    "excerpt": "Il prezzo della confezione può ingannare. Il prezzo unitario permette di confrontare formati diversi.",
-    "paragraphs": [
-      "Per confrontare due confezioni non basta guardare il prezzo stampato più grande. Occorre capire quanto costa una quantità uguale di prodotto: normalmente un chilogrammo per gli alimenti solidi e un litro per i liquidi. Se una confezione costa 2,40 euro e contiene 600 grammi, il prezzo equivalente è 4 euro al chilogrammo. Una confezione più grande può quindi costare di più alla cassa ma meno per unità.",
-      "Controlla sempre che i prodotti siano davvero confrontabili: marca, qualità, varietà, percentuale di ingrediente e caratteristiche possono essere diverse. Per prodotti venduti a pezzo, come alcune verdure o articoli per la casa, il prezzo al chilo potrebbe non essere disponibile o significativo. Se il peso sgocciolato è quello che userai, verifica quale quantità viene indicata per il confronto. Quando il dato manca, è meglio dichiararlo invece di inventare una comparazione.",
-      "Quando il confronto riguarda più punti vendita, annota anche la data e il formato preciso. I prezzi possono cambiare da un giorno all'altro e una confezione può essere sostituita da una versione con quantità diversa. Se il dato non è aggiornato, non usarlo come promessa di prezzo: verifica sempre il cartellino o il catalogo del negozio prima di decidere."
-    ]
-  },
-  {
-    "slug": "offerte-volantino",
-    "title": "Come leggere un volantino del supermercato",
-    "category": "Prezzi",
-    "excerpt": "Un'offerta è utile solo se riguarda un prodotto che useresti e se il prezzo finale è davvero vantaggioso.",
-    "paragraphs": [
-      "Leggi il volantino partendo dai prodotti che acquisti abitualmente, non dalle immagini più grandi. Verifica il periodo di validità, il punto vendita, eventuali limiti di pezzi e le condizioni della promozione. Alcuni sconti richiedono una carta fedeltà, l'acquisto di più unità o una spesa minima: il prezzo pubblicizzato potrebbe non essere accessibile a tutti nelle stesse condizioni.",
-      "Confronta il prezzo promozionale con il prezzo unitario e con quello che paghi normalmente. Non acquistare quantità extra soltanto perché l'etichetta mostra una percentuale di sconto. Se il prodotto è deperibile, considera quanto riuscirai realmente a consumare. Conserva una nota dei prezzi abituali per riconoscere le promozioni interessanti. Un volantino è uno strumento informativo, non una lista della spesa da seguire obbligatoriamente.",
-      "Prima di considerare conveniente una promozione, calcola il prezzo effettivo alle condizioni che puoi davvero utilizzare. Se serve una tessera, controlla se è gratuita e quali dati richiede; se lo sconto parte dall'acquisto di più pezzi, verifica il costo totale e chiediti se userai tutta la quantità. Annota anche il periodo di validità: un prezzo promozionale non è un prezzo permanente."
-    ]
-  },
-  {
-    "slug": "lista-della-spesa",
-    "title": "La lista della spesa: un metodo semplice che funziona",
-    "category": "Spesa",
-    "excerpt": "Una lista breve, aggiornata e condivisa aiuta a fare acquisti più consapevoli.",
-    "paragraphs": [
-      "Tieni una lista unica in un posto accessibile a chi vive in casa. Quando un prodotto finisce, aggiungilo subito invece di affidarti alla memoria. Prima di uscire, controlla le quantità e cancella ciò che non serve più. Una lista condivisa evita che due persone comprino lo stesso articolo e permette di coordinare gli acquisti senza decine di messaggi.",
-      "Puoi organizzare gli elementi per reparto oppure per priorità. Segna separatamente i prodotti indispensabili e quelli facoltativi: se il budget è limitato, sarà più facile decidere cosa rimandare. Per i prodotti acquistati spesso, annota formato e quantità abituali. Dopo qualche settimana la lista diventa anche uno storico delle necessità della casa. Non serve un sistema complicato: la regolarità conta più delle funzioni avanzate.",
-      "Una buona organizzazione tiene conto anche dei limiti pratici: spazio in frigorifero, freezer disponibile, orari di lavoro e tempo per cucinare. Un piano troppo ambizioso rischia di saltare dopo pochi giorni. Meglio preparare meno pasti in anticipo e ripetere una routine sostenibile che acquistare ingredienti per ricette che non verranno realizzate."
-    ]
-  },
-  {
-    "slug": "spese-coinquilini",
-    "title": "Come dividere le spese tra coinquilini in modo trasparente",
-    "category": "Casa condivisa",
-    "excerpt": "Le discussioni sui soldi spesso nascono da accordi poco chiari, non soltanto dagli importi.",
-    "paragraphs": [
-      "Prima di iniziare, decidete quali costi sono comuni: affitto, utenze, internet, prodotti per la pulizia e alimenti condivisi possono avere regole diverse. Stabilite se dividere tutto in parti uguali oppure in base all'utilizzo o alla stanza. Scrivete l'accordo in modo comprensibile e concordate come gestire chi entra o lascia la casa durante il mese.",
-      "Registrate ogni movimento con data, descrizione, importo e persona che ha pagato. Per le spese non condivise, come un alimento personale, evitate di inserirle nel conto comune. Controllate periodicamente i saldi e registrate i rimborsi quando avvengono, così non vengono confusi con nuovi acquisti. Una password condivisa può rendere semplice l'accesso a uno spazio comune, ma deve essere gestita con attenzione e non riutilizzata per altri servizi.",
-      "Se il costo di un servizio o di un prodotto cambia, conserva il documento che spiega la variazione. Una bolletta, un contratto o una ricevuta permettono di verificare periodo, quantità e condizioni applicate. Le informazioni trovate in una pagina generica possono essere utili per orientarsi, ma il documento relativo alla tua fornitura resta il riferimento per il caso concreto."
-    ]
-  },
-  {
-    "slug": "ripartire-bollette",
-    "title": "Come ripartire le bollette tra coinquilini",
-    "category": "Casa condivisa",
-    "excerpt": "Non tutte le bollette si dividono necessariamente nello stesso modo: l'accordo deve essere deciso prima.",
-    "paragraphs": [
-      "Per prima cosa distinguete i costi fissi da quelli legati ai consumi. Se tutti hanno condizioni simili, una divisione in parti uguali può essere semplice. Se una persona è assente per un periodo lungo, oppure alcune stanze hanno servizi o consumi differenti, il gruppo può concordare un criterio diverso. L'importante è non cambiare metodo a posteriori soltanto perché il risultato non piace.",
-      "Conservate la bolletta originale e registrate importo, periodo di riferimento e data di pagamento. Se il documento comprende più servizi, potete separarli per capire meglio da dove nasce il totale. Prima di saldare, verificate che nessuna fattura sia stata inserita due volte. In caso di dubbi sulle tariffe o sui consumi, consultate il documento del fornitore e le informazioni ufficiali dell'autorità competente, senza basarvi su stime non verificate.",
-      "Quando una persona lascia la casa, aggiornate subito l'elenco dei partecipanti e stabilite come chiudere il saldo fino a quella data. Non cancellate movimenti necessari a ricostruire i pagamenti già avvenuti. È utile concordare anche chi conserva le ricevute e per quanto tempo, limitando l'accesso alle persone che hanno ancora una ragione concreta per consultarle."
-    ]
-  },
-  {
-    "slug": "fondo-imprevisti",
-    "title": "Fondo imprevisti: come iniziare anche con poco",
-    "category": "Organizzazione",
-    "excerpt": "Un piccolo margine disponibile può evitare di ricorrere subito a debiti quando arriva una spesa inattesa.",
-    "paragraphs": [
-      "Il fondo imprevisti è una somma separata dal denaro destinato alle spese ordinarie. Non deve essere costruito tutto in una volta: puoi iniziare con un obiettivo ridotto e versare una cifra sostenibile a ogni entrata. La regolarità è più importante dell'importo iniziale. Prima di fissare un obiettivo, osserva quali spese inattese sono più probabili nella tua situazione: salute, trasporti, casa o strumenti di studio.",
-      "Tieni il fondo distinto dal conto usato per la spesa quotidiana, in modo da non confonderlo con denaro già impegnato. Usalo per necessità reali e ricostituiscilo gradualmente dopo un prelievo. Non considerarlo un investimento né cercare rendimenti elevati a scapito della disponibilità. Se hai debiti costosi o entrate instabili, valuta con attenzione le priorità e chiedi supporto qualificato quando la situazione diventa difficile da gestire.",
-      "Per rendere il fondo concreto, scegli una regola sostenibile: trasferire una piccola quota dopo ogni entrata oppure accantonare una cifra fissa a inizio mese. Se un mese non riesci a versare quanto previsto, non compensare con debiti o tagli alle spese essenziali. Riduci temporaneamente l'obiettivo e riprendi quando il bilancio lo consente. Tieni il fondo separato dal denaro destinato alle spese correnti e annota quando lo utilizzi, così sai quanto resta davvero disponibile."
-    ]
-  },
-  {
-    "slug": "spese-fisse-variabili",
-    "title": "Spese fisse e variabili: come distinguerle",
-    "category": "Organizzazione",
-    "excerpt": "Separare le spese per comportamento rende più facile prevedere il mese e trovare margini di risparmio.",
-    "paragraphs": [
-      "Le spese fisse sono quelle che tendono a ripetersi con importo simile: affitto, rata, abbonamento o alcune tariffe. Le variabili cambiano in base all'uso e alle abitudini, come alimentari, trasporti, uscite e consumi domestici. La distinzione non è assoluta: una bolletta può avere una quota fissa e una parte variabile, mentre una spesa annuale è periodica anche se non mensile.",
-      "Per costruire un quadro realistico, registra ogni voce con frequenza e importo medio. Le spese annuali vanno trasformate in una quota mensile, così non sembrano arrivare dal nulla. Dopo aver osservato i dati, individua le voci su cui puoi intervenire senza compromettere bisogni essenziali. Non confondere una spesa variabile con una spesa inutile: alimentazione, salute e mobilità possono cambiare ogni mese ma restano necessarie.",
-      "Per capire se una spesa è davvero fissa, controlla frequenza, importo e possibilità di variazione. L'affitto può essere stabile per contratto, mentre una bolletta può avere una quota fissa e una variabile. Gli abbonamenti possono cambiare prezzo al rinnovo. Nel budget indica quindi non solo la cifra, ma anche la data di addebito e la condizione che potrebbe modificarla."
-    ]
-  },
-  {
-    "slug": "costo-piatto",
-    "title": "Come calcolare il costo reale di un piatto",
-    "category": "Cucina",
-    "excerpt": "Il costo di una ricetta dipende dalle quantità utilizzate, non dal prezzo dell'intera confezione acquistata.",
-    "paragraphs": [
-      "Per calcolare il costo di un piatto, annota gli ingredienti e la quantità effettivamente impiegata. Se usi 150 grammi di un prodotto venduto a 2 euro per 500 grammi, il costo della porzione utilizzata è 0,60 euro. Ripeti il calcolo per ogni ingrediente e somma i risultati. Se un ingrediente è già presente in dispensa, non è gratuito: ha comunque un costo di acquisto, anche se non devi comprarlo oggi.",
-      "Per confrontare ricette diverse, considera lo stesso numero di porzioni e includi ingredienti spesso dimenticati, come olio, spezie, condimenti e guarnizioni. Puoi indicare il costo energetico della cottura come stima separata, se hai dati affidabili su consumo e tariffa. Evita precisioni apparenti quando non conosci quantità o prezzi: segnala le stime e aggiornale quando trovi informazioni migliori. Il risultato è un supporto alla pianificazione, non un preventivo esatto.",
-      "Per una ricetta con più porzioni, somma il costo delle quantità effettivamente utilizzate e dividi per il numero di porzioni ottenute. Distingui il costo degli ingredienti dal costo dell'energia per la cottura: quest'ultimo dipende dall'apparecchio, dalla potenza, dalla durata e dalla tariffa applicata. Se non conosci i consumi reali, presentalo come stima separata e non come importo certo."
-    ]
-  },
-  {
-    "slug": "conservare-alimenti",
-    "title": "Come conservare meglio gli alimenti in frigorifero",
-    "category": "Cucina",
-    "excerpt": "Una conservazione corretta aiuta a mantenere qualità e sicurezza e a ridurre gli sprechi domestici.",
-    "paragraphs": [
-      "Controlla la temperatura del frigorifero e segui le indicazioni riportate sulle confezioni. Riponi gli alimenti in contenitori puliti e chiusi, separando quelli crudi da quelli pronti al consumo. Evita di sovraccaricare i ripiani, perché l'aria deve poter circolare. Dopo aver cucinato, non lasciare a lungo gli alimenti a temperatura ambiente: porzionali e riponili in frigorifero secondo le indicazioni delle autorità sanitarie.",
-      "Organizza i prodotti in modo da vedere quelli da consumare prima. La regola pratica è mettere davanti gli alimenti più vicini alla data indicata e dietro quelli appena acquistati. Non affidarti soltanto all'odore o all'aspetto per decidere se un alimento è sicuro: alcune contaminazioni non sono visibili. In caso di dubbi, consulta le indicazioni ufficiali sulla conservazione e rispetta le istruzioni specifiche per ciascun prodotto.",
-      "Se il frigorifero è molto pieno, l'aria fredda può circolare con più difficoltà. Separa gli alimenti crudi da quelli pronti al consumo, usando contenitori chiusi e puliti. Suddividi le preparazioni in porzioni più piccole per favorire un raffreddamento rapido. Segui sempre le istruzioni riportate sulla confezione e le indicazioni sanitarie aggiornate per tempi e temperature."
-    ]
-  },
-  {
-    "slug": "scadenza-tmc",
-    "title": "Differenza tra data di scadenza e termine minimo di conservazione",
-    "category": "Cucina",
-    "excerpt": "Le diciture sulle confezioni hanno significati diversi e vanno interpretate correttamente.",
-    "paragraphs": [
-      "La dicitura «da consumarsi entro» indica una data di scadenza legata alla sicurezza dell'alimento: dopo quella data il prodotto non dovrebbe essere consumato. «Da consumarsi preferibilmente entro» riguarda invece il termine minimo di conservazione e segnala fino a quando il prodotto mantiene al meglio le sue caratteristiche, se conservato correttamente. Le due indicazioni non sono intercambiabili.",
-      "Leggi sempre le istruzioni di conservazione e verifica se la confezione è integra. Dopo l'apertura possono valere tempi diversi, indicati con formule come «consumare entro…». Non usare il termine minimo come autorizzazione automatica a consumare qualunque prodotto oltre la data: valuta confezione, conservazione e indicazioni specifiche. Per alimenti a rischio o quando non sei sicuro, scegli la prudenza e consulta le informazioni delle autorità sanitarie.",
-      "Per applicare correttamente le diciture, leggi insieme la data e le istruzioni di conservazione. La data di scadenza riguarda la sicurezza e non va superata; il termine minimo di conservazione riguarda invece la qualità del prodotto nelle condizioni indicate. Dopo l'apertura possono comparire istruzioni specifiche, come il numero di giorni entro cui consumare l'alimento. Non usare l'aspetto o l'odore come unico criterio di sicurezza."
-    ]
-  },
-  {
-    "slug": "meal-prep",
-    "title": "Meal prep: preparare i pasti in anticipo senza complicarsi",
-    "category": "Cucina",
-    "excerpt": "Preparare alcune basi in anticipo può far risparmiare tempo, ma deve rispettare le corrette regole di conservazione.",
-    "paragraphs": [
-      "Il meal prep non richiede di cucinare sette menu completi in una giornata. Puoi iniziare preparando due basi versatili, come cereali e verdure cotte, e una fonte proteica da combinare in modi diversi. Scegli ricette che condividono ingredienti per ridurre gli acquisti e varia condimenti e contorni per non mangiare sempre lo stesso piatto.",
-      "Dividi subito le preparazioni in contenitori puliti e porzioni adatte. Raffredda e conserva gli alimenti secondo le indicazioni ufficiali, rispettando tempi e temperature. Se non consumerai una porzione in tempi adeguati, valuta il congelamento quando l'alimento lo consente. Etichetta i contenitori con data e contenuto. Pianifica anche un pasto libero per imprevisti: il metodo deve adattarsi alla vita reale, non diventare un obbligo difficile da mantenere."
-    ]
-  },
-  {
-    "slug": "spesa-studenti",
-    "title": "Come gestire la spesa da studente fuori sede",
-    "category": "Studenti",
-    "excerpt": "Un budget limitato richiede pianificazione, ma non deve trasformare l'alimentazione in una gara al prezzo più basso.",
-    "paragraphs": [
-      "Prima di fare acquisti, definisci quanto puoi destinare alla spesa dopo aver considerato affitto, trasporti, tasse e altre necessità. Costruisci una lista di alimenti versatili, adatti a più ricette e conservabili correttamente. Legumi, cereali, verdure di stagione e ingredienti base possono aiutare a preparare pasti diversi, ma le scelte devono rispettare esigenze personali e indicazioni sanitarie.",
-      "Confronta il prezzo al chilo, controlla le offerte e valuta i mercati o i negozi della zona. Non comprare grandi formati se non hai spazio o se rischi di non consumarli. Se condividi la cucina, chiarisci quali prodotti sono comuni e quali personali. Quando il budget non basta per un'alimentazione adeguata, informati sui servizi di diritto allo studio, mense universitarie e sostegni disponibili presso il tuo ateneo o il Comune."
-    ]
-  },
-  {
-    "slug": "risparmiare-energia-casa",
-    "title": "Piccole abitudini per ridurre i consumi energetici in casa",
-    "category": "Casa",
-    "excerpt": "Il risparmio energetico parte dalla comprensione dei consumi e da comportamenti sostenibili nel tempo.",
-    "paragraphs": [
-      "Controlla prima quali apparecchi incidono maggiormente sui consumi e leggi le informazioni disponibili in bolletta. Evita di lasciare dispositivi inutilmente accesi, usa i programmi efficienti quando sono adatti e mantieni gli elettrodomestici in buone condizioni. Per il riscaldamento e il raffrescamento, segui le indicazioni tecniche e normative applicabili alla tua abitazione: temperature estreme non sono una strategia di risparmio sostenibile.",
-      "Non tutte le case hanno lo stesso isolamento, impianto o contratto. Per questo una regola generica non può promettere una percentuale di risparmio valida per tutti. Confronta i consumi nel tempo tenendo conto della stagione e del numero di persone presenti. Per informazioni su efficienza, incentivi e comportamenti consigliati, consulta le fonti istituzionali come ENEA e ARERA. Prima di acquistare un nuovo apparecchio, considera costo iniziale, durata e consumi dichiarati."
-    ]
-  },
-  {
-    "slug": "leggere-bolletta-luce",
-    "title": "Come leggere una bolletta della luce",
-    "category": "Casa",
-    "excerpt": "Capire le voci della bolletta aiuta a distinguere consumi, quote fisse, imposte e condizioni contrattuali.",
-    "paragraphs": [
-      "Inizia dalla sintesi: periodo fatturato, consumi, importo totale, scadenza e modalità di pagamento. Poi controlla le sezioni che descrivono i consumi effettivi e stimati, le quote fisse e quelle legate all'energia. La bolletta può includere componenti regolate, imposte e servizi ulteriori: non attribuire tutto il totale al prezzo dell'energia consumata.",
-      "Confronta periodi omogenei e considera eventuali cambiamenti di abitudini o stagionalità. Se trovi una lettura stimata, verifica quando è previsto l'aggiornamento e come comunicare l'autolettura, se il contratto lo consente. Per interpretare le voci e conoscere i diritti del cliente, usa le guide ufficiali di ARERA e i documenti del tuo fornitore. In caso di importi anomali, chiedi una spiegazione scritta prima di concludere che vi sia un errore."
-    ]
-  },
-  {
-    "slug": "spesa-online-sicura",
-    "title": "Come fare la spesa online in modo consapevole",
-    "category": "Spesa",
-    "excerpt": "La comodità della consegna va valutata insieme a costi, sostituzioni, disponibilità e condizioni del servizio.",
-    "paragraphs": [
-      "Prima di confermare l'ordine, controlla il negozio che prepara la spesa, la fascia di consegna, il costo del servizio e l'eventuale importo minimo. Verifica come vengono gestiti i prodotti mancanti e se puoi scegliere alternative. Il prezzo mostrato nel catalogo può differire da quello applicato al prodotto pesato, perciò leggi le condizioni per frutta, verdura, carne e altri articoli venduti a peso.",
-      "Confronta il totale finale, non soltanto il prezzo di pochi prodotti in evidenza. Controlla quantità, formati e date di consegna. Conserva la conferma dell'ordine e la ricevuta, utili in caso di contestazioni. Acquista da operatori identificabili e presta attenzione a richieste di pagamento insolite o link ricevuti da mittenti non verificati. La spesa online è utile quando riduce tempi e costi complessivi, non quando rende più difficile capire quanto stai pagando."
-    ]
-  },
-  {
-    "slug": "etichette-alimentari",
-    "title": "Come leggere le etichette alimentari",
-    "category": "Cucina",
-    "excerpt": "L'etichetta offre informazioni su ingredienti, allergeni, quantità e caratteristiche del prodotto.",
-    "paragraphs": [
-      "Controlla la denominazione dell'alimento, l'elenco degli ingredienti, la quantità netta e le informazioni nutrizionali. Gli ingredienti sono generalmente indicati in ordine decrescente di peso al momento dell'impiego. Evidenziazioni e diciture in confezione possono attirare l'attenzione, ma non sostituiscono la lettura completa. Se hai allergie o intolleranze, verifica sempre la presenza degli allergeni e le avvertenze relative alle contaminazioni crociate.",
-      "La tabella nutrizionale riporta valori riferiti a 100 grammi o 100 millilitri e, talvolta, alla porzione. Per confrontare prodotti diversi, usa la stessa base di riferimento e considera la quantità che consumi davvero. Le indicazioni come «fonte di» o «a ridotto contenuto» sono disciplinate da regole specifiche: non dedurre benefici generali da una sola frase promozionale. Per dubbi, consulta le fonti istituzionali e il testo normativo europeo."
-    ]
-  },
-  {
-    "slug": "spesa-stagionale",
-    "title": "Perché scegliere frutta e verdura di stagione",
-    "category": "Cucina",
-    "excerpt": "Seguire la stagionalità può favorire varietà, disponibilità e pianificazione dei pasti.",
-    "paragraphs": [
-      "La disponibilità di frutta e verdura cambia durante l'anno e dipende anche da clima, provenienza e tecniche di coltivazione. Scegliere prodotti di stagione nella propria area può offrire più varietà e, in alcuni periodi, prezzi interessanti. Non esiste però un calendario identico per tutta Italia: regioni, condizioni meteorologiche e filiere modificano la disponibilità.",
-      "Usa un calendario stagionale come orientamento, poi controlla origine e prezzo nel punto vendita. Alterna prodotti freschi, surgelati e conservati in modo da mantenere varietà anche quando un alimento non è disponibile. Non considerare automaticamente locale un prodotto soltanto perché è di stagione. Leggi le indicazioni di provenienza quando presenti e conserva correttamente gli acquisti per evitare sprechi. La stagionalità è un criterio utile, ma non l'unico elemento da considerare."
-    ]
-  },
-  {
-    "slug": "ridurre-sprechi",
-    "title": "Come ridurre gli sprechi alimentari in casa",
-    "category": "Cucina",
-    "excerpt": "Gli sprechi si riducono soprattutto con acquisti proporzionati, conservazione corretta e uso creativo degli avanzi.",
-    "paragraphs": [
-      "Tieni traccia di ciò che butti per capire se il problema nasce da quantità eccessive, acquisti impulsivi o conservazione sbagliata. Pianifica i pasti partendo dagli alimenti già presenti e compra prodotti freschi in quantità compatibili con il consumo previsto. Se una confezione è grande, valuta se puoi porzionare e congelare parte del contenuto seguendo le indicazioni di sicurezza.",
-      "Gli avanzi possono diventare ingredienti di nuove preparazioni, purché siano stati raffreddati e conservati correttamente. Distingui sempre la data di scadenza dal termine minimo di conservazione e non assaggiare un alimento per verificarne la sicurezza. Organizza frigorifero e dispensa con il metodo «prima entra, prima si usa». Piccole verifiche prima della spesa e una lista condivisa possono ridurre doppioni e dimenticanze senza richiedere grandi cambiamenti."
-    ]
-  },
-  {
-    "slug": "confrontare-supermercati",
-    "title": "Come confrontare supermercati diversi senza farsi ingannare",
-    "category": "Prezzi",
-    "excerpt": "Il punto vendita più conveniente dipende dal carrello reale, dalla distanza e dai prodotti effettivamente disponibili.",
-    "paragraphs": [
-      "Per confrontare due supermercati, usa un paniere di prodotti che acquisti davvero. Specifica marca o caratteristiche quando sono importanti e confronta formati equivalenti. Se un prodotto manca, non sostituirlo automaticamente con uno di categoria diversa: segnalalo come non disponibile o scegli un'alternativa dichiarata. Un totale costruito con prodotti non equivalenti può dare un risultato apparentemente preciso ma poco utile.",
-      "Aggiungi al confronto il costo e il tempo per raggiungere il negozio. Una differenza di pochi centesimi può non compensare un viaggio più lungo, soprattutto se devi acquistare pochi articoli. Controlla la data dei prezzi e se derivano da un'offerta temporanea o da un prezzo standard. Un confronto trasparente deve indicare fonti, data di aggiornamento e limiti dei dati, evitando di presentare stime come prezzi verificati."
-    ]
-  },
-  {
-    "slug": "carta-fedelta",
-    "title": "Carte fedeltà e sconti: cosa controllare prima di aderire",
-    "category": "Prezzi",
-    "excerpt": "Le carte fedeltà possono offrire vantaggi, ma è utile conoscere condizioni e trattamento dei dati.",
-    "paragraphs": [
-      "Prima di aderire, leggi il regolamento e verifica quali sconti sono riservati ai titolari, se ci sono costi e quali dati vengono richiesti. Alcune promozioni si applicano soltanto a prodotti selezionati o dopo il raggiungimento di determinate soglie. Confronta il prezzo con quello disponibile senza carta e valuta se acquisteresti comunque quel prodotto.",
-      "Le informazioni personali raccolte possono essere usate secondo le finalità descritte nell'informativa privacy. Controlla le preferenze di marketing e le modalità per esercitare i tuoi diritti. Non condividere codici o account personali in modo indiscriminato. Una carta è utile se riduce davvero il costo dei prodotti che utilizzi; non dovrebbe spingerti a spendere di più per raggiungere un premio o ottenere uno sconto su acquisti non necessari."
-    ]
-  },
-  {
-    "slug": "budget-coppia",
-    "title": "Come organizzare il budget di coppia",
-    "category": "Organizzazione",
-    "excerpt": "Un bilancio condiviso funziona quando entrambi conoscono le regole e mantengono autonomia sulle spese personali.",
-    "paragraphs": [
-      "Decidete quali spese sono comuni e quali restano individuali. Potete contribuire in parti uguali oppure in proporzione alle entrate, se questa soluzione rispecchia gli accordi e la situazione di entrambi. Non esiste una formula universale: la cosa importante è che il criterio sia comprensibile, sostenibile e concordato senza pressioni.",
-      "Programmate un momento periodico per controllare le spese, non una discussione ogni volta che avviene un acquisto. Tenete conto delle spese annuali, degli obiettivi comuni e di un margine per imprevisti. Lasciate spazio a una quota personale che ciascuno possa gestire liberamente, secondo gli accordi. Se emergono difficoltà economiche o conflitti persistenti, può essere utile cercare un supporto indipendente e qualificato."
-    ]
-  },
-  {
-    "slug": "abbonamenti-dimenticati",
-    "title": "Come trovare e gestire gli abbonamenti dimenticati",
-    "category": "Organizzazione",
-    "excerpt": "Piccoli addebiti ricorrenti possono sommarsi e ridurre il budget senza essere notati.",
-    "paragraphs": [
-      "Controlla gli estratti conto degli ultimi mesi e cerca pagamenti che si ripetono con cadenza mensile o annuale. Per ogni abbonamento annota servizio, importo, data di rinnovo e metodo di pagamento. Verifica anche gli account delle piattaforme digitali e gli acquisti effettuati tramite app store, perché non tutti gli addebiti hanno lo stesso nome dell'applicazione.",
-      "Prima di disdire, leggi le condizioni e verifica se il servizio è condiviso con altre persone o se comporta la perdita di dati. Imposta un promemoria prima del rinnovo quando è previsto un periodo di prova o una tariffa promozionale. Non comunicare password o codici di verifica a chi promette cancellazioni rapide. Usa i canali ufficiali del fornitore e conserva la conferma della disdetta."
-    ]
-  },
-  {
-    "slug": "acquisti-impulsivi",
-    "title": "Come riconoscere e limitare gli acquisti impulsivi",
-    "category": "Organizzazione",
-    "excerpt": "Una pausa prima dell'acquisto può aiutare a distinguere un bisogno reale da una decisione dettata dal momento.",
-    "paragraphs": [
-      "Prima di acquistare, chiediti a cosa servirà il prodotto, quando lo userai e se ne possiedi già uno simile. Per gli acquisti non urgenti, puoi introdurre una regola di attesa di un giorno o più, in base all'importo. Rimuovere i dati di pagamento salvati o disattivare notifiche promozionali può ridurre le occasioni di acquisto automatico.",
-      "Non tutte le spese non pianificate sono sbagliate: la flessibilità fa parte di un budget realistico. L'obiettivo è rendere consapevole la scelta, non eliminare ogni piacere. Se gli acquisti diventano incontrollabili o causano debiti e sofferenza, parlarne con una persona di fiducia o con un servizio di supporto può essere un passo importante. Evita soluzioni miracolose e strumenti finanziari che promettono di risolvere rapidamente il problema."
-    ]
-  },
-  {
-    "slug": "prezzi-e-inflazione",
-    "title": "Come capire l'aumento dei prezzi nel tempo",
-    "category": "Prezzi",
-    "excerpt": "Confrontare prezzi di periodi diversi richiede attenzione a quantità, qualità e variazioni del prodotto.",
-    "paragraphs": [
-      "Quando un prodotto costa di più rispetto a qualche mese fa, controlla che confezione e caratteristiche siano rimaste uguali. A volte cambia il prezzo, altre volte cambia la quantità contenuta. Per confrontare correttamente, calcola il prezzo per unità di misura e annota la data. Un singolo prodotto non descrive l'andamento generale del costo della vita.",
-      "L'inflazione misura la variazione nel tempo di un insieme di prezzi secondo un metodo statistico, non l'aumento identico di ogni bene. Per dati nazionali e spiegazioni metodologiche consulta le pubblicazioni ISTAT. Le tue spese personali possono crescere più o meno dell'indice medio, perché dipendono dal paniere che acquisti, dalla zona e dalle abitudini. Evita quindi di usare una sola osservazione per trarre conclusioni generali."
-    ]
-  },
-  {
-    "slug": "diritti-consumatore",
-    "title": "Dove informarsi sui diritti dei consumatori",
-    "category": "Guide pratiche",
-    "excerpt": "Quando un acquisto presenta un problema, è importante conservare prove e rivolgersi ai canali corretti.",
-    "paragraphs": [
-      "Conserva scontrino, fattura, conferma dell'ordine, condizioni contrattuali e comunicazioni con il venditore. Descrivi il problema in modo preciso, indicando data, prodotto e soluzione richiesta. Per gli acquisti di beni da professionisti si applicano le tutele previste dal Codice del consumo, ma termini e rimedi dipendono dal caso concreto.",
-      "Consulta le informazioni pubblicate dal Ministero delle Imprese e del Made in Italy e dalle autorità competenti. Per controversie transfrontaliere nell'Unione europea possono essere utili i centri europei dei consumatori. Diffida di intermediari che chiedono pagamenti anticipati senza spiegare il servizio. Questa guida offre indicazioni generali e non sostituisce una valutazione legale della singola situazione."
-    ]
-  },
-  {
-    "slug": "utenze-confronto",
-    "title": "Come confrontare le offerte di luce e gas",
-    "category": "Casa",
-    "excerpt": "Il prezzo pubblicizzato non basta: bisogna leggere durata, quote fisse, consumi e condizioni del contratto.",
-    "paragraphs": [
-      "Per confrontare le offerte, raccogli una bolletta recente e individua consumi annui, potenza o caratteristiche della fornitura e codice identificativo richiesto dagli strumenti ufficiali. Valuta sia la componente legata ai consumi sia le quote fisse. Controlla durata delle condizioni economiche, eventuali servizi aggiuntivi, modalità di rinnovo e canali di assistenza.",
-      "Usa il Portale Offerte e le risorse ARERA per confronti coerenti con il tuo profilo. Non scegliere sulla base di una sola cifra in evidenza: il costo effettivo dipende da consumi, zona e condizioni contrattuali. Leggi il contratto prima di accettare e conserva la documentazione. Se ricevi una proposta telefonica, chiedi informazioni scritte e non comunicare dati sensibili se non hai verificato l'identità dell'operatore."
-    ]
-  },
-  {
-    "slug": "traslochi-fuorisede",
-    "title": "Checklist per organizzare un trasloco da fuori sede",
-    "category": "Studenti",
-    "excerpt": "Un trasloco ordinato parte dalle scadenze, dai documenti e da una lista delle cose davvero necessarie.",
-    "paragraphs": [
-      "Prima di spostarti, verifica contratto, deposito cauzionale, inventario e modalità di consegna delle chiavi. Concorda per iscritto eventuali danni già presenti e fotografa lo stato dei locali. Pianifica trasporto, scatole e utenze con anticipo, distinguendo ciò che devi portare da ciò che puoi acquistare dopo aver visto la casa.",
-      "Prepara una cartella con contratto, documenti, contatti del proprietario e ricevute dei pagamenti. Controlla le procedure per residenza o domicilio, raccolta rifiuti e servizi locali, consultando il Comune competente. Per gli acquisti iniziali, confronta le necessità con il budget e chiedi ai coinquilini cosa è già disponibile. Evita di comprare duplicati di utensili o piccoli elettrodomestici prima di aver definito gli spazi comuni."
-    ]
-  },
-  {
-    "slug": "pulizie-casa-condivisa",
-    "title": "Come organizzare le pulizie in una casa condivisa",
-    "category": "Casa condivisa",
-    "excerpt": "Un calendario semplice e responsabilità chiare evitano che il lavoro domestico ricada sempre sulle stesse persone.",
-    "paragraphs": [
-      "Dividete le attività in base alla frequenza: alcune, come lavare i piatti o pulire il piano cucina, richiedono attenzione quotidiana; altre possono essere programmate ogni settimana o mese. Assegnate responsabilità chiare e ruotate i compiti meno graditi. Stabilite uno standard minimo condiviso, così «pulito» non significa qualcosa di diverso per ogni coinquilino.",
-      "Tenete in casa i prodotti necessari e concordate come dividere il costo. Segnalate subito quando un'attività non può essere svolta, invece di lasciare accumulare il problema. Un calendario visibile può aiutare, ma deve restare flessibile in caso di esami, lavoro o assenze. L'obiettivo non è controllare gli altri: è distribuire il lavoro in modo equo e mantenere gli ambienti utilizzabili da tutti."
-    ]
-  },
-  {
-    "slug": "privacy-spese-condivise",
-    "title": "Privacy e password negli spazi condivisi",
-    "category": "Casa condivisa",
-    "excerpt": "Una password comune è pratica, ma va progettata in modo da proteggere le informazioni di chi partecipa.",
-    "paragraphs": [
-      "Scegliete una password lunga e non usata su email, social o servizi bancari. Condividetela soltanto con le persone che devono accedere e cambiatela quando qualcuno lascia la casa o il gruppo non è più attivo. Evitate di scriverla in chat pubbliche o di inserirla in documenti accessibili a chiunque. Se il servizio consente sessioni individuali, ogni accesso dovrebbe poter essere revocato senza esporre gli altri dati.",
-      "Le spese condivise possono contenere nomi, abitudini, luoghi e informazioni personali. Registrate soltanto i dati necessari e chiarite chi può vedere, modificare o cancellare i movimenti. Una password non sostituisce le misure tecniche lato server: i dati devono essere verificati e protetti anche nel database. Non caricate documenti che contengono informazioni non necessarie e consultate l'informativa privacy del servizio prima di usarlo."
-    ]
-  },
-  {
-    "slug": "come-leggere-scontrino",
-    "title": "Come controllare uno scontrino dopo la spesa",
-    "category": "Spesa",
-    "excerpt": "Un controllo rapido dello scontrino aiuta a individuare errori di prezzo, quantità o promozioni non applicate.",
-    "paragraphs": [
-      "Controlla data, punto vendita, prodotti e quantità prima di allontanarti, quando possibile. Confronta le voci con il carrello e verifica se gli sconti pubblicizzati risultano applicati. Alcuni articoli pesati possono avere descrizioni abbreviate o codici: in caso di dubbio chiedi chiarimenti al personale e conserva lo scontrino.",
-      "Se trovi una differenza, indica la riga interessata e mostra il prezzo esposto o la promozione, se disponibile. Le regole e le procedure di rimborso possono dipendere dal caso e dalle condizioni del venditore. Una fotografia dello scontrino può essere utile per la contabilità domestica, ma fai attenzione a codici, dati e informazioni che non desideri condividere. Controlla sempre i dati estratti automaticamente da una foto: il riconoscimento OCR può confondere cifre e descrizioni."
-    ]
-  },
-  {
-    "slug": "spesa-per-famiglie",
-    "title": "Organizzare la spesa per una famiglia",
-    "category": "Spesa",
-    "excerpt": "Il metodo migliore dipende da numero di persone, orari, preferenze e spazio disponibile per conservare gli alimenti.",
-    "paragraphs": [
-      "Parti da un piano flessibile dei pasti e da una lista che tenga conto di colazioni, pranzi, cene e merende. Considera le esigenze specifiche dei componenti della famiglia e non sostituire indicazioni mediche o nutrizionali personalizzate con consigli generici. Controlla ciò che è già presente in dispensa e scegli quantità realistiche in base ai consumi effettivi.",
-      "Puoi dividere gli acquisti tra una spesa principale e piccoli rifornimenti di prodotti freschi, se il tempo e la distanza lo permettono. Confronta il costo unitario, ma considera anche qualità, praticità e sprechi. Coinvolgere i membri della famiglia nella lista aiuta a ricordare necessità e preferenze. Dopo alcune settimane, osserva quali prodotti restano inutilizzati e correggi il piano: il risparmio più concreto spesso nasce da acquisti più aderenti alle abitudini reali."
-    ]
-  },
-  {
-    "slug": "metodo-prezzi-trasparenti",
-    "title": "Come valutare la qualità di un confronto prezzi online",
-    "category": "Guide pratiche",
-    "excerpt": "Un confronto affidabile deve spiegare da dove arrivano i dati, quando sono stati aggiornati e cosa non è stato possibile verificare.",
-    "paragraphs": [
-      "Prima di fidarti di una classifica, controlla se i prodotti confrontati sono equivalenti, se i prezzi includono le stesse quantità e se le offerte sono ancora valide. Una pagina trasparente indica la fonte, la data di rilevazione e le condizioni note. Se il dato è stimato o incompleto, deve essere presentato come tale e non come prezzo certo.",
-      "Diffida di confronti che non spiegano i criteri, mescolano prodotti diversi o nascondono commissioni e sponsorizzazioni. Verifica se il servizio distingue contenuti editoriali, pubblicità e link commerciali. Un risultato più basso non è sempre la scelta migliore se il prodotto non risponde alle tue necessità o comporta costi aggiuntivi. La trasparenza non elimina ogni errore, ma permette all'utente di capire limiti e affidabilità dell'informazione."
-    ]
-  },
-  {
-    "slug": "pianificare-spese-annuali",
-    "title": "Come prepararsi alle spese annuali",
-    "category": "Organizzazione",
-    "excerpt": "Le spese che arrivano una o due volte l'anno possono mettere in difficoltà se non vengono previste nel budget mensile.",
-    "paragraphs": [
-      "Rivedi gli ultimi dodici mesi e individua pagamenti non ricorrenti: assicurazioni, tasse, iscrizioni, manutenzione, visite, regali e rinnovi. Per ogni voce annota importo indicativo e mese in cui è prevista. Dividi l'importo per il numero di mesi che mancano e accantona una quota compatibile con le entrate disponibili.",
-      "Non tutte le spese annuali sono uguali: alcune sono obbligatorie, altre possono essere ridotte o rinviate. Distingui le scadenze certe dalle stime e aggiorna il piano quando ricevi un importo definitivo. Se non puoi accantonare tutto, stabilisci priorità e contatta per tempo il fornitore o l'ente per conoscere eventuali modalità di pagamento. Pianificare non elimina gli imprevisti, ma riduce il numero di sorprese prevedibili."
-    ]
-  },
-  {
-    "slug": "fonti-dati-prezzi",
-    "title": "Perché le fonti e la data contano nei dati sui prezzi",
-    "category": "Prezzi",
-    "excerpt": "Un prezzo senza fonte e data non permette di capire se sia attuale, confrontabile o applicabile al proprio negozio.",
-    "paragraphs": [
-      "I prezzi cambiano in base a punto vendita, territorio, periodo e promozioni. Per questo un dato deve essere accompagnato da una fonte e da una data di aggiornamento. Un prezzo rilevato in un volantino può essere valido soltanto in un intervallo preciso; un prezzo comunicato da un catalogo può non riflettere disponibilità e condizioni del singolo negozio.",
-      "Un servizio responsabile distingue dati verificati, segnalazioni degli utenti e stime. Deve inoltre spiegare quando un prodotto non è stato trovato o quando il formato non consente un confronto corretto. La data non garantisce da sola che il prezzo sia ancora valido, ma aiuta a valutarne la freschezza. Prima di acquistare, controlla sempre il prezzo esposto dal venditore e le condizioni applicabili al tuo punto vendita."
-    ]
-  },
-  {
-    "slug": "organizzare-dispensa",
-    "title": "Come organizzare la dispensa per risparmiare spazio e denaro",
-    "category": "Cucina",
-    "excerpt": "Una dispensa ordinata rende visibili le scorte e riduce gli acquisti doppi.",
-    "paragraphs": [
-      "Raggruppa gli alimenti per categoria e conserva le confezioni secondo le istruzioni del produttore. Usa contenitori puliti e adatti agli alimenti quando travasi prodotti, mantenendo le informazioni essenziali come nome, lotto e data. Metti davanti ciò che deve essere consumato prima e controlla periodicamente prodotti aperti e confezioni danneggiate.",
-      "Prima di fare la spesa, verifica le quantità disponibili e annota ciò che manca davvero. Evita di acquistare formati multipli se non hai spazio o se il consumo è lento. Una dispensa organizzata non deve essere perfetta: bastano categorie chiare e un controllo regolare. Se vivi con altre persone, definite quali prodotti sono comuni e quali personali, così le scorte non vengono usate o ricomprate per errore."
-    ]
-  },
-  {
-    "slug": "spese-condominiali",
-    "title": "Come capire e pianificare le spese condominiali",
-    "category": "Casa",
-    "excerpt": "Le spese condominiali possono includere servizi comuni, manutenzione e conguagli che è utile conoscere in anticipo.",
-    "paragraphs": [
-      "Leggi il riparto e individua il periodo a cui si riferisce, le voci di spesa e il criterio di suddivisione applicato. Le quote possono dipendere da tabelle millesimali, consumi o regole specifiche: non dare per scontato che ogni costo venga diviso in parti uguali. Se sei in affitto, verifica il contratto e le regole applicabili per distinguere gli oneri a carico del proprietario da quelli dell'inquilino.",
-      "Conserva i rendiconti e confronta le voci con gli anni precedenti, tenendo conto di lavori straordinari o variazioni dei servizi. In caso di dubbi chiedi il dettaglio all'amministratore o al proprietario e mantieni le comunicazioni scritte. Per questioni legali specifiche, consulta fonti aggiornate o un professionista: una guida generale non può determinare automaticamente chi debba pagare una singola voce."
-    ]
-  },
-  {
-    "slug": "risparmiare-senza-rinunce",
-    "title": "Risparmiare senza rinunciare a tutto: partire dalle priorità",
-    "category": "Organizzazione",
-    "excerpt": "Un piano sostenibile protegge le necessità e riduce soprattutto le spese che non portano valore a chi le sostiene.",
-    "paragraphs": [
-      "Osserva le spese per alcune settimane e individua quelle che non useresti più se dovessi scegliere da capo. Può trattarsi di un abbonamento poco utilizzato, di acquisti ripetuti o di prodotti che finiscono inutilizzati. Evita tagli automatici a salute, alimentazione adeguata, sicurezza e strumenti necessari per studio o lavoro.",
-      "Definisci poche priorità concrete, come ridurre gli sprechi, pianificare i pasti o confrontare un servizio prima del rinnovo. Misura i progressi con importi reali, non con obiettivi impossibili. Lascia nel budget una quota per attività piacevoli: un metodo che elimina ogni margine personale è difficile da mantenere. Se il reddito non copre le spese essenziali, il problema non si risolve soltanto con una lista più precisa: informati sui sostegni disponibili nel tuo territorio."
-    ]
-  },
-  {
-    "slug": "preparare-trasloco-spese",
-    "title": "Quali costi considerare prima di prendere casa",
-    "category": "Casa",
-    "excerpt": "Il canone è soltanto una parte del costo abitativo: prima di firmare è utile stimare tutte le spese collegate.",
-    "paragraphs": [
-      "Oltre all'affitto, considera deposito cauzionale, eventuale agenzia, utenze, condominio, internet, trasporto e arredi indispensabili. Chiedi quali servizi sono inclusi e quali vengono fatturati separatamente. Verifica la durata del contratto, le modalità di recesso e le condizioni di restituzione del deposito. Non basarti soltanto sulle fotografie o su un importo mensile comunicato a voce.",
-      "Prima di impegnarti, visita l'immobile e controlla stato degli impianti, infissi, umidità e dotazioni. Chiedi documenti e chiarimenti al proprietario o all'intermediario. Prepara un budget iniziale che distingua costi una tantum e spese ricorrenti. Se condividi l'alloggio, concorda per iscritto chi firma il contratto, come vengono divisi i costi e cosa succede quando una persona lascia la casa."
-    ]
-  },
-  {
-    "slug": "usare-i-dati-di-spesa",
-    "title": "Come usare i dati delle proprie spese per migliorare il budget",
-    "category": "Organizzazione",
-    "excerpt": "Registrare le spese è utile soltanto se i dati vengono poi letti e trasformati in decisioni pratiche.",
-    "paragraphs": [
-      "Dopo aver registrato i movimenti, raggruppali in categorie coerenti e controlla il totale per mese. Evita di creare troppe categorie: se ogni acquisto ha una voce diversa, diventa difficile vedere i modelli. Confronta mesi simili e annota eventi che spiegano variazioni, come un viaggio, un trasloco o una bolletta stagionale.",
-      "Cerca tendenze, non colpe: un aumento può dipendere da prezzi più alti, quantità diverse o una necessità temporanea. Scegli una sola modifica da provare nel mese successivo e verifica se ha funzionato. Proteggi i dati personali e conserva soltanto le informazioni necessarie. Le statistiche domestiche sono uno strumento di consapevolezza, non una valutazione del valore delle persone che partecipano alla casa."
-    ]
-  },
-  {
-    "slug": "fonti-istituzionali-famiglie",
-    "title": "Fonti istituzionali utili per informarsi su prezzi e consumi",
-    "category": "Guide pratiche",
-    "excerpt": "Per decisioni quotidiane è preferibile partire da dati pubblici e documenti ufficiali, verificando sempre data e metodologia.",
-    "paragraphs": [
-      "ISTAT pubblica statistiche e note metodologiche su prezzi al consumo e condizioni economiche. ARERA mette a disposizione informazioni su energia, acqua e tutela dei clienti. Il Ministero delle Imprese e del Made in Italy pubblica risorse su consumatori e mercato; ENEA offre materiali su efficienza energetica; il CREA e il Ministero della Salute pubblicano informazioni su alimentazione e sicurezza.",
-      "Ogni fonte risponde a domande diverse: un dato statistico nazionale non indica il prezzo di uno specifico supermercato, mentre una bolletta descrive una fornitura concreta e non l'intero mercato. Controlla sempre periodo di riferimento, ambito geografico e definizioni. Quando una guida cita un dato, dovrebbe rimandare al documento originale, non soltanto a un articolo che lo riprende. Questo metodo aiuta a distinguere fatti, interpretazioni e consigli pratici."
-    ]
-  },
-  {
-    "slug": "acquisti-responsabili-online",
-    "title": "Come valutare un negozio online prima di acquistare",
-    "category": "Guide pratiche",
-    "excerpt": "Prima di pagare, verifica identità del venditore, condizioni di vendita e modalità di contatto.",
-    "paragraphs": [
-      "Controlla che il sito indichi chiaramente chi vende, come contattarlo, quali sono i costi di consegna e quali condizioni si applicano a resi e recesso. Cerca descrizioni precise del prodotto e diffida di prezzi eccezionalmente bassi senza spiegazioni. Leggi le recensioni con spirito critico: una singola valutazione non dimostra l'affidabilità di un negozio.",
-      "Usa metodi di pagamento che offrano una documentazione chiara e non inviare denaro tramite canali insoliti su richiesta del venditore. Conserva conferma, fattura e comunicazioni. Per acquisti a distanza esistono tutele specifiche, ma possono esserci eccezioni in base al tipo di prodotto o servizio. Per informazioni aggiornate consulta il Codice del consumo e le indicazioni delle autorità competenti."
-    ]
-  },
-  {
-    "slug": "condividere-acquisti-casa",
-    "title": "Come organizzare gli acquisti comuni in una casa condivisa",
-    "category": "Casa condivisa",
-    "excerpt": "Una spesa comune funziona quando il gruppo decide cosa comprare, chi paga e come si gestiscono i prodotti personali.",
-    "paragraphs": [
-      "Create una lista dei prodotti che tutti usano, come detersivo, carta, sacchi e alimenti di base. Stabilite una soglia oltre la quale chiedere conferma al gruppo e decidete se alternare chi compra o usare una cassa comune. Per gli alimenti, chiarite quali scaffali o contenitori sono condivisi e quali appartengono a una singola persona.",
-      "Quando qualcuno anticipa il denaro, registrate importo e partecipanti che beneficiano dell'acquisto. Non dividete automaticamente tutto in parti uguali se alcuni prodotti sono usati soltanto da una parte dei coinquilini. Conservate lo scontrino e segnate eventuali prodotti esclusi dalla divisione. Un accordo semplice, verificato ogni tanto, evita discussioni su spese piccole che si ripetono spesso."
-    ]
-  },
-  {
-    "slug": "cambiare-fornitore-utenze",
-    "title": "Cosa verificare prima di cambiare fornitore di energia",
-    "category": "Casa",
-    "excerpt": "Cambiare fornitore richiede attenzione alle condizioni economiche e ai dati della propria fornitura.",
-    "paragraphs": [
-      "Prima di aderire, confronta la spesa stimata sulla base dei consumi reali e verifica se il prezzo è fisso o variabile, per quanto tempo e con quali condizioni di rinnovo. Controlla quote fisse, servizi aggiuntivi, modalità di pagamento e canali di assistenza. Non confondere una promozione iniziale con il costo che si applicherà dopo il periodo promozionale.",
-      "Usa gli strumenti ufficiali di confronto e leggi la documentazione precontrattuale. Non è necessario affidarsi a chi telefona sostenendo che il cambio sia obbligatorio o che il contatore debba essere sostituito per aderire a un'offerta. Non comunicare codici o dati se non hai verificato l'identità dell'operatore. Conserva copia del contratto e verifica le prime bollette per controllare che le condizioni promesse siano state applicate."
-    ]
-  }
+export type GuideSource={name:string;url:string;relevance:string};
+export type GuideExtra={example:string;checklist:string[]};
+export type GuideSection={heading:string;paragraphs:string[]};
+export type Guide={slug:string;title:string;category:string;excerpt:string;updatedAt:string;readingMinutes:number;author:string;sections:GuideSection[]};
+const updatedAt="2026-12-15";
+export const guides:Guide[]=[
+{slug:"liste-attesa-sanita-ssn",title:"Liste d’attesa SSN: come prenotare, documentare un ritardo e attivare il percorso di tutela",category:"Sanità",excerpt:"Una guida pratica per leggere la ricetta, capire le classi di priorità, parlare con il CUP e conservare le prove quando non trovi una data compatibile.",updatedAt,readingMinutes:9,author:"Samuel Zezza",sections:[
+{heading:"Prima di chiamare il CUP: leggi la ricetta nel modo giusto",paragraphs:[
+"Quando una visita o un esame viene prescritto dal medico, la ricetta non è soltanto un codice da digitare al telefono. Contiene informazioni che determinano il percorso di prenotazione: la prestazione richiesta, il quesito diagnostico, la distinzione tra primo accesso e controllo e, quando prevista, la classe di priorità. Prima di iniziare, controlla che la prestazione descritta corrisponda a ciò che il medico ti ha chiesto. Se trovi una dicitura che non capisci, chiedi al prescrittore: il CUP non può sostituirsi al medico e il bot non deve reinterpretare la prescrizione.",
+"Il primo passaggio è capire se stai prenotando nel Servizio sanitario nazionale, in regime privato o in intramoenia. La stessa struttura può offrire tutti e tre i canali, ma tariffe, tempi e regole non coincidono. Una disponibilità privata non dimostra che il SSN abbia uno slot libero; allo stesso modo, una data proposta in intramoenia non va confusa con una prestazione coperta dal ticket. Annota il canale che stai usando e non confrontare date senza considerare il regime."
+]},
+{heading:"Le classi U, B, D e P: cosa significano davvero",paragraphs:[
+"Il Piano nazionale di governo delle liste d’attesa 2026–2028 indica, per le prestazioni ambulatoriali di primo accesso comprese nel suo perimetro, quattro classi: U entro 72 ore, B entro 10 giorni, D entro 30 giorni per le visite e 60 giorni per gli accertamenti diagnostici, P entro 120 giorni. Questi intervalli non sono una promessa che ogni struttura mostrerà necessariamente un appuntamento online entro quella data: sono tempi massimi di riferimento per le prestazioni e le condizioni contemplate dal Piano. Non vanno applicati automaticamente a controlli successivi, prestazioni private o richieste che non rientrano nel perimetro.",
+"La classe è attribuita dal medico prescrittore in base alla valutazione clinica, non dal cittadino, dal CUP o da un assistente digitale. Non chiedere al bot di trasformare una P in B perché vuoi anticipare la visita: il percorso corretto è tornare dal medico se le condizioni cliniche cambiano. Se compaiono sintomi urgenti o un peggioramento importante, usa i canali sanitari appropriati e non aspettare una normale ricerca di appuntamento."
+]},
+{heading:"Come parlare con il CUP e cosa chiedere quando non c’è posto",paragraphs:[
+"Quando contatti il CUP, prepara la prestazione esatta e chiedi la prima disponibilità compatibile con la classe indicata. Se la risposta è «non ci sono posti», non fermarti alla frase generica. Chiedi se la richiesta è stata registrata, quale data viene associata al primo contatto, se esiste un percorso regionale di tutela e quale ufficio deve prenderlo in carico. Chiedi il numero di protocollo o un’altra prova del contatto. Il dato più importante non è soltanto il giorno in cui ti hanno risposto, ma la traccia verificabile della richiesta.",
+"Se il sistema propone una sede lontana, un regime diverso o una data che non puoi accettare, chiedi che cosa comporta il rifiuto prima di decidere. Il Piano 2026–2028 distingue la disponibilità proposta e la scelta dell’utente: rifiutare una data o una sede può incidere sulla tutela dei tempi. Non cliccare «annulla» o «rifiuta» senza aver capito l’effetto. Chiedi all’operatore di spiegare le alternative e annota la risposta."
+]},
+{heading:"Percorso di tutela: la procedura documentale che evita di ricominciare da zero",paragraphs:[
+"Il PNGLA 2026–2028 disciplina strumenti di tutela quando la prestazione non è prenotabile entro il tempo associato alla priorità. Il modo concreto in cui si attivano dipende anche dal piano regionale e dall’organizzazione dell’azienda sanitaria. Per questo la domanda utile non è «mi garantite una visita domani?», ma «come viene registrata la mia richiesta e qual è il percorso di tutela previsto dalla mia Regione per questa prestazione e questa classe?». Le preliste possono essere utilizzate per gestire la richiesta e ricontattare il cittadino; non sono una vera agenda con un orario già assegnato.",
+"Conserva una cartella con ricetta, conferma CUP, protocollo, data del primo contatto, schermate delle indisponibilità e risposte ricevute. Se devi scrivere all’URP, all’ASL o alla Regione, racconta la cronologia in ordine: prescrizione, primo tentativo, risposta, eventuale nuova ricerca. Chiedi un’azione precisa, per esempio la registrazione nel percorso di tutela o l’indicazione dell’ufficio competente. Evita di inviare al bot referti, codici fiscali o immagini complete della ricetta: bastano informazioni non identificative per preparare una lista di passaggi."
+]},
+{heading:"Errori frequenti e modello di richiesta",paragraphs:[
+"Il primo errore è confondere i tempi medi pubblicati con una disponibilità individuale. Il secondo è cambiare classe di priorità da soli. Il terzo è cercare solo nel portale regionale senza controllare se la prestazione è gestita da un’ASL, da un’azienda ospedaliera o da un canale distinto. Infine, una telefonata senza protocollo è difficile da ricostruire: annota sempre data, ora, canale e contenuto essenziale della risposta.",
+"Puoi usare una richiesta semplice: «In data [giorno] ho contattato il CUP per la prestazione [nome], prescritta con classe [U/B/D/P]. Mi è stata comunicata l’assenza di disponibilità entro il termine indicato. Chiedo conferma della registrazione della richiesta, il relativo protocollo e le istruzioni per attivare il percorso di tutela previsto dal piano regionale. Resto in attesa di un riscontro scritto». Non inserire dati sanitari non necessari in un modulo generico: usa i canali ufficiali indicati dall’azienda sanitaria."
+]}
+]},
+{slug:"preventivo-dentista",title:"Preventivo del dentista: come leggere il piano di cura e confrontare due studi",category:"Dentisti",excerpt:"Impianti, corone, devitalizzazioni e igiene non si confrontano guardando soltanto il totale. Ecco le voci da chiarire prima di accettare.",updatedAt,readingMinutes:8,author:"Samuel Zezza",sections:[
+{heading:"Perché due preventivi con lo stesso totale possono descrivere cure diverse",paragraphs:[
+"Un preventivo odontoiatrico non è una lista di prezzi intercambiabili. La stessa parola, per esempio «corona» o «impianto», può riferirsi a materiali, componenti, fasi e prestazioni accessorie differenti. Un totale più basso potrebbe non includere esami, provvisorio, moncone, controlli o sedute successive; uno più alto potrebbe includere voci che nell’altro sono separate. Prima di confrontare le cifre, chiedi che ogni piano descriva la prestazione, il dente o l’area interessata, il numero di elementi e ciò che è compreso.",
+"Il documento dovrebbe permetterti di ricostruire il percorso, non soltanto il conto finale. Chiedi una copia del piano di trattamento con diagnosi, interventi proposti, alternative ragionevoli, sequenza delle sedute e costi per voce. Se una parte del lavoro dipende dall’esito di un esame o da una condizione che si scoprirà durante la cura, fatti spiegare come verrà calcolato l’eventuale extra e chi deve autorizzarlo. Una cifra «a partire da» non è un prezzo finale."
+]},
+{heading:"Le domande da fare prima di iniziare",paragraphs:[
+"Chiedi se il prezzo comprende visita, radiografie o altri esami, anestesia, provvisorio, componenti protesiche, laboratorio, controlli e gestione di eventuali complicazioni. Non tutte queste voci sono sempre necessarie: la lista serve a capire quali sono previste nel tuo caso. Chiedi anche se il preventivo è valido per un periodo determinato, quali pagamenti sono richiesti e se esistono costi in caso di rinvio o interruzione. Per un trattamento lungo, fatti indicare quali importi maturano a ogni fase e quali sono ancora evitabili.",
+"Non avere timore di chiedere che il professionista spieghi le alternative. La soluzione più costosa non è automaticamente la migliore e quella più economica non è necessariamente equivalente. Domanda quali benefici, limiti, durata attesa e rischi sono associati alle opzioni proposte. La scelta clinica deve restare tra te e il professionista: una guida può aiutarti a organizzare le domande, ma non può decidere quale trattamento sia appropriato né valutare immagini o diagnosi."
+]},
+{heading:"Come confrontare due studi senza farti ingannare dal totale",paragraphs:[
+"Metti i preventivi uno accanto all’altro e crea una tabella con le stesse righe: prestazione, quantità, materiale o componente, numero di sedute, esami inclusi, controlli, costo complessivo e condizioni di pagamento. Se una voce manca, segnala «non indicata» invece di considerarla inclusa. Chiedi allo studio di chiarire per iscritto le differenze sostanziali. Non confrontare una corona definitiva con una provvisoria, né un impianto completo con il solo costo della vite: il nome commerciale può nascondere perimetri diversi.",
+"Un esempio: lo studio A indica un totale di 1.800 euro ma non specifica il provvisorio e i controlli; lo studio B indica 2.050 euro e dettaglia provvisorio, componenti e due controlli. Non puoi concludere che A sia più conveniente finché non sai quanto costano le voci mancanti. Il confronto corretto è tra due piani che includono lo stesso risultato e le stesse fasi. Se non riesci a renderli comparabili, chiedi un chiarimento, non una media."
+]},
+{heading:"Documenti, consenso e pagamenti",paragraphs:[
+"Prima del trattamento conserva preventivo, piano, eventuali consensi, comunicazioni e ricevute. Chiedi una copia della documentazione clinica che ti riguarda e verifica che le prestazioni fatturate corrispondano a quelle effettivamente eseguite. Se viene proposta una modifica durante la cura, chiedi perché è necessaria, quanto costa e se esistono alternative. Una modifica non dovrebbe diventare un costo inatteso che scopri soltanto alla fine: concorda un passaggio di approvazione prima delle attività aggiuntive, salvo situazioni cliniche che richiedano decisioni immediate spiegate dal professionista.",
+"Il consenso informato non è una firma da raccogliere in fretta. Devi poter comprendere il trattamento proposto, i rischi rilevanti e le alternative. Se qualcosa non è chiaro, chiedi che venga spiegato con parole semplici. Per le prestazioni private non esiste un tariffario nazionale unico che renda automaticamente dovuto un rimborso se trovi un prezzo diverso altrove. Il diritto concreto dipende da ciò che è stato concordato, dalla prestazione resa, dalla documentazione e dalle norme applicabili."
+]},
+{heading:"Se il lavoro non corrisponde a quanto concordato",paragraphs:[
+"Se contesti una prestazione, separa tre domande: il trattamento è stato eseguito come concordato? La fattura corrisponde al preventivo e alle modifiche accettate? Esiste un problema clinico che richiede una valutazione professionale? Una contestazione economica non sostituisce una valutazione sanitaria e una complicazione non dimostra da sola un errore. Chiedi un colloquio, la documentazione e una risposta scritta; se il dubbio clinico resta, valuta un secondo parere indipendente.",
+"Nel reclamo indica data, prestazione, importo, voce contestata e soluzione richiesta. Allega solo i documenti pertinenti e non diffondere pubblicamente cartelle cliniche o radiografie. Puoi chiedere chiarimenti, rettifica di una fattura o restituzione di somme se ritieni che siano state addebitate senza accordo; la fondatezza va valutata sul caso concreto. Se la questione è rilevante, rivolgiti a un professionista competente o all’Ordine territoriale per gli aspetti deontologici."
+]}
+]},
+{slug:"preventivo-veterinario",title:"Veterinario: preventivi, esami e interventi senza costi a sorpresa",category:"Veterinari",excerpt:"Una guida per chiedere un preventivo comprensibile, preparare la visita e distinguere i costi programmabili dalle urgenze.",updatedAt,readingMinutes:7,author:"Samuel Zezza",sections:[
+{heading:"La prima informazione da dare è il motivo della visita",paragraphs:[
+"Quando contatti una clinica veterinaria, descrivi in modo concreto specie, età approssimativa, motivo della visita, sintomi osservati e da quanto tempo sono presenti. Specifica se l’animale mangia, beve e si comporta normalmente, ma non tentare di formulare una diagnosi. Se la situazione sembra urgente, dillo subito e chiedi se la struttura può valutare l’animale senza attesa. Un modulo online o una ricerca prezzi non devono rallentare una chiamata a una clinica quando c’è un problema acuto.",
+"Il costo di una prestazione veterinaria dipende da molti elementi: specie e peso, urgenza, orario, esami, anestesia, farmaci, ricovero e controlli. Per questo un prezzo trovato in una pagina generica non è un preventivo affidabile. Chiedi alla struttura quale prestazione è inclusa, quali elementi sono variabili e quali costi potrebbero aggiungersi dopo la visita. Un preventivo orientativo può cambiare quando il veterinario visita l’animale o riceve i risultati degli esami; la variazione deve essere spiegata."
+]},
+{heading:"Come chiedere un preventivo che sia davvero confrontabile",paragraphs:[
+"Per una visita programmata chiedi il costo della visita e cosa comprende: anamnesi, controllo, eventuale referto e indicazioni successive. Per esami del sangue chiedi quali parametri sono inclusi e se il prelievo è compreso. Per radiografie o ecografie chiedi distretto, numero di proiezioni o tipo di esame e se è previsto un referto. Per un intervento, chiarisci se il prezzo include visita preoperatoria, esami, anestesia, monitoraggio, farmaci, ricovero, medicazioni e controllo postoperatorio.",
+"Non confrontare due cifre senza conoscere il perimetro. Una sterilizzazione può avere un costo diverso in base a specie, peso, sesso, tecnica e servizi inclusi. Chiedi se il preventivo è una stima o un importo fisso, quali eventi possono modificarlo e come verrai contattato prima di superare una soglia concordata. Se la clinica non può stabilire un prezzo prima della visita, chiedi almeno il costo della valutazione iniziale e il metodo con cui verrà costruito il preventivo successivo."
+]},
+{heading:"Preparare l'animale e portare i documenti corretti",paragraphs:[
+"Porta il libretto sanitario o il passaporto se disponibile, i referti precedenti, le prescrizioni e un elenco dei farmaci somministrati. Se hai osservato un sintomo intermittente, una breve nota con orario, durata e circostanze può essere più utile di un ricordo approssimativo. Un video può aiutare a mostrare un comportamento, ma chiedi al veterinario come inviarlo in modo sicuro. Per animali difficili da trasportare, concorda prima guinzaglio, trasportino o modalità di accesso.",
+"Non imporre digiuno, sospensione di farmaci o raccolta di campioni sulla base di consigli trovati online. La preparazione dipende dall’esame, dalla specie, dall’età e dallo stato clinico. Chiedi istruzioni alla clinica e ripetile se qualcosa non è chiaro. Se l’animale assume una terapia, non modificarla senza indicazione veterinaria. Una checklist generica serve a ricordare i documenti, non a sostituire istruzioni cliniche personalizzate."
+]},
+{heading:"Intervento, consenso e costi aggiuntivi",paragraphs:[
+"Prima di un intervento programmato, chiedi che cosa verrà fatto, quali sono i rischi più importanti, quali alternative esistono, quanto dura la degenza e quali controlli saranno necessari. Chiedi anche come verranno gestiti eventuali imprevisti durante l’anestesia o il ricovero e in quali casi la clinica ti contatterà per autorizzare una decisione ulteriore. Concordare in anticipo un contatto e un limite economico non elimina gli imprevisti, ma riduce il rischio di incomprensioni.",
+"Conserva preventivo, consenso, cartella, referti, prescrizioni e fattura. Se il totale finale è diverso, chiedi il dettaglio delle voci e il motivo della variazione. I medicinali veterinari hanno una disciplina specifica su prescrizione e dispensazione, ma questa non è un tariffario delle visite e non stabilisce un rimborso automatico per ogni intervento. Se hai un’assicurazione per animali, leggi franchigie, massimali, esclusioni, periodi di carenza e documenti richiesti prima di contare su un rimborso."
+]},
+{heading:"Come gestire un disaccordo con la struttura",paragraphs:[
+"Se ritieni che un costo non fosse stato concordato o che un documento manchi, scrivi alla struttura indicando la data, la prestazione, la voce contestata e la soluzione che chiedi. Evita accuse generiche: allega fattura, preventivo e messaggi pertinenti. Se il problema riguarda la qualità clinica, chiedi copia della documentazione e valuta un secondo parere. Il bot può aiutarti a organizzare la cronologia e preparare una bozza, ma non può stabilire se vi sia stato un errore medico veterinario.",
+"Se l’animale ha bisogno di cure, non sospenderle per una disputa economica senza prima parlarne con un veterinario. La priorità è la salute dell’animale; la contestazione può essere gestita separatamente con documenti e canali appropriati. Per una questione deontologica puoi verificare il riferimento all’Ordine provinciale competente, ma non confondere un esposto con una richiesta di rimborso: sono percorsi diversi."
+]}
+]},
+{slug:"officina-auto-preventivo",title:"Officina auto: preventivo, lavori extra e contestazione di una riparazione",category:"Auto",excerpt:"Cosa chiedere prima di lasciare l'auto, come autorizzare le spese e come documentare un difetto che si ripresenta.",updatedAt,readingMinutes:8,author:"Samuel Zezza",sections:[
+{heading:"Prima di consegnare l'auto: trasforma il problema in una descrizione verificabile",paragraphs:[
+"Dire «l’auto fa rumore» è un punto di partenza, ma per l’officina è utile descrivere quando succede: a freddo o a caldo, in frenata, in curva, a una certa velocità, all’avvio o durante l’accelerazione. Annota spie accese, chilometraggio, data e circostanze. Se il rumore è intermittente, un video può aiutare, ma non cercare di riprodurre un difetto in condizioni rischiose. Non guidare un veicolo che ritieni non sicuro: chiedi all’officina o al servizio di assistenza come trasportarlo.",
+"Prima della consegna fotografa carrozzeria, interni, cruscotto e chilometraggio. Segnala eventuali oggetti lasciati nell’auto e chiedi una ricevuta o un ordine di lavoro con data e descrizione del problema. Il documento dovrebbe identificare il veicolo, riportare il difetto segnalato e indicare che cosa l’officina è autorizzata a fare nella fase iniziale. Una consegna senza descrizione scritta rende più difficile ricostruire in seguito quali controlli e interventi erano stati richiesti."
+]},
+{heading:"Diagnosi e preventivo: le voci da separare",paragraphs:[
+"Chiedi se la diagnosi ha un costo anche quando non autorizzi la riparazione. Fatti indicare la tariffa oraria, il costo dei ricambi, la manodopera, eventuali materiali di consumo, IVA e tempi stimati. Se il guasto non è ancora identificato, chiedi quale fase diagnostica verrà eseguita e quale spesa massima autorizzi per quella fase. Non è necessario pretendere un importo definitivo prima che il difetto sia stato individuato; è ragionevole però sapere quanto può costare il controllo e quando l’officina si fermerà per chiedere una nuova autorizzazione.",
+"Il preventivo dovrebbe distinguere ciò che è necessario per ripristinare il funzionamento da ciò che è consigliato o può essere rimandato. Chiedi quali ricambi verranno montati e se sono originali, equivalenti o rigenerati, quando questa distinzione è pertinente. Se una parte è ancora funzionante ma vicina alla sostituzione, fatti spiegare quali segnali giustificano l’intervento. Non autorizzare formule come «sistema tutto quello che serve» senza un limite di spesa e una regola per gli extra."
+]},
+{heading:"Autorizzare le modifiche senza perdere il controllo del conto",paragraphs:[
+"Un preventivo può cambiare quando, smontando un componente, emerge un altro problema. In quel momento chiedi una fotografia, una spiegazione e un nuovo importo prima di autorizzare la lavorazione aggiuntiva. Una telefonata può essere utile, ma dopo la conversazione chiedi un messaggio o una mail che riepiloghi il costo approvato. Specifica anche se l’officina deve fermarsi quando il totale supera una soglia. Se non vuoi procedere, chiedi quali costi sono già maturati e come verrà riconsegnato il veicolo.",
+"Un esempio: autorizzi 280 euro per diagnosi e sostituzione di un componente; l’officina scopre che serve anche un altro ricambio da 190 euro. Il fatto che il secondo intervento sia tecnicamente sensato non significa che sia già autorizzato. Chiedi il nuovo totale, il motivo, il tempo aggiuntivo e se l’auto può essere riconsegnata senza quell’intervento. La decisione deve essere tracciata e non ricostruita a posteriori."
+]},
+{heading:"Al ritiro: controlli, fattura e prova del lavoro",paragraphs:[
+"Prima di pagare, controlla che la fattura riporti le operazioni eseguite e i ricambi installati in modo comprensibile. Confrontala con il preventivo e con le autorizzazioni successive. Chiedi la restituzione dei componenti sostituiti quando possibile e utile, e conserva la diagnosi. Verifica insieme all’officina che il sintomo segnalato sia stato affrontato; se è sicuro farlo, concorda una prova su strada. Non limitarti a controllare che la spia sia sparita: annota se il problema originario si è effettivamente risolto.",
+"Se il difetto si ripresenta, contatta subito l’officina e descrivi quando è accaduto, quanti chilometri hai percorso e quali segnali hai notato. Evita di far eseguire un’altra riparazione senza prima documentare il problema, quando questo non mette a rischio la sicurezza. Chiedi una verifica e una risposta scritta. La responsabilità può dipendere dal tipo di contratto e dalla natura del difetto: non applicare automaticamente alla riparazione le stesse regole della garanzia legale del veicolo acquistato."
+]},
+{heading:"Garanzia, diritto alla riparazione e limiti delle regole",paragraphs:[
+"Se l’auto è ancora coperta dalla garanzia legale del venditore, da una garanzia commerciale o da un’estensione, identifica chi è responsabile e quali condizioni si applicano. La garanzia del bene e il contratto con un’officina indipendente sono rapporti distinti. Il Codice civile contiene regole su appalto e difformità, ma per sapere quale disciplina e quali termini si applicano bisogna qualificare il rapporto e verificare i fatti. Non affidarti a un termine generico trovato in una guida.",
+"Dal 22 ottobre 2026 è in vigore il D.Lgs. 176/2026 che attua la disciplina europea sul diritto alla riparazione. Non va descritto come un obbligo di riparare qualsiasi auto o qualsiasi componente: il suo ambito riguarda beni e specifiche categorie per cui gli atti UE prevedono requisiti di riparabilità. Per una controversia concreta, conserva ordine di lavoro, preventivo, fattura, diagnosi e comunicazioni e chiedi una valutazione qualificata se il valore è rilevante."
+]}
+]},
+{slug:"lavori-casa-preventivo",title:"Lavori in casa: come scegliere un preventivo, controllare gli extra e contestare i difetti",category:"Casa",excerpt:"Una guida concreta per lavori idraulici, elettrici e di ristrutturazione: capitolato, materiali, pagamenti, documenti finali e prove.",updatedAt,readingMinutes:9,author:"Samuel Zezza",sections:[
+{heading:"Il sopralluogo è parte del preventivo, non un dettaglio",paragraphs:[
+"Per un intervento domestico, il prezzo dipende spesso da condizioni che non si vedono in una telefonata: misure, accessibilità, stato degli impianti, materiali esistenti, necessità di smaltimento e lavori preparatori. Un preventivo dato senza sopralluogo può essere utile come ordine di grandezza, ma non dovrebbe essere trattato come importo definitivo se mancano informazioni. Prima di chiedere offerte, prepara fotografie, misure disponibili e una descrizione del risultato che vuoi ottenere. Evita però di smontare impianti o intervenire su parti pericolose per raccogliere informazioni.",
+"Chiedi all’impresa di indicare quali elementi ha verificato e quali restano da accertare. Se il preventivo dipende da un’apertura nel muro, da una verifica tecnica o da una condizione nascosta, fatti spiegare come verrà autorizzato il costo aggiuntivo. Un documento utile distingue la parte certa dalla parte stimata. Se tutto viene riassunto in una sola cifra, non saprai se un extra deriva da una variante che hai richiesto o da un elemento già prevedibile."
+]},
+{heading:"Come leggere un preventivo analitico",paragraphs:[
+"Il documento dovrebbe indicare descrizione delle lavorazioni, quantità o misure, materiali e modelli quando già definiti, manodopera, trasporto, protezioni, smaltimento, IVA, tempi e condizioni di pagamento. Devono essere visibili anche esclusioni e attività che non sono comprese. Per un bagno, per esempio, non basta «rifacimento completo»: occorre capire se sono inclusi demolizione, impermeabilizzazione, impianti, massetto, posa, sanitari, rubinetteria, trasporto e smaltimento. Per un impianto elettrico, chiedi quali punti e componenti sono previsti e quali documenti saranno consegnati.",
+"Confronta le offerte per voci omogenee. Un’impresa può avere un totale più alto perché include materiali migliori, una lavorazione aggiuntiva o una garanzia contrattuale diversa. Un’altra può escludere smaltimento o ripristini. Non scegliere in base al totale se non sai cosa stai acquistando. Chiedi chiarimenti scritti sulle voci mancanti e conserva le versioni aggiornate: se il preventivo cambia, devi poter ricostruire quale versione hai accettato."
+]},
+{heading:"Pagamenti, varianti e lavori aggiuntivi",paragraphs:[
+"Concorda un calendario dei pagamenti legato a fasi verificabili: avvio, completamento di lavorazioni definite, consegna e verifica. Evita di pagare tutto in anticipo senza garanzie e senza una ragione documentata. Per ogni acconto, chiedi documento e causale chiara. Se il lavoro dura settimane, un piano per stati di avanzamento aiuta a collegare quanto pagato a ciò che è stato effettivamente realizzato. Non trattenere somme in modo arbitrario: le modalità di pagamento e le conseguenze di una contestazione dipendono dal contratto.",
+"Una variante deve essere descritta prima di eseguirla: che cosa cambia, perché, quanto costa, se modifica i tempi e quale effetto ha sul risultato. Se durante il lavoro l’impresa trova un tubo danneggiato o un problema strutturale, chiedi foto e spiegazione. Una richiesta urgente può essere comprensibile, ma deve comunque essere documentata appena possibile. Non accettare un extra comunicato soltanto a fine cantiere se non riesci a capire chi lo abbia richiesto e quando sia stato autorizzato."
+]},
+{heading:"Verifica finale e documenti da non dimenticare",paragraphs:[
+"Prima della consegna, percorri gli ambienti e verifica le lavorazioni concordate: funzionamento, finiture, pulizia, accessori, eventuali danni e corrispondenza con i materiali previsti. Prepara una lista dei difetti osservati con fotografie e data. Per impianti e interventi soggetti a requisiti tecnici, chiedi la documentazione dovuta, come dichiarazioni di conformità, schede tecniche, manuali o verbali. Non tutti i lavori richiedono gli stessi documenti: chiedi all’impresa quali sono previsti per quello specifico intervento.",
+"Se trovi un problema, descrivilo in modo preciso: stanza, punto, difetto, quando è stato notato e quale parte del preventivo riguarda. Chiedi un termine per la verifica e la correzione. Una contestazione documentata è più utile di un messaggio generico come «il lavoro è fatto male». Se il difetto può essere coperto o nascosto da ulteriori lavorazioni, documentalo subito. Per problemi tecnici importanti, una relazione di un professionista indipendente può aiutare a distinguere un difetto estetico da un problema funzionale o di sicurezza."
+]},
+{heading:"Quali norme possono entrare in gioco",paragraphs:[
+"Se il rapporto è tra un consumatore e un’impresa, possono applicarsi le norme del Codice del consumo, insieme alla disciplina del contratto. Per un appalto possono rilevare gli articoli 1655 e seguenti del Codice civile, compresi quelli sulla verifica e sui vizi dell’opera. Ma non ogni intervento domestico è automaticamente un appalto: un piccolo lavoro affidato a un artigiano può avere una qualificazione diversa. Anche i termini di denuncia e prescrizione non vanno copiati da una tabella generica: dipendono dalla norma e dalla situazione concreta.",
+"Se hai un problema, ricostruisci prima il contratto, le date di consegna, le eventuali varianti e il momento in cui hai scoperto il difetto. Poi invia una comunicazione tracciabile con richiesta chiara e allegati pertinenti. Per importi importanti, lavori strutturali o rischi di sicurezza, chiedi supporto a un tecnico o a un legale. Questa guida ti aiuta a organizzare le informazioni, non sostituisce una perizia né stabilisce da sola chi sia responsabile."
+]}
+]},
+{slug:"reclamo-bolletta-luce-gas",title:"Bolletta luce e gas: come contestare consumi, doppie fatture e ritardi del fornitore",category:"Energia",excerpt:"Un metodo per capire chi deve rispondere, scrivere un reclamo completo e verificare gli indennizzi previsti dal TIQV 2026.",updatedAt,readingMinutes:9,author:"Samuel Zezza",sections:[
+{heading:"Venditore e distributore: a chi devi scrivere",paragraphs:[
+"Il primo passaggio è identificare il soggetto giusto. Il venditore è l’azienda con cui hai il contratto e che normalmente emette la bolletta, gestisce il rapporto commerciale e riceve i reclami su fatturazione e condizioni economiche. Il distributore gestisce la rete locale, il contatore e alcune attività tecniche. Se contesti un prezzo applicato, una doppia fattura o un conguaglio, il primo destinatario è di regola il venditore. Se il problema riguarda letture, guasto o intervento sul contatore, il venditore può dover coinvolgere il distributore, ma non inviare richieste a caso a più soggetti senza capire chi gestisce la pratica.",
+"Controlla sulla bolletta nome del venditore, codice POD per l’elettricità o PDR per il gas, periodo fatturato e recapiti per i reclami. Non pubblicare questi codici in una chat pubblica: sono dati contrattuali che devi usare soltanto nel canale ufficiale. Se hai cambiato fornitore, conserva anche la data di switching e le bollette dei periodi prima e dopo il passaggio: una fattura tardiva può riguardare consumi precedenti e non essere automaticamente una doppia fatturazione."
+]},
+{heading:"Come verificare una bolletta prima di contestarla",paragraphs:[
+"Confronta il periodo di riferimento con la bolletta precedente e controlla se le letture sono effettive, stimate o di conguaglio. Verifica i consumi in kWh o Smc, il prezzo della materia prima, le quote fisse, le componenti regolate, le imposte e gli eventuali servizi accessori. Un totale più alto può dipendere da consumi maggiori, da una lettura stimata poi rettificata, da una variazione del prezzo o da un periodo più lungo. Prima di scrivere «la bolletta è sbagliata», individua quale voce non torna e quale prova hai.",
+"Se sospetti una lettura errata, annota il dato del contatore e la data della rilevazione, se puoi farlo in sicurezza. Confronta il numero con quello riportato in fattura, senza aprire apparecchi o manomettere sigilli. Se trovi due fatture per lo stesso periodo, mettile una accanto all’altra e verifica se una è nota di credito, rettifica o fattura di chiusura. Una doppia fattura apparente non sempre è una doppia richiesta di pagamento: chiedi il dettaglio contabile prima di pagare due volte."
+]},
+{heading:"Scrivere un reclamo che possa essere lavorato",paragraphs:[
+"Un reclamo efficace contiene dati sufficienti a identificare il contratto e la fattura, ma non deve diventare un racconto confuso. Indica intestatario, codice cliente o POD/PDR nel modulo ufficiale, numero fattura, periodo, voce contestata, importo e richiesta precisa. Spiega la cronologia in ordine: quando hai ricevuto la bolletta, quando hai rilevato l’errore, quali contatti hai già avuto e che cosa ti è stato risposto. Allega la fattura completa e le prove strettamente pertinenti. Conserva copia del testo e ricevuta di invio.",
+"Chiedi una soluzione verificabile: rettifica della fattura, ricalcolo dei consumi, chiarimento della lettura, storno di una duplicazione o restituzione di una somma già pagata quando ne ricorrono i presupposti. Non limitarti a chiedere «controllate». Se contesti un importo, specifica la voce e il calcolo che ti porta a dubitare. Non inserire password, codici OTP o credenziali nell’email: un reclamo non richiede mai che tu consegni le credenziali del conto o dell’identità digitale."
+]},
+{heading:"TIQV 2026: tempi e indennizzi senza false promesse",paragraphs:[
+"Dal 1° gennaio 2026 è in vigore il quadro TIQV aggiornato per la qualità dei servizi di vendita di energia elettrica e gas, a seguito della Delibera ARERA 399/2025/R/com e degli atti successivi. Il testo prevede standard specifici per alcune prestazioni, tra cui risposta motivata ai reclami e rettifiche di fatturazione, e un indennizzo automatico quando si verifica una violazione rilevante e non ricorre una causa di esclusione. L’articolo 19 del testo TIQV 2026 indica un indennizzo base di 30 euro per gli standard specifici, con incremento in funzione del ritardo secondo le condizioni previste.",
+"Questo non significa che ogni reclamo, bolletta elevata o risposta insoddisfacente produca automaticamente 30 euro. Devi identificare lo standard specifico, la data di ricezione della richiesta, il tipo di prestazione, il tempo effettivo e le esclusioni. Se la contestazione riguarda il contenuto della bolletta ma il venditore risponde nei tempi e con le modalità previste, l’indennizzo per ritardo potrebbe non spettare. Il bot deve mostrare la norma e spiegare quali fatti mancano prima di stimare un importo."
+]},
+{heading:"Se il fornitore non risolve: conciliazione ARERA",paragraphs:[
+"Se il reclamo non porta a una soluzione, verifica il Servizio Conciliazione ARERA e le condizioni di accesso per la tua controversia. Prepara reclamo, prova di invio, risposta del venditore o prova della mancata risposta, bollette, contratto e documenti essenziali. La conciliazione è un percorso distinto dal semplice reclamo: non basta aprire un secondo ticket generico. Segui le istruzioni ufficiali per capire quando puoi presentare la domanda e quali documenti sono richiesti.",
+"Non sospendere pagamenti o addebiti in modo automatico sulla base di un consiglio generico: valuta scadenze, importi non contestati, eventuali procedure di sospensione e la tua situazione contrattuale. Se la cifra è elevata o c’è rischio di distacco, chiedi assistenza qualificata tempestiva. Una contestazione precisa e documentata è più utile di un messaggio aggressivo; mantieni un archivio con bollette, reclami, protocolli e risposte."
+]}
+]},
+{slug:"reso-garanzia-acquisto-online",title:"Acquisti online: recesso, reso e garanzia legale senza confondere i diritti",category:"Consumatori",excerpt:"Quando esistono 14 giorni per ripensarci, quando si applica la garanzia e quali prove conservare per chiedere una soluzione.",updatedAt,readingMinutes:9,author:"Samuel Zezza",sections:[
+{heading:"Prima distinzione: acquisto online da un professionista o da un privato",paragraphs:[
+"Il fatto che un acquisto sia avvenuto su una piattaforma online non basta a stabilire quali diritti hai. Devi capire chi è il venditore contrattuale: la piattaforma può vendere direttamente oppure ospitare un venditore terzo. Se acquisti da un professionista come consumatore, si applica in genere il Codice del consumo; se compri da un privato, molte tutele previste per i rapporti professionista-consumatore non si applicano nello stesso modo. Controlla fattura, conferma d’ordine e scheda venditore, non soltanto il logo del sito.",
+"Conserva la pagina dell’offerta, la conferma d’ordine, le condizioni di vendita valide quel giorno, la prova del pagamento e la comunicazione di consegna. Se la piattaforma mostra un venditore diverso dal gestore del sito, annota il nome e i recapiti. Questa distinzione evita di inviare la richiesta al soggetto sbagliato o di applicare il diritto di recesso a un rapporto che non rientra nella disciplina dei contratti a distanza con un professionista."
+]},
+{heading:"Il recesso di 14 giorni: quando si applica e quando no",paragraphs:[
+"Per molti contratti a distanza tra consumatore e professionista esiste un diritto di recesso entro 14 giorni, ma non è una regola universale per qualunque acquisto o servizio. Il termine decorre in modo diverso a seconda che si tratti di beni o servizi e la legge prevede eccezioni: tra gli esempi ci sono beni personalizzati, beni sigillati che non si prestano alla restituzione per motivi igienici una volta aperti, servizi per il tempo libero con data specifica e contenuti digitali alle condizioni previste. Prima di promettere un rimborso, identifica il prodotto e la specifica eccezione.",
+"Se il recesso è esercitabile, comunica la decisione con il modulo o il canale indicato dal venditore, conservando la prova di invio. Non basta cancellare l’app, eliminare l’account o non ritirare il pacco. Segui le istruzioni per la restituzione e conserva ricevuta della spedizione e tracciamento. Controlla chi sostiene i costi di restituzione e se il venditore deve informarti di tali costi prima dell’acquisto. Se il venditore non ha fornito le informazioni dovute, possono cambiare termini e conseguenze: verifica il testo vigente prima di calcolare la scadenza."
+]},
+{heading:"Garanzia legale: prodotto difettoso o non conforme",paragraphs:[
+"Il recesso per ripensamento è diverso dalla garanzia legale. La garanzia riguarda un difetto di conformità del bene e si applica anche quando il periodo di recesso è terminato. Il venditore è il soggetto responsabile nei confronti del consumatore; non devi essere automaticamente rimandato al produttore. I rimedi seguono un ordine e presupposti: riparazione o sostituzione per ripristinare la conformità e, quando ricorrono le condizioni di legge, riduzione del prezzo o risoluzione del contratto. Non esiste un diritto automatico al rimborso immediato per qualsiasi difetto.",
+"Descrivi il difetto in modo verificabile: quando è comparso, come si manifesta, se è riproducibile e quali prove hai. Fotografa il prodotto e conserva confezione e accessori quando utili. Contatta il venditore attraverso un canale tracciabile e chiedi il ripristino della conformità, specificando se preferisci riparazione o sostituzione. Il venditore può opporsi al rimedio scelto solo nei casi e alle condizioni previste dalla legge; non accettare come risposta definitiva un generico «devi parlare con il produttore» senza una valutazione del venditore."
+]},
+{heading:"Come preparare una richiesta chiara",paragraphs:[
+"Per il recesso indica numero d’ordine, data di acquisto, prodotto e decisione di recedere; per la garanzia indica il difetto e il rimedio richiesto. Non mischiare i due percorsi nello stesso testo se non è necessario: una richiesta precisa riduce il rischio che venga trattata come semplice reso commerciale. Se il venditore offre una riparazione, chiedi come verrà gestito il trasporto, quanto tempo è previsto e come riceverai l’esito. Se offre un rimborso, chiedi importo, modalità e tempi di accredito.",
+"Una bozza essenziale può essere: «Con riferimento all’ordine [numero], consegnato il [data], segnalo che il bene presenta il seguente difetto: [descrizione]. Chiedo l’attivazione della garanzia legale e il ripristino della conformità mediante [riparazione/sostituzione], salvo i limiti previsti dalla normativa. Allego prova d’acquisto e documentazione del difetto. Chiedo conferma della presa in carico». Rimuovi dati non necessari e invia soltanto attraverso i recapiti ufficiali del venditore."
+]},
+{heading:"Nuove regole sulla riparazione: cosa è cambiato nel 2026",paragraphs:[
+"Dal 22 ottobre 2026 è in vigore il D.Lgs. 176/2026 che attua la Direttiva (UE) 2024/1799 e introduce nel Codice del consumo un quadro specifico per promuovere la riparazione di determinate categorie di beni. Tra le novità ci sono un modulo europeo informativo sulla riparazione e obblighi del fabbricante per i beni e nella misura in cui gli atti UE prevedono specifiche di riparabilità. Il modulo deve chiarire identità del riparatore, bene, difetto, tipo di riparazione, prezzo o criterio di calcolo, tempi, eventuali sostitutivi e servizi accessori.",
+"Attenzione a non trasformare questa novità in una promessa eccessiva: non significa che ogni prodotto debba essere riparato in ogni circostanza, né che ogni difetto dia diritto a un rimborso. La norma individua categorie e condizioni specifiche; inoltre, la garanzia legale del venditore resta un percorso distinto. Se il prodotto è difettoso durante la garanzia, parti dal venditore e dai rimedi di conformità. Se si tratta di una riparazione fuori garanzia, verifica se il bene rientra nel perimetro del nuovo obbligo e chiedi il modulo informativo."
+]}
+]},
+{slug:"come-scrivere-reclamo-rimborso",title:"Come scrivere un reclamo per rimborso: prove, destinatario e richiesta corretta",category:"Consumatori",excerpt:"Un metodo riutilizzabile per trasformare una lamentela in una richiesta documentata, senza citare leggi a caso o chiedere il rimedio sbagliato.",updatedAt,readingMinutes:8,author:"Samuel Zezza",sections:[
+{heading:"Prima del testo: capisci quale risultato stai chiedendo",paragraphs:[
+"La parola «rimborso» viene usata per situazioni diverse. Puoi chiedere la restituzione del prezzo perché un contratto è stato risolto, il rimborso di una spesa anticipata, un indennizzo previsto da una regolazione settoriale, una compensazione per un disservizio o il risarcimento di un danno. Non sono sinonimi. Se scrivi soltanto «voglio i soldi indietro», il destinatario può non capire quale diritto stai facendo valere e il bot rischia di suggerire una norma non pertinente. Parti dal fatto concreto e individua il rimedio che potrebbe applicarsi.",
+"Scrivi in una frase che cosa è successo, poi identifica il contratto e la controparte. Un volo cancellato, una bolletta duplicata, un pacco perso, una prestazione non eseguita e un prodotto difettoso seguono percorsi diversi. Cerca prima la disciplina speciale del settore e le condizioni contrattuali applicabili alla data del fatto. Solo dopo valuta le regole generali del Codice del consumo. Una legge non va citata soltanto perché contiene la parola «rimborso»."
+]},
+{heading:"Costruisci una cronologia breve e verificabile",paragraphs:[
+"Raccogli date e documenti in ordine: acquisto o contratto, pagamento, evento contestato, primo contatto, risposta ricevuta e ulteriori tentativi. Evita di mescolare valutazioni personali e fatti. «Il pacco non è arrivato» è una conclusione; più utile è indicare data di consegna prevista, stato del tracking, comunicazione del corriere e risposta del venditore. Per una fattura, specifica numero, periodo, importo e voce contestata. Per una riparazione, indica ordine di lavoro, preventivo accettato, intervento e difetto riscontrato.",
+"Non allegare tutto quello che possiedi. Scegli i documenti che dimostrano il fatto: ricevuta, fattura, conferma d’ordine, fotografie, tracking, comunicazioni e prova del reclamo precedente. Oscura dati personali non necessari, credenziali, codici di accesso e informazioni di terzi. Conserva gli originali e una copia del testo inviato. Se il canale genera un numero di protocollo, salvalo insieme alla data e all’ora."
+]},
+{heading:"Individua il destinatario e il canale giusto",paragraphs:[
+"Il destinatario deve essere il soggetto che ha il rapporto contrattuale o l’autorità competente per il passaggio successivo. Per un acquisto su marketplace può essere il venditore professionale, non necessariamente la piattaforma. Per una bolletta il primo reclamo va di regola al venditore, mentre alcuni aspetti tecnici coinvolgono il distributore. Per una controversia assicurativa, il reclamo preventivo va all’impresa o all’intermediario; solo dopo si valuta l’Arbitro Assicurativo se ricorrono i requisiti. Per telecomunicazioni ed energia esistono procedure settoriali di conciliazione.",
+"Usa il modulo ufficiale quando esiste e conserva la conferma. Una telefonata può essere utile per capire la procedura, ma non sempre sostituisce il reclamo scritto necessario per attivare termini o procedure. Evita di inviare lo stesso testo a decine di indirizzi generici: crea duplicati, rende difficile seguire la pratica e può esporre dati personali. Se non sai chi sia il destinatario, chiedi prima al bot di identificare il soggetto e la fonte ufficiale."
+]},
+{heading:"La struttura di un reclamo efficace",paragraphs:[
+"Un testo chiaro può avere cinque parti: oggetto con numero pratica; identificazione del contratto tramite il canale ufficiale; cronologia essenziale; richiesta precisa; elenco degli allegati. Non servono minacce o paragrafi copiati da forum. Se conosci una norma applicabile puoi citarla, ma è meglio indicare l’articolo corretto e il motivo per cui riguarda il tuo caso. Una citazione sbagliata indebolisce la richiesta e può confondere il destinatario.",
+"Formula una richiesta verificabile: «chiedo la rettifica della fattura n. …», «chiedo il ripristino della conformità mediante riparazione o sostituzione», «chiedo il rimborso previsto per la cancellazione del servizio», oppure «chiedo di indicare il protocollo e il percorso di tutela». Se non sai ancora quale rimedio sia corretto, chiedi una risposta motivata e non dichiarare come certo un diritto che dipende da fatti non verificati."
+]},
+{heading:"Dopo l'invio: controlla termini e passaggio successivo",paragraphs:[
+"Il tempo di risposta non è uguale per tutti i settori. Energia, telecomunicazioni, trasporti, assicurazioni e acquisti online hanno regole differenti. Annota la data di ricezione da parte dell’azienda e confrontala con lo standard specifico previsto dalla disciplina vigente. Se non ricevi risposta o la risposta è negativa, individua il passaggio successivo corretto: conciliazione, organismo ADR, autorità di vigilanza o assistenza professionale. Non passare automaticamente a un’autorità che non ha competenza sul tuo settore.",
+"Per esempio, dal 15 gennaio 2026 l’Arbitro Assicurativo è operativo per controversie assicurative, ma IVASS indica che occorre prima presentare reclamo alla compagnia o all’intermediario per la stessa questione e attendere la risposta o il decorso del termine previsto. Il ricorso ha requisiti propri e si basa sui documenti presentati. È un percorso diverso dalla semplice segnalazione all’autorità. Prima di avviarlo, verifica il portale e le condizioni aggiornate."
+]},
+{heading:"Modello di base da personalizzare",paragraphs:[
+"Oggetto: Reclamo e richiesta di soluzione — [numero pratica/contratto]. Spett.le [destinatario], con riferimento a [servizio o acquisto] del [data], espongo i seguenti fatti: [cronologia breve, date e importi]. La documentazione allegata comprende [elenco]. Alla luce di quanto sopra chiedo [rimedio preciso oppure risposta motivata e indicazione della procedura]. Chiedo conferma di ricezione e numero di protocollo. Cordiali saluti, [nome e recapito da inserire nel canale ufficiale].",
+"Prima di inviare, controlla quattro cose: il destinatario è quello giusto? La richiesta è chiara? Gli allegati dimostrano davvero i fatti? Hai rimosso password, codici temporanei e dati non necessari? Il bot può preparare una bozza e aiutarti a verificare fonti, ma non deve inviare il reclamo senza il tuo controllo e la tua approvazione finale. Conserva la versione inviata e ogni risposta."
+]}
+]}
 ];
-export function getGuide(slug:string){return guides.find(g=>g.slug===slug);}
-
-export type GuideSource = { name: string; url: string; relevance: string };
-const sourceByCategory: Record<string, GuideSource[]> = {
- "Organizzazione":[{name:"ISTAT",url:"https://www.istat.it/",relevance:"Statistiche ufficiali su prezzi e condizioni economiche delle famiglie."},{name:"MIMIT",url:"https://www.mimit.gov.it/it/mercato-e-consumatori",relevance:"Informazioni istituzionali su mercato e tutela dei consumatori."}],
- "Spesa":[{name:"MIMIT",url:"https://www.mimit.gov.it/it/mercato-e-consumatori",relevance:"Informazioni su prezzi, mercato e diritti dei consumatori."},{name:"ISTAT",url:"https://www.istat.it/",relevance:"Dati statistici sui prezzi al consumo."}],
- "Prezzi":[{name:"ISTAT",url:"https://www.istat.it/tema/prezzi/",relevance:"Indici e metodologia statistica sui prezzi."},{name:"MIMIT",url:"https://www.mimit.gov.it/it/mercato-e-consumatori",relevance:"Informazioni istituzionali sul mercato."}],
- "Casa condivisa":[{name:"ARERA",url:"https://www.arera.it/",relevance:"Informazioni per i consumatori dei servizi energetici e idrici."},{name:"Garante Privacy",url:"https://www.garanteprivacy.it/",relevance:"Indicazioni sulla protezione dei dati personali."}],
- "Cucina":[{name:"Ministero della Salute",url:"https://www.salute.gov.it/",relevance:"Indicazioni ufficiali su sicurezza alimentare e igiene."},{name:"CREA",url:"https://www.crea.gov.it/",relevance:"Ricerca pubblica su alimentazione e nutrizione."}],
- "Studenti":[{name:"MUR",url:"https://www.mur.gov.it/",relevance:"Informazioni sul sistema universitario e sul diritto allo studio."},{name:"MIMIT",url:"https://www.mimit.gov.it/it/mercato-e-consumatori",relevance:"Informazioni per acquisti e tutela dei consumatori."}],
- "Casa":[{name:"ARERA",url:"https://www.arera.it/",relevance:"Regolazione e informazioni per i consumatori dei servizi energetici."},{name:"ENEA",url:"https://www.enea.it/",relevance:"Approfondimenti su efficienza e uso dell'energia."},{name:"Normattiva",url:"https://www.normattiva.it/",relevance:"Consultazione dei testi normativi italiani."}],
- "Guide pratiche":[{name:"MIMIT",url:"https://www.mimit.gov.it/it/mercato-e-consumatori",relevance:"Informazioni su consumatori, acquisti e mercato."},{name:"Your Europe",url:"https://europa.eu/youreurope/citizens/consumers/",relevance:"Informazioni sui diritti dei consumatori nell'UE."}]
+const extras:Record<string,GuideExtra>={
+"liste-attesa-sanita-ssn":{example:"Se una ricetta di primo accesso riporta classe D per una visita, annota data di prescrizione, primo contatto CUP, risposta e protocollo. Se non viene proposta una data compatibile, chiedi esplicitamente quale percorso di tutela regionale registra la richiesta: non trasformare una media pubblicata in una data individuale.",checklist:["Verifica prestazione, primo accesso e classe sulla ricetta.","Chiedi protocollo e data del primo contatto CUP.","Chiedi il percorso di tutela regionale se manca una data nei tempi.","Conserva risposte e non inviare dati sanitari identificativi in chat."]},
+"preventivo-dentista":{example:"Due preventivi da 1.600 e 1.850 euro non sono comparabili se il primo non specifica provvisorio e controlli. Chiedi una versione analitica e calcola il totale delle stesse fasi prima di scegliere.",checklist:["Piano scritto con prestazioni e materiali.","Costi inclusi, esclusi e possibili extra.","Alternative cliniche spiegate dal dentista.","Fatture e documentazione conservate."]},
+"preventivo-veterinario":{example:"Un preventivo per sterilizzazione può escludere esami preoperatori, anestesia o controllo successivo. Chiedi alla clinica quali voci sono comprese e quando ti contatterà se il costo cambia.",checklist:["Specie, peso e prestazione chiaramente indicati.","Anestesia, esami, ricovero e controlli chiariti.","Preparazione concordata col veterinario.","Cartella, prescrizioni e fattura conservate."]},
+"officina-auto-preventivo":{example:"Autorizzi 280 euro per diagnosi e sostituzione di un componente. L'officina trova un altro ricambio da 190 euro: chiedi spiegazione e nuovo totale prima di autorizzare l'extra.",checklist:["Ordine di lavoro e sintomo scritto.","Diagnosi e limite massimo di spesa.","Autorizzazioni tracciabili per extra.","Fattura dettagliata e prova del difetto."]},
+"lavori-casa-preventivo":{example:"Un preventivo «bagno completo 8.000 euro» non consente di capire se smaltimento, impermeabilizzazione, sanitari e dichiarazioni siano inclusi. Chiedi il capitolato e separa le varianti prima dell'avvio.",checklist:["Lavorazioni, quantità e materiali descritti.","Esclusioni, IVA, smaltimento e tempi espliciti.","Pagamenti per fasi verificabili.","Documenti finali e difetti fotografati."]},
+"reclamo-bolletta-luce-gas":{example:"Se una bolletta è più alta, confronta letture e periodo prima di contestare. Se trovi una doppia fatturazione, allega entrambe le fatture e chiedi lo storno della voce duplicata, non un generico «rimborso».",checklist:["Identifica venditore e distributore.","Controlla letture, periodo e voci.","Reclamo scritto con POD/PDR nel canale ufficiale.","Conserva protocollo e verifica TIQV 2026."]},
+"reso-garanzia-acquisto-online":{example:"Un acquisto online da un venditore professionale può avere il recesso entro 14 giorni, ma un bene difettoso segue la garanzia legale. Nel messaggio indica chiaramente quale dei due percorsi stai esercitando.",checklist:["Identifica il venditore effettivo.","Controlla se esistono eccezioni al recesso.","Per difetti, parti dal venditore e dalla garanzia legale.","Conserva ordine, condizioni e prova di invio."]},
+"come-scrivere-reclamo-rimborso":{example:"Invece di scrivere «voglio essere rimborsato», indica numero pratica, data, importo, evento, prova e rimedio richiesto. Il destinatario può così capire quale procedura deve applicare.",checklist:["Ricostruisci la cronologia.","Individua il destinatario contrattuale.","Formula una richiesta precisa.","Invia da un canale tracciabile e conserva la ricevuta."]}
 };
-export function getGuideSources(guide: Guide): GuideSource[] {
- const specific: Record<string,GuideSource[]> = {
-  "privacy-spese-condivise":[{name:"Garante Privacy",url:"https://www.garanteprivacy.it/",relevance:"Autorità italiana per la protezione dei dati."},{name:"Regolamento UE 2016/679",url:"https://eur-lex.europa.eu/eli/reg/2016/679/oj",relevance:"Testo ufficiale del regolamento europeo."}],
-  "utenze-confronto":[{name:"Portale Offerte",url:"https://www.ilportaleofferte.it/portaleOfferte/",relevance:"Strumento pubblico per confrontare offerte luce e gas."},{name:"ARERA",url:"https://www.arera.it/",relevance:"Regole e diritti dei clienti finali."}],
-  "leggere-bolletta-luce":[{name:"ARERA",url:"https://www.arera.it/consumatori",relevance:"Informazioni per comprendere la fornitura e la bolletta."}],
-  "prezzi-e-inflazione":[{name:"ISTAT",url:"https://www.istat.it/tema/prezzi/",relevance:"Indici dei prezzi e metodologia statistica."}],
-  "diritti-consumatore":[{name:"MIMIT",url:"https://www.mimit.gov.it/it/mercato-e-consumatori",relevance:"Informazioni e strumenti per i consumatori."},{name:"Your Europe",url:"https://europa.eu/youreurope/citizens/consumers/",relevance:"Diritti dei consumatori e acquisti transfrontalieri."}]
- };
- return specific[guide.slug] ?? sourceByCategory[guide.category] ?? [];
-}
-
-export type GuideExtra = { example: string; checklist: string[] };
-const guideExtras: Record<string, GuideExtra> = {
-  "fare-un-budget-mensile": {
-    "example": "Se entrano 1.400 € netti e le spese ricorrenti sono 850 €, non significa che restino 550 € tutti disponibili: da quel margine vanno ancora tolte spesa, trasporti, spese annuali accantonate e imprevisti.",
-    "checklist": [
-      "Usa entrate nette e abbastanza stabili, non entrate ipotetiche.",
-      "Trasforma le spese annuali in una quota mensile.",
-      "Confronta il budget con gli importi effettivi ogni fine mese."
-    ]
-  },
-  "spesa-settimanale": {
-    "example": "Prima di comprare altri ingredienti per una cena, controlla se in dispensa hai già pasta, legumi o passata. Pianificare due pasti intorno a ciò che possiedi riduce i doppioni e il rischio di lasciare scadere prodotti aperti.",
-    "checklist": [
-      "Controlla frigorifero, freezer e dispensa prima di scrivere la lista.",
-      "Pianifica i pasti usando prima gli alimenti da consumare.",
-      "Acquista quantità compatibili con persone, giorni e conservazione."
-    ]
-  },
-  "prezzo-al-chilo": {
-    "example": "Una confezione da 750 g a 2,70 € costa 3,60 €/kg (2,70 ÷ 0,75). Una confezione da 500 g a 1,95 € costa 3,90 €/kg: la prima costa di più alla cassa ma meno per chilogrammo, se qualità e caratteristiche sono comparabili.",
-    "checklist": [
-      "Converti il peso in chilogrammi o il volume in litri.",
-      "Confronta peso netto e, quando pertinente, peso sgocciolato.",
-      "Controlla che prodotto, qualità e condizioni siano equivalenti."
-    ]
-  },
-  "offerte-volantino": {
-    "example": "Un'offerta 2 pezzi a 5 € non equivale a 2,50 € per pezzo se il prezzo è riservato ai titolari di una tessera o richiede condizioni aggiuntive. Leggi la nota in piccolo prima di confrontarla.",
-    "checklist": [
-      "Verifica date, negozi aderenti e quantità massime.",
-      "Calcola il costo totale richiesto per ottenere lo sconto.",
-      "Confronta prezzo unitario e prezzo abituale, non solo la percentuale."
-    ]
-  },
-  "lista-della-spesa": {
-    "example": "Scrivere «latte» è meno utile di «1 confezione da 1 L»: la quantità riduce gli acquisti impulsivi e rende più semplice confrontare i formati. Per i prodotti freschi, annota anche quando pensi di utilizzarli.",
-    "checklist": [
-      "Scrivi quantità e formato, non soltanto il nome del prodotto.",
-      "Raggruppa la lista per reparto o percorso nel negozio.",
-      "Segna ciò che hai già in casa per evitare doppioni."
-    ]
-  },
-  "spese-coinquilini": {
-    "example": "Se una spesa comune da 48 € riguarda quattro persone, la quota è 12 € ciascuno soltanto se tutti partecipano in parti uguali. Se un acquisto è personale, concordate prima una ripartizione diversa e annotate il motivo.",
-    "checklist": [
-      "Definite quali categorie sono davvero condivise.",
-      "Registrate data, importo, pagante e partecipanti.",
-      "Correggete gli errori senza creare movimenti duplicati."
-    ]
-  },
-  "ripartire-bollette": {
-    "example": "Una bolletta di 120 € può comprendere consumi comuni e componenti fisse. Dividere tutto in parti uguali è semplice, ma non sempre riflette un accordo basato sui giorni di presenza: scegliete il criterio prima del periodo di riferimento.",
-    "checklist": [
-      "Concordate il criterio prima di dividere gli importi.",
-      "Distinguete quota fissa, consumi e conguagli quando indicati.",
-      "Conservate bolletta, periodo e calcolo della quota."
-    ]
-  },
-  "fondo-imprevisti": {
-    "example": "Accantonare 10 € a settimana significa mettere da parte circa 520 € in un anno se il versamento viene mantenuto per tutte le 52 settimane. Se una settimana salta, riprendi senza indebitarti per recuperare la quota.",
-    "checklist": [
-      "Scegli una cifra sostenibile anche nei mesi più stretti.",
-      "Tieni il fondo distinto dai soldi per le spese correnti.",
-      "Annota prelievi e motivo per sapere quanto resta."
-    ]
-  },
-  "spese-fisse-variabili": {
-    "example": "L'affitto può essere fisso per contratto, mentre la bolletta può avere una quota fissa e una variabile. Un abbonamento è ricorrente ma può cambiare al rinnovo: classifica le spese in base a frequenza e possibilità di variazione.",
-    "checklist": [
-      "Segna frequenza, importo e data di addebito.",
-      "Dividi le spese periodiche annuali per dodici.",
-      "Rivedi gli importi quando cambiano contratto o abitudini."
-    ]
-  },
-  "costo-piatto": {
-    "example": "Se usi 300 g di pasta da una confezione da 1 kg pagata 1,80 €, il costo della pasta nella ricetta è 0,54 €. Aggiungi le quantità realmente utilizzate degli altri ingredienti e dividi il totale per le porzioni ottenute.",
-    "checklist": [
-      "Usa il costo proporzionale alla quantità consumata.",
-      "Includi condimenti e ingredienti spesso dimenticati.",
-      "Indica separatamente l'eventuale stima dell'energia di cottura."
-    ]
-  },
-  "conservare-alimenti": {
-    "example": "Quando rientri dalla spesa, sistema prima gli alimenti più deperibili e lascia davanti quelli da consumare prima. Se prepari una grande quantità di cibo, suddividila in contenitori puliti e segui le indicazioni ufficiali di raffreddamento e conservazione.",
-    "checklist": [
-      "Rispetta temperatura e istruzioni riportate sulle confezioni.",
-      "Separa alimenti crudi e pronti al consumo.",
-      "Organizza i prodotti per vedere prima quelli più deperibili."
-    ]
-  },
-  "scadenza-tmc": {
-    "example": "«Da consumarsi entro» è una data di scadenza legata alla sicurezza; «da consumarsi preferibilmente entro» indica il termine minimo di conservazione e riguarda la qualità nelle condizioni indicate. Non trattare le due diciture come sinonimi.",
-    "checklist": [
-      "Leggi la dicitura completa, non soltanto la data.",
-      "Segui le istruzioni dopo l'apertura della confezione.",
-      "Non consumare alimenti oltre la data di scadenza."
-    ]
-  },
-  "meal-prep": {
-    "example": "Preparare in anticipo due basi, come cereali e verdure cotte, permette di comporre pasti diversi senza cucinare tutto ogni giorno. Calcola le porzioni in base ai giorni in cui mangerai davvero a casa e congela ciò che non consumerai nei tempi indicati.",
-    "checklist": [
-      "Scegli ricette che condividono alcuni ingredienti.",
-      "Prepara porzioni realistiche e contenitori adatti.",
-      "Etichetta data e contenuto e rispetta la catena del freddo."
-    ]
-  },
-  "spesa-studenti": {
-    "example": "Con un budget settimanale di 35 €, puoi separare una quota per alimenti base, una per prodotti freschi e una piccola riserva. Prima di fissare le cifre, considera mensa, pasti fuori casa e giorni in cui torni a casa.",
-    "checklist": [
-      "Parti dal denaro disponibile dopo affitto e bollette.",
-      "Confronta costo per porzione e possibilità di conservazione.",
-      "Coordina gli acquisti comuni senza confonderli con quelli personali."
-    ]
-  },
-  "risparmiare-energia-casa": {
-    "example": "Spegnere una luce ha un effetto diverso dal ridurre l'uso di un apparecchio ad alto consumo. Per capire dove intervenire, osserva potenza, ore di utilizzo e tariffa: senza questi dati è meglio parlare di possibili risparmi, non di cifre garantite.",
-    "checklist": [
-      "Individua gli apparecchi usati più a lungo.",
-      "Evita consumi in standby quando è semplice e sicuro farlo.",
-      "Confronta le letture nel tempo, tenendo conto della stagione."
-    ]
-  },
-  "leggere-bolletta-luce": {
-    "example": "Non confrontare due bollette soltanto dal totale: possono riferirsi a periodi diversi o a consumi differenti. Controlla kWh, periodo, prezzo applicato, quote fisse, imposte e conguagli prima di attribuire una variazione al contratto.",
-    "checklist": [
-      "Controlla periodo fatturato e letture effettive o stimate.",
-      "Separa consumi, quote fisse, imposte e altre voci.",
-      "Verifica le definizioni sul glossario ufficiale ARERA."
-    ]
-  },
-  "spesa-online-sicura": {
-    "example": "Prima di pagare, controlla chi vende realmente il prodotto, i costi di consegna, le modalità di reso e l'indirizzo del servizio clienti. Il prezzo iniziale può cambiare quando vengono aggiunti trasporto, sostituzioni o importi minimi.",
-    "checklist": [
-      "Verifica identità e recapiti del venditore.",
-      "Leggi consegna, resi, sostituzioni e costi aggiuntivi.",
-      "Usa metodi di pagamento e connessioni affidabili."
-    ]
-  },
-  "etichette-alimentari": {
-    "example": "Nell'elenco ingredienti gli elementi sono riportati in ordine decrescente di peso al momento dell'impiego. Per confrontare due prodotti simili, guarda anche quantità, allergeni evidenziati e tabella nutrizionale per 100 g o 100 ml.",
-    "checklist": [
-      "Controlla ingredienti e allergeni evidenziati.",
-      "Confronta la tabella per 100 g o 100 ml.",
-      "Leggi conservazione, quantità netta e informazioni obbligatorie."
-    ]
-  },
-  "spesa-stagionale": {
-    "example": "La stagionalità può favorire disponibilità e varietà, ma il prezzo dipende anche da provenienza, raccolto, trasporto e punto vendita. Confronta prodotti della stessa qualità e non dare per scontato che ogni alimento di stagione sia sempre il più economico.",
-    "checklist": [
-      "Consulta calendari di stagionalità affidabili per la tua zona.",
-      "Controlla provenienza e condizioni del prodotto.",
-      "Scegli quantità che riuscirai a consumare."
-    ]
-  },
-  "ridurre-sprechi": {
-    "example": "Se avanzano verdure cotte, pianifica un secondo pasto prima che finiscano dimenticate in frigorifero. La conservazione deve però rispettare tempi e temperature: riutilizzare gli avanzi non significa prolungarne la sicurezza senza limiti.",
-    "checklist": [
-      "Pianifica i pasti intorno ai prodotti già aperti.",
-      "Conserva e raffredda gli alimenti in modo corretto.",
-      "Congela soltanto quando il prodotto e le istruzioni lo consentono."
-    ]
-  },
-  "confrontare-supermercati": {
-    "example": "Un negozio può avere un prezzo basso su un prodotto ma un carrello complessivo più caro. Confronta lo stesso elenco, quantità e marche equivalenti e includi eventuali costi di viaggio o consegna.",
-    "checklist": [
-      "Usa lo stesso paniere e le stesse quantità.",
-      "Distingui prezzo ordinario e promozione temporanea.",
-      "Considera distanza, consegna e disponibilità effettiva."
-    ]
-  },
-  "carta-fedelta": {
-    "example": "Uno sconto riservato ai titolari di carta può essere utile, ma verifica se il prezzo promozionale richiede registrazione, consenso marketing o acquisti minimi. Valuta il vantaggio rispetto ai dati richiesti e alle condizioni del programma.",
-    "checklist": [
-      "Leggi condizioni, durata e soglie del programma.",
-      "Distingui tessera gratuita, punti e sconti immediati.",
-      "Controlla quali dati vengono raccolti e come gestire il consenso."
-    ]
-  },
-  "budget-coppia": {
-    "example": "Una coppia può scegliere un fondo comune per affitto e bollette e mantenere separate le spese personali. Le quote possono essere uguali o proporzionali alle entrate, purché il criterio sia condiviso e aggiornato.",
-    "checklist": [
-      "Definite le spese comuni e quelle personali.",
-      "Scegliete un criterio di contribuzione comprensibile.",
-      "Rivedete l'accordo quando cambiano redditi o convivenza."
-    ]
-  },
-  "abbonamenti-dimenticati": {
-    "example": "Un servizio da 7,99 € al mese costa circa 95,88 € in dodici mesi. Prima di disdire, controlla rinnovo, periodo già pagato e procedura ufficiale: cancellare l'app dal telefono di solito non annulla l'abbonamento.",
-    "checklist": [
-      "Controlla estratti conto e ricevute degli ultimi mesi.",
-      "Verifica rinnovo e procedura di disdetta del fornitore.",
-      "Conserva la conferma di cancellazione."
-    ]
-  },
-  "acquisti-impulsivi": {
-    "example": "Se un acquisto non era nella lista, annotalo e aspetta un giorno prima di decidere, quando non si tratta di un bisogno urgente. La pausa permette di confrontare prezzo, utilità e spazio disponibile senza affidarsi soltanto allo sconto.",
-    "checklist": [
-      "Distingui desiderio immediato e bisogno concreto.",
-      "Confronta il prezzo con alternative e budget.",
-      "Evita di usare lo sconto come unico motivo per comprare."
-    ]
-  },
-  "prezzi-e-inflazione": {
-    "example": "Se un indice passa da 100 a 103, l'aumento nel periodo è del 3%. Non significa che ogni prodotto sia aumentato del 3%: il dato aggregato descrive un paniere e una metodologia statistica.",
-    "checklist": [
-      "Controlla periodo e indice utilizzato.",
-      "Distingui inflazione generale e variazione di un singolo prodotto.",
-      "Consulta comunicati e note metodologiche ISTAT."
-    ]
-  },
-  "diritti-consumatore": {
-    "example": "Per un acquisto online da un professionista, i diritti e i termini possono differire da quelli di un acquisto in negozio o da un venditore privato. Verifica la disciplina applicabile al caso e conserva ordine, condizioni e comunicazioni.",
-    "checklist": [
-      "Identifica se il venditore è un professionista o un privato.",
-      "Consulta fonti ufficiali UE e MIMIT aggiornate.",
-      "Conserva contratto, ricevute e richieste inviate."
-    ]
-  },
-  "utenze-confronto": {
-    "example": "Un'offerta con prezzo energia più basso può avere una quota fissa più alta. Per confrontare due contratti usa consumi annui comparabili, profilo e condizioni identiche, includendo tutte le componenti dichiarate nel preventivo.",
-    "checklist": [
-      "Confronta offerte sul Portale Offerte ufficiale.",
-      "Verifica prezzo fisso o variabile, durata e quota fissa.",
-      "Leggi rinnovi, servizi accessori e condizioni di recesso."
-    ]
-  },
-  "traslochi-fuorisede": {
-    "example": "Per evitare doppie spese, prepara un inventario e assegna una data a disdetta, volture, trasporto e consegna delle chiavi. Chiedi preventivi scritti e confronta cosa includono, non soltanto il prezzo finale.",
-    "checklist": [
-      "Conferma date, deposito e condizioni di riconsegna.",
-      "Raccogli preventivi con servizi e costi dettagliati.",
-      "Separa spese una tantum da costi ricorrenti della nuova casa."
-    ]
-  },
-  "pulizie-casa-condivisa": {
-    "example": "Un calendario con attività, frequenza e responsabile riduce discussioni più di un generico «teniamo pulito». Stabilite uno standard minimo e una procedura per scambiare i turni, senza trasformare ogni dimenticanza in un conflitto.",
-    "checklist": [
-      "Elencate attività e frequenza realistica.",
-      "Ruotate i compiti più sgraditi in modo trasparente.",
-      "Concordate come segnalare e recuperare un turno saltato."
-    ]
-  },
-  "privacy-spese-condivise": {
-    "example": "Nel registro comune è spesso sufficiente indicare «spesa alimentare» e importo, senza fotografare documenti che mostrano dati personali non necessari. Condividete credenziali soltanto con chi deve accedere e non riutilizzate password personali.",
-    "checklist": [
-      "Inserite soltanto i dati necessari alla gestione comune.",
-      "Non pubblicate codici, documenti o dettagli bancari personali.",
-      "Usate password uniche e chiedete la rimozione dei dati non più necessari."
-    ]
-  },
-  "come-leggere-scontrino": {
-    "example": "Dopo la spesa, confronta quantità e prezzi con lo scontrino e controlla che gli sconti promessi siano stati applicati. Se trovi una differenza, conserva lo scontrino e chiedi chiarimenti al punto vendita.",
-    "checklist": [
-      "Controlla quantità, prezzo unitario e totale.",
-      "Verifica sconti, promozioni e articoli duplicati.",
-      "Conserva lo scontrino se devi chiedere una rettifica."
-    ]
-  },
-  "spesa-per-famiglie": {
-    "example": "Pianificare il menu su cinque o sei pasti principali e lasciare margine per gli imprevisti può essere più realistico di una lista rigida di sette giorni. Considera porzioni, preferenze e prodotti che tutti consumano davvero.",
-    "checklist": [
-      "Parti da numero di persone e pasti a casa.",
-      "Scegli formati convenienti soltanto se li consumi in tempo.",
-      "Prevedi alternative per imprevisti e avanzi."
-    ]
-  },
-  "metodo-prezzi-trasparenti": {
-    "example": "Un confronto serio mostra quando il dato è stato rilevato, in quale negozio, per quale formato e a quali condizioni. Se una di queste informazioni manca, il sito deve segnalarlo e non presentare il risultato come un prezzo certo e universale.",
-    "checklist": [
-      "Cerca fonte, data e punto vendita per ogni prezzo.",
-      "Controlla formato e unità prima del confronto.",
-      "Diffida di classifiche senza metodo o dati verificabili."
-    ]
-  },
-  "pianificare-spese-annuali": {
-    "example": "Se una spesa annuale prevista è di 360 €, accantonare 30 € al mese la rende più gestibile. Se la scadenza è vicina, il piano va adattato al tempo disponibile senza considerare già risparmiato denaro che non è stato messo da parte.",
-    "checklist": [
-      "Elenca ricorrenze, scadenze e importi stimati.",
-      "Dividi ogni importo per i mesi disponibili.",
-      "Aggiorna il fondo quando ricevi la cifra effettiva."
-    ]
-  },
-  "fonti-dati-prezzi": {
-    "example": "Un prezzo senza data non permette di capire se la promozione sia ancora valida. Una statistica nazionale non prova il prezzo di un negozio specifico: ogni fonte risponde a una domanda diversa e deve essere presentata con il proprio ambito.",
-    "checklist": [
-      "Indica chi ha pubblicato il dato e quando.",
-      "Distingui fonte primaria, aggregatore e stima.",
-      "Collega il documento originale quando è disponibile."
-    ]
-  },
-  "organizzare-dispensa": {
-    "example": "Raggruppare pasta, riso, legumi e conserve per categoria aiuta a vedere le quantità già presenti. Metti davanti i prodotti più vecchi e controlla integrità e istruzioni di conservazione prima di riutilizzarli.",
-    "checklist": [
-      "Raggruppa per categoria e frequenza d'uso.",
-      "Usa prima i prodotti acquistati da più tempo, se integri e sicuri.",
-      "Annota ciò che manca prima della prossima spesa."
-    ]
-  },
-  "spese-condominiali": {
-    "example": "Un rendiconto condominiale può includere spese ordinarie, interventi straordinari e conguagli. Prima di stimare il costo mensile, controlla il criterio di ripartizione e il periodo a cui si riferisce ogni voce.",
-    "checklist": [
-      "Separa rate ordinarie e spese straordinarie.",
-      "Controlla ripartizione e documenti dell'amministratore.",
-      "Accantona una quota prudente per scadenze note."
-    ]
-  },
-  "risparmiare-senza-rinunce": {
-    "example": "Ridurre un abbonamento che non usi può essere meno pesante che tagliare una spesa necessaria. Parti da una settimana di osservazione e scegli un cambiamento concreto, misurabile e sostenibile invece di eliminare tutto insieme.",
-    "checklist": [
-      "Individua spese poco utilizzate o doppie.",
-      "Proteggi prima casa, alimentazione, salute e trasporti necessari.",
-      "Misura il risultato dopo un mese e correggi il piano."
-    ]
-  },
-  "preparare-trasloco-spese": {
-    "example": "Oltre a deposito e primo canone, considera trasporto, eventuali utenze, arredi essenziali, pulizie e costi amministrativi. Chiedi quali somme sono rimborsabili e quali condizioni si applicano alla restituzione del deposito.",
-    "checklist": [
-      "Prepara un elenco di costi iniziali e ricorrenti.",
-      "Verifica contratto, deposito e verbale di consegna.",
-      "Conserva ricevute e accordi scritti."
-    ]
-  },
-  "usare-i-dati-di-spesa": {
-    "example": "Se per tre mesi spendi più del previsto nella stessa categoria, confronta prima le spese effettive e gli eventi del periodo. Una media può indicare una tendenza, ma non spiega da sola perché sia cambiata.",
-    "checklist": [
-      "Raggruppa movimenti in categorie coerenti.",
-      "Confronta periodi della stessa durata.",
-      "Cerca cause concrete prima di modificare il budget."
-    ]
-  },
-  "fonti-istituzionali-famiglie": {
-    "example": "Per una questione sui prezzi consulta i dati ISTAT; per una bolletta verifica ARERA; per diritti di acquisto usa MIMIT e Your Europe. La fonte più autorevole è quella competente per lo specifico argomento.",
-    "checklist": [
-      "Scegli l'ente competente per la domanda.",
-      "Controlla data, ambito e versione del documento.",
-      "Conserva il link alla fonte primaria."
-    ]
-  },
-  "acquisti-responsabili-online": {
-    "example": "Un negozio con prezzi molto bassi ma senza identità del venditore, condizioni di reso o recapiti verificabili presenta un rischio. Cerca i dati del venditore e leggi le condizioni prima di inserire informazioni di pagamento.",
-    "checklist": [
-      "Controlla identità, indirizzo e contatti del venditore.",
-      "Leggi consegna, recesso, garanzia e rimborsi.",
-      "Non fidarti soltanto di recensioni o badge grafici."
-    ]
-  },
-  "condividere-acquisti-casa": {
-    "example": "Per carta igienica e detersivo potete creare una piccola cassa comune; per shampoo o alimenti personali è più chiaro mantenere acquisti separati. La regola funziona se tutti sanno cosa viene rimborsato e come.",
-    "checklist": [
-      "Definite quali prodotti sono comuni e quali personali.",
-      "Stabilite un budget e chi effettua l'acquisto.",
-      "Conservate importo e ricevuta per i rimborsi."
-    ]
-  },
-  "cambiare-fornitore-utenze": {
-    "example": "Prima di accettare una nuova offerta confronta il costo annuo stimato con il tuo consumo reale e controlla quando scade il prezzo promozionale. Verifica anche servizi accessori e modalità di rinnovo.",
-    "checklist": [
-      "Recupera consumi e condizioni del contratto attuale.",
-      "Confronta il costo annuo complessivo, non una sola componente.",
-      "Leggi durata, rinnovo, recesso e comunicazioni del fornitore."
-    ]
-  }
-}
-export function getGuideExtra(guide: Guide): GuideExtra | undefined { return guideExtras[guide.slug]; }
+const sources:Record<string,GuideSource[]>={
+"liste-attesa-sanita-ssn":[{name:"Ministero della Salute — PNGLA 2026–2028",url:"https://www.salute.gov.it/new/it/tema/liste-di-attesa/piano-nazionale-governo-liste-di-attesa/",relevance:"Piano vigente, classi di priorità e percorsi di tutela."},{name:"AGENAS — Piattaforma Nazionale Liste di Attesa",url:"https://portaletrasparenzaservizisanitari.it/",relevance:"Portale nazionale di trasparenza e monitoraggio."},{name:"Normattiva — D.L. 73/2024",url:"https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legge:2024-06-07;73",relevance:"Norma nazionale sulle misure per ridurre le liste d'attesa."}],
+"preventivo-dentista":[{name:"Normattiva — Codice del consumo",url:"https://www.normattiva.it/eli/id/2005/10/08/005G0232/CONSOLIDATED",relevance:"Informazioni contrattuali e tutela nei rapporti tra consumatore e studio professionale."},{name:"Normattiva — Legge 219/2017",url:"https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2017-12-22;219",relevance:"Consenso informato ai trattamenti sanitari."},{name:"FNOMCeO",url:"https://portale.fnomceo.it/",relevance:"Ordini professionali e riferimenti istituzionali della professione medica e odontoiatrica."}],
+"preventivo-veterinario":[{name:"Normattiva — D.Lgs. 218/2023",url:"https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:2023-12-07;218",relevance:"Normativa nazionale sui medicinali veterinari."},{name:"FNOVI",url:"https://www.fnovi.it/",relevance:"Federazione nazionale degli Ordini dei veterinari."},{name:"Normattiva — Codice del consumo",url:"https://www.normattiva.it/eli/id/2005/10/08/005G0232/CONSOLIDATED",relevance:"Regole generali per servizi acquistati da un professionista."}],
+"officina-auto-preventivo":[{name:"Normattiva — Codice del consumo",url:"https://www.normattiva.it/eli/id/2005/10/08/005G0232/CONSOLIDATED",relevance:"Tutela nei rapporti tra consumatore e officina professionale."},{name:"Normattiva — D.Lgs. 176/2026",url:"https://www.normattiva.it/eli/id/2026/10/07/26G00191/ORIGINAL",relevance:"Disciplina del diritto alla riparazione per specifiche categorie di beni."},{name:"Normattiva — Codice civile",url:"https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:regio.decreto:1942-03-16;262",relevance:"Norme sui contratti d'opera e appalto da verificare in base al rapporto."}],
+"lavori-casa-preventivo":[{name:"Normattiva — Codice civile",url:"https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:regio.decreto:1942-03-16;262",relevance:"Disciplina dei contratti di appalto e dei vizi dell'opera."},{name:"Normattiva — Codice del consumo",url:"https://www.normattiva.it/eli/id/2005/10/08/005G0232/CONSOLIDATED",relevance:"Informazioni e tutele nei contratti con imprese."},{name:"Ministero delle Imprese e del Made in Italy",url:"https://www.mimit.gov.it/it/mercato-e-consumatori",relevance:"Informazioni istituzionali sulla tutela dei consumatori."}],
+"reclamo-bolletta-luce-gas":[{name:"ARERA — TIQV 2026",url:"https://www.arera.it/fileadmin/allegati/docs/16/TIQV_Allegato_A_in_vigore_dal_1_gennaio_2026.pdf",relevance:"Standard e indennizzi automatici per specifiche prestazioni."},{name:"ARERA — Reclami ai venditori",url:"https://www.arera.it/dati-e-statistiche/dettaglio/reclami-ai-venditori-e-capacita-di-risposta",relevance:"Tempi di risposta e strumenti di tutela."},{name:"ARERA — Delibera 399/2025/R/com",url:"https://www.arera.it/atti-e-provvedimenti/dettaglio/25/399-25",relevance:"Aggiornamento TIQV con decorrenza 2026."}],
+"reso-garanzia-acquisto-online":[{name:"Normattiva — Codice del consumo",url:"https://www.normattiva.it/eli/id/2005/10/08/005G0232/CONSOLIDATED",relevance:"Recesso, informazioni precontrattuali e garanzia legale."},{name:"EUR-Lex — Direttiva 2011/83/UE",url:"https://eur-lex.europa.eu/eli/dir/2011/83/oj",relevance:"Diritto dei consumatori nei contratti a distanza."},{name:"Normattiva — D.Lgs. 176/2026",url:"https://www.normattiva.it/eli/id/2026/10/07/26G00191/ORIGINAL",relevance:"Nuove regole sulla riparazione di specifiche categorie di beni."}],
+"come-scrivere-reclamo-rimborso":[{name:"Normattiva — Codice del consumo",url:"https://www.normattiva.it/eli/id/2005/10/08/005G0232/CONSOLIDATED",relevance:"Quadro generale dei diritti dei consumatori."},{name:"IVASS — Arbitro Assicurativo",url:"https://www.ivass.it/consumatori/aas/index.html",relevance:"Procedura assicurativa dopo reclamo preventivo."},{name:"ARERA — Servizio Conciliazione",url:"https://www.arera.it/consumatori/conciliazione",relevance:"Procedura per controversie nei settori energetici."}]
+};
+export function getGuide(slug:string):Guide|undefined{return guides.find(g=>g.slug===slug);}
+export function getGuideSources(guide:Guide):GuideSource[]{return sources[guide.slug]??[];}
+export function getGuideExtra(guide:Guide):GuideExtra|undefined{return extras[guide.slug];}
