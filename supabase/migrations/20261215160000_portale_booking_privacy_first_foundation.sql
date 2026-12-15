@@ -65,14 +65,15 @@ as $$
 declare
  v_count integer := 0;
  v_message record;
+ v_deleted integer := 0;
 begin
  for v_message in select msg_id from pgmq.q_booking_jobs where enqueued_at < now() - interval '30 minutes' loop
   perform pgmq.delete('booking_jobs', v_message.msg_id);
   v_count := v_count + 1;
  end loop;
  delete from public.booking_jobs where expires_at <= now();
- get diagnostics v_message = row_count;
- return v_count + coalesce(v_message,0);
+ get diagnostics v_deleted = row_count;
+ return v_count + v_deleted;
 end;
 $$;
 revoke all on function public.cleanup_expired_booking_jobs() from public, anon, authenticated;
