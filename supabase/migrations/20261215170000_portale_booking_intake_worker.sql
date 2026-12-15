@@ -12,6 +12,11 @@ BEGIN
  END IF;
 END $$;
 
+alter table public.booking_jobs drop constraint if exists booking_jobs_encrypted_payload_check;
+alter table public.booking_jobs add constraint booking_jobs_encrypted_payload_check check (
+ (status in ('FAILED','EXPIRED','CONFIRMED') and encrypted_payload='') or
+ (status in ('QUEUED','SEARCHING_SLOT','WAITING_USER_OTP') and char_length(encrypted_payload) between 40 and 24000)
+);
 alter table public.booking_jobs add column if not exists queue_message_id bigint;
 alter table public.booking_jobs add column if not exists receipt_expires_at timestamptz;
 alter table public.booking_jobs add column if not exists payload_deleted_at timestamptz;
