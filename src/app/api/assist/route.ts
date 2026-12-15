@@ -99,22 +99,24 @@ function isHealthcareAppointmentQuery(q:string){
 
 function sanitizedAppointmentSearchQuery(message:string, serviceCategory:{label:string;group:string}|null){
   const region=regionalSourcesForQuery(message)[0]?.name ?? "";
-  return [serviceCategory?.label ?? "servizio richiesto", region].filter(Boolean).join(" ");
+  const label=serviceCategory?.label ?? (isHealthcareAppointmentQuery(message) ? "prenotazione sanitaria" : "servizio richiesto");
+  return [label, region].filter(Boolean).join(" ");
 }
 
 function searchQueries(q:string,kind:string,providerName?:string,serviceCategory?:{label:string;group:string}|null){
   if(kind==="appointment"){
+    // Non inviare mai il testo libero dell'utente al motore di ricerca: usa soltanto categoria e Regione.
+    const safeQuery=sanitizedAppointmentSearchQuery(q,serviceCategory);
     if(serviceCategory ? serviceCategory.group!=="health" : !isHealthcareAppointmentQuery(q)){
-      const serviceLabel = serviceCategory?.label ?? "servizio richiesto";
       return [
-        q+" "+serviceLabel+" prenotazione appuntamento sito ufficiale",
-        q+" "+serviceLabel+" sede contatti orari prenotazioni",
-        serviceLabel+" "+q+" come fissare appuntamento"
+        safeQuery+" prenotazione appuntamento sito ufficiale",
+        safeQuery+" contatti e modalità di prenotazione",
+        safeQuery+" come fissare appuntamento"
       ];
     }
-    const base=[q+" prenotazione CUP sito ufficiale",q+" prenota online struttura sanitaria",q+" ASL CUP contatti prenotazioni"];
+    const base=[safeQuery+" prenotazione CUP sito ufficiale",safeQuery+" portale regionale prenotazioni sanitarie"];
     const regional=regionalSourcesForQuery(q);
-    for(const source of regional)base.unshift("site:"+new URL(source.url).hostname+" "+q+" prenotazioni sanitarie");
+    for(const source of regional)base.unshift("site:"+new URL(source.url).hostname+" "+safeQuery+" prenotazioni sanitarie");
     return base;
   }
   if(kind==="refund"){
