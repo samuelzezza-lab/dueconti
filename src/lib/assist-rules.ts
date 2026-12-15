@@ -10,11 +10,11 @@ export function isPosteAppointmentRequest(q: string) {
 }
 
 function classify(q: string) {
-  const matchedTopic = matchAssistTopic(q);
-  if (matchedTopic) return matchedTopic.kind;
   const s = q.toLowerCase();
   if (/rimbor|indennizz|risarciment|reclam|addebito|fattur|pacco smarrit/.test(s)) return "refund";
   if (matchServiceAppointment(q)) return "appointment";
+  const matchedTopic = matchAssistTopic(q);
+  if (matchedTopic) return matchedTopic.kind;
   if (/appuntament|prenot|visita|disponibil|medic|dentist|odontoiatr|struttur|centro|\bcup\b|\basl\b|ricett|cardiolog|dermatolog|oculist|ortoped|ginecolog|neurolog|pediatr|oncolog|radiolog|ecograf|mammograf|risonanz|tomograf|\btac\b|fisioterap|psicolog|psichiatr|otorinolaring|urolog|endocrinolog|gastroenterolog|reumatolog|ematolog|allergolog|preliev|analisi del sangue|esame del sangue|vaccin|medico di base|medico di famiglia/.test(s)) return "appointment";
   if (/ritard|cancell|disserv|bollett/.test(s)) return "refund";
   if (/offert|scont|promoz|prezz|costa meno|risparm|coupon|volo econom|hotel/.test(s)) return "offers";
