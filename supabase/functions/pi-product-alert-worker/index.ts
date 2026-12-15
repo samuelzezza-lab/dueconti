@@ -26,21 +26,23 @@ Deno.serve(async req=>{
      await db.rpc("pi_product_archive_alert_job",{p_msg_id:msgId});archived++;continue;
     }
     const {data:offer,error:offerError}=await db.from("pi_product_offers")
-     .select("id,product_id,source_id,merchant_name,offer_title,condition,price_minor,shipping_minor,currency,product_url,affiliate_url,availability,observed_at,is_active,product:pi_products(title),source:pi_engine_sources(name)")
+     .select("id,product_id,source_id,merchant_name,offer_title,condition,price_minor,shipping_minor,shipping_known,currency,product_url,affiliate_url,availability,observed_at,is_active,product:pi_products(title),source:pi_engine_sources(name)")
      .eq("id",offerId).maybeSingle();
     if(offerError)throw offerError;
     if(!offer||!offer.is_active||offer.availability==="out_of_stock"){
      await db.rpc("pi_product_delete_alert_job",{p_msg_id:msgId});skipped++;continue;
     }
     const {data:history,error:historyError}=await db.from("pi_product_price_history")
-     .select("id,price_minor,shipping_minor,observed_at")
+     .select("id,price_minor,shipping_minor,shipping_known,observed_at")
      .eq("offer_id",offerId).order("observed_at",{ascending:false}).order("id",{ascending:false}).limit(2);
     if(historyError)throw historyError;
     const latest=history?.[0];
     const previous=history?.[1];
     if(!latest){await db.rpc("pi_product_delete_alert_job",{p_msg_id:msgId});skipped++;continue;}
-    const currentTotal=Number(latest.price_minor)+Number(latest.shipping_minor??0);
-    const previousTotal=previous?Number(previous.price_minor)+Number(previous.shipping_minor??0):null;
+    const shippingKnown=latest.shipping_known!==false;
+    const currentTotal=Number(latest.price_minor)+(shippingKnown?Number(latest.shipping_minor??0):0);
+    const previousShippingKnown=previous?.shipping_known!==false;
+    const previousTotal=previous?Number(previous.price_minor)+(previousShippingKnown?Number(previous.shipping_minor??0):0):null;
     const dropPercent=previousTotal&&previousTotal>currentTotal?((previousTotal-currentTotal)/previousTotal)*100:0;
     const {data:rules,error:rulesError}=await db.from("pi_product_watch_rules")
      .select("id,monitor_id,target_price_minor,minimum_drop_percent,condition_scope,cooldown_minutes,last_alerted_at,last_alerted_price_minor,monitor:pi_engine_monitors!inner(status)")
@@ -55,7 +57,7 @@ Deno.serve(async req=>{
      if(scope==="new"&&offer.condition!=="new")continue;
      if(scope==="new_refurbished"&&!["new","refurbished"].includes(offer.condition))continue;
      const target=rule.target_price_minor==null?null:Number(rule.target_price_minor);
-     const targetHit=target!==null&&currentTotal<=target;
+     const targetHit=shippingKnown&&target!==null&&currentTotal<=target;
      const dropThreshold=rule.minimum_drop_percent==null?null:Number(rule.minimum_drop_percent);
      const dropHit=dropThreshold!==null&&dropPercent>=dropThreshold;
      if(!targetHit&&!dropHit)continue;
@@ -68,11 +70,11 @@ Deno.serve(async req=>{
      const productName=String(product?.title??offer.offer_title).slice(0,180);
      const merchant=String(offer.merchant_name??"negozio").slice(0,120);
      const title=targetHit?"Prezzo obiettivo raggiunto":"Nuovo ribasso di prezzo";
-     const message=productName+" — "+euro(currentTotal)+" da "+merchant+(targetHit?" (sotto il tuo prezzo obiettivo).":" (ribasso del "+dropPercent.toFixed(1)+"%).");
+     const message=productName+" — "+euro(currentTotal)+" da "+merchant+(targetHit?" (sotto il tuo prezzo obiettivo).":" (ribasso del "+dropPercent.toFixed(1)+"%).")+(shippingKnown?"":" Spedizione da verificare.");
      const eventPayload={
       type:"product_price_drop",product_id:offer.product_id,offer_id:offer.id,
       price_minor:Number(offer.price_minor),shipping_minor:Number(offer.shipping_minor??0),total_minor:currentTotal,
-      previous_total_minor:previousTotal,target_price_minor:target,drop_percent:Number(dropPercent.toFixed(2)),
+      previous_total_minor:previousTotal,target_price_minor:target,shipping_known:shippingKnown,drop_percent:Number(dropPercent.toFixed(2)),
       currency:offer.currency,merchant,condition:offer.condition,
       url:offer.affiliate_url??offer.product_url,source:String(source?.name??"Fonte partner"),
       observed_at:offer.observed_at
