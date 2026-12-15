@@ -152,9 +152,7 @@ Deno.serve(async req=>{
     runId=run.data.id;
     let offers:any[]=[];
     if(source.connector==="ebay_browse")offers=await fetchEbay(db,product,source);
-    else if(source.connector==="keepa_api")offers=await fetchKeepa(db,product,source);
-    else if(source.connector==="kelkoo_search")offers=await fetchKelkoo(db,product,source);
-    else throw new Error("connector_requires_feed_import_worker");
+    else throw new Error("free_connector_not_enabled");
     const saved=await saveOffers(db,product,source,offers);
     offersSaved+=saved;
     const completedAt=new Date().toISOString();
