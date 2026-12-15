@@ -65,9 +65,12 @@ Il catalogo commerciale è separato dal motore esistente per le offerte dei vola
 - `pi_product_refresh_schedule`: aggiornamenti pianificati per coppia prodotto/fonte.
 
 ### Code e alert
-- Estensione Supabase Queues/pgmq installata con code durevoli `pi_product_refresh` e `pi_product_alerts`.
-- I cambi prezzo accodano un job alert tramite trigger; `pi-product-alert-worker` è distribuito su Supabase e viene richiamato da Cron ogni minuto con il segreto già custodito in Vault.
-- Il worker confronta prezzo totale (articolo + spedizione), prezzo obiettivo e calo percentuale; crea eventi idempotenti in `pi_engine_events`, notifiche in-app e consegne Web Push riutilizzando il dispatcher già presente.
+- Estensione Supabase Queues/pgmq installata con code durevoli `pi_product_refresh`, `pi_product_alerts` e `pi_product_feeds`.
+- `pi-product-price-worker` è distribuito e richiamato ogni 5 minuti: contiene adapter API per eBay Browse, Keepa e Kelkoo Search. Richiede credenziali in Vault e sorgenti abilitate con stato `approved_limited`.
+- `pi-product-alert-worker` è distribuito e richiamato ogni minuto con il segreto già custodito in Vault.
+- I cambi prezzo accodano un job alert tramite trigger; lo storico registra solo variazioni, distinguendo anche quando il costo di spedizione è sconosciuto. Il worker confronta prezzo obiettivo e calo percentuale, crea eventi idempotenti in `pi_engine_events`, notifiche in-app e consegne Web Push riutilizzando il dispatcher già presente.
+- La creazione backend di un monitoraggio con EAN/GTIN o marca+MPN crea un'identità prodotto condivisibile e una regola utente. Le richieste esistenti senza codici continuano a usare il percorso storico delle offerte: non vengono spostate silenziosamente sul nuovo catalogo.
+- La coda e la tabella import sono predisposte per feed bulk; il worker di importazione Awin/TradeTracker/Kelkoo Feeds non è ancora distribuito. I feed non vengono scaricati finché non esistono credenziali e mapping verificati.
 - Tutte le nuove tabelle hanno RLS attivo e nessun accesso diretto anon/authenticated; le operazioni passano dal backend con service role.
 
 ### Connettori registrati ma non attivati
