@@ -149,6 +149,18 @@ Deno.serve(async req=>{
    if(countError)throw countError;
    return reply({unsubscribed:true,still_used:(count??0)>0});
   }
+  if(action==="product_data"){
+   const productId=String(monitor.query?.product_id??"");
+   if(!productId)return reply({error:"Questo monitoraggio non è un monitoraggio prodotto."},409);
+   const [{data:product,error:productError},{data:offers,error:offersError},{data:history,error:historyError},{data:events,error:eventError}]=await Promise.all([
+    db.from("pi_products").select("id,title,brand,model,category").eq("id",productId).maybeSingle(),
+    db.from("pi_product_offers").select("id,merchant_name,offer_title,condition,price_minor,shipping_minor,shipping_known,list_price_minor,currency,availability,product_url,affiliate_url,observed_at").eq("product_id",productId).eq("is_active",true).order("price_minor",{ascending:true}).limit(50),
+    db.from("pi_product_price_history").select("id,offer_id,observed_at,price_minor,shipping_minor,shipping_known,list_price_minor,currency,condition,offer:pi_product_offers(merchant_name)").eq("product_id",productId).order("observed_at",{ascending:true}).limit(500),
+    db.from("pi_engine_events").select("id,title,message,payload,created_at,read_at").eq("monitor_id",monitor.id).order("created_at",{ascending:false}).limit(50)
+   ]);
+   if(productError||offersError||historyError||eventError)throw productError??offersError??historyError??eventError;
+   return reply({monitor,product,offers:offers??[],history:history??[],events:events??[]});
+  }
   if(action==="events"){
    const {data:events,error:eventError}=await db.from("pi_engine_events").select("id,title,message,payload,created_at,read_at").eq("monitor_id",monitor.id).order("created_at",{ascending:false}).limit(50);
    if(eventError)throw eventError;return reply({monitor,events:events??[]});
@@ -186,7 +198,7 @@ Deno.serve(async req=>{
     if(watchError)throw watchError;
     const hasActive=(watchRows??[]).some((row:any)=>{const m=Array.isArray(row.monitor)?row.monitor[0]:row.monitor;return m?.status==="active";});
     if(hasActive){
-     const {data:sources,error:sourcesError}=await db.from("pi_engine_sources").select("id,interval_minutes").eq("category","price_watch").eq("enabled",true).eq("permission_status","approved_limited").in("connector",["ebay_browse","keepa_api","kelkoo_search"]);
+     const {data:sources,error:sourcesError}=await db.from("pi_engine_sources").select("id,interval_minutes").eq("category","price_watch").eq("enabled",true).eq("permission_status","approved_limited").in("connector",["ebay_browse"]);
      if(sourcesError)throw sourcesError;
      const schedules=(sources??[]).map((source:any)=>({product_id:productId,source_id:source.id,interval_minutes:Math.max(360,Number(source.interval_minutes)||360),status:"active",updated_at:new Date().toISOString()}));
      if(schedules.length){
