@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ASSIST_ALL_TOPICS, ASSIST_TRAINING_EXAMPLES, ASSIST_TOPICS, matchAssistTopic } from "../src/lib/assist-intents";
 import { COMPANY_ISSUE_TOPICS, COMPANY_TOPIC_COUNT, PROVIDER_DIRECTORY } from "../src/lib/company-intents";
 import { classify } from "../src/lib/assist-rules";
+import { getRefundLawReferences } from "../src/lib/refund-law-library";
 
 describe("Portale Italia intent catalog", () => {
   it("contains at least 500 distinct recognizable issue/provider topics", () => {
@@ -15,6 +16,14 @@ describe("Portale Italia intent catalog", () => {
     const unique = new Set(ASSIST_TRAINING_EXAMPLES.map(item => item.text));
     expect(ASSIST_TRAINING_EXAMPLES.length).toBeGreaterThanOrEqual(3_000);
     expect(unique.size).toBe(ASSIST_TRAINING_EXAMPLES.length);
+  });
+
+
+  it("attaches the AGCOM postal dispute framework to courier and parcel topics", () => {
+    for (const topic of ["postal", "courier-lost", "courier-damage", "courier-delay", "courier-delivered", "courier-pickup", "courier-refund"]) {
+      expect(getRefundLawReferences(topic).some(item => item.id === "agcom-postal-indennizzi"), topic).toBe(true);
+    }
+    expect(getRefundLawReferences("public-transport").some(item => item.id === "telecom-indemnities")).toBe(false);
   });
 
   it("maps each generic topic to its expected high-level intent", () => {
