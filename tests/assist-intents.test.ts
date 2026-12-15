@@ -46,6 +46,7 @@ describe("Portale Italia intent catalog", () => {
     expect(classify("visita alle poste a Torino")).toBe("appointment");
     expect(classify("appuntamento in banca a Torino")).toBe("appointment");
     expect(classify("prenotare veterinario a Torino")).toBe("appointment");
+    expect(classify("chiedo il rimborso per una visita veterinaria già pagata")).toBe("refund");
   });
 
   it("maps each generic topic to its expected high-level intent", () => {
