@@ -252,14 +252,14 @@ export async function POST(request: Request) {
     }
     const legalReferences = kind === "refund" ? getRefundLawReferences(legalTopicId) : [];
     const companyPolicyReferences = kind === "refund" ? getCompanyPolicyReferences(matchedTopic?.providerId) : [];
-    const serviceKnowledge = getServiceKnowledge(message, legalTopicId, serviceAppointment?.id);
-    const actionPlan = getServiceActionPlan(message, legalTopicId, serviceAppointment?.id);
+    const serviceKnowledge = kind === "offers" ? null : getServiceKnowledge(message, legalTopicId, serviceAppointment?.id);
+    const actionPlan = kind === "offers" ? null : getServiceActionPlan(message, legalTopicId, serviceAppointment?.id);
     const legalContext = [
-      "SETTORE RICONOSCIUTO: " + serviceKnowledge.label,
-      ...serviceKnowledge.principles.map(x => "Principio: " + x),
-      ...serviceKnowledge.workflow.map((x,i) => "Procedura " + (i+1) + ": " + x),
-      ...serviceKnowledge.sources.map(ref => [ref.title, ref.basis, ref.applies, "Limiti: " + ref.limitation, ref.url].join(" | ")),
-      ...serviceKnowledge.directories.map(ref => ["Canale ufficiale: " + ref.title, ref.basis, ref.applies, "Limiti: " + ref.limitation, ref.url].join(" | ")),
+      ...(serviceKnowledge ? ["SETTORE RICONOSCIUTO: " + serviceKnowledge.label] : []),
+      ...(serviceKnowledge?.principles ?? []).map(x => "Principio: " + x),
+      ...(serviceKnowledge?.workflow ?? []).map((x,i) => "Procedura " + (i+1) + ": " + x),
+      ...(serviceKnowledge?.sources ?? []).map(ref => [ref.title, ref.basis, ref.applies, "Limiti: " + ref.limitation, ref.url].join(" | ")),
+      ...(serviceKnowledge?.directories ?? []).map(ref => ["Canale ufficiale: " + ref.title, ref.basis, ref.applies, "Limiti: " + ref.limitation, ref.url].join(" | ")),
       ...legalReferences.map(ref => [ref.title, ref.legalBasis, ref.principle, "Limiti: " + ref.caveat, ref.url].join(" | ")),
       ...companyPolicyReferences.map(ref => ["Condizioni aziendali " + ref.company, ref.title, ref.scope, "Limiti: " + ref.caveat, ref.url].join(" | "))
     ].join("\n");
@@ -278,7 +278,7 @@ export async function POST(request: Request) {
     }
     const appointmentContext = serviceAppointment ? ["Categoria riconosciuta: " + serviceAppointment.label, "Preparazione orientativa: " + JSON.stringify(getServicePreparation(serviceAppointment.id, serviceAppointment.group, serviceAppointment.label)), "Risultati ufficiali trovati: " + JSON.stringify(results.filter(item => item.official).map(item => ({ title: item.title, url: item.url, snippet: item.snippet })))].join("\n") : "";
     const verifiedContext = [legalContext, "RISPOSTA BASE DA MANTENERE SE CORRETTA: " + answer, appointmentContext, "RISULTATI UFFICIALI: " + JSON.stringify(results.filter(item => item.official).map(item => ({title:item.title,url:item.url,snippet:item.snippet})))].filter(Boolean).join("\n");
-    const aiAnswer = await answerWithWorkersAI(message, verifiedContext);
+    const aiAnswer = kind === "offers" ? null : await answerWithWorkersAI(message, verifiedContext);
     if (aiAnswer) answer = aiAnswer;
     return NextResponse.json({ answer, kind, recognizedTopic: serviceAppointment ? { id: serviceAppointment.id, label: serviceAppointment.label, provider: null, providerId: null, sector: serviceAppointment.group } : matchedTopic ? { id: matchedTopic.id, label: matchedTopic.label, provider: matchedTopic.provider ?? null, providerId: matchedTopic.providerId ?? null, sector: matchedTopic.sector ?? null } : null, preparation: serviceAppointment ? getServicePreparation(serviceAppointment.id, serviceAppointment.group, serviceAppointment.label) : null, serviceKnowledge, actionPlan, legalReferences, companyPolicyReferences, results, aiUsed: Boolean(aiAnswer), searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
   } catch {
