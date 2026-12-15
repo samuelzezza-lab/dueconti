@@ -4,6 +4,7 @@ import { COMPANY_ISSUE_TOPICS, COMPANY_TOPIC_COUNT, PROVIDER_DIRECTORY } from ".
 import { classify } from "../src/lib/assist-rules";
 import { SERVICE_APPOINTMENT_CATEGORIES, SERVICE_APPOINTMENT_EXAMPLES, matchServiceAppointment } from "../src/lib/service-appointment-intents";
 import { getRefundLawReferences } from "../src/lib/refund-law-library";
+import { getServicePreparation } from "../src/lib/service-preparation";
 
 describe("Portale Italia intent catalog", () => {
   it("contains at least 500 distinct recognizable issue/provider topics", () => {
@@ -29,11 +30,28 @@ describe("Portale Italia intent catalog", () => {
 
   it("recognizes more than 300 appointment examples across public and private services", () => {
     expect(SERVICE_APPOINTMENT_CATEGORIES.length).toBeGreaterThanOrEqual(50);
-    expect(SERVICE_APPOINTMENT_EXAMPLES.length).toBeGreaterThanOrEqual(600);
+    expect(SERVICE_APPOINTMENT_EXAMPLES.length).toBeGreaterThanOrEqual(1_000);
     expect(new Set(SERVICE_APPOINTMENT_EXAMPLES.map(item => item.text)).size).toBe(SERVICE_APPOINTMENT_EXAMPLES.length);
     for (const example of SERVICE_APPOINTMENT_EXAMPLES) {
       expect(matchServiceAppointment(example.text)?.id, example.text).toBe(example.categoryId);
       expect(classify(example.text), example.text).toBe("appointment");
+    }
+  });
+
+  it("provides category-aware preparation checklists without inventing universal requirements", () => {
+    const poste=getServicePreparation("post-office","general","Poste Italiane");
+    expect(poste.items.some(x=>/conferma|codice/i.test(x))).toBe(true);
+    expect(poste.caution).toMatch(/PIN|OTP/i);
+    const vet=getServicePreparation("veterinary","general","veterinario");
+    expect(vet.items.some(x=>/libretto sanitario/i.test(x))).toBe(true);
+    expect(vet.caution).toMatch(/digiunare|digiuno/i);
+    const lab=getServicePreparation("lab-tests","health","laboratorio analisi");
+    expect(lab.before.join(" ")).toMatch(/digiuno/i);
+    expect(lab.caution).toMatch(/farmaci/i);
+    for(const category of SERVICE_APPOINTMENT_CATEGORIES){
+      const checklist=getServicePreparation(category.id,category.group,category.label);
+      expect(checklist.items.length,category.id).toBeGreaterThan(0);
+      expect(checklist.before.length,category.id).toBeGreaterThan(0);
     }
   });
 

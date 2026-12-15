@@ -4,6 +4,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { answerFor, classify } from "../../../lib/assist-rules";
 import { matchAssistTopic } from "../../../lib/assist-intents";
 import { matchServiceAppointment } from "../../../lib/service-appointment-intents";
+import { getServicePreparation } from "../../../lib/service-preparation";
 import { getRefundLawReferences } from "../../../lib/refund-law-library";
 import { getCompanyPolicyReferences } from "../../../lib/company-policy-library";
 
@@ -235,6 +236,7 @@ export async function POST(request: Request) {
         answer: "Per prenotare un appuntamento o un turno alle Poste, usa il servizio ufficiale “Cerca ufficio e prenota”. Puoi scegliere l’Ufficio Postale, il servizio e tra le date e gli orari effettivamente disponibili. Poste indica anche la prenotazione tramite App Poste Italiane o al numero 06 4526 4526, attivo 24 ore su 24 e 7 giorni su 7. Non posso vedere o confermare da qui gli slot del tuo account: la scelta e la conferma restano sul portale ufficiale.",
         kind: "appointment",
         recognizedTopic: { id: "post-office", label: "Appuntamento presso Poste Italiane", provider: "Poste Italiane", providerId: "poste-italiane", sector: "servizi postali" },
+        preparation: getServicePreparation("post-office", "general", "Poste Italiane"),
         legalReferences: [],
         companyPolicyReferences: [],
         results: [{ title: "Poste Italiane — Cerca ufficio e prenota", url: "https://www.poste.it/uffici-postali/", snippet: "Cerca un Ufficio Postale, scegli il servizio e prenota un appuntamento allo sportello o con un consulente. Le date e gli orari vengono mostrati dal sistema ufficiale.", official: true, accessLabel: "Prenotazione ufficiale Poste Italiane" }],
@@ -267,7 +269,7 @@ export async function POST(request: Request) {
     }
     const aiAnswer = await aiAnswerPromise;
     if (aiAnswer) answer = aiAnswer;
-    return NextResponse.json({ answer, kind, recognizedTopic: serviceAppointment ? { id: serviceAppointment.id, label: serviceAppointment.label, provider: null, providerId: null, sector: serviceAppointment.group } : matchedTopic ? { id: matchedTopic.id, label: matchedTopic.label, provider: matchedTopic.provider ?? null, providerId: matchedTopic.providerId ?? null, sector: matchedTopic.sector ?? null } : null, legalReferences, companyPolicyReferences, results, aiUsed: Boolean(aiAnswer), searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ answer, kind, recognizedTopic: serviceAppointment ? { id: serviceAppointment.id, label: serviceAppointment.label, provider: null, providerId: null, sector: serviceAppointment.group } : matchedTopic ? { id: matchedTopic.id, label: matchedTopic.label, provider: matchedTopic.provider ?? null, providerId: matchedTopic.providerId ?? null, sector: matchedTopic.sector ?? null } : null, preparation: serviceAppointment ? getServicePreparation(serviceAppointment.id, serviceAppointment.group, serviceAppointment.label) : null, legalReferences, companyPolicyReferences, results, aiUsed: Boolean(aiAnswer), searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Non riesco a elaborare la richiesta. Riprova tra poco." }, { status: 500 });
   }
