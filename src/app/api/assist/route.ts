@@ -252,7 +252,7 @@ export async function POST(request: Request) {
     ].join("\n");
     let answer = serviceAppointment
       ? serviceAppointment.group === "health" && regionalSourcesForQuery(message).some(source => source.key === "piemonte")
-        ? "Ho riconosciuto la richiesta: " + serviceAppointment.label + ". Se si tratta di una prestazione tramite Servizio Sanitario Nazionale, a Torino il riferimento è il CUP Piemonte: puoi consultare l’offerta e verificare il percorso di prenotazione. Alcune operazioni richiedono ricetta elettronica e autenticazione SPID/CIE. Per una visita privata, invece, il canale può essere quello diretto della struttura. Non mostro date o orari finché non sono verificati nel sistema ufficiale."
+        ? "Ho riconosciuto la richiesta: " + serviceAppointment.label + ". Se si tratta di una prestazione tramite Servizio Sanitario Nazionale, a Torino il riferimento è il CUP regionale del Piemonte (CUP Piemonte): puoi consultare l’offerta e verificare il percorso di prenotazione. Alcune operazioni richiedono ricetta elettronica e autenticazione SPID/CIE. Per una visita privata, invece, il canale può essere quello diretto della struttura. Non mostro date o orari finché non sono verificati nel sistema ufficiale."
         : "Ho riconosciuto il servizio richiesto: " + serviceAppointment.label + ". Sto cercando il canale ufficiale nella località indicata. Le disponibilità e l’eventuale prenotazione saranno considerate confermate soltanto se mostrate dal sistema del fornitore."
       : answerFor(message, kind);
     const needsAI = kind === "general" || (kind === "refund" && answer.startsWith("Posso aiutarti"));
