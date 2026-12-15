@@ -1,2 +1,2 @@
-import PortaleItaliaApp from "@/components/portale-italia-app";
-export default function HomePage(){return <PortaleItaliaApp mode="choice"/>;}
+import SaluteMiaApp from "@/components/salutemia-app";
+export default function HomePage() { return <SaluteMiaApp />; }
