@@ -155,14 +155,23 @@ Deno.serve(async req=>{
     else throw new Error("connector_requires_feed_import_worker");
     const saved=await saveOffers(db,product,source,offers);
     offersSaved+=saved;
-    await db.from("pi_product_refresh_schedule").update({last_refresh_at:new Date().toISOString(),consecutive_failures:0,last_error_code:null,updated_at:new Date().toISOString()}).eq("id",String(job.message?.schedule_id??""));
-    await db.from("pi_engine_runs").update({status:"succeeded",completed_at:new Date().toISOString(),fetched_count:offers.length,inserted_count:saved,diagnostics:{product_id:product.id,connector:source.connector}}).eq("id",run.data.id);
+    const completedAt=new Date().toISOString();
+    const staleBefore=new Date(Date.now()-Math.max(720,Number(source.interval_minutes||360)*2)*60000).toISOString();
+    const {error:staleError}=await db.from("pi_product_offers").update({is_active:false,updated_at:completedAt}).eq("product_id",product.id).eq("source_id",source.id).lt("last_seen_at",staleBefore);
+    if(staleError)throw staleError;
+    const scheduleId=String(job.message?.schedule_id??"");
+    if(scheduleId){
+     const {error:scheduleError}=await db.from("pi_product_refresh_schedule").update({last_refresh_at:completedAt,consecutive_failures:0,last_error_code:null,updated_at:completedAt}).eq("id",scheduleId);
+     if(scheduleError)throw scheduleError;
+    }
+    const {error:runUpdateError}=await db.from("pi_engine_runs").update({status:"succeeded",completed_at:completedAt,fetched_count:offers.length,inserted_count:saved,diagnostics:{product_id:product.id,connector:source.connector}}).eq("id",run.data.id);
+    if(runUpdateError)throw runUpdateError;
     const {error:deleteError}=await db.rpc("pi_product_delete_refresh_job",{p_msg_id:msgId});if(deleteError)throw deleteError;
     processed++;
    }catch(error){
     failed++;
     const code=error instanceof Error?error.message.slice(0,100):"provider_error";
-    if(runId)await db.from("pi_engine_runs").update({status:"failed",completed_at:new Date().toISOString(),error_code:code}).eq("id",runId);
+    if(runId){const {error:runFailError}=await db.from("pi_engine_runs").update({status:"failed",completed_at:new Date().toISOString(),error_code:code}).eq("id",runId);if(runFailError)console.warn("product_run_status_update_failed");}
     console.warn("product_refresh_failed",{msg_id:msgId,attempt:readCount,code});
     const scheduleId=String(job.message?.schedule_id??"");
     if(scheduleId){
