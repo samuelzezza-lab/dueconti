@@ -68,6 +68,42 @@ describe("Portale Italia official appointment channels", () => {
     expect(data.answer).toContain("SPID/CIE");
   });
 
+  it("routes Poste appointment requests to Poste Italiane without inserting a health CUP", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("search unavailable")));
+    const request = new Request("https://prezzospesa.it/api/assist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "cf-connecting-ip": "192.0.2.96" },
+      body: JSON.stringify({ message: "visita alle poste a Torino" })
+    });
+    const response = await POST(request);
+    const data = await response.json();
+    expect(data.kind).toBe("appointment");
+    expect(data.recognizedTopic.id).toBe("post-office");
+    expect(data.results).toEqual(expect.arrayContaining([
+      expect.objectContaining({ url: "https://www.poste.it/uffici-postali/", official: true })
+    ]));
+    expect(data.results).not.toEqual(expect.arrayContaining([
+      expect.objectContaining({ url: "https://cup.sistemapiemonte.it/web/guest/consultazione-offerta" })
+    ]));
+  });
+
+  it.each(["appuntamento in banca Intesa a Torino", "prenotare una visita dal veterinario a Torino"])(
+    "does not send non-health appointment requests to the CUP: %s", async message => {
+      vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("search unavailable")));
+      const request = new Request("https://prezzospesa.it/api/assist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "cf-connecting-ip": message.includes("banca") ? "192.0.2.97" : "192.0.2.98" },
+        body: JSON.stringify({ message })
+      });
+      const response = await POST(request);
+      const data = await response.json();
+      expect(data.kind).toBe("appointment");
+      expect(data.results).not.toEqual(expect.arrayContaining([
+        expect.objectContaining({ url: "https://cup.sistemapiemonte.it/web/guest/consultazione-offerta" })
+      ]));
+    }
+  );
+
   it("classifies plural complaints as refund requests", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("search unavailable")));
     const request = new Request("https://prezzospesa.it/api/assist", {
