@@ -90,9 +90,13 @@ function isOfficialUrl(value:string){
       regionalCupSources.some(source=>{const domain=new URL(source.url).hostname.toLowerCase().replace(/^www\./,"");return host===domain||host.endsWith("."+domain);});
   }catch{return false;}
 }
+function isHealthcareAppointmentQuery(q:string){
+  return /medic|dentist|odontoiatr|cardiolog|dermatolog|oculist|ortoped|ginecolog|neurolog|pediatr|oncolog|radiolog|ecograf|mammograf|risonanz|tomograf|\\btac\\b|fisioterap|psicolog|psichiatr|otorinolaring|urolog|endocrinolog|gastroenterolog|reumatolog|ematolog|allergolog|preliev|analisi del sangue|esame del sangue|vaccin|\\bcup\\b|\\basl\\b|ricett|consultorio/.test(q.toLowerCase());
+}
+
 function searchQueries(q:string,kind:string,providerName?:string,serviceCategory?:{label:string;group:string}|null){
   if(kind==="appointment"){
-    if(serviceCategory && serviceCategory.group!=="health"){
+    if(serviceCategory ? serviceCategory.group!=="health" : !isHealthcareAppointmentQuery(q)){
       return [
         q+" "+serviceCategory.label+" prenotazione appuntamento sito ufficiale",
         q+" "+serviceCategory.label+" sede contatti orari prenotazioni",
@@ -176,7 +180,7 @@ async function searchMany(q:string,kind:string,providerName?:string,serviceCateg
   const batches=await Promise.allSettled(searchQueries(q,kind,providerName,serviceCategory).map(searchWeb));
   const merged:Result[]=[];
   for(const batch of batches)if(batch.status==="fulfilled")for(const item of batch.value)if(!merged.some(x=>x.url===item.url))merged.push(item);
-  if(kind==="appointment" && (!serviceCategory || serviceCategory.group==="health")){
+  if(kind==="appointment" && (serviceCategory?.group==="health" || (!serviceCategory && isHealthcareAppointmentQuery(q)))){
     const regional=regionalSourcesForQuery(q);
     for(const source of regional.slice().reverse()){
       if(!merged.some(item=>item.url===source.url))merged.unshift({title:source.label+" — "+source.name,url:source.url,snippet:source.snippet,official:true,accessLabel:regionalAccessLabel(source.key)});
