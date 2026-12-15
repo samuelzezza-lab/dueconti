@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 
 type Offer = { id:string; merchant_name:string; offer_title:string; condition:string; price_minor:number; shipping_minor:number; shipping_known:boolean; list_price_minor:number|null; currency:string; availability:string; product_url:string; affiliate_url:string|null; observed_at:string };
 type HistoryPoint = { id:number; offer_id:string; observed_at:string; price_minor:number; shipping_minor:number; shipping_known:boolean; list_price_minor:number|null; currency:string; condition:string; offer?:{merchant_name:string}|{merchant_name:string}[]|null };
@@ -48,7 +49,7 @@ export default function PriceWatchConsole(){
  const refresh=useCallback(async(current:string)=>{const result=await request({action:"product_data",access_token:current});setData(result as ProductData);},[]);
  useEffect(()=>{const saved=window.localStorage.getItem(STORE_KEY);if(saved){setToken(saved);refresh(saved).catch(()=>{window.localStorage.removeItem(STORE_KEY);setToken("");});}},[refresh]);
  useEffect(()=>{if(!token)return;const id=window.setInterval(()=>refresh(token).catch(()=>undefined),60000);return()=>window.clearInterval(id);},[token,refresh]);
- async function create(e:React.FormEvent){e.preventDefault();setLoading(true);setError("");setNotice("");
+ async function create(e:FormEvent){e.preventDefault();setLoading(true);setError("");setNotice("");
   try{const result=await request({action:"create",monitor_type:"price",interval_minutes:360,query:{product,brand,model,gtin,mpn,category,target_price:Number(target),minimum_drop_percent:drop?Number(drop):null,condition_scope:"new"}});
    const next=String(result.access_token||"");if(!next)throw new Error("Il monitoraggio è stato creato ma il codice non è stato restituito.");
    window.localStorage.setItem(STORE_KEY,next);setToken(next);setNotice("Monitoraggio creato. Le fonti vengono interrogate solo quando autorizzate e disponibili.");await refresh(next);
