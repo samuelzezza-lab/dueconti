@@ -69,3 +69,7 @@
 @media(max-width:1050px){.pi-work-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pi-work-card{min-height:205px}}
 @media(max-width:700px){.pi-work-header{height:68px;padding:0 15px}.pi-work-header nav{gap:12px}.pi-work-header nav a{font-size:10px}.pi-work-hero{grid-template-columns:1fr;padding:42px 19px 35px;gap:25px}.pi-work-hero h1{font-size:39px;letter-spacing:-1.5px}.pi-work-hero>div:first-child>p{font-size:14px}.pi-work-meta{gap:9px;font-size:10px}.pi-work-content{padding:48px 15px}.pi-work-grid{grid-template-columns:1fr;gap:10px}.pi-work-card{min-height:0;padding:17px}.pi-work-card p{min-height:0}.pi-work-card h3{margin:13px 0 6px}.pi-work-lower{padding:42px 14px 55px}.pi-agenda{padding:18px}.pi-agenda-heading{display:grid;gap:14px}.pi-agenda-heading h2{font-size:24px}.pi-agenda-export{justify-self:start}.pi-agenda-form{grid-template-columns:1fr;padding:13px}.pi-agenda-form button{width:100%}.pi-work-footer{gap:13px;padding:22px 14px}.pi-work-footer span{width:100%;text-align:center}}
 @media(prefers-reduced-motion:reduce){.pi-work-card{transition:none}}
+
+.pi-bot-plan ol li{padding:3px 0}
+.pi-bot-agenda-add{display:inline-flex;margin:5px 0 2px;padding:6px 9px;border:1px solid #d5e5f1;border-radius:7px;background:#fff;color:#176fae;font-size:10px;font-weight:800}
+.pi-agenda-form input{font-family:inherit;font-size:13px}
