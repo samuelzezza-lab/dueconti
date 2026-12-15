@@ -4,13 +4,13 @@ This document records the implementation decisions and the items that must be ve
 
 ## Editorial quality
 
-- [x] 45 practical guides are listed in the editorial library.
+- [x] 8 practical guides are listed in the editorial library.
 - [x] Every guide has a relevant institutional or authoritative reference section.
 - [x] Every guide has a topic-specific practical example and a three-point checklist.
 - [x] The guide detail page identifies the project owner without claiming professional qualifications.
 - [x] The Sources and Method page distinguishes official statistics, retailer promotions, observed prices and estimates.
 - [x] Duplicate methodology copy was removed from the Sources and Method page.
-- [ ] Complete a human review of every guide for accuracy, originality, readability, spelling and current source links.
+- [ ] Complete a human review of all 8 guides for accuracy, originality, readability, spelling and current source links. AI-assisted drafting is not a substitute for editorial verification.
 - [ ] Add publication/review dates only after the actual editorial review has happened.
 - [ ] Review any user-generated content and external links before it can appear on pages where ads may be shown.
 
@@ -19,8 +19,9 @@ This document records the implementation decisions and the items that must be ve
 - [x] The project and editorial pages identify Samuel Zezza as the creator/manager.
 - [x] The Privacy page names Samuel Zezza as the data controller.
 - [x] The Terms page identifies Samuel Zezza as the project manager.
-- [ ] Add a real, monitored public contact email and, where legally required, postal/business details. Never invent these.
-- [ ] Complete the legal basis, recipients/processors, retention periods, data-subject request procedure and deletion/export process based on the actual production configuration.
+- [x] Publish the owner-provided contact email smlquiz@virgilio.it on Privacy and Terms; it is disclosed as a shared mailbox, not a prezzospesa.it domain address.
+- [ ] Verify the mailbox is monitored and determine whether further postal/business identification details are legally required. Never invent these.
+- [ ] Complete and verify the legal bases, recipients/processors, retention periods, international transfers, data-subject request procedure and deletion/export process against the actual production configuration.
 - [ ] Have the final privacy notice and terms checked against the real service, its providers and applicable Italian/EU law.
 
 ## Advertising and consent
@@ -35,7 +36,7 @@ This document records the implementation decisions and the items that must be ve
 
 ## Search and technical checks
 
-- [x] Sitemap includes the home page, editorial index, all 45 guide URLs, Privacy and Terms.
+- [x] Sitemap includes the home page, editorial index, all 8 guide URLs, Privacy and Terms.
 - [x] Robots rules exclude administrative and ticket routes from crawling.
 - [ ] Confirm the canonical host, HTTPS redirects, sitemap and robots.txt on the live production domain.
 - [ ] Confirm all public pages return the expected HTTP status and have unique titles/descriptions.
