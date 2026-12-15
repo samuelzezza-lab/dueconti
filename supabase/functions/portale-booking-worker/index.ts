@@ -13,7 +13,7 @@ Deno.serve(async req=>{
  if(error)return json({error:"Queue unavailable"},503);
  const batch=Array.isArray(messages)?messages:messages?[messages]:[];
  const results=[];
- for(const item of batch.slice(0,5)){
+ for(const item of batch.slice(0,25)){
   const jobId=String(item.job_id??"");const messageId=Number(item.message_id);
   if(!/^[0-9a-f-]{36}$/i.test(jobId)||!Number.isSafeInteger(messageId))continue;
   const {data:job,error:jobError}=await db.from("booking_jobs").select("job_id,connector_key,category,status,expires_at").eq("job_id",jobId).maybeSingle();
