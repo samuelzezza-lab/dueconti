@@ -49,7 +49,7 @@ export const SERVICE_APPOINTMENT_CATEGORIES: ServiceAppointmentCategory[] = [
   { id: "cardiologist", label: "cardiologo", aliases: ["cardiologo","studio cardiologico","visita cardiologica","cardiologica"], group: "health" },
   { id: "gynecologist", label: "ginecologo", aliases: ["ginecologo","studio ginecologico","visita ginecologica","ginecologica"], group: "health" },
   { id: "orthopedist", label: "ortopedico", aliases: ["ortopedico","studio ortopedico","visita ortopedica","ortopedica"], group: "health" },
-  { id: "podiatrist", label: "podologo", aliases: ["podologo","studio podologico"], group: "health" },
+  { id: "podiatrist", label: "podologo", aliases: ["podologo","podologia","podiatra","podiatrica","visita al piede","studio podologico"], group: "health" },
   { id: "speech-therapist", label: "logopedista", aliases: ["logopedista","centro logopedia"], group: "health" },
   { id: "dietitian", label: "nutrizionista", aliases: ["nutrizionista","dietologo","dietista"], group: "health" },
   { id: "ophthalmologist", label: "oculista", aliases: ["oculista","studio oculistico","centro oculistico","visita oculistica","oculistica"], group: "health" },
