@@ -58,6 +58,8 @@ describe("Portale Italia official appointment channels", () => {
     const data = await response.json();
     expect(response.status).toBe(200);
     expect(data.kind).toBe("appointment");
+    expect(data.bookingCategory).toBe("HEALTH");
+    expect(data.bookingAvailable).toBe(false);
     expect(data.results).toEqual(expect.arrayContaining([
       expect.objectContaining({
         url: "https://cup.sistemapiemonte.it/web/guest/consultazione-offerta",
