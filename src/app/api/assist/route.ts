@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { bestEffortRateLimit } from "../../../lib/rate-limit";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import { answerFor, classify, isPosteAppointmentRequest } from "../../../lib/assist-rules";
+import { answerFor, classify } from "../../../lib/assist-rules";
 import { matchAssistTopic } from "../../../lib/assist-intents";
 import { matchServiceAppointment } from "../../../lib/service-appointment-intents";
 import { getRefundLawReferences } from "../../../lib/refund-law-library";
