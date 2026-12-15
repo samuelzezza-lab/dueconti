@@ -3,6 +3,7 @@ import { bestEffortRateLimit } from "../../../lib/rate-limit";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { answerFor, classify, isPosteAppointmentRequest } from "../../../lib/assist-rules";
 import { matchAssistTopic } from "../../../lib/assist-intents";
+import { matchServiceAppointment } from "../../../lib/service-appointment-intents";
 import { getRefundLawReferences } from "../../../lib/refund-law-library";
 import { getCompanyPolicyReferences } from "../../../lib/company-policy-library";
 
@@ -89,8 +90,15 @@ function isOfficialUrl(value:string){
       regionalCupSources.some(source=>{const domain=new URL(source.url).hostname.toLowerCase().replace(/^www\./,"");return host===domain||host.endsWith("."+domain);});
   }catch{return false;}
 }
-function searchQueries(q:string,kind:string,providerName?:string){
+function searchQueries(q:string,kind:string,providerName?:string,serviceCategory?:{label:string;group:string}|null){
   if(kind==="appointment"){
+    if(serviceCategory && serviceCategory.group!=="health"){
+      return [
+        q+" "+serviceCategory.label+" prenotazione appuntamento sito ufficiale",
+        q+" "+serviceCategory.label+" sede contatti orari prenotazioni",
+        serviceCategory.label+" "+q+" come fissare appuntamento"
+      ];
+    }
     const base=[q+" prenotazione CUP sito ufficiale",q+" prenota online struttura sanitaria",q+" ASL CUP contatti prenotazioni"];
     const regional=regionalSourcesForQuery(q);
     for(const source of regional)base.unshift("site:"+new URL(source.url).hostname+" "+q+" prenotazioni sanitarie");
@@ -164,11 +172,11 @@ async function searchWeb(q: string): Promise<Result[]> {
   }
   return results;
 }
-async function searchMany(q:string,kind:string,providerName?:string):Promise<Result[]>{
-  const batches=await Promise.allSettled(searchQueries(q,kind,providerName).map(searchWeb));
+async function searchMany(q:string,kind:string,providerName?:string,serviceCategory?:{label:string;group:string}|null):Promise<Result[]>{
+  const batches=await Promise.allSettled(searchQueries(q,kind,providerName,serviceCategory).map(searchWeb));
   const merged:Result[]=[];
   for(const batch of batches)if(batch.status==="fulfilled")for(const item of batch.value)if(!merged.some(x=>x.url===item.url))merged.push(item);
-  if(kind==="appointment"){
+  if(kind==="appointment" && (!serviceCategory || serviceCategory.group==="health")){
     const regional=regionalSourcesForQuery(q);
     for(const source of regional.slice().reverse()){
       if(!merged.some(item=>item.url===source.url))merged.unshift({title:source.label+" — "+source.name,url:source.url,snippet:source.snippet,official:true,accessLabel:regionalAccessLabel(source.key)});
@@ -214,9 +222,10 @@ export async function POST(request: Request) {
     const message = typeof body.message === "string" ? body.message.trim().slice(0, 700) : "";
     if (message.length < 3) return NextResponse.json({ error: "Scrivi una richiesta di almeno 3 caratteri." }, { status: 400 });
     const matchedTopic = matchAssistTopic(message);
-    const kind = matchedTopic?.kind ?? classify(message);
+    const serviceAppointment = matchServiceAppointment(message);
+    const kind = serviceAppointment ? "appointment" : matchedTopic?.kind ?? classify(message);
     const legalTopicId = matchedTopic?.id?.split(":").pop() ?? matchedTopic?.id;
-    if (kind === "appointment" && isPosteAppointmentRequest(message)) {
+    if (kind === "appointment" && serviceAppointment?.id === "post-office") {
       return NextResponse.json({
         answer: "Per prenotare un appuntamento o un turno alle Poste, usa il servizio ufficiale “Cerca ufficio e prenota”. Puoi scegliere l’Ufficio Postale, il servizio e tra le date e gli orari effettivamente disponibili. Poste indica anche la prenotazione tramite App Poste Italiane o al numero 06 4526 4526, attivo 24 ore su 24 e 7 giorni su 7. Non posso vedere o confermare da qui gli slot del tuo account: la scelta e la conferma restano sul portale ufficiale.",
         kind: "appointment",
@@ -242,7 +251,7 @@ export async function POST(request: Request) {
     let results: Result[] = [];
     let searchNote = "";
     try {
-      results = await searchMany(message, kind, matchedTopic?.provider);
+      results = await searchMany(message, kind, matchedTopic?.provider, serviceAppointment ? { label: serviceAppointment.label, group: serviceAppointment.group } : null);
       if (!results.length) searchNote = "La ricerca pubblica non ha restituito risultati leggibili in questo momento. Prova con il nome esatto della struttura o dell'azienda.";
     } catch {
       searchNote = "Il motore di ricerca pubblico non è raggiungibile in questo momento. Puoi riprovare tra poco.";
