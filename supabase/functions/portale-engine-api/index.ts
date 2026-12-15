@@ -58,16 +58,26 @@ Deno.serve(async req=>{
   }
   if(action==="create"){
    const q=body.query&&typeof body.query==="object"&&!Array.isArray(body.query)?body.query as Record<string,unknown>:{};
-   const product=String(q.product??"").trim().slice(0,80),city=String(q.city??"").trim().slice(0,60),target=Number(q.target_price),type=String(body.monitor_type??"price");
+   const product=String(q.product??"").trim().slice(0,80),city=String(q.city??"").trim().slice(0,60);
+   const brand=String(q.brand??"").trim().slice(0,80),model=String(q.model??"").trim().slice(0,100);
+   const gtin=String(q.gtin??"").replace(/[^0-9]/g,"").slice(0,14),mpn=String(q.mpn??"").trim().slice(0,80);
+   const target=Number(q.target_price),type=String(body.monitor_type??"price");
    if(!["offer","price"].includes(type))return reply({error:"Il monitoraggio appuntamenti richiede una fonte con disponibilità autorizzate e non è ancora attivabile."},409);
    if(product.length<2||!Number.isFinite(target)||target<=0||target>1000000)return reply({error:"Inserisci un prodotto e un prezzo obiettivo valido."},400);
-   const ipHash=await sha(ip+url);
-   const {count,error:countError}=await db.from("pi_engine_monitors").select("id",{count:"exact",head:true}).eq("ip_hash",ipHash).eq("status","active");
-   if(countError)throw countError;
-   if((count??0)>=5)return reply({error:"Hai già raggiunto il limite di 5 monitoraggi attivi per questo indirizzo. Elimina o metti in pausa un monitoraggio per crearne un altro."},429);
-   const interval=Math.max(60,Math.min(1440,Number(body.interval_minutes)||60)),accessToken=token(),hash=await sha(accessToken);
-   const {data,error}=await db.from("pi_engine_monitors").insert({access_token_hash:hash,ip_hash:ipHash,monitor_type:type,query:{product,city,target_price:target},interval_minutes:interval,next_check_at:new Date().toISOString(),expires_at:new Date(Date.now()+365*86400000).toISOString()}).select("id,monitor_type,query,status,interval_minutes,created_at").single();
-   if(error)throw error;return reply({monitor:data,access_token:accessToken});
+   if(gtin&&![8,12,13,14].includes(gtin.length))return reply({error:"Il codice EAN/GTIN deve contenere 8, 12, 13 o 14 cifre."},400);
+   if(mpn&&!brand)return reply({error:"Per usare il codice MPN devi indicare anche la marca."},400);
+   const ipHash=await sha(ip+url),accessToken=token(),hash=await sha(accessToken);
+   const interval=Math.max(60,Math.min(1440,Number(body.interval_minutes)||60));
+   const normalized=product.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
+   const pQuery={product,city,brand:brand||null,model:model||null,gtin:gtin||null,mpn:mpn||null,category:String(q.category??"other").slice(0,40),normalized_title:normalized,target_price_minor:Math.round(target*100),minimum_drop_percent:q.minimum_drop_percent??null,condition_scope:q.condition_scope??"new"};
+   const {data,error}=await db.rpc("pi_product_create_watch",{p_query:pQuery,p_ip_hash:ipHash,p_access_token_hash:hash,p_interval_minutes:interval,p_expires_at:new Date(Date.now()+365*86400000).toISOString()});
+   if(error){
+    const reason=String(error.message??"");
+    if(reason.includes("monitor_limit_reached"))return reply({error:"Hai già raggiunto il limite di 5 monitoraggi attivi per questo indirizzo. Elimina o metti in pausa un monitoraggio per crearne un altro."},429);
+    if(reason.includes("invalid_gtin")||reason.includes("mpn_requires_brand")||reason.includes("invalid_target_price")||reason.includes("invalid_condition_scope"))return reply({error:"Controlla prodotto, marca, codice e prezzo obiettivo."},400);
+    throw error;
+   }
+   return reply({monitor:data.monitor,product_id:data.product_id,access_token:accessToken});
   }
   const accessToken=String(body.access_token??"");if(accessToken.length!==64||!/^[a-f0-9]+$/i.test(accessToken))return reply({error:"Codice di accesso non valido."},401);
   const hash=await sha(accessToken),{data:monitor,error}=await db.from("pi_engine_monitors").select("id,monitor_type,query,status,interval_minutes,created_at,ip_hash").eq("access_token_hash",hash).maybeSingle();
@@ -127,8 +137,15 @@ Deno.serve(async req=>{
    if(eventError)throw eventError;return reply({monitor,events:events??[]});
   }
   if(action==="delete"){
+   const productId=String(monitor.query?.product_id??"");
    const {error:deleteError}=await db.from("pi_engine_monitors").delete().eq("id",monitor.id);
    if(deleteError)throw deleteError;
+   if(productId){
+    const {data:remaining,error:remainingError}=await db.from("pi_product_watch_rules").select("monitor:pi_engine_monitors!inner(status)").eq("product_id",productId);
+    if(remainingError)throw remainingError;
+    const active=(remaining??[]).some((row:any)=>{const m=Array.isArray(row.monitor)?row.monitor[0]:row.monitor;return m?.status==="active";});
+    if(!active)await db.from("pi_product_refresh_schedule").delete().eq("product_id",productId);
+   }
    return reply({deleted:true});
   }
   if(action==="pause"||action==="resume"){
@@ -139,7 +156,16 @@ Deno.serve(async req=>{
    }
    const status=action==="pause"?"paused":"active";
    const {data,error:updateError}=await db.from("pi_engine_monitors").update({status,updated_at:new Date().toISOString(),next_check_at:new Date().toISOString()}).eq("id",monitor.id).select("id,status").single();
-   if(updateError)throw updateError;return reply({monitor:data});
+   if(updateError)throw updateError;
+   const productId=String(monitor.query?.product_id??"");
+   if(productId){
+    const {data:watchRows,error:watchError}=await db.from("pi_product_watch_rules").select("monitor:pi_engine_monitors!inner(status)").eq("product_id",productId);
+    if(watchError)throw watchError;
+    const hasActive=(watchRows??[]).some((row:any)=>{const m=Array.isArray(row.monitor)?row.monitor[0]:row.monitor;return m?.status==="active";});
+    const {error:scheduleError}=await db.from("pi_product_refresh_schedule").update({status:hasActive?"active":"paused",updated_at:new Date().toISOString()}).eq("product_id",productId);
+    if(scheduleError)throw scheduleError;
+   }
+   return reply({monitor:data});
   }
   return reply({error:"Azione non riconosciuta."},400);
  }catch(e){console.error("portale-engine-api",e);return reply({error:"Servizio temporaneamente non disponibile."},503);}
