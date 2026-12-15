@@ -20,7 +20,7 @@ describe("Google refresh-token encryption", () => {
   it("rejects malformed or tampered ciphertext", async () => {
     const encrypted = await encryptGoogleRefreshToken("secret", key);
     const parts = encrypted.split(".");
-    parts[2] = parts[2].slice(0, -2) + "aa";
+    parts[2] = (parts[2][0] === "A" ? "B" : "A") + parts[2].slice(1);
     await expect(decryptGoogleRefreshToken(parts.join("."), key)).rejects.toThrow();
   });
 
