@@ -60,7 +60,7 @@ Deno.serve(async req=>{
    const q=body.query&&typeof body.query==="object"&&!Array.isArray(body.query)?body.query as Record<string,unknown>:{};
    const product=String(q.product??"").trim().slice(0,80),city=String(q.city??"").trim().slice(0,60);
    const brand=String(q.brand??"").trim().slice(0,80),model=String(q.model??"").trim().slice(0,100);
-   const gtin=String(q.gtin??"").replace(/[^0-9]/g,"").slice(0,14),mpn=String(q.mpn??"").trim().slice(0,80);
+   const gtin=String(q.gtin??"").replace(/[^0-9]/g,""),mpn=String(q.mpn??"").trim().slice(0,80);
    const target=Number(q.target_price),type=String(body.monitor_type??"price");
    if(!["offer","price"].includes(type))return reply({error:"Il monitoraggio appuntamenti richiede una fonte con disponibilità autorizzate e non è ancora attivabile."},409);
    if(product.length<2||!Number.isFinite(target)||target<=0||target>1000000)return reply({error:"Inserisci un prodotto e un prezzo obiettivo valido."},400);
@@ -77,12 +77,20 @@ Deno.serve(async req=>{
     return reply({monitor:data,access_token:accessToken});
    }
    const normalized=product.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
-   const pQuery={product,city,brand:brand||null,model:model||null,gtin:gtin||null,mpn:mpn||null,category:String(q.category??"other").slice(0,40),normalized_title:normalized,target_price_minor:Math.round(target*100),minimum_drop_percent:q.minimum_drop_percent??null,condition_scope:q.condition_scope??"new"};
+   if(normalized.length<2)return reply({error:"Inserisci un nome prodotto riconoscibile."},400);
+   const allowedCategories=["computers","components","phones","tv_audio","home_appliances","furniture","sofas","home","other"];
+   const requestedCategory=String(q.category??"other");
+   const category=allowedCategories.includes(requestedCategory)?requestedCategory:"other";
+   const minimumDrop=q.minimum_drop_percent==null?null:Number(q.minimum_drop_percent);
+   if(minimumDrop!==null&&(!Number.isFinite(minimumDrop)||minimumDrop<=0||minimumDrop>=100))return reply({error:"La soglia di ribasso deve essere tra 0 e 100 percento."},400);
+   const conditionScope=String(q.condition_scope??"new");
+   if(!["new","new_refurbished","all"].includes(conditionScope))return reply({error:"Condizione prodotto non valida."},400);
+   const pQuery={product,city,brand:brand||null,model:model||null,gtin:gtin||null,mpn:mpn||null,category,normalized_title:normalized,target_price_minor:Math.round(target*100),minimum_drop_percent:minimumDrop,condition_scope:conditionScope};
    const {data,error}=await db.rpc("pi_product_create_watch",{p_query:pQuery,p_ip_hash:ipHash,p_access_token_hash:hash,p_interval_minutes:interval,p_expires_at:new Date(Date.now()+365*86400000).toISOString()});
    if(error){
     const reason=String(error.message??"");
     if(reason.includes("monitor_limit_reached"))return reply({error:"Hai già raggiunto il limite di 5 monitoraggi attivi per questo indirizzo. Elimina o metti in pausa un monitoraggio per crearne un altro."},429);
-    if(reason.includes("invalid_gtin")||reason.includes("mpn_requires_brand")||reason.includes("invalid_target_price")||reason.includes("invalid_condition_scope")||reason.includes("product_identifier_conflict"))return reply({error:"Il codice EAN/GTIN o MPN non corrisponde al prodotto indicato. Controlla marca, modello e codice."},400);
+    if(reason.includes("invalid_gtin")||reason.includes("mpn_requires_brand")||reason.includes("invalid_target_price")||reason.includes("invalid_condition_scope")||reason.includes("product_identifier_conflict")||reason.includes("invalid_product_title"))return reply({error:"Il codice EAN/GTIN o MPN non corrisponde al prodotto indicato. Controlla marca, modello e codice."},400);
     throw error;
    }
    return reply({monitor:data.monitor,product_id:data.product_id,access_token:accessToken});
