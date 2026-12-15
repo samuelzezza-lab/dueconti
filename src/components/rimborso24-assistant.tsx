@@ -10,7 +10,9 @@ import { matchAssistTopic } from "../lib/assist-intents";
 type SearchResult = { title: string; url: string; snippet: string; official?: boolean; accessLabel?: string };
 type LegalReference = { id: string; title: string; authority: string; legalBasis: string; url: string; principle: string; caveat: string };
 type CompanyPolicyReference = { id: string; company: string; title: string; authority: string; url: string; scope: string; caveat: string };
-type ActionPlan = { title:string; objective:string; steps:string[]; evidence:string[]; allowedActions:string[]; blockedActions:string[]; consentText:string; draft:string|null; requiresUserConfirmation:boolean };\ntype KnowledgeSource = { id:string; title:string; authority:string; basis:string; url:string; applies:string; limitation:string };\ntype Message = { role: "user" | "assistant"; text: string; results?: SearchResult[]; legalReferences?: LegalReference[]; companyPolicyReferences?: CompanyPolicyReference[]; actionPlan?:ActionPlan; knowledgeSources?:KnowledgeSource[]; knowledgeDirectories?:KnowledgeSource[]; note?: string; limitation?: string; checkedAt?: string };
+type ActionPlan = { title:string; objective:string; steps:string[]; evidence:string[]; allowedActions:string[]; blockedActions:string[]; consentText:string; draft:string|null; requiresUserConfirmation:boolean };
+type KnowledgeSource = { id:string; title:string; authority:string; basis:string; url:string; applies:string; limitation:string };
+type Message = { role: "user" | "assistant"; text: string; results?: SearchResult[]; legalReferences?: LegalReference[]; companyPolicyReferences?: CompanyPolicyReference[]; actionPlan?:ActionPlan; knowledgeSources?:KnowledgeSource[]; knowledgeDirectories?:KnowledgeSource[]; note?: string; limitation?: string; checkedAt?: string };
 
 const suggestions = ["Trova offerte per un volo Roma–Londra a gennaio", "Cerca come prenotare una visita cardiologica a Torino", "Il mio treno è arrivato con 90 minuti di ritardo: cosa mi spetta?", "Trova il canale reclami ufficiale di Enel Energia"];
 
