@@ -161,7 +161,13 @@ Deno.serve(async req=>{
     const {data:remaining,error:remainingError}=await db.from("pi_product_watch_rules").select("monitor:pi_engine_monitors!inner(status)").eq("product_id",productId);
     if(remainingError)throw remainingError;
     const active=(remaining??[]).some((row:any)=>{const m=Array.isArray(row.monitor)?row.monitor[0]:row.monitor;return m?.status==="active";});
-    if(!active)await db.from("pi_product_refresh_schedule").delete().eq("product_id",productId);
+    if(!(remaining??[]).length){
+     const {error:scheduleDeleteError}=await db.from("pi_product_refresh_schedule").delete().eq("product_id",productId);
+     if(scheduleDeleteError)throw scheduleDeleteError;
+    }else{
+     const {error:scheduleStateError}=await db.from("pi_product_refresh_schedule").update({status:active?"active":"paused",updated_at:new Date().toISOString()}).eq("product_id",productId);
+     if(scheduleStateError)throw scheduleStateError;
+    }
    }
    return reply({deleted:true});
   }
@@ -179,8 +185,18 @@ Deno.serve(async req=>{
     const {data:watchRows,error:watchError}=await db.from("pi_product_watch_rules").select("monitor:pi_engine_monitors!inner(status)").eq("product_id",productId);
     if(watchError)throw watchError;
     const hasActive=(watchRows??[]).some((row:any)=>{const m=Array.isArray(row.monitor)?row.monitor[0]:row.monitor;return m?.status==="active";});
-    const {error:scheduleError}=await db.from("pi_product_refresh_schedule").update({status:hasActive?"active":"paused",updated_at:new Date().toISOString()}).eq("product_id",productId);
-    if(scheduleError)throw scheduleError;
+    if(hasActive){
+     const {data:sources,error:sourcesError}=await db.from("pi_engine_sources").select("id,interval_minutes").eq("category","price_watch").eq("enabled",true).eq("permission_status","approved_limited").in("connector",["ebay_browse","keepa_api","kelkoo_search"]);
+     if(sourcesError)throw sourcesError;
+     const schedules=(sources??[]).map((source:any)=>({product_id:productId,source_id:source.id,interval_minutes:Math.max(360,Number(source.interval_minutes)||360),status:"active",updated_at:new Date().toISOString()}));
+     if(schedules.length){
+      const {error:scheduleError}=await db.from("pi_product_refresh_schedule").upsert(schedules,{onConflict:"product_id,source_id"});
+      if(scheduleError)throw scheduleError;
+     }
+    }else{
+     const {error:scheduleError}=await db.from("pi_product_refresh_schedule").update({status:"paused",updated_at:new Date().toISOString()}).eq("product_id",productId);
+     if(scheduleError)throw scheduleError;
+    }
    }
    return reply({monitor:data});
   }
