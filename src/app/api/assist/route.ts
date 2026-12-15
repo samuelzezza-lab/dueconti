@@ -106,7 +106,7 @@ function sanitizedAppointmentSearchQuery(message:string, serviceCategory:{label:
 function searchQueries(q:string,kind:string,providerName?:string,serviceCategory?:{label:string;group:string}|null){
   if(kind==="appointment"){
     // Non inviare mai il testo libero dell'utente al motore di ricerca: usa soltanto categoria e Regione.
-    const safeQuery=sanitizedAppointmentSearchQuery(q,serviceCategory);
+    const safeQuery=sanitizedAppointmentSearchQuery(q,serviceCategory ?? null);
     if(serviceCategory ? serviceCategory.group!=="health" : !isHealthcareAppointmentQuery(q)){
       return [
         safeQuery+" prenotazione appuntamento sito ufficiale",
