@@ -245,7 +245,9 @@ export async function POST(request: Request) {
       ...legalReferences.map(ref => [ref.title, ref.legalBasis, ref.principle, "Limiti: " + ref.caveat, ref.url].join(" | ")),
       ...companyPolicyReferences.map(ref => ["Condizioni aziendali " + ref.company, ref.title, ref.scope, "Limiti: " + ref.caveat, ref.url].join(" | "))
     ].join("\n");
-    let answer = answerFor(message, kind);
+    let answer = serviceAppointment
+      ? "Ho riconosciuto il servizio richiesto: " + serviceAppointment.label + ". Sto cercando il canale ufficiale nella località indicata. Le disponibilità e l’eventuale prenotazione saranno considerate confermate soltanto se mostrate dal sistema del fornitore."
+      : answerFor(message, kind);
     const needsAI = kind === "general" || (kind === "refund" && answer.startsWith("Posso aiutarti"));
     const aiAnswerPromise = needsAI ? answerWithWorkersAI(message, legalContext) : Promise.resolve(null);
     let results: Result[] = [];
@@ -258,7 +260,7 @@ export async function POST(request: Request) {
     }
     const aiAnswer = await aiAnswerPromise;
     if (aiAnswer) answer = aiAnswer;
-    return NextResponse.json({ answer, kind, recognizedTopic: matchedTopic ? { id: matchedTopic.id, label: matchedTopic.label, provider: matchedTopic.provider ?? null, providerId: matchedTopic.providerId ?? null, sector: matchedTopic.sector ?? null } : null, legalReferences, companyPolicyReferences, results, aiUsed: Boolean(aiAnswer), searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ answer, kind, recognizedTopic: matchedTopic ? { id: matchedTopic.id, label: matchedTopic.label, provider: matchedTopic.provider ?? null, providerId: matchedTopic.providerId ?? null, sector: matchedTopic.sector ?? null } : serviceAppointment ? { id: serviceAppointment.id, label: serviceAppointment.label, provider: null, providerId: null, sector: serviceAppointment.group } : null, legalReferences, companyPolicyReferences, results, aiUsed: Boolean(aiAnswer), searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Non riesco a elaborare la richiesta. Riprova tra poco." }, { status: 500 });
   }
