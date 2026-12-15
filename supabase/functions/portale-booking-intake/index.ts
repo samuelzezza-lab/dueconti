@@ -9,8 +9,8 @@ Deno.serve(async req=>{
  if(origin&&!allowedOrigins.has(origin))return reply({error:"Origine non autorizzata."},403);
  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:headers(origin)});
  if(req.method!=="POST")return reply({error:"Metodo non consentito."},405);
- const url=Deno.env.get("SUPABASE_URL"),serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),anonKey=Deno.env.get("SUPABASE_ANON_KEY");
- if(!url||!serviceKey||!anonKey)return reply({error:"Servizio non configurato."},503);
+ const url=Deno.env.get("SUPABASE_URL"),serviceKey=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+ if(!url||!serviceKey)return reply({error:"Servizio non configurato."},503);
  const auth=req.headers.get("authorization")??"";
  if(!auth.startsWith("Bearer "))return reply({error:"Accedi per avviare una richiesta di prenotazione."},401);
  const token=auth.slice(7);const db=createClient(url,serviceKey,{auth:{persistSession:false,autoRefreshToken:false}});
