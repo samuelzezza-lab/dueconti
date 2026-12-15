@@ -1,5 +1,6 @@
 import { parseCurrencyAmount } from "./italian-number";
 import { matchAssistTopic } from "./assist-intents";
+import { matchServiceAppointment } from "./service-appointment-intents";
 
 export function isPosteAppointmentRequest(q: string) {
   const s = q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
@@ -9,6 +10,7 @@ export function isPosteAppointmentRequest(q: string) {
 }
 
 function classify(q: string) {
+  if (matchServiceAppointment(q)) return "appointment";
   const matchedTopic = matchAssistTopic(q);
   if (matchedTopic) return matchedTopic.kind;
   const s = q.toLowerCase();
