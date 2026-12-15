@@ -48,7 +48,7 @@ export default function PortaleInfoPage({kind}:{kind:PortaleInfoKind}){
   <header className="pi-info-header"><a href="/" className="pi-info-brand"><span>PI</span> Portale Italia</a><a href="/">Torna al portale ↗</a></header>
   <article className="pi-info-content"><div className="pi-eyebrow">{page.eyebrow}</div><h1>{page.title}</h1><p className="pi-info-intro">{page.intro}</p>
    {page.notice&&<div className="pi-info-notice">{page.notice}</div>}
-   {page.sections.map(section=><section key={section.title}><h2>{section.title}</h2>{section.paragraphs.map((paragraph,i)=><p key={i}>{paragraph.split(" ").map((part,index)=><span key={index}>{index>0?" ":""}{part.startsWith("http")?<a href={part.replace(/[.,]+$/,"")} target="_blank" rel="noreferrer">{part}</a>:part}</span>)}</p>)}</section>)}
+   {page.sections.map(section=><section key={section.title}><h2>{section.title}</h2>{section.paragraphs.map((paragraph,i)=><p key={i}>{paragraph.split(" ").map((part,index)=><span key={index}>{index>0?" ":""}{part.startsWith("http")?<a href={part.replace(/[.,]+$/,"")} target="_blank" rel="noreferrer">{part}</a>:part.startsWith("smlquiz@virgilio.it")?<a href="mailto:smlquiz@virgilio.it">{part}</a>:part}</span>)}</p>)}</section>)}
   </article>
   <footer className="pi-info-footer"><a href="/chi-siamo">Chi siamo</a><a href="/fonti">Fonti e metodo</a><a href="/privacy">Privacy</a><a href="/termini">Termini</a></footer>
  </main>;
