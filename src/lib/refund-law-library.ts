@@ -189,7 +189,6 @@ export const REFUND_LAW_LIBRARY: RefundLawReference[] = [
     caveat:"Prima di avviare la conciliazione occorre seguire il percorso di reclamo previsto e verificare competenza, documentazione e condizioni di ammissibilità.",
     checkedAt:"2026-12-14"
   },
-,
   {
     id:"agcom-postal-indennizzi",
     title:"Reclami e indennizzi per servizi postali e corrieri",
