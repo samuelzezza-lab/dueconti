@@ -28,8 +28,8 @@ describe("Portale Italia intent catalog", () => {
   });
 
   it("recognizes more than 300 appointment examples across public and private services", () => {
-    expect(SERVICE_APPOINTMENT_CATEGORIES.length).toBeGreaterThanOrEqual(30);
-    expect(SERVICE_APPOINTMENT_EXAMPLES.length).toBeGreaterThanOrEqual(300);
+    expect(SERVICE_APPOINTMENT_CATEGORIES.length).toBeGreaterThanOrEqual(50);
+    expect(SERVICE_APPOINTMENT_EXAMPLES.length).toBeGreaterThanOrEqual(600);
     expect(new Set(SERVICE_APPOINTMENT_EXAMPLES.map(item => item.text)).size).toBe(SERVICE_APPOINTMENT_EXAMPLES.length);
     for (const example of SERVICE_APPOINTMENT_EXAMPLES) {
       expect(matchServiceAppointment(example.text)?.id, example.text).toBe(example.categoryId);
