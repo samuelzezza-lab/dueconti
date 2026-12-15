@@ -4,6 +4,16 @@ name: Deploy Portale Italia to Cloudflare (manual fallback)
 # integration connected to the fudget Worker. Keep this workflow manual-only
 # as a fallback; do not start a second deploy after every successful CI run.
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'next.config.*'
+      - 'wrangler.toml'
+      - '.github/workflows/deploy-cloudflare.yml'
   workflow_dispatch:
 
 permissions:
