@@ -45,6 +45,7 @@ describe("Portale Italia intent catalog", () => {
     expect(matchServiceAppointment("visita dermatologica a Torino")?.group).toBe("health");
     expect(classify("visita alle poste a Torino")).toBe("appointment");
     expect(classify("appuntamento in banca a Torino")).toBe("appointment");
+    expect(classify("prenotare un appuntamento all’Agenzia delle Entrate a Torino")).toBe("appointment");
     expect(classify("prenotare veterinario a Torino")).toBe("appointment");
     expect(classify("chiedo il rimborso per una visita veterinaria già pagata")).toBe("refund");
   });
