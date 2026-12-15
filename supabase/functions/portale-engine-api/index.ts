@@ -8,7 +8,7 @@ function limited(key:string,max=20,windowMs=60000){const now=Date.now();if(rate.
 async function sha(value:string){const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return [...new Uint8Array(bytes)].map(v=>v.toString(16).padStart(2,"0")).join("");}
 function token(){return [...crypto.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,"0")).join("");}
 function safeEqual(a:string,b:string){if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
-function validGtin(value:string){if(![8,12,13,14].includes(value.length)||!/^\\d+$/.test(value))return false;let sum=0;for(let i=0;i<value.length-1;i++){const digit=Number(value[value.length-2-i]);sum+=digit*(i%2===0?3:1);}return (10-(sum%10))%10===Number(value[value.length-1]);}
+function validGtin(value:string){if(![8,12,13,14].includes(value.length)||!/^\d+$/.test(value))return false;let sum=0;for(let i=0;i<value.length-1;i++){const digit=Number(value[value.length-2-i]);sum+=digit*(i%2===0?3:1);}return (10-(sum%10))%10===Number(value[value.length-1]);}
 function b64url(bytes:Uint8Array){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");}
 function fromB64url(value:string){const s=value.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(s+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));}
 const allowedPushHosts=["fcm.googleapis.com","updates.push.services.mozilla.com","push.services.mozilla.com","web.push.apple.com"];
