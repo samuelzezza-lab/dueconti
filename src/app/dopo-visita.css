@@ -6,3 +6,14 @@
 @media(prefers-reduced-motion:reduce){.pr-shell *{scroll-behavior:auto!important;transition:none!important}}
 
 .pr-reminder-settings{margin:2px 0 16px;padding:13px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;border:1px solid #e6edf7;border-radius:9px;background:#fbfcff}.pr-reminder-settings>div{display:grid;gap:4px}.pr-reminder-settings>div b{font-size:9px}.pr-reminder-settings>div small{color:#8a97a9;font-size:8px}.pr-reminder-settings>label{grid-column:1/-1;display:flex!important;align-items:center;justify-content:space-between;gap:10px!important;margin:0!important}.pr-reminder-settings select{height:32px;padding:0 10px;border:1px solid #e1e8f1;border-radius:7px;background:#fff;color:#354963;font-size:9px}.pr-toggle{width:34px;height:19px;padding:2px;border:0;border-radius:20px;background:#cbd4e1;cursor:pointer}.pr-toggle span{display:block;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .15s}.pr-toggle.on{background:#3974df}.pr-toggle.on span{transform:translateX(15px)}
+
+
+.pr-language-field{display:grid;gap:7px;margin:0 0 15px;color:#60718a;font-size:9px;font-weight:700}
+.pr-language-field select,.pr-patient-language select{height:37px;padding:0 11px;border:1px solid #e1e8f1;border-radius:7px;background:#fff;color:#273d5a;font-size:10px}
+.pr-language-field small{color:#8a97a9;font-size:8px;font-weight:400;line-height:1.55}
+.pr-privacy-note{margin:0 0 16px;padding:13px;border:1px solid #dce8f7;border-radius:9px;background:#f7faff;color:#536781;font-size:9px;line-height:1.65}
+.pr-privacy-note>b{display:block;margin-bottom:6px;color:#28466e;font-size:10px}
+.pr-privacy-note p{margin:4px 0}
+.pr-patient-language{display:flex;justify-content:flex-end;align-items:center;gap:9px;margin:15px 0 0;color:#77869b;font-size:9px}
+.pr-patient-language select{height:31px;font-size:9px}
+@media(max-width:700px){.pr-patient-language{justify-content:space-between;margin:13px 0}.pr-language-field select{height:42px}}
