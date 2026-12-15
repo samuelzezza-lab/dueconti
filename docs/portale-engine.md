@@ -51,6 +51,30 @@ Il Piano Nazionale Governo Liste di Attesa 2026–2028 prevede l'interoperabilit
 - Il worker usa una funzione atomica con `FOR UPDATE SKIP LOCKED` per evitare che due esecuzioni prendano lo stesso monitoraggio.
 - Gli eventi hanno chiavi idempotenti per evitare notifiche duplicate.
 
+## Monitoraggio prezzi di prodotti (nuovo schema)
+
+Il catalogo commerciale è separato dal motore esistente per le offerte dei volantini e per le directory di appuntamenti.
+
+### Tabelle
+- `pi_products`: identità canonica del prodotto, titolo, marca, modello, categoria e attributi/varianti.
+- `pi_product_identifiers`: GTIN/EAN/UPC, ASIN, MPN e EPID normalizzati; identificatori univoci per schema.
+- `pi_product_offers`: offerta corrente per singolo negozio/listing, con prezzo, spedizione, prezzo di listino opzionale, condizione, disponibilità e link originale/affiliato.
+- `pi_product_price_history`: serie storica per singola offerta. Un trigger aggiunge una riga all'inserimento iniziale e solo quando cambiano prezzo, spedizione, prezzo di listino, valuta o condizione; aggiornare soltanto last_seen non crea punti inutili.
+- `pi_product_feed_imports`: esito e contatori degli import.
+- `pi_product_watch_rules`: prezzo obiettivo, soglia percentuale, condizioni ammesse e cooldown, collegati al monitoraggio esistente.
+- `pi_product_refresh_schedule`: aggiornamenti pianificati per coppia prodotto/fonte.
+
+### Code e alert
+- Estensione Supabase Queues/pgmq installata con code durevoli `pi_product_refresh` e `pi_product_alerts`.
+- I cambi prezzo accodano un job alert tramite trigger; `pi-product-alert-worker` è distribuito su Supabase e viene richiamato da Cron ogni minuto con il segreto già custodito in Vault.
+- Il worker confronta prezzo totale (articolo + spedizione), prezzo obiettivo e calo percentuale; crea eventi idempotenti in `pi_engine_events`, notifiche in-app e consegne Web Push riutilizzando il dispatcher già presente.
+- Tutte le nuove tabelle hanno RLS attivo e nessun accesso diretto anon/authenticated; le operazioni passano dal backend con service role.
+
+### Connettori registrati ma non attivati
+Sono stati registrati e lasciati intenzionalmente `enabled=false` e `pending_review`: eBay Browse, Keepa, Awin Product Feeds, TradeTracker Web Services, Kelkoo Shopping Search e Kelkoo Shopping Feeds. Non sono presenti credenziali provider nel Vault e non è stata avviata alcuna importazione da questi servizi. L'attivazione richiede account/approvazioni, chiavi in Vault e verifica dei diritti di memorizzazione e visualizzazione dei prezzi.
+
+Il progetto non usa Redis/BullMQ: pgmq offre una coda durevole integrata in Postgres, evitando un servizio separato. TimescaleDB non è stato attivato; la tabella storica usa indici temporali e registra solo variazioni. La partizione nativa per mese può essere introdotta quando il volume misurato lo richiederà.
+
 ## Da completare
 - Test reale end-to-end delle notifiche push su Chrome, Firefox e Safari; il backend è già attivo, ma la consegna su un dispositivo reale non è ancora stata verificata.
 - Connettori per agende di prenotazione soltanto dopo accordi o documentazione API/feed autorizzati.
