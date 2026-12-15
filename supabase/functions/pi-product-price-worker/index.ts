@@ -65,7 +65,7 @@ async function fetchEbay(db:any,product:any,source:any){
   const productUrl=https(item.itemWebUrl),affiliateUrl=https(item.itemAffiliateWebUrl);
   if(!price||!currency||!productUrl||!item.itemId||!shippingKnown)return null;
   const seller=String(item.seller?.username??"eBay seller").slice(0,150);
-  return {external_offer_key:String(item.itemId),merchant_key:"ebay:"+seller.toLowerCase(),merchant_name:seller,offer_title:String(item.title??product.title).slice(0,300),condition:condition(item.condition),price_minor:price,shipping_minor:shipping??0,list_price_minor:original&&original>price?original:null,currency,availability:availability(item.estimatedAvailabilityStatus),product_url:productUrl,affiliate_url:affiliateUrl,image_url:https(item.image?.imageUrl),payload:{provider:"ebay_browse",shipping_known:true,condition_raw:item.condition??null}};
+  return {external_offer_key:String(item.itemId),merchant_key:"ebay:"+seller.toLowerCase(),merchant_name:seller,offer_title:String(item.title??product.title).slice(0,300),condition:condition(item.condition),price_minor:price,shipping_minor:shipping??0,shipping_known:true,list_price_minor:original&&original>price?original:null,currency,availability:availability(item.estimatedAvailabilityStatus),product_url:productUrl,affiliate_url:affiliateUrl,image_url:https(item.image?.imageUrl),payload:{provider:"ebay_browse",shipping_known:true,condition_raw:item.condition??null}};
  }).filter(Boolean);
 }
 async function fetchKeepa(db:any,product:any,source:any){
@@ -82,7 +82,7 @@ async function fetchKeepa(db:any,product:any,source:any){
  const selected=Number.isFinite(amazonPrice)&&amazonPrice>0?amazonPrice:Number.isFinite(newPrice)&&newPrice>0?newPrice:null;
  if(selected===null)return [];
  const asinValue=String(item.asin),url="https://www.amazon.it/dp/"+encodeURIComponent(asinValue);
- return [{external_offer_key:"amazon:"+asinValue+":current",merchant_key:"amazon.it",merchant_name:"Amazon.it",offer_title:String(item.title??product.title).slice(0,300),condition:"new",price_minor:selected,shipping_minor:0,list_price_minor:null,currency:"EUR",availability:"unknown",product_url:url,affiliate_url:null,image_url:https(item.imagesCSV?.split(",")[0]),payload:{provider:"keepa_api",asin:asinValue,shipping_known:false,keepa_tokens_left:body.tokensLeft??null,price_series_source:"Keepa current snapshot"}}];
+ return [{external_offer_key:"amazon:"+asinValue+":current",merchant_key:"amazon.it",merchant_name:"Amazon.it",offer_title:String(item.title??product.title).slice(0,300),condition:"new",price_minor:selected,shipping_minor:0,shipping_known:false,list_price_minor:null,currency:"EUR",availability:"unknown",product_url:url,affiliate_url:null,image_url:https(item.imagesCSV?.split(",")[0]),payload:{provider:"keepa_api",asin:asinValue,shipping_known:false,keepa_tokens_left:body.tokensLeft??null,price_series_source:"Keepa current snapshot"}}];
 }
 async function fetchKelkoo(db:any,product:any,source:any){
  const jwt=await getSecret(db,"pi_kelkoo_publisher_jwt");if(!jwt)throw new Error("provider_credentials_missing");
@@ -103,7 +103,7 @@ async function fetchKelkoo(db:any,product:any,source:any){
   if(!price||!currency||!productUrl||!offerId)return null;
   const merchant=String(offer.merchantName??offer.merchant?.name??offer.sellerName??"Kelkoo merchant").slice(0,150);
   const original=cents(offer.priceWithoutRebate);
-  return {external_offer_key:"kelkoo:"+offerId,merchant_key:"kelkoo:"+String(offer.merchantId??offer.merchant?.id??merchant).toLowerCase(),merchant_name:merchant,offer_title:String(offer.title??product.title).slice(0,300),condition:condition(offer.condition),price_minor:price,shipping_minor:shipping??0,list_price_minor:original&&original>price?original:null,currency,availability:availability(offer.availabilityStatus),product_url:productUrl,affiliate_url:productUrl,image_url:https(offer.imageUrl??offer.images?.[0]?.url),payload:{provider:"kelkoo_search",shipping_known:shipping!==null,landing_url:landing,code_ean:offer.codeEan??offer.code?.ean??null,code_mpn:offer.codeMpn??offer.code?.mpn??null,discount_percent:offer.rebatePercentage??null}};
+  return {external_offer_key:"kelkoo:"+offerId,merchant_key:"kelkoo:"+String(offer.merchantId??offer.merchant?.id??merchant).toLowerCase(),merchant_name:merchant,offer_title:String(offer.title??product.title).slice(0,300),condition:condition(offer.condition),price_minor:price,shipping_minor:shipping??0,shipping_known:shipping!==null,list_price_minor:original&&original>price?original:null,currency,availability:availability(offer.availabilityStatus),product_url:productUrl,affiliate_url:productUrl,image_url:https(offer.imageUrl??offer.images?.[0]?.url),payload:{provider:"kelkoo_search",shipping_known:shipping!==null,landing_url:landing,code_ean:offer.codeEan??offer.code?.ean??null,code_mpn:offer.codeMpn??offer.code?.mpn??null,discount_percent:offer.rebatePercentage??null}};
  }).filter(Boolean);
 }
 async function saveOffers(db:any,product:any,source:any,offers:any[]){
@@ -146,6 +146,7 @@ Deno.serve(async req=>{
     }
     const run=await db.from("pi_engine_runs").insert({source_id:source.id,status:"running",diagnostics:{product_id:product.id,connector:source.connector}}).select("id").single();
     if(run.error)throw run.error;
+    let runId:string|null=null;
     let offers:any[]=[];
     if(source.connector==="ebay_browse")offers=await fetchEbay(db,product,source);
     else if(source.connector==="keepa_api")offers=await fetchKeepa(db,product,source);
@@ -160,6 +161,7 @@ Deno.serve(async req=>{
    }catch(error){
     failed++;
     const code=error instanceof Error?error.message.slice(0,100):"provider_error";
+    if(runId)await db.from("pi_engine_runs").update({status:"failed",completed_at:new Date().toISOString(),error_code:code}).eq("id",runId);
     console.warn("product_refresh_failed",{msg_id:msgId,attempt:readCount,code});
     const scheduleId=String(job.message?.schedule_id??"");
     if(scheduleId){
