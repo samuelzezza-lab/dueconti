@@ -1,6 +1,6 @@
 # Connettori per il monitoraggio prezzi
 
-Aggiornato: 15 dicembre 2026.
+Aggiornato: 15 dicembre 2026. Vincolo operativo: nessun abbonamento, credito API a pagamento o servizio a canone.
 
 Questa pagina distingue le integrazioni tecnicamente predisposte dalle fonti che possono essere attivate davvero. Una fonte resta disabilitata finché non sono verificati accesso in produzione, credenziali, limiti API e diritti di memorizzazione/visualizzazione.
 
@@ -52,7 +52,8 @@ Questa pagina distingue le integrazioni tecnicamente predisposte dalle fonti che
 
 ## Stato operativo
 - Database catalogo/storico e code: predisposti.
-- Worker API eBay/Keepa/Kelkoo Search: distribuiti ma inattivi finché le rispettive fonti restano disabilitate.
+- Worker API: eBay Browse è l'unico connettore API mantenuto nel percorso a budget zero; resta disabilitato fino ad approvazione production e credenziali gratuite.
+- Keepa e Kelkoo sono esclusi e disabilitati perché non compatibili con il vincolo di zero spesa.
 - Worker alert in-app/Web Push: distribuito e schedulato.
-- Worker bulk feed Awin/TradeTracker/Kelkoo: da implementare e verificare prima di abilitare tali feed.
+- Awin e TradeTracker: registrazione publisher dichiarata gratuita, ma i feed richiedono approvazione del publisher e dei singoli advertiser; importatori bulk ancora da completare e testare.
 - Interfaccia per inserire EAN/GTIN e MPN e grafico storico: da completare.
