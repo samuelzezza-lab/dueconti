@@ -8,6 +8,7 @@ function limited(key:string,max=20,windowMs=60000){const now=Date.now();if(rate.
 async function sha(value:string){const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return [...new Uint8Array(bytes)].map(v=>v.toString(16).padStart(2,"0")).join("");}
 function token(){return [...crypto.getRandomValues(new Uint8Array(32))].map(v=>v.toString(16).padStart(2,"0")).join("");}
 function safeEqual(a:string,b:string){if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0;}
+function validGtin(value:string){if(![8,12,13,14].includes(value.length)||!/^\\d+$/.test(value))return false;let sum=0;for(let i=0;i<value.length-1;i++){const digit=Number(value[value.length-2-i]);sum+=digit*(i%2===0?3:1);}return (10-(sum%10))%10===Number(value[value.length-1]);}
 function b64url(bytes:Uint8Array){return btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");}
 function fromB64url(value:string){const s=value.replace(/-/g,"+").replace(/_/g,"/");return Uint8Array.from(atob(s+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));}
 const allowedPushHosts=["fcm.googleapis.com","updates.push.services.mozilla.com","push.services.mozilla.com","web.push.apple.com"];
@@ -64,7 +65,7 @@ Deno.serve(async req=>{
    const target=Number(q.target_price),type=String(body.monitor_type??"price");
    if(!["offer","price"].includes(type))return reply({error:"Il monitoraggio appuntamenti richiede una fonte con disponibilità autorizzate e non è ancora attivabile."},409);
    if(product.length<2||!Number.isFinite(target)||target<=0||target>1000000)return reply({error:"Inserisci un prodotto e un prezzo obiettivo valido."},400);
-   if(gtin&&![8,12,13,14].includes(gtin.length))return reply({error:"Il codice EAN/GTIN deve contenere 8, 12, 13 o 14 cifre."},400);
+   if(gtin&&!validGtin(gtin))return reply({error:"Il codice EAN/GTIN non è valido: controlla le cifre e il codice di controllo."},400);
    if(mpn&&!brand)return reply({error:"Per usare il codice MPN devi indicare anche la marca."},400);
    const ipHash=await sha(ip+url),accessToken=token(),hash=await sha(accessToken);
    const interval=Math.max(60,Math.min(1440,Number(body.interval_minutes)||60));
