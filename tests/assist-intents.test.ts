@@ -5,6 +5,52 @@ import { classify } from "../src/lib/assist-rules";
 import { SERVICE_APPOINTMENT_CATEGORIES, SERVICE_APPOINTMENT_EXAMPLES, matchServiceAppointment } from "../src/lib/service-appointment-intents";
 import { getRefundLawReferences } from "../src/lib/refund-law-library";
 import { getServicePreparation } from "../src/lib/service-preparation";
+import { getServiceKnowledge } from "../src/lib/service-knowledge";
+import { getServiceActionPlan } from "../src/lib/service-action-plans";
+import { guides, getGuideSources } from "../src/lib/guides";
+
+describe("Knowledge, procedures and guided actions", () => {
+  it("maps the six core categories to relevant legal and official sources", () => {
+    const cases = [
+      ["ricetta e lista d'attesa SSN", "sanita", "pngla-2026"],
+      ["preventivo dentista", "dentisti", "informed-consent"],
+      ["visita veterinaria e farmaci", "veterinari", "vet-medicines"],
+      ["officina auto e riparazione", "auto", "repair-right-2026"],
+      ["lavori idraulici in casa", "casa", "civil-appalto"],
+      ["reclamo bolletta luce", "energia", "arera-tiqv-2026"]
+    ] as const;
+    for (const [query, sector, source] of cases) {
+      const knowledge = getServiceKnowledge(query);
+      expect(knowledge.sector, query).toBe(sector);
+      expect(knowledge.sources.some(item => item.id === source), query).toBe(true);
+      expect(knowledge.workflow.length, query).toBeGreaterThanOrEqual(3);
+      expect(knowledge.directories.length, query).toBeGreaterThan(0);
+    }
+  });
+
+  it("creates consent-gated plans and never advertises automatic submission", () => {
+    const booking = getServiceActionPlan("prenotare un veterinario a Torino", null, "veterinary");
+    expect(booking.requiresUserConfirmation).toBe(true);
+    expect(booking.allowedActions.join(" ")).toMatch(/dopo un tuo clic/);
+    expect(booking.blockedActions.join(" ")).toMatch(/confermare prenotazioni/);
+    const complaint = getServiceActionPlan("contestare una bolletta luce", "energy-bill");
+    expect(complaint.draft).toContain("Oggetto:");
+    expect(complaint.steps.join(" ")).toMatch(/protocollo/i);
+  });
+});
+
+describe("Editorial guide quality", () => {
+  it("publishes a curated set of eight in-depth guides with source links", () => {
+    expect(guides).toHaveLength(8);
+    for (const guide of guides) {
+      const wordCount = guide.sections.flatMap(section => section.paragraphs).join(" ").split(/\\s+/).length;
+      expect(wordCount, guide.slug).toBeGreaterThanOrEqual(500);
+      expect(guide.sections.length, guide.slug).toBeGreaterThanOrEqual(5);
+      expect(getGuideSources(guide).length, guide.slug).toBeGreaterThanOrEqual(2);
+      expect(guide.updatedAt).toBe("2026-12-15");
+    }
+  });
+});
 
 describe("Portale Italia intent catalog", () => {
   it("contains at least 500 distinct recognizable issue/provider topics", () => {
