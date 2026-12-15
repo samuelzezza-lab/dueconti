@@ -12,7 +12,7 @@ type LegalReference = { id: string; title: string; authority: string; legalBasis
 type CompanyPolicyReference = { id: string; company: string; title: string; authority: string; url: string; scope: string; caveat: string };
 type ActionPlan = { title:string; objective:string; steps:string[]; evidence:string[]; allowedActions:string[]; blockedActions:string[]; consentText:string; draft:string|null; requiresUserConfirmation:boolean };
 type KnowledgeSource = { id:string; title:string; authority:string; basis:string; url:string; applies:string; limitation:string };
-type Message = { role: "user" | "assistant"; text: string; bookingCategory?:"STANDARD"|"HEALTH"|null; results?: SearchResult[]; legalReferences?: LegalReference[]; companyPolicyReferences?: CompanyPolicyReference[]; actionPlan?:ActionPlan; knowledgeSources?:KnowledgeSource[]; knowledgeDirectories?:KnowledgeSource[]; note?: string; limitation?: string; checkedAt?: string };
+type Message = { role: "user" | "assistant"; text: string; bookingCategory?:"STANDARD"|"HEALTH"|null; bookingAvailable?:boolean; results?: SearchResult[]; legalReferences?: LegalReference[]; companyPolicyReferences?: CompanyPolicyReference[]; actionPlan?:ActionPlan; knowledgeSources?:KnowledgeSource[]; knowledgeDirectories?:KnowledgeSource[]; note?: string; limitation?: string; checkedAt?: string };
 
 const suggestions = ["Trova offerte per un volo Roma–Londra a gennaio", "Cerca come prenotare una visita cardiologica a Torino", "Il mio treno è arrivato con 90 minuti di ritardo: cosa mi spetta?", "Trova il canale reclami ufficiale di Enel Energia"];
 
@@ -45,7 +45,7 @@ export default function Rimborso24Assistant() {
       const response = await fetch("/api/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: value }), signal: AbortSignal.timeout(25000) });
       const data = await readJsonResponse(response);
       if (!response.ok) throw new Error(data.error || "Richiesta non riuscita.");
-      setMessages(old => [...old, { role: "assistant", text: data.answer, bookingCategory:data.bookingCategory||null, results: data.results || [], legalReferences: data.legalReferences || [], companyPolicyReferences: data.companyPolicyReferences || [], actionPlan:data.actionPlan||undefined, knowledgeSources:data.serviceKnowledge?.sources||[], knowledgeDirectories:data.serviceKnowledge?.directories||[], note: data.searchNote, limitation: data.limitations, checkedAt: data.checkedAt }]);
+      setMessages(old => [...old, { role: "assistant", text: data.answer, bookingCategory:data.bookingCategory||null, bookingAvailable:data.bookingAvailable===true, results: data.results || [], legalReferences: data.legalReferences || [], companyPolicyReferences: data.companyPolicyReferences || [], actionPlan:data.actionPlan||undefined, knowledgeSources:data.serviceKnowledge?.sources||[], knowledgeDirectories:data.serviceKnowledge?.directories||[], note: data.searchNote, limitation: data.limitations, checkedAt: data.checkedAt }]);
     } catch (error) {
       const message = error instanceof Error && error.name === "TimeoutError"
         ? "La ricerca sta impiegando troppo tempo. Riprova tra poco."
@@ -74,6 +74,6 @@ export default function Rimborso24Assistant() {
     </div>
     <div className="r24-suggestions">{suggestions.map(s => <button key={s} onClick={() => void send(s)} disabled={loading}>{s}</button>)}</div>
     <form className="r24-chat-form" onSubmit={submit}><input value={input} onChange={e => setInput(e.target.value)} placeholder="Es. Trova un appuntamento in una struttura a Bologna…" maxLength={700} aria-label="Scrivi la tua richiesta"/><button className="r24-primary" disabled={loading || input.trim().length < 3}>Invia richiesta →</button></form>
-    <p className="r24-chat-foot">I calcoli standard vengono eseguiti sul tuo dispositivo senza chiamare l'AI. Le domande complesse possono usare Workers AI; ricerche e disponibilità dipendono dai servizi esterni. Non accede ad agende private. Può preparare bozze e aprire canali ufficiali; non invia reclami, accetta preventivi o paga senza una conferma finale nel sito del fornitore.</p>
+    <p className="r24-chat-foot">I calcoli standard vengono eseguiti sul tuo dispositivo senza chiamare l'AI. Le domande complesse possono usare Workers AI; ricerche e disponibilità dipendono dai servizi esterni. Non accede ad agende private. Può preparare bozze e aprire canali ufficiali; le prenotazioni automatiche sono abilitate solo per connettori autorizzati. Non invia reclami, accetta preventivi o paga senza una conferma finale nel sito del fornitore.</p>
   </section>;
 }
