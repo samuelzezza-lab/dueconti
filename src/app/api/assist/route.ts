@@ -97,6 +97,11 @@ function isHealthcareAppointmentQuery(q:string){
   return /medic|dentist|odontoiatr|cardiolog|dermatolog|oculist|ortoped|ginecolog|neurolog|pediatr|oncolog|radiolog|ecograf|mammograf|risonanz|tomograf|\btac\b|fisioterap|psicolog|psichiatr|otorinolaring|urolog|endocrinolog|gastroenterolog|reumatolog|ematolog|allergolog|preliev|analisi del sangue|esame del sangue|vaccin|\bcup\b|\basl\b|ricett|consultorio/.test(q.toLowerCase());
 }
 
+function sanitizedAppointmentSearchQuery(message:string, serviceCategory:{label:string;group:string}|null){
+  const region=regionalSourcesForQuery(message)[0]?.name ?? "";
+  return [serviceCategory?.label ?? "servizio richiesto", region].filter(Boolean).join(" ");
+}
+
 function searchQueries(q:string,kind:string,providerName?:string,serviceCategory?:{label:string;group:string}|null){
   if(kind==="appointment"){
     if(serviceCategory ? serviceCategory.group!=="health" : !isHealthcareAppointmentQuery(q)){
@@ -271,16 +276,17 @@ export async function POST(request: Request) {
     let results: Result[] = [];
     let searchNote = "";
     try {
-      results = await searchMany(message, kind, matchedTopic?.provider, serviceAppointment ? { label: serviceAppointment.label, group: serviceAppointment.group } : null);
+      const searchInput = kind === "appointment" ? sanitizedAppointmentSearchQuery(message, serviceAppointment ? { label: serviceAppointment.label, group: serviceAppointment.group } : null) : message;
+      results = await searchMany(searchInput, kind, matchedTopic?.provider, serviceAppointment ? { label: serviceAppointment.label, group: serviceAppointment.group } : null);
       if (!results.length) searchNote = "La ricerca pubblica non ha restituito risultati leggibili in questo momento. Prova con il nome esatto della struttura o dell'azienda.";
     } catch {
       searchNote = "Il motore di ricerca pubblico non è raggiungibile in questo momento. Puoi riprovare tra poco.";
     }
     const appointmentContext = serviceAppointment ? ["Categoria riconosciuta: " + serviceAppointment.label, "Preparazione orientativa: " + JSON.stringify(getServicePreparation(serviceAppointment.id, serviceAppointment.group, serviceAppointment.label)), "Risultati ufficiali trovati: " + JSON.stringify(results.filter(item => item.official).map(item => ({ title: item.title, url: item.url, snippet: item.snippet })))].join("\n") : "";
     const verifiedContext = [legalContext, "RISPOSTA BASE DA MANTENERE SE CORRETTA: " + answer, appointmentContext, "RISULTATI UFFICIALI: " + JSON.stringify(results.filter(item => item.official).map(item => ({title:item.title,url:item.url,snippet:item.snippet})))].filter(Boolean).join("\n");
-    const aiAnswer = kind === "offers" ? null : await answerWithWorkersAI(message, verifiedContext);
+    const aiAnswer = kind === "offers" || kind === "appointment" ? null : await answerWithWorkersAI(message, verifiedContext);
     if (aiAnswer) answer = aiAnswer;
-    return NextResponse.json({ answer, kind, recognizedTopic: serviceAppointment ? { id: serviceAppointment.id, label: serviceAppointment.label, provider: null, providerId: null, sector: serviceAppointment.group } : matchedTopic ? { id: matchedTopic.id, label: matchedTopic.label, provider: matchedTopic.provider ?? null, providerId: matchedTopic.providerId ?? null, sector: matchedTopic.sector ?? null } : null, preparation: serviceAppointment ? getServicePreparation(serviceAppointment.id, serviceAppointment.group, serviceAppointment.label) : null, serviceKnowledge, actionPlan, legalReferences, companyPolicyReferences, results, aiUsed: Boolean(aiAnswer), searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "I risultati non equivalgono a disponibilità in tempo reale o a una prenotazione." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ answer, kind, recognizedTopic: serviceAppointment ? { id: serviceAppointment.id, label: serviceAppointment.label, provider: null, providerId: null, sector: serviceAppointment.group } : matchedTopic ? { id: matchedTopic.id, label: matchedTopic.label, provider: matchedTopic.provider ?? null, providerId: matchedTopic.providerId ?? null, sector: matchedTopic.sector ?? null } : null, preparation: serviceAppointment ? getServicePreparation(serviceAppointment.id, serviceAppointment.group, serviceAppointment.label) : null, serviceKnowledge, actionPlan, legalReferences, companyPolicyReferences, results, aiUsed: Boolean(aiAnswer), searchNote, checkedAt: new Date().toISOString(), limitations: kind === "appointment" ? "Questa versione individua i canali ufficiali ma non esegue prenotazioni automatiche. Per le richieste sanitarie, il testo libero non viene inoltrato a motori di ricerca esterni o a Workers AI; la ricerca usa solo la categoria del servizio e la Regione individuata." : kind === "offers" ? "Verifica prezzo finale, disponibilità, spedizione e condizioni sul sito del venditore." : "Le informazioni sono orientative: verifica le condizioni del singolo caso e la fonte ufficiale." }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Non riesco a elaborare la richiesta. Riprova tra poco." }, { status: 500 });
   }
