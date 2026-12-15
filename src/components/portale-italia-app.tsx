@@ -3,38 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Rimborso24Assistant from "@/components/rimborso24-assistant";
 
-const services = [
-  { id:"appointments", icon:"✉", title:"Prenotazioni", sub:"(Poste, Banche, PA)", color:"gold", prompt:"Aiutami a trovare il canale ufficiale per prenotare un appuntamento alle Poste." },
-  { id:"health", icon:"✚", title:"Assistente", sub:"Sanitario", color:"rose", prompt:"Ho bisogno di assistenza per una visita o un esame sanitario." },
-  { id:"refunds", icon:"▤", title:"Recupero Soldi", sub:"e Rimborsi", color:"blue", prompt:"Ho avuto un disservizio e voglio capire se posso ottenere un rimborso." },
-  { id:"bureaucracy", icon:"⚖", title:"Pratiche", sub:"Burocratiche", color:"green", prompt:"Devo svolgere una pratica burocratica e voglio essere guidato passo dopo passo." },
-  { id:"quotes", icon:"🔧", title:"Controllo", sub:"Preventivi", color:"purple", prompt:"Voglio controllare un preventivo e capire se i costi sono giustificati." },
-];
-
 function BrandMark(){return <svg viewBox="0 0 64 54" aria-hidden="true"><path d="M5 42C12 21 24 7 39 5c8-1 14 2 19 8-11-5-21 0-28 9-5 7-9 15-12 24Z" fill="#079b58"/><path d="M16 48C22 30 33 16 47 12c6-2 11-1 15 2-10-1-18 6-24 16-4 6-7 12-9 18Z" fill="#ed3342"/><path d="M2 47c5-2 9-5 13-9l-3 10H2Z" fill="#079b58"/></svg>}
-function Robot(){return <svg className="pd-robot" viewBox="0 0 270 250" role="img" aria-label="Robot assistente di Portale Italia">
-  <defs><linearGradient id="rb" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#fff"/><stop offset="1" stopColor="#b9d8f3"/></linearGradient><linearGradient id="face" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#073d77"/><stop offset="1" stopColor="#071d48"/></linearGradient></defs>
-  <ellipse cx="136" cy="228" rx="91" ry="13" fill="#24639a" opacity=".16"/>
-  <path d="M90 164Q65 174 59 210q-2 15 14 17h120q15-2 13-17-5-35-31-46Z" fill="url(#rb)" stroke="#77a8d1" strokeWidth="5"/>
-  <path d="M108 176h55v39h-55z" rx="12" fill="#fff"/><path d="M115 183h40v26h-40z" fill="#fff"/><path d="M118 186h12v20h-12z" fill="#079b58"/><path d="M130 186h12v20h-12z" fill="#fff"/><path d="M142 186h12v20h-12z" fill="#ed3342"/>
-  <path d="M73 174q-25 4-33 31-4 14 10 18l21-4 14-35Z" fill="url(#rb)" stroke="#77a8d1" strokeWidth="5"/><path d="M193 174q25 4 33 31 4 14-10 18l-21-4-14-35Z" fill="url(#rb)" stroke="#77a8d1" strokeWidth="5"/>
-  <path d="M111 70V47q0-12 12-12h25q12 0 12 12v23" fill="none" stroke="#77a8d1" strokeWidth="7" strokeLinecap="round"/><circle cx="136" cy="28" r="10" fill="#13a9ff" stroke="#fff" strokeWidth="5"/>
-  <rect x="36" y="61" width="200" height="132" rx="58" fill="url(#rb)" stroke="#78a8d1" strokeWidth="6"/>
-  <rect x="55" y="78" width="162" height="98" rx="42" fill="url(#face)"/>
-  <path d="M86 119q15-28 30 0M155 119q15-28 30 0" fill="none" stroke="#46d8ff" strokeWidth="10" strokeLinecap="round"/>
-  <path d="M112 143q24 19 48 0" fill="none" stroke="#46d8ff" strokeWidth="6" strokeLinecap="round"/>
-  <rect x="25" y="104" width="20" height="48" rx="10" fill="#2c78bc"/><rect x="227" y="104" width="20" height="48" rx="10" fill="#2c78bc"/>
-  <path d="M213 151q22-4 29-24 4-11 13-8 9 4 4 15-9 24-33 32Z" fill="url(#rb)" stroke="#77a8d1" strokeWidth="4"/>
-  <path d="M245 130q-5-15 2-19 8-4 11 7l4 15q1 12-10 15l-16-2q-10-2-8-12 2-8 10-7Z" fill="#eaf5ff" stroke="#77a8d1" strokeWidth="3"/>
-</svg>}
-function Colosseum(){return <svg className="pd-colosseum" viewBox="0 0 380 250" aria-hidden="true">
- <defs><linearGradient id="stone" x1="0" x2="1" y1="0" y2="1"><stop stopColor="#e9b77f"/><stop offset="1" stopColor="#a96942"/></linearGradient></defs>
- <path d="M34 224 54 68q130-75 267 0l23 156Z" fill="url(#stone)" stroke="#a76b47" strokeWidth="5"/>
- <path d="M48 91q135-73 279 0M40 143q145-57 294 0M34 194q155-45 306 0" fill="none" stroke="#8d5739" strokeWidth="9"/>
- {Array.from({length:11},(_,i)=><g key={i} fill="#654b3e"><path d={`M${58+i*27} 106v-17q0-15 10-15t10 15v17z`}/><path d={`M${53+i*28} 160v-20q0-17 11-17t11 17v20z`}/><path d={`M${48+i*29} 213v-21q0-18 12-18t12 18v21z`}/></g>)}
- <path d="M28 224h328" stroke="#98613e" strokeWidth="8"/><path d="M73 58q115-68 234 0" fill="none" stroke="#f4d2a7" strokeWidth="7"/>
-</svg>}
-
 type AgendaItem={id:string;title:string;date:string;done:boolean};
 function AgendaPanel({kind}:{kind:"citizen"|"business"}){
  const key="portale-agenda-"+kind;
