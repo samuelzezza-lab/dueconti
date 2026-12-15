@@ -88,3 +88,6 @@
 .pi-workspace :where(a,button){min-height:32px}
 .pi-bot-head .pi-bot-secure{max-width:180px;white-space:normal;text-align:center;line-height:1.35}
 @media(prefers-reduced-motion:reduce){html:focus-within{scroll-behavior:auto!important}.pi-workspace *{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
+.pi-agenda-import:focus-within{outline:3px solid #f0a928;outline-offset:3px}
+.pi-agenda-import input:focus{outline:none}
