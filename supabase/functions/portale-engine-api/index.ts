@@ -68,13 +68,21 @@ Deno.serve(async req=>{
    if(mpn&&!brand)return reply({error:"Per usare il codice MPN devi indicare anche la marca."},400);
    const ipHash=await sha(ip+url),accessToken=token(),hash=await sha(accessToken);
    const interval=Math.max(60,Math.min(1440,Number(body.interval_minutes)||60));
+   if(!gtin&&!mpn){
+    const {count,error:countError}=await db.from("pi_engine_monitors").select("id",{count:"exact",head:true}).eq("ip_hash",ipHash).eq("status","active");
+    if(countError)throw countError;
+    if((count??0)>=5)return reply({error:"Hai già raggiunto il limite di 5 monitoraggi attivi per questo indirizzo. Elimina o metti in pausa un monitoraggio per crearne un altro."},429);
+    const {data,error}=await db.from("pi_engine_monitors").insert({access_token_hash:hash,ip_hash:ipHash,monitor_type:type,query:{product,city,target_price:target},interval_minutes:interval,next_check_at:new Date().toISOString(),expires_at:new Date(Date.now()+365*86400000).toISOString()}).select("id,monitor_type,query,status,interval_minutes,created_at").single();
+    if(error)throw error;
+    return reply({monitor:data,access_token:accessToken});
+   }
    const normalized=product.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
    const pQuery={product,city,brand:brand||null,model:model||null,gtin:gtin||null,mpn:mpn||null,category:String(q.category??"other").slice(0,40),normalized_title:normalized,target_price_minor:Math.round(target*100),minimum_drop_percent:q.minimum_drop_percent??null,condition_scope:q.condition_scope??"new"};
    const {data,error}=await db.rpc("pi_product_create_watch",{p_query:pQuery,p_ip_hash:ipHash,p_access_token_hash:hash,p_interval_minutes:interval,p_expires_at:new Date(Date.now()+365*86400000).toISOString()});
    if(error){
     const reason=String(error.message??"");
     if(reason.includes("monitor_limit_reached"))return reply({error:"Hai già raggiunto il limite di 5 monitoraggi attivi per questo indirizzo. Elimina o metti in pausa un monitoraggio per crearne un altro."},429);
-    if(reason.includes("invalid_gtin")||reason.includes("mpn_requires_brand")||reason.includes("invalid_target_price")||reason.includes("invalid_condition_scope"))return reply({error:"Controlla prodotto, marca, codice e prezzo obiettivo."},400);
+    if(reason.includes("invalid_gtin")||reason.includes("mpn_requires_brand")||reason.includes("invalid_target_price")||reason.includes("invalid_condition_scope")||reason.includes("product_identifier_conflict"))return reply({error:"Il codice EAN/GTIN o MPN non corrisponde al prodotto indicato. Controlla marca, modello e codice."},400);
     throw error;
    }
    return reply({monitor:data.monitor,product_id:data.product_id,access_token:accessToken});
