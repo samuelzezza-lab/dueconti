@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://prezzospesa.it"),
-  title: "DopoVisita — Le indicazioni, sempre con te",
-  description: "Un modo semplice e protetto per consegnare ai pazienti documenti e indicazioni dopo la visita medica.",
+  title: "Pratica — Documenti chiari. Prossimi passi.",
+  description: "La piattaforma per trasformare documenti e comunicazioni in riepiloghi e attività chiare, per professionisti, uffici e clienti.",
   robots: { index: true, follow: true },
 };
 
