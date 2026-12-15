@@ -9,7 +9,7 @@ export const FONTI_NORMATIVE_WATCH = [
 { id:"NORMATTIVA_CONSUMO", ente:"Normattiva — Codice del consumo", url:"https://www.normattiva.it/eli/id/2005/10/08/005G0232/CONSOLIDATED", ambito:"recesso, garanzia legale, contratti e tutela consumatori" },
 { id:"NORMATTIVA_RIPARAZIONE_2026", ente:"Normattiva — D.Lgs. 176/2026", url:"https://www.normattiva.it/eli/id/2026/10/07/26G00191/ORIGINAL", ambito:"diritto alla riparazione e modifiche al Codice del consumo" },
 { id:"PNGLA_2026_2028", ente:"Ministero della Salute — PNGLA 2026–2028", url:"https://www.salute.gov.it/new/it/tema/liste-di-attesa/piano-nazionale-governo-liste-di-attesa/", ambito:"classi di priorità, CUP, tempi massimi e percorsi di tutela" },
-{ id:"ARERA_TIQV_2026", ente:"ARERA — TIQV 2026", url:"https://www.arera.it/fileadmin/allegati/docs/25/399-2025-R-com.pdf", ambito:"reclami energia, rettifiche e indennizzi automatici" },
+{ id:"ARERA_TIQV_2026", ente:"ARERA — TIQV 2026", url:"https://www.arera.it/fileadmin/allegati/docs/16/TIQV_Allegato_A_in_vigore_dal_1_gennaio_2026.pdf", ambito:"reclami energia, rettifiche e indennizzi automatici" },
 { id:"ARERA_399_2025", ente:"ARERA — Delibera 399/2025/R/com", url:"https://www.arera.it/atti-e-provvedimenti/dettaglio/25/399-25", ambito:"aggiornamento qualità servizi vendita luce e gas dal 2026" },
 { id:"ARERA_TIQV_2027", ente:"ARERA — Delibera 213/2026/R/com", url:"https://www.arera.it/atti-e-provvedimenti/dettaglio/26/213-26", ambito:"nuovo TIQV approvato nel 2026, efficace dal 1 gennaio 2027" },
 { id:"IVASS_AAS_2026", ente:"IVASS — Arbitro Assicurativo", url:"https://www.ivass.it/consumatori/aas/index.html", ambito:"reclami e ricorsi assicurativi dal 15 gennaio 2026" },
