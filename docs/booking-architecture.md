@@ -2,7 +2,7 @@
 
 ## Componenti presenti
 - `booking_connector_registry`: registro allowlist dei connettori, disabilitati per default e attivabili solo dopo verifica/approvazione; ogni connettore definisce `allowed_fields` e `required_fields`, così il CF non viene chiesto se non è indispensabile.
-- `consent_logs`: registro del mandato e del consenso esplicito quando richiesto. Gli hash sono pseudonimi, non anonimizzazione.
+- `consent_logs`: registro append-only del mandato e del consenso esplicito quando richiesto. Gli hash sono pseudonimi, non anonimizzazione.
 - `booking_jobs`: payload personale cifrato AES-256, scadenza massima di 30 minuti.
 - PGMQ `booking_jobs`: contiene esclusivamente `job_id`, mai nome, email, telefono o codice fiscale.
 - Vault: chiave AES-256 e segreto worker generati e conservati in Supabase Vault.
@@ -23,7 +23,7 @@ Nessun connettore è approvato/attivo. Poste, banche, Comuni, servizi locali e s
 5. Solo allora abilitare la riga del connettore nel registry e mostrare il mandato dinamico.
 
 ## Limiti attuali
-- Il trasporto one-time della ricevuta è implementato; il QR/codice reale dipende dal connettore che lo riceverà dal portale esterno.
+- Gli stati `QUEUED`, `SEARCHING_SLOT`, `WAITING_USER_OTP`, `CONFIRMED`, `FAILED` sono previsti nel database; il percorso OTP dipende dall'adapter e dalla UI specifica.\n- Il trasporto one-time della ricevuta è implementato; il QR/codice reale dipende dal connettore che lo riceverà dal portale esterno.
 - Non sono implementati adapter Poste, bancari, comunali o sanitari.
 - L'intake richiede una sessione Supabase Auth; il widget chat non ha ancora un flusso di autenticazione/prenotazione integrato.
 - Nessuna prenotazione è stata eseguita o simulata.
