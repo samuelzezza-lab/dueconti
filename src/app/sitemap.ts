@@ -7,7 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ? configuredBase.replace(/\/$/, "")
     : "https://prezzospesa.it";
 
-  const staticPaths = ["/", "/chi-siamo", "/fonti", "/privacy", "/termini", "/guide"];
+  const staticPaths = ["/", "/chi-siamo", "/fonti", "/privacy", "/termini", "/guide", "/monitora-prezzi"];
   const staticEntries: MetadataRoute.Sitemap = staticPaths.map((path) => ({
     url: new URL(path, base).toString(),
     changeFrequency: path === "/" ? "weekly" : "monthly",
