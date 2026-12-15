@@ -1,6 +1,7 @@
 "use client";
 
-import { ChangeEvent, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { ChangeEvent } from "react";
 import QRCode from "qrcode";
 
 type Task = { title: string; detail: string; time: string; category: string };
@@ -23,8 +24,6 @@ export default function Pratica() {
   const [completed, setCompleted] = useState<number[]>([]);
   const [toast, setToast] = useState("");
   const [patientTab, setPatientTab] = useState<"today" | "plan" | "documents">("today");
-  const [note, setNote] = useState("");
-  const [showNew, setShowNew] = useState(false);
 
   const tasks = useMemo(() => demoTasks, []);
   useEffect(() => {
