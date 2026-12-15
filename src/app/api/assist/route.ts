@@ -234,7 +234,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         answer: "Per prenotare un appuntamento o un turno alle Poste, usa il servizio ufficiale “Cerca ufficio e prenota”. Puoi scegliere l’Ufficio Postale, il servizio e tra le date e gli orari effettivamente disponibili. Poste indica anche la prenotazione tramite App Poste Italiane o al numero 06 4526 4526, attivo 24 ore su 24 e 7 giorni su 7. Non posso vedere o confermare da qui gli slot del tuo account: la scelta e la conferma restano sul portale ufficiale.",
         kind: "appointment",
-        recognizedTopic: { id: "poste-appointment", label: "Appuntamento presso Poste Italiane", provider: "Poste Italiane", providerId: "poste-italiane", sector: "servizi postali" },
+        recognizedTopic: { id: "post-office", label: "Appuntamento presso Poste Italiane", provider: "Poste Italiane", providerId: "poste-italiane", sector: "servizi postali" },
         legalReferences: [],
         companyPolicyReferences: [],
         results: [{ title: "Poste Italiane — Cerca ufficio e prenota", url: "https://www.poste.it/uffici-postali/", snippet: "Cerca un Ufficio Postale, scegli il servizio e prenota un appuntamento allo sportello o con un consulente. Le date e gli orari vengono mostrati dal sistema ufficiale.", official: true, accessLabel: "Prenotazione ufficiale Poste Italiane" }],
