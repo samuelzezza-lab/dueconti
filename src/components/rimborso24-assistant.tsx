@@ -12,7 +12,7 @@ type LegalReference = { id: string; title: string; authority: string; legalBasis
 type CompanyPolicyReference = { id: string; company: string; title: string; authority: string; url: string; scope: string; caveat: string };
 type ActionPlan = { title:string; objective:string; steps:string[]; evidence:string[]; allowedActions:string[]; blockedActions:string[]; consentText:string; draft:string|null; requiresUserConfirmation:boolean };
 type KnowledgeSource = { id:string; title:string; authority:string; basis:string; url:string; applies:string; limitation:string };
-type Message = { role: "user" | "assistant"; text: string; results?: SearchResult[]; legalReferences?: LegalReference[]; companyPolicyReferences?: CompanyPolicyReference[]; actionPlan?:ActionPlan; knowledgeSources?:KnowledgeSource[]; knowledgeDirectories?:KnowledgeSource[]; note?: string; limitation?: string; checkedAt?: string };
+type Message = { role: "user" | "assistant"; text: string; bookingCategory?:"STANDARD"|"HEALTH"|null; results?: SearchResult[]; legalReferences?: LegalReference[]; companyPolicyReferences?: CompanyPolicyReference[]; actionPlan?:ActionPlan; knowledgeSources?:KnowledgeSource[]; knowledgeDirectories?:KnowledgeSource[]; note?: string; limitation?: string; checkedAt?: string };
 
 const suggestions = ["Trova offerte per un volo Roma–Londra a gennaio", "Cerca come prenotare una visita cardiologica a Torino", "Il mio treno è arrivato con 90 minuti di ritardo: cosa mi spetta?", "Trova il canale reclami ufficiale di Enel Energia"];
 
@@ -45,7 +45,7 @@ export default function Rimborso24Assistant() {
       const response = await fetch("/api/assist", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: value }), signal: AbortSignal.timeout(25000) });
       const data = await readJsonResponse(response);
       if (!response.ok) throw new Error(data.error || "Richiesta non riuscita.");
-      setMessages(old => [...old, { role: "assistant", text: data.answer, results: data.results || [], legalReferences: data.legalReferences || [], companyPolicyReferences: data.companyPolicyReferences || [], actionPlan:data.actionPlan||undefined, knowledgeSources:data.serviceKnowledge?.sources||[], knowledgeDirectories:data.serviceKnowledge?.directories||[], note: data.searchNote, limitation: data.limitations, checkedAt: data.checkedAt }]);
+      setMessages(old => [...old, { role: "assistant", text: data.answer, bookingCategory:data.bookingCategory||null, results: data.results || [], legalReferences: data.legalReferences || [], companyPolicyReferences: data.companyPolicyReferences || [], actionPlan:data.actionPlan||undefined, knowledgeSources:data.serviceKnowledge?.sources||[], knowledgeDirectories:data.serviceKnowledge?.directories||[], note: data.searchNote, limitation: data.limitations, checkedAt: data.checkedAt }]);
     } catch (error) {
       const message = error instanceof Error && error.name === "TimeoutError"
         ? "La ricerca sta impiegando troppo tempo. Riprova tra poco."
