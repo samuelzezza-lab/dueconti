@@ -9,7 +9,7 @@ const cents=(value:unknown)=>{const n=Number(value);return Number.isFinite(n)&&n
 const https=(value:unknown)=>{try{const u=new URL(String(value??""));return u.protocol==="https:"?u.toString():null;}catch{return null;}};
 const normalize=(value:string)=>value.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ");
 const euroCurrency=(value:unknown)=>["EUR","€","EURO"].includes(String(value??"").toUpperCase())?"EUR":null;
-const condition=(value:unknown)=>{const v=String(value??"").toLowerCase();if(v.includes("new")||v==="nuovo")return "new";if(v.includes("refurb")||v.includes("ricondiz"))return "refurbished";if(v.includes("open box")||v.includes("open-box"))return "open_box";if(v.includes("used")||v.includes("usato"))return "used";return "unknown";};
+const condition=(value:unknown)=>{const v=String(value??"").toLowerCase();if(v.includes("refurb")||v.includes("renewed")||v.includes("ricondiz"))return "refurbished";if(v.includes("open box")||v.includes("open-box"))return "open_box";if(v.includes("used")||v.includes("usato"))return "used";if(v.includes("new")||v==="nuovo")return "new";return "unknown";};
 const availability=(value:unknown)=>{const v=String(value??"").toLowerCase();if(["in_stock","available","available_on_order","stock_on_order"].includes(v))return "in_stock";if(["out_of_stock","not_in_stock","unavailable"].includes(v))return "out_of_stock";if(["pre_order","preorder"].includes(v))return "preorder";return "unknown";};
 async function getSecret(db:any,name:string){const {data,error}=await db.rpc("pi_product_get_provider_secret",{p_name:name});if(error)throw error;return typeof data==="string"&&data.length?data:null;}
 let ebayToken:{value:string;expiresAt:number}|null=null;
@@ -79,10 +79,12 @@ async function fetchKeepa(db:any,product:any,source:any){
  if(!item?.asin)throw new Error("keepa_product_not_found");
  const current=Array.isArray(item.stats?.current)?item.stats.current:[];
  const amazonPrice=Number(current[0]),newPrice=Number(current[1]);
- const selected=Number.isFinite(amazonPrice)&&amazonPrice>0?amazonPrice:Number.isFinite(newPrice)&&newPrice>0?newPrice:null;
+ const useAmazon=Number.isFinite(amazonPrice)&&amazonPrice>0;
+ const selected=useAmazon?amazonPrice:Number.isFinite(newPrice)&&newPrice>0?newPrice:null;
  if(selected===null)return [];
  const asinValue=String(item.asin),url="https://www.amazon.it/dp/"+encodeURIComponent(asinValue);
- return [{external_offer_key:"amazon:"+asinValue+":current",merchant_key:"amazon.it",merchant_name:"Amazon.it",offer_title:String(item.title??product.title).slice(0,300),condition:"new",price_minor:selected,shipping_minor:0,shipping_known:false,list_price_minor:null,currency:"EUR",availability:"unknown",product_url:url,affiliate_url:null,image_url:https(item.imagesCSV?.split(",")[0]),payload:{provider:"keepa_api",asin:asinValue,shipping_known:false,keepa_tokens_left:body.tokensLeft??null,price_series_source:"Keepa current snapshot"}}];
+ const merchant=useAmazon?"Amazon.it":"Marketplace Amazon.it (offerte nuove)";
+ return [{external_offer_key:"amazon:"+asinValue+":"+(useAmazon?"amazon":"new-lowest"),merchant_key:useAmazon?"amazon.it":"amazon-marketplace",merchant_name:merchant,offer_title:String(item.title??product.title).slice(0,300),condition:"new",price_minor:selected,shipping_minor:0,shipping_known:false,list_price_minor:null,currency:"EUR",availability:"unknown",product_url:url,affiliate_url:null,image_url:https(item.imagesCSV?.split(",")[0]),payload:{provider:"keepa_api",asin:asinValue,shipping_known:false,price_series_source:useAmazon?"Keepa Amazon price":"Keepa lowest new offer",keepa_tokens_left:body.tokensLeft??null}}];
 }
 async function fetchKelkoo(db:any,product:any,source:any){
  const jwt=await getSecret(db,"pi_kelkoo_publisher_jwt");if(!jwt)throw new Error("provider_credentials_missing");
