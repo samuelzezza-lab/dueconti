@@ -19,6 +19,8 @@ describe("Knowledge, procedures and guided actions", () => {
       ["lavori idraulici in casa", "casa", "civil-appalto"],
       ["reclamo bolletta luce", "energia", "arera-tiqv-2026"]
     ] as const;
+    expect(getServiceKnowledge("prenotare un idraulico a Torino", null, "plumber").sector).toBe("casa");
+    expect(getServiceKnowledge("appuntamento con elettrauto", null, "auto-electrician").sector).toBe("auto");
     for (const [query, sector, source] of cases) {
       const knowledge = getServiceKnowledge(query);
       expect(knowledge.sector, query).toBe(sector);
