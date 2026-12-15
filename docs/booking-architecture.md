@@ -1,13 +1,14 @@
 # Prenotazioni: stato tecnico e limiti di attivazione
 
 ## Componenti presenti
-- `booking_connector_registry`: registro allowlist dei connettori, disabilitati per default e attivabili solo dopo verifica/approvazione.
+- `booking_connector_registry`: registro allowlist dei connettori, disabilitati per default e attivabili solo dopo verifica/approvazione; ogni connettore definisce `allowed_fields` e `required_fields`, così il CF non viene chiesto se non è indispensabile.
 - `consent_logs`: registro del mandato e del consenso esplicito quando richiesto. Gli hash sono pseudonimi, non anonimizzazione.
 - `booking_jobs`: payload personale cifrato AES-256, scadenza massima di 30 minuti.
 - PGMQ `booking_jobs`: contiene esclusivamente `job_id`, mai nome, email, telefono o codice fiscale.
 - Vault: chiave AES-256 e segreto worker generati e conservati in Supabase Vault.
 - `portale-booking-intake`: Edge Function JWT-protected; verifica sessione, connettore attivo/approvato, mandato e consenso sanitario quando applicabile.
-- `portale-booking-receipt`: Edge Function JWT-protected per stato e consegna one-time della ricevuta; alla consegna elimina il job e lascia il solo log del consenso.\n- `portale-booking-worker`: Edge Function protetta da segreto Vault; esegue un batch fino a 25 job per esecuzione, cancella il payload quando il job fallisce e non tenta automazioni browser generiche.
+- `portale-booking-receipt`: Edge Function JWT-protected per stato e consegna one-time della ricevuta; alla consegna elimina il job e lascia il solo log del consenso.
+- `portale-booking-worker`: Edge Function protetta da segreto Vault; esegue un batch fino a 25 job per esecuzione, cancella il payload quando il job fallisce e non tenta automazioni browser generiche.
 - Cron: worker e cleanup ogni minuto; cleanup cancella payload/job scaduti e messaggi vecchi.
 - Il sito non raccoglie dati personali o checkbox di mandato finché non c'è un connettore approvato.
 
