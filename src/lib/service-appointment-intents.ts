@@ -2,7 +2,7 @@ export type ServiceAppointmentCategory = { id: string; label: string; aliases: s
 
 export const SERVICE_APPOINTMENT_CATEGORIES: ServiceAppointmentCategory[] = [
   { id: "post-office", label: "ufficio postale", aliases: ["poste","poste italiane","ufficio postale"], group: "general" },
-  { id: "bank", label: "banca", aliases: ["banca","filiale bancaria","istituto bancario"], group: "general" },
+  { id: "bank", label: "banca", aliases: ["banca","filiale bancaria","istituto bancario","intesa sanpaolo","unicredit","banco bpm","bper","monte dei paschi","mps","banca sella","fineco","revolut","ing","bnl","credit agricole","mediobanca"], group: "general" },
   { id: "veterinary", label: "veterinario", aliases: ["veterinario","veterinaria","clinica veterinaria","ambulatorio veterinario"], group: "general" },
   { id: "doctor", label: "medico", aliases: ["medico","studio medico","ambulatorio","visita medica","medico di base"], group: "health" },
   { id: "dentist", label: "dentista", aliases: ["dentista","studio dentistico","odontoiatra"], group: "health" },
@@ -36,6 +36,24 @@ export const SERVICE_APPOINTMENT_CATEGORIES: ServiceAppointmentCategory[] = [
   { id: "repair-shop", label: "centro riparazioni", aliases: ["centro riparazioni","riparazione elettrodomestici","assistenza tecnica","centro assistenza"], group: "commercial" },
   { id: "sports-center", label: "centro sportivo", aliases: ["centro sportivo","palestra","piscina","campo sportivo"], group: "commercial" },
   { id: "public-health-office", label: "asl", aliases: ["asl","azienda sanitaria","distretto sanitario","consultorio"], group: "health" },
+  { id: "caf", label: "centro CAF", aliases: ["caf","centro assistenza fiscale","centro fiscale"], group: "professional" },
+  { id: "employment-office", label: "centro per l'impiego", aliases: ["centro per l impiego","ufficio di collocamento","centro impiego"], group: "public" },
+  { id: "motorization", label: "motorizzazione", aliases: ["motorizzazione","ufficio motorizzazione civile"], group: "public" },
+  { id: "aci", label: "ACI", aliases: ["aci","automobile club","ufficio pratiche auto"], group: "commercial" },
+  { id: "consulate", label: "consolato", aliases: ["consolato","ambasciata","ufficio consolare"], group: "public" },
+  { id: "court", label: "tribunale", aliases: ["tribunale","cancelleria tribunale","ufficio giudiziario"], group: "public" },
+  { id: "passport-office", label: "ufficio passaporti", aliases: ["ufficio passaporti","passaporto in questura","rilascio passaporto"], group: "public" },
+  { id: "lab-tests", label: "laboratorio analisi", aliases: ["laboratorio analisi","centro prelievi","analisi del sangue"], group: "health" },
+  { id: "radiology", label: "centro radiologico", aliases: ["centro radiologico","radiologia","centro diagnostico"], group: "health" },
+  { id: "pediatrician", label: "pediatra", aliases: ["pediatra","studio pediatrico"], group: "health" },
+  { id: "cardiologist", label: "cardiologo", aliases: ["cardiologo","studio cardiologico"], group: "health" },
+  { id: "gynecologist", label: "ginecologo", aliases: ["ginecologo","studio ginecologico"], group: "health" },
+  { id: "orthopedist", label: "ortopedico", aliases: ["ortopedico","studio ortopedico"], group: "health" },
+  { id: "podiatrist", label: "podologo", aliases: ["podologo","studio podologico"], group: "health" },
+  { id: "speech-therapist", label: "logopedista", aliases: ["logopedista","centro logopedia"], group: "health" },
+  { id: "dietitian", label: "nutrizionista", aliases: ["nutrizionista","dietologo","dietista"], group: "health" },
+  { id: "ophthalmologist", label: "oculista", aliases: ["oculista","studio oculistico","centro oculistico"], group: "health" },
+  { id: "employment-agency", label: "agenzia per il lavoro", aliases: ["agenzia per il lavoro","agenzia interinale"], group: "commercial" },
 ];
 
 const ACTION_TERMS = ["appuntament", "prenot", "visita", "fissare", "fissarmi", "prendere un turno", "turno", "sportello", "consulenza", "controllo", "ricevimento", "mettermi in fila", "andare da", "devo andare", "spostare un appuntamento", "disponibilita"];
