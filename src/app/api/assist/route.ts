@@ -140,7 +140,7 @@ async function answerWithWorkersAI(message: string, legalContext = ""): Promise<
         { role: "system", content: "Sei l'assistente informativo di Portale Italia, in italiano. Rispondi in modo concreto e prudente. Non inventare prezzi, disponibilità, leggi, articoli, scadenze, importi, link o appuntamenti. Distingui rimborso del prezzo, compensazione, indennizzo e risarcimento: non sono sinonimi. Verifica prima settore, data, tipo di contratto, causa del disservizio e prove disponibili. Se le fonti fornite non disciplinano il caso, dichiaralo e chiedi i dettagli mancanti; non estendere una norma per analogia come se fosse certa. Distingui sempre le informazioni verificate dalle ipotesi. Non presentare una ricerca web come conferma di disponibilità in tempo reale. Per questioni legali, sanitarie o finanziarie chiarisci i limiti. Non chiedere codici fiscali, credenziali SPID/CIE o dati sanitari identificativi. Per le prenotazioni usa esclusivamente i risultati ufficiali forniti: non inventare disponibilità, date, orari, documenti obbligatori o conferme; distingui sempre una checklist orientativa dai requisiti pubblicati dall’ente; non dichiarare di aver prenotato o modificato un appuntamento. Se le fonti non bastano, dillo chiaramente. Le condizioni commerciali di un'azienda non possono ridurre o sostituire i diritti previsti dalla legge; distingui sempre le due fonti e segnala eventuali conflitti." + (legalContext ? "\n\nFONTI UFFICIALI DISPONIBILI (NORME E CONDIZIONI AZIENDALI):\n" + legalContext : "") },
         { role: "user", content: message }
       ],
-      max_tokens: 420,
+      max_tokens: 760,
       temperature: 0.2
     }).then(result => {
       const response = (result as { response?: unknown })?.response;
@@ -259,6 +259,7 @@ export async function POST(request: Request) {
       ...serviceKnowledge.principles.map(x => "Principio: " + x),
       ...serviceKnowledge.workflow.map((x,i) => "Procedura " + (i+1) + ": " + x),
       ...serviceKnowledge.sources.map(ref => [ref.title, ref.basis, ref.applies, "Limiti: " + ref.limitation, ref.url].join(" | ")),
+      ...serviceKnowledge.directories.map(ref => ["Canale ufficiale: " + ref.title, ref.basis, ref.applies, "Limiti: " + ref.limitation, ref.url].join(" | ")),
       ...legalReferences.map(ref => [ref.title, ref.legalBasis, ref.principle, "Limiti: " + ref.caveat, ref.url].join(" | ")),
       ...companyPolicyReferences.map(ref => ["Condizioni aziendali " + ref.company, ref.title, ref.scope, "Limiti: " + ref.caveat, ref.url].join(" | "))
     ].join("\n");
