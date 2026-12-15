@@ -21,6 +21,9 @@ Questa pagina distingue le integrazioni tecnicamente predisposte dalle fonti che
 - Fonte: https://keepa.com/api-docs/plans-tokens.html
 
 ## Awin Product Feeds
+- La registrazione publisher Awin Italia è dichiarata gratuita e senza deposito nella FAQ italiana; serve comunque l'approvazione dell'account e l'adesione ai singoli advertiser.
+- Non considerare la registrazione come accesso automatico ai feed o a tutti i negozi.
+
 - Segreti Vault: `pi_awin_publisher_id` e `pi_awin_product_feed_key`.
 - Il data-feed key è distinto dal Publisher API key.
 - Prima si scarica la lista CSV dei feed accessibili, poi si scaricano soltanto i feed cambiati. La lista contiene regione, stato di adesione, formato, data ultimo aggiornamento e URL di download.
@@ -29,6 +32,8 @@ Questa pagina distingue le integrazioni tecnicamente predisposte dalle fonti che
 - Fonte: https://help.awin.com/developers/docs/downloading-a-list-of-your-product-feeds
 
 ## TradeTracker Web Services
+- La registrazione publisher TradeTracker Italia è dichiarata gratuita; il sito e il profilo promozionale vengono valutati e ogni campagna ha condizioni e approvazioni proprie.
+
 - Il servizio web per publisher è basato su SOAP e può esporre product feed data.
 - Segreti previsti: `pi_tradetracker_username` e `pi_tradetracker_password`.
 - Endpoint, metodi, parametri e permessi vanno confermati nell'account publisher e con l'account manager: non si deve indovinare un WSDL o chiamare un endpoint non verificato.
@@ -56,4 +61,4 @@ Questa pagina distingue le integrazioni tecnicamente predisposte dalle fonti che
 - Keepa e Kelkoo sono esclusi e disabilitati perché non compatibili con il vincolo di zero spesa.
 - Worker alert in-app/Web Push: distribuito e schedulato.
 - Awin e TradeTracker: registrazione publisher dichiarata gratuita, ma i feed richiedono approvazione del publisher e dei singoli advertiser; importatori bulk ancora da completare e testare.
-- Interfaccia per inserire EAN/GTIN e MPN e grafico storico: da completare.
+- Interfaccia EAN/GTIN/MPN e grafico storico: integrati nella sezione Monitora Prezzi; la raccolta resta esplicitamente inattiva finché non è collegata una fonte gratuita autorizzata.
