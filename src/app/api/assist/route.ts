@@ -91,16 +91,17 @@ function isOfficialUrl(value:string){
   }catch{return false;}
 }
 function isHealthcareAppointmentQuery(q:string){
-  return /medic|dentist|odontoiatr|cardiolog|dermatolog|oculist|ortoped|ginecolog|neurolog|pediatr|oncolog|radiolog|ecograf|mammograf|risonanz|tomograf|\\btac\\b|fisioterap|psicolog|psichiatr|otorinolaring|urolog|endocrinolog|gastroenterolog|reumatolog|ematolog|allergolog|preliev|analisi del sangue|esame del sangue|vaccin|\\bcup\\b|\\basl\\b|ricett|consultorio/.test(q.toLowerCase());
+  return /medic|dentist|odontoiatr|cardiolog|dermatolog|oculist|ortoped|ginecolog|neurolog|pediatr|oncolog|radiolog|ecograf|mammograf|risonanz|tomograf|\btac\b|fisioterap|psicolog|psichiatr|otorinolaring|urolog|endocrinolog|gastroenterolog|reumatolog|ematolog|allergolog|preliev|analisi del sangue|esame del sangue|vaccin|\bcup\b|\basl\b|ricett|consultorio/.test(q.toLowerCase());
 }
 
 function searchQueries(q:string,kind:string,providerName?:string,serviceCategory?:{label:string;group:string}|null){
   if(kind==="appointment"){
     if(serviceCategory ? serviceCategory.group!=="health" : !isHealthcareAppointmentQuery(q)){
+      const serviceLabel = serviceCategory?.label ?? "servizio richiesto";
       return [
-        q+" "+serviceCategory.label+" prenotazione appuntamento sito ufficiale",
-        q+" "+serviceCategory.label+" sede contatti orari prenotazioni",
-        serviceCategory.label+" "+q+" come fissare appuntamento"
+        q+" "+serviceLabel+" prenotazione appuntamento sito ufficiale",
+        q+" "+serviceLabel+" sede contatti orari prenotazioni",
+        serviceLabel+" "+q+" come fissare appuntamento"
       ];
     }
     const base=[q+" prenotazione CUP sito ufficiale",q+" prenota online struttura sanitaria",q+" ASL CUP contatti prenotazioni"];
