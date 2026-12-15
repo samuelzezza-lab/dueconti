@@ -34,7 +34,7 @@ export default function Pratica() {
     { title: "Mobility exercises", detail: "Follow the exercise sequence confirmed by your clinician.", time: "09:00", category: "Exercises" },
     { title: "Rest and recovery", detail: "Follow the guidance provided during your appointment.", time: "13:00", category: "Wellbeing" },
     { title: "Review your plan", detail: "Read the instructions and note any questions.", time: "18:00", category: "Reminder" },
-  ] : tasks;
+  ] : demoTasks;
 
   const tasks = useMemo(() => demoTasks, []);
   useEffect(() => {
