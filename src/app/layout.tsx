@@ -1,11 +1,10 @@
 import "./globals.css";
-import "./mutuo-fisco.css";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://prezzospesa.it"),
-  title: "Finanza Chiara — Calcolatori finanziari personali e aziendali",
-  description: "Calcolatori e guide per mutui, stipendio, Partita IVA, auto aziendali, risparmio e investimenti. Formule trasparenti e ipotesi dichiarate.",
+  title: "DopoVisita — Le indicazioni, sempre con te",
+  description: "Un modo semplice e protetto per consegnare ai pazienti documenti e indicazioni dopo la visita medica.",
   robots: { index: true, follow: true },
 };
 
