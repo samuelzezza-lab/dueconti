@@ -134,6 +134,7 @@ Deno.serve(async req=>{
   let processed=0,offersSaved=0,failed=0,archived=0;
   for(const job of (jobs??[]) as any[]){
    const msgId=Number(job.msg_id),readCount=Number(job.read_ct)||1;
+   let runId:string|null=null;
    try{
     const productId=String(job.message?.product_id??""),sourceId=String(job.message?.source_id??"");
     const [{data:source,error:sourceError},{data:product,error:productError}]=await Promise.all([
@@ -146,7 +147,7 @@ Deno.serve(async req=>{
     }
     const run=await db.from("pi_engine_runs").insert({source_id:source.id,status:"running",diagnostics:{product_id:product.id,connector:source.connector}}).select("id").single();
     if(run.error)throw run.error;
-    let runId:string|null=null;
+    runId=run.data.id;
     let offers:any[]=[];
     if(source.connector==="ebay_browse")offers=await fetchEbay(db,product,source);
     else if(source.connector==="keepa_api")offers=await fetchKeepa(db,product,source);
