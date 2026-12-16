@@ -1,0 +1,5 @@
+tenant_id,prestazione,data,inizio,fine,regime,stato
+san_marco_demo,Ecografia addome completo,2026-12-14,10:30,11:00,privato,libero
+san_marco_demo,Ecografia addome completo,2026-12-14,11:15,11:45,privato,libero
+san_marco_demo,Visita cardiologica,2026-12-14,12:00,12:30,privato,libero
+san_marco_demo,Elettrocardiogramma (ECG),2026-12-14,14:00,14:15,privato,libero

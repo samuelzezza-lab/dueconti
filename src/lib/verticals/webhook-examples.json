@@ -1,0 +1,116 @@
+{
+  "examples": [
+    {
+      "event_id": "evt-med-001",
+      "event_type": "lead.created",
+      "tenant_id": "clinic-demo-001",
+      "vertical_id": "medical",
+      "occurred_at": "2026-12-12T14:00:00+01:00",
+      "source": "retell",
+      "contact": {
+        "name": "Cliente Demo",
+        "phone": "+390000000000"
+      },
+      "request": {
+        "service_key": "visit",
+        "summary": "Richiesta visita specialistica",
+        "status": "new",
+        "fields": {
+          "prestazione": "Visita cardiologica",
+          "regime": "privato"
+        }
+      }
+    },
+    {
+      "event_id": "evt-vet-001",
+      "event_type": "lead.created",
+      "tenant_id": "vet-demo-001",
+      "vertical_id": "veterinary",
+      "occurred_at": "2026-12-12T14:00:00+01:00",
+      "source": "retell",
+      "contact": {
+        "name": "Cliente Demo",
+        "phone": "+390000000000"
+      },
+      "request": {
+        "service_key": "routine",
+        "summary": "Richiesta visita ordinaria",
+        "status": "new",
+        "fields": {
+          "animale": "Luna",
+          "specie": "cane",
+          "razza": "meticcio",
+          "eta": "4 anni",
+          "motivo": "controllo ordinario"
+        }
+      }
+    },
+    {
+      "event_id": "evt-est-001",
+      "event_type": "appointment.requested",
+      "tenant_id": "beauty-demo-001",
+      "vertical_id": "aesthetic_dental",
+      "occurred_at": "2026-12-12T14:00:00+01:00",
+      "source": "make",
+      "contact": {
+        "name": "Cliente Demo",
+        "phone": "+390000000000"
+      },
+      "request": {
+        "service_key": "laser",
+        "summary": "Richiesta seduta laser",
+        "status": "pending",
+        "fields": {
+          "trattamento": "laser",
+          "area": "gambe",
+          "preferenza": "pomeriggio"
+        }
+      }
+    },
+    {
+      "event_id": "evt-phys-001",
+      "event_type": "appointment.requested",
+      "tenant_id": "physio-demo-001",
+      "vertical_id": "physiotherapy",
+      "occurred_at": "2026-12-12T14:00:00+01:00",
+      "source": "retell",
+      "contact": {
+        "name": "Cliente Demo",
+        "phone": "+390000000000"
+      },
+      "request": {
+        "service_key": "assessment",
+        "summary": "Prima valutazione",
+        "status": "pending",
+        "fields": {
+          "servizio": "prima valutazione",
+          "professionista": "nessuna preferenza",
+          "fascia": "mattina"
+        }
+      }
+    },
+    {
+      "event_id": "evt-auto-001",
+      "event_type": "appointment.requested",
+      "tenant_id": "garage-demo-001",
+      "vertical_id": "automotive",
+      "occurred_at": "2026-12-12T14:00:00+01:00",
+      "source": "make",
+      "contact": {
+        "name": "Cliente Demo",
+        "phone": "+390000000000"
+      },
+      "request": {
+        "service_key": "tires",
+        "summary": "Richiesta cambio gomme",
+        "status": "pending",
+        "fields": {
+          "targa": "AB123CD",
+          "marca_modello": "Fiat Panda",
+          "chilometraggio": 42000,
+          "intervento": "Cambio gomme invernali"
+        }
+      }
+    }
+  ]
+}

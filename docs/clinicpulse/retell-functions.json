@@ -1,0 +1,86 @@
+{
+  "check_availability": {
+    "type": "object",
+    "properties": {
+      "tenant_id": {
+        "type": "string",
+        "description": "Identificativo della struttura, per esempio san_marco_demo"
+      },
+      "prestazione": {
+        "type": "string",
+        "description": "Nome della prestazione richiesta"
+      },
+      "data_preferita": {
+        "type": "string",
+        "description": "Data richiesta in formato YYYY-MM-DD"
+      },
+      "fascia_oraria": {
+        "type": "string",
+        "enum": ["mattina", "pomeriggio", "indifferente"]
+      },
+      "regime": {
+        "type": "string",
+        "enum": ["privato", "ssn", "fondo"]
+      },
+      "durata_minuti": {
+        "type": "integer",
+        "minimum": 5,
+        "maximum": 240
+      }
+    },
+    "required": [
+      "tenant_id",
+      "prestazione",
+      "data_preferita",
+      "regime",
+      "durata_minuti"
+    ]
+  },
+  "book_appointment": {
+    "type": "object",
+    "properties": {
+      "tenant_id": { "type": "string" },
+      "prestazione": { "type": "string" },
+      "regime": {
+        "type": "string",
+        "enum": ["privato", "ssn", "fondo"]
+      },
+      "prezzo_eur": {
+        "type": "number",
+        "minimum": 0,
+        "description": "Prezzo demo verificato nella configurazione; omettere per SSN/fondo se non definito"
+      },
+      "start": {
+        "type": "string",
+        "description": "Inizio slot ISO 8601 con offset, per esempio 2026-12-14T10:30:00+01:00"
+      },
+      "end": {
+        "type": "string",
+        "description": "Fine slot ISO 8601 con offset"
+      },
+      "nome": { "type": "string" },
+      "cognome": { "type": "string" },
+      "telefono": { "type": "string" },
+      "email": {
+        "type": "string",
+        "description": "Email facoltativa per la conferma"
+      },
+      "email_conferma": { "type": "boolean" },
+      "idempotency_key": {
+        "type": "string",
+        "description": "Identificativo univoco della prenotazione, riutilizzato nei retry"
+      }
+    },
+    "required": [
+      "tenant_id",
+      "prestazione",
+      "regime",
+      "start",
+      "end",
+      "nome",
+      "cognome",
+      "telefono",
+      "idempotency_key"
+    ]
+  }
+}

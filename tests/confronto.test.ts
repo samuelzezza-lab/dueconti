@@ -1,0 +1,3 @@
+import {describe,it,expect} from "vitest";
+const soglia=(c:"U"|"B"|"D"|"P"|"non-so",t:"visita"|"esame")=>c==="U"?3:c==="B"?10:c==="D"?(t==="visita"?30:60):c==="P"?120:null;
+describe("soglie priorità",()=>{it("gestisce U/B/D/P e D distinta per tipo",()=>{expect(soglia("U","visita")).toBe(3);expect(soglia("B","esame")).toBe(10);expect(soglia("D","visita")).toBe(30);expect(soglia("D","esame")).toBe(60);expect(soglia("P","visita")).toBe(120);expect(soglia("non-so","visita")).toBeNull();});});

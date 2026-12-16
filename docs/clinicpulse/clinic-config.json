@@ -1,0 +1,78 @@
+{
+  "tenant_id": "san_marco_demo",
+  "nome_attivita": "Centro Medico San Marco",
+  "settore": "medico",
+  "timezone": "Europe/Rome",
+  "indirizzo": "Indirizzo dimostrativo da configurare",
+  "telefono_segreteria": "Numero demo da configurare",
+  "telefono_escalation": "Numero reperibilità da configurare",
+  "email_struttura": "demo@example.com",
+  "orari_apertura": [
+    "Lunedì-Venerdì: 09:00-18:00"
+  ],
+  "regimi_disponibili": [
+    "privato"
+  ],
+  "servizi": [
+    {
+      "id": "eco_addome",
+      "nome": "Ecografia addome completo",
+      "prezzo_demo_eur": 90,
+      "durata_minuti": 30,
+      "regimi": ["privato"],
+      "preparazione_approvata": null
+    },
+    {
+      "id": "visita_cardiologica",
+      "nome": "Visita cardiologica",
+      "prezzo_demo_eur": 120,
+      "durata_minuti": 30,
+      "regimi": ["privato"],
+      "preparazione_approvata": null
+    },
+    {
+      "id": "ecg",
+      "nome": "Elettrocardiogramma (ECG)",
+      "prezzo_demo_eur": 45,
+      "durata_minuti": 15,
+      "regimi": ["privato"],
+      "preparazione_approvata": null
+    },
+    {
+      "id": "visita_dermatologica",
+      "nome": "Visita dermatologica",
+      "prezzo_demo_eur": 110,
+      "durata_minuti": 30,
+      "regimi": ["privato"],
+      "preparazione_approvata": null
+    },
+    {
+      "id": "visita_ortopedica",
+      "nome": "Visita ortopedica",
+      "prezzo_demo_eur": 120,
+      "durata_minuti": 30,
+      "regimi": ["privato"],
+      "preparazione_approvata": null
+    },
+    {
+      "id": "visita_fisiatrica",
+      "nome": "Visita fisiatrica",
+      "prezzo_demo_eur": 100,
+      "durata_minuti": 30,
+      "regimi": ["privato"],
+      "preparazione_approvata": null
+    }
+  ],
+  "campi_richiesti": [
+    "prestazione",
+    "regime",
+    "nome",
+    "cognome",
+    "telefono",
+    "email_facoltativa"
+  ],
+  "regole_recall_giorni": [],
+  "canale_conferma": "gmail",
+  "modalita_demo": true,
+  "nota": "Tutti i dati e i prezzi sono fittizi. Nessun servizio SSN o convenzionato è attivo finché non viene verificato e configurato. Non inserire dati sanitari reali."
+}

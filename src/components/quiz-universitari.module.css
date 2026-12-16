@@ -1,0 +1,140 @@
+.page{max-width:980px;margin:0 auto;padding:26px 0 70px;color:#17233b}
+.hero{padding:34px 38px 30px;border-radius:20px;background:linear-gradient(112deg,#101d39 0%,#18376c 58%,#2459a8 100%);color:#fff}
+.eyebrow{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #ffffff30;border-radius:30px;color:#c5d8f6;font-size:9px;font-weight:800;letter-spacing:.13em}
+.hero h1{font-size:clamp(34px,4.4vw,48px);line-height:1.07;letter-spacing:-.05em;margin:19px 0 10px;font-weight:850}
+.hero h1 em{font-style:normal;color:#83e1e8}
+.hero>p{font-size:13px;line-height:1.7;color:#d4def0;margin:0;max-width:600px}
+.stats{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:24px;color:#b9c9e2;font-size:10px}
+.stats span{display:flex;align-items:center;gap:5px}.stats b{font-size:15px;color:#fff}.stats i{width:1px;height:16px;background:#ffffff45}
+.finder,.quizCard,.resultCard{margin-top:22px;padding:26px;border:1px solid #e1e8f1;border-radius:18px;background:#fff;box-shadow:0 10px 30px #173a6a0a}
+.finderTitle{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.finderTitle>span{width:32px;height:32px;display:grid;place-items:center;flex:none;border-radius:10px;background:#eaf2ff;color:#2056a0;font-size:14px;font-weight:850}
+.finderTitle h2{margin:0 0 4px;color:#172744;font-size:19px;letter-spacing:-.5px}
+.finderTitle p{margin:0;color:#7e8ba0;font-size:11px;line-height:1.5}
+.searchLabel{display:block;margin-bottom:8px;color:#40516b;font-size:11px;font-weight:800}
+.searchBox{height:54px;display:flex;align-items:center;gap:12px;padding:0 15px;border:1.5px solid #cbd9ed;border-radius:12px;background:#fbfdff;transition:border-color .15s,box-shadow .15s}
+.searchBox:focus-within{border-color:#3972bd;box-shadow:0 0 0 3px #3972bd16}
+.searchBox>span{font-size:27px;color:#2458a4;line-height:1}
+.searchBox input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#172744;font-size:14px}
+.searchBox input::placeholder{color:#9aa7b8}
+.searchBox button{border:0;border-radius:50%;width:26px;height:26px;background:#edf2f8;color:#63748c;font-size:18px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.filters label{display:flex;flex-direction:column;gap:7px;color:#65748b;font-size:10px;font-weight:800}
+.filters select{height:42px;width:100%;padding:0 12px;border:1px solid #dfe6f0;border-radius:10px;background:#fff;color:#263955;font-size:12px;outline:0}
+.filters select:focus{border-color:#3972bd}
+.suggestions{margin-top:10px;border:1px solid #e2e9f2;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 12px 26px #18345c0b}
+.suggestions>button{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;border-bottom:1px solid #edf1f6;background:#fff;text-align:left;cursor:pointer}
+.suggestions>button:last-of-type{border-bottom:0}
+.suggestions>button:hover{background:#f5f8fd}
+.suggestionIcon{width:31px;height:31px;display:grid;place-items:center;flex:none;border-radius:9px;background:#edf3fc;color:#2458a4;font-size:16px}
+.suggestionText{min-width:0;flex:1}.suggestionText b,.suggestionText small{display:block}.suggestionText b{color:#1b2c49;font-size:12px}.suggestionText small{margin-top:4px;color:#8290a4;font-size:10px;line-height:1.4}
+.suggestionArrow{color:#8da2bf;font-size:16px}
+.noResults,.moreResults{margin:0;padding:16px;color:#7c899c;font-size:11px;text-align:center}.moreResults{padding:10px;background:#f7f9fc;font-size:9px}
+.selectedSubject{display:flex;align-items:center;gap:12px;margin-top:16px;padding:14px;border:1px solid #cfe0f7;border-radius:12px;background:#f2f7ff}
+.selectedCheck{width:30px;height:30px;display:grid;place-items:center;flex:none;border-radius:50%;background:#dcecff;color:#1c5ca7;font-weight:900}
+.selectedSubject>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.selectedSubject small{color:#6781a4;font-size:8px;font-weight:850;letter-spacing:.1em}.selectedSubject b{color:#17345e;font-size:13px}.selectedSubject>div>span{color:#7b8ba2;font-size:10px}
+.selectedSubject>button{border:0;background:transparent;color:#2458a4;font-size:10px;font-weight:850}
+.startButton{display:flex;justify-content:center;align-items:center;gap:20px;width:100%;min-height:48px;margin-top:16px;padding:12px 18px;border:0;border-radius:11px;background:#2056a0;color:#fff;font-size:12px;font-weight:850;cursor:pointer;transition:background .15s}
+.startButton:hover{background:#17447f}.startButton:disabled{opacity:.55;cursor:not-allowed}.startButton span{font-size:18px}
+.helper{margin:13px 0 0;color:#8794a7;font-size:10px;line-height:1.6}.error{margin:13px 0 0;padding:11px 13px;border:1px solid #f0d4d4;border-radius:10px;background:#fff7f7;color:#a33d3d;font-size:11px;line-height:1.5}
+.quizTop{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#78869b;font-size:10px}.quizTop button{border:0;background:transparent;color:#2458a4;font-size:11px;font-weight:800}
+.progressTrack,.resultBar{height:6px;margin-top:15px;border-radius:10px;background:#eaf0f7;overflow:hidden}.progressTrack span,.resultBar span{display:block;height:100%;border-radius:10px;background:#3978c6;transition:width .2s}
+.quizCard h2{margin:24px 0 18px;color:#172744;font-size:20px;line-height:1.5;letter-spacing:-.3px}
+.answers{display:grid;gap:9px}.answers button{display:flex;align-items:flex-start;gap:11px;width:100%;padding:13px;border:1px solid #e1e8f1;border-radius:11px;background:#fff;color:#30425d;text-align:left;font-size:12px;line-height:1.55;cursor:pointer}
+.answers button>span{width:24px;height:24px;display:grid;place-items:center;flex:none;border-radius:7px;background:#eff3f9;color:#45617f;font-size:10px;font-weight:850}
+.answers button>b{margin-left:auto;color:#17834d}.answers button:disabled{cursor:default}.answers button.correct{border-color:#9bd5b4;background:#f0fbf4}.answers button.wrong{border-color:#e6aaaa;background:#fff5f5}
+.explanation{margin-top:14px;padding:13px;border-radius:10px;background:#f2f7ff;color:#294a76;font-size:11px;line-height:1.6}.explanation p{margin:5px 0 0;color:#647894}
+.resultCard{text-align:center;padding:34px 26px}.resultIcon{width:48px;height:48px;display:grid;place-items:center;margin:0 auto 13px;border-radius:50%;background:#e5f5ec;color:#21834c;font-size:22px;font-weight:900}.resultCard>p:first-of-type{color:#7e8fa7;font-size:9px;font-weight:850;letter-spacing:.13em}.resultCard h2{margin:9px 0;color:#172744;font-size:25px}.resultBar{max-width:380px;margin:18px auto}.resultSubject{color:#7b8ba2;font-size:11px}.retryButton{margin-top:12px;border:0;background:transparent;color:#2458a4;font-size:11px;font-weight:800}
+@media(max-width:650px){.page{padding:14px 0 60px}.hero{padding:26px 21px 22px;border-radius:16px}.hero h1{font-size:35px}.hero>p{font-size:11px}.stats{gap:9px;margin-top:18px}.stats span{font-size:9px}.stats b{font-size:13px}.stats i{height:12px}.finder,.quizCard,.resultCard{padding:18px;margin-top:14px;border-radius:15px}.finderTitle{align-items:flex-start;margin-bottom:18px}.finderTitle h2{font-size:17px}.finderTitle p{font-size:10px}.searchBox{height:50px}.searchBox input{font-size:12px}.filters{gap:8px}.filters select{font-size:11px;padding:0 8px}.selectedSubject{align-items:flex-start;gap:9px;padding:11px}.selectedSubject b{font-size:12px}.selectedSubject>button{padding-top:10px}.quizCard h2{font-size:17px;margin:19px 0 14px}.answers button{font-size:11px;padding:11px}.resultCard h2{font-size:22px}}
+
+
+/* Modalità esame: occupa tutto lo schermo e concentra l'attenzione sulla prova */
+.fullscreen{position:fixed;inset:0;z-index:10000;overflow-y:auto;overscroll-behavior:contain;background:#f2f5fa;padding:clamp(14px,3vw,38px);display:flex;justify-content:center;align-items:flex-start}
+.examShell{width:min(100%,1080px);min-height:calc(100vh - clamp(28px,6vw,76px));margin:auto;background:#fff;border:1px solid #dfe6f0;border-radius:22px;box-shadow:0 24px 80px #10264b1c;padding:clamp(18px,3.2vw,42px);display:flex;flex-direction:column}
+.examHeader{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-bottom:22px;border-bottom:1px solid #e8edf4}
+.examHeader>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.examBrand{font-size:10px;font-weight:900;letter-spacing:.15em;color:#285b9e}
+.examBrand i{font-style:normal;color:#8da6c7}
+.examHeader strong{font-size:14px;color:#1c2d49;overflow-wrap:anywhere}
+.examHeader>button{flex:none;border:1px solid #dfe6f0;border-radius:9px;padding:9px 13px;background:#fff;color:#5d6e85;font-size:11px;font-weight:750}
+.examMeta{display:flex;justify-content:space-between;gap:12px;margin-top:30px;color:#61738d;font-size:10px;font-weight:850;letter-spacing:.08em}
+.examMeta i{font-style:normal;color:#a6b3c4;margin:0 5px}
+.examShell .progressTrack{height:7px;margin-top:12px}
+.examQuestion{width:min(100%,820px);margin:clamp(28px,6vh,68px) auto 38px;flex:1}
+.questionNumber{display:inline-flex;padding:7px 10px;border-radius:7px;background:#edf4ff;color:#285b9e;font-size:10px;font-weight:900;letter-spacing:.1em}
+.examQuestion h2{margin:22px 0 14px;color:#152743;font-size:clamp(22px,3vw,34px);line-height:1.42;letter-spacing:-.7px}
+.examInstruction{margin:0 0 26px;color:#8491a4;font-size:12px;line-height:1.6}
+.examShell .answers{gap:13px}
+.examShell .answers button{align-items:center;min-height:66px;padding:16px 18px;border:1.5px solid #dfe6f0;border-radius:13px;font-size:14px;line-height:1.55;transition:border-color .15s,background .15s,transform .15s}
+.examShell .answers button:hover{border-color:#9bb8df;background:#f8fbff}
+.examShell .answers button>span{width:32px;height:32px;border-radius:9px;background:#edf2f8;color:#49627f;font-size:12px}
+.examShell .answers button.chosen{border-color:#2865b1;background:#edf5ff;color:#173e70;box-shadow:0 0 0 3px #2865b112}
+.examShell .answers button.chosen>span{background:#245da5;color:#fff}
+.examShell .answers button>b{margin-left:auto;color:#245da5;font-size:17px}
+.examFooter{display:flex;justify-content:space-between;align-items:center;gap:18px;padding-top:20px;border-top:1px solid #e8edf4;color:#8491a4;font-size:11px}
+.examFooter .startButton{width:auto;min-width:220px;min-height:52px;margin:0;font-size:13px}
+.finalScore{text-align:center;padding:30px 12px 34px;border-bottom:1px solid #e8edf4}
+.finalScore>p{margin:10px 0;color:#7c8ba0;font-size:10px;font-weight:900;letter-spacing:.12em}
+.finalScore h2{margin:4px 0;color:#17345e;font-size:48px;letter-spacing:-2px}
+.finalScore h2 small{font-size:19px;color:#91a0b4;letter-spacing:0}
+.finalScore>strong{color:#315d91;font-size:12px}
+.finalScore .resultBar{max-width:420px;height:9px;margin:16px auto}
+.reviewList{width:min(100%,900px);margin:0 auto;padding:10px 0 28px}
+.reviewItem{padding:24px 0;border-bottom:1px solid #e8edf4}
+.reviewHeading{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#7e8da2;font-size:10px;font-weight:900;letter-spacing:.08em}
+.reviewHeading b{font-size:10px;letter-spacing:0}
+.reviewCorrect{color:#16834f}.reviewWrong{color:#c24a4a}
+.reviewItem h3{margin:13px 0;color:#1b2c49;font-size:16px;line-height:1.55}
+.reviewYourAnswer,.reviewRightAnswer,.reviewExplanation{margin:7px 0;color:#697a91;font-size:12px;line-height:1.65}
+.reviewYourAnswer strong{color:#344a67}.reviewRightAnswer strong{color:#16834f}
+.reviewExplanation{padding:12px 14px;border-radius:9px;background:#f2f6fc;color:#526984}
+.examShell>.retryButton{align-self:center;margin:15px 0 0;padding:12px 18px}
+@media(max-width:650px){
+ .fullscreen{padding:0;background:#fff}
+ .examShell{width:100%;min-height:100dvh;border:0;border-radius:0;box-shadow:none;padding:17px 17px calc(18px + env(safe-area-inset-bottom))}
+ .examHeader{padding-bottom:16px}
+ .examHeader strong{font-size:12px}
+ .examMeta{margin-top:22px;font-size:9px}
+ .examQuestion{margin:34px auto 28px}
+ .examQuestion h2{font-size:22px;line-height:1.42;margin:18px 0 12px}
+ .examInstruction{font-size:11px;margin-bottom:20px}
+ .examShell .answers{gap:10px}
+ .examShell .answers button{min-height:58px;padding:13px;font-size:13px}
+ .examFooter{align-items:stretch;flex-direction:column;gap:10px}
+ .examFooter>span{text-align:center}
+ .examFooter .startButton{width:100%;min-width:0}
+ .finalScore{padding:25px 6px}
+ .finalScore h2{font-size:42px}
+ .reviewItem{padding:20px 0}
+ .reviewItem h3{font-size:14px}
+}
+
+/* Dedicated exam page and navigation */
+.examPage{min-height:100dvh;background:#f2f5fa}
+.timer{color:#245da5;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.timerWarning{color:#c03939;font-weight:950;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.backQuestionButton{min-height:48px;padding:0 18px;border:1px solid #d6e0ed;border-radius:10px;background:#fff;color:#315477;font-size:12px;font-weight:850;cursor:pointer}
+.backQuestionButton:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:650px){.backQuestionButton{width:100%;min-height:46px}}
+
+
+/* Correzioni d'esame: neutre e leggibili, con esito immediato per quesito */
+.reviewCorrect{background:#eef2f7!important;color:#24466b!important;border:1px solid #d5dfeb}
+.reviewWrong{background:#fff1f1!important;color:#b42332!important;border:1px solid #f3c7cb}
+.reviewItem{border-bottom:1px solid #e6ebf2}
+.retryButton{display:block;width:min(100%,520px);margin:18px auto 0;min-height:54px;border:1px solid #cbd8e8;border-radius:12px;background:#edf3fa;color:#174b82;font-weight:850;font-size:14px;cursor:pointer}
+
+
+.limitBanner{margin-top:18px;padding:24px;border:1px solid #d6e2f2;border-radius:16px;background:linear-gradient(145deg,#f6f9ff,#fff);box-shadow:0 12px 30px #173a6a12;color:#1b2d49}
+.limitIcon{display:grid;width:42px;height:42px;place-items:center;border-radius:13px;background:#e8f0fc;color:#2857ba;font-size:21px}
+.limitEyebrow{margin:15px 0 7px;color:#5575a8;font-size:9px;font-weight:900;letter-spacing:.13em}
+.limitBanner h2{margin:0 0 10px;color:#172744;font-size:22px;line-height:1.25}
+.limitBanner>p:not(.limitEyebrow){color:#66758d;font-size:12px;line-height:1.65}
+.limitOffer{display:grid;gap:7px;margin:17px 0;padding:16px;border:1px solid #dfe8f5;border-radius:12px;background:#fff}
+.limitOffer>strong{font-size:13px;color:#1d3456}
+.limitOffer>span{font-size:13px;color:#50627d;line-height:1.5}
+.limitOffer>span b{color:#1f55a5;font-size:18px}
+.limitOffer small{color:#8995a8;font-size:10px;line-height:1.6}
+@media(max-width:650px){.limitBanner{padding:18px}.limitBanner h2{font-size:19px}}
+
+.unlockButton{width:100%;min-height:44px;padding:10px 14px;border:0;border-radius:10px;background:#2056a0;color:#fff;font-size:11px;font-weight:850;opacity:.55;cursor:not-allowed}
