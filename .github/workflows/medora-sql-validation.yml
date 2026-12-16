@@ -58,7 +58,7 @@ jobs:
             echo "Applying $migration"
             psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f "$migration"
           done
-      - name: Test RLS, last-owner protection and one-time QR lifecycle
+      - name: Test RLS, QR lifecycle, studio bootstrap and persistent agenda
         env:
           PGPASSWORD: postgres
         run: |
