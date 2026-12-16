@@ -1,0 +1,75 @@
+import { createHash, randomBytes } from "node:crypto";
+
+export type CalendarProvider = "google" | "microsoft";
+export const newCalendarState = () => randomBytes(32).toString("base64url");
+export const hashCalendarState = (state: string) => createHash("sha256").update(state).digest("hex");
+
+export function calendarRedirectUri(provider: CalendarProvider) {
+  const configured = provider === "google"
+    ? process.env.GOOGLE_CALENDAR_REDIRECT_URI
+    : process.env.MICROSOFT_CALENDAR_REDIRECT_URI;
+  if (!configured) throw new Error("Calendar OAuth redirect URI is not configured.");
+  return configured;
+}
+
+export function calendarAuthorizationUrl(provider: CalendarProvider, state: string) {
+  const redirectUri = calendarRedirectUri(provider);
+  if (provider === "google") {
+    const clientId = process.env.GOOGLE_CALENDAR_CLIENT_ID;
+    if (!clientId) throw new Error("Google Calendar OAuth is not configured.");
+    const params = new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: redirectUri,
+      response_type: "code",
+      access_type: "offline",
+      prompt: "consent",
+      include_granted_scopes: "true",
+      scope: "openid email https://www.googleapis.com/auth/calendar.events",
+      state,
+    });
+    return "https://accounts.google.com/o/oauth2/v2/auth?" + params.toString();
+  }
+  const clientId = process.env.MICROSOFT_CALENDAR_CLIENT_ID;
+  if (!clientId) throw new Error("Microsoft Calendar OAuth is not configured.");
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: "code",
+    response_mode: "query",
+    prompt: "select_account",
+    scope: "openid email offline_access User.Read Calendars.ReadWrite",
+    state,
+  });
+  return "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?" + params.toString();
+}
+
+export async function exchangeCalendarCode(provider: CalendarProvider, code: string) {
+  const redirectUri = calendarRedirectUri(provider);
+  const google = provider === "google";
+  const clientId = google ? process.env.GOOGLE_CALENDAR_CLIENT_ID : process.env.MICROSOFT_CALENDAR_CLIENT_ID;
+  const clientSecret = google ? process.env.GOOGLE_CALENDAR_CLIENT_SECRET : process.env.MICROSOFT_CALENDAR_CLIENT_SECRET;
+  if (!clientId || !clientSecret) throw new Error("Calendar OAuth credentials are not configured.");
+  const body = new URLSearchParams({
+    client_id: clientId,
+    client_secret: clientSecret,
+    code,
+    redirect_uri: redirectUri,
+    grant_type: "authorization_code",
+  });
+  const response = await fetch(
+    google ? "https://oauth2.googleapis.com/token" : "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+    { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store", signal: AbortSignal.timeout(15000) },
+  );
+  if (!response.ok) throw new Error("Calendar authorization could not be completed.");
+  const tokens = await response.json() as { access_token?: string; refresh_token?: string; expires_in?: number; token_type?: string; scope?: string };
+  if (!tokens.access_token) throw new Error("Calendar provider returned no access token.");
+  return tokens;
+}
+
+export async function getCalendarAccountLabel(provider: CalendarProvider, accessToken: string) {
+  const url = provider === "google" ? "https://www.googleapis.com/oauth2/v2/userinfo" : "https://graph.microsoft.com/v1.0/me?$select=mail,userPrincipalName";
+  const response = await fetch(url, { headers: { Authorization: "Bearer " + accessToken }, cache: "no-store", signal: AbortSignal.timeout(10000) });
+  if (!response.ok) return null;
+  const data = await response.json() as { email?: string; mail?: string; userPrincipalName?: string };
+  return data.email ?? data.mail ?? data.userPrincipalName ?? null;
+}
