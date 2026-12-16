@@ -21,7 +21,7 @@ Questa checklist distingue lavoro documentale, implementazione software e prove 
 | G13 | Controllo pratiche | SOLO CHECKLIST MANUALE DEMO | controlli automatici verificati e nessuna attestazione legale universale |
 | G14 | Traduzione | SOLO UI DEMO | provider approvato, quality tests, controllo umano e gestione contenuti clinici |
 | G15 | QR Paziente | PARZIALE — BLOCCATO PER DATI REALI | QR legato alla lingua/versione approvata dal medico, presa visione e dichiarazione destinatario registrate, audit creazione/claim/revoca, cookie HttpOnly, sessione breve e revoca. Restano informativa specifica per ente, OTP/identificazione adeguata, consensi specifici ove necessari, rate limit, test end-to-end e approvazione DPO/titolare. Vedi PATIENT-QR-PRIVACY-AND-ASL-CONTROLS.md |
-| G16 | Agenda interna | PARZIALE — FUNZIONI BASE IMPLEMENTATE | Creazione, lettura, annullamento, fuso orario locale, conflitti per professionista, audit e test; modifica, inviti, gestione completa stati e retention da completare |
+| G16 | Agenda interna | PARZIALE — FUNZIONI BASE IMPLEMENTATE | Creazione, lettura, modifica, annullamento, fuso orario locale, conflitti per professionista, visibilità per ruolo, audit ed esportazione .ics; inviti, gestione completa stati e retention da completare |
 | G17 | Google/Outlook/GipoNext/AlfaDocs | NON COLLEGATI | OAuth/API ufficiali, scopes minimi, contratti, secrets e revoca testati |
 | G18 | Retention/cancellazione/export | NON IMPLEMENTATO | regole per categoria, cancellazione backup/log, export e test verificati |
 | G19 | Incident response/BCDR | BOZZA | contatti, SLA, runbook, RPO/RTO e restore drill verificati |
