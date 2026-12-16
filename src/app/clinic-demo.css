@@ -384,3 +384,5 @@
 .agenda-export-button{margin-left:4px;padding:8px 10px;border:1px solid #cfe0ee;border-radius:8px;background:#f3f8fc;color:#216b9f;font-size:10px;font-weight:800;white-space:nowrap}
 .agenda-export-button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:520px){.agenda-export-button{margin-left:0}}
+
+@media(max-width:520px){.agenda-calendar-nav{flex-wrap:wrap}.agenda-jump-date{margin-left:auto}.agenda-export-button{margin-left:auto}}
