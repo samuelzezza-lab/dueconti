@@ -22,14 +22,14 @@ type Link = { id: string; appointment_id: string; external_event_id: string };
 function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: noStore });
 }
-function eventBody(appointment: Appointment) {
+function eventBody(appointment: Appointment, forCreate = false) {
   return {
     subject: "Appuntamento · " + appointment.appointment_type,
     start: { dateTime: new Date(appointment.starts_at).toISOString().replace("Z", ""), timeZone: "UTC" },
     end: { dateTime: new Date(appointment.ends_at).toISOString().replace("Z", ""), timeZone: "UTC" },
     sensitivity: "private",
     showAs: "busy",
-    transactionId: "sanita360-" + appointment.id,
+    ...(forCreate ? { transactionId: "sanita360-" + appointment.id } : {}),
   };
 }
 async function providerRequest(url: string, token: string, method: string, body?: unknown) {
@@ -49,7 +49,6 @@ async function upsertExternalEvent(provider: CalendarProvider, calendarId: strin
   if (provider === "google") {
     const base = "https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calendarId || "primary") + "/events";
     const googleBody = {
-      id: "s360" + appointment.id.replace(/-/g, ""),
       summary: "Appuntamento · " + appointment.appointment_type,
       start: { dateTime: new Date(appointment.starts_at).toISOString() },
       end: { dateTime: new Date(appointment.ends_at).toISOString() },
@@ -64,7 +63,10 @@ async function upsertExternalEvent(provider: CalendarProvider, calendarId: strin
       if (updated.ok) return link.external_event_id;
       if (updated.status !== 404 && updated.status !== 410) throw new Error("Google Calendar non ha aggiornato un appuntamento.");
     }
-    const created = await providerRequest(base, token, "POST", googleBody);
+    const created = await providerRequest(base, token, "POST", {
+      id: "s360" + appointment.id.replace(/-/g, ""),
+      ...googleBody,
+    });
     if (created.ok) {
       const data = await created.json() as { id?: string };
       if (!data.id) throw new Error("Google Calendar non ha restituito l'identificativo dell'evento.");
