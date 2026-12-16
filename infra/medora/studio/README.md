@@ -31,6 +31,7 @@
 - 0018: mappatura persistente degli eventi Sanità360 nei calendari esterni; richiede nuova autorizzazione OAuth per i permessi di scrittura.
 - 0019: intervalli dell'ultimo evento sincronizzato per distinguere i propri eventi dalle altre occupazioni esterne. Migrazioni 0016–0019 applicate su primary e staging.
 - 0020: ottimizzazione delle cinque policy INSERT che leggevano il subject per ogni riga e indici composti per le foreign key delle condivisioni QR. Applicata e verificata su entrambi i progetti.
+- 0021: bucket privato dedicato alla quarantena documentale; nessun accesso anonimo/autenticato previsto, scrittura/lettura solo server-side. In attesa di applicazione sui due progetti.
 
 ## Funzioni attive nel codice
 
@@ -86,7 +87,7 @@ Non inviare chiavi o password in chat, non inserirle nel browser e non committar
 - Il flusso di registrazione deve essere verificato sul dominio definitivo, inclusi conferma email e redirect URL.
 - Inviti collaboratori, recupero password verificato e gestione completa dei ruoli sono da completare.
 - L'endpoint upload richiede sia MEDORA_DOCUMENT_UPLOAD_ENABLED=true sia un servizio ClamAV HTTPS allowlistato. Se il servizio manca, non risponde, usa firme più vecchie di 48 ore, restituisce un checksum diverso o segnala un file infetto, il file non viene archiviato.
-- È presente un container ClamAV separato in infra/medora/scanner: controllo checksum, file temporaneo con permessi 0600, scansione, cancellazione del temporaneo, massimo due scansioni concorrenti e nessun esito clean in caso di errore. Il container non è ancora distribuito né collegato a Cloudflare.
+- È presente un container ClamAV separato in infra/medora/scanner: il file entra prima nel bucket privato sanita360-document-quarantine; il servizio verifica checksum, scansiona in un file temporaneo con permessi 0600, elimina il temporaneo e limita a due le scansioni concorrenti. Solo dopo esito clean viene spostato logicamente nel bucket documentale privato e rimosso dalla quarantena. Nessun esito clean in caso di errore. Il container non è ancora distribuito né collegato a Cloudflare.
 - Il documento viene registrato prima come pending e passa a clean solo dopo scansione positiva e scrittura del relativo audit event. Il QR interroga esclusivamente documenti clean.
 - Il bucket privato esiste; retention, cancellazione verificata, parser/OCR isolato, backup e ripristino restano da completare.
 - Le route AI sono presenti ma non costituiscono un servizio attivo finché non vengono configurate e approvate le credenziali e il runtime AI.
