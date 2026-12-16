@@ -74,7 +74,11 @@ export default function MedoraAgenda({
   const [activeOrganizationId, setActiveOrganizationId] = useState(organizationId);
   const [selectedDate, setSelectedDate] = useState(today);
   const [view, setView] = useState<View>("week");
-  const [appointments, setAppointments] = useState<Appointment[]>([]);\n  const [professionals, setProfessionals] = useState<Professional[]>([]);\n  const [currentUserSubject, setCurrentUserSubject] = useState("");\n  const [selectedAgenda, setSelectedAgenda] = useState("all");\n  const [selectedAssignee, setSelectedAssignee] = useState("");
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [professionals, setProfessionals] = useState<Professional[]>([]);
+  const [currentUserSubject, setCurrentUserSubject] = useState("");
+  const [selectedAgenda, setSelectedAgenda] = useState("all");
+  const [selectedAssignee, setSelectedAssignee] = useState("");
   const [appointmentType, setAppointmentType] = useState<Appointment["appointment_type"]>("Visita");
   const [editingAppointmentId, setEditingAppointmentId] = useState<string | null>(null);
   const [date, setDate] = useState(today);
@@ -89,7 +93,29 @@ export default function MedoraAgenda({
     setActiveOrganizationId(organizationId);
   }, [organizationId]);
 
-  useEffect(() => {\n    let active = true;\n    async function loadProfessionals() {\n      if (!activeOrganizationId) { setProfessionals([]); return; }\n      const [{ data: userData }, { data, error: rosterError }] = await Promise.all([\n        medoraSupabase.auth.getUser(),\n        medoraSupabase.schema("medora").rpc("list_my_studio_professionals", { p_organization_id: activeOrganizationId }),\n      ]);\n      if (!active) return;\n      if (userData.user?.id) setCurrentUserSubject(userData.user.id);\n      if (rosterError) { setError(friendlyError(rosterError.message)); return; }\n      const roster = (data ?? []) as Professional[];\n      setProfessionals(roster);\n      const own = userData.user?.id ?? "";\n      setSelectedAssignee((current) => current || own);\n      const me = roster.find((item) => item.user_subject === own);\n      setSelectedAgenda(me?.role === "professional" ? own : "all");\n    }\n    void loadProfessionals();\n    return () => { active = false; };\n  }, [activeOrganizationId]);\n\n  const weekDays = useMemo(() => {
+  useEffect(() => {
+    let active = true;
+    async function loadProfessionals() {
+      if (!activeOrganizationId) { setProfessionals([]); return; }
+      const [{ data: userData }, { data, error: rosterError }] = await Promise.all([
+        medoraSupabase.auth.getUser(),
+        medoraSupabase.schema("medora").rpc("list_my_studio_professionals", { p_organization_id: activeOrganizationId }),
+      ]);
+      if (!active) return;
+      if (userData.user?.id) setCurrentUserSubject(userData.user.id);
+      if (rosterError) { setError(friendlyError(rosterError.message)); return; }
+      const roster = (data ?? []) as Professional[];
+      setProfessionals(roster);
+      const own = userData.user?.id ?? "";
+      setSelectedAssignee((current) => current || own);
+      const me = roster.find((item) => item.user_subject === own);
+      setSelectedAgenda(me?.role === "professional" ? own : "all");
+    }
+    void loadProfessionals();
+    return () => { active = false; };
+  }, [activeOrganizationId]);
+
+  const weekDays = useMemo(() => {
     const monday = mondayOf(selectedDate);
     return Array.from({ length: 7 }, (_, index) => {
       const current = new Date(monday);
