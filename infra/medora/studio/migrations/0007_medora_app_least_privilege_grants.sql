@@ -29,6 +29,17 @@ END;
 $$;
 
 GRANT USAGE ON SCHEMA medora TO medora_app;
+
+-- Supabase server-side adapter: the current Next.js API validates the user JWT
+-- first, then uses its secret service_role key only to read membership records
+-- and invoke the narrowly scoped QR resolver RPCs. Never expose this key to a
+-- browser. Do not grant anon/authenticated access to the internal schema.
+GRANT USAGE ON SCHEMA medora TO service_role;
+GRANT SELECT ON medora.memberships TO service_role;
+GRANT EXECUTE ON FUNCTION medora.is_org_member(uuid) TO service_role;
+GRANT EXECUTE ON FUNCTION medora.has_org_role(uuid, text[]) TO service_role;
+GRANT EXECUTE ON FUNCTION medora.claim_patient_qr(text, text, text) TO service_role;
+GRANT EXECUTE ON FUNCTION medora.read_patient_qr_message(text) TO service_role;
 GRANT EXECUTE ON FUNCTION medora.is_org_member(uuid) TO medora_app;
 GRANT EXECUTE ON FUNCTION medora.has_org_role(uuid, text[]) TO medora_app;
 
