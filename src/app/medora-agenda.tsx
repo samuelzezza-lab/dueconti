@@ -205,6 +205,7 @@ export default function MedoraAgenda({
 
   async function cancelAppointment(id: string) {
     if (!activeOrganizationId) return;
+    if (editingAppointmentId === id) stopEditing();
     setBusy(true);
     setError("");
     setNotice("");
