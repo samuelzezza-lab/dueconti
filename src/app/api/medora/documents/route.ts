@@ -119,9 +119,10 @@ export async function POST(request: NextRequest) {
   const objectKey = `${context.principal.organizationId}/${documentId}/${randomUUID()}`;
   const checksum = createHash("sha256").update(bytes).digest("hex");
 
+  const fileBody = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
   const { error: storageError } = await admin.storage
     .from(BUCKET)
-    .upload(objectKey, bytes, {
+    .upload(objectKey, fileBody, {
       contentType: mediaType,
       cacheControl: "0",
       upsert: false,
