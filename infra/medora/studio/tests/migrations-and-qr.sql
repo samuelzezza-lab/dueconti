@@ -1,4 +1,4 @@
--- PostgreSQL integration test for Medora Studio migrations 0001–0007.
+-- PostgreSQL integration test for Medora Studio migrations 0001–0010.
 -- Run only against the disposable CI database after applying every migration.
 INSERT INTO medora.organizations (id, display_name) VALUES
   ('11111111-1111-4111-8111-111111111111', 'Studio A'),
@@ -77,15 +77,16 @@ BEGIN
   );
 
   INSERT INTO medora.qr_shares (
-    organization_id, document_id, created_by, token_sha256, expires_at
+    organization_id, document_id, patient_message_version_id, created_by, token_sha256, expires_at
   ) VALUES (
     '11111111-1111-4111-8111-111111111111',
     'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    (SELECT id FROM medora.patient_message_versions WHERE document_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' AND version_number = 2),
     'user-a', repeat('a', 64), transaction_timestamp() + interval '15 minutes'
   );
 
   SELECT count(*) INTO claim_count
-    FROM medora.claim_patient_qr(repeat('a', 64), repeat('b', 64), 'it');
+    FROM medora.claim_patient_qr(repeat('a', 64), repeat('b', 64), true, true, 'sanita360-patient-notice-v1');
   IF claim_count <> 1 THEN
     RAISE EXCEPTION 'First QR claim must succeed exactly once; got %', claim_count;
   END IF;
@@ -103,7 +104,7 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO claim_count
-    FROM medora.claim_patient_qr(repeat('a', 64), repeat('f', 64), 'it');
+    FROM medora.claim_patient_qr(repeat('a', 64), repeat('f', 64), true, true, 'sanita360-patient-notice-v1');
   IF claim_count <> 0 THEN
     RAISE EXCEPTION 'QR replay must fail; got % successful claims', claim_count;
   END IF;
