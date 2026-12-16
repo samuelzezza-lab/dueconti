@@ -202,11 +202,24 @@ export async function POST(request: NextRequest) {
       .lt("starts_at", horizon.toISOString())
       .gt("ends_at", now.toISOString());
     if (busySlotsError) return fail("Impossibile verificare le sovrapposizioni con il calendario esterno.", 503);
-    const hasExternalConflict = (appointment: Appointment, link?: Link) => (busySlots ?? []).some((slot) => {
-      const ownPreviouslySyncedInterval = !!link?.synced_starts_at && !!link?.synced_ends_at &&
-        new Date(slot.starts_at).getTime() === new Date(link.synced_starts_at).getTime() &&
-        new Date(slot.ends_at).getTime() === new Date(link.synced_ends_at).getTime();
-      return !ownPreviouslySyncedInterval &&
+    const { data: professionalConnections, error: professionalConnectionsError } = await admin.from("calendar_connections")
+      .select("id")
+      .eq("organization_id", organizationId)
+      .eq("professional_subject", connection.professional_subject)
+      .neq("status", "disconnected");
+    if (professionalConnectionsError) return fail("Impossibile verificare i calendari collegati.", 503);
+    const professionalConnectionIds = (professionalConnections ?? []).map((item) => item.id);
+    const { data: professionalLinks, error: professionalLinksError } = professionalConnectionIds.length
+      ? await admin.from("calendar_event_links").select("synced_starts_at,synced_ends_at")
+          .in("connection_id", professionalConnectionIds)
+      : { data: [], error: null };
+    if (professionalLinksError) return fail("Impossibile verificare gli eventi già sincronizzati.", 503);
+    const ownSyncedIntervals = new Set((professionalLinks ?? [])
+      .filter((item) => item.synced_starts_at && item.synced_ends_at)
+      .map((item) => new Date(item.synced_starts_at!).getTime() + "|" + new Date(item.synced_ends_at!).getTime()));
+    const hasExternalConflict = (appointment: Appointment) => (busySlots ?? []).some((slot) => {
+      const intervalKey = new Date(slot.starts_at).getTime() + "|" + new Date(slot.ends_at).getTime();
+      return !ownSyncedIntervals.has(intervalKey) &&
         new Date(slot.starts_at).getTime() < new Date(appointment.ends_at).getTime() &&
         new Date(slot.ends_at).getTime() > new Date(appointment.starts_at).getTime();
     });
@@ -233,7 +246,7 @@ export async function POST(request: NextRequest) {
         continue;
       }
       if (!appointment || !["scheduled", "confirmed"].includes(appointment.status)) continue;
-      if (hasExternalConflict(appointment, link)) {
+      if (hasExternalConflict(appointment)) {
         failed++;
         errors.push("Conflitto con un altro evento esterno: " + appointment.appointment_type + " non è stato sovrascritto.");
         continue;
