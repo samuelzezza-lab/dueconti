@@ -35,9 +35,13 @@ export default function HomePage() {
       setSection("account");
       if (accountFlow === "recovery") setPasswordRecoveryRequested(true);
       params.delete("account");
-      const query = params.toString();
-      window.history.replaceState(null, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
     }
+    if (params.get("section") === "agenda") {
+      setSection("agenda");
+      params.delete("section");
+    }
+    const query = params.toString();
+    window.history.replaceState(null, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
   }, []);
   const fileRef = useRef<HTMLInputElement>(null);
   const practiceRef = useRef<HTMLInputElement>(null);
