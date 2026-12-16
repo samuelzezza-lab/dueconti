@@ -158,7 +158,7 @@ export default function HomePage() {
           </div>
         </div>}
 
-        {section === "agenda" && <MedoraAgenda organizationId={activeOrganizationId} onBack={() => navigateSection("home")} onOpenAccount={() => navigateSection("account")} />}
+        {section === "agenda" && <MedoraAgenda organizationId={activeOrganizationId} onBack={() => navigateSection("home")} onOpenAccount={() => navigateSection("account")} onOrganizationSelected={setActiveOrganizationId} />}
 
         {section === "account" && <div className="medora-content tool-content">
           <button className="back-link" onClick={() => navigateSection("home")}>← Torna all'inizio</button>
