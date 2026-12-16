@@ -1,94 +1,108 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 .medora-app{--blue:#4778ee;--ink:#202a3b;--muted:#7d8798;--line:#e9edf3;min-height:100vh;background:#f8f9fc;color:var(--ink);font-family:'DM Sans',sans-serif;display:flex}
 .medora-app *{box-sizing:border-box}
-.medora-sidebar{width:248px;flex:0 0 248px;min-height:100vh;background:#fff;border-right:1px solid var(--line);padding:27px 18px 20px;display:flex;flex-direction:column}
-.medora-brand{display:flex;align-items:center;gap:11px;padding:0 9px 48px;border:0;background:none;text-align:left;cursor:pointer}
-.medora-logo{width:37px;height:37px;border-radius:12px;background:linear-gradient(145deg,#79a0ff,#4778ee);color:#fff;font-size:29px;font-weight:400;line-height:1;display:grid;place-items:center;box-shadow:0 7px 17px #4778ee30}
+.medora-sidebar{width:252px;flex:0 0 252px;min-height:100vh;background:#fff;border-right:1px solid var(--line);padding:25px 17px 19px;display:flex;flex-direction:column}
+.medora-brand{display:flex;align-items:center;gap:11px;padding:0 9px 35px;border:0;background:none;text-align:left;cursor:pointer}
+.medora-logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#79a0ff,#4778ee);color:#fff;font-size:29px;font-weight:400;line-height:1;display:grid;place-items:center;box-shadow:0 7px 17px #4778ee30}
 .medora-brand-name{font:800 25px Manrope,sans-serif;letter-spacing:-1.3px;color:#24324a}
 .sidebar-label,.eyebrow-small{font-size:10px;font-weight:800;letter-spacing:1.35px;color:#a0a9b7}
-.sidebar-label{padding:0 11px 13px}
-.medora-nav{display:grid;gap:6px}
-.medora-nav button{height:46px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:#667286;display:flex;align-items:center;gap:13px;text-align:left;font:600 13px 'DM Sans',sans-serif;cursor:pointer;transition:background .15s,color .15s}
-.medora-nav button>span{width:21px;text-align:center;font-size:18px;color:#8794a8}
+.sidebar-label{padding:0 11px 12px}
+.medora-nav{display:grid;gap:5px}
+.medora-nav button{height:45px;padding:0 12px;border:0;border-radius:11px;background:transparent;color:#667286;display:flex;align-items:center;gap:12px;text-align:left;font:600 13px 'DM Sans',sans-serif;cursor:pointer;transition:background .15s,color .15s}
+.medora-nav button>span{width:22px;text-align:center;font-size:18px;color:#8794a8}
 .medora-nav button:hover,.medora-nav button.selected{background:#eef3ff;color:#3868d9}
 .medora-nav button.selected>span{color:#4778ee}
-.sidebar-bottom{margin-top:auto;padding:17px 12px;border-radius:14px;background:#f6f8fd;border:1px solid #edf0f6}
+.nav-separator{padding:17px 11px 5px;color:#aab3c0;font-size:9px;font-weight:800;letter-spacing:1.2px}
+.sidebar-bottom{margin-top:auto;padding:16px 12px;border-radius:14px;background:#f6f8fd;border:1px solid #edf0f6}
 .sidebar-help-icon{width:25px;height:25px;border:1px solid #dce5f6;border-radius:50%;display:grid;place-items:center;color:#6483c9;font-weight:700;font-size:12px}
-.sidebar-bottom p{margin:11px 0 0;color:#7c8798;font-size:11px;line-height:1.65}
+.sidebar-bottom p{margin:10px 0 0;color:#7c8798;font-size:11px;line-height:1.65}
 .medora-main{flex:1;min-width:0;display:flex;flex-direction:column}
-.medora-header{height:68px;padding:0 48px;border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:space-between}
+.medora-header{height:65px;padding:0 46px;border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:space-between}
 .header-breadcrumb{display:flex;align-items:center;gap:11px;color:#98a1af;font-size:12px}
-.header-breadcrumb i{font-style:normal;color:#d0d5de}
-.header-breadcrumb b{color:#354158;font-weight:600}
+.header-breadcrumb i{font-style:normal;color:#d0d5de}.header-breadcrumb b{color:#354158;font-weight:600}
 .header-status{display:flex;align-items:center;gap:8px;color:#7c8797;font-size:11px}
 .status-dot{width:7px;height:7px;border-radius:50%;background:#76c5a1}
-.medora-content{width:min(100%,1250px);margin:0 auto;padding:55px 54px 35px}
-.home-content{padding-top:68px}
-.hero-copy{max-width:760px}
+.medora-content{width:min(100%,1250px);margin:0 auto;padding:52px 50px 35px}
+.home-content{padding-top:62px}
+.hero-copy{max-width:790px}
 .eyebrow{display:flex;align-items:center;gap:9px;color:#7286b4;font-size:10px;font-weight:800;letter-spacing:1.5px}
 .eyebrow>span{width:7px;height:7px;border-radius:50%;background:#82a2f7}
-.hero-copy h1,.tool-intro h1{margin:19px 0 15px;font:800 clamp(38px,4.4vw,58px)/1.12 Manrope,sans-serif;letter-spacing:-2.3px;color:#202b40}
-.hero-copy>p,.tool-intro>p{max-width:620px;margin:0;color:#7b8799;font-size:15px;line-height:1.8}
-.tools-heading{margin:65px 0 20px;display:flex;align-items:end;justify-content:space-between;gap:15px}
+.hero-copy h1,.tool-intro h1{margin:18px 0 14px;font:800 clamp(36px,4vw,54px)/1.14 Manrope,sans-serif;letter-spacing:-2px;color:#202b40}
+.hero-copy>p,.tool-intro>p{max-width:680px;margin:0;color:#7b8799;font-size:15px;line-height:1.8}
+.tools-heading{margin:54px 0 19px;display:flex;align-items:end;justify-content:space-between;gap:15px}
 .tools-heading h2{margin:8px 0 0;font:700 22px Manrope,sans-serif;letter-spacing:-.7px;color:#26334a}
-.tools-count{padding:7px 11px;border:1px solid #e8ecf3;border-radius:20px;color:#98a2b1;font-size:10px}
-.medora-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
-.medora-tool-card{min-height:250px;padding:23px 22px 20px;border:1px solid #e8edf4;border-radius:18px;background:#fff;text-align:left;display:flex;flex-direction:column;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
-.medora-tool-card:hover{transform:translateY(-3px);border-color:#cbd8f7;box-shadow:0 16px 35px #263e6810}
+.medora-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.medora-tool-card{min-height:218px;padding:21px;border:1px solid #e8edf4;border-radius:17px;background:#fff;text-align:left;display:flex;flex-direction:column;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.medora-tool-card:hover{transform:translateY(-2px);border-color:#cbd8f7;box-shadow:0 14px 30px #263e680d}
 .tool-card-top{display:flex;align-items:center;justify-content:space-between}
-.tool-symbol{width:45px;height:45px;border-radius:14px;display:grid;place-items:center;font-size:21px}
-.symbol-0{background:#edf2ff;color:#4b78e8}.symbol-1{background:#eff7f3;color:#4c9a7b}.symbol-2{background:#f4efff;color:#8a6acb}
-.tool-number{font-size:10px;letter-spacing:1px;color:#b1bac7;font-weight:700}
-.tool-card-copy{margin-top:27px}
-.tool-card-copy h3{margin:0 0 9px;font:700 17px Manrope,sans-serif;letter-spacing:-.35px;color:#27344a}
-.tool-card-copy p{margin:0;color:#8490a1;font-size:12px;line-height:1.7;max-width:255px}
-.tool-open{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:20px;color:#4a72d5;font-size:11px;font-weight:700}
-.tool-open b{font-size:17px;font-weight:500}
-.medora-note{display:flex;align-items:center;gap:13px;margin-top:27px;padding:17px 19px;border-radius:14px;background:#f0f4fc}
-.medora-note>span{width:28px;height:28px;display:grid;place-items:center;border-radius:9px;background:#fff;color:#6b8ce0}
-.medora-note p{margin:0;color:#8993a3;font-size:11px;line-height:1.6}
+.tool-symbol{width:43px;height:43px;border-radius:13px;display:grid;place-items:center;font-size:21px}
+.symbol-blue{background:#edf2ff;color:#4b78e8}.symbol-green{background:#eff7f3;color:#4c9a7b}.symbol-purple{background:#f4efff;color:#8a6acb}
+.tool-arrow{font-size:17px;color:#b5bfce}
+.tool-card-copy{margin-top:22px}
+.tool-card-copy h3{margin:0 0 8px;font:700 16px Manrope,sans-serif;letter-spacing:-.3px;color:#27344a}
+.tool-card-copy p{margin:0;color:#8490a1;font-size:12px;line-height:1.7}
+.tool-open{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:17px;color:#4a72d5;font-size:12px;font-weight:700}
+.tool-open b{font-size:18px;font-weight:500}
+.home-bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:18px}
+.home-shortcut{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid #e8edf4;border-radius:14px;background:#fff;text-align:left;cursor:pointer}
+.shortcut-icon{width:38px;height:38px;flex:none;border-radius:11px;background:#eef3ff;color:#5a7ed8;display:grid;place-items:center;font-size:18px}
+.account-shortcut{background:#f5f0ff;color:#8a70c4}
+.home-shortcut>span:nth-child(2){flex:1;display:grid;gap:4px}
+.home-shortcut b{font-size:12px;color:#3b4960}
+.home-shortcut small{font-size:10px;color:#8a95a5}
+.home-shortcut strong{color:#6e89d2;font-size:17px}
+.medora-note{display:flex;align-items:center;gap:12px;margin-top:20px;padding:14px 17px;border-radius:13px;background:#f0f4fc}
+.medora-note>span{width:26px;height:26px;flex:none;display:grid;place-items:center;border-radius:50%;background:#fff;color:#6b8ce0;font-weight:700}
+.medora-note p{margin:0;color:#8993a3;font-size:10px;line-height:1.6}
 .medora-note b{color:#4b5870;font-weight:700}
-.tool-content{padding-top:35px;max-width:1120px}
+.tool-content{padding-top:32px;max-width:1100px}
 .back-link{padding:0;border:0;background:none;color:#7185b7;font:600 12px 'DM Sans',sans-serif;cursor:pointer}
-.tool-intro{margin:34px 0 28px}
-.tool-intro h1{margin:12px 0 9px;font-size:42px;letter-spacing:-1.7px}
+.tool-intro{margin:29px 0 24px}
+.tool-intro h1{margin:10px 0 8px;font-size:40px;letter-spacing:-1.5px}
 .tool-intro>p{font-size:14px}
-.work-panel{max-width:850px;padding:27px;border:1px solid #e8edf4;border-radius:18px;background:#fff;box-shadow:0 8px 25px #263e6805}
-.panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:23px}
-.panel-title h2{margin:0 0 5px;font:700 17px Manrope,sans-serif;color:#2c3950}
-.panel-title p{margin:0;color:#8a94a3;font-size:12px}
-.panel-icon{width:39px;height:39px;border-radius:12px;background:#f0f4ff;color:#6484dd;display:grid;place-items:center;font-size:19px}
+.work-panel{max-width:850px;padding:25px;border:1px solid #e8edf4;border-radius:17px;background:#fff;box-shadow:0 8px 25px #263e6805}
+.panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.panel-title h2{margin:0 0 5px;font:700 16px Manrope,sans-serif;color:#2c3950}
+.panel-title p{margin:0;color:#8a94a3;font-size:12px;line-height:1.6}
+.panel-icon{width:38px;height:38px;flex:none;border-radius:12px;background:#f0f4ff;color:#6484dd;display:grid;place-items:center;font-size:19px}
 .hidden-input{display:none}
-.upload-area{width:100%;min-height:205px;border:1.5px dashed #cbd6e8;border-radius:14px;background:#fafbfe;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;cursor:pointer;transition:border-color .15s,background .15s}
+.upload-area{width:100%;min-height:190px;border:1.5px dashed #cbd6e8;border-radius:13px;background:#fafbfe;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;cursor:pointer;transition:border-color .15s,background .15s}
 .upload-area:hover{border-color:#7898ee;background:#f7f9ff}
-.upload-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#edf2ff;color:#557ce6;font-size:24px}
-.upload-area b{font-size:13px;color:#39465c}
-.upload-area>span:not(.upload-icon){font-size:11px;color:#8994a4}
-.upload-area small{font-size:10px;color:#a3adba}
-.selected-file{display:flex;align-items:center;gap:13px;padding:15px;border:1px solid #e9edf4;border-radius:12px;background:#fbfcfe}
+.upload-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:#edf2ff;color:#557ce6;font-size:24px}
+.upload-area b{font-size:13px;color:#39465c}.upload-area>span:not(.upload-icon){font-size:11px;color:#8994a4}.upload-area small{font-size:10px;color:#a3adba}
+.selected-file{display:flex;align-items:center;gap:13px;padding:14px;border:1px solid #e9edf4;border-radius:12px;background:#fbfcfe}
 .file-type{width:39px;height:42px;flex:none;border-radius:9px;background:#edf2ff;color:#5478dc;display:grid;place-items:center;font-size:9px;font-weight:800}
-.selected-file>div{flex:1;min-width:0}
-.selected-file b{display:block;overflow-wrap:anywhere;color:#3c485c;font-size:12px}
-.selected-file small{display:block;margin-top:5px;color:#909aaa;font-size:10px}
+.selected-file>div{flex:1;min-width:0}.selected-file b{display:block;overflow-wrap:anywhere;color:#3c485c;font-size:12px}.selected-file small{display:block;margin-top:5px;color:#909aaa;font-size:10px}
 .selected-file button{width:30px;height:30px;border:0;border-radius:8px;background:#f3f5f8;color:#8993a2;font-size:20px;cursor:pointer}
-.privacy-note{margin:16px 0 0;color:#9aa3b0;font-size:10px;line-height:1.6}
-.translate-panel textarea{width:100%;min-height:165px;resize:vertical;padding:16px;border:1px solid #e5eaf1;border-radius:12px;background:#fcfdff;color:#344157;font:13px/1.7 'DM Sans',sans-serif;outline:none}
-.translate-panel textarea:focus{border-color:#9bb2f4;box-shadow:0 0 0 3px #edf2ff}
-.translate-panel textarea::placeholder{color:#adb5c1}
-.translate-controls{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-top:18px}
+.coming-note{margin-top:18px;padding:16px 17px;border-radius:12px;background:#f5f7fc}
+.coming-note b{font-size:12px;color:#4e5e77}.coming-note p{margin:6px 0 0;color:#8792a3;font-size:11px;line-height:1.7}
+.translate-panel textarea{width:100%;min-height:150px;resize:vertical;padding:15px;border:1px solid #e5eaf1;border-radius:12px;background:#fcfdff;color:#344157;font:13px/1.7 'DM Sans',sans-serif;outline:none}
+.translate-panel textarea:focus{border-color:#9bb2f4;box-shadow:0 0 0 3px #edf2ff}.translate-panel textarea::placeholder{color:#adb5c1}
+.translate-controls{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-top:17px}
 .translate-controls label{display:grid;gap:8px;color:#667286;font-size:11px;font-weight:700}
 .translate-controls select{min-width:190px;padding:11px 35px 11px 12px;border:1px solid #e5eaf1;border-radius:9px;background:#fff;color:#445168;font:12px 'DM Sans',sans-serif}
-.translate-controls .simple-language{display:flex;align-items:center;gap:8px;padding-bottom:10px;font-weight:500}
-.simple-language input{accent-color:#527be8}
-.translation-empty{display:flex;align-items:center;gap:14px;margin-top:22px;padding:17px;border-radius:12px;background:#f7f8fc}
-.translation-empty>span{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;background:#fff;color:#8b76c5;font-size:17px}
-.translation-empty b{font-size:11px;color:#59667b}
-.translation-empty p{margin:5px 0 0;color:#929baa;font-size:10px;line-height:1.6}
-.qr-footnote{display:grid;gap:5px;margin-top:19px;padding-top:17px;border-top:1px solid #edf0f4}
-.qr-footnote b{font-size:11px;color:#56647a}
-.qr-footnote span{font-size:10px;color:#9aa3b0;line-height:1.5}
-.medora-footer{margin-top:auto;padding:20px 54px;border-top:1px solid #eceff4;color:#8b96a5;font-size:10px}
+.translate-controls .simple-language{display:flex;align-items:center;gap:8px;padding-bottom:10px;font-weight:500}.simple-language input{accent-color:#527be8}
+.agenda-panel{max-width:790px}.agenda-options{display:grid;gap:10px}
+.agenda-option{width:100%;display:flex;align-items:center;gap:13px;padding:14px;border:1px solid #e8edf4;border-radius:12px;background:#fff;text-align:left;cursor:pointer;transition:border-color .15s,background .15s}
+.agenda-option:hover,.agenda-option.chosen{border-color:#9bb3f4;background:#f8faff}
+.agenda-provider{width:40px;height:40px;flex:none;border-radius:11px;display:grid;place-items:center;background:#f1f4fa;color:#4d6fb8;font-size:17px;font-weight:800}
+.provider-google{background:#f4f6fb;color:#4285f4}.provider-outlook{background:#edf5ff;color:#2673c8}.provider-other{background:#f3f0ff;color:#8066bf}
+.agenda-option>span:nth-child(2){flex:1;display:grid;gap:4px}.agenda-option b{font-size:12px;color:#3b4960}.agenda-option small{font-size:10px;color:#8994a4}.option-arrow{color:#6e89d2;font-size:17px}
+.agenda-explain{margin-top:16px;padding:16px;border-radius:12px;background:#f2f6ff;border:1px solid #e4ebff}
+.agenda-explain>b{font-size:12px;color:#405780}.agenda-explain p{margin:7px 0;color:#687995;font-size:11px;line-height:1.7}.agenda-explain>span{font-size:10px;font-weight:700;color:#9a7a3d}
+.privacy-strip{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px;background:#f7f8fb;border-radius:11px}.privacy-strip>span{font-size:16px}.privacy-strip p{margin:0;color:#8792a3;font-size:10px;line-height:1.6}.privacy-strip b{color:#526078}
+.agenda-next{max-width:790px;margin-top:14px;padding:15px 3px}.agenda-next b{font-size:12px;color:#4a5870}.agenda-next p{margin:5px 0;color:#8b96a5;font-size:11px;line-height:1.6}
+.account-grid{max-width:850px;display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.account-card{min-height:165px;padding:19px;border:1px solid #e8edf4;border-radius:14px;background:#fff}
+.account-card-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;background:#f0f4ff;color:#6886dc;font-size:18px}
+.account-card h2{margin:14px 0 6px;font:700 14px Manrope,sans-serif;color:#35435a}
+.account-card p{margin:0;color:#8b96a5;font-size:11px;line-height:1.6}
+.account-status{display:inline-block;margin-top:12px;padding:5px 8px;border-radius:20px;background:#f5f6f8;color:#929ba8;font-size:9px;font-weight:700}
+.account-link{margin-top:10px;padding:0;border:0;background:none;color:#5579d4;font:700 10px 'DM Sans',sans-serif;cursor:pointer}
+.account-preview-note{max-width:850px;margin-top:17px;padding:17px;border-radius:12px;background:#f2f6ff}
+.account-preview-note b{font-size:12px;color:#4a5d7d}.account-preview-note p{margin:6px 0 0;color:#7e8ba2;font-size:11px;line-height:1.7}
+.medora-footer{margin-top:auto;padding:19px 50px;border-top:1px solid #eceff4;color:#8b96a5;font-size:10px}
 .medora-footer span{margin-left:10px;color:#b0b8c3}
-@media(max-width:1000px){.medora-sidebar{width:220px;flex-basis:220px}.medora-content{padding-left:34px;padding-right:34px}.medora-header{padding:0 34px}.medora-tools{gap:12px}.medora-tool-card{padding:20px 17px}}
-@media(max-width:720px){.medora-app{display:block}.medora-sidebar{width:100%;min-height:0;padding:13px 15px 10px;border-right:0;border-bottom:1px solid var(--line)}.medora-brand{padding:0 4px 13px}.medora-logo{width:32px;height:32px;font-size:25px}.medora-brand-name{font-size:22px}.sidebar-label,.sidebar-bottom{display:none}.medora-nav{display:flex;gap:5px;overflow-x:auto;padding-bottom:2px}.medora-nav button{height:38px;flex:0 0 auto;padding:0 10px;font-size:10px;gap:7px;white-space:nowrap}.medora-nav button>span{font-size:14px;width:auto}.medora-header{height:49px;padding:0 18px}.header-status{font-size:9px}.header-breadcrumb{font-size:10px}.medora-content,.home-content{padding:38px 19px 27px}.hero-copy h1{font-size:39px;letter-spacing:-1.6px}.hero-copy>p{font-size:13px;line-height:1.7}.tools-heading{margin:43px 0 17px}.tools-heading h2{font-size:19px}.tools-count{font-size:9px}.medora-tools{grid-template-columns:1fr;gap:10px}.medora-tool-card{min-height:0;padding:17px;border-radius:15px}.tool-card-top{align-items:center}.tool-symbol{width:39px;height:39px}.tool-card-copy{margin-top:15px}.tool-card-copy h3{font-size:15px}.tool-card-copy p{font-size:11px;max-width:none}.tool-open{padding-top:13px}.medora-note{margin-top:18px}.tool-content{padding-top:25px}.tool-intro{margin:27px 0 21px}.tool-intro h1{font-size:34px}.tool-intro>p{font-size:12px}.work-panel{padding:18px;border-radius:15px}.panel-title h2{font-size:15px}.upload-area{min-height:180px;padding:14px}.upload-area>span:not(.upload-icon){max-width:240px;text-align:center;line-height:1.5}.translate-controls{align-items:stretch;flex-direction:column}.translate-controls select{width:100%}.translate-controls .simple-language{padding:0}.translation-empty{align-items:flex-start}.medora-footer{padding:17px 19px}.medora-footer span{display:block;margin:4px 0 0}}
+@media(max-width:1000px){.medora-sidebar{width:225px;flex-basis:225px}.medora-content{padding-left:32px;padding-right:32px}.medora-header{padding:0 32px}.medora-tool-card{padding:18px}}
+@media(max-width:720px){.medora-app{display:block}.medora-sidebar{width:100%;min-height:0;padding:12px 13px 9px;border-right:0;border-bottom:1px solid var(--line)}.medora-brand{padding:0 4px 11px}.medora-logo{width:32px;height:32px;font-size:25px}.medora-brand-name{font-size:22px}.sidebar-label,.sidebar-bottom,.nav-separator{display:none}.medora-nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}.medora-nav button{height:38px;flex:0 0 auto;padding:0 9px;font-size:10px;gap:6px;white-space:nowrap}.medora-nav button>span{font-size:14px;width:auto}.medora-header{height:47px;padding:0 16px}.header-status{font-size:9px}.header-breadcrumb{font-size:10px}.medora-content,.home-content{padding:34px 17px 25px}.hero-copy h1{font-size:36px;letter-spacing:-1.5px}.hero-copy>p{font-size:13px;line-height:1.7}.tools-heading{margin:39px 0 15px}.tools-heading h2{font-size:19px}.medora-tools{grid-template-columns:1fr;gap:9px}.medora-tool-card{min-height:0;padding:16px;border-radius:14px}.tool-symbol{width:38px;height:38px}.tool-card-copy{margin-top:13px}.tool-card-copy h3{font-size:15px}.tool-card-copy p{font-size:11px}.tool-open{padding-top:12px}.home-bottom-grid{grid-template-columns:1fr;gap:9px;margin-top:12px}.home-shortcut{padding:13px}.medora-note{margin-top:14px}.tool-content{padding-top:24px}.tool-intro{margin:25px 0 19px}.tool-intro h1{font-size:33px}.tool-intro>p{font-size:12px}.work-panel{padding:17px;border-radius:14px}.panel-title h2{font-size:14px}.upload-area{min-height:175px;padding:13px}.upload-area>span:not(.upload-icon){max-width:250px;text-align:center;line-height:1.5}.translate-controls{align-items:stretch;flex-direction:column}.translate-controls select{width:100%}.translate-controls .simple-language{padding:0}.account-grid{grid-template-columns:1fr;gap:9px}.account-card{min-height:0;padding:16px}.account-card h2{margin-top:10px}.medora-footer{padding:16px 17px}.medora-footer span{display:block;margin:4px 0 0}}
 @media(prefers-reduced-motion:reduce){.medora-app *{transition:none!important;scroll-behavior:auto!important}}
