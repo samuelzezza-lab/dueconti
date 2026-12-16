@@ -128,9 +128,11 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   }, []);
 
   useEffect(() => {
+    setFiles([]);
     setUploadedDocuments([]);
     setExtractedText("");
     setExtractionStatus("");
+    setUploadStatus("");
   }, [organizationId]);
 
   const photoInputRef = useRef<HTMLInputElement>(null);
