@@ -108,7 +108,7 @@ export default function HomePage() {
           <div className="medora-tools">{tools.map((tool) => <button className="medora-tool-card" key={tool.id} onClick={() => navigateSection(tool.id)}><div className="tool-card-top"><span className={"tool-symbol symbol-" + tool.color}>{tool.icon}</span><span className="tool-arrow">↗</span></div><div className="tool-card-copy"><h3>{tool.title}</h3><p>{tool.description}</p></div><span className="tool-open">Apri <b>→</b></span></button>)}</div>
           <div className="home-bottom-grid">
             <button className="home-shortcut" onClick={() => navigateSection("agenda")}><span className="shortcut-icon">▦</span><span><b>Apri la tua agenda</b><small>Consulta e organizza gli appuntamenti in un unico calendario.</small></span><strong>→</strong></button>
-            <button className="home-shortcut" onClick={() => navigateSection("account")}><span className="shortcut-icon account-shortcut">○</span><span><b>La tua area personale</b><small>Gestisci profilo, collaboratori e collegamenti.</small></span><strong>→</strong></button>
+            <button className="home-shortcut" onClick={() => navigateSection("account")}><span className="shortcut-icon account-shortcut">○</span><span><b>La tua area personale</b><small>Accedi al tuo profilo e gestisci lo spazio dello studio.</small></span><strong>→</strong></button>
           </div>
           <div className="medora-note"><span>i</span><p><b>Account e agenda</b><br />Puoi creare un account e salvare appuntamenti generici nello spazio del tuo studio. Documenti AI, controllo pratiche, traduzione automatica e collegamenti ai calendari esterni sono ancora in preparazione. Non inserire dati reali di pazienti.</p></div>
         </div>}
