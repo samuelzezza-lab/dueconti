@@ -218,8 +218,10 @@ export default function MedoraAgenda({
     const anchor = window.document.createElement("a");
     anchor.href = url;
     anchor.download = "agenda-sanita360.ics";
+    window.document.body.appendChild(anchor);
     anchor.click();
-    URL.revokeObjectURL(url);
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   const visibleAppointments = appointments.filter((item) =>
