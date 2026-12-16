@@ -1,33 +1,49 @@
-# Medora — stato reale delle integrazioni
+# Sanità360 — stato reale delle integrazioni
 
-Aggiornato: 16 dicembre 2026. Agenda demo aggiunta nel commit `7505408`.
+Aggiornato: 16 dicembre 2026.
 
-| Area | Presente nel repository | Attiva in produzione |
+## Stato verificato
+
+| Area | Stato nel codice e nei database | Limite ancora presente |
 |---|---|---|
-| Ruoli e autorizzazioni applicative | Funzioni pure fail-closed, matrice ruoli e test negativi | No: manca identity provider/sessione verificata e enforcement nelle API |
-| Contratti API | Schemi Zod per agenda, upload, QR e traduzione | No: nessun endpoint Medora collegato |
-| Token QR e consegna monouso | Token 256-bit, hash, claim atomico SQL monouso, versioni linguistiche immutabili, scadenza massima 30 minuti e revoca sessione; test PostgreSQL RLS/replay | No: manca database, resolver HTTP, cookie sessione, polling medico, rate limit e test concorrenza end-to-end |
-| Evidenze documentali | Schema che impone pagina, astensione e revisione umana | No: nessun OCR/AI provider o pipeline file |
-| Agenda — interfaccia dimostrativa | Prototipo interattivo: crea/elimina appuntamenti temporanei, controllo sovrapposizioni, vista giorno/settimana, navigazione date ed esportazione .ics; nessuna persistenza | No: manca autenticazione, API, database e permessi; i dati si perdono al refresh |
-| Adattatori agenda | Interfaccia e registro vuoto | No: Google, Outlook, GipoNext e AlfaDocs non collegati |
-| Database Studio | Schema + migrazioni SQL draft (RLS per ruolo, ultimo owner) | No: database non provisionato e migrazioni non applicate |
-| Ultimo proprietario | Migrazione SQL draft | No: da testare e applicare dopo revisione |
-| Storage e pre-validazione file | Helper per magic bytes, confronto MIME e verifica struttura Office dai metadati di parser isolato; test unitari | No: helper non collegato; bucket privato, parser isolato, malware scan, limiti anti-zip-bomb e retention mancanti |
-| AI | Nessun provider configurato | No: DPA, regione, retention e test mancanti |
-| Deploy Cloudflare | Build OpenNext verificata in CI; workflow di deploy presente | No: il workflow salta il deploy se le credenziali Cloudflare non sono configurate; nessun deploy live verificato |
+| Account studio | Registrazione/accesso email-password via Supabase Auth; creazione studio; ruolo proprietario; elenco studi | Verificare redirect email, conferma account, recupero password e disponibilità del provider Auth sul dominio live |
+| Agenda | Salvataggio persistente; vista giorno/settimana; annullamento; tipi generici; controllo sovrapposizioni per responsabile; audit | Nessun nome, recapito o dato clinico; inviti collaboratori e sincronizzazione Google/Outlook/GipoNext/AlfaDocs non attivi |
+| Isolamento studi | Membership attive verificate dentro RPC SQL; funzioni con SECURITY DEFINER e auth.uid(); privilegi ristretti; RLS come difesa aggiuntiva | Servono test indipendenti di sicurezza e verifica dei ruoli multi-utente prima dell'uso professionale |
+| Database | Schema medora presente in eivmktaoxyynjhhwmeri e cetoufgylarhsvjbmbxb; migrazioni account/agenda e QR applicate; tabelle applicative senza dati di prova permanenti | Configurazione e monitoraggio di backup/ripristino, retention e gestione account da completare |
+| QR paziente | Token casuale monouso, hash, scadenza, revoca, lingua scelta dal medico, presa visione e dichiarazione del destinatario; endpoint di claim/read e pagina paziente raggiungibile | La creazione richiede un documento con scansione clean e una versione tradotta approvata. Upload, scansione, approvazione e consegna end-to-end non sono ancora disponibili nell'interfaccia |
+| Documenti | Endpoint server con controllo sessione, appartenenza allo studio, limite dimensione e verifica magic bytes | Upload disattivato; manca antivirus isolato, parser/OCR, recupero file, cancellazione e retention verificata |
+| Controllo pratiche | Schermata e logica di presentazione nel client | Nessun controllo documentale automatico operativo; niente esiti simulati o dichiarati reali |
+| Traduttore sanitario | Selezione lingua e flusso di revisione umana nel client; gateway AI con controlli e timeout | Nessun provider AI configurato; non inviare documenti reali; traduzione non attiva |
+| Agenda esterna | Struttura per adapter presente | Nessuna integrazione OAuth/API attiva |
+| AI e dati sanitari | Policy di astensione e revisione umana definite | DPA, regione, retention del provider, trasferimenti, valutazione MDR e approvazione privacy/legale da completare |
+| ASL/ospedali | Documentazione di readiness e controlli tecnici in repository | Nessuna qualifica ACN, certificazione, gara, approvazione ASL o autorizzazione all'uso clinico dichiarata |
+| Pubblicazione | Build Next.js/OpenNext verificata nella CI sui commit che hanno superato i job | La pubblicazione Cloudflare del commit corrente va confermata con build Ready e smoke test live; non basta il push GitHub |
 
-## Regole di rilascio
-- Non inserire dati sanitari reali nella demo.
-- Non attivare upload, AI, QR o agenda finché autenticazione, autorizzazioni, isolamento tenant, storage, logging e cancellazione non sono implementati e verificati.
-- Un adapter presente nel codice non equivale a un'integrazione attiva.
-- Le migrazioni sono bozze e non devono essere applicate al database legacy.
+## Funzioni database aggiunte
 
+- medora.list_my_studios(): restituisce soltanto gli studi con membership attiva dell'utente autenticato.
+- medora.bootstrap_my_studio(text): crea in modo atomico il primo studio e assegna il ruolo owner; non crea un secondo studio se l'account ha già inviti o membership.
+- medora.list_my_appointments(uuid,timestamptz,timestamptz): lettura limitata allo studio verificato e a intervalli massimi di 90 giorni.
+- medora.create_my_appointment(...): crea appuntamenti generici, controlla il responsabile e blocca sovrapposizioni concorrenti.
+- medora.cancel_my_appointment(uuid,uuid): annulla senza cancellare la traccia storica.
+- Le funzioni sono eseguibili da authenticated, non da anon; gli utenti non hanno accesso diretto alle tabelle dell'agenda.
 
-## Aggiornamento — request context e account studio
+## Ambienti Supabase
 
-Aggiunti:
-- `src/server/medora/request-context.ts`: risoluzione del contesto da identità verificata e membership recuperate server-side; selezione automatica solo quando esiste un unico studio attivo; selezione esplicita e verifica per account multi-studio; comportamento fail-closed.
-- `tests/medora-request-context.test.ts`: test per identità assente, studio non associato, account multi-studio, membership sospesa e permesso negato.
-- `infra/medora/studio/ACCOUNT-AND-TENANT-CONTEXT.md`: contratto per ruoli, account e isolamento tenant.
+- eivmktaoxyynjhhwmeri: ambiente principale collegato al client pubblico.
+- cetoufgylarhsvjbmbxb: secondo ambiente separato per verifiche.
+- Entrambi in regione eu-west-1.
+- Le tabelle Sanità360 sono vuote; le prove SQL di creazione/annullamento sono state eseguite dentro transazioni concluse con ROLLBACK.
+- La chiave sb_publishable presente nel client è una chiave pubblica, non una chiave amministrativa. La chiave service_role non deve mai essere inserita nel browser o nel repository.
 
-**Limite attuale:** il modulo è un componente applicativo testabile, non autentica autonomamente una persona. Non esiste ancora un identity provider collegato né un MembershipReader collegato al database Medora. Le Route Handler non sono ancora protette da questo resolver e nessun dato è stato scritto in un database. Non dichiarare attiva l'area personale o la separazione tenant in produzione.
+## Bloccanti prima di dati sanitari reali
+
+1. Verificare sul dominio definitivo registrazione, conferma email, login, recupero password e redirect URL Supabase Auth.
+2. Completare inviti, ruoli e gestione collaboratori con test di isolamento multi-studio.
+3. Attivare upload solo dopo antivirus, parser isolato, scansione, retention e cancellazione.
+4. Attivare AI/traduzione solo dopo verifica contrattuale e tecnica del fornitore, DPA, localizzazione, conservazione e trasferimenti.
+5. Completare QR end-to-end con documento scansionato, traduzione approvata, informativa dell'ente e revoca testata.
+6. Completare backup, ripristino, audit, gestione incidenti, cancellazione account e test indipendenti.
+7. Ottenere le valutazioni e approvazioni necessarie per il contesto specifico; la piattaforma non è dichiarata pronta per ASL/ospedali.
+
+**Regola:** non inserire dati reali di pazienti finché tutti i controlli pertinenti non sono completati e approvati dal titolare e dai suoi referenti privacy/sicurezza.
