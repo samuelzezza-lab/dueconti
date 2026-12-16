@@ -146,9 +146,9 @@ export default function HomePage() {
                 <div><h3 id="qr-delivery-title">Condividi con un QR sicuro</h3><p>Il paziente apre il messaggio dal proprio telefono. Non deve installare un'app.</p></div>
               </div>
               <ol className="qr-delivery-steps">
-                <li><b>Il medico prepara il messaggio</b><span>Sceglie la lingua del paziente, controlla il testo e lo approva prima di creare il QR.</span></li>
-                <li><b>Il paziente inquadra il codice</b><span>Con la fotocamera apre il messaggio già pronto nella lingua scelta dal medico. Non deve selezionare la lingua.</span></li>
-                <li><b>Conferma e salva il messaggio</b><span>Tocca “Ho ricevuto il messaggio”. Il QR si disattiva e scompare dallo schermo dello studio. Il paziente può leggere il testo e scaricarne una copia sul telefono.</span></li>
+                <li><b>Il medico prepara il messaggio</b><span>Controlla e approva il testo prima di creare il QR. Il paziente sceglie la propria lingua quando apre il codice.</span></li>
+                <li><b>Il paziente inquadra il codice</b><span>Con la fotocamera apre la pagina e seleziona la propria lingua prima di leggere il messaggio.</span></li>
+                <li><b>Il codice si disattiva</b><span>Dopo il primo accesso valido non può essere riutilizzato. Il messaggio resta disponibile per massimo 30 minuti e lo studio può interrompere l’accesso prima.</span></li>
               </ol>
               <p className="qr-delivery-privacy">Il QR contiene solo un codice casuale: non mostra nome, codice fiscale o diagnosi del paziente. Il messaggio non resta online per sempre: il paziente può salvarne una copia sul proprio dispositivo.</p>
               <p className="qr-delivery-demo">La generazione del QR e la pagina paziente saranno attivate dopo il collegamento del backend sicuro. In questa demo non viene creato alcun QR reale.</p>
