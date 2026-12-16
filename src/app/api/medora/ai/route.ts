@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
   const anonKey = process.env.MEDORA_SUPABASE_ANON_KEY;
   const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !anonKey || !serviceKey) {
-    return NextResponse.json({ error: "Account Medora non ancora configurato." }, { status: 503, headers: noStore });
+    return NextResponse.json({ error: "Account Sanità360 non ancora configurato." }, { status: 503, headers: noStore });
   }
 
   let body: unknown;
