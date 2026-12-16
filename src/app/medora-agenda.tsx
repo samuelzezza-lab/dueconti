@@ -48,7 +48,8 @@ function readableStatus(value: Appointment["status"]) {
   return "Programmato";
 }
 function friendlyError(message: string) {
-  if (/Fascia oraria già occupata/i.test(message)) return "A quest'ora c'è già un appuntamento. Scegli un altro orario.";
+  if (/Fascia oraria già occupata/i.test(message)) return "A quest'ora c'è già un appuntamento per questo professionista. Scegli un altro orario.";
+  if (/orario futuro|Dati appuntamento non validi/i.test(message)) return "Scegli una data e un orario futuri e una durata valida.";
   if (/permessi|Studio non accessibile/i.test(message)) return "Non hai i permessi per modificare l'agenda di questo studio.";
   if (/JWT|auth|accesso/i.test(message)) return "La sessione è scaduta. Accedi di nuovo dall'Area personale.";
   return "Non è stato possibile completare l'operazione. Riprova.";
@@ -220,7 +221,7 @@ export default function MedoraAgenda({
                 </select>
               </label>
               <div className="agenda-field-row">
-                <label className="agenda-field">Giorno<input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
+                <label className="agenda-field">Giorno<input type="date" min={today} value={date} onChange={(event) => setDate(event.target.value)} /></label>
                 <label className="agenda-field">Ora<input type="time" value={time} onChange={(event) => setTime(event.target.value)} /></label>
               </div>
               <label className="agenda-field">Durata
