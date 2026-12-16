@@ -13,7 +13,7 @@ Questa scheda confronta le opzioni tecniche, non costituisce parere legale e non
 - Per il Gemini platform su Google Cloud, i prompt possono essere registrati per abuse monitoring fino a 90 giorni quando necessari a investigare possibili violazioni; alcune famiglie/feature Advanced AI hanno regole differenti e fino a 30 giorni di prompt/risposte.
 - La presenza di un'opzione di logging disattivabile non equivale a zero data retention e non risolve da sola localizzazione, accessi di supporto, trasferimenti o obblighi contrattuali.
 
-**Decisione:** nessun uso Gemini è approvato per Sanità360. Prima occorre un parere sulla destinazione d'uso e sulla clausola che vieta la pratica clinica/consigli medici; solo eventuali funzioni strettamente amministrative e non cliniche potranno essere valutate, con Paid Services, DPA e controlli tecnici/contrattuali.
+**Decisione:** Gemini API diretta non è approvata per funzioni cliniche. Per Vertex AI su Google Cloud, le Service Specific Terms chiariscono che scheduling e altre attività amministrative non cliniche non sono ristrette, mentre gli usi clinici restano vietati. Quindi un modulo esclusivamente amministrativo può essere valutato con Vertex AI; non usare Gemini per interpretare referti, formulare indicazioni cliniche, suggerire diagnosi/terapie o produrre consigli medici. Per la traduzione di comunicazioni cliniche serve una valutazione scritta specifica: non assumere che sia automaticamente un'attività amministrativa.
 
 ## 2. Vertex AI / Gemini platform su Google Cloud
 
@@ -30,7 +30,7 @@ Condizioni tecniche da verificare prima di un test con dati reali:
 
 Google pubblica una lista di servizi inclusi nel proprio BAA HIPAA, fra cui Generative AI on Agent Platform. Il BAA riguarda il quadro statunitense HIPAA: non sostituisce il DPA GDPR, la valutazione del trasferimento, la DPIA, i requisiti italiani o la valutazione MDR/AI Act. Anche le condizioni Google Cloud per i servizi generativi contengono una restrizione contro l'uso nella pratica clinica, per consigli medici o in modalità che richiedono approvazione regolatoria.
 
-**Decisione:** Vertex AI con endpoint UE resta un candidato da valutare, non un provider già approvato. La copertura regionale va verificata per il singolo modello, perché non tutti i modelli supportano tutti gli endpoint.
+**Decisione:** Vertex AI con endpoint UE resta un candidato per attività esclusivamente amministrative, non un provider già approvato. Le condizioni GCP escludono gli usi clinici ma chiariscono che ricerca non clinica, scheduling e altre attività amministrative non sono ristrette. La copertura regionale va verificata per il singolo modello, perché non tutti i modelli supportano tutti gli endpoint.
 
 ## 3. Alternativa più adatta: OCR e traduzione non generativi
 
@@ -65,9 +65,10 @@ Questi servizi non devono interpretare clinicamente i documenti. Il traduttore d
 
 - Demo e test: usare esclusivamente documenti inventati, senza dati personali o sanitari.
 - Produzione: nessuna chiamata AI a Google è attiva.
+- Gemini/Vertex AI: valutabile soltanto per funzioni non cliniche e amministrative. Le funzioni che toccano contenuto clinico o comunicazioni mediche richiedono una valutazione legale scritta e non devono essere abilitate sulla sola base della clausola amministrativa.
 - Prima dell'attivazione: ottenere il contratto/DPA, verificare modello e regione, retention e logging, sub-responsabili, trasferimenti, cancellazione e accessi; completare DPIA e valutazione del rischio.
 - Il professionista deve sempre poter rivedere e approvare l'output. Nessuna traduzione o sintesi deve essere inviata al paziente automaticamente.
-- Non inviare dati a Google AI Studio, Gemini API o Vertex AI finché il titolare non ha approvato il fornitore e il flusso.
+- Non inviare dati reali a Google AI Studio, Gemini API o Vertex AI finché il titolare non ha approvato il fornitore e il flusso. Non usare mai Gemini per diagnosi, terapia, triage, interpretazione clinica o consigli medici.
 
 ## 5. Fonti ufficiali verificate
 
