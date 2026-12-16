@@ -76,7 +76,7 @@ async function upsertExternalEvent(provider: CalendarProvider, calendarId: strin
       if (!data.id) throw new Error("Google Calendar non ha restituito l'identificativo dell'evento.");
       return data.id;
     }
-    if (created.status === 409) return "s360" + appointment.id.replace(/-/g, "");
+    if (created.status === 409) return "s360" + externalEventKey(appointment.id).slice(0, 40);
     throw new Error("Google Calendar non ha salvato un appuntamento.");
   }
 
