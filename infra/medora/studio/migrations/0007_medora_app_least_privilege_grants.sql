@@ -36,6 +36,7 @@ GRANT USAGE ON SCHEMA medora TO medora_app;
 -- browser. Do not grant anon/authenticated access to the internal schema.
 GRANT USAGE ON SCHEMA medora TO service_role;
 GRANT SELECT ON medora.memberships TO service_role;
+GRANT SELECT, INSERT, DELETE ON medora.documents TO service_role;
 GRANT EXECUTE ON FUNCTION medora.is_org_member(uuid) TO service_role;
 GRANT EXECUTE ON FUNCTION medora.has_org_role(uuid, text[]) TO service_role;
 GRANT EXECUTE ON FUNCTION medora.claim_patient_qr(text, text, text) TO service_role;
