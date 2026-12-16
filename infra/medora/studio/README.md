@@ -65,6 +65,10 @@ Le route server-side per QR, documenti e collegamenti calendario richiedono secr
 - MEDORA_AV_SCANNER_URL=https://<hostname-privato>/scan
 - MEDORA_AV_SCANNER_TOKEN (segreto casuale di almeno 32 caratteri)
 - MEDORA_AV_SCANNER_ALLOWED_HOSTS (hostname esatto del servizio)
+- MEDORA_DOCUMENT_OCR_ENABLED=true (solo dopo test del servizio OCR e approvazione privacy)
+- MEDORA_OCR_URL=https://<hostname-raggiungibile-dal-worker>/extract
+- MEDORA_OCR_TOKEN (segreto casuale di almeno 32 caratteri)
+- MEDORA_OCR_ALLOWED_HOSTS (hostname esatto del servizio OCR)
 - MEDORA_CALENDAR_TOKEN_ENCRYPTION_KEY (32 byte casuali codificati Base64)
 - GOOGLE_CALENDAR_CLIENT_ID e GOOGLE_CALENDAR_CLIENT_SECRET
 - GOOGLE_CALENDAR_REDIRECT_URI (callback Sanità360 con query provider=google)
@@ -90,7 +94,9 @@ Non inviare chiavi o password in chat, non inserirle nel browser e non committar
 - L'endpoint upload richiede sia MEDORA_DOCUMENT_UPLOAD_ENABLED=true sia un servizio ClamAV HTTPS allowlistato. Se il servizio manca, non risponde, usa firme più vecchie di 48 ore, restituisce un checksum diverso o segnala un file infetto, il file non viene archiviato.
 - È presente un container ClamAV separato in infra/medora/scanner: il file entra prima nel bucket privato sanita360-document-quarantine; il servizio verifica checksum, scansiona in un file temporaneo con permessi 0600, elimina il temporaneo e limita a due le scansioni concorrenti. Solo dopo esito clean viene spostato logicamente nel bucket documentale privato e rimosso dalla quarantena. Nessun esito clean in caso di errore. Il container non è ancora distribuito né collegato a Cloudflare.
 - Il documento viene registrato prima come pending e passa a clean solo dopo scansione positiva e scrittura del relativo audit event. Il QR interroga esclusivamente documenti clean.
-- Il bucket privato esiste; retention, cancellazione verificata, parser/OCR isolato, backup e ripristino restano da completare.
+- È presente un container OCR isolato in infra/medora/ocr: Poppler estrae il testo digitale dai PDF, Tesseract OCR elabora pagine scansionate e immagini, RTF/TXT sono estratti senza AI. Massimo 5 pagine PDF, 15 MB e 28.000 caratteri; un job contemporaneo; file temporanei eliminati; output con riferimenti di pagina e revisione umana obbligatoria. Il servizio non è ancora distribuito/configurato.
+- L'endpoint di estrazione richiede un documento con scan_status=clean, verifica nuovamente checksum e dimensione, autorizza solo membri con documents:read e registra nell'audit solo motore/versione, checksum, pagine e numero di caratteri. Il testo non viene conservato dal servizio OCR e viene restituito al professionista per revisione.
+- Il bucket privato esiste; retention, cancellazione verificata, backup e ripristino restano da completare.
 - Le route AI sono presenti ma non costituiscono un servizio attivo finché non vengono configurate e approvate le credenziali e il runtime AI.
 - Il codice QR dispone di endpoint autenticati per elenco dei documenti idonei, creazione, revoca, claim atomico, cookie paziente e lettura con checksum; esistono la pagina paziente e l'interfaccia professionista. La creazione resta bloccata in pratica finché non esistono documenti con scansione clean e versioni approvate.
 - La pagina paziente fallisce chiuso se l'informativa del titolare non è configurata. La verifica di presenza e lunghezza dei campi non sostituisce la revisione legale/DPO.
