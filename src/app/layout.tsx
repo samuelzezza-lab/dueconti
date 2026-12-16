@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://prezzospesa.it"),
-  title: "Medora — Strumenti intelligenti per lo studio sanitario",
-  description: "Medora riunisce strumenti AI per documenti sanitari, controllo pratiche e comunicazione con i pazienti.",
-  robots: { index: true, follow: true },
+  title: "Medora — Assistente digitale per studi medici e fisioterapici",
+  description: "Medora è un progetto in sviluppo per semplificare documenti, pratiche, traduzioni e agenda negli studi sanitari.",
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
