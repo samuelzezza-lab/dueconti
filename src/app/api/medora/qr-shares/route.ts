@@ -1,0 +1,75 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { randomUUID } from "node:crypto";
+import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
+import { createQrToken, hashQrToken } from "@/server/medora/qr-token";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const noStore = { "Cache-Control": "no-store, max-age=0", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" };
+const languages = new Set(["it","en","fr","es","de","pt","ro","sq","ar","zh","ru","uk","pl","bn","hi","ur","pa","tr","nl","el","sr","hr","bg","hu","cs","sk","sv","ja","tl","fa"]);
+
+function fail(message: string, status: number) {
+  return NextResponse.json({ error: message }, { status, headers: noStore });
+}
+
+export async function POST(request: NextRequest) {
+  const token = (request.headers.get("authorization") ?? "").replace(/^Bearer /, "").trim();
+  if (!token || token.length > 8192) return fail("Accesso richiesto.", 401);
+
+  let body: unknown;
+  try { body = await request.json(); } catch { return fail("Richiesta non valida.", 400); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return fail("Richiesta non valida.", 400);
+  const input = body as Record<string, unknown>;
+  if (typeof input.organizationId !== "string" || typeof input.documentId !== "string" ||
+      !/^[0-9a-f-]{36}$/i.test(input.organizationId) || !/^[0-9a-f-]{36}$/i.test(input.documentId)) {
+    return fail("Seleziona un documento valido.", 400);
+  }
+
+  const url = process.env.MEDORA_SUPABASE_URL;
+  const anonKey = process.env.MEDORA_SUPABASE_ANON_KEY;
+  const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !anonKey || !serviceKey) return fail("Account Sanità360 non configurato.", 503);
+
+  try {
+    const userClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: userData, error: userError } = await userClient.auth.getUser(token);
+    if (userError || !userData.user) return fail("Sessione non valida.", 401);
+
+    const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false }, db: { schema: "medora" } });
+    const { data: memberships, error: membershipError } = await admin.from("memberships")
+      .select("organization_id,user_subject,role,status").eq("user_subject", userData.user.id);
+    if (membershipError || !memberships) return fail("Impossibile verificare lo studio.", 503);
+
+    const records: MembershipRecord[] = memberships.map((m) => ({
+      organizationId: m.organization_id, role: m.role,
+      status: m.status === "active" ? "active" : m.status === "suspended" ? "suspended" : "invited",
+    }));
+    const context = await resolveMedoraRequestContext({ subject: userData.user.id }, input.organizationId, "qr:create", { listForSubject: async () => records });
+    if (!context.ok) return fail("Non hai i permessi per condividere documenti in questo studio.", 403);
+
+    const { data: document, error: documentError } = await admin.from("documents")
+      .select("id,scan_status").eq("organization_id", context.principal.organizationId).eq("id", input.documentId).maybeSingle();
+    if (documentError) return fail("Impossibile verificare il documento.", 503);
+    if (!document || document.scan_status !== "clean") return fail("Il documento deve superare tutti i controlli di sicurezza prima della condivisione.", 409);
+
+    const { data: versions, error: versionError } = await admin.from("patient_message_versions")
+      .select("language").eq("organization_id", context.principal.organizationId).eq("document_id", input.documentId);
+    if (versionError) return fail("Impossibile verificare il messaggio approvato.", 503);
+    const availableLanguages = [...new Set((versions ?? []).map((v) => v.language).filter((v) => languages.has(v)))];
+    if (availableLanguages.length === 0) return fail("Prima prepara e approva il messaggio per il paziente.", 409);
+
+    const qrToken = createQrToken();
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+    const { data: share, error: insertError } = await admin.from("qr_shares").insert({
+      id: randomUUID(), organization_id: context.principal.organizationId, document_id: input.documentId,
+      created_by: userData.user.id, token_sha256: hashQrToken(qrToken), expires_at: expiresAt, max_views: 1, view_count: 0,
+    }).select("id,expires_at").single();
+    if (insertError || !share) return fail("Non è stato possibile creare il codice. Verifica che il database Sanità360 sia pronto.", 503);
+
+    return NextResponse.json({ shareId: share.id, token: qrToken, expiresAt: share.expires_at, maxUses: 1, availableLanguages }, { status: 201, headers: noStore });
+  } catch {
+    return fail("Servizio temporaneamente non disponibile.", 503);
+  }
+}
