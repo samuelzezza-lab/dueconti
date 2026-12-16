@@ -57,7 +57,19 @@ In **Project Settings → Data API**, aggiungi `medora` agli schemi esposti solo
 
 Non abilitare l'esposizione automatica di nuove tabelle. Dopo aver modificato gli schemi esposti, verifica che l'API risponda solo alle operazioni autorizzate e che le tabelle non siano accessibili dal browser.
 
-## 5. Crea i secrets di runtime
+## 5. Crea il bucket documenti privato
+
+Nel progetto Medora apri **Storage → New bucket** e crea:
+- nome: `medora-private-documents`
+- accesso pubblico: **disattivato**
+- limite dimensione: **15 MB**
+- MIME consentiti: `application/pdf`, `text/plain`, `application/rtf`, `image/jpeg`, `image/png`, `image/webp`, `image/heic`, `image/heif`, `image/avif`, `image/tiff`
+
+Non creare policy che permettano lettura pubblica o accesso anonimo. L'applicazione usa il bucket solo dal server con la chiave secret. I file appena caricati restano nello stato `pending`: non sono disponibili all'AI e non devono essere condivisi finché un sistema di scansione malware isolato non li abbia verificati e un processo autorizzato non abbia aggiornato lo stato. I formati Office sono temporaneamente rifiutati finché non è integrato un parser di archivio sicuro.
+
+L'endpoint di caricamento è disattivato per impostazione predefinita. Non impostare `MEDORA_DOCUMENT_UPLOAD_ENABLED=true` finché scansione malware, controllo accessi, retention e verifiche privacy/sicurezza non sono completati.
+
+## 6. Crea i secrets di runtime
 
 Nel sistema di deploy/server configura:
 - `MEDORA_SUPABASE_URL`
@@ -68,7 +80,7 @@ Non creare variabili `NEXT_PUBLIC_*` per le chiavi segrete. L'anon/publishable k
 
 L'AI privata richiede inoltre un endpoint self-hosted e una versione del modello formalmente selezionata e approvata. Non attivare `MEDORA_AI_MODE=private` finché modello, licenza, infrastruttura e test non sono stati verificati.
 
-## 6. Verifica prima di collegare l'app
+## 7. Verifica prima di collegare l'app
 
 - Esegui la workflow GitHub **Medora PostgreSQL Migration Tests**: deve risultare verde.
 - Verifica login, logout, revoca sessione e recupero account.
