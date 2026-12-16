@@ -15,7 +15,7 @@ Aggiornato: 16 dicembre 2026.
 | Controllo pratiche | Schermata e logica di presentazione nel client | Nessun controllo documentale automatico operativo; niente esiti simulati o dichiarati reali |
 | Traduttore sanitario | Selezione lingua e flusso di revisione umana nel client; Cloud Translation Advanced UE valutato come candidato non generativo | Nessun provider configurato; non inviare documenti reali; traduzione non attiva; il medico deve approvare ogni risultato |
 | Agenda esterna | Struttura per adapter presente | Nessuna integrazione OAuth/API attiva |
-| AI e dati sanitari | Gemini non approvato per usi clinici; OCR e traduzione non generativi UE sono candidati | DPA, regione, retention, trasferimenti, limiti di costo, valutazione MDR e approvazione privacy/legale da completare |
+| AI e dati sanitari | Gemini/Vertex AI solo candidati per attività amministrative non cliniche; OCR e traduzione non generativi UE sono candidati preferiti | DPA, regione, retention, trasferimenti, limiti di costo, valutazione MDR e approvazione privacy/legale da completare |
 | ASL/ospedali | Documentazione di readiness e controlli tecnici in repository | Nessuna qualifica ACN, certificazione, gara, approvazione ASL o autorizzazione all'uso clinico dichiarata |
 | Pubblicazione | Build Next.js/OpenNext verificata nella CI sui commit che hanno superato i job | La pubblicazione Cloudflare del commit corrente va confermata con build Ready e smoke test live; non basta il push GitHub |
 
