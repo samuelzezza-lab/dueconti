@@ -75,9 +75,11 @@ export default function HomePage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const accountFlow = params.get("account");
-    if (accountFlow === "recovery" || accountFlow === "confirm") {
+    const authHash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    const invitationFlow = authHash.get("type") === "invite";
+    if (accountFlow === "recovery" || accountFlow === "confirm" || invitationFlow) {
       setSection("account");
-      if (accountFlow === "recovery") setPasswordRecoveryRequested(true);
+      if (accountFlow === "recovery" || invitationFlow) setPasswordRecoveryRequested(true);
       params.delete("account");
     }
     if (params.get("section") === "agenda") {
