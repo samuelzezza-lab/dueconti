@@ -110,7 +110,9 @@ CREATE TRIGGER patient_message_versions_immutable
   FOR EACH ROW EXECUTE FUNCTION medora.reject_patient_message_version_mutation();
 
 -- Provisioning prerequisite: medora_qr_resolver must be NOLOGIN + BYPASSRLS.
--- It is not a general application role and must not be granted to users.
+-- The migration session (Supabase postgres) needs membership to assign function
+-- ownership; this does not grant the resolver role to application users.
+GRANT medora_qr_resolver TO postgres;
 DO $$
 BEGIN
   IF NOT EXISTS (
