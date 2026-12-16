@@ -394,9 +394,11 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
         />
 
         <div className="pro-status-note">
-          <b>{isDocuments ? "Lettura automatica e analisi AI non ancora attive" : "Controllo automatico dei file non ancora attivo"}</b>
+          <b>{isDocuments ? (ocrAvailable ? "Estrazione OCR disponibile · AI da configurare" : "OCR e analisi AI non ancora attivi") : "Controllo automatico dei file non ancora attivo"}</b>
           <p>{isDocuments
-            ? `Hai selezionato: ${documentTasks.find((item) => item.id === task)?.title.toLowerCase()}. Il caricamento viene accettato solo dopo un esito ClamAV pulito. L'estrazione del testo, l'OCR con riferimenti alle pagine, il confronto e la preparazione delle bozze saranno attivati solo dopo l'integrazione di un ambiente di elaborazione isolato.`
+            ? (ocrAvailable
+              ? `Hai selezionato: ${documentTasks.find((item) => item.id === task)?.title.toLowerCase()}. I documenti puliti possono essere estratti in un ambiente OCR isolato; controlla sempre il testo e i riferimenti di pagina. L'elaborazione AI resta separata e richiede un modello privato configurato.`
+              : `Hai selezionato: ${documentTasks.find((item) => item.id === task)?.title.toLowerCase()}. Il caricamento viene accettato solo dopo un esito ClamAV pulito. Il servizio OCR isolato non è ancora collegato; l'analisi AI resta separata.`)
             : "Questa versione permette di organizzare manualmente i controlli nel browser. Non legge i file, non rileva automaticamente firme o incongruenze e non stabilisce se una pratica sia legalmente completa."}</p>
         </div>
       </section>
