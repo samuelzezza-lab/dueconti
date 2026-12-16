@@ -202,8 +202,7 @@ export async function POST(request: NextRequest) {
     for (const [appointmentId, link] of linksByAppointment) {
       const appointment = appointmentsById.get(appointmentId);
       const belongsToProfessional = appointment && (appointment.assigned_to || appointment.created_by) === connection.professional_subject;
-      const shouldDelete = !appointment || appointment.status === "cancelled" || appointment.status === "completed" ||
-        appointment.status === "no_show" || !belongsToProfessional;
+      const shouldDelete = !appointment || appointment.status === "cancelled" || !belongsToProfessional;
       if (!shouldDelete) continue;
       try {
         await deleteExternalEvent(connection.provider as CalendarProvider, connection.external_calendar_id || "primary", accessToken, link.external_event_id);
