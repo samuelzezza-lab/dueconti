@@ -47,6 +47,13 @@ describe("Sanità360 isolated OCR gate", () => {
       .resolves.toEqual({ ok: false, reason: "invalid_response" });
   });
 
+  it("does not forward bytes whose checksum differs from the clean document record", async () => {
+    const fetcher = vi.fn(async () => new Response(JSON.stringify(extracted), { status: 200 }));
+    await expect(extractMedoraDocument(new TextEncoder().encode("different file"), "application/pdf", sha256, env, fetcher as typeof fetch))
+      .resolves.toEqual({ ok: false, reason: "invalid_response" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it("maps page and format limits and fails closed on service errors", async () => {
     const tooManyPages = vi.fn(async () => new Response(JSON.stringify({ error: "too_many_pages" }), { status: 413 }));
     await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, tooManyPages as typeof fetch))
