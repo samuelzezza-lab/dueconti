@@ -97,6 +97,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   const [ocrAvailable, setOcrAvailable] = useState(false);
   const [uploadedDocuments, setUploadedDocuments] = useState<UploadedDocument[]>([]);
   const [extractingDocumentId, setExtractingDocumentId] = useState<string | null>(null);
+  const [deletingDocumentId, setDeletingDocumentId] = useState<string | null>(null);
   const [extractedText, setExtractedText] = useState("");
   const [extractionStatus, setExtractionStatus] = useState("");
   const [uploadStatus, setUploadStatus] = useState("");
@@ -262,6 +263,35 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
     }
   }
 
+  async function deleteDocument(document: UploadedDocument) {
+    if (!organizationId || uploading || extractingDocumentId || deletingDocumentId) return;
+    if (!window.confirm(`Eliminare definitivamente “${document.name}” e revocare ogni QR o sessione paziente collegata?`)) return;
+    setDeletingDocumentId(document.documentId);
+    setError("");
+    setUploadStatus("");
+    try {
+      const { data: sessionData, error: sessionError } = await medoraSupabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (sessionError || !accessToken) throw new Error("Accedi nuovamente al tuo account per eliminare il documento.");
+      const query = new URLSearchParams({ organizationId, documentId: document.documentId });
+      const response = await fetch(`/api/medora/documents?${query.toString()}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${accessToken}` },
+        cache: "no-store",
+      });
+      const payload = await response.json().catch(() => null) as { error?: string; message?: string; deleted?: boolean } | null;
+      if (!response.ok || payload?.deleted !== true) throw new Error(payload?.error ?? "Eliminazione non completata. Verifica lo stato prima di riprovare.");
+      setUploadedDocuments((current) => current.filter((item) => item.documentId !== document.documentId));
+      setExtractedText("");
+      setExtractionStatus("");
+      setUploadStatus(payload.message ?? "Documento eliminato e condivisioni revocate.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Eliminazione non riuscita.");
+    } finally {
+      setDeletingDocumentId(null);
+    }
+  }
+
   function toggleChecklist(index: number) {
     const key = `${profession}-${practiceType}-${index}`;
     setChecked((current) => ({ ...current, [key]: !current[key] }));
@@ -361,8 +391,11 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
               <div className="pro-file" key={document.documentId}>
                 <span className="pro-file-icon">OK</span>
                 <span className="pro-file-name"><b>{document.name}</b><small>Antivirus superato · archivio privato</small></span>
-                <button type="button" onClick={() => extractDocument(document)} disabled={!ocrAvailable || !!extractingDocumentId}>
+                <button type="button" onClick={() => extractDocument(document)} disabled={!ocrAvailable || !!extractingDocumentId || !!deletingDocumentId}>
                   {extractingDocumentId === document.documentId ? "Estrazione…" : "Estrai testo"}
+                </button>
+                <button type="button" onClick={() => deleteDocument(document)} disabled={!!extractingDocumentId || !!deletingDocumentId || uploading}>
+                  {deletingDocumentId === document.documentId ? "Eliminazione…" : "Elimina"}
                 </button>
               </div>
             ))}
