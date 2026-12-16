@@ -17,7 +17,7 @@ Prima della lettura il paziente deve poter consultare l'informativa del soggetto
 - diritti, modalità di esercizio e reclamo al Garante;
 - eventuali trasferimenti e informazioni pertinenti.
 
-**Stato software:** schermata paziente predisposta per la presa visione; l'informativa specifica dell'ente non è ancora caricata/collegata dinamicamente. La pagina privacy generale di Sanità360 non la sostituisce. Il QR deve restare fuori dalla produzione finché il titolare non ha pubblicato e approvato la propria informativa e il sistema non ne registra la versione effettivamente mostrata.
+**Stato software:** endpoint e pagina paziente leggono dinamicamente i campi informativa configurati lato server (versione, titolare, contatto e testo). Il claim fallisce chiuso se i campi non sono configurati. Il controllo tecnico verifica solo presenza/lunghezza: non valuta completezza o validità giuridica. La pagina privacy generale di Sanità360 non sostituisce l'informativa del titolare. QR fuori dalla produzione finché il titolare/DPO non ha approvato il testo e verificato la versione mostrata.
 
 ## 2. Base giuridica e consensi separati
 
@@ -67,7 +67,7 @@ Controlli minimi:
 - rate limiting, monitoraggio abuso, protezione da replay e test concorrenza;
 - audit di creazione, claim, lettura e revoca.
 
-**Stato software:** token hash, QR monouso, sessione a tempo, versione approvata vincolata al QR, verifica checksum e revoca server-side presenti nel progetto. Sono ancora necessari test end-to-end con storage reale, rate limit/abuse controls e verifica dei log in ambiente dedicato.
+**Stato software:** token hash, QR monouso, sessione a tempo, versione approvata vincolata al QR, verifica checksum, revoca server-side, pagina paziente e gestione professionista presenti nel progetto. Il token è trasportato nel frammento URL `#`, che non viene inviato nelle richieste HTTP standard. Sono ancora necessari test end-to-end con storage reale, rate limit/abuse controls, verifica dei log client-side e test mobile/accessibilità in ambiente dedicato.
 
 ## 6. Contratti, governance e valutazioni dell'ente
 
