@@ -31,7 +31,7 @@
 - 0018: mappatura persistente degli eventi Sanità360 nei calendari esterni; richiede nuova autorizzazione OAuth per i permessi di scrittura.
 - 0019: intervalli dell'ultimo evento sincronizzato per distinguere i propri eventi dalle altre occupazioni esterne. Migrazioni 0016–0019 applicate su primary e staging.
 - 0020: ottimizzazione delle cinque policy INSERT che leggevano il subject per ogni riga e indici composti per le foreign key delle condivisioni QR. Applicata e verificata su entrambi i progetti.
-- 0021: bucket privato dedicato alla quarantena documentale; nessun accesso anonimo/autenticato previsto, scrittura/lettura solo server-side. In attesa di applicazione sui due progetti.
+- 0021: bucket privato dedicato alla quarantena documentale; applicato e verificato su primary e staging. Entrambi sono non pubblici e non hanno policy su storage.objects per anon/authenticated: accesso previsto esclusivamente dal server con service role.
 
 ## Funzioni attive nel codice
 
