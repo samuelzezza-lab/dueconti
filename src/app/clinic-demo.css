@@ -106,3 +106,21 @@
 @media(max-width:1000px){.medora-sidebar{width:225px;flex-basis:225px}.medora-content{padding-left:32px;padding-right:32px}.medora-header{padding:0 32px}.medora-tool-card{padding:18px}}
 @media(max-width:720px){.medora-app{display:block}.medora-sidebar{width:100%;min-height:0;padding:12px 13px 9px;border-right:0;border-bottom:1px solid var(--line)}.medora-brand{padding:0 4px 11px}.medora-logo{width:32px;height:32px;font-size:25px}.medora-brand-name{font-size:22px}.sidebar-label,.sidebar-bottom,.nav-separator{display:none}.medora-nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}.medora-nav button{height:38px;flex:0 0 auto;padding:0 9px;font-size:10px;gap:6px;white-space:nowrap}.medora-nav button>span{font-size:14px;width:auto}.medora-header{height:47px;padding:0 16px}.header-status{font-size:9px}.header-breadcrumb{font-size:10px}.medora-content,.home-content{padding:34px 17px 25px}.hero-copy h1{font-size:36px;letter-spacing:-1.5px}.hero-copy>p{font-size:13px;line-height:1.7}.tools-heading{margin:39px 0 15px}.tools-heading h2{font-size:19px}.medora-tools{grid-template-columns:1fr;gap:9px}.medora-tool-card{min-height:0;padding:16px;border-radius:14px}.tool-symbol{width:38px;height:38px}.tool-card-copy{margin-top:13px}.tool-card-copy h3{font-size:15px}.tool-card-copy p{font-size:11px}.tool-open{padding-top:12px}.home-bottom-grid{grid-template-columns:1fr;gap:9px;margin-top:12px}.home-shortcut{padding:13px}.medora-note{margin-top:14px}.tool-content{padding-top:24px}.tool-intro{margin:25px 0 19px}.tool-intro h1{font-size:33px}.tool-intro>p{font-size:12px}.work-panel{padding:17px;border-radius:14px}.panel-title h2{font-size:14px}.upload-area{min-height:175px;padding:13px}.upload-area>span:not(.upload-icon){max-width:250px;text-align:center;line-height:1.5}.translate-controls{align-items:stretch;flex-direction:column}.translate-controls select{width:100%}.translate-controls .simple-language{padding:0}.account-grid{grid-template-columns:1fr;gap:9px}.account-card{min-height:0;padding:16px}.account-card h2{margin-top:10px}.medora-footer{padding:16px 17px}.medora-footer span{display:block;margin:4px 0 0}}
 @media(prefers-reduced-motion:reduce){.medora-app *{transition:none!important;scroll-behavior:auto!important}}
+
+.privacy-status-banner{max-width:950px;padding:18px 20px;border:1px solid #f0dfb8;border-radius:13px;background:#fffaf0;color:#745b2e}
+.privacy-status-banner b{font-size:13px}.privacy-status-banner p{margin:7px 0 0;font-size:12px;line-height:1.7;color:#88754f}
+.privacy-cards{max-width:950px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:16px}
+.privacy-card{padding:19px;border:1px solid #e8edf4;border-radius:14px;background:#fff}
+.privacy-card>span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#eef3ff;color:#5579d8;font-size:11px;font-weight:800}
+.privacy-card h2{margin:13px 0 7px;font:700 15px Manrope,sans-serif;color:#35435a}
+.privacy-card p,.privacy-legal-panel p{margin:0;color:#78869a;font-size:12px;line-height:1.8}
+.privacy-legal-panel{max-width:950px;margin-top:15px;padding:22px;border:1px solid #e8edf4;border-radius:14px;background:#fff}
+.privacy-legal-panel h2{margin:0 0 12px;font:700 17px Manrope,sans-serif;color:#35435a}
+.privacy-legal-panel ul{margin:0;padding-left:20px;color:#68778d;font-size:12px;line-height:1.9}
+.privacy-legal-panel p{margin-top:13px}
+.privacy-sources{max-width:950px;display:grid;gap:10px;margin-top:16px;padding:19px;border:1px solid #e8edf4;border-radius:14px;background:#fff}
+.privacy-sources b{font-size:13px;color:#35435a}.privacy-sources a,.medora-footer a{color:#5278d9;text-decoration:none;font-size:12px}
+.agenda-core{margin:0 0 16px;padding:17px;border-radius:12px;background:#f5f7fc;border:1px solid #e9edf4}
+.agenda-core b{font-size:13px;color:#40516c}.agenda-core p{margin:6px 0;color:#7e8ba0;font-size:12px;line-height:1.7}.agenda-core span{font-size:10px;font-weight:700;color:#9a7a3d}
+.account-card-button{width:100%;text-align:left;cursor:pointer;font:inherit}
+@media(max-width:720px){.privacy-cards{grid-template-columns:1fr}.privacy-card{padding:16px}.privacy-legal-panel{padding:17px}.privacy-status-banner{padding:15px}}
