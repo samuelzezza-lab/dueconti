@@ -1,7 +1,7 @@
 FROM node:22-bookworm-slim
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ita tesseract-ocr-eng libheif-examples webp passwd \
+ && apt-get install -y --no-install-recommends poppler-utils tesseract-ocr tesseract-ocr-ita tesseract-ocr-eng libheif-examples webp unrtf passwd \
  && useradd --system --uid 10001 --home-dir /nonexistent --shell /usr/sbin/nologin ocr \
  && rm -rf /var/lib/apt/lists/*
 
