@@ -394,6 +394,7 @@ export default function MedoraAgenda({
   const visibleAppointments = agendaAppointments.filter((item) =>
     view === "day" ? localDate(new Date(item.starts_at)) === selectedDate : weekDays.includes(localDate(new Date(item.starts_at)))
   );
+  const canManageCalendars = ["owner", "admin", "professional"].includes(professionals.find((item) => item.user_subject === currentUserSubject)?.role ?? "");
 
   return (
     <div className="medora-content tool-content">
@@ -417,10 +418,10 @@ export default function MedoraAgenda({
 <section className="agenda-live-privacy" aria-label="Collega calendari esterni">
   <b>Collega un calendario esterno</b>
   <span>Collega Google Calendar o Outlook. Sanità360 salva le credenziali cifrate e non importa titoli, nomi o note degli eventi.</span>
-  <div className="agenda-calendar-actions">
+  {canManageCalendars && <div className="agenda-calendar-actions">
     <button type="button" className="agenda-export-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar("google")}>{calendarBusy ? "Attendi…" : "Collega Google Calendar"}</button>
     <button type="button" className="agenda-export-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar("microsoft")}>{calendarBusy ? "Attendi…" : "Collega Outlook"}</button>
-  </div>
+  </div>}
   {calendarError && <p className="agenda-demo-error" role="alert">{calendarError}</p>}
   {calendarConnections.length > 0 && <div className="agenda-appointment-list">
     {calendarConnections.map((connection) => <div className="agenda-demo-appointment" key={connection.id}>
