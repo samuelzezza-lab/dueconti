@@ -5,6 +5,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Messaggio dello studio | Sanità360",
   robots: { index: false, follow: false, noarchive: true },
+  referrer: "no-referrer",
 };
 
 export default async function PatientQrTokenPage({
