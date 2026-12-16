@@ -31,8 +31,8 @@ jobs:
             echo "configured=true" >> "$GITHUB_OUTPUT"
             echo "Cloudflare deployment credentials are configured."
           else
-            echo "::error::Deploy bloccato: mancano CLOUDFLARE_API_TOKEN e/o CLOUDFLARE_ACCOUNT_ID nei GitHub Actions secrets. Non è stato eseguito alcun deploy."
-            exit 1
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Deploy non eseguito: credenziali Cloudflare non configurate. La CI e i test restano indipendenti dal deploy."
           fi
 
   deploy:
