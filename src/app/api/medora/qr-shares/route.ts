@@ -23,8 +23,9 @@ export async function POST(request: NextRequest) {
   if (!body || typeof body !== "object" || Array.isArray(body)) return fail("Richiesta non valida.", 400);
   const input = body as Record<string, unknown>;
   if (typeof input.organizationId !== "string" || typeof input.documentId !== "string" ||
+      typeof input.language !== "string" || !languages.has(input.language) ||
       !/^[0-9a-f-]{36}$/i.test(input.organizationId) || !/^[0-9a-f-]{36}$/i.test(input.documentId)) {
-    return fail("Seleziona un documento valido.", 400);
+    return fail("Seleziona un documento e la lingua approvata dal medico.", 400);
   }
 
   const url = process.env.MEDORA_SUPABASE_URL;
@@ -54,21 +55,27 @@ export async function POST(request: NextRequest) {
     if (documentError) return fail("Impossibile verificare il documento.", 503);
     if (!document || document.scan_status !== "clean") return fail("Il documento deve superare tutti i controlli di sicurezza prima della condivisione.", 409);
 
-    const { data: versions, error: versionError } = await admin.from("patient_message_versions")
-      .select("language").eq("organization_id", context.principal.organizationId).eq("document_id", input.documentId);
+    const { data: version, error: versionError } = await admin.from("patient_message_versions")
+      .select("id,language,version_number")
+      .eq("organization_id", context.principal.organizationId)
+      .eq("document_id", input.documentId)
+      .eq("language", input.language)
+      .order("version_number", { ascending: false })
+      .limit(1)
+      .maybeSingle();
     if (versionError) return fail("Impossibile verificare il messaggio approvato.", 503);
-    const availableLanguages = [...new Set((versions ?? []).map((v) => v.language).filter((v) => languages.has(v)))];
-    if (availableLanguages.length === 0) return fail("Prima prepara e approva il messaggio per il paziente.", 409);
+    if (!version || !languages.has(version.language)) return fail("Non esiste una versione approvata nella lingua scelta dal medico.", 409);
 
     const qrToken = createQrToken();
     const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
     const { data: share, error: insertError } = await admin.from("qr_shares").insert({
       id: randomUUID(), organization_id: context.principal.organizationId, document_id: input.documentId,
+      patient_message_version_id: version.id,
       created_by: userData.user.id, token_sha256: hashQrToken(qrToken), expires_at: expiresAt, max_views: 1, view_count: 0,
     }).select("id,expires_at").single();
     if (insertError || !share) return fail("Non è stato possibile creare il codice. Verifica che il database Sanità360 sia pronto.", 503);
 
-    return NextResponse.json({ shareId: share.id, token: qrToken, expiresAt: share.expires_at, maxUses: 1, availableLanguages }, { status: 201, headers: noStore });
+    return NextResponse.json({ shareId: share.id, token: qrToken, expiresAt: share.expires_at, maxUses: 1, language: version.language }, { status: 201, headers: noStore });
   } catch {
     return fail("Servizio temporaneamente non disponibile.", 503);
   }
