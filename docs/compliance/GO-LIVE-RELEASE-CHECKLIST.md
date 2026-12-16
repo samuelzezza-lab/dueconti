@@ -32,12 +32,14 @@ Questa checklist distingue lavoro documentale, implementazione software e prove 
 | G24 | Medora Public / ACN | BLOCCATO | separazione completa, classificazione PA, servizio cloud esatto e qualifica SaaS verificati |
 | G25 | Test sicurezza | PARZIALE | CodeQL, audit dipendenze, test PostgreSQL RLS/QR; restano DAST, secret scan, penetration test indipendente e remediation |
 | G26 | Verifica legale indipendente | NON ESEGUITA | parere scritto su contratti, informative, ruoli, AI Act e MDR |
-| G27 | Deploy produzione | NON VERIFICATO | CI verde sul commit finale, deploy Cloudflare verificato, smoke test e rollback |
+| G27 | Deploy produzione | PARZIALE — UI E ROUTE PUBBLICHE VERIFICATE SU `c997254` | CI, build OpenNext, homepage Sanità360 e pagina `/paziente` verificati sul dominio; restano test con backend Supabase reale, deploy rollback e smoke test autenticati |
 | G28 | Go-live con dati reali | BLOCCATO | tutti i gate pertinenti chiusi e autorizzazione del titolare cliente |
 
 ## Evidenze repository disponibili
 - La UI Medora corrente è una demo; selezione file client-side, nessuna elaborazione AI o upload server.
 - Il flusso QR ora fissa la lingua e la versione del messaggio approvato dal medico, registra la presa visione dichiarata e la conferma di destinatario, e traccia creazione, claim e revoca. La dichiarazione non autentica l'identità; informativa specifica dell'ente, OTP/SSO, consensi specifici configurabili e test end-to-end restano bloccanti. Vedi `PATIENT-QR-PRIVACY-AND-ASL-CONTROLS.md`.
+- Il middleware ora consente la pagina `/paziente` e solo gli endpoint Sanità360 revisionati; gli handler continuano a verificare token, JWT, appartenenza allo studio e permessi. Il test live senza cookie sull'endpoint di lettura restituisce `401`, non un redirect alla homepage.
+- La migrazione QR concede al ruolo server soltanto i permessi necessari per leggere versioni approvate, creare/revocare condivisioni e scrivere audit. La suite PostgreSQL completa e la CI (typecheck, test, Next build e OpenNext build) sono verdi sul commit `c997254`.
 - Le funzioni agenda e area personale sono placeholder e non hanno autenticazione/salvataggio reale.
 - Nel repository sono presenti route API e migrazioni Supabase di precedenti progetti; non vanno riutilizzate per Medora senza audit e separazione.
 - La configurazione corrente usa Cloudflare Worker `fudget` e un binding AI remoto; non è stata approvata per dati sanitari.
