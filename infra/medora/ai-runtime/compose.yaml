@@ -6,7 +6,7 @@ services:
     ipc: host
     command:
       - --model
-      - ${MEDORA_MODEL_ID:-mistralai/Mistral-Small-3.1-24B-Instruct-2503}
+      - ${MEDORA_MODEL_ID:?Set an approved immutable model ID in the deployment environment}
       - --served-model-name
       - medora-approved-model
       - --host
@@ -15,8 +15,6 @@ services:
       - "8000"
       - --api-key
       - ${MEDORA_AI_API_KEY:?Set MEDORA_AI_API_KEY in the deployment environment}
-      - --trust-remote-code
-      - "false"
       - --generation-config
       - vllm
     environment:
