@@ -25,6 +25,9 @@
 - 0012: conflitti di agenda per professionista, prenotazioni parallele tra responsabili diversi e blocco delle date passate.
 - 0013: modifica e riprogrammazione sicura degli appuntamenti.
 - 0014: visibilità e gestione agenda limitate in base al ruolo del collaboratore.
+- 0015: elenco sicuro dei professionisti attivi dello studio.
+- 0016: collegamenti calendario cifrati, stati OAuth monouso, fasce occupate senza dettagli evento e blocco SQL delle sovrapposizioni con calendari esterni.
+- 0017: indice per pulizia efficiente degli stati OAuth. Entrambe applicate su primary e staging.
 
 ## Funzioni attive nel codice
 
@@ -33,6 +36,10 @@
 - Elenco degli studi associati all'utente.
 - Agenda persistente con tipo generico, data, ora e durata; modifica, annullamento, esportazione .ics e permessi diversi per proprietario, amministratore, professionista e sola lettura.
 - Vista giorno/settimana, annullamento e controllo delle sovrapposizioni.
+- Collegamento OAuth Google Calendar e Outlook; token cifrati AES-256-GCM lato server, stato monouso, scollegamento e rinnovo token.
+- Sincronizzazione manuale delle sole fasce occupate per i successivi 60 giorni. Non vengono letti o salvati titoli, partecipanti, note o descrizioni degli eventi.
+- Le fasce importate bloccano lato database la creazione o modifica di appuntamenti sovrapposti per lo stesso professionista.
+- Non è ancora attiva una sincronizzazione bidirezionale degli appuntamenti Sanità360 verso i calendari esterni; non sono presenti webhook o aggiornamento automatico in background.
 - Isolamento per studio e audit delle operazioni.
 
 L'agenda non deve contenere nomi, recapiti, diagnosi, note cliniche o identificativi dei pazienti. Registra soltanto tipo generico, orari, responsabile e autore.
@@ -43,10 +50,16 @@ Il client usa il progetto principale e una chiave publishable, che è pubblica p
 - NEXT_PUBLIC_MEDORA_SUPABASE_URL
 - NEXT_PUBLIC_MEDORA_SUPABASE_PUBLISHABLE_KEY
 
-Le route server-side per QR e documenti richiedono secrets server-side:
+Le route server-side per QR, documenti e collegamenti calendario richiedono secrets server-side:
 - MEDORA_SUPABASE_URL
 - MEDORA_SUPABASE_ANON_KEY
 - MEDORA_SUPABASE_SERVICE_ROLE_KEY
+- MEDORA_CALENDAR_TOKEN_ENCRYPTION_KEY (32 byte casuali codificati Base64)
+- GOOGLE_CALENDAR_CLIENT_ID e GOOGLE_CALENDAR_CLIENT_SECRET
+- GOOGLE_CALENDAR_REDIRECT_URI (callback Sanità360 con query provider=google)
+- MICROSOFT_CALENDAR_CLIENT_ID e MICROSOFT_CALENDAR_CLIENT_SECRET
+- MICROSOFT_CALENDAR_REDIRECT_URI (callback Sanità360 con query provider=microsoft)
+- NEXT_PUBLIC_APP_URL (origine pubblica Sanità360, usata dopo il callback)
 
 Non inviare chiavi o password in chat, non inserirle nel browser e non committarle nel repository. La chiave service role è esclusivamente server-side.
 
@@ -66,7 +79,9 @@ Non inviare chiavi o password in chat, non inserirle nel browser e non committar
 - Il bucket privato esiste; l'endpoint upload resta disattivato finché non esistono scansione malware, parser isolato, retention e cancellazione verificate.
 - Le route AI sono presenti ma non costituiscono un servizio attivo finché non vengono configurate e approvate le credenziali e il runtime AI.
 - Il QR non è end-to-end: richiede un documento scansionato e una versione tradotta approvata, ma la pipeline di caricamento, scansione, traduzione e approvazione non è attiva.
-- Nessuna integrazione Google Calendar, Outlook, GipoNext o AlfaDocs è collegata.
+- Google Calendar e Outlook: codice OAuth presente nel branch di lavoro, ma credenziali OAuth e chiave di cifratura non sono configurate; non è possibile collegare account reali finché non vengono configurate.
+- La sincronizzazione automatica Google/Outlook non è ancora implementata. GipoNext e AlfaDocs richiedono abilitazione e credenziali API ufficiali dei rispettivi fornitori; non vanno simulati con link o pulsanti finti.
+- La migrazione 0016 è ancora da applicare e verificare su primary e staging prima del rilascio.
 - La presenza dello schema non costituisce certificazione GDPR, qualifica ACN o approvazione per ASL/ospedali.
 
 ## Sicurezza

@@ -15,6 +15,8 @@ type Appointment = {
 
 type View = "day" | "week";
 type Professional = { user_subject: string; email: string; role: string };
+type CalendarConnection = { id: string; provider: "google" | "microsoft" | "giponext" | "alfadocs"; professional_subject: string; external_account_label: string | null; status: string; last_synced_at: string | null };
+type ExternalBusySlot = { id: string; professional_subject: string; starts_at: string; ends_at: string };
 function roleName(role: string) {
   return role === "owner" ? "Proprietario" : role === "admin" ? "Amministratore" : role === "professional" ? "Professionista" : role === "assistant" ? "Assistente" : "Sola lettura";
 }
@@ -52,6 +54,7 @@ function readableStatus(value: Appointment["status"]) {
   return "Programmato";
 }
 function friendlyError(message: string) {
+  if (/calendario esterno/i.test(message)) return "Questa fascia è occupata nel calendario esterno collegato. Aggiorna le disponibilità o scegli un altro orario.";
   if (/Fascia oraria già occupata/i.test(message)) return "A quest'ora c'è già un appuntamento per questo professionista. Scegli un altro orario.";
   if (/orario futuro|Dati appuntamento non validi/i.test(message)) return "Scegli una data e un orario futuri e una durata valida.";
   if (/permessi|Studio non accessibile/i.test(message)) return "Non hai i permessi per modificare l'agenda di questo studio.";
@@ -88,10 +91,25 @@ export default function MedoraAgenda({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [calendarConnections, setCalendarConnections] = useState<CalendarConnection[]>([]);
+  const [externalBusySlots, setExternalBusySlots] = useState<ExternalBusySlot[]>([]);
+  const [calendarBusy, setCalendarBusy] = useState(false);
+  const [calendarError, setCalendarError] = useState("");
 
   useEffect(() => {
     setActiveOrganizationId(organizationId);
   }, [organizationId]);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const result = url.searchParams.get("calendar");
+    if (result === "connected") setNotice("Account calendario collegato. Premi Aggiorna per importare le fasce occupate.");
+    if (result === "error") setCalendarError("Il collegamento non è riuscito. Verifica le autorizzazioni e riprova.");
+    if (result) {
+      url.searchParams.delete("calendar");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -114,6 +132,89 @@ export default function MedoraAgenda({
     void loadProfessionals();
     return () => { active = false; };
   }, [activeOrganizationId]);
+
+
+  const loadCalendarConnections = useCallback(async () => {
+    if (!activeOrganizationId) { setCalendarConnections([]); setExternalBusySlots([]); return; }
+    const { data } = await medoraSupabase.auth.getSession();
+    const accessToken = data.session?.access_token;
+    if (!accessToken) return;
+    const response = await fetch("/api/medora/calendar/connections?organizationId=" + encodeURIComponent(activeOrganizationId), {
+      headers: { Authorization: "Bearer " + accessToken }, cache: "no-store",
+    });
+    if (!response.ok) return;
+    const payload = await response.json() as { connections?: CalendarConnection[]; busySlots?: ExternalBusySlot[] };
+    setCalendarConnections(payload.connections ?? []);
+    setExternalBusySlots(payload.busySlots ?? []);
+  }, [activeOrganizationId]);
+
+  useEffect(() => { void loadCalendarConnections(); }, [loadCalendarConnections]);
+
+  async function connectExternalCalendar(provider: "google" | "microsoft") {
+    if (!activeOrganizationId || calendarBusy) return;
+    setCalendarBusy(true);
+    setCalendarError("");
+    try {
+      const { data } = await medoraSupabase.auth.getSession();
+      const accessToken = data.session?.access_token;
+      if (!accessToken) throw new Error("Accedi dall'Area personale prima di collegare un calendario.");
+      const response = await fetch("/api/medora/calendar/connect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
+        body: JSON.stringify({ provider, organizationId: activeOrganizationId, professionalSubject: selectedAssignee || currentUserSubject }),
+      });
+      const payload = await response.json() as { authorizationUrl?: string; error?: string };
+      if (!response.ok || !payload.authorizationUrl) throw new Error(payload.error ?? "Collegamento non disponibile.");
+      window.location.assign(payload.authorizationUrl);
+    } catch (reason) {
+      setCalendarError(reason instanceof Error ? reason.message : "Non è stato possibile collegare il calendario.");
+      setCalendarBusy(false);
+    }
+  }
+
+
+  async function syncExternalCalendar(connectionId: string) {
+    if (!activeOrganizationId || calendarBusy) return;
+    setCalendarBusy(true);
+    setCalendarError("");
+    try {
+      const { data } = await medoraSupabase.auth.getSession();
+      const accessToken = data.session?.access_token;
+      if (!accessToken) throw new Error("Sessione scaduta. Accedi di nuovo.");
+      const response = await fetch("/api/medora/calendar/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
+        body: JSON.stringify({ organizationId: activeOrganizationId, connectionId }),
+      });
+      const payload = await response.json() as { error?: string; busySlots?: number };
+      if (!response.ok) throw new Error(payload.error ?? "Sincronizzazione non riuscita.");
+      setNotice("Disponibilità esterne aggiornate: " + (payload.busySlots ?? 0) + " fasce occupate nei prossimi 60 giorni.");
+      await loadCalendarConnections();
+    } catch (reason) {
+      setCalendarError(reason instanceof Error ? reason.message : "Non è stato possibile aggiornare le disponibilità.");
+    } finally { setCalendarBusy(false); }
+  }
+
+  async function disconnectExternalCalendar(connectionId: string) {
+    if (!activeOrganizationId || calendarBusy) return;
+    setCalendarBusy(true);
+    setCalendarError("");
+    try {
+      const { data } = await medoraSupabase.auth.getSession();
+      const accessToken = data.session?.access_token;
+      if (!accessToken) throw new Error("Sessione scaduta. Accedi di nuovo.");
+      const response = await fetch("/api/medora/calendar/connections", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
+        body: JSON.stringify({ organizationId: activeOrganizationId, connectionId }),
+      });
+      const payload = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(payload.error ?? "Non è stato possibile scollegare il calendario.");
+      await loadCalendarConnections();
+    } catch (reason) {
+      setCalendarError(reason instanceof Error ? reason.message : "Non è stato possibile scollegare il calendario.");
+    } finally { setCalendarBusy(false); }
+  }
 
   const weekDays = useMemo(() => {
     const monday = mondayOf(selectedDate);
@@ -294,6 +395,7 @@ export default function MedoraAgenda({
   const visibleAppointments = agendaAppointments.filter((item) =>
     view === "day" ? localDate(new Date(item.starts_at)) === selectedDate : weekDays.includes(localDate(new Date(item.starts_at)))
   );
+  const canManageCalendars = ["owner", "admin", "professional"].includes(professionals.find((item) => item.user_subject === currentUserSubject)?.role ?? "");
 
   return (
     <div className="medora-content tool-content">
@@ -312,7 +414,28 @@ export default function MedoraAgenda({
         </section>
       ) : (
         <>
-          <div className="agenda-live-privacy"><b>Privacy dell'agenda</b><span>Inserisci solo il tipo di appuntamento. Non scrivere nomi, recapiti, diagnosi o altre informazioni sanitarie.</span></div>
+          
+<div className="agenda-live-privacy"><b>Privacy dell'agenda</b><span>Inserisci solo il tipo di appuntamento. Non scrivere nomi, recapiti, diagnosi o altre informazioni sanitarie.</span></div>
+<section className="agenda-live-privacy" aria-label="Collega calendari esterni">
+  <b>Collega un calendario esterno</b>
+  <span>Collega Google Calendar o Outlook. Sanità360 salva le credenziali cifrate e non importa titoli, nomi o note degli eventi.</span>
+  {canManageCalendars && <div className="agenda-calendar-actions">
+    <button type="button" className="agenda-export-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar("google")}>{calendarBusy ? "Attendi…" : "Collega Google Calendar"}</button>
+    <button type="button" className="agenda-export-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar("microsoft")}>{calendarBusy ? "Attendi…" : "Collega Outlook"}</button>
+  </div>}
+  {calendarError && <p className="agenda-demo-error" role="alert">{calendarError}</p>}
+  {calendarConnections.length > 0 && <div className="agenda-appointment-list">
+    {calendarConnections.map((connection) => <div className="agenda-demo-appointment" key={connection.id}>
+      <div className="agenda-appointment-details"><b>{connection.provider === "google" ? "Google Calendar" : connection.provider === "microsoft" ? "Outlook" : connection.provider}</b><small>{connection.external_account_label ?? "Account collegato"} · {connection.status === "connected" ? "Collegato" : "Richiede attenzione"}</small></div>
+      <div className="agenda-appointment-actions">
+        <button type="button" className="agenda-edit-button" disabled={calendarBusy || connection.status !== "connected"} onClick={() => void syncExternalCalendar(connection.id)}>Aggiorna</button>
+        <button type="button" className="agenda-cancel-appointment" disabled={calendarBusy} onClick={() => void disconnectExternalCalendar(connection.id)}>Scollega</button>
+      </div>
+    </div>)}
+  </div>}
+  <span>{externalBusySlots.length} fasce occupate importate nei prossimi 60 giorni. Gli orari servono a bloccare sovrapposizioni; titoli e dettagli degli eventi esterni non vengono salvati.</span>
+  <span>GipoNext e AlfaDocs richiedono l'abilitazione delle rispettive API da parte dei fornitori. Google e Outlook richiedono la configurazione OAuth di Sanità360.</span>
+</section>
           <section className="agenda-demo-layout agenda-live-layout" aria-label="Agenda dello studio">
             <form className="agenda-create-card" onSubmit={addAppointment}>
               <div className="agenda-demo-card-heading">
