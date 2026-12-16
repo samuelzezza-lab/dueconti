@@ -379,3 +379,8 @@
 .agenda-integration-list small{color:#8798a7;font-size:9px;font-weight:600;white-space:nowrap}
 @media(max-width:850px){.agenda-demo-layout{grid-template-columns:1fr}.agenda-integrations-card{grid-template-columns:1fr}}
 @media(max-width:520px){.agenda-create-card,.agenda-calendar-card,.agenda-integrations-card{padding:16px}.agenda-calendar-top{display:grid}.agenda-calendar-top h2{font-size:18px}.agenda-view-switch{justify-self:start}.agenda-jump-date{gap:5px;font-size:10px}.agenda-jump-date input{width:120px}.agenda-week-strip{gap:3px}.agenda-week-strip button{padding:8px 1px}.agenda-week-strip small{font-size:9px}.agenda-week-strip b{font-size:15px}.agenda-week-strip i{font-size:8px}.agenda-demo-appointment{gap:8px;padding:10px}.agenda-demo-appointment>button{padding:7px 6px}.agenda-integration-list{grid-template-columns:1fr}}
+
+
+.agenda-export-button{margin-left:4px;padding:8px 10px;border:1px solid #cfe0ee;border-radius:8px;background:#f3f8fc;color:#216b9f;font-size:10px;font-weight:800;white-space:nowrap}
+.agenda-export-button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:520px){.agenda-export-button{margin-left:0}}
