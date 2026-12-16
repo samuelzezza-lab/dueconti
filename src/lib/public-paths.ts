@@ -1,19 +1,17 @@
 const publicPaths = new Set([
-  "/", "/cittadino", "/aziende", "/chi-siamo", "/fonti", "/privacy", "/termini", "/guide",
+  "/", "/privacy", "/termini",
   "/favicon.ico", "/icon.svg", "/manifest.webmanifest", "/sw.js",
   "/robots.txt", "/sitemap.xml", "/opengraph-image",
 ]);
 
-const publicApiPaths = new Set(["/api/offers", "/api/assist"]);
+// Medora has no public API endpoints yet. Legacy APIs stay closed until
+// separately reviewed and explicitly reintroduced behind Medora auth.
+const publicApiPaths = new Set<string>();
 
 export function isPublicApiPath(pathname: string): boolean {
   return publicApiPaths.has(pathname);
 }
 
 export function isPublicRequestPath(pathname: string): boolean {
-  const isGuideArticle = pathname.startsWith("/guide/") && pathname.length > "/guide/".length;
-  return publicPaths.has(pathname)
-    || publicApiPaths.has(pathname)
-    || isGuideArticle
-    || pathname.startsWith("/_next/");
+  return publicPaths.has(pathname) || pathname.startsWith("/_next/");
 }
