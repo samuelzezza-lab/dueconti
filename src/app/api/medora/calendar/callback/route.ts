@@ -37,6 +37,14 @@ export async function GET(request: NextRequest) {
       .maybeSingle();
     if (stateError || !oauthState) return returnToApp("error");
 
+    const { data: activeMembership, error: membershipError } = await admin.from("memberships")
+      .select("user_subject")
+      .eq("organization_id", oauthState.organization_id)
+      .eq("user_subject", oauthState.professional_subject)
+      .eq("status", "active")
+      .maybeSingle();
+    if (membershipError || !activeMembership) return returnToApp("error");
+
     const tokens = await exchangeCalendarCode(provider, code);
     const accountLabel = await getCalendarAccountLabel(provider, tokens.access_token!);
     const payload = JSON.stringify({
@@ -47,7 +55,7 @@ export async function GET(request: NextRequest) {
       token_type: tokens.token_type ?? "Bearer",
     });
     const encrypted = encryptCalendarSecret(payload);
-    const { error: insertError } = await admin.from("calendar_connections").upsert({
+    const { data: savedConnection, error: insertError } = await admin.from("calendar_connections").upsert({
       organization_id: oauthState.organization_id,
       professional_subject: oauthState.professional_subject,
       connected_by: oauthState.initiated_by,
@@ -57,8 +65,16 @@ export async function GET(request: NextRequest) {
       credential_ciphertext: encrypted,
       status: "connected",
       updated_at: new Date().toISOString(),
-    }, { onConflict: "organization_id,professional_subject,provider,external_calendar_id" });
-    if (insertError) return returnToApp("error");
+    }, { onConflict: "organization_id,professional_subject,provider,external_calendar_id" }).select("id").single();
+    if (insertError || !savedConnection) return returnToApp("error");
+    await admin.from("audit_events").insert({
+      organization_id: oauthState.organization_id,
+      actor_subject: oauthState.initiated_by,
+      action: "calendar_connected",
+      resource_type: "calendar_connection",
+      resource_id: savedConnection.id,
+      metadata: { provider, professional_subject: oauthState.professional_subject },
+    });
     return returnToApp("connected");
   } catch {
     return returnToApp("error");
