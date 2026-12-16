@@ -29,7 +29,7 @@
 - Account Supabase Auth email/password.
 - Creazione del primo studio e ruolo proprietario.
 - Elenco degli studi associati all'utente.
-- Agenda persistente con tipo generico, data, ora e durata.
+- Agenda persistente con tipo generico, data, ora e durata; esportazione .ics per importazione manuale in calendari esterni.
 - Vista giorno/settimana, annullamento e controllo delle sovrapposizioni.
 - Isolamento per studio e audit delle operazioni.
 
