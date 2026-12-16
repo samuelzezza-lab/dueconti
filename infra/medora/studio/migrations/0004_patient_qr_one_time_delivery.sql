@@ -52,13 +52,15 @@ AS $qr_lifetime$
 BEGIN
   IF NEW.expires_at <= clock_timestamp()
      OR NEW.expires_at > clock_timestamp() + interval '30 minutes' THEN
-    RAISE EXCEPTION 'Il QR deve scadere entro 30 minuti dalla creazione.';
+    RAISE EXCEPTION 'Il QR deve scadere entro 30 minuti dalla creazione.'
+      USING ERRCODE = '23514';
   END IF;
   IF NEW.view_count <> 0
      OR NEW.revoked_at IS NOT NULL
      OR NEW.consumed_at IS NOT NULL
      OR NEW.patient_session_token_sha256 IS NOT NULL THEN
-    RAISE EXCEPTION 'Un nuovo QR deve essere inutilizzato e non revocato.';
+    RAISE EXCEPTION 'Un nuovo QR deve essere inutilizzato e non revocato.'
+      USING ERRCODE = '23514';
   END IF;
   RETURN NEW;
 END;
