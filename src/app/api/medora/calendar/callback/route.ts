@@ -49,6 +49,7 @@ export async function GET(request: NextRequest) {
     if (membershipError || !targetStillActive || !actorMembership || !actorStillAuthorized) return returnToApp("error");
 
     const tokens = await exchangeCalendarCode(provider, code);
+    if (!tokens.refresh_token) return returnToApp("error");
     const accountLabel = await getCalendarAccountLabel(provider, tokens.access_token!);
     const payload = JSON.stringify({
       access_token: tokens.access_token,
