@@ -18,14 +18,28 @@ CREATE TABLE medora.patient_message_versions (
   content_sha256 text NOT NULL CHECK (content_sha256 ~ '^[a-f0-9]{64}$'),
   approved_by text NOT NULL CHECK (length(approved_by) BETWEEN 1 AND 255),
   approved_at timestamptz NOT NULL,
+  version_number integer NOT NULL CHECK (version_number >= 1),
   created_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (organization_id, document_id)
     REFERENCES medora.documents(organization_id, id) ON DELETE CASCADE,
-  UNIQUE (organization_id, document_id, language)
+  UNIQUE (organization_id, id),
+  UNIQUE (organization_id, document_id, language, version_number)
 );
 
 CREATE INDEX patient_message_versions_document_idx
-  ON medora.patient_message_versions(organization_id, document_id);
+  ON medora.patient_message_versions(organization_id, document_id, language, version_number DESC);
+
+ALTER TABLE medora.qr_shares
+  ADD COLUMN patient_message_version_id uuid,
+  ADD CONSTRAINT qr_shares_patient_message_version_fk
+    FOREIGN KEY (organization_id, patient_message_version_id)
+    REFERENCES medora.patient_message_versions(organization_id, id),
+  ADD CONSTRAINT qr_shares_patient_message_version_state_check
+    CHECK (
+      (consumed_at IS NULL AND patient_message_version_id IS NULL)
+      OR
+      (consumed_at IS NOT NULL AND patient_message_version_id IS NOT NULL)
+    );
 
 ALTER TABLE medora.patient_message_versions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE medora.patient_message_versions FORCE ROW LEVEL SECURITY;
@@ -108,6 +122,15 @@ AS $$
   SET consumed_at = transaction_timestamp(),
       patient_acknowledged_at = transaction_timestamp(),
       consumed_language = p_language,
+      patient_message_version_id = (
+        SELECT version.id
+        FROM medora.patient_message_versions AS version
+        WHERE version.organization_id = share.organization_id
+          AND version.document_id = share.document_id
+          AND version.language = p_language
+        ORDER BY version.version_number DESC
+        LIMIT 1
+      ),
       patient_session_token_sha256 = p_patient_session_token_sha256,
       patient_session_expires_at = transaction_timestamp() + interval '30 minutes',
       revoked_at = transaction_timestamp(),
@@ -159,7 +182,7 @@ AS $$
   FROM medora.qr_shares AS share
   JOIN medora.patient_message_versions AS version
     ON version.organization_id = share.organization_id
-   AND version.document_id = share.document_id
+   AND version.id = share.patient_message_version_id
    AND version.language = share.consumed_language
   WHERE share.patient_session_token_sha256 = p_patient_session_token_sha256
     AND p_patient_session_token_sha256 ~ '^[a-f0-9]{64}$'
@@ -179,7 +202,8 @@ COMMIT;
 -- with hashes only, and sets the raw patient-session token in a Secure,
 -- HttpOnly, SameSite=Strict cookie. The raw QR token and patient token must
 -- never enter logs, analytics, URL query strings, referrers or database rows.
--- The read function returns only an approved private object key and checksum;
+-- The QR binds permanently to one immutable approved translation version.
+-- The read function returns only that version's private object key and checksum;
 -- the API must fetch it from private storage and send Cache-Control: no-store.
 -- The patient QR is invalid after the first successful claim; the patient
 -- session is valid for up to 30 minutes. Manual revocation before claim remains

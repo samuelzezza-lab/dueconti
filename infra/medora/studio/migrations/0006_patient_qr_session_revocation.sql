@@ -69,7 +69,7 @@ AS $$
   FROM medora.qr_shares AS share
   JOIN medora.patient_message_versions AS version
     ON version.organization_id = share.organization_id
-   AND version.document_id = share.document_id
+   AND version.id = share.patient_message_version_id
    AND version.language = share.consumed_language
   WHERE share.patient_session_token_sha256 = p_patient_session_token_sha256
     AND p_patient_session_token_sha256 ~ '^[a-f0-9]{64}$'

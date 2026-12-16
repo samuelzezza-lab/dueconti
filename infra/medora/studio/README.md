@@ -11,6 +11,7 @@ Questa cartella è separata dal vecchio progetto Samuel/Supabase.
 - `migrations/0004_patient_qr_one_time_delivery.sql`: stato di consegna QR monouso e sessione paziente temporanea.
 - `migrations/0005_patient_qr_atomic_resolver.sql`: versioni linguistiche approvate e funzioni SQL draft per claim atomico e lettura temporanea.
 - `migrations/0006_patient_qr_session_revocation.sql`: revoca immediata della sessione paziente dopo la consegna.
+- `migrations/0007_medora_app_least_privilege_grants.sql`: grants SQL minimi per il ruolo applicativo senza bypass RLS.
 - `QR-DELIVERY-FLOW.md`: esperienza prevista e regole di sicurezza del QR.
 
 ## Limiti attuali
@@ -27,6 +28,9 @@ Prima della migrazione 0005, il provider deve creare:
 - `medora_qr_resolver`: ruolo tecnico `NOLOGIN BYPASSRLS`, senza membership assegnate ad altri ruoli. Deve avere solo i privilegi sulle tabelle e sulle due funzioni indicati nella migrazione.
 
 Il ruolo con `BYPASSRLS` è isolato e non deve essere usato direttamente dall'applicazione. Le sole operazioni anonime devono passare attraverso le due funzioni SQL con `search_path` fissato e parametri hash.
+
+## Onboarding e grants
+La migrazione 0007 concede privilegi minimi a `medora_app`, lasciando la creazione di una nuova organizzazione a un'operazione di onboarding privilegiata e separata. Non concedere mai al ruolo applicativo proprietà dello schema, `BYPASSRLS`, `TRUNCATE`, `CREATE` o membership nel ruolo resolver.
 
 ## Prossimi gate tecnici
 1. Selezionare e contrattualizzare hosting, database e storage SEE.
