@@ -109,17 +109,6 @@ async function getContext(request: NextRequest, organizationId: string, permissi
   return { ok: true as const, admin, user: userData.user, principal: context.principal };
 }
 
-async function findAuthUserByEmail(admin: ReturnType<typeof createClient>, email: string) {
-  for (let page = 1; page <= 20; page += 1) {
-    const { data, error: listError } = await admin.auth.admin.listUsers({ page, perPage: 1_000 });
-    if (listError) throw listError;
-    const match = data.users.find((item) => item.email?.toLowerCase() === email);
-    if (match) return match;
-    if (data.users.length < 1_000) return null;
-  }
-  throw new Error("Directory utenti troppo grande per la ricerca sicura.");
-}
-
 export async function GET(request: NextRequest) {
   const organizationId = request.nextUrl.searchParams.get("organizationId") ?? "";
   if (!uuid.safeParse(organizationId).success) return error("Studio non valido.", 400);
@@ -191,7 +180,14 @@ export async function POST(request: NextRequest) {
       return error("Non è stato possibile inviare l'invito. Verifica la configurazione email di Supabase.", 503);
     }
     try {
-      invitedUser = await findAuthUserByEmail(context.admin, email);
+      let foundUser = null;
+      for (let page = 1; page <= 20; page += 1) {
+        const { data, error: listError } = await context.admin.auth.admin.listUsers({ page, perPage: 1_000 });
+        if (listError) throw listError;
+        foundUser = data.users.find((item) => item.email?.toLowerCase() === email) ?? null;
+        if (foundUser || data.users.length < 1_000) break;
+      }
+      invitedUser = foundUser;
     } catch {
       return error("Non è stato possibile verificare l'account del collaboratore.", 503);
     }
