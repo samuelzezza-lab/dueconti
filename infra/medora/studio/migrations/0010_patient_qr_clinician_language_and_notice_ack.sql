@@ -126,6 +126,74 @@ ALTER FUNCTION medora.claim_patient_qr(text, text, boolean, boolean, text) OWNER
 REVOKE ALL ON FUNCTION medora.claim_patient_qr(text, text, boolean, boolean, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION medora.claim_patient_qr(text, text, boolean, boolean, text) TO medora_app;
 
+-- Every successful content read is recorded without storing message content,
+-- patient identifiers, session tokens or network metadata.
+CREATE OR REPLACE FUNCTION medora.read_patient_qr_message(
+  p_patient_session_token_sha256 text
+)
+RETURNS TABLE (
+  language text,
+  content_object_key text,
+  content_sha256 text,
+  session_expires_at timestamptz
+)
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = pg_catalog, medora
+AS $
+DECLARE
+  matched_share medora.qr_shares%ROWTYPE;
+  matched_version medora.patient_message_versions%ROWTYPE;
+BEGIN
+  SELECT share.*, version.*
+    INTO matched_share, matched_version
+  FROM medora.qr_shares AS share
+  JOIN medora.patient_message_versions AS version
+    ON version.organization_id = share.organization_id
+   AND version.id = share.patient_message_version_id
+   AND version.language = share.consumed_language
+  WHERE share.patient_session_token_sha256 = p_patient_session_token_sha256
+    AND p_patient_session_token_sha256 ~ '^[a-f0-9]{64}
+
+-- This migration records a notice acknowledgement and recipient self-declaration.
+-- It does NOT prove the person's identity and does NOT collect a blanket consent.
+-- The institution must configure and deliver its own approved privacy notice.
+-- Any consent legally required for a separate purpose must be a distinct,
+-- purpose-specific workflow, reviewed by the controller/DPO before activation.
+
+    AND share.consumed_at IS NOT NULL
+    AND share.patient_session_revoked_at IS NULL
+    AND share.patient_session_expires_at > transaction_timestamp();
+
+  IF NOT FOUND THEN
+    RETURN;
+  END IF;
+
+  INSERT INTO medora.audit_events (
+    organization_id, actor_subject, action, resource_type, resource_id, metadata
+  ) VALUES (
+    matched_share.organization_id,
+    'patient-qr-anonymous',
+    'patient_qr_message_read',
+    'qr_share',
+    matched_share.id,
+    jsonb_build_object('language', matched_version.language)
+  );
+
+  RETURN QUERY SELECT matched_version.language,
+    matched_version.content_object_key,
+    matched_version.content_sha256,
+    matched_share.patient_session_expires_at;
+END;
+$;
+
+GRANT CREATE ON SCHEMA medora TO medora_qr_resolver;
+ALTER FUNCTION medora.read_patient_qr_message(text) OWNER TO medora_qr_resolver;
+REVOKE CREATE ON SCHEMA medora FROM medora_qr_resolver;
+REVOKE ALL ON FUNCTION medora.read_patient_qr_message(text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION medora.read_patient_qr_message(text) TO medora_app;
+
 COMMIT;
 
 -- This migration records a notice acknowledgement and recipient self-declaration.
