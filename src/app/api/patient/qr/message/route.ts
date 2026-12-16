@@ -1,0 +1,61 @@
+import { createHash } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { hashQrToken } from "@/server/medora/qr-token";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const noStore = { "Cache-Control": "no-store, max-age=0", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" };
+
+function fail(message: string, status: number) {
+  return NextResponse.json({ error: message }, { status, headers: noStore });
+}
+
+export async function GET(request: NextRequest) {
+  const sessionToken = request.cookies.get(
+    process.env.NODE_ENV === "production" ? "__Host-sanita360_patient" : "sanita360_patient"
+  )?.value;
+  if (!sessionToken) return fail("Sessione paziente non valida o scaduta.", 401);
+
+  const url = process.env.MEDORA_SUPABASE_URL;
+  const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceKey) return fail("Servizio temporaneamente non disponibile.", 503);
+
+  try {
+    const admin = createClient(url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      db: { schema: "medora" },
+    });
+    const { data, error } = await admin.rpc("read_patient_qr_message", {
+      p_patient_session_token_sha256: hashQrToken(sessionToken),
+    });
+    if (error || !Array.isArray(data) || data.length !== 1) {
+      return fail("La condivisione è scaduta o è stata revocata dallo studio.", 410);
+    }
+
+    const record = data[0];
+    const { data: file, error: storageError } = await admin.storage
+      .from("sanita360-private-documents")
+      .download(record.content_object_key);
+    if (storageError || !file) return fail("Messaggio temporaneamente non disponibile.", 503);
+
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    if (bytes.byteLength > 1024 * 1024) return fail("Messaggio non valido.", 413);
+    const digest = createHash("sha256").update(bytes).digest("hex");
+    if (digest !== record.content_sha256) return fail("Verifica del messaggio non riuscita.", 503);
+
+    let message: string;
+    try { message = new TextDecoder("utf-8", { fatal: true }).decode(bytes); }
+    catch { return fail("Formato del messaggio non supportato.", 415); }
+
+    return NextResponse.json({
+      language: record.language,
+      message,
+      expiresAt: record.session_expires_at,
+      humanApproved: true,
+    }, { headers: noStore });
+  } catch {
+    return fail("Messaggio temporaneamente non disponibile.", 503);
+  }
+}
