@@ -1,36 +1,65 @@
 # Sanità360 — backend Supabase
 
-**Stato: schema iniziale installato nei due progetti Supabase collegati; integrazione applicativa e verifiche di sicurezza ancora in corso. Non usare dati sanitari reali.**
+**Stato: schema applicativo e migrazioni QR/account/agenda applicati nei due progetti collegati. L'account e l'agenda hanno funzioni reali; documenti, AI, traduzione e QR completo restano non attivi. Non inserire dati sanitari reali.**
 
-## Database configurati
+## Database
 
-- eivmktaoxyynjhhwmeri — primo ambiente Sanità360.
-- cetoufgylarhsvjbmbxb — secondo ambiente Sanità360.
-
-Entrambi contengono lo schema medora con le tabelle iniziali per organizzazioni, membership, agenda, documenti, QR e audit. Le vecchie tabelle applicative sono state spostate nello schema privato legacy_archive_20261216 per non esporle alle API; i dati archiviati non sono stati cancellati. I vecchi job pianificati sono stati disattivati nel primo progetto.
+- eivmktaoxyynjhhwmeri — ambiente principale collegato al client pubblico.
+- cetoufgylarhsvjbmbxb — secondo ambiente separato per verifiche.
+- Regione: eu-west-1.
+- Entrambi contengono lo schema medora e le tabelle organizations, memberships, appointments, documents, qr_shares, audit_events e patient_message_versions.
+- Le vecchie tabelle applicative sono isolate nello schema legacy_archive_20261216; i dati archiviati non sono stati cancellati.
+- Il bucket sanita360-private-documents è privato.
 
 ## Migrazioni
 
-- 0000_sanita360_technical_roles.sql: ruoli tecnici dedicati.
-- 0001_medora_studio_foundation.sql: organizzazioni, ruoli, agenda, documenti, QR e audit.
-- 0002_prevent_last_owner_removal.sql: protezione dell'ultimo proprietario.
-- 0003_role_based_rls_policies.sql: policy RLS per ruolo.
-- 0004_patient_qr_one_time_delivery.sql: QR monouso e sessione temporanea.
-- 0005_patient_qr_atomic_resolver.sql: versioni approvate e risoluzione QR atomica.
-- 0006_patient_qr_session_revocation.sql: revoca della sessione paziente.
-- 0007_medora_app_least_privilege_grants.sql: privilegi minimi.
-- 0008_sanita360_archive_and_private_storage.sql: archivio legacy privato e bucket documenti non pubblico.
-- 0009_sanita360_disable_legacy_workers.sql: disattivazione dei vecchi job pianificati.
+- 0000: ruoli tecnici dedicati.
+- 0001: organizzazioni, membership, agenda, documenti, QR e audit.
+- 0002: protezione dell'ultimo proprietario.
+- 0003: policy RLS per ruolo.
+- 0004–0006: QR monouso, risoluzione atomica e revoca sessione.
+- 0007: privilegi minimi per il ruolo applicativo.
+- 0008–0009: isolamento archivio legacy, bucket privato e disattivazione job legacy.
+- 0010: lingua scelta dal medico, versione approvata e dichiarazioni del paziente.
+- 0011: bootstrap studio e agenda persistente con funzioni SQL protette.
+
+## Funzioni attive nel codice
+
+- Account Supabase Auth email/password.
+- Creazione del primo studio e ruolo proprietario.
+- Elenco degli studi associati all'utente.
+- Agenda persistente con tipo generico, data, ora e durata.
+- Vista giorno/settimana, annullamento e controllo delle sovrapposizioni.
+- Isolamento per studio e audit delle operazioni.
+
+L'agenda non deve contenere nomi, recapiti, diagnosi, note cliniche o identificativi dei pazienti. Registra soltanto tipo generico, orari, responsabile e autore.
+
+## Configurazione
+
+Il client usa il progetto principale e una chiave publishable, che è pubblica per definizione. Può essere sovrascritto con:
+- NEXT_PUBLIC_MEDORA_SUPABASE_URL
+- NEXT_PUBLIC_MEDORA_SUPABASE_PUBLISHABLE_KEY
+
+Le route server-side per QR e documenti richiedono secrets server-side:
+- MEDORA_SUPABASE_URL
+- MEDORA_SUPABASE_ANON_KEY
+- MEDORA_SUPABASE_SERVICE_ROLE_KEY
+
+Non inviare chiavi o password in chat, non inserirle nel browser e non committarle nel repository. La chiave service role è esclusivamente server-side.
 
 ## Limiti attuali
 
-- Le tabelle Sanità360 sono vuote: non sono stati inseriti dati fittizi o sanitari.
-- Il bucket sanita360-private-documents è privato; l'endpoint upload resta disattivato finché non esistono scansione malware, controlli e retention verificati.
-- Le route AI e upload sono presenti nel codice, ma non sono un servizio attivo finché non vengono configurate le credenziali server-side e il runtime AI.
-- Login, inviti, agenda sincronizzata, elaborazione documenti, traduzione e QR richiedono ancora API e test end-to-end.
-- La presenza dello schema non costituisce certificazione GDPR, qualifica ACN o approvazione per ASL.
-- I due ambienti restano separati; non condividere dati o credenziali fra loro.
+- Le tabelle Sanità360 risultano vuote; le prove SQL di agenda sono state eseguite con ROLLBACK.
+- Il flusso di registrazione deve essere verificato sul dominio definitivo, inclusi conferma email e redirect URL.
+- Inviti collaboratori, recupero password verificato e gestione completa dei ruoli sono da completare.
+- Il bucket privato esiste; l'endpoint upload resta disattivato finché non esistono scansione malware, parser isolato, retention e cancellazione verificate.
+- Le route AI sono presenti ma non costituiscono un servizio attivo finché non vengono configurate e approvate le credenziali e il runtime AI.
+- Il QR non è end-to-end: richiede un documento scansionato e una versione tradotta approvata, ma la pipeline di caricamento, scansione, traduzione e approvazione non è attiva.
+- Nessuna integrazione Google Calendar, Outlook, GipoNext o AlfaDocs è collegata.
+- La presenza dello schema non costituisce certificazione GDPR, qualifica ACN o approvazione per ASL/ospedali.
 
 ## Sicurezza
 
-Le policy RLS sono difesa aggiuntiva. L'API deve verificare l'identità, ricavare l'organizzazione dalla membership verificata, autorizzare ogni azione e impostare il contesto DB per singola transazione. Il ruolo medora_qr_resolver è NOLOGIN BYPASSRLS ed è dedicato alle sole funzioni QR; non deve essere concesso a ruoli applicativi.
+Le funzioni di account e agenda verificano auth.uid() e membership attiva nello stesso studio. Le funzioni SQL sono eseguibili solo dal ruolo authenticated e gli utenti non hanno accesso diretto alle tabelle dell'agenda. Il ruolo medora_qr_resolver è NOLOGIN BYPASSRLS ed è dedicato esclusivamente alle funzioni QR; non deve essere concesso a ruoli applicativi.
+
+**Regola:** non usare dati sanitari reali finché upload, AI, QR end-to-end, cancellazione, backup/ripristino, contratti, DPIA e verifiche indipendenti non sono completati.
