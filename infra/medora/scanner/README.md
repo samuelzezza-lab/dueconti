@@ -15,7 +15,7 @@ Per l'applicazione in produzione l'hostname HTTPS deve essere raggiungibile dal 
 
 ## Contratto HTTP
 
-- `GET /healthz`: stato del demone e freschezza dei database firme. Ritorna 503 se firme mancanti o più vecchie di 48 ore.
+- `GET /healthz`: stato del demone e freschezza dei database firme; richiede lo stesso bearer token del servizio e ritorna 503 se firme mancanti o più vecchie di 48 ore.
 - `POST /scan`: riceve il file binario (massimo 15 MB), con `Authorization: Bearer <token>`, `X-Content-SHA256` e `X-Detected-Media-Type`.
 - Verifica il checksum prima della scansione, usa un file temporaneo con permessi 0600 e lo elimina sempre dopo il controllo.
 - Risposta `clean` o `infected` soltanto dopo ClamAV. Timeout, firme non aggiornate, errori del demone e risultati incoerenti producono un errore, mai un esito pulito.
