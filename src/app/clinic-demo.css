@@ -289,3 +289,14 @@
  .pro-practice-types{grid-template-columns:1fr}.pro-type{min-height:64px}
  .pro-upload{min-height:130px}.pro-check-item{font-size:13px;padding:12px}
 }
+
+
+/* Simple first-use flow: fewer choices, readable controls and clear focus */
+.hero-copy h1{max-width:760px;font-size:clamp(40px,4.6vw,60px);letter-spacing:-1.8px}
+.hero-copy>p{max-width:650px;font-size:18px;line-height:1.75;color:#34445c}
+.tools-heading{margin-top:42px}
+.medora-tool-card{min-height:205px;border-width:1.5px}
+.medora-tool-card:focus-visible,.home-shortcut:focus-visible,.medora-nav button:focus-visible,.back-link:focus-visible,.pro-workspace button:focus-visible,.translate-panel button:focus-visible{outline:3px solid #2459b5;outline-offset:3px}
+.pro-step-heading p,.pro-privacy-notice p,.pro-status-note p{max-width:760px}
+.pro-upload{cursor:pointer}
+@media(max-width:720px){.hero-copy h1{font-size:38px;line-height:1.13}.hero-copy>p{font-size:16px}.tools-heading{margin-top:30px}.medora-tool-card{min-height:0}.pro-step-heading{gap:10px}}
