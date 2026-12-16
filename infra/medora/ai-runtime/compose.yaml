@@ -1,0 +1,52 @@
+services:
+  medora-model:
+    image: vllm/vllm-openai:v0.10.2
+    container_name: medora-model
+    restart: unless-stopped
+    ipc: host
+    command:
+      - --model
+      - ${MEDORA_MODEL_ID:-mistralai/Mistral-Small-3.1-24B-Instruct-2503}
+      - --served-model-name
+      - medora-approved-model
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --api-key
+      - ${MEDORA_AI_API_KEY:?Set MEDORA_AI_API_KEY in the deployment environment}
+      - --trust-remote-code
+      - "false"
+      - --generation-config
+      - vllm
+    environment:
+      HF_HOME: /models/cache
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      DO_NOT_TRACK: "1"
+    volumes:
+      - medora-model-cache:/models/cache
+    ports:
+      - "127.0.0.1:8000:8000"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=2g,mode=1777
+    networks:
+      - medora-private
+
+volumes:
+  medora-model-cache:
+
+networks:
+  medora-private:
+    internal: true
