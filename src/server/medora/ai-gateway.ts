@@ -6,6 +6,8 @@ const taskRequestSchema = z.object({
   task: z.enum([
     "administrative_document_extraction",
     "administrative_document_summary",
+    "administrative_document_comparison",
+    "administrative_document_draft",
     "practice_completeness_check",
     "patient_communication_translation",
     "appointment_administrative_message",
@@ -112,6 +114,10 @@ function buildTaskPrompt(task: MedoraAiTask, content: string, targetLanguage?: s
       "Estrai esclusivamente informazioni amministrative esplicitamente presenti nel testo. Se un dato non è presente, scrivi 'Non trovato'.",
     administrative_document_summary:
       "Riassumi esclusivamente gli aspetti amministrativi. Non interpretare contenuti clinici e non aggiungere conclusioni.",
+    administrative_document_comparison:
+      "Confronta i due o più testi forniti. Elenca solo differenze testuali verificabili, indicando chiaramente quando un dato è presente in un testo e assente nell’altro. Non dedurre motivazioni o conseguenze cliniche.",
+    administrative_document_draft:
+      "Prepara una bozza amministrativa ordinata usando esclusivamente le informazioni fornite. Inserisci un segnaposto esplicito per ogni dato mancante e non inventare nomi, date, recapiti o contenuti.",
     practice_completeness_check:
       "Indica soltanto campi amministrativi mancanti, firme assenti, date incoerenti o documenti non presenti nel testo. Non certificare la conformità legale o clinica.",
     patient_communication_translation:
