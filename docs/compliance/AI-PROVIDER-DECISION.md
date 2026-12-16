@@ -1,0 +1,51 @@
+# Sanità360 — valutazione preliminare dei servizi Google Gemini
+
+**Data verifica: 16 dicembre 2026. Stato: NON APPROVATO per documenti o dati sanitari reali.**
+
+Questa scheda confronta le opzioni tecniche, non costituisce parere legale e non sostituisce la verifica dei contratti effettivamente sottoscritti.
+
+## 1. Google AI Studio e Gemini API diretta
+
+- Il piano gratuito/non pagato non va usato per referti, prescrizioni, documenti o dati sanitari: i termini dei servizi gratuiti non offrono la stessa protezione dei servizi a pagamento rispetto all'uso dei prompt per migliorare i prodotti.
+- Nei servizi a pagamento Google dichiara che prompt e risposte non vengono usati per migliorare i prodotti; restano però log limitati per sicurezza/abusi e possibili trattamenti transitori o cache in paesi in cui Google opera.
+- Per i progetti Gemini API creati dal 26 ottobre 2026, la registrazione delle richieste Generate Content è attiva per impostazione predefinita; la conservazione standard dei log è fino a 55 giorni, salvo impostazioni diverse. I log possono contenere prompt, risposte, metadati e file.
+- La presenza di un'opzione di logging disattivabile non equivale a zero data retention e non risolve da sola localizzazione, accessi di supporto, trasferimenti o obblighi contrattuali.
+
+**Decisione:** non usare AI Studio o Gemini API gratuita con dati personali/sanitari. La variante a pagamento non è approvata finché non sono verificati DPA, log, retention, trasferimenti e condizioni del progetto concreto.
+
+## 2. Vertex AI / Gemini platform su Google Cloud
+
+È l'unica opzione Google da valutare per un eventuale uso professionale, ma non è automaticamente conforme.
+
+Condizioni tecniche da verificare prima di un test con dati reali:
+1. progetto Google Cloud intestato al soggetto contrattuale corretto e fatturazione attiva;
+2. modello scelto esplicitamente presente nella tabella ufficiale di supporto alla residenza UE;
+3. chiamate all'endpoint regionale EU o a un endpoint europeo supportato per quel modello; mai usare l'endpoint globale se è richiesta residenza UE;
+4. verifica separata della residenza dei dati a riposo e dell'elaborazione del modello;
+5. verifica della registrazione per abuse monitoring: per i modelli Google possono esserci log di prompt fino a 90 giorni quando attivati per investigazioni di sicurezza; alcuni modelli/feature Advanced AI hanno regole differenti e fino a 30 giorni di prompt/risposte;
+6. eventuale zero-data-retention solo se la specifica famiglia di modelli e il progetto sono esplicitamente idonei e l'approvazione è stata ottenuta; non presumere che sia disponibile per Gemini;
+7. DPA art. 28, lista sub-responsabili, trasferimenti, retention, cancellazione e supporto approvati dal titolare e dal DPO.
+
+Google pubblica una lista di servizi inclusi nel proprio BAA HIPAA, fra cui Generative AI on Agent Platform. Il BAA riguarda il quadro statunitense HIPAA: non sostituisce il DPA GDPR, la valutazione del trasferimento, la DPIA, i requisiti italiani o la valutazione MDR/AI Act.
+
+**Decisione:** Vertex AI con endpoint UE resta un candidato da valutare, non un provider già approvato. La copertura regionale va verificata per il singolo modello, perché non tutti i modelli supportano tutti gli endpoint.
+
+## 3. Scelta per Sanità360
+
+- Demo e test: usare esclusivamente documenti inventati, senza dati personali o sanitari.
+- Produzione: nessuna chiamata AI a Google è attiva.
+- Prima dell'attivazione: ottenere il contratto/DPA, verificare modello e regione, retention e logging, sub-responsabili, trasferimenti, cancellazione e accessi; completare DPIA e valutazione del rischio.
+- Il professionista deve sempre poter rivedere e approvare l'output. Nessuna traduzione o sintesi deve essere inviata al paziente automaticamente.
+- Non inviare dati a Google AI Studio, Gemini API o Vertex AI finché il titolare non ha approvato il fornitore e il flusso.
+
+## 4. Fonti ufficiali verificate
+
+- Gemini API — termini aggiuntivi: https://ai.google.dev/gemini-api/terms
+- Gemini API — logging e condivisione: https://ai.google.dev/gemini-api/docs/logs-policy
+- Gemini API — log e dataset: https://ai.google.dev/gemini-api/docs/logs-datasets
+- Gemini platform — residenza dei dati: https://docs.cloud.google.com/gemini/platform/resources/data-residency
+- Gemini platform — abuse monitoring: https://docs.cloud.google.com/gemini/platform/models/safety/abuse-monitoring
+- Gemini platform — zero data retention: https://docs.cloud.google.com/gemini/platform/resources/zero-data-retention
+- Google Cloud — servizi inclusi nel BAA HIPAA: https://docs.cloud.google.com/docs/security/compliance/hipaa
+
+Le condizioni, le tabelle di modello, i log e le opzioni di retention possono cambiare. Ripetere la verifica prima di ogni attivazione o cambio di modello.
