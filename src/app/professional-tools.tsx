@@ -76,7 +76,7 @@ const practiceLabels: Record<PracticeType, string> = {
   administrative: "Pratica amministrativa",
 };
 
-const allowedExtensions = [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".png", ".jpg", ".jpeg", ".txt"];
+const allowedExtensions = [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".png", ".jpg", ".jpeg", ".webp", ".heic", ".rtf", ".odt", ".txt"];
 
 function formatSize(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -122,7 +122,7 @@ export default function ProfessionalTools({ mode }: { mode: "documents" | "pract
     }
     setFiles(combined);
     if (photoInputRef.current) photoInputRef.current.value = "";
-      if (fileInputRef.current) fileInputRef.current.value = "";
+    if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
   function removeFile(index: number) {
@@ -200,7 +200,7 @@ export default function ProfessionalTools({ mode }: { mode: "documents" | "pract
             <div><h2>{isDocuments ? "Carica foto o inserisci file" : "Aggiungi i documenti della pratica"}</h2><p>Scegli una foto o un documento dal dispositivo. Fino a 10 file.</p></div>
           </div>
           <input ref={photoInputRef} className="hidden-input" type="file" multiple accept="image/*" capture="environment" onChange={(event) => addFiles(event.target.files)} />
-          <input ref={fileInputRef} className="hidden-input" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.txt" onChange={(event) => addFiles(event.target.files)} />
+          <input ref={fileInputRef} className="hidden-input" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.rtf,.odt,.txt" onChange={(event) => addFiles(event.target.files)} />
           <div className="pro-upload-choices">
             <button type="button" className="pro-upload-choice" onClick={() => photoInputRef.current?.click()}>
               <span className="pro-upload-icon">▧</span><b>Carica una foto</b><small>Scatta una foto o scegline una</small>
