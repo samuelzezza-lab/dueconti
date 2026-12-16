@@ -446,7 +446,7 @@ export default function MedoraAgenda({
         {connection.status === "connected"
           ? <button type="button" className="agenda-edit-button" disabled={calendarBusy} onClick={() => void syncExternalCalendar(connection.id)}>Aggiorna</button>
           : connection.provider === "google" || connection.provider === "microsoft"
-            ? <button type="button" className="agenda-edit-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar(connection.provider, connection.professional_subject)}>Ricollega</button>
+            ? <button type="button" className="agenda-edit-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar(connection.provider as "google" | "microsoft", connection.professional_subject)}>Ricollega</button>
             : <span>Integrazione non attiva</span>}
         <button type="button" className="agenda-cancel-appointment" disabled={calendarBusy} onClick={() => void disconnectExternalCalendar(connection.id)}>Scollega</button>
       </div>
