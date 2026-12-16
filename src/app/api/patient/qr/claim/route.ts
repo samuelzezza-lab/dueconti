@@ -6,7 +6,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const noStore = { "Cache-Control": "no-store, max-age=0", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" };
-const allowedLanguages = new Set(["it","en","fr","es","de","pt","ro","sq","ar","zh","ru","uk","pl","bn","hi","ur","pa","tr","nl","el","sr","hr","bg","hu","cs","sk","sv","ja","tl","fa"]);
+const PRIVACY_NOTICE_VERSION = "sanita360-patient-notice-v1";
 
 function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: noStore });
@@ -14,11 +14,20 @@ function fail(message: string, status: number) {
 
 export async function POST(request: NextRequest) {
   let body: unknown;
-  try { body = await request.json(); } catch { return fail("Richiesta non valida.", 400); }
+  try {
+    const raw = await request.text();
+    if (raw.length > 4096) return fail("Richiesta troppo grande.", 413);
+    body = JSON.parse(raw);
+  } catch {
+    return fail("Richiesta non valida.", 400);
+  }
   if (!body || typeof body !== "object" || Array.isArray(body)) return fail("Richiesta non valida.", 400);
   const input = body as Record<string, unknown>;
-  if (typeof input.token !== "string" || typeof input.language !== "string" ||
-      !allowedLanguages.has(input.language)) return fail("Codice o lingua non validi.", 400);
+  if (typeof input.token !== "string" || input.token.length < 40 || input.token.length > 256 ||
+      input.recipientConfirmed !== true || input.privacyNoticeRead !== true ||
+      input.privacyNoticeVersion !== PRIVACY_NOTICE_VERSION) {
+    return fail("Conferma di essere il destinatario e la presa visione dell'informativa prima di continuare.", 400);
+  }
 
   const url = process.env.MEDORA_SUPABASE_URL;
   const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
@@ -33,13 +42,19 @@ export async function POST(request: NextRequest) {
     const { data, error } = await admin.rpc("claim_patient_qr", {
       p_qr_token_sha256: hashQrToken(input.token),
       p_patient_session_token_sha256: hashQrToken(sessionToken),
-      p_language: input.language,
+      p_recipient_confirmed: true,
+      p_privacy_notice_acknowledged: true,
+      p_privacy_notice_version: PRIVACY_NOTICE_VERSION,
     });
     if (error || !Array.isArray(data) || data.length !== 1) {
       return fail("Questo codice non è più valido. Chiedi allo studio di crearne uno nuovo.", 410);
     }
 
-    const response = NextResponse.json({ ok: true, expiresAt: data[0].session_expires_at }, { headers: noStore });
+    const response = NextResponse.json({
+      ok: true,
+      language: data[0].language,
+      expiresAt: data[0].session_expires_at,
+    }, { headers: noStore });
     response.cookies.set({
       name: process.env.NODE_ENV === "production" ? "__Host-sanita360_patient" : "sanita360_patient",
       value: sessionToken,
@@ -51,6 +66,6 @@ export async function POST(request: NextRequest) {
     });
     return response;
   } catch {
-    return fail("Codice non valido o servizio temporaneamente non disponibile.", 410);
+    return fail("Codice non valido o servizio temporaneamente non disponibile.", 503);
   }
 }
