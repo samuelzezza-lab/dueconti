@@ -1,0 +1,65 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { encryptCalendarSecret } from "@/server/medora/calendar-crypto";
+import { exchangeCalendarCode, getCalendarAccountLabel, hashCalendarState, type CalendarProvider } from "@/server/medora/calendar-provider";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+function returnToApp(status: "connected" | "error") {
+  const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://prezzospesa.it";
+  const url = new URL("/", base);
+  url.searchParams.set("calendar", status);
+  return NextResponse.redirect(url, { headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+}
+
+export async function GET(request: NextRequest) {
+  const providerValue = request.nextUrl.searchParams.get("provider");
+  const provider = providerValue === "google" || providerValue === "microsoft" ? providerValue as CalendarProvider : null;
+  const code = request.nextUrl.searchParams.get("code");
+  const state = request.nextUrl.searchParams.get("state");
+  if (!provider || !code || !state || code.length > 4096 || state.length > 256) return returnToApp("error");
+
+  const url = process.env.MEDORA_SUPABASE_URL;
+  const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceKey) return returnToApp("error");
+
+  try {
+    const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false }, db: { schema: "medora" } });
+    const { data: oauthState, error: stateError } = await admin.from("calendar_oauth_states")
+      .update({ consumed_at: new Date().toISOString() })
+      .eq("state_hash", hashCalendarState(state))
+      .eq("provider", provider)
+      .is("consumed_at", null)
+      .gt("expires_at", new Date().toISOString())
+      .select("organization_id,professional_subject,initiated_by")
+      .maybeSingle();
+    if (stateError || !oauthState) return returnToApp("error");
+
+    const tokens = await exchangeCalendarCode(provider, code);
+    const accountLabel = await getCalendarAccountLabel(provider, tokens.access_token!);
+    const payload = JSON.stringify({
+      access_token: tokens.access_token,
+      refresh_token: tokens.refresh_token ?? null,
+      expires_at: Date.now() + (tokens.expires_in ?? 3600) * 1000,
+      scope: tokens.scope ?? null,
+      token_type: tokens.token_type ?? "Bearer",
+    });
+    const encrypted = encryptCalendarSecret(payload);
+    const { error: insertError } = await admin.from("calendar_connections").upsert({
+      organization_id: oauthState.organization_id,
+      professional_subject: oauthState.professional_subject,
+      connected_by: oauthState.initiated_by,
+      provider,
+      external_account_label: accountLabel,
+      external_calendar_id: provider === "google" ? "primary" : "calendar",
+      credential_ciphertext: encrypted,
+      status: "connected",
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "organization_id,professional_subject,provider,external_calendar_id" });
+    if (insertError) return returnToApp("error");
+    return returnToApp("connected");
+  } catch {
+    return returnToApp("error");
+  }
+}
