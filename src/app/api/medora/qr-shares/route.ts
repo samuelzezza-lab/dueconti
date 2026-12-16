@@ -15,11 +15,16 @@ function fail(message: string, status: number) {
 }
 
 export async function POST(request: NextRequest) {
-  const token = (request.headers.get("authorization") ?? "").replace(/^Bearer /, "").trim();
+  const authorization = request.headers.get("authorization") ?? "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
   if (!token || token.length > 8192) return fail("Accesso richiesto.", 401);
 
   let body: unknown;
-  try { body = await request.json(); } catch { return fail("Richiesta non valida.", 400); }
+  try {
+    const raw = await request.text();
+    if (raw.length > 4096) return fail("Richiesta troppo grande.", 413);
+    body = JSON.parse(raw);
+  } catch { return fail("Richiesta non valida.", 400); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return fail("Richiesta non valida.", 400);
   const input = body as Record<string, unknown>;
   if (typeof input.organizationId !== "string" || typeof input.documentId !== "string" ||
@@ -84,9 +89,12 @@ export async function POST(request: NextRequest) {
       metadata: { language: version.language, max_uses: 1, expires_at: share.expires_at },
     });
     if (auditError) {
-      await admin.from("qr_shares").update({ revoked_at: new Date().toISOString() })
+      const { error: revokeError } = await admin.from("qr_shares").update({ revoked_at: new Date().toISOString() })
         .eq("organization_id", context.principal.organizationId).eq("id", share.id).is("revoked_at", null);
-      return fail("Il registro di sicurezza non è disponibile: il codice non è stato attivato.", 503);
+      if (revokeError) {
+        return fail("Registro di sicurezza non disponibile. Il codice non è stato consegnato; lo studio deve verificare la revoca prima di riprovare.", 503);
+      }
+      return fail("Il registro di sicurezza non è disponibile: il codice è stato revocato e non è stato consegnato.", 503);
     }
 
     return NextResponse.json({ shareId: share.id, token: qrToken, expiresAt: share.expires_at, maxUses: 1, language: version.language }, { status: 201, headers: noStore });
