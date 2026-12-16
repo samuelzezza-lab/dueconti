@@ -40,7 +40,7 @@ jobs:
           tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
           sudo install /tmp/gitleaks /usr/local/bin/gitleaks
       - name: Scan complete Git history for exposed credentials
-        run: gitleaks git --redact --report-format json --report-path gitleaks-report.json --log-opts="--all" .
+        run: gitleaks git --config .gitleaks.toml --redact --report-format json --report-path gitleaks-report.json --log-opts="--all" .
       - uses: actions/upload-artifact@v4
         if: always()
         with:

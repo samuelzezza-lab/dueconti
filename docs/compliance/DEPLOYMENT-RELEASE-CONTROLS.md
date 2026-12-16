@@ -34,3 +34,12 @@ Un rilascio è considerato completato solo quando:
 - smoke test HTTP sul dominio di produzione e controllo della home Medora completati.
 
 Il successo del comando di deploy, da solo, non certifica la corretta configurazione DNS, il dominio personalizzato o il funzionamento di tutte le pagine.
+
+
+## Stato delle credenziali di produzione
+
+L'ultimo controllo dei log GitHub Actions ha mostrato che entrambi i secrets Cloudflare erano assenti: `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`. Il workflow ora deve fallire esplicitamente in questo caso, invece di apparire verde con il job deploy saltato. Aggiungere i due valori in GitHub → Settings → Secrets and variables → Actions. Non inviarli in chat e non committarli. Dopo averli configurati, rilanciare il workflow e verificare lo smoke test sul dominio.
+
+## Gitleaks — eccezioni storiche
+
+La scansione del 16 dicembre 2026 ha individuato 20 corrispondenze storiche. La revisione del codice ha classificato le corrispondenze come identificatori localStorage/cache, chiavi pubbliche Supabase anon/publishable o identificatori del catalogo fonti; nessuna corrispondenza è stata identificata come service-role key o secret server-side. Le eccezioni sono elencate in `.gitleaks.toml`, ognuna vincolata a uno specifico commit immutabile e percorso. Ogni nuova modifica e ogni nuovo percorso restano soggetti alla scansione completa. Il file `.env.production` tracciato è stato rimosso; `.env.example` ora contiene solo segnaposto.

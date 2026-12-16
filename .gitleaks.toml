@@ -1,0 +1,124 @@
+# Reviewed historical false positives from pre-Medora products.
+# Every exception is scoped to one immutable commit AND one file path.
+# These entries are localStorage/cache identifiers, public Supabase anon/publishable
+# keys (not service-role credentials), or public source-catalog identifiers.
+# New commits and other paths remain fully scanned.
+[[allowlists]]
+description = "Reviewed historical false positive: src/components/professionisti.tsx at 4ff21c5c"
+condition = "AND"
+commits = ["4ff21c5c1b6db07ccbd09d1956eb05393e94157c"]
+paths = ['''src/components/professionisti\\.tsx$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: src/components/portale-italia-app.tsx at 78eb3978"
+condition = "AND"
+commits = ["78eb3978512378125b794938fbc7e6389ae95b97"]
+paths = ['''src/components/portale-italia-app\\.tsx$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: src/lib/operator/supabase.ts at 1feefa8f"
+condition = "AND"
+commits = ["1feefa8fe8a494595c83bb9a1e3e08ecb3c86615"]
+paths = ['''src/lib/operator/supabase\\.ts$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: wrangler.operator.toml at c9a5d7b8"
+condition = "AND"
+commits = ["c9a5d7b8b9607cfebfb5ecc80aca74f821007e71"]
+paths = ['''wrangler\\.operator\\.toml$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: .env.production at 160f40b1"
+condition = "AND"
+commits = ["160f40b14ca97743942e0b8be0840db627959cd3"]
+paths = ['''\\.env\\.production$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: .env.example at dc9a22c6"
+condition = "AND"
+commits = ["dc9a22c6cbf878bcdcd8b7101ed1ee99a0b2cc4e"]
+paths = ['''\\.env\\.example$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: .github/workflows/deploy-operator-pilot.yml at 86cbc994"
+condition = "AND"
+commits = ["86cbc994340adfb743a0be9699f39de8bcb28583"]
+paths = ['''\\.github/workflows/deploy-operator-pilot\\.yml$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: .env.example at 7057a61c"
+condition = "AND"
+commits = ["7057a61c465b02e82649f740db8bbb79edad135a"]
+paths = ['''\\.env\\.example$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: src/app/api/account/delete/route.ts at 1ae2e01c"
+condition = "AND"
+commits = ["1ae2e01cfa972ebe8e41d48d30c825f72262d08b"]
+paths = ['''src/app/api/account/delete/route\\.ts$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: src/components/flashcard-study.tsx at fdb2c838"
+condition = "AND"
+commits = ["fdb2c838d903664b9f23c5fac06227d2d702c788"]
+paths = ['''src/components/flashcard-study\\.tsx$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: src/components/quiz-universitari.tsx at 2b685cd1"
+condition = "AND"
+commits = ["2b685cd1e867f78c7538e8f2687f776dc4981602"]
+paths = ['''src/components/quiz-universitari\\.tsx$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: src/components/back-button.tsx at fa53eff5"
+condition = "AND"
+commits = ["fa53eff59caaf7f765f8537eba595f9dd2078904"]
+paths = ['''src/components/back-button\\.tsx$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: src/components/real-activities.tsx at c1f70884"
+condition = "AND"
+commits = ["c1f7088470970ce650e43f8a7ecb44ed981717b9"]
+paths = ['''src/components/real-activities\\.tsx$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: src/components/real-activities.tsx at 48543e64"
+condition = "AND"
+commits = ["48543e6447052dcc59b9c835709ae605242c495b"]
+paths = ['''src/components/real-activities\\.tsx$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: data/reali/sources.json at aa98e752"
+condition = "AND"
+commits = ["aa98e7521da212a86e00b654ac099afa723229f6"]
+paths = ['''data/reali/sources\\.json$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: src/app.js at c9fedcb6"
+condition = "AND"
+commits = ["c9fedcb6c2769a552eb8794f6ecfe492968b2309"]
+paths = ['''src/app\\.js$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: src/compliance.js at 1074ff71"
+condition = "AND"
+commits = ["1074ff7124da9503a51cfea86dc2444e7a2e8a48"]
+paths = ['''src/compliance\\.js$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: src/app.js at 615214cb"
+condition = "AND"
+commits = ["615214cb38c35b7def6cae9268ff9b82335b2718"]
+paths = ['''src/app\\.js$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: app.js at 531f4676"
+condition = "AND"
+commits = ["531f4676efdf4b48b412f6452329d6b8f7a85413"]
+paths = ['''app\\.js$''']
+
+[[allowlists]]
+description = "Reviewed historical false positive: app.js at ff4db2e8"
+condition = "AND"
+commits = ["ff4db2e82665081864d248c383456158ac51ade5"]
+paths = ['''app\\.js$''']
