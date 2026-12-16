@@ -85,3 +85,19 @@ Prima del go-live devono essere nominati i referenti, approvata la procedura inc
 - Privacy/legale: approvazione del Titolare/DPO e verifica indipendente mancanti.
 
 Non attivare `MEDORA_DOCUMENT_UPLOAD_ENABLED` o `MEDORA_DOCUMENT_OCR_ENABLED` per aggirare questi gate.
+
+## 7. Verifiche aggiuntive sui database (16 dicembre 2026)
+
+- Le cinque policy INSERT interessate dall'avviso `auth_rls_initplan` sono state lette direttamente da `pg_policies` in entrambi i progetti. Le espressioni `current_setting('medora.user_subject', true)` risultano già racchiuse in una sottoquery `SELECT`, come richiesto dalla regola di ottimizzazione. Il lint Supabase continua comunque a segnalarle: trattare l'avviso come non riconciliato dal linter, non come prova che la migrazione manchi. Non modificare ulteriormente le policy senza una riproduzione del piano e una verifica di autorizzazione.
+- Nel progetto principale `eivmktaoxyynjhhwmeri`, `pg_net` risulta registrata nell'extension catalog come installata in `public`, ma i suoi oggetti funzione sono nello schema `net`; l'estensione è marcata `extrelocatable=false`. Non eseguire `ALTER EXTENSION ... SET SCHEMA`: potrebbe non essere consentito e non va rischiato di spostare o interrompere funzioni usate da job condivisi. Nel progetto secondario l'estensione risulta già registrata in `extensions`. Il warning sul progetto principale resta aperto con motivazione tecnica documentata.
+- La query sui job `cron.job` del progetto principale non ha trovato comandi che richiamano direttamente `net.http_*`; ciò non dimostra che l'estensione sia inutilizzata da altri componenti. Nessuna modifica all'estensione è stata eseguita.
+
+## 8. Stato delle prove di backup e ripristino
+
+La documentazione della procedura non costituisce una prova di backup. Alla data di questo aggiornamento:
+- nessun dump di dati reali è stato esportato;
+- nessuna copia off-site di database o oggetti Storage è stata creata;
+- nessun ripristino di un backup è stato eseguito;
+- non sono stati generati o archiviati secrets o file di backup nel repository.
+
+Il workflow PostgreSQL usa un database effimero e verifica l'applicazione delle migrazioni e i vincoli. È un test di ricostruzione dello schema, **non** un restore di backup. Per completare la prova serve un ambiente di staging isolato, credenziali autorizzate, export cifrato, copia degli oggetti Storage e verifica checksum; fino ad allora il gate backup/restore resta BLOCCANTE.
