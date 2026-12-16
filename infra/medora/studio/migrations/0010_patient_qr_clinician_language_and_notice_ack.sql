@@ -86,6 +86,14 @@ REVOKE ALL ON FUNCTION medora.claim_patient_qr(text, text, boolean, boolean, tex
 GRANT EXECUTE ON FUNCTION medora.claim_patient_qr(text, text, boolean, boolean, text) TO medora_app;
 -- The Next.js server adapter calls this resolver with Supabase service_role after JWT validation.
 GRANT EXECUTE ON FUNCTION medora.claim_patient_qr(text, text, boolean, boolean, text) TO service_role;
+-- Narrow grants required by the server-side QR create/revoke adapter.
+-- The service_role key is never sent to the browser; API routes validate the
+-- user JWT and active organization membership before these operations.
+GRANT SELECT ON medora.patient_message_versions TO service_role;
+GRANT SELECT, INSERT ON medora.qr_shares TO service_role;
+GRANT UPDATE (revoked_at, patient_session_revoked_at) ON medora.qr_shares TO service_role;
+GRANT INSERT ON medora.audit_events TO service_role;
+GRANT USAGE ON SEQUENCE medora.audit_events_id_seq TO service_role;
 
 -- Log each successful content read without storing the message or patient identity.
 CREATE OR REPLACE FUNCTION medora.read_patient_qr_message(p_patient_session_token_sha256 text)
