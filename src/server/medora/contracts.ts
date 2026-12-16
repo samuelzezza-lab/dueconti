@@ -45,7 +45,7 @@ export const createDocumentUploadIntentSchema = z.object({
 export const createQrShareSchema = z.object({
   documentId: uuid,
   expiresAt: isoDateTime,
-  maxViews: z.number().int().min(1).max(100).default(1),
+  maxViews: z.literal(1).default(1),
 }).strict().superRefine((value, context) => {
   const expiry = Date.parse(value.expiresAt);
   const now = Date.now();

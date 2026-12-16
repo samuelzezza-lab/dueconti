@@ -11,6 +11,7 @@ ALTER TABLE medora.qr_shares
   ADD COLUMN patient_session_expires_at timestamptz;
 
 ALTER TABLE medora.qr_shares
+  ADD CONSTRAINT qr_shares_single_use_only CHECK (max_views = 1),
   ADD CONSTRAINT qr_shares_consumed_language_check
     CHECK (consumed_language IS NULL OR consumed_language IN (
       'it','en','fr','es','de','pt','ro','sq','ar','zh','ru','uk','pl','bn',
