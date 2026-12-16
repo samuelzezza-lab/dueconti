@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
-import { checkMedoraOcrHealth, extractMedoraDocument } from "@/server/medora/document-ocr";
+import { checkMedoraOcrHealth, extractMedoraDocument, isMedoraOcrConfigured } from "@/server/medora/document-ocr";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -57,7 +57,7 @@ async function readBoundedJson(request: NextRequest): Promise<Record<string, unk
 
 export async function GET() {
   const available = process.env.MEDORA_DOCUMENT_OCR_ENABLED === "true" &&
-    await checkMedoraOcrHealth(process.env);
+    isMedoraOcrConfigured(process.env);
   return NextResponse.json({ available }, { headers: noStore });
 }
 
@@ -76,10 +76,6 @@ export async function POST(request: NextRequest) {
       !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.documentId)) {
     return jsonError("Richiesta non valida.", 400);
   }
-  if (!await checkMedoraOcrHealth(process.env)) {
-    return jsonError("Servizio OCR privato non disponibile o non pronto.", 503);
-  }
-
   const url = process.env.MEDORA_SUPABASE_URL;
   const anonKey = process.env.MEDORA_SUPABASE_ANON_KEY;
   const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
@@ -115,6 +111,9 @@ export async function POST(request: NextRequest) {
       { listForSubject: async () => membershipRecords },
     );
     if (!context.ok) return jsonError("Non hai i permessi per leggere i documenti di questo studio.", 403);
+    if (!await checkMedoraOcrHealth(process.env)) {
+      return jsonError("Servizio OCR privato non disponibile o non pronto.", 503);
+    }
 
     const { data: document, error: documentError } = await admin
       .from("documents")
