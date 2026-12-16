@@ -62,7 +62,7 @@ Le route server-side per QR, documenti e collegamenti calendario richiedono secr
 - MEDORA_SUPABASE_ANON_KEY
 - MEDORA_SUPABASE_SERVICE_ROLE_KEY
 - MEDORA_DOCUMENT_UPLOAD_ENABLED=true (solo dopo verifiche e autorizzazione del titolare)
-- MEDORA_AV_SCANNER_URL=https://<hostname-privato>/scan
+- MEDORA_AV_SCANNER_URL=https://<hostname-raggiungibile-dal-worker>/scan
 - MEDORA_AV_SCANNER_TOKEN (segreto casuale di almeno 32 caratteri)
 - MEDORA_AV_SCANNER_ALLOWED_HOSTS (hostname esatto del servizio)
 - MEDORA_DOCUMENT_OCR_ENABLED=true (solo dopo test del servizio OCR e approvazione privacy)
@@ -92,7 +92,7 @@ Non inviare chiavi o password in chat, non inserirle nel browser e non committar
 - Il flusso di registrazione deve essere verificato sul dominio definitivo, inclusi conferma email e redirect URL.
 - Inviti collaboratori, recupero password verificato e gestione completa dei ruoli sono da completare.
 - L'endpoint upload richiede sia MEDORA_DOCUMENT_UPLOAD_ENABLED=true sia un servizio ClamAV HTTPS allowlistato. Se il servizio manca, non risponde, usa firme più vecchie di 48 ore, restituisce un checksum diverso o segnala un file infetto, il file non viene archiviato.
-- È presente un container ClamAV separato in infra/medora/scanner: il file entra prima nel bucket privato sanita360-document-quarantine; il servizio verifica checksum, scansiona in un file temporaneo con permessi 0600, elimina il temporaneo e limita a due le scansioni concorrenti. Solo dopo esito clean viene spostato logicamente nel bucket documentale privato e rimosso dalla quarantena. Nessun esito clean in caso di errore. Il container non è ancora distribuito né collegato a Cloudflare.
+- È presente un container ClamAV separato in infra/medora/scanner: il file entra prima nel bucket privato sanita360-document-quarantine; il servizio verifica checksum, scansiona in un file temporaneo con permessi 0600, elimina il temporaneo e limita a due le scansioni concorrenti. Solo dopo esito clean il file viene copiato nel bucket documentale privato e rimosso dalla quarantena. Nessun esito clean in caso di errore. Il container non è ancora distribuito né collegato a Cloudflare.
 - Il documento viene registrato prima come pending e passa a clean solo dopo scansione positiva e scrittura del relativo audit event. Il QR interroga esclusivamente documenti clean.
 - È presente un container OCR isolato in infra/medora/ocr: Poppler estrae il testo digitale dai PDF, Tesseract OCR elabora pagine scansionate e immagini, RTF/TXT sono estratti senza AI. Massimo 5 pagine PDF, 15 MB e 28.000 caratteri; un job contemporaneo; file temporanei eliminati; output con riferimenti di pagina e revisione umana obbligatoria. Il servizio non è ancora distribuito/configurato.
 - L'endpoint di estrazione richiede un documento con scan_status=clean, verifica nuovamente checksum e dimensione, autorizza solo membri con documents:read e registra nell'audit solo motore/versione, checksum, pagine e numero di caratteri. Il testo non viene conservato dal servizio OCR e viene restituito al professionista per revisione.
