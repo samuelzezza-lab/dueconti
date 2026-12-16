@@ -1,0 +1,154 @@
+import { createHash, randomUUID } from "node:crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
+import { detectMedoraUploadType } from "@/server/medora/file-validation";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+const MAX_FILE_BYTES = 15 * 1024 * 1024;
+const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 64 * 1024;
+const BUCKET = "medora-private-documents";
+const noStore = {
+  "Cache-Control": "no-store, max-age=0",
+  "Referrer-Policy": "no-referrer",
+  "X-Content-Type-Options": "nosniff",
+};
+
+function jsonError(message: string, status: number) {
+  return NextResponse.json({ error: message }, { status, headers: noStore });
+}
+
+export async function POST(request: NextRequest) {
+  // Storage is deliberately opt-in and remains disabled until the dedicated
+  // project, private bucket, malware scanning and compliance gates are ready.
+  if (process.env.MEDORA_DOCUMENT_UPLOAD_ENABLED !== "true") {
+    return jsonError("Archiviazione documenti non ancora attivata.", 503);
+  }
+
+  const contentLength = Number(request.headers.get("content-length") ?? "0");
+  if (contentLength > MAX_REQUEST_BYTES) {
+    return jsonError("Il file supera il limite di 15 MB.", 413);
+  }
+
+  const authorization = request.headers.get("authorization") ?? "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+  if (!token || token.length > 8_192) return jsonError("Accesso richiesto.", 401);
+
+  const url = process.env.MEDORA_SUPABASE_URL;
+  const anonKey = process.env.MEDORA_SUPABASE_ANON_KEY;
+  const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !anonKey || !serviceKey) {
+    return jsonError("Account Medora non ancora configurato.", 503);
+  }
+
+  let form: FormData;
+  try {
+    form = await request.formData();
+  } catch {
+    return jsonError("Caricamento non valido.", 400);
+  }
+
+  const organizationId = form.get("organizationId");
+  const file = form.get("file");
+  if (typeof organizationId !== "string" || !organizationId.trim() ||
+      !(file instanceof File)) {
+    return jsonError("Seleziona lo studio e un file da caricare.", 400);
+  }
+  if (file.size < 1 || file.size > MAX_FILE_BYTES) {
+    return jsonError("Il file deve avere una dimensione massima di 15 MB.", 413);
+  }
+
+  const userClient = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data: userData, error: userError } = await userClient.auth.getUser(token);
+  if (userError || !userData.user) return jsonError("Sessione non valida.", 401);
+
+  const admin = createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    db: { schema: "medora" },
+  });
+  const { data: memberships, error: membershipError } = await admin
+    .from("memberships")
+    .select("organization_id,user_subject,role,status")
+    .eq("user_subject", userData.user.id);
+
+  if (membershipError || !memberships) {
+    return jsonError("Impossibile verificare le autorizzazioni dello studio.", 503);
+  }
+
+  const membershipRecords: MembershipRecord[] = memberships.map((item) => ({
+    organizationId: item.organization_id,
+    role: item.role,
+    status: item.status === "active" ? "active" : item.status === "suspended" ? "suspended" : "invited",
+  }));
+  const context = await resolveMedoraRequestContext(
+    { subject: userData.user.id },
+    organizationId,
+    "documents:upload",
+    { listForSubject: async () => membershipRecords },
+  );
+  if (!context.ok) return jsonError("Non hai i permessi per caricare documenti in questo studio.", 403);
+
+  let bytes: Uint8Array;
+  try {
+    bytes = new Uint8Array(await file.arrayBuffer());
+  } catch {
+    return jsonError("Impossibile leggere il file selezionato.", 400);
+  }
+  if (bytes.byteLength !== file.size || bytes.byteLength > MAX_FILE_BYTES) {
+    return jsonError("Dimensione del file non valida.", 400);
+  }
+
+  const mediaType = detectMedoraUploadType(bytes);
+  // Office ZIP/OLE packages require a hardened archive parser to inspect
+  // entries and expansion ratios. Do not accept them based on magic bytes only.
+  const allowedTypes = new Set([
+    "application/pdf", "text/plain", "application/rtf",
+    "image/jpeg", "image/png", "image/webp", "image/heic",
+    "image/heif", "image/avif", "image/tiff",
+  ]);
+  if (!mediaType || !allowedTypes.has(mediaType)) {
+    return jsonError("Formato non supportato o non verificabile in sicurezza. Per ora usa PDF, immagini o testo.", 415);
+  }
+
+  const documentId = randomUUID();
+  const objectKey = `${context.principal.organizationId}/${documentId}/${randomUUID()}`;
+  const checksum = createHash("sha256").update(bytes).digest("hex");
+
+  const { error: storageError } = await admin.storage
+    .from(BUCKET)
+    .upload(objectKey, bytes, {
+      contentType: mediaType,
+      cacheControl: "0",
+      upsert: false,
+    });
+  if (storageError) return jsonError("Archiviazione privata non disponibile. Riprova più tardi.", 503);
+
+  const { error: metadataError } = await admin
+    .from("documents")
+    .insert({
+      id: documentId,
+      organization_id: context.principal.organizationId,
+      uploaded_by: userData.user.id,
+      object_key: objectKey,
+      detected_media_type: mediaType,
+      byte_size: bytes.byteLength,
+      content_sha256: checksum,
+      scan_status: "pending",
+    });
+
+  if (metadataError) {
+    await admin.storage.from(BUCKET).remove([objectKey]);
+    return jsonError("Non è stato possibile registrare il documento. Il file temporaneo è stato eliminato.", 503);
+  }
+
+  return NextResponse.json({
+    documentId,
+    status: "in_attesa_di_controllo",
+    message: "File archiviato in area privata. Non sarà elaborato finché i controlli di sicurezza non saranno completati.",
+  }, { status: 201, headers: noStore });
+}
