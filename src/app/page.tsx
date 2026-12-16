@@ -107,12 +107,12 @@ export default function HomePage() {
 
         {section === "agenda" && <div className="medora-content tool-content">
           <button className="back-link" onClick={() => setSection("home")}>← Torna all'inizio</button>
-          <div className="tool-intro"><span className="eyebrow-small">IL TUO STUDIO</span><h1>La tua agenda</h1><p>Continua a usare il calendario che conosci già. Medora è pensato per collegarsi alla tua agenda, non per costringerti a cambiarla.</p></div>
+          <div className="tool-intro"><span className="eyebrow-small">IL TUO STUDIO</span><h1>La tua agenda</h1><p>Gestisci gli appuntamenti direttamente in Medora. La sincronizzazione con Google Calendar e Outlook sarà facoltativa.</p></div>
           <div className="work-panel agenda-panel">
-            <div className="panel-title"><div><h2>Quale agenda utilizzi?</h2><p>Scegli quella che usi già nel tuo studio.</p></div><span className="panel-icon">▦</span></div>
-            <div className="agenda-options">{agendaOptions.map(option => <button key={option.id} className={"agenda-option "+(agendaChoice===option.id?"chosen":"")} onClick={()=>setAgendaChoice(option.id)}><span className={"agenda-provider provider-"+option.id}>{option.icon}</span><span><b>{option.name}</b><small>{option.detail}</small></span><span className="option-arrow">{agendaChoice===option.id?"✓":"→"}</span></button>)}</div>
+            <div className="panel-title"><div><h2>La tua agenda Medora</h2><p>Un calendario unico per creare e gestire gli appuntamenti dello studio.</p></div><span className="panel-icon">▦</span></div>
+            <div className="agenda-core"><b>Gestione interna degli appuntamenti</b><p>Creazione, modifica e cancellazione; viste giornaliera, settimanale e mensile; orari, durata e gestione dei collaboratori.</p><span>Funzione da realizzare</span></div><div className="agenda-options">{agendaOptions.map(option => <button key={option.id} className={"agenda-option "+(agendaChoice===option.id?"chosen":"")} onClick={()=>setAgendaChoice(option.id)}><span className={"agenda-provider provider-"+option.id}>{option.icon}</span><span><b>{option.name}</b><small>{option.detail}</small></span><span className="option-arrow">{agendaChoice===option.id?"✓":"→"}</span></button>)}</div>
             {agendaChoice && <div className="agenda-explain"><b>Hai scelto {agendaOptions.find(x=>x.id===agendaChoice)?.name}.</b><p>Il collegamento non è ancora attivo in questa versione. Quando sarà pronto, ti guideremo con pochi passaggi: autorizzi l'accesso, scegli il calendario e controlli quali informazioni condividere. Non dovrai comunicare a Medora la password della tua agenda.</p><span>Stato: collegamento da attivare</span></div>}
-            <div className="privacy-strip"><span>🔒</span><p><b>Decidi tu cosa collegare.</b><br />L'accesso all'agenda dovrà essere autorizzato da te e potrà essere revocato in qualsiasi momento.</p></div>
+            <div className="privacy-strip"><span>🔒</span><p><b>Decidi tu cosa collegare.</b><br />La sincronizzazione sarà facoltativa e revocabile. Nei calendari esterni e nelle notifiche non dovranno comparire diagnosi o dettagli clinici.</p></div>
           </div>
           <div className="agenda-next"><b>Usi un programma diverso?</b><p>Scrivici il nome del gestionale durante la prova: verificheremo se è possibile collegarlo.</p></div>
         </div>}
@@ -124,12 +124,12 @@ export default function HomePage() {
             <div className="account-card"><span className="account-card-icon">○</span><h2>Il tuo profilo</h2><p>Nome, email e preferenze personali.</p><span className="account-status">Da configurare</span></div>
             <div className="account-card"><span className="account-card-icon">⌂</span><h2>Il tuo studio</h2><p>Informazioni dello studio e persone autorizzate.</p><span className="account-status">Da configurare</span></div>
             <div className="account-card"><span className="account-card-icon">▦</span><h2>Agenda e collegamenti</h2><p>Gestisci i calendari che scegli di collegare.</p><button className="account-link" onClick={()=>setSection("agenda")}>Vai alle agende →</button></div>
-            <div className="account-card"><span className="account-card-icon">♧</span><h2>Privacy e sicurezza</h2><p>Permessi, accessi e gestione dei tuoi dati.</p><span className="account-status">Da configurare</span></div>
+            <div className="account-card"><span className="account-card-icon">♧</span><h2>Privacy e sicurezza</h2><p>Requisiti, protezione dei dati e documentazione.</p><a className="account-link" href="/privacy">Apri centro privacy →</a></div>
           </div>
           <div className="account-preview-note"><b>Area personale in preparazione</b><p>Questa schermata mostra come sarà organizzato il tuo spazio. La creazione dell'account e il salvataggio dei dati personali non sono ancora attivi. Per questa prova non usare dati reali di pazienti.</p></div>
         </div>}
 
-        <footer className="medora-footer">Medora <span>Strumenti semplici per il lavoro sanitario</span></footer>
+        <footer className="medora-footer">Medora <span>Strumenti semplici per il lavoro sanitario</span> <a href="/privacy">Privacy e sicurezza</a></footer>
       </section>
     </main>
   );
