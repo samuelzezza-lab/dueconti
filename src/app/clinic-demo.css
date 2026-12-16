@@ -394,3 +394,24 @@
 .account-intro-note b{font-size:13px;color:#405780}
 .account-intro-note p{margin:6px 0 0;color:#72819a;font-size:12px;line-height:1.7}
 @media(max-width:720px){.home-section-hint{font-size:12px}.account-intro-note{padding:15px}}
+
+
+/* Mobile readability: larger labels and comfortable touch targets for clinic staff. */
+@media(max-width:720px){
+  .medora-nav button{min-height:44px;height:44px;padding-inline:11px;font-size:12px}
+  .header-status{font-size:11px}
+  .header-breadcrumb{font-size:12px}
+  .hero-copy>p{font-size:15px;line-height:1.7}
+  .tool-card-copy p{font-size:13px;line-height:1.6}
+  .home-section-hint{font-size:14px}
+  .home-shortcut b{font-size:14px}
+  .home-shortcut small{font-size:12px;line-height:1.5}
+  .medora-note p{font-size:12px;line-height:1.6}
+  .tool-intro>p{font-size:14px;line-height:1.65}
+  .back-link{font-size:13px}
+  .panel-title p{font-size:13px}
+  .translate-controls label{font-size:13px}
+  .pro-privacy-notice p,.coming-note p,.pro-status-note p{font-size:13px;line-height:1.65}
+  .agenda-field{font-size:13px}
+  .agenda-field input,.agenda-field select{font-size:14px}
+}
