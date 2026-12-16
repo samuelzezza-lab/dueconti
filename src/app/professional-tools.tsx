@@ -191,8 +191,8 @@ export default function ProfessionalTools({ mode }: { mode: "documents" | "pract
 
         <div className="pro-step">
           <div className="pro-step-heading">
-            <span className="pro-step-number">{isDocuments ? "3" : "3"}</span>
-            <div><h2>{isDocuments ? "Aggiungi i documenti" : "Aggiungi i documenti della pratica"}</h2><p>Puoi selezionare più file, fino a 10. Massimo 15 MB per file.</p></div>
+            <span className="pro-step-number">{isDocuments ? "2" : "3"}</span>
+            <div><h2>{isDocuments ? "Carica foto o inserisci file" : "Aggiungi i documenti della pratica"}</h2><p>Scegli una foto o un documento dal dispositivo. Fino a 10 file.</p></div>
           </div>
           <input ref={inputRef} className="hidden-input" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.txt" onChange={(event) => addFiles(event.target.files)} />
           <button type="button" className="pro-upload" onClick={() => inputRef.current?.click()}>
