@@ -35,6 +35,14 @@ export async function GET(request: NextRequest) {
   }));
   const context = await resolveMedoraRequestContext({ subject: auth.user.id }, organizationId, "appointments:read", { listForSubject: async () => records });
   if (!context.ok) return NextResponse.json({ error: "Studio non accessibile." }, { status: 403, headers: noStore });
+  if (!["owner", "admin", "professional"].includes(context.principal.role)) {
+    const { data: busySlots, error: busyError } = await auth.admin.from("calendar_busy_slots")
+      .select("id,professional_subject,starts_at,ends_at").eq("organization_id", organizationId)
+      .gte("starts_at", new Date().toISOString()).lt("starts_at", new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString())
+      .order("starts_at", { ascending: true }).limit(1000);
+    if (busyError) return NextResponse.json({ error: "Impossibile leggere le disponibilità esterne." }, { status: 503, headers: noStore });
+    return NextResponse.json({ connections: [], busySlots: busySlots ?? [] }, { headers: noStore });
+  }
   let query = auth.admin.from("calendar_connections")
     .select("id,provider,professional_subject,external_account_label,status,last_synced_at,created_at")
     .eq("organization_id", organizationId).neq("status", "disconnected");
@@ -77,7 +85,7 @@ export async function DELETE(request: NextRequest) {
     status: m.status === "active" ? "active" : m.status === "suspended" ? "suspended" : "invited",
   }));
   const context = await resolveMedoraRequestContext({ subject: auth.user.id }, input.organizationId, "appointments:write", { listForSubject: async () => records });
-  if (!context.ok) return NextResponse.json({ error: "Non hai i permessi per modificare i collegamenti." }, { status: 403, headers: noStore });
+  if (!context.ok || !["owner", "admin", "professional"].includes(context.principal.role)) return NextResponse.json({ error: "Non hai i permessi per modificare i collegamenti." }, { status: 403, headers: noStore });
   let query = auth.admin.from("calendar_connections").delete()
     .eq("id", input.connectionId).eq("organization_id", input.organizationId);
   if (context.principal.role === "professional") query = query.eq("professional_subject", auth.user.id);
