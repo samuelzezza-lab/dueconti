@@ -67,7 +67,7 @@ Controlli minimi:
 - rate limiting, monitoraggio abuso, protezione da replay e test concorrenza;
 - audit di creazione, claim, lettura e revoca.
 
-**Stato software:** token hash, QR monouso, sessione a tempo, versione approvata vincolata al QR, verifica checksum, revoca server-side, pagina paziente e gestione professionista presenti nel progetto. Il token è trasportato nel frammento URL `#`, che non viene inviato nelle richieste HTTP standard. Sono ancora necessari test end-to-end con storage reale, rate limit/abuse controls, verifica dei log client-side e test mobile/accessibilità in ambiente dedicato.
+**Stato software:** token hash, QR monouso, sessione a tempo, versione approvata vincolata al QR, verifica checksum, revoca server-side, pagina paziente e gestione professionista presenti nel progetto. Il token è trasportato nel frammento URL `#`, che non viene inviato nelle richieste HTTP standard. L'upload è stato collegato a un gate ClamAV separato: il QR può selezionare soltanto documenti marcati `clean`, dopo esito positivo e audit. Il container antivirus non è ancora distribuito/configurato; upload disattivato finché non viene completato il deployment. L'antivirus non sostituisce parser/OCR isolati, test end-to-end, rate limit/abuse controls, verifica dei log client-side e test mobile/accessibilità.
 
 ## 6. Contratti, governance e valutazioni dell'ente
 
