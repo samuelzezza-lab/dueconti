@@ -87,7 +87,7 @@ export default function PatientPage() {
             <div className="mt-4 rounded-xl border border-slate-200 p-4">
               <h3 className="font-semibold">Informativa sul trattamento dei dati</h3>
               <p className="mt-2 text-sm leading-6 text-slate-600">L'informativa completa deve essere fornita dallo studio o dall'ente sanitario e indicare il titolare del trattamento, i contatti del DPO se nominato, le finalità, la base giuridica, i tempi di conservazione, i destinatari e i diritti del paziente.</p>
-              <a href="/privacy" className="mt-3 inline-flex font-semibold text-blue-700 underline">Consulta le informazioni privacy di Sanità360</a>
+              <p className="mt-3 text-sm font-semibold text-amber-800">L’informativa specifica dello studio deve essere consegnata o resa disponibile dall’ente prima di usare questo QR. La privacy generale di Sanità360 non la sostituisce.</p>
               <label className="mt-4 flex cursor-pointer items-start gap-3 text-base leading-6">
                 <input type="checkbox" checked={noticeRead} onChange={(event) => setNoticeRead(event.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-blue-700" />
                 <span>Confermo di aver ricevuto e letto l'informativa sul trattamento dei dati relativa a questo servizio.</span>
