@@ -20,7 +20,6 @@ export default function HomePage() {
   const [section, setSection] = useState<Section>("home");
   const [document, setDocument] = useState<File | null>(null);
   const [practice, setPractice] = useState<File | null>(null);
-  const [text, setText] = useState("");
   const [translateInputMode, setTranslateInputMode] = useState<TranslateInputMode>("photo");
   const [translateFile, setTranslateFile] = useState<File | null>(null);
   const translateFileRef = useRef<HTMLInputElement>(null);
