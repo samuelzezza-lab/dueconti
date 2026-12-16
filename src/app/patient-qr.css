@@ -1,0 +1,21 @@
+.patient-qr-page{min-height:100vh;background:#f2f6fb;padding:32px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#19324f;font-family:Arial,Helvetica,sans-serif}
+.patient-qr-card{width:min(100%,680px);background:#fff;border:1px solid #dce5ef;border-radius:22px;padding:clamp(22px,5vw,42px);box-shadow:0 12px 40px rgba(27,54,86,.08)}
+.patient-qr-brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;color:#183d6b;margin-bottom:32px}
+.patient-qr-brand span{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#1f66c1;color:#fff;font-size:26px}
+.patient-qr-status{font-size:11px;font-weight:800;letter-spacing:.12em;color:#2464ad;margin-bottom:10px}
+.patient-qr-card h1{font-size:clamp(25px,5vw,34px);line-height:1.15;margin:0 0 18px;color:#18324f}
+.patient-qr-notice{max-height:340px;overflow:auto;border:1px solid #dbe5ef;border-radius:14px;padding:18px;background:#f9fbfe;line-height:1.6;white-space:pre-wrap}
+.patient-qr-notice h2{font-size:17px;margin:0 0 12px}
+.patient-qr-notice p{margin:0 0 12px}
+.patient-qr-controller{font-size:14px}
+.patient-qr-check{display:flex;align-items:flex-start;gap:12px;margin:20px 0;line-height:1.5;font-size:15px}
+.patient-qr-check input{width:19px;height:19px;flex:0 0 19px;margin-top:1px;accent-color:#1f66c1}
+.patient-qr-disclaimer,.patient-qr-footnote,.patient-qr-expiry{font-size:13px;line-height:1.6;color:#60728a}
+.patient-qr-primary{width:100%;border:0;border-radius:12px;background:#1f66c1;color:#fff;font-weight:700;font-size:16px;padding:15px 20px;cursor:pointer;margin-top:12px}
+.patient-qr-primary:disabled{opacity:.5;cursor:not-allowed}
+.patient-qr-error{padding:13px;border-radius:10px;background:#fff2f0;color:#a52c21;line-height:1.5}
+.patient-qr-language{font-size:13px;color:#61748b}
+.patient-qr-message article{white-space:pre-wrap;overflow-wrap:anywhere;font-size:18px;line-height:1.75;color:#1b3048;padding:22px 0;border-top:1px solid #e1e8f0;border-bottom:1px solid #e1e8f0}
+.patient-qr-footer{font-size:12px;color:#6b7c91;margin-top:18px;text-align:center}
+@media print{.patient-qr-page{background:#fff;padding:0;display:block}.patient-qr-card{width:100%;border:0;box-shadow:none;padding:0}.patient-qr-brand,.patient-qr-primary,.patient-qr-footer,.patient-qr-footnote{display:none!important}.patient-qr-message article{font-size:12pt}.patient-qr-expiry{color:#333}}
+@media(max-width:600px){.patient-qr-page{padding:16px 10px;justify-content:flex-start}.patient-qr-card{border-radius:16px;padding:22px 18px}.patient-qr-brand{margin-bottom:26px}}
