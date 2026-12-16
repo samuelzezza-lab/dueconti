@@ -47,7 +47,8 @@ const server = http.createServer(async (req, res) => {
     }
   }
   if (req.method !== "POST" || req.url !== "/scan") return json(res, 404, { error: "not_found" });
-  if (!token || !safeEqual(req.headers.authorization ?? "", `Bearer ${token}`)) return json(res, 401, { error: "unauthorized" });
+  const authorization = req.headers.authorization;
+  if (!token || typeof authorization !== "string" || !safeEqual(authorization, `Bearer ${token}`)) return json(res, 401, { error: "unauthorized" });
   const mediaType = req.headers["x-detected-media-type"];
   const expectedSha = req.headers["x-content-sha256"];
   if (typeof mediaType !== "string" || !allowedTypes.has(mediaType) ||
