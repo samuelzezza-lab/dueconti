@@ -21,13 +21,19 @@ function readableError(message: string) {
 
 export default function MedoraAccount({
   onStudioSelected,
+  passwordRecoveryRequested = false,
 }: {
   onStudioSelected: (organizationId: string | null) => void;
+  passwordRecoveryRequested?: boolean;
 }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loadingSession, setLoadingSession] = useState(true);
   const [mode, setMode] = useState<"login" | "signup">("signup");
-  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(passwordRecoveryRequested);
+
+  useEffect(() => {
+    if (passwordRecoveryRequested) setRecoveryMode(true);
+  }, [passwordRecoveryRequested]);
   const [newPassword, setNewPassword] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -108,7 +114,7 @@ export default function MedoraAccount({
         const { data, error: authError } = await medoraSupabase.auth.signUp({
           email: email.trim().toLowerCase(),
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: window.location.origin + "/?account=confirm" },
         });
         if (authError) throw authError;
         if (data.session) {
@@ -168,7 +174,7 @@ export default function MedoraAccount({
     setError("");
     setMessage("");
     const { error: resetError } = await medoraSupabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-      redirectTo: window.location.origin,
+      redirectTo: window.location.origin + "/?account=recovery",
     });
     if (resetError) setError(readableError(resetError.message));
     else setMessage("Se l'indirizzo è registrato, riceverai un'email con il link per scegliere una nuova password.");
