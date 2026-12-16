@@ -31,6 +31,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
+      { source: "/patient/qr/:path*", headers: [
+        { key: "Cache-Control", value: "no-store, max-age=0" },
+        { key: "Referrer-Policy", value: "no-referrer" },
+        { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+      ] },
       { source: "/api/:path*", headers: [
         { key: "Cache-Control", value: "no-store, max-age=0" },
         { key: "Pragma", value: "no-cache" },
