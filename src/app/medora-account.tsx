@@ -27,6 +27,8 @@ export default function MedoraAccount({
   const [session, setSession] = useState<Session | null>(null);
   const [loadingSession, setLoadingSession] = useState(true);
   const [mode, setMode] = useState<"login" | "signup">("signup");
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [studioName, setStudioName] = useState("");
@@ -44,8 +46,9 @@ export default function MedoraAccount({
         setLoadingSession(false);
       }
     });
-    const { data: listener } = medoraSupabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: listener } = medoraSupabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
+      if (event === "PASSWORD_RECOVERY") setRecoveryMode(true);
     });
     return () => {
       active = false;
@@ -160,6 +163,40 @@ export default function MedoraAccount({
     }
   }
 
+  async function requestPasswordReset() {
+    setBusy(true);
+    setError("");
+    setMessage("");
+    const { error: resetError } = await medoraSupabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo: window.location.origin,
+    });
+    if (resetError) setError(readableError(resetError.message));
+    else setMessage("Se l'indirizzo è registrato, riceverai un'email con il link per scegliere una nuova password.");
+    setBusy(false);
+  }
+
+  async function saveNewPassword(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (newPassword.length < 12) {
+      setError("La nuova password deve contenere almeno 12 caratteri.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    const { error: updateError } = await medoraSupabase.auth.updateUser({ password: newPassword });
+    if (updateError) {
+      setError(readableError(updateError.message));
+    } else {
+      await medoraSupabase.auth.signOut();
+      setRecoveryMode(false);
+      setMode("login");
+      setNewPassword("");
+      setPassword("");
+      setMessage("Password aggiornata. Accedi con la nuova password.");
+    }
+    setBusy(false);
+  }
+
   async function signOut() {
     setBusy(true);
     setError("");
@@ -180,7 +217,17 @@ export default function MedoraAccount({
 
   return (
     <div className="medora-account-live">
-      {!session ? (
+      {recoveryMode ? (
+        <section className="account-live-card">
+          <h2>Scegli una nuova password</h2>
+          <p>Inserisci una password nuova di almeno 12 caratteri.</p>
+          <form className="account-live-form" onSubmit={saveNewPassword}>
+            <label>Nuova password<input type="password" autoComplete="new-password" minLength={12} maxLength={128} required value={newPassword} onChange={(event) => setNewPassword(event.target.value)} /></label>
+            {error && <p className="account-live-error" role="alert">{error}</p>}
+            <button className="account-live-primary" type="submit" disabled={busy}>{busy ? "Aggiornamento…" : "Salva nuova password"}</button>
+          </form>
+        </section>
+      ) : !session ? (
         <section className="account-live-card">
           <div className="account-live-heading">
             <span className="account-live-icon">○</span>
@@ -202,6 +249,7 @@ export default function MedoraAccount({
             {message && <p className="account-live-success" role="status">{message}</p>}
             <button className="account-live-primary" type="submit" disabled={busy}>{busy ? "Attendi…" : mode === "signup" ? "Crea account" : "Accedi"}</button>
           </form>
+          {mode === "login" && <button type="button" className="account-live-reset" onClick={requestPasswordReset} disabled={busy || !email.trim()}>Ho dimenticato la password</button>}
           <p className="account-live-privacy">Non usare qui informazioni sanitarie o dati identificativi dei pazienti.</p>
         </section>
       ) : (
