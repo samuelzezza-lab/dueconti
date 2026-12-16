@@ -84,6 +84,8 @@ GRANT INSERT ON medora.audit_events TO medora_qr_resolver;
 ALTER FUNCTION medora.claim_patient_qr(text, text, boolean, boolean, text) OWNER TO medora_qr_resolver;
 REVOKE ALL ON FUNCTION medora.claim_patient_qr(text, text, boolean, boolean, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION medora.claim_patient_qr(text, text, boolean, boolean, text) TO medora_app;
+-- The Next.js server adapter calls this resolver with Supabase service_role after JWT validation.
+GRANT EXECUTE ON FUNCTION medora.claim_patient_qr(text, text, boolean, boolean, text) TO service_role;
 
 -- Log each successful content read without storing the message or patient identity.
 CREATE OR REPLACE FUNCTION medora.read_patient_qr_message(p_patient_session_token_sha256 text)
