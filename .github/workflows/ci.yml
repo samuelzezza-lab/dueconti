@@ -30,7 +30,7 @@ jobs:
       - name: Audit direct and transitive npm dependencies
         run: npm audit --audit-level=high
       - name: Generate CycloneDX software bill of materials
-        run: npm sbom --sbom-format cyclonedx --output-file medora-sbom.cdx.json
+        run: npm sbom --sbom-format cyclonedx > medora-sbom.cdx.json
       - uses: actions/upload-artifact@v4
         with:
           name: medora-software-bill-of-materials
