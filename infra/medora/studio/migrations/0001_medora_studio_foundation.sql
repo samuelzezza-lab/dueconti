@@ -95,7 +95,8 @@ CREATE TABLE medora.documents (
   content_sha256 text NOT NULL CHECK (content_sha256 ~ '^[a-f0-9]{64}$'),
   scan_status text NOT NULL DEFAULT 'pending'
     CHECK (scan_status IN ('pending','clean','rejected','error')),
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, id)
 );
 
 CREATE INDEX documents_org_created_idx
@@ -164,11 +165,30 @@ CREATE POLICY organizations_member_select ON medora.organizations
 CREATE POLICY memberships_member_select ON medora.memberships
   FOR SELECT USING (medora.is_org_member(organization_id));
 CREATE POLICY memberships_admin_insert ON medora.memberships
-  FOR INSERT WITH CHECK (medora.has_org_role(organization_id, ARRAY['owner','admin']));
+  FOR INSERT
+  WITH CHECK (
+    medora.has_org_role(organization_id, ARRAY['owner'])
+    OR (
+      role <> 'owner'
+      AND medora.has_org_role(organization_id, ARRAY['admin'])
+    )
+  );
 CREATE POLICY memberships_admin_update ON medora.memberships
   FOR UPDATE
-  USING (medora.has_org_role(organization_id, ARRAY['owner','admin']))
-  WITH CHECK (medora.has_org_role(organization_id, ARRAY['owner','admin']));
+  USING (
+    medora.has_org_role(organization_id, ARRAY['owner'])
+    OR (
+      role <> 'owner'
+      AND medora.has_org_role(organization_id, ARRAY['admin'])
+    )
+  )
+  WITH CHECK (
+    medora.has_org_role(organization_id, ARRAY['owner'])
+    OR (
+      role <> 'owner'
+      AND medora.has_org_role(organization_id, ARRAY['admin'])
+    )
+  );
 CREATE POLICY memberships_owner_delete ON medora.memberships
   FOR DELETE USING (medora.has_org_role(organization_id, ARRAY['owner']));
 
