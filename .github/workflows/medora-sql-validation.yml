@@ -40,6 +40,7 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d medora_test -v ON_ERROR_STOP=1 <<'SQL'
           CREATE ROLE medora_app LOGIN NOBYPASSRLS PASSWORD 'ci-only-not-a-secret';
           CREATE ROLE medora_qr_resolver NOLOGIN BYPASSRLS;
+CREATE ROLE service_role NOLOGIN BYPASSRLS;
           SQL
       - name: Apply every Medora Studio migration in order
         env:
