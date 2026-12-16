@@ -5,8 +5,9 @@ Servizio separato per estrarre testo da PDF e immagini dopo che il file ha super
 ## Funzioni e limiti
 
 - PDF: estrae il testo digitale con Poppler e applica OCR Tesseract alle pagine senza testo.
+- RTF e TXT: estrazione testuale senza modello generativo.
 - Immagini: OCR Tesseract con italiano e inglese; conversione isolata per WebP, HEIC/HEIF e AVIF.
-- Massimo 15 MB, 10 pagine PDF e 28.000 caratteri estratti per richiesta.
+- Massimo 15 MB, 5 pagine PDF e 28.000 caratteri estratti per richiesta.
 - Una sola elaborazione contemporanea; timeout e file temporanei con permessi 0600.
 - Ogni file temporaneo viene eliminato al termine. Il servizio non conserva documenti né risultati.
 - La risposta include riferimenti di pagina e richiede sempre revisione umana. L'OCR può omettere o leggere male numeri, date, nomi e simboli.
