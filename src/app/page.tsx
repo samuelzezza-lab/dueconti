@@ -5,6 +5,7 @@ import "./clinic-demo.css";
 import ProfessionalTools from "./professional-tools";
 import MedoraAccount from "./medora-account";
 import MedoraAgenda from "./medora-agenda";
+import MedoraAiPanel from "./medora-ai-panel";
 
 type Section = "home" | "documents" | "practices" | "translate" | "agenda" | "account";
 type TranslateInputMode = "photo" | "file";
@@ -117,7 +118,7 @@ export default function HomePage() {
           <div className="medora-note"><span>i</span><p><b>Account e agenda</b><br />Puoi creare un account e salvare appuntamenti generici nello spazio del tuo studio. Documenti AI, controllo pratiche, traduzione automatica e collegamenti ai calendari esterni sono ancora in preparazione. Non inserire dati reali di pazienti.</p></div>
         </div>}
 
-        {(section === "documents" || section === "practices") && <ProfessionalTools mode={section} onBack={() => navigateSection("home")} />}
+        {(section === "documents" || section === "practices") && <ProfessionalTools mode={section} onBack={() => navigateSection("home")} organizationId={activeOrganizationId} />}
 
         {section === "translate" && <div className="medora-content tool-content">
           <button className="back-link" onClick={() => navigateSection("home")}>← Torna all'inizio</button>
@@ -151,6 +152,7 @@ export default function HomePage() {
               )}
             </div>
             <div className="translate-controls"><label>2. Scegli la lingua<select value={language} onChange={(event) => setLanguage(event.target.value)}>{["Italiano","Inglese","Francese","Spagnolo","Tedesco","Portoghese","Rumeno","Albanese","Arabo","Cinese (semplificato)","Russo","Ucraino","Polacco","Bengalese","Hindi","Urdu","Punjabi","Turco","Olandese","Greco","Serbo","Croato","Bulgaro","Ungherese","Ceco","Slovacco","Svedese","Giapponese","Filippino","Persiano"].map((item) => <option key={item}>{item}</option>)}</select></label><label className="simple-language"><input type="checkbox" checked={simple} onChange={(event) => setSimple(event.target.checked)} /> Usa parole più semplici</label></div>
+            <MedoraAiPanel organizationId={activeOrganizationId} task="patient_communication_translation" targetLanguage={language} title="Traduci il testo nella lingua scelta" />
             <div className="coming-note"><b>3. Rivedi prima di condividere</b><p>Prima di inviare qualcosa al paziente, il medico controlla e approva il testo tradotto. La traduzione effettiva non è ancora collegata in questa versione dimostrativa.</p></div>
             <section className="qr-delivery-explainer" aria-labelledby="qr-delivery-title">
               <div className="qr-delivery-heading">
