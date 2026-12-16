@@ -1,4 +1,4 @@
-name: Deploy Medora to Cloudflare
+name: Deploy Sanità360 to Cloudflare
 
 on:
   workflow_run:
@@ -48,18 +48,18 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      - name: Verify the production domain serves Medora
+      - name: Verify the production domain serves Sanità360
         shell: bash
         run: |
           set -euo pipefail
           for attempt in {1..12}; do
-            if curl --fail --silent --show-error https://prezzospesa.it/ -o /tmp/medora-home.html; then
-              if grep -Eiq 'medora' /tmp/medora-home.html; then
-                echo "Smoke test passed: https://prezzospesa.it serves Medora."
+            if curl --fail --silent --show-error https://prezzospesa.it/ -o /tmp/sanita360-home.html; then
+              if grep -Eiq 'sanità360|sanita360' /tmp/medora-home.html; then
+                echo "Smoke test passed: https://prezzospesa.it serves Sanità360."
                 exit 0
               fi
             fi
-            echo "Production domain is not yet serving the expected Medora page (attempt $attempt/12)."
+            echo "Production domain is not yet serving the expected Sanità360 page (attempt $attempt/12)."
             sleep 5
           done
           echo "::error::Deploy command finished, but the production domain did not serve a Medora page."
