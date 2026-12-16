@@ -11,6 +11,14 @@ concurrency:
   group: portale-italia-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 jobs:
+  sanita360-scanner:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check antivirus service JavaScript syntax
+        run: node --check infra/medora/scanner/server.mjs
+      - name: Build isolated ClamAV scanner container
+        run: docker build --pull -t sanita360-clamav:ci infra/medora/scanner
   verify:
     runs-on: ubuntu-latest
     steps:

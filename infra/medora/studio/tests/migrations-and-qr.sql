@@ -1,4 +1,4 @@
--- PostgreSQL integration test for Sanità360 migrations 0000–0014.
+-- PostgreSQL integration test for Sanità360 migrations 0000–0022.
 -- Run only against the disposable CI database after applying every migration.
 -- The API uses the Supabase service_role only after validating the user JWT.
 -- Ensure the updated function signature retained its narrow server-side grant.
@@ -35,6 +35,22 @@ BEGIN
   END IF;
 END
 $service_role_grants$;
+
+DO $document_scan_privileges$
+BEGIN
+  IF NOT has_column_privilege('service_role', 'medora.documents', 'scan_status', 'UPDATE') THEN
+    RAISE EXCEPTION 'service_role must be able to advance only the antivirus scan status';
+  END IF;
+  IF has_column_privilege('service_role', 'medora.documents', 'object_key', 'UPDATE') THEN
+    RAISE EXCEPTION 'service_role must not be able to rewrite document object keys';
+  END IF;
+  IF has_column_privilege('medora_app', 'medora.documents', 'scan_status', 'UPDATE') OR
+     has_column_privilege('authenticated', 'medora.documents', 'scan_status', 'UPDATE') OR
+     has_column_privilege('anon', 'medora.documents', 'scan_status', 'UPDATE') THEN
+    RAISE EXCEPTION 'Only the trusted service_role may update antivirus scan status';
+  END IF;
+END
+$document_scan_privileges$;
 
 INSERT INTO medora.organizations (id, display_name) VALUES
   ('11111111-1111-4111-8111-111111111111', 'Studio A'),

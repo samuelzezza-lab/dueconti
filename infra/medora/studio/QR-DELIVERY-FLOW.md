@@ -1,12 +1,12 @@
 # Medora — consegna al paziente tramite QR monouso
 
-**Stato: specifica e schema draft. Il flusso non è attivo e non deve essere usato con dati reali.**
+**Stato: endpoint di creazione/revoca, risoluzione atomica, pagina paziente e interfaccia professionista presenti nel codice. Non attivare con dati reali: documenti e versioni approvate non sono ancora alimentati da una pipeline documentale sicura e l'informativa del titolare deve essere configurata e verificata.**
 
 ## Esperienza prevista
 
 1. Il professionista prepara il messaggio e seleziona la lingua del paziente (o le lingue necessarie se deve predisporre più versioni).
 2. Medora prepara la versione nella lingua scelta; una persona qualificata rivede e approva il testo prima della condivisione. La lingua è già impostata dal professionista: il paziente non deve scegliere tra lingue diverse.
-3. Il professionista genera un QR casuale monouso, valido per 10 minuti (massimo consentito: 30 minuti). Il QR contiene solo un URL con token casuale; non contiene testo, nome, diagnosi o documento.
+3. Il professionista genera un QR casuale monouso, valido per 10 minuti (massimo consentito: 30 minuti). Il QR contiene solo un URL con token casuale nel frammento `#` (non viene inviato nella richiesta HTTP); non contiene testo, nome, diagnosi o documento.
 4. Il paziente inquadra il QR e apre una pagina web senza installare un'app. Vede direttamente il messaggio nella lingua predisposta.
 5. Il paziente preme **«Ho ricevuto il messaggio»**. Il server consuma il QR con un aggiornamento atomico: revoca il QR, registra l'evento di consegna e rilascia una sessione di lettura separata, valida al massimo 30 minuti.
 6. Quando il server conferma la consegna, Medora rimuove il QR dallo schermo del professionista. Se nessuno lo usa, il QR scade e viene rimosso automaticamente.
@@ -17,7 +17,7 @@
 
 - La lingua è scelta dal professionista prima della generazione del QR; il paziente non deve selezionare una lingua.
 - Non generare una traduzione al momento della scansione: il professionista deve aver già approvato la versione linguistica prima della condivisione.
-- Non mettere dati personali o sanitari nel QR, nel link, nei parametri URL o nei log.
+- Non mettere dati personali o sanitari nel QR o nel link. Il token è collocato nel frammento `#`, così il browser non lo invia al server nella richiesta HTTP; la pagina lo rimuove dalla cronologia visibile dopo il claim.
 - Conservare nel database solo l'hash del token QR e della sessione, mai i token in chiaro.
 - Il primo utilizzo valido vince: la migrazione 0005 definisce una funzione SQL atomica che aggiorna una sola riga e restituisce il riferimento al contenuto. Due scansioni simultanee non devono ottenere entrambe accesso.
 - Dopo la conferma, il QR è revocato; il token paziente separato permette la lettura e il download per un massimo di 30 minuti.
@@ -32,6 +32,23 @@
 
 La soluzione più equilibrata è: QR monouso, pagina temporanea e download volontario del paziente. In questo modo il paziente può conservare il documento senza lasciare un collegamento permanente a informazioni sanitarie su un server. Se il paziente perde la copia, lo studio può preparare e condividere un nuovo QR dopo aver verificato la richiesta e l'identità secondo la propria procedura.
 
-## Gate prima dell'attivazione
+## Implementazione presente nel repository
 
-Mancano ancora database dedicato, endpoint HTTP che invochino le funzioni SQL, sessione cookie, rate limit, monitoraggio, test di concorrenza sul provider, storage privato, generazione PDF sicura, policy di conservazione e verifica privacy/sicurezza. La funzione SQL è una bozza non applicata e richiede i ruoli tecnici dedicati. La migrazione SQL è una bozza non applicata.
+- `GET /api/medora/qr-shares`: elenca solo documenti con `scan_status=clean`, versioni linguistiche approvate e stato minimale delle ultime condivisioni; richiede sessione Supabase, membership attiva e permesso `qr:create`.
+- `POST /api/medora/qr-shares`: crea un token casuale monouso, conserva solo l'hash e associa il QR a una versione immutabile.
+- `POST /api/medora/qr-shares/revoke`: revoca il QR non utilizzato o la sessione del paziente già aperta.
+- `POST /api/patient/qr/claim`: consuma il codice tramite funzione SQL atomica, registra le dichiarazioni e rilascia un cookie HttpOnly/SameSite Strict.
+- `GET /api/patient/qr/message`: restituisce soltanto la versione approvata legata alla sessione e ne verifica checksum e scadenza.
+- `GET /api/patient/qr/notice`: mostra l'informativa configurata dal titolare; fallisce chiuso se i campi obbligatori mancano.
+- `/patient/qr#<token>` e `/patient/qr`: pagina web paziente, senza app, noindex e no-referrer; dopo l'accesso rimuove il token dall'indirizzo e usa il cookie temporaneo.
+- La schermata professionista genera il QR, aggiorna lo stato e consente la revoca della sessione attiva.
+
+## Gate ancora necessari
+
+- Il caricamento dei documenti resta disattivato; senza antivirus/quarantena e pipeline di estrazione, l'elenco dei documenti idonei rimane vuoto.
+- Il testo informativo deve essere fornito e approvato dal titolare/DPO. Configurare server-side `MEDORA_PATIENT_NOTICE_VERSION=sanita360-patient-notice-v1`, `MEDORA_PATIENT_CONTROLLER_NAME`, `MEDORA_PATIENT_CONTACT` e `MEDORA_PATIENT_NOTICE_TEXT`. Il codice verifica presenza e lunghezza, non certifica la completezza legale dell'informativa.
+- Il token QR viene trasportato nel frammento URL `#`, non nel path o nella query, quindi non viene trasmesso nelle richieste HTTP e non compare nei log HTTP standard. Verificare comunque eventuali log client-side e strumenti di osservabilità.
+- Configurare e testare rate limiting, monitoraggio, alert e retention.
+- Generazione PDF non ancora implementata; il paziente può stampare/salvare la pagina tramite le funzioni del browser.
+- Test end-to-end su browser/mobile, concorrenza e revoca immediata da eseguire sull'ambiente di staging.
+- Nessun deploy pubblico né autorizzazione all'uso di dati sanitari reali finché i gate sopra non sono superati.

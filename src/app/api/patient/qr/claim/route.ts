@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { createQrToken, hashQrToken } from "@/server/medora/qr-token";
+import { getConfiguredPatientNotice } from "@/server/medora/patient-notice";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const noStore = { "Cache-Control": "no-store, max-age=0", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" };
-const PRIVACY_NOTICE_VERSION = "sanita360-patient-notice-v1";
 
 function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: noStore });
@@ -23,9 +23,11 @@ export async function POST(request: NextRequest) {
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) return fail("Richiesta non valida.", 400);
   const input = body as Record<string, unknown>;
-  if (typeof input.token !== "string" || input.token.length < 40 || input.token.length > 256 ||
+  const notice = getConfiguredPatientNotice(process.env);
+  if (!notice) return fail("Lo studio non ha ancora configurato l'informativa. Non è possibile proseguire.", 503);
+  if (typeof input.token !== "string" || input.token.length !== 43 ||
       input.recipientConfirmed !== true || input.privacyNoticeRead !== true ||
-      input.privacyNoticeVersion !== PRIVACY_NOTICE_VERSION) {
+      input.privacyNoticeVersion !== notice.version) {
     return fail("Conferma di essere il destinatario e la presa visione dell'informativa prima di continuare.", 400);
   }
 
@@ -44,7 +46,7 @@ export async function POST(request: NextRequest) {
       p_patient_session_token_sha256: hashQrToken(sessionToken),
       p_recipient_confirmed: true,
       p_privacy_notice_acknowledged: true,
-      p_privacy_notice_version: PRIVACY_NOTICE_VERSION,
+      p_privacy_notice_version: notice.version,
     });
     if (error || !Array.isArray(data) || data.length !== 1) {
       return fail("Questo codice non è più valido. Chiedi allo studio di crearne uno nuovo.", 410);

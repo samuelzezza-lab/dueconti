@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { detectMedoraUploadType } from "@/server/medora/file-validation";
+import { isMedoraScannerConfigured, scanMedoraDocument } from "@/server/medora/document-scanner";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
 const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 64 * 1024;
 const BUCKET = "sanita360-private-documents";
+const QUARANTINE_BUCKET = "sanita360-document-quarantine";
 const noStore = {
   "Cache-Control": "no-store, max-age=0",
   "Referrer-Policy": "no-referrer",
@@ -46,6 +48,12 @@ async function readBoundedBody(request: NextRequest): Promise<Uint8Array | null>
     offset += chunk.byteLength;
   }
   return bytes;
+}
+
+export async function GET() {
+  const available = process.env.MEDORA_DOCUMENT_UPLOAD_ENABLED === "true" &&
+    isMedoraScannerConfigured(process.env);
+  return NextResponse.json({ available }, { headers: noStore });
 }
 
 export async function POST(request: NextRequest) {
@@ -157,9 +165,26 @@ export async function POST(request: NextRequest) {
 
   const documentId = randomUUID();
   const objectKey = `${context.principal.organizationId}/${documentId}/${randomUUID()}`;
+  const quarantineKey = `${context.principal.organizationId}/${documentId}/${randomUUID()}`;
   const checksum = createHash("sha256").update(bytes).digest("hex");
-
   const fileBody = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+
+  const { error: quarantineError } = await admin.storage
+    .from(QUARANTINE_BUCKET)
+    .upload(quarantineKey, fileBody, {
+      contentType: mediaType,
+      cacheControl: "0",
+      upsert: false,
+    });
+  if (quarantineError) return jsonError("Area privata di quarantena non disponibile. Il file non è stato elaborato.", 503);
+
+  const scan = await scanMedoraDocument(bytes, mediaType, checksum, process.env);
+  if (!scan.ok) {
+    await admin.storage.from(QUARANTINE_BUCKET).remove([quarantineKey]);
+    if (scan.reason === "infected") return jsonError("Il file non ha superato il controllo antivirus e non è stato archiviato.", 422);
+    return jsonError("Controllo antivirus non disponibile o non aggiornato. Il file non è stato accettato: riprova più tardi.", 503);
+  }
+
   const { error: storageError } = await admin.storage
     .from(BUCKET)
     .upload(objectKey, fileBody, {
@@ -167,7 +192,18 @@ export async function POST(request: NextRequest) {
       cacheControl: "0",
       upsert: false,
     });
-  if (storageError) return jsonError("Archiviazione privata non disponibile. Riprova più tardi.", 503);
+  if (storageError) {
+    await admin.storage.from(QUARANTINE_BUCKET).remove([quarantineKey]);
+    return jsonError("Archiviazione privata non disponibile. Riprova più tardi.", 503);
+  }
+
+  const { error: quarantineRemovalError } = await admin.storage
+    .from(QUARANTINE_BUCKET)
+    .remove([quarantineKey]);
+  if (quarantineRemovalError) {
+    await admin.storage.from(BUCKET).remove([objectKey]);
+    return jsonError("Non è stato possibile svuotare la quarantena. Il documento non è stato attivato.", 503);
+  }
 
   const { error: metadataError } = await admin
     .from("documents")
@@ -187,9 +223,44 @@ export async function POST(request: NextRequest) {
     return jsonError("Non è stato possibile registrare il documento. Il file temporaneo è stato eliminato.", 503);
   }
 
+  const { error: auditError } = await admin.from("audit_events").insert({
+    organization_id: context.principal.organizationId,
+    actor_subject: userData.user.id,
+    action: "document_antivirus_passed",
+    resource_type: "document",
+    resource_id: documentId,
+    metadata: {
+      engine: scan.engine,
+      engine_version: scan.engineVersion,
+      signature_updated_at: scan.signatureUpdatedAt,
+      sha256: scan.sha256,
+      media_type: mediaType,
+      byte_size: bytes.byteLength,
+    },
+  });
+  if (auditError) {
+    await admin.from("documents").update({ scan_status: "error" }).eq("organization_id", context.principal.organizationId).eq("id", documentId);
+    await admin.storage.from(BUCKET).remove([objectKey]);
+    return jsonError("Il registro di sicurezza non è disponibile. Il documento è stato bloccato e non può essere elaborato.", 503);
+  }
+
+  const { data: cleanDocument, error: cleanError } = await admin.from("documents")
+    .update({ scan_status: "clean" })
+    .eq("organization_id", context.principal.organizationId)
+    .eq("id", documentId)
+    .eq("scan_status", "pending")
+    .select("id")
+    .single();
+  if (cleanError || !cleanDocument) {
+    await admin.from("documents").update({ scan_status: "error" }).eq("organization_id", context.principal.organizationId).eq("id", documentId);
+    await admin.storage.from(BUCKET).remove([objectKey]);
+    return jsonError("Non è stato possibile completare la registrazione del controllo antivirus. Documento bloccato.", 503);
+  }
+
   return NextResponse.json({
     documentId,
-    status: "in_attesa_di_controllo",
-    message: "File archiviato in area privata. Non sarà elaborato finché i controlli di sicurezza non saranno completati.",
+    status: "verificato_antivirus",
+    scan: { engine: scan.engine, engineVersion: scan.engineVersion, signatureUpdatedAt: scan.signatureUpdatedAt },
+    message: "Controllo antivirus superato. Il documento è archiviato in area privata; l'estrazione e l'analisi AI richiedono ancora ulteriori controlli.",
   }, { status: 201, headers: noStore });
 }
