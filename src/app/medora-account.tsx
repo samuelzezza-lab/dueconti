@@ -304,7 +304,9 @@ export default function MedoraAccount({
             {studios.length > 0 && message && <p className="account-live-success" role="status">{message}</p>}
             {studios.length > 0 && error && <p className="account-live-error" role="alert">{error}</p>}
           </section>
-          {selectedStudioId && (
+          {selectedStudioId && ["owner", "admin"].includes(
+            studios.find((studio) => studio.organization_id === selectedStudioId)?.role ?? ""
+          ) && (
             <MedoraTeam
               organizationId={selectedStudioId}
               actorRole={(studios.find((studio) => studio.organization_id === selectedStudioId)?.role ?? "read_only") as TeamRole}
