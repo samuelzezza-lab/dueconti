@@ -1,0 +1,277 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { medoraSupabase } from "@/lib/medora-client";
+
+type Appointment = {
+  id: string;
+  appointment_type: "Visita" | "Controllo" | "Terapia" | "Altro";
+  starts_at: string;
+  ends_at: string;
+  status: "scheduled" | "confirmed" | "cancelled" | "completed" | "no_show";
+  assigned_to: string | null;
+  created_by: string;
+};
+
+type View = "day" | "week";
+
+function localDate(date = new Date()) {
+  return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
+}
+function dateFromKey(value: string) {
+  return new Date(value + "T12:00:00");
+}
+function mondayOf(value: string) {
+  const date = dateFromKey(value);
+  date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
+  return date;
+}
+function startOfLocalDay(value: string) {
+  return new Date(value + "T00:00:00").toISOString();
+}
+function endOfLocalDay(value: string) {
+  const date = new Date(value + "T00:00:00");
+  date.setDate(date.getDate() + 1);
+  return date.toISOString();
+}
+function readableDate(value: string, options?: Intl.DateTimeFormatOptions) {
+  return new Intl.DateTimeFormat("it-IT", options ?? { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(dateFromKey(value));
+}
+function readableTime(value: string) {
+  return new Intl.DateTimeFormat("it-IT", { hour: "2-digit", minute: "2-digit" }).format(new Date(value));
+}
+function readableStatus(value: Appointment["status"]) {
+  if (value === "cancelled") return "Annullato";
+  if (value === "completed") return "Completato";
+  if (value === "no_show") return "Assente";
+  if (value === "confirmed") return "Confermato";
+  return "Programmato";
+}
+function friendlyError(message: string) {
+  if (/Fascia oraria già occupata/i.test(message)) return "A quest'ora c'è già un appuntamento. Scegli un altro orario.";
+  if (/permessi|Studio non accessibile/i.test(message)) return "Non hai i permessi per modificare l'agenda di questo studio.";
+  if (/JWT|auth|accesso/i.test(message)) return "La sessione è scaduta. Accedi di nuovo dall'Area personale.";
+  return "Non è stato possibile completare l'operazione. Riprova.";
+}
+
+export default function MedoraAgenda({
+  organizationId,
+  onBack,
+  onOpenAccount,
+}: {
+  organizationId: string | null;
+  onBack: () => void;
+  onOpenAccount: () => void;
+}) {
+  const today = localDate();
+  const [activeOrganizationId, setActiveOrganizationId] = useState(organizationId);
+  const [selectedDate, setSelectedDate] = useState(today);
+  const [view, setView] = useState<View>("week");
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [appointmentType, setAppointmentType] = useState<Appointment["appointment_type"]>("Visita");
+  const [date, setDate] = useState(today);
+  const [time, setTime] = useState("09:00");
+  const [duration, setDuration] = useState("30");
+  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    setActiveOrganizationId(organizationId);
+  }, [organizationId]);
+
+  const weekDays = useMemo(() => {
+    const monday = mondayOf(selectedDate);
+    return Array.from({ length: 7 }, (_, index) => {
+      const current = new Date(monday);
+      current.setDate(monday.getDate() + index);
+      return localDate(current);
+    });
+  }, [selectedDate]);
+
+  const range = useMemo(() => {
+    const first = view === "day" ? selectedDate : weekDays[0];
+    const last = view === "day" ? selectedDate : weekDays[6];
+    return { from: startOfLocalDay(first), to: endOfLocalDay(last) };
+  }, [selectedDate, view, weekDays]);
+
+  const loadAppointments = useCallback(async () => {
+    if (!activeOrganizationId) return;
+    setLoading(true);
+    setError("");
+    const { data, error: loadError } = await medoraSupabase.schema("medora").rpc("list_my_appointments", {
+      p_organization_id: activeOrganizationId,
+      p_from: range.from,
+      p_to: range.to,
+    });
+    if (loadError) {
+      setError(friendlyError(loadError.message));
+      setAppointments([]);
+    } else {
+      setAppointments((data ?? []) as Appointment[]);
+    }
+    setLoading(false);
+  }, [activeOrganizationId, range.from, range.to]);
+
+  useEffect(() => {
+    void loadAppointments();
+  }, [loadAppointments]);
+
+  useEffect(() => {
+    let active = true;
+    async function discoverStudio() {
+      if (activeOrganizationId) return;
+      const { data: sessionData } = await medoraSupabase.auth.getSession();
+      if (!sessionData.session) return;
+      const { data, error: studioError } = await medoraSupabase.schema("medora").rpc("list_my_studios");
+      if (!active || studioError) return;
+      const studios = data as Array<{ organization_id: string }> | null;
+      if (studios?.[0]?.organization_id) setActiveOrganizationId(studios[0].organization_id);
+    }
+    void discoverStudio();
+    return () => { active = false; };
+  }, [activeOrganizationId]);
+
+  async function addAppointment(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!activeOrganizationId) {
+      setError("Prima accedi e crea lo spazio del tuo studio nell'Area personale.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const starts = new Date(date + "T" + time + ":00");
+    const ends = new Date(starts.getTime() + Number(duration) * 60_000);
+    const { error: createError } = await medoraSupabase.schema("medora").rpc("create_my_appointment", {
+      p_organization_id: activeOrganizationId,
+      p_appointment_type: appointmentType,
+      p_starts_at: starts.toISOString(),
+      p_ends_at: ends.toISOString(),
+      p_assigned_to: null,
+    });
+    if (createError) {
+      setError(friendlyError(createError.message));
+    } else {
+      setSelectedDate(date);
+      setView("day");
+      setNotice("Appuntamento salvato nell'agenda dello studio.");
+      await loadAppointments();
+    }
+    setBusy(false);
+  }
+
+  async function cancelAppointment(id: string) {
+    if (!activeOrganizationId) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const { data, error: cancelError } = await medoraSupabase.schema("medora").rpc("cancel_my_appointment", {
+      p_organization_id: activeOrganizationId,
+      p_appointment_id: id,
+    });
+    if (cancelError || data !== true) {
+      setError(cancelError ? friendlyError(cancelError.message) : "L'appuntamento non è più modificabile.");
+    } else {
+      setNotice("Appuntamento annullato.");
+      await loadAppointments();
+    }
+    setBusy(false);
+  }
+
+  function movePeriod(direction: number) {
+    const next = dateFromKey(selectedDate);
+    next.setDate(next.getDate() + (view === "day" ? direction : direction * 7));
+    setSelectedDate(localDate(next));
+  }
+
+  const visibleAppointments = appointments.filter((item) =>
+    view === "day" ? localDate(new Date(item.starts_at)) === selectedDate : weekDays.includes(localDate(new Date(item.starts_at)))
+  );
+
+  return (
+    <div className="medora-content tool-content">
+      <button className="back-link" type="button" onClick={onBack}>← Torna all'inizio</button>
+      <div className="tool-intro">
+        <span className="eyebrow-small">IL TUO STUDIO</span>
+        <h1>La tua agenda</h1>
+        <p>Gli appuntamenti vengono salvati nello spazio del tuo studio e restano disponibili dopo l'accesso.</p>
+      </div>
+
+      {!activeOrganizationId ? (
+        <section className="agenda-live-empty">
+          <span>▦</span><h2>Collega il tuo studio</h2>
+          <p>Per salvare gli appuntamenti devi prima creare un account e lo spazio del tuo studio.</p>
+          <button type="button" onClick={onOpenAccount}>Apri Area personale →</button>
+        </section>
+      ) : (
+        <>
+          <div className="agenda-live-privacy"><b>Privacy dell'agenda</b><span>Inserisci solo il tipo di appuntamento. Non scrivere nomi, recapiti, diagnosi o altre informazioni sanitarie.</span></div>
+          <section className="agenda-demo-layout agenda-live-layout" aria-label="Agenda dello studio">
+            <form className="agenda-create-card" onSubmit={addAppointment}>
+              <div className="agenda-demo-card-heading">
+                <span className="agenda-demo-icon">＋</span>
+                <div><h2>Nuovo appuntamento</h2><p>Si salva subito nel calendario dello studio.</p></div>
+              </div>
+              <label className="agenda-field">Tipo di appuntamento
+                <select value={appointmentType} onChange={(event) => setAppointmentType(event.target.value as Appointment["appointment_type"])}>
+                  <option>Visita</option><option>Controllo</option><option>Terapia</option><option>Altro</option>
+                </select>
+              </label>
+              <div className="agenda-field-row">
+                <label className="agenda-field">Giorno<input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
+                <label className="agenda-field">Ora<input type="time" value={time} onChange={(event) => setTime(event.target.value)} /></label>
+              </div>
+              <label className="agenda-field">Durata
+                <select value={duration} onChange={(event) => setDuration(event.target.value)}>
+                  <option value="15">15 minuti</option><option value="20">20 minuti</option><option value="30">30 minuti</option><option value="45">45 minuti</option><option value="60">1 ora</option><option value="90">1 ora e 30</option><option value="120">2 ore</option>
+                </select>
+              </label>
+              {error && <p className="agenda-demo-error" role="alert">{error}</p>}
+              {notice && <p className="account-live-success" role="status">{notice}</p>}
+              <button className="agenda-add-button" type="submit" disabled={busy}>{busy ? "Salvataggio…" : "Salva appuntamento"} <span>→</span></button>
+            </form>
+
+            <div className="agenda-calendar-card">
+              <div className="agenda-calendar-top">
+                <div><span className="eyebrow-small">CALENDARIO DELLO STUDIO</span><h2>{view === "day" ? readableDate(selectedDate) : "Settimana del " + readableDate(weekDays[0], { day: "numeric", month: "long" })}</h2></div>
+                <div className="agenda-view-switch" role="group" aria-label="Visualizzazione calendario">
+                  <button type="button" className={view === "day" ? "active" : ""} onClick={() => setView("day")}>Giorno</button>
+                  <button type="button" className={view === "week" ? "active" : ""} onClick={() => setView("week")}>Settimana</button>
+                </div>
+              </div>
+              <div className="agenda-calendar-nav">
+                <button type="button" onClick={() => movePeriod(-1)} aria-label="Periodo precedente">←</button>
+                <button type="button" onClick={() => {setSelectedDate(today);setDate(today);}} className="agenda-today-button">Oggi</button>
+                <button type="button" onClick={() => movePeriod(1)} aria-label="Periodo successivo">→</button>
+                <label className="agenda-jump-date">Vai al giorno <input type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} /></label>
+              </div>
+              {view === "week" && <div className="agenda-week-strip">
+                {weekDays.map((day) => {
+                  const count = appointments.filter((item) => localDate(new Date(item.starts_at)) === day && item.status !== "cancelled").length;
+                  return <button type="button" key={day} className={selectedDate === day ? "selected" : ""} onClick={() => {setSelectedDate(day);setView("day");}}>
+                    <small>{readableDate(day, { weekday: "short" })}</small><b>{dateFromKey(day).getDate()}</b><i>{count ? count + " app." : "—"}</i>
+                  </button>;
+                })}
+              </div>}
+              <div className="agenda-appointment-list" aria-live="polite">
+                {loading ? <div className="agenda-demo-empty"><b>Caricamento agenda…</b></div> :
+                  visibleAppointments.length === 0 ? <div className="agenda-demo-empty"><span>▦</span><b>Nessun appuntamento</b><p>In questo periodo non ci sono appuntamenti salvati.</p></div> :
+                  visibleAppointments.map((item) => (
+                    <article className={"agenda-demo-appointment " + (item.status === "cancelled" ? "is-cancelled" : "")} key={item.id}>
+                      <div className="agenda-appointment-time"><b>{readableTime(item.starts_at)}</b><small>{Math.round((new Date(item.ends_at).getTime() - new Date(item.starts_at).getTime()) / 60_000)} min</small></div>
+                      <div className="agenda-appointment-details"><b>{item.appointment_type}</b><small>{readableDate(localDate(new Date(item.starts_at)), { weekday: "short", day: "numeric", month: "short" })} · {readableStatus(item.status)}</small></div>
+                      {item.status !== "cancelled" && item.status !== "completed" && <button type="button" disabled={busy} onClick={() => void cancelAppointment(item.id)}>Annulla</button>}
+                    </article>
+                  ))
+                }
+              </div>
+              <div className="agenda-demo-count">{appointments.length} appuntamenti nel periodo visualizzato</div>
+            </div>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
