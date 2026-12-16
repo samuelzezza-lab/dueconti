@@ -11,7 +11,7 @@ Aggiornato: 16 dicembre 2026.
 | Adattatori agenda | Interfaccia e registro vuoto | No: Google, Outlook, GipoNext e AlfaDocs non collegati |
 | Database Studio | Schema + migrazioni SQL draft (RLS per ruolo, ultimo owner) | No: database non provisionato e migrazioni non applicate |
 | Ultimo proprietario | Migrazione SQL draft | No: da testare e applicare dopo revisione |
-| Storage | Nessuna pipeline | No: bucket privato, malware scan e retention mancanti |
+| Storage e pre-validazione file | Rilevamento firme comuni e confronto MIME dichiarato | No: bucket privato, ispezione pacchetti Office, malware scan, parser isolato e retention mancanti |
 | AI | Nessun provider configurato | No: DPA, regione, retention e test mancanti |
 | Deploy Cloudflare | Workflow CI e fallback manuale | Non verificato in questa sessione |
 

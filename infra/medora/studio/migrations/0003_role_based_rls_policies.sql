@@ -14,7 +14,7 @@ CREATE POLICY appointments_writer_update ON medora.appointments
   WITH CHECK (medora.has_org_role(organization_id, ARRAY['owner','admin','professional','assistant']));
 CREATE POLICY appointments_writer_delete ON medora.appointments
   FOR DELETE
-  USING (medora.has_org_role(organization_id, ARRAY['owner','admin','professional']));
+  USING (medora.has_org_role(organization_id, ARRAY['owner','admin','professional','assistant']));
 
 DROP POLICY IF EXISTS documents_member_all ON medora.documents;
 CREATE POLICY documents_member_select ON medora.documents
