@@ -1,4 +1,4 @@
--- PostgreSQL integration test for Sanità360 migrations 0000–0014.
+-- PostgreSQL integration test for Sanità360 migrations 0000–0022.
 -- Run only against the disposable CI database after applying every migration.
 -- The API uses the Supabase service_role only after validating the user JWT.
 -- Ensure the updated function signature retained its narrow server-side grant.
