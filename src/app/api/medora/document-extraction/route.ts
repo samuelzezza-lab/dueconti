@@ -55,10 +55,25 @@ async function readBoundedJson(request: NextRequest): Promise<Record<string, unk
   }
 }
 
-export async function GET() {
-  const available = process.env.MEDORA_DOCUMENT_OCR_ENABLED === "true" &&
-    isMedoraOcrConfigured(process.env);
-  return NextResponse.json({ available }, { headers: noStore });
+export async function GET(request: NextRequest) {
+  const authorization = request.headers.get("authorization") ?? "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+  const url = process.env.MEDORA_SUPABASE_URL;
+  const anonKey = process.env.MEDORA_SUPABASE_ANON_KEY;
+  if (!token || !url || !anonKey || process.env.MEDORA_DOCUMENT_OCR_ENABLED !== "true" ||
+      !isMedoraOcrConfigured(process.env)) {
+    return NextResponse.json({ available: false }, { headers: noStore });
+  }
+  try {
+    const userClient = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data, error } = await userClient.auth.getUser(token);
+    const available = !error && !!data.user && await checkMedoraOcrHealth(process.env);
+    return NextResponse.json({ available }, { headers: noStore });
+  } catch {
+    return NextResponse.json({ available: false }, { headers: noStore });
+  }
 }
 
 export async function POST(request: NextRequest) {
