@@ -81,6 +81,8 @@ END;
 $func$;
 
 GRANT INSERT ON medora.audit_events TO medora_qr_resolver;
+-- PostgreSQL requires the target owner to have CREATE on the containing schema.
+GRANT CREATE ON SCHEMA medora TO medora_qr_resolver;
 ALTER FUNCTION medora.claim_patient_qr(text, text, boolean, boolean, text) OWNER TO medora_qr_resolver;
 REVOKE ALL ON FUNCTION medora.claim_patient_qr(text, text, boolean, boolean, text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION medora.claim_patient_qr(text, text, boolean, boolean, text) TO medora_app;
