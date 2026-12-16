@@ -246,7 +246,7 @@ export async function POST(request: NextRequest) {
           synced_at: new Date().toISOString(),
         }, { onConflict: "connection_id,appointment_id" });
         if (error) throw new Error("Evento inviato, ma non è stato possibile registrare la sincronizzazione.");
-        if (link) updated++; else created++;
+        created++;
       } catch (error) {
         failed++;
         errors.push(error instanceof Error ? error.message : "Errore durante la sincronizzazione di un appuntamento.");
