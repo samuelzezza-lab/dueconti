@@ -22,6 +22,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Use npm with the fixed peer-resolution resolver
+        run: npm install --global npm@11.21.2
       - name: Resolve patched dependencies and regenerate lockfile
         run: npm install --no-audit --no-fund
       - name: Require no high or critical npm advisories

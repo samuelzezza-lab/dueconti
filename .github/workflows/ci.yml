@@ -18,6 +18,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Use npm with the fixed peer-resolution resolver
+        run: npm install --global npm@11.21.2
       - run: npm install --no-audit --no-fund
       - name: Check Cloudflare-compatible Next.js runtime
         run: |
