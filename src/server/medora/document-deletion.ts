@@ -26,7 +26,7 @@ export function buildDocumentDeletionPlan(input: {
   if (input.versionObjectKeys.some((key) => !isSafeObjectKey(key, prefix))) {
     return { ok: false, reason: "invalid_version_key" };
   }
-  const objectKeys = [...new Set([input.originalObjectKey, ...input.versionObjectKeys])];
+  const objectKeys = [...new Set([input.originalObjectKey as string, ...(input.versionObjectKeys as string[])])];
   if (objectKeys.length > 501) return { ok: false, reason: "too_many_objects" };
   return { ok: true, prefix, objectKeys };
 }
