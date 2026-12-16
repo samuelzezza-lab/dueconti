@@ -37,13 +37,16 @@ export async function GET(request: NextRequest) {
       .maybeSingle();
     if (stateError || !oauthState) return returnToApp("error");
 
-    const { data: activeMembership, error: membershipError } = await admin.from("memberships")
-      .select("user_subject")
+    const { data: activeMemberships, error: membershipError } = await admin.from("memberships")
+      .select("user_subject,role")
       .eq("organization_id", oauthState.organization_id)
-      .eq("user_subject", oauthState.professional_subject)
-      .eq("status", "active")
-      .maybeSingle();
-    if (membershipError || !activeMembership) return returnToApp("error");
+      .in("user_subject", [oauthState.professional_subject, oauthState.initiated_by])
+      .eq("status", "active");
+    const targetStillActive = activeMemberships?.some((member) => member.user_subject === oauthState.professional_subject);
+    const actorMembership = activeMemberships?.find((member) => member.user_subject === oauthState.initiated_by);
+    const actorStillAuthorized = oauthState.initiated_by === oauthState.professional_subject ||
+      actorMembership?.role === "owner" || actorMembership?.role === "admin";
+    if (membershipError || !targetStillActive || !actorMembership || !actorStillAuthorized) return returnToApp("error");
 
     const tokens = await exchangeCalendarCode(provider, code);
     const accountLabel = await getCalendarAccountLabel(provider, tokens.access_token!);
@@ -67,7 +70,7 @@ export async function GET(request: NextRequest) {
       updated_at: new Date().toISOString(),
     }, { onConflict: "organization_id,professional_subject,provider,external_calendar_id" }).select("id").single();
     if (insertError || !savedConnection) return returnToApp("error");
-    await admin.from("audit_events").insert({
+    const { error: auditError } = await admin.from("audit_events").insert({
       organization_id: oauthState.organization_id,
       actor_subject: oauthState.initiated_by,
       action: "calendar_connected",
@@ -75,6 +78,10 @@ export async function GET(request: NextRequest) {
       resource_id: savedConnection.id,
       metadata: { provider, professional_subject: oauthState.professional_subject },
     });
+    if (auditError) {
+      await admin.from("calendar_connections").delete().eq("id", savedConnection.id);
+      return returnToApp("error");
+    }
     return returnToApp("connected");
   } catch {
     return returnToApp("error");
