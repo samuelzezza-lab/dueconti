@@ -192,6 +192,36 @@ export default function MedoraAgenda({
     setSelectedDate(localDate(next));
   }
 
+  function exportCalendar() {
+    const active = appointments.filter((item) => item.status !== "cancelled");
+    if (active.length === 0) return;
+    const escapeIcs = (value: string) => value
+      .replace(/\\/g, "\\\\")
+      .replace(/;/g, "\\;")
+      .replace(/,/g, "\\,")
+      .replace(/\r?\n/g, "\\n");
+    const formatUtc = (value: string) => new Date(value).toISOString()
+      .replace(/[-:]/g, "")
+      .replace(/\.\d{3}Z$/, "Z");
+    const events = active.map((item) => [
+      "BEGIN:VEVENT",
+      "UID:" + item.id + "@sanita360.local",
+      "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z"),
+      "DTSTART:" + formatUtc(item.starts_at),
+      "DTEND:" + formatUtc(item.ends_at),
+      "SUMMARY:" + escapeIcs(item.appointment_type),
+      "END:VEVENT",
+    ].join("\r\n"));
+    const content = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sanità360//Agenda//IT", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join("\r\n");
+    const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = window.document.createElement("a");
+    anchor.href = url;
+    anchor.download = "agenda-sanita360.ics";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
   const visibleAppointments = appointments.filter((item) =>
     view === "day" ? localDate(new Date(item.starts_at)) === selectedDate : weekDays.includes(localDate(new Date(item.starts_at)))
   );
@@ -246,6 +276,10 @@ export default function MedoraAgenda({
                   <button type="button" className={view === "day" ? "active" : ""} onClick={() => setView("day")}>Giorno</button>
                   <button type="button" className={view === "week" ? "active" : ""} onClick={() => setView("week")}>Settimana</button>
                 </div>
+              </div>
+              <div className="agenda-calendar-actions">
+                <button type="button" className="agenda-export-button" onClick={exportCalendar} disabled={!appointments.some((item) => item.status !== "cancelled")}>Scarica calendario .ics</button>
+                <span>Importabile in Google, Outlook e Apple Calendar. Non sincronizza le modifiche.</span>
               </div>
               <div className="agenda-calendar-nav">
                 <button type="button" onClick={() => movePeriod(-1)} aria-label="Periodo precedente">←</button>
