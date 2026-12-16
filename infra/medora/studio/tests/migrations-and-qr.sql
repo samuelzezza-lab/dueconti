@@ -193,3 +193,92 @@ END
 $immutable$;
 
 ROLLBACK;
+
+
+-- Account bootstrap and persistent agenda: run as a Supabase authenticated user.
+BEGIN;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', true);
+DO $account_agenda$
+DECLARE
+  v_org uuid;
+  v_again uuid;
+  v_appointment uuid;
+  v_count integer;
+  v_cancelled boolean;
+  v_start timestamptz := date_trunc('hour', transaction_timestamp() + interval '1 day');
+BEGIN
+  SELECT organization_id INTO v_org
+  FROM medora.bootstrap_my_studio('Studio di prova');
+  IF v_org IS NULL THEN RAISE EXCEPTION 'Studio bootstrap failed'; END IF;
+
+  SELECT organization_id INTO v_again
+  FROM medora.bootstrap_my_studio('Nome ignorato perché lo studio esiste già');
+  IF v_again IS DISTINCT FROM v_org THEN
+    RAISE EXCEPTION 'Studio bootstrap must be idempotent for the same account';
+  END IF;
+
+  SELECT id INTO v_appointment
+  FROM medora.create_my_appointment(
+    v_org, 'Visita', v_start, v_start + interval '30 minutes', NULL
+  );
+  IF v_appointment IS NULL THEN RAISE EXCEPTION 'Appointment creation failed'; END IF;
+
+  SELECT count(*) INTO v_count
+  FROM medora.list_my_appointments(v_org, v_start - interval '1 minute', v_start + interval '1 hour');
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Expected one listed appointment, got %', v_count; END IF;
+
+  BEGIN
+    PERFORM * FROM medora.create_my_appointment(
+      v_org, 'Controllo', v_start + interval '10 minutes',
+      v_start + interval '40 minutes', NULL
+    );
+    RAISE EXCEPTION 'Overlapping appointment was unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '23P01' THEN
+    NULL;
+  END;
+
+  SELECT medora.cancel_my_appointment(v_org, v_appointment) INTO v_cancelled;
+  IF v_cancelled IS DISTINCT FROM true THEN RAISE EXCEPTION 'Appointment cancellation failed'; END IF;
+
+  SELECT count(*) INTO v_count
+  FROM medora.list_my_appointments(v_org, v_start - interval '1 minute', v_start + interval '1 hour')
+  WHERE status = 'cancelled';
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Cancelled appointment not visible'; END IF;
+
+  PERFORM set_config('request.jwt.claim.sub', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', true);
+  BEGIN
+    PERFORM * FROM medora.list_my_appointments(v_org, v_start - interval '1 minute', v_start + interval '1 hour');
+    RAISE EXCEPTION 'Cross-tenant appointment access was unexpectedly allowed';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+END
+$account_agenda$;
+ROLLBACK;
+
+DO $account_agenda_privileges$
+BEGIN
+  IF NOT has_schema_privilege('authenticated', 'medora', 'USAGE') THEN
+    RAISE EXCEPTION 'Authenticated users cannot access the restricted Medora API schema';
+  END IF;
+  IF has_schema_privilege('anon', 'medora', 'USAGE') THEN
+    RAISE EXCEPTION 'Anonymous users must not access the Medora API schema';
+  END IF;
+  IF NOT has_function_privilege('authenticated', 'medora.bootstrap_my_studio(text)', 'EXECUTE') OR
+     NOT has_function_privilege('authenticated', 'medora.list_my_studios()', 'EXECUTE') OR
+     NOT has_function_privilege('authenticated', 'medora.list_my_appointments(uuid,timestamptz,timestamptz)', 'EXECUTE') OR
+     NOT has_function_privilege('authenticated', 'medora.create_my_appointment(uuid,text,timestamptz,timestamptz,text)', 'EXECUTE') OR
+     NOT has_function_privilege('authenticated', 'medora.cancel_my_appointment(uuid,uuid)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Authenticated account/agenda RPC grants are incomplete';
+  END IF;
+  IF has_function_privilege('anon', 'medora.bootstrap_my_studio(text)', 'EXECUTE') OR
+     has_function_privilege('anon', 'medora.create_my_appointment(uuid,text,timestamptz,timestamptz,text)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Anonymous users must not execute account/agenda RPCs';
+  END IF;
+  IF has_table_privilege('authenticated', 'medora.appointments', 'SELECT') OR
+     has_table_privilege('authenticated', 'medora.appointments', 'INSERT') THEN
+    RAISE EXCEPTION 'Authenticated users must use the guarded agenda RPCs, not direct table grants';
+  END IF;
+END
+$account_agenda_privileges$;
