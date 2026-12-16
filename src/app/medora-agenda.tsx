@@ -186,9 +186,17 @@ export default function MedoraAgenda({
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
         body: JSON.stringify({ organizationId: activeOrganizationId, connectionId }),
       });
-      const payload = await response.json() as { error?: string; busySlots?: number };
-      if (!response.ok) throw new Error(payload.error ?? "Sincronizzazione non riuscita.");
-      setNotice("Disponibilità esterne aggiornate: " + (payload.busySlots ?? 0) + " fasce occupate nei prossimi 60 giorni.");
+      const availability = await response.json() as { error?: string; busySlots?: number };
+      if (!response.ok) throw new Error(availability.error ?? "Aggiornamento disponibilità non riuscito.");
+      const eventResponse = await fetch("/api/medora/calendar/events/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
+        body: JSON.stringify({ organizationId: activeOrganizationId, connectionId }),
+      });
+      const events = await eventResponse.json() as { error?: string; created?: number; updated?: number; deleted?: number; failed?: number };
+      if (!eventResponse.ok && eventResponse.status !== 207) throw new Error(events.error ?? "Disponibilità aggiornate, ma invio appuntamenti non riuscito.");
+      if (events.failed) throw new Error("Disponibilità aggiornate. Alcuni appuntamenti non sono stati inviati (" + events.failed + "). Riprova.");
+      setNotice("Agenda sincronizzata: " + (events.created ?? 0) + " nuovi, " + (events.updated ?? 0) + " aggiornati, " + (events.deleted ?? 0) + " rimossi. " + (availability.busySlots ?? 0) + " fasce esterne occupate.");
       await loadCalendarConnections();
     } catch (reason) {
       setCalendarError(reason instanceof Error ? reason.message : "Non è stato possibile aggiornare le disponibilità.");
@@ -418,7 +426,7 @@ export default function MedoraAgenda({
 <div className="agenda-live-privacy"><b>Privacy dell'agenda</b><span>Inserisci solo il tipo di appuntamento. Non scrivere nomi, recapiti, diagnosi o altre informazioni sanitarie.</span></div>
 <section className="agenda-live-privacy" aria-label="Collega calendari esterni">
   <b>Collega un calendario esterno</b>
-  <span>Collega Google Calendar o Outlook. Sanità360 salva le credenziali cifrate e non importa titoli, nomi o note degli eventi.</span>
+  <span>Collega Google Calendar o Outlook. Puoi inviare e aggiornare gli appuntamenti anche nel calendario esterno. Vengono condivisi solo tipo e orario, mai nomi, recapiti o dati sanitari.</span>
   {canManageCalendars && <div className="agenda-calendar-actions">
     <button type="button" className="agenda-export-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar("google")}>{calendarBusy ? "Attendi…" : "Collega Google Calendar"}</button>
     <button type="button" className="agenda-export-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar("microsoft")}>{calendarBusy ? "Attendi…" : "Collega Outlook"}</button>
@@ -472,7 +480,7 @@ export default function MedoraAgenda({
               </div>
               {professionals.length > 1 && <div className="agenda-calendar-actions agenda-calendar-filter"><label>Visualizza agenda <select value={selectedAgenda} onChange={(event) => setSelectedAgenda(event.target.value)}><option value="all">Tutti i professionisti</option>{professionals.map((person) => <option key={person.user_subject} value={person.user_subject}>{person.email}</option>)}</select></label></div>}\n              <div className="agenda-calendar-actions">
                 <button type="button" className="agenda-export-button" onClick={exportCalendar} disabled={!appointments.some((item) => item.status !== "cancelled")}>Scarica calendario .ics</button>
-                <span>Importabile in Google, Outlook e Apple Calendar. Non sincronizza le modifiche.</span>
+                <span>Puoi sincronizzare gli appuntamenti con Google Calendar e Outlook dal collegamento esterno.</span>
               </div>
               <div className="agenda-calendar-nav">
                 <button type="button" onClick={() => movePeriod(-1)} aria-label="Periodo precedente">←</button>
