@@ -35,6 +35,9 @@ async function scannerMetadata() {
     throw new Error("signatures_stale");
   }
   const { stdout } = await execFileAsync("clamdscan", ["--version"], { timeout: 5000, maxBuffer: 1024 });
+  // Probe the local daemon as well as the signature files; a socket alone does
+  // not prove that clamd has finished loading its database.
+  await execFileAsync("clamdscan", ["--no-summary", "/etc/hostname"], { timeout: 5000, maxBuffer: 1024 });
   return { engineVersion: stdout.trim().slice(0, 100), signatureUpdatedAt: new Date(latest).toISOString() };
 }
 
