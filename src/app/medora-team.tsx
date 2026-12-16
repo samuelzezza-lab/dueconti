@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { medoraSupabase } from "@/lib/medora-client";
 
-type TeamRole = "owner" | "admin" | "professional" | "assistant" | "read_only";
+export type TeamRole = "owner" | "admin" | "professional" | "assistant" | "read_only";
 type TeamMember = {
   subject: string;
   email: string;
