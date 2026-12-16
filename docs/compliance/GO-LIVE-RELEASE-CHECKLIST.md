@@ -45,7 +45,7 @@ Questa checklist distingue lavoro documentale, implementazione software e prove 
 - Sono stati aggiunti test unitari per autorizzazioni, token, QR e validazione file, oltre a una GitHub Action PostgreSQL effimera che applica le migrazioni draft e verifica RLS, ultimo proprietario, QR monouso e revoca. Verificare sempre l'esito sullo SHA corrente.
 - CodeQL è attivo. L'audit npm e la generazione SBOM sono stati aggiunti alla CI e devono superare la prima esecuzione.
 - Il deploy viene gestito da Cloudflare Workers Builds collegato al repository. Il workflow GitHub duplicato è stato rimosso per evitare un secondo percorso di pubblicazione. La pubblicazione è verificata solo quando il build Cloudflare del commit corrente risulta `Ready` e lo smoke test del dominio ha esito positivo; non dedurre il deploy dal solo push su GitHub.
-- La validazione PostgreSQL va controllata sullo SHA corrente. Se il job si ferma durante l'inizializzazione del servizio PostgreSQL, le migrazioni e i test SQL non sono stati eseguiti e non possono essere considerati superati.
+- La validazione PostgreSQL va controllata sullo SHA corrente. Il log del 16 dicembre ha identificato un blocco prima dei test: Docker Hub ha risposto `429 Too Many Requests` durante il download dell'immagine `postgres:17`. Il workflow ora usa l'immagine ufficiale PostgreSQL su Amazon ECR Public per evitare quel percorso di pull; le migrazioni e i test SQL restano da considerare superati solo dopo un job completato con successo.
 
 ## Criterio di chiusura
 Nessun gate può essere marcato chiuso sulla base di questa tabella. Aggiornare stato, data, responsabile, collegamento alla prova e revisore. Non aprire il servizio a dati sanitari reali finché G01–G28 applicabili non sono chiusi.
