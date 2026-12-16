@@ -415,3 +415,57 @@
   .agenda-field{font-size:13px}
   .agenda-field input,.agenda-field select{font-size:14px}
 }
+
+
+/* Real account and agenda surfaces */
+.status-dot-live{background:#269b72}
+.medora-account-live{display:grid;gap:18px;max-width:920px}
+.account-live-card{background:#fff;border:1px solid #e3eaf2;border-radius:20px;padding:26px;box-shadow:0 8px 28px rgba(27,54,86,.045)}
+.account-live-heading{display:flex;align-items:center;gap:15px}
+.account-live-heading>div{min-width:0;flex:1}
+.account-live-heading h2{margin:0 0 5px;color:#172d49;font-size:21px;letter-spacing:-.3px}
+.account-live-heading p{margin:0;color:#6b7b90;font-size:14px;overflow-wrap:anywhere}
+.account-live-icon{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:14px;background:#edf5ff;color:#2864a6;font-size:23px;font-weight:700}
+.account-live-switch{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;margin:22px 0 18px;background:#f2f5f9;border-radius:12px}
+.account-live-switch button{height:42px;border:0;border-radius:9px;background:transparent;color:#607189;font-size:14px;font-weight:650;cursor:pointer}
+.account-live-switch button.active{background:#fff;color:#1c4f87;box-shadow:0 1px 5px rgba(18,42,70,.09)}
+.account-live-form{display:grid;gap:15px;margin-top:22px}
+.account-live-form h3{margin:0;color:#1a304c;font-size:18px}
+.account-live-form>p{margin:0;color:#64758a;font-size:14px;line-height:1.6}
+.account-live-form label,.account-live-studio-select{display:grid;gap:7px;color:#30465f;font-size:14px;font-weight:650}
+.account-live-form input,.account-live-studio-select select{width:100%;min-height:48px;padding:11px 13px;border:1px solid #d5dfeb;border-radius:10px;background:#fff;color:#172d49;font:inherit;font-weight:450;outline:none}
+.account-live-form input:focus,.account-live-studio-select select:focus{border-color:#5489c2;box-shadow:0 0 0 3px rgba(65,126,190,.12)}
+.account-live-hint,.account-live-privacy{color:#718096;font-size:12px;line-height:1.6}
+.account-live-primary{min-height:50px;padding:12px 18px;border:0;border-radius:11px;background:#2465a6;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.account-live-primary:disabled,.account-live-signout:disabled{opacity:.55;cursor:wait}
+.account-live-error,.agenda-demo-error{padding:11px 13px;border-radius:10px;background:#fff1f0;color:#9a342e;font-size:13px;line-height:1.55}
+.account-live-success{padding:11px 13px;border-radius:10px;background:#eef8f3;color:#216b4c;font-size:13px;line-height:1.55}
+.account-live-privacy{margin:17px 0 0}
+.account-live-signout{min-height:40px;padding:8px 13px;border:1px solid #dce5ef;border-radius:9px;background:#fff;color:#4b617a;font-size:13px;font-weight:650;cursor:pointer}
+.account-live-studio{display:grid;gap:5px;margin-top:22px;padding:17px;border-radius:13px;background:#f5f8fc}
+.account-live-studio span,.account-live-studio small{color:#6e7e91;font-size:12px}
+.account-live-studio b{color:#203b5a;font-size:17px}
+.account-live-studio-select{margin-top:22px}
+.account-live-secondary h2{margin:0 0 8px;color:#203b5a;font-size:18px}
+.account-live-secondary p{margin:0;color:#687b90;font-size:14px;line-height:1.65}
+.agenda-live-empty{display:grid;justify-items:center;gap:12px;padding:52px 24px;border:1px dashed #cbd9e8;border-radius:18px;background:#f8fbff;text-align:center}
+.agenda-live-empty>span{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:#eaf3ff;color:#2864a6;font-size:25px}
+.agenda-live-empty h2{margin:0;color:#1b3553;font-size:22px}
+.agenda-live-empty p{max-width:440px;margin:0;color:#667990;font-size:14px;line-height:1.65}
+.agenda-live-empty button{min-height:46px;padding:10px 17px;border:0;border-radius:10px;background:#2465a6;color:#fff;font-weight:700;cursor:pointer}
+.agenda-live-privacy{display:grid;gap:5px;margin-bottom:16px;padding:14px 16px;border:1px solid #dce8f5;border-radius:12px;background:#f5f9fe}
+.agenda-live-privacy b{color:#25486d;font-size:13px}
+.agenda-live-privacy span{color:#62778f;font-size:12px;line-height:1.55}
+.agenda-live-layout .agenda-create-card,.agenda-live-layout .agenda-calendar-card{min-width:0}
+.agenda-demo-appointment.is-cancelled{opacity:.6}
+.agenda-demo-appointment.is-cancelled .agenda-appointment-details b{text-decoration:line-through}
+@media(max-width:720px){
+  .account-live-card{padding:19px;border-radius:16px}
+  .account-live-heading h2{font-size:19px}
+  .account-live-heading p{font-size:13px}
+  .account-live-primary,.agenda-live-empty button{min-height:50px;font-size:15px}
+  .account-live-form input,.account-live-studio-select select{min-height:50px;font-size:16px}
+  .account-live-signout{min-height:44px}
+  .agenda-live-layout{grid-template-columns:minmax(0,1fr)}
+  .agenda-live-empty{padding:38px 18px}
+}
