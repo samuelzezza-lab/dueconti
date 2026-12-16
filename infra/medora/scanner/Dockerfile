@@ -1,12 +1,13 @@
 FROM node:22-bookworm-slim
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends clamav clamav-daemon clamav-freshclam passwd \
+ && apt-get install -y --no-install-recommends clamav clamav-daemon clamav-freshclam passwd supervisor \
  && useradd --system --gid clamav --home-dir /nonexistent --shell /usr/sbin/nologin scanner \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/sanita360-scanner
 COPY clamd.conf /etc/clamav/clamd.conf
+COPY supervisord.conf /etc/supervisor/conf.d/sanita360.conf
 COPY entrypoint.sh ./entrypoint.sh
 COPY server.mjs ./server.mjs
 RUN chmod 0755 ./entrypoint.sh  && mkdir -p /run/clamav /var/lib/clamav  && chown -R clamav:clamav /run/clamav /var/lib/clamav
