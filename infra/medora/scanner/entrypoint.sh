@@ -30,4 +30,4 @@ until [ -S /run/clamav/clamd.ctl ]; do
   sleep 2
 done
 
-exec node ./server.mjs
+exec setpriv --reuid=scanner --regid=clamav --init-groups node ./server.mjs
