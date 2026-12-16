@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
 const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 64 * 1024;
 const BUCKET = "sanita360-private-documents";
+const QUARANTINE_BUCKET = "sanita360-document-quarantine";
 const noStore = {
   "Cache-Control": "no-store, max-age=0",
   "Referrer-Policy": "no-referrer",
@@ -158,15 +159,26 @@ export async function POST(request: NextRequest) {
 
   const documentId = randomUUID();
   const objectKey = `${context.principal.organizationId}/${documentId}/${randomUUID()}`;
+  const quarantineKey = `${context.principal.organizationId}/${documentId}/${randomUUID()}`;
   const checksum = createHash("sha256").update(bytes).digest("hex");
+  const fileBody = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
+
+  const { error: quarantineError } = await admin.storage
+    .from(QUARANTINE_BUCKET)
+    .upload(quarantineKey, fileBody, {
+      contentType: mediaType,
+      cacheControl: "0",
+      upsert: false,
+    });
+  if (quarantineError) return jsonError("Area privata di quarantena non disponibile. Il file non è stato elaborato.", 503);
 
   const scan = await scanMedoraDocument(bytes, mediaType, checksum, process.env);
   if (!scan.ok) {
+    await admin.storage.from(QUARANTINE_BUCKET).remove([quarantineKey]);
     if (scan.reason === "infected") return jsonError("Il file non ha superato il controllo antivirus e non è stato archiviato.", 422);
-    return jsonError("Controllo antivirus non disponibile o non aggiornato. Il file non è stato archiviato: riprova più tardi.", 503);
+    return jsonError("Controllo antivirus non disponibile o non aggiornato. Il file non è stato accettato: riprova più tardi.", 503);
   }
 
-  const fileBody = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
   const { error: storageError } = await admin.storage
     .from(BUCKET)
     .upload(objectKey, fileBody, {
@@ -174,7 +186,18 @@ export async function POST(request: NextRequest) {
       cacheControl: "0",
       upsert: false,
     });
-  if (storageError) return jsonError("Archiviazione privata non disponibile. Riprova più tardi.", 503);
+  if (storageError) {
+    await admin.storage.from(QUARANTINE_BUCKET).remove([quarantineKey]);
+    return jsonError("Archiviazione privata non disponibile. Riprova più tardi.", 503);
+  }
+
+  const { error: quarantineRemovalError } = await admin.storage
+    .from(QUARANTINE_BUCKET)
+    .remove([quarantineKey]);
+  if (quarantineRemovalError) {
+    await admin.storage.from(BUCKET).remove([objectKey]);
+    return jsonError("Non è stato possibile svuotare la quarantena. Il documento non è stato attivato.", 503);
+  }
 
   const { error: metadataError } = await admin
     .from("documents")
