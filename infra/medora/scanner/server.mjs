@@ -10,6 +10,7 @@ const execFileAsync = promisify(execFile);
 const token = process.env.MEDORA_SCANNER_TOKEN ?? "";
 const port = Number(process.env.PORT ?? "8080");
 const maxBytes = 15 * 1024 * 1024;
+let activeScans = 0;
 const allowedTypes = new Set([
   "application/pdf", "text/plain", "application/rtf", "image/jpeg",
   "image/png", "image/webp", "image/heic", "image/heif", "image/avif", "image/tiff",
@@ -55,6 +56,10 @@ const server = http.createServer(async (req, res) => {
       typeof expectedSha !== "string" || !/^[a-f0-9]{64}$/.test(expectedSha)) {
     return json(res, 400, { error: "invalid_metadata" });
   }
+  const declaredLength = Number(req.headers["content-length"] ?? "0");
+  if (declaredLength > maxBytes) return json(res, 413, { error: "file_too_large" });
+  if (activeScans >= 2) return json(res, 503, { error: "scanner_busy" });
+  activeScans += 1;
   const chunks = [];
   let total = 0;
   try {
@@ -92,6 +97,8 @@ const server = http.createServer(async (req, res) => {
     }
   } catch {
     return json(res, 503, { status: "error" });
+  } finally {
+    activeScans -= 1;
   }
 });
 
