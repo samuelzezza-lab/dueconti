@@ -237,7 +237,9 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
         throw new Error(payload?.error ?? "Non è stato possibile estrarre il testo.");
       }
       const section = `DOCUMENTO: ${document.name}\n${payload.text}`;
-      setExtractedText((current) => current ? `${current}\n\n---\n\n${section}` : section);
+      const combined = extractedText ? `${extractedText}\n\n---\n\n${section}` : section;
+      if (combined.length > 30_000) throw new Error("Il testo complessivo supera 30.000 caratteri. Elabora meno documenti alla volta.");
+      setExtractedText(combined);
       setExtractionStatus(`Testo estratto da ${document.name}. Controlla e correggi il testo prima di elaborarlo.`);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Estrazione non riuscita.");
