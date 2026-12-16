@@ -154,6 +154,23 @@ export async function POST(request: NextRequest) {
   if (!context.ok) return context.response;
   if (!canAssignMedoraRole(context.principal.role, input.data.role)) return error("Non puoi assegnare questo ruolo.", 403);
 
+  const { count: memberCount, error: countError } = await context.admin
+    .from("memberships")
+    .select("user_subject", { count: "exact", head: true })
+    .eq("organization_id", input.data.organizationId);
+  if (countError) return error("Non è stato possibile verificare il numero di collaboratori.", 503);
+  if ((memberCount ?? 0) >= 100) return error("Questo studio ha raggiunto il limite di 100 collaboratori.", 409);
+
+  const oneHourAgo = new Date(Date.now() - 60 * 60 * 1_000).toISOString();
+  const { count: recentInvites, error: rateError } = await context.admin
+    .from("audit_events")
+    .select("id", { count: "exact", head: true })
+    .eq("organization_id", input.data.organizationId)
+    .eq("action", "team_member_added")
+    .gte("created_at", oneHourAgo);
+  if (rateError) return error("Non è stato possibile verificare il limite inviti.", 503);
+  if ((recentInvites ?? 0) >= 10) return error("Limite raggiunto: puoi aggiungere al massimo 10 collaboratori ogni ora.", 429);
+
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
   let redirectTo: string;
   try {
