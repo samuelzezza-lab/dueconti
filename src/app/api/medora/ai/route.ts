@@ -7,92 +7,136 @@ import { runMedoraAiTask } from "@/server/medora/ai-gateway";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const noStore = { "Cache-Control": "no-store, max-age=0" };
+const MAX_BODY_BYTES = 64 * 1024;
+const noStore = {
+  "Cache-Control": "no-store, max-age=0",
+  "Referrer-Policy": "no-referrer",
+  "X-Content-Type-Options": "nosniff",
+};
+
+function jsonError(message: string, status: number) {
+  return NextResponse.json({ error: message }, { status, headers: noStore });
+}
+
+async function readBoundedJson(request: NextRequest): Promise<unknown | null> {
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/json" || !request.body) return null;
+
+  const declaredLength = Number(request.headers.get("content-length") ?? "0");
+  if (declaredLength > MAX_BODY_BYTES) return null;
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  } catch {
+    return null;
+  }
+}
 
 export async function POST(request: NextRequest) {
   const authorization = request.headers.get("authorization") ?? "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
-  if (!token) return NextResponse.json({ error: "Accesso richiesto." }, { status: 401, headers: noStore });
+  if (!token || token.length > 8_192) return jsonError("Accesso richiesto.", 401);
+
+  const body = await readBoundedJson(request);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return jsonError("Richiesta non valida o troppo grande.", 400);
+  }
+  const input = body as Record<string, unknown>;
+  if (typeof input.task !== "string" || typeof input.organizationId !== "string") {
+    return jsonError("Attività o studio non validi.", 400);
+  }
 
   const url = process.env.MEDORA_SUPABASE_URL;
   const anonKey = process.env.MEDORA_SUPABASE_ANON_KEY;
   const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !anonKey || !serviceKey) {
-    return NextResponse.json({ error: "Account Sanità360 non ancora configurato." }, { status: 503, headers: noStore });
+    return jsonError("Account Sanità360 non ancora configurato.", 503);
   }
 
-  let body: unknown;
-  try { body = await request.json(); } catch {
-    return NextResponse.json({ error: "Richiesta non valida." }, { status: 400, headers: noStore });
-  }
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return NextResponse.json({ error: "Richiesta non valida." }, { status: 400, headers: noStore });
-  }
-  const input = body as Record<string, unknown>;
-  if (typeof input.task !== "string" || typeof input.organizationId !== "string") {
-    return NextResponse.json({ error: "Attività o studio non validi." }, { status: 400, headers: noStore });
-  }
+  try {
+    const userClient = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+    const { data: userData, error: userError } = await userClient.auth.getUser(token);
+    if (userError || !userData.user) return jsonError("Sessione non valida.", 401);
 
-  const userClient = createClient(url, anonKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { Authorization: `Bearer ${token}` } },
-  });
-  const { data: userData, error: userError } = await userClient.auth.getUser(token);
-  if (userError || !userData.user) {
-    return NextResponse.json({ error: "Sessione non valida." }, { status: 401, headers: noStore });
+    // The service-role client is used only server-side to read the membership.
+    const admin = createClient(url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      db: { schema: "medora" },
+    });
+    const { data: memberships, error: membershipError } = await admin
+      .from("memberships")
+      .select("organization_id,user_subject,role,status")
+      .eq("user_subject", userData.user.id);
+
+    if (membershipError || !memberships) {
+      return jsonError("Impossibile verificare le autorizzazioni dello studio.", 503);
+    }
+
+    const membershipRecords: MembershipRecord[] = memberships.map((item) => ({
+      organizationId: item.organization_id,
+      role: item.role,
+      status: item.status === "active" ? "active" : item.status === "suspended" ? "suspended" : "invited",
+    }));
+    const policy = decideMedoraAiTask(input.task);
+    if (!policy.allowed) return jsonError("Attività non consentita.", 400);
+
+    const context = await resolveMedoraRequestContext(
+      { subject: userData.user.id },
+      input.organizationId,
+      policy.permission,
+      { listForSubject: async () => membershipRecords },
+    );
+    if (!context.ok) return jsonError("Non hai i permessi per questo studio.", 403);
+
+    const result = await runMedoraAiTask(context.principal, body, {
+      NODE_ENV: process.env.NODE_ENV,
+      MEDORA_AI_MODE: process.env.MEDORA_AI_MODE,
+      MEDORA_AI_BASE_URL: process.env.MEDORA_AI_BASE_URL,
+      MEDORA_AI_ALLOWED_HOSTS: process.env.MEDORA_AI_ALLOWED_HOSTS,
+      MEDORA_AI_MODEL: process.env.MEDORA_AI_MODEL,
+      MEDORA_AI_API_KEY: process.env.MEDORA_AI_API_KEY,
+      MEDORA_AI_TIMEOUT_MS: process.env.MEDORA_AI_TIMEOUT_MS,
+    });
+    if (!result.ok) {
+      const status = result.reason === "ai_not_configured" ? 503 :
+        result.reason === "invalid_request" ? 400 :
+        result.reason === "unauthenticated_or_unauthorized" ? 403 : 502;
+      return jsonError(result.reason, status);
+    }
+    return NextResponse.json({
+      text: result.text,
+      model: result.model,
+      humanReviewRequired: true,
+    }, { headers: noStore });
+  } catch {
+    // Never log prompts, patient content, credentials or provider responses.
+    return jsonError("Servizio temporaneamente non disponibile.", 503);
   }
-
-  // The service-role client is used only server-side to read the membership
-  // needed to construct the principal. It is never returned to the browser.
-  const admin = createClient(url, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    db: { schema: "medora" },
-  });
-  const { data: memberships, error: membershipError } = await admin
-    .from("memberships")
-    .select("organization_id,user_subject,role,status")
-    .eq("user_subject", userData.user.id);
-
-  if (membershipError || !memberships) {
-    return NextResponse.json({ error: "Impossibile verificare le autorizzazioni dello studio." }, { status: 503, headers: noStore });
-  }
-
-  const membershipRecords: MembershipRecord[] = memberships.map((item) => ({
-    organizationId: item.organization_id,
-    role: item.role,
-    status: item.status === "active" ? "active" : item.status === "suspended" ? "suspended" : "invited",
-  }));
-  const policy = decideMedoraAiTask(input.task);
-  if (!policy.allowed) return NextResponse.json({ error: "Attività non consentita." }, { status: 400, headers: noStore });
-
-  const context = await resolveMedoraRequestContext(
-    { subject: userData.user.id },
-    input.organizationId,
-    policy.permission,
-    { listForSubject: async () => membershipRecords },
-  );
-  if (!context.ok) {
-    return NextResponse.json({ error: "Non hai i permessi per questo studio." }, { status: 403, headers: noStore });
-  }
-
-  const result = await runMedoraAiTask(context.principal, body, {
-    NODE_ENV: process.env.NODE_ENV,
-    MEDORA_AI_MODE: process.env.MEDORA_AI_MODE,
-    MEDORA_AI_BASE_URL: process.env.MEDORA_AI_BASE_URL,
-    MEDORA_AI_ALLOWED_HOSTS: process.env.MEDORA_AI_ALLOWED_HOSTS,
-    MEDORA_AI_MODEL: process.env.MEDORA_AI_MODEL,
-    MEDORA_AI_API_KEY: process.env.MEDORA_AI_API_KEY,
-    MEDORA_AI_TIMEOUT_MS: process.env.MEDORA_AI_TIMEOUT_MS,
-  });
-  if (!result.ok) {
-    const status = result.reason === "ai_not_configured" ? 503 :
-      result.reason === "invalid_request" ? 400 :
-      result.reason === "unauthenticated_or_unauthorized" ? 403 : 502;
-    return NextResponse.json({ error: result.reason }, { status, headers: noStore });
-  }
-  return NextResponse.json({
-    text: result.text,
-    model: result.model,
-    humanReviewRequired: true,
-  }, { headers: noStore });
 }
