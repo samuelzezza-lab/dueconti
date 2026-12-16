@@ -82,7 +82,7 @@ function formatSize(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-export default function ProfessionalTools({ mode }: { mode: "documents" | "practices" }) {
+export default function ProfessionalTools({ mode, onBack }: { mode: "documents" | "practices"; onBack: () => void }) {
   const [profession, setProfession] = useState<Profession>("doctor");
   const [task, setTask] = useState<DocumentTask>("understand");
   const [practiceType, setPracticeType] = useState<PracticeType>("clinical");
@@ -142,8 +142,8 @@ export default function ProfessionalTools({ mode }: { mode: "documents" | "pract
         <span className="eyebrow-small">{isDocuments ? "DOCUMENTI DELLO STUDIO" : "VERIFICA DOCUMENTAZIONE"}</span>
         <h1>{isDocuments ? "Documenti AI" : "Controllo pratiche"}</h1>
         <p>{isDocuments
-          ? "Carica una foto o un documento e scegli cosa vuoi fare."
-          : "Scegli il tipo di pratica e segna i controlli che hai completato."}</p>
+          ? "Prima scegli cosa vuoi ottenere. Poi aggiungi una foto o un file: in questa anteprima i documenti non vengono ancora letti."
+          : "Scegli il tipo di pratica, aggiungi i documenti e segna ciò che hai verificato."}</p>
       </div>
 
       <section className="pro-workspace" aria-label={isDocuments ? "Area Documenti AI" : "Area Controllo pratiche"}>
@@ -197,9 +197,9 @@ export default function ProfessionalTools({ mode }: { mode: "documents" | "pract
         <div className="pro-step">
           <div className="pro-step-heading">
             <span className="pro-step-number">{isDocuments ? "2" : "3"}</span>
-            <div><h2>{isDocuments ? "Carica foto o inserisci file" : "Aggiungi i documenti della pratica"}</h2><p>Scegli una foto o un documento dal dispositivo. Fino a 10 file.</p></div>
+            <div><h2>{isDocuments ? "Carica foto o inserisci file" : "Aggiungi i documenti della pratica"}</h2><p>Puoi aggiungere foto o documenti dal dispositivo. Massimo 10 file, 15 MB ciascuno.</p></div>
           </div>
-          <div className="pro-privacy-notice" role="note"><b>Versione dimostrativa: usa solo documenti di prova</b><p>Non caricare referti, nomi, documenti o altri dati reali di pazienti. I file selezionati restano nel browser: non vengono inviati a Medora né analizzati.</p></div>
+          <div className="pro-privacy-notice" role="note"><b>Versione dimostrativa: usa solo documenti di prova</b><p>Non caricare referti, nomi, documenti o altri dati reali di pazienti. I file restano sul tuo dispositivo e non vengono inviati né analizzati. Rimuovili al termine della prova.</p></div>
           <input ref={photoInputRef} className="hidden-input" type="file" multiple accept="image/*" capture="environment" onChange={(event) => addFiles(event.target.files)} />
           <input ref={fileInputRef} className="hidden-input" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.rtf,.odt,.txt" onChange={(event) => addFiles(event.target.files)} />
           <div className="pro-upload-choices">
@@ -223,7 +223,7 @@ export default function ProfessionalTools({ mode }: { mode: "documents" | "pract
           <div className="pro-step">
             <div className="pro-step-heading">
               <span className="pro-step-number">4</span>
-              <div><h2>Checklist di controllo</h2><p>Segna gli elementi che hai verificato nella documentazione.</p></div>
+              <div><h2>Controlla un punto alla volta</h2><p>Spunta solo ciò che hai verificato direttamente. Puoi lasciare vuoti i punti non applicabili.</p></div>
             </div>
             <div className="pro-checklist-summary"><b>{checkedCount} di {checklist.length} controlli segnati</b><span>{Math.round((checkedCount / checklist.length) * 100)}%</span></div>
             <div className="pro-progress"><span style={{ width: `${(checkedCount / checklist.length) * 100}%` }} /></div>
