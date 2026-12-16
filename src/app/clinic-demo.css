@@ -300,3 +300,12 @@
 .pro-step-heading p,.pro-privacy-notice p,.pro-status-note p{max-width:760px}
 .pro-upload{cursor:pointer}
 @media(max-width:720px){.hero-copy h1{font-size:38px;line-height:1.13}.hero-copy>p{font-size:16px}.tools-heading{margin-top:30px}.medora-tool-card{min-height:0}.pro-step-heading{gap:10px}}
+
+
+/* Clear photo-or-file choices for first-time users */
+.pro-upload-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pro-upload-choice{min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:15px;border:2px solid #aebdd0;border-radius:13px;background:#fff;color:#17243a;cursor:pointer}
+.pro-upload-choice:hover{border-color:#2459b5;background:#f3f6ff}
+.pro-upload-choice b{font-size:16px;color:#17243a}
+.pro-upload-choice small{font-size:13px;color:#46556b;text-align:center}
+@media(max-width:600px){.pro-upload-choices{grid-template-columns:1fr}.pro-upload-choice{min-height:88px}}
