@@ -77,7 +77,7 @@ async function extractPdf(inputPath, directory) {
       await run("pdftoppm", [
         "-f", String(page), "-l", String(page), "-r", "120",
         "-scale-to", "1500", "-png", "-singlefile", inputPath, prefix,
-      ], 4_000, 2048);
+      ], 3_000, 2048);
       text = await recognizeImage(`${prefix}.png`, "image/png", directory);
     }
     pages.push({ page, text });
