@@ -49,11 +49,11 @@ export const createQrShareSchema = z.object({
 }).strict().superRefine((value, context) => {
   const expiry = Date.parse(value.expiresAt);
   const now = Date.now();
-  const maximumExpiry = now + 30 * 24 * 60 * 60 * 1000;
+  const maximumExpiry = now + 30 * 60 * 1000;
   if (expiry <= now) {
     context.addIssue({ code: "custom", path: ["expiresAt"], message: "La condivisione QR deve avere una scadenza futura." });
   } else if (expiry > maximumExpiry) {
-    context.addIssue({ code: "custom", path: ["expiresAt"], message: "La scadenza QR non può superare 30 giorni." });
+    context.addIssue({ code: "custom", path: ["expiresAt"], message: "Il QR paziente deve scadere entro 30 minuti." });
   }
 });
 

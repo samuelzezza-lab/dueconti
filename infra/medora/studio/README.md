@@ -11,7 +11,7 @@ This directory is intentionally separate from the legacy Samuel/Supabase setup.
 - No database has been provisioned or modified.
 - No credentials, storage bucket, AI provider, OAuth client or calendar connection is configured.
 - The schema stores no patient names, diagnoses, clinical notes, document text or AI prompts.
-- QR shares are not publicly resolvable until a separate token-validation endpoint, rate limits, expiry/revocation checks and access logging are implemented.
+- QR shares are not publicly resolvable until a dedicated anonymous resolver, atomic single-use claim, short-lived patient session, rate limits, expiry/revocation checks and access logging are implemented. The one-time delivery flow is specified in `QR-DELIVERY-FLOW.md`.
 - Row-level security is defense in depth. The API must authenticate users, derive tenant context from the verified identity, authorize every operation and set transaction-local database context.
 - This is not a GDPR compliance certification, DPIA, DPA or production security review.
 

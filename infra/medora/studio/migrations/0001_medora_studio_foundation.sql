@@ -59,8 +59,8 @@ $$;
 
 REVOKE ALL ON FUNCTION medora.is_org_member(uuid) FROM PUBLIC;
 REVOKE ALL ON FUNCTION medora.has_org_role(uuid, text[]) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION medora.is_org_member(uuid) TO PUBLIC;
-GRANT EXECUTE ON FUNCTION medora.has_org_role(uuid, text[]) TO PUBLIC;
+-- No PUBLIC grants: grant EXECUTE only to the dedicated Medora application role
+-- after it is provisioned. See infra/medora/studio/README.md.
 
 CREATE TABLE medora.appointments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
