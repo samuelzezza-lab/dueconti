@@ -18,6 +18,21 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'service_role cannot execute the patient QR message read RPC';
   END IF;
+  IF NOT has_table_privilege('service_role', 'medora.patient_message_versions', 'SELECT') THEN
+    RAISE EXCEPTION 'service_role cannot read the approved patient message version';
+  END IF;
+  IF NOT has_table_privilege('service_role', 'medora.qr_shares', 'SELECT') OR
+     NOT has_table_privilege('service_role', 'medora.qr_shares', 'INSERT') THEN
+    RAISE EXCEPTION 'service_role cannot create or inspect QR shares';
+  END IF;
+  IF NOT has_column_privilege('service_role', 'medora.qr_shares', 'revoked_at', 'UPDATE') OR
+     NOT has_column_privilege('service_role', 'medora.qr_shares', 'patient_session_revoked_at', 'UPDATE') THEN
+    RAISE EXCEPTION 'service_role cannot revoke QR shares or patient sessions';
+  END IF;
+  IF NOT has_table_privilege('service_role', 'medora.audit_events', 'INSERT') OR
+     NOT has_sequence_privilege('service_role', 'medora.audit_events_id_seq', 'USAGE') THEN
+    RAISE EXCEPTION 'service_role cannot write QR audit events';
+  END IF;
 END
 $service_role_grants$;
 
