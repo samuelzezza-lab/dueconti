@@ -38,7 +38,7 @@ export function calendarAuthorizationUrl(provider: CalendarProvider, state: stri
     redirect_uri: redirectUri,
     response_type: "code",
     response_mode: "query",
-    prompt: "select_account",
+    prompt: "consent",
     scope: "openid email offline_access User.Read Calendars.ReadWrite",
     state,
   });
@@ -65,6 +65,13 @@ export async function exchangeCalendarCode(provider: CalendarProvider, code: str
   if (!response.ok) throw new Error("Calendar authorization could not be completed.");
   const tokens = await response.json() as { access_token?: string; refresh_token?: string; expires_in?: number; token_type?: string; scope?: string };
   if (!tokens.access_token) throw new Error("Calendar provider returned no access token.");
+  const grantedScopes = new Set((tokens.scope ?? "").split(/\\s+/).filter(Boolean));
+  const requiredScopes = google
+    ? ["https://www.googleapis.com/auth/calendar.events.freebusy", "https://www.googleapis.com/auth/calendar.events.owned"]
+    : ["Calendars.ReadWrite"];
+  if (!requiredScopes.every((scope) => grantedScopes.has(scope))) {
+    throw new Error("Il provider non ha concesso tutti i permessi necessari per sincronizzare il calendario.");
+  }
   return tokens;
 }
 
