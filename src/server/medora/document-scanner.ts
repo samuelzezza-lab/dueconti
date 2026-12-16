@@ -54,7 +54,7 @@ export async function scanMedoraDocument(
         "X-Content-SHA256": expectedSha256,
         "X-Detected-Media-Type": mediaType,
       },
-      body: bytes,
+      body: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
       cache: "no-store",
       redirect: "error",
       signal: controller.signal,
