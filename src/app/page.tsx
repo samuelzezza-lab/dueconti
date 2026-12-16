@@ -89,7 +89,7 @@ export default function HomePage() {
       <section className="medora-main">
         <header className="medora-header">
           <div className="header-breadcrumb"><span>Sanità360</span>{activeTool && <><i>/</i><b>{activeTool.title}</b></>}{section === "agenda" && <><i>/</i><b>La mia agenda</b></>}{section === "account" && <><i>/</i><b>Area personale</b></>}</div>
-          <div className="header-status"><span className={"status-dot " + ((section === "agenda" || section === "account") && activeOrganizationId ? "status-dot-live" : "status-dot-demo")} /> {section === "agenda" && activeOrganizationId ? "Agenda collegata" : section === "account" ? "Area personale" : "Modalità dimostrativa"}</div>
+          <div className="header-status"><span className={"status-dot " + (section === "agenda" && activeOrganizationId ? "status-dot-live" : "status-dot-demo")} /> {section === "agenda" ? activeOrganizationId ? "Agenda collegata" : "Accesso richiesto" : section === "account" ? "Area personale" : "Modalità dimostrativa"}</div>
         </header>
 
         {section === "home" && <div className="medora-content home-content">
@@ -153,7 +153,7 @@ export default function HomePage() {
                 <li><b>Il codice si disattiva</b><span>Dopo il primo accesso valido non può essere riutilizzato. Il messaggio resta disponibile per massimo 30 minuti e lo studio può interrompere l’accesso prima.</span></li>
               </ol>
               <p className="qr-delivery-privacy">Il QR contiene solo un codice casuale e non mostra nome, codice fiscale o diagnosi. Prima della lettura, il flusso deve mostrare o rendere disponibile l'informativa approvata dall'ente e registrare la presa visione dichiarata. La dichiarazione non verifica l'identità. Gli eventuali consensi specifici devono essere raccolti separatamente, solo quando richiesti.</p>
-              <p className="qr-delivery-demo">La generazione del QR e la pagina paziente saranno attivate dopo il collegamento del backend sicuro. In questa demo non viene creato alcun QR reale.</p>
+              <p className="qr-delivery-demo">La pagina paziente è predisposta. La creazione e consegna del QR saranno attivate quando saranno disponibili caricamento sicuro, scansione del documento e approvazione della versione da condividere. In questa demo non viene creato alcun QR reale.</p>
             </section>
           </div>
         </div>}
