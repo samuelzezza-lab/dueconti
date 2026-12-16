@@ -26,7 +26,7 @@
 - 0013: modifica e riprogrammazione sicura degli appuntamenti.
 - 0014: visibilità e gestione agenda limitate in base al ruolo del collaboratore.
 - 0015: elenco sicuro dei professionisti attivi dello studio.
-- 0016 (in questo branch, non ancora applicata): archivio cifrato per collegamenti calendario, stati OAuth monouso e fasce di occupato senza dettagli evento.
+- 0016: collegamenti calendario cifrati, stati OAuth monouso, fasce occupate senza dettagli evento e blocco SQL delle sovrapposizioni con calendari esterni. Applicata su primary e staging.
 
 ## Funzioni attive nel codice
 
@@ -35,8 +35,10 @@
 - Elenco degli studi associati all'utente.
 - Agenda persistente con tipo generico, data, ora e durata; modifica, annullamento, esportazione .ics e permessi diversi per proprietario, amministratore, professionista e sola lettura.
 - Vista giorno/settimana, annullamento e controllo delle sovrapposizioni.
-- Prima base OAuth per Google Calendar e Microsoft Outlook: avvio autorizzazione, callback con state monouso, token cifrati AES-256-GCM lato server, elenco e scollegamento per studio/professionista.
-- Il collegamento OAuth non equivale ancora alla sincronizzazione degli appuntamenti: importazione free/busy, scrittura eventi, rinnovo automatico token e webhook restano da completare e testare.
+- Collegamento OAuth Google Calendar e Outlook; token cifrati AES-256-GCM lato server, stato monouso, scollegamento e rinnovo token.
+- Sincronizzazione manuale delle sole fasce occupate per i successivi 60 giorni. Non vengono letti o salvati titoli, partecipanti, note o descrizioni degli eventi.
+- Le fasce importate bloccano lato database la creazione o modifica di appuntamenti sovrapposti per lo stesso professionista.
+- Non è ancora attiva una sincronizzazione bidirezionale degli appuntamenti Sanità360 verso i calendari esterni; non sono presenti webhook o aggiornamento automatico in background.
 - Isolamento per studio e audit delle operazioni.
 
 L'agenda non deve contenere nomi, recapiti, diagnosi, note cliniche o identificativi dei pazienti. Registra soltanto tipo generico, orari, responsabile e autore.
