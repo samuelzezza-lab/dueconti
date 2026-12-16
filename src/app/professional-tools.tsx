@@ -76,7 +76,7 @@ const practiceLabels: Record<PracticeType, string> = {
   administrative: "Pratica amministrativa",
 };
 
-const allowedExtensions = [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".png", ".jpg", ".jpeg", ".webp", ".heic", ".rtf", ".odt", ".txt"];
+const allowedExtensions = [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".png", ".jpg", ".jpeg", ".webp", ".heic", ".heif", ".avif", ".tif", ".tiff", ".rtf", ".odt", ".txt"];
 
 function formatSize(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -101,7 +101,7 @@ export default function ProfessionalTools({ mode }: { mode: "documents" | "pract
     const incoming = Array.from(fileList);
     const invalid = incoming.find((file) => !allowedExtensions.some((ext) => file.name.toLowerCase().endsWith(ext)));
     if (invalid) {
-      setError(`Il formato di “${invalid.name}” non è supportato. Scegli PDF, Word, Excel, TXT o immagini.`);
+      setError(`Il formato di “${invalid.name}” non è supportato. Scegli PDF, Word, Excel, TXT o immagini JPG, PNG, HEIC/HEIF, WebP, AVIF o TIFF.`);
       if (photoInputRef.current) photoInputRef.current.value = "";
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
