@@ -1,6 +1,6 @@
 # Sanità360 — backend Supabase
 
-**Stato: account e agenda sono implementati; il flusso QR è in revisione nella PR #56. Il client di scansione ClamAV e il container antivirus isolato sono nel repository, ma il servizio non è ancora distribuito/configurato. Il caricamento resta disattivato finché non viene attivato esplicitamente. Non inserire dati sanitari reali.**
+**Stato: account, agenda e flusso QR paziente sono integrati in main. Il client di scansione ClamAV e il container antivirus isolato sono nel repository; il servizio non è ancora distribuito/configurato. Il caricamento resta disattivato finché non viene collegato il servizio HTTPS e attivato esplicitamente. Non inserire dati sanitari reali.**
 
 ## Database
 
