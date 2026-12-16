@@ -2,6 +2,7 @@ FROM node:22-bookworm-slim
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends clamav clamav-daemon clamav-freshclam \
+ && useradd --system --gid clamav --home-dir /nonexistent --shell /usr/sbin/nologin scanner \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/sanita360-scanner
