@@ -35,7 +35,7 @@ function readableDate(value: string, options?: Intl.DateTimeFormatOptions) {
     .format(new Date(`${value}T12:00:00`));
 }
 
-export default function AgendaDemo() {
+export default function AgendaDemo({ onBack }: { onBack: () => void }) {
   const today = localDate();
   const [selectedDate, setSelectedDate] = useState(today);
   const [view, setView] = useState<View>("week");
@@ -147,6 +147,7 @@ export default function AgendaDemo() {
 
   return (
     <div className="medora-content tool-content">
+      <button className="back-link" type="button" onClick={onBack}>← Torna all’inizio</button>
       <div className="tool-intro">
         <span className="eyebrow-small">IL TUO STUDIO</span>
         <h1>La tua agenda</h1>
