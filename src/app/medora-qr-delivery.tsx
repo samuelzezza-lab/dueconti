@@ -125,7 +125,7 @@ export default function MedoraQrDelivery({ organizationId }: { organizationId: s
       if (!response.ok || !payload?.token || !payload.shareId || !payload.expiresAt) {
         throw new Error(payload?.error ?? "Non è stato possibile creare il codice.");
       }
-      const patientUrl = `${window.location.origin}/patient/qr/${payload.token}`;
+      const patientUrl = `${window.location.origin}/patient/qr#${payload.token}`;
       const image = await QRCode.toDataURL(patientUrl, { width: 360, margin: 2, errorCorrectionLevel: "H" });
       setQrImage(image);
       setShareId(payload.shareId);
