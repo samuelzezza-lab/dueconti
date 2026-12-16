@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://prezzospesa.it"),
-  title: "Medora — Assistente digitale per studi medici e fisioterapici",
-  description: "Medora è un progetto in sviluppo per semplificare documenti, pratiche, traduzioni e agenda negli studi sanitari.",
+  title: "Sanità360 — Assistente digitale per studi medici e fisioterapici",
+  description: "Sanità360 è un progetto in sviluppo per semplificare documenti, pratiche, traduzioni e agenda negli studi sanitari.",
   robots: { index: false, follow: false },
 };
 
