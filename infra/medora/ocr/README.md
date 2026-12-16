@@ -21,7 +21,7 @@ docker run --rm -p 127.0.0.1:8081:8081 \
   sanita360-ocr
 ```
 
-In produzione il servizio deve essere raggiungibile dall'ambiente server Sanità360 solo tramite HTTPS, reverse proxy o Cloudflare Tunnel con origine privata. Non esporre direttamente la porta applicativa a Internet. Impostare limiti CPU/memoria e filesystem temporaneo; il container gira come utente non-root e non necessita di accesso Internet durante l'elaborazione.
+In produzione l'hostname HTTPS deve essere raggiungibile dal Cloudflare Worker tramite reverse proxy o Cloudflare Tunnel con origine privata. Non esporre direttamente la porta applicativa a Internet. Impostare limiti CPU/memoria, filesystem temporaneo e regole di rete che blocchino l'uscita Internet; il container gira come utente non-root e non necessita di accesso esterno per elaborare i file.
 
 ## Configurazione Sanità360
 
