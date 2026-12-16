@@ -64,10 +64,10 @@ export default function HomePage() {
         {section === "home" && <div className="medora-content home-content">
           <div className="hero-copy">
             <div className="eyebrow"><span /> BENVENUTO IN MEDORA</div>
-            <h1>La tecnologia al tuo servizio.<br />Senza complicazioni.</h1>
-            <p>Qui trovi gli strumenti per aiutarti nel lavoro di ogni giorno. Non servono competenze informatiche: scegli cosa vuoi fare e segui le indicazioni.</p>
+            <h1>L’assistente digitale per il tuo studio sanitario.</h1>
+            <p>Medora è pensato per medici, fisioterapisti e professionisti della salute: ti aiuta con documenti, pratiche, traduzioni e agenda, in un unico spazio semplice da usare.</p>
           </div>
-          <div className="tools-heading"><div><span className="eyebrow-small">I TUOI STRUMENTI</span><h2>Di cosa hai bisogno oggi?</h2></div></div>
+          <div className="tools-heading"><div><h2>Gli strumenti per il lavoro in studio</h2></div></div>
           <div className="medora-tools">{tools.map((tool) => <button className="medora-tool-card" key={tool.id} onClick={() => setSection(tool.id)}><div className="tool-card-top"><span className={"tool-symbol symbol-" + tool.color}>{tool.icon}</span><span className="tool-arrow">↗</span></div><div className="tool-card-copy"><h3>{tool.title}</h3><p>{tool.description}</p></div><span className="tool-open">Apri <b>→</b></span></button>)}</div>
           <div className="home-bottom-grid">
             <button className="home-shortcut" onClick={() => setSection("agenda")}><span className="shortcut-icon">▦</span><span><b>Collega la tua agenda</b><small>Scopri come usare il calendario che hai già.</small></span><strong>→</strong></button>
