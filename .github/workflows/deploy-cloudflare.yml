@@ -10,38 +10,29 @@ on:
 permissions:
   contents: read
 
+# Do not cancel a deployment already in progress. A deployment is only
+# attempted after the exact main-branch push has passed the full CI workflow.
 concurrency:
   group: fudget-cloudflare-production
   cancel-in-progress: false
 
 jobs:
-  credentials:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    outputs:
-      configured: ${{ steps.check.outputs.configured }}
     steps:
-      - id: check
-        name: Check deployment credentials without printing them
+      - name: Require Cloudflare deployment credentials
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-            echo "Cloudflare deployment credentials are configured."
-          else
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Deploy non eseguito: credenziali Cloudflare non configurate. La CI e i test restano indipendenti dal deploy."
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Deploy bloccato: configurare CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID nei GitHub Actions secrets. Nessun deploy è stato eseguito."
+            exit 1
           fi
+          echo "Credenziali Cloudflare presenti."
 
-  deploy:
-    needs: credentials
-    if: >-
-      needs.credentials.outputs.configured == 'true' &&
-      (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success'))
-    runs-on: ubuntu-latest
-    steps:
       - name: Checkout the exact commit that passed CI
         uses: actions/checkout@v5
         with:
