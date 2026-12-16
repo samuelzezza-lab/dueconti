@@ -33,6 +33,9 @@ export const createDocumentUploadIntentSchema = z.object({
     "image/png",
     "image/webp",
     "image/heic",
+    "image/heif",
+    "image/avif",
+    "image/tiff",
   ]),
   byteSize: z.number().int().min(1).max(15 * 1024 * 1024),
   sha256,
@@ -43,7 +46,16 @@ export const createQrShareSchema = z.object({
   documentId: uuid,
   expiresAt: isoDateTime,
   maxViews: z.number().int().min(1).max(100).default(1),
-}).strict();
+}).strict().superRefine((value, context) => {
+  const expiry = Date.parse(value.expiresAt);
+  const now = Date.now();
+  const maximumExpiry = now + 30 * 24 * 60 * 60 * 1000;
+  if (expiry <= now) {
+    context.addIssue({ code: "custom", path: ["expiresAt"], message: "La condivisione QR deve avere una scadenza futura." });
+  } else if (expiry > maximumExpiry) {
+    context.addIssue({ code: "custom", path: ["expiresAt"], message: "La scadenza QR non può superare 30 giorni." });
+  }
+});
 
 export const createTranslationJobSchema = z.object({
   documentId: uuid.optional(),

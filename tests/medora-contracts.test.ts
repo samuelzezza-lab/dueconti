@@ -39,9 +39,11 @@ describe("Medora API contracts", () => {
   });
 
   it("defaults QR shares to one view and rejects excessive view counts", () => {
-    const base = { documentId: "7ec3c7f1-37c1-4c7e-970e-4ac8db71d0d1", expiresAt: "2026-12-17T10:00:00Z" };
+    const base = { documentId: "7ec3c7f1-37c1-4c7e-970e-4ac8db71d0d1", expiresAt: new Date(Date.now() + 60 * 60 * 1000).toISOString() };
     expect(createQrShareSchema.parse(base).maxViews).toBe(1);
     expect(createQrShareSchema.safeParse({ ...base, maxViews: 1000 }).success).toBe(false);
+    expect(createQrShareSchema.safeParse({ ...base, expiresAt: new Date(Date.now() - 1000).toISOString() }).success).toBe(false);
+    expect(createQrShareSchema.safeParse({ ...base, expiresAt: new Date(Date.now() + 31 * 24 * 60 * 60 * 1000).toISOString() }).success).toBe(false);
   });
 
   it("requires exactly one translation input and mandatory human review", () => {

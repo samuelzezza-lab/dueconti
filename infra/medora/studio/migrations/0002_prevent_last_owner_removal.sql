@@ -19,11 +19,9 @@ BEGIN
        OR NEW.status <> 'active'
      )
   THEN
-    -- Serialize owner-removal attempts for this organization.
-    PERFORM 1
-      FROM medora.organizations
-      WHERE id = OLD.organization_id
-      FOR UPDATE;
+    -- Serialize owner-removal attempts for this organization without requiring
+    -- the application role to have UPDATE privileges on the organization row.
+    PERFORM pg_advisory_xact_lock(hashtextextended(OLD.organization_id::text, 0));
 
     SELECT count(*)
       INTO remaining_owners
