@@ -26,7 +26,7 @@ export function calendarAuthorizationUrl(provider: CalendarProvider, state: stri
       access_type: "offline",
       prompt: "consent",
       include_granted_scopes: "true",
-      scope: "openid email https://www.googleapis.com/auth/calendar.events.freebusy",
+      scope: "openid email https://www.googleapis.com/auth/calendar.events.freebusy https://www.googleapis.com/auth/calendar.events.owned",
       state,
     });
     return "https://accounts.google.com/o/oauth2/v2/auth?" + params.toString();
@@ -38,8 +38,8 @@ export function calendarAuthorizationUrl(provider: CalendarProvider, state: stri
     redirect_uri: redirectUri,
     response_type: "code",
     response_mode: "query",
-    prompt: "select_account",
-    scope: "openid email offline_access User.Read Calendars.ReadBasic",
+    prompt: "consent",
+    scope: "openid email offline_access User.Read Calendars.ReadWrite",
     state,
   });
   return "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?" + params.toString();
@@ -65,6 +65,13 @@ export async function exchangeCalendarCode(provider: CalendarProvider, code: str
   if (!response.ok) throw new Error("Calendar authorization could not be completed.");
   const tokens = await response.json() as { access_token?: string; refresh_token?: string; expires_in?: number; token_type?: string; scope?: string };
   if (!tokens.access_token) throw new Error("Calendar provider returned no access token.");
+  const grantedScopes = new Set((tokens.scope ?? "").split(/\s+/).filter(Boolean));
+  const requiredScopes = google
+    ? ["https://www.googleapis.com/auth/calendar.events.freebusy", "https://www.googleapis.com/auth/calendar.events.owned"]
+    : ["Calendars.ReadWrite"];
+  if (!requiredScopes.every((scope) => grantedScopes.has(scope))) {
+    throw new Error("Il provider non ha concesso tutti i permessi necessari per sincronizzare il calendario.");
+  }
   return tokens;
 }
 

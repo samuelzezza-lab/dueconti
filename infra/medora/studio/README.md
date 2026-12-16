@@ -27,7 +27,9 @@
 - 0014: visibilità e gestione agenda limitate in base al ruolo del collaboratore.
 - 0015: elenco sicuro dei professionisti attivi dello studio.
 - 0016: collegamenti calendario cifrati, stati OAuth monouso, fasce occupate senza dettagli evento e blocco SQL delle sovrapposizioni con calendari esterni.
-- 0017: indice per pulizia efficiente degli stati OAuth. Entrambe applicate su primary e staging.
+- 0017: indice per pulizia efficiente degli stati OAuth.
+- 0018: mappatura persistente degli eventi Sanità360 nei calendari esterni; richiede nuova autorizzazione OAuth per i permessi di scrittura.
+- 0019: intervalli dell'ultimo evento sincronizzato per distinguere i propri eventi dalle altre occupazioni esterne. Migrazioni 0016–0019 applicate su primary e staging.
 
 ## Funzioni attive nel codice
 
@@ -37,9 +39,11 @@
 - Agenda persistente con tipo generico, data, ora e durata; modifica, annullamento, esportazione .ics e permessi diversi per proprietario, amministratore, professionista e sola lettura.
 - Vista giorno/settimana, annullamento e controllo delle sovrapposizioni.
 - Collegamento OAuth Google Calendar e Outlook; token cifrati AES-256-GCM lato server, stato monouso, scollegamento e rinnovo token.
-- Sincronizzazione manuale delle sole fasce occupate per i successivi 60 giorni. Non vengono letti o salvati titoli, partecipanti, note o descrizioni degli eventi.
-- Le fasce importate bloccano lato database la creazione o modifica di appuntamenti sovrapposti per lo stesso professionista.
-- Non è ancora attiva una sincronizzazione bidirezionale degli appuntamenti Sanità360 verso i calendari esterni; non sono presenti webhook o aggiornamento automatico in background.
+- Sincronizzazione manuale delle fasce occupate per i successivi 60 giorni, senza leggere o salvare titoli, partecipanti, note o descrizioni degli eventi.
+- Invio manuale degli appuntamenti Sanità360 a Google Calendar e Outlook: crea e aggiorna gli eventi e rimuove quelli annullati; mappatura persistente e controlli anti-duplicato.
+- Gli eventi inviati contengono soltanto tipo generico e orari, senza nomi, recapiti, dati del paziente o informazioni cliniche.
+- Sanità360 resta la fonte principale: le modifiche apportate direttamente su Google/Outlook non riscrivono l'appuntamento interno e possono essere sovrascritte al successivo aggiornamento.
+- Le fasce importate bloccano lato database le nuove prenotazioni sovrapposte; la sincronizzazione è manuale e non usa webhook né processi in background.
 - Isolamento per studio e audit delle operazioni.
 
 L'agenda non deve contenere nomi, recapiti, diagnosi, note cliniche o identificativi dei pazienti. Registra soltanto tipo generico, orari, responsabile e autore.
@@ -79,9 +83,8 @@ Non inviare chiavi o password in chat, non inserirle nel browser e non committar
 - Il bucket privato esiste; l'endpoint upload resta disattivato finché non esistono scansione malware, parser isolato, retention e cancellazione verificate.
 - Le route AI sono presenti ma non costituiscono un servizio attivo finché non vengono configurate e approvate le credenziali e il runtime AI.
 - Il QR non è end-to-end: richiede un documento scansionato e una versione tradotta approvata, ma la pipeline di caricamento, scansione, traduzione e approvazione non è attiva.
-- Google Calendar e Outlook: codice OAuth presente nel branch di lavoro, ma credenziali OAuth e chiave di cifratura non sono configurate; non è possibile collegare account reali finché non vengono configurate.
-- La sincronizzazione automatica Google/Outlook non è ancora implementata. GipoNext e AlfaDocs richiedono abilitazione e credenziali API ufficiali dei rispettivi fornitori; non vanno simulati con link o pulsanti finti.
-- La migrazione 0016 è ancora da applicare e verificare su primary e staging prima del rilascio.
+- Google Calendar e Outlook: codice OAuth e sincronizzazione manuale degli eventi implementati. Credenziali OAuth e chiave di cifratura Cloudflare devono ancora essere configurate; ogni studio deve autorizzare nuovamente i permessi di scrittura.
+- Non sono attivi webhook o sincronizzazione in background. GipoNext e AlfaDocs richiedono abilitazione e credenziali API ufficiali dei rispettivi fornitori; non vanno simulati con link o pulsanti finti.
 - La presenza dello schema non costituisce certificazione GDPR, qualifica ACN o approvazione per ASL/ospedali.
 
 ## Sicurezza

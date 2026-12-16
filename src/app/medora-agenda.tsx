@@ -150,7 +150,7 @@ export default function MedoraAgenda({
 
   useEffect(() => { void loadCalendarConnections(); }, [loadCalendarConnections]);
 
-  async function connectExternalCalendar(provider: "google" | "microsoft") {
+  async function connectExternalCalendar(provider: "google" | "microsoft", professionalSubject?: string) {
     if (!activeOrganizationId || calendarBusy) return;
     setCalendarBusy(true);
     setCalendarError("");
@@ -161,7 +161,7 @@ export default function MedoraAgenda({
       const response = await fetch("/api/medora/calendar/connect", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
-        body: JSON.stringify({ provider, organizationId: activeOrganizationId, professionalSubject: selectedAssignee || currentUserSubject }),
+        body: JSON.stringify({ provider, organizationId: activeOrganizationId, professionalSubject: professionalSubject || selectedAssignee || currentUserSubject }),
       });
       const payload = await response.json() as { authorizationUrl?: string; error?: string };
       if (!response.ok || !payload.authorizationUrl) throw new Error(payload.error ?? "Collegamento non disponibile.");
@@ -186,9 +186,24 @@ export default function MedoraAgenda({
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
         body: JSON.stringify({ organizationId: activeOrganizationId, connectionId }),
       });
-      const payload = await response.json() as { error?: string; busySlots?: number };
-      if (!response.ok) throw new Error(payload.error ?? "Sincronizzazione non riuscita.");
-      setNotice("Disponibilità esterne aggiornate: " + (payload.busySlots ?? 0) + " fasce occupate nei prossimi 60 giorni.");
+      const availability = await response.json() as { error?: string; busySlots?: number };
+      if (!response.ok) throw new Error(availability.error ?? "Aggiornamento disponibilità non riuscito.");
+      const eventResponse = await fetch("/api/medora/calendar/events/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
+        body: JSON.stringify({ organizationId: activeOrganizationId, connectionId }),
+      });
+      const events = await eventResponse.json() as { error?: string; created?: number; updated?: number; deleted?: number; failed?: number; errors?: string[] };
+      const refreshResponse = await fetch("/api/medora/calendar/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
+        body: JSON.stringify({ organizationId: activeOrganizationId, connectionId }),
+      });
+      const refreshedAvailability = await refreshResponse.json() as { error?: string; busySlots?: number };
+      if (!refreshResponse.ok) throw new Error(refreshedAvailability.error ?? "Appuntamenti aggiornati, ma non è stato possibile rinfrescare le disponibilità.");
+      if (!eventResponse.ok && eventResponse.status !== 207) throw new Error(events.error ?? "Disponibilità aggiornate, ma invio appuntamenti non riuscito.");
+      if (events.failed) throw new Error("Disponibilità aggiornate. " + (events.errors?.[0] ?? ("Alcuni appuntamenti non sono stati sincronizzati (" + events.failed + ").")));
+      setNotice("Agenda sincronizzata: " + (events.created ?? 0) + " nuovi, " + (events.updated ?? 0) + " aggiornati, " + (events.deleted ?? 0) + " rimossi. " + (refreshedAvailability.busySlots ?? 0) + " fasce esterne occupate.");
       await loadCalendarConnections();
     } catch (reason) {
       setCalendarError(reason instanceof Error ? reason.message : "Non è stato possibile aggiornare le disponibilità.");
@@ -418,7 +433,7 @@ export default function MedoraAgenda({
 <div className="agenda-live-privacy"><b>Privacy dell'agenda</b><span>Inserisci solo il tipo di appuntamento. Non scrivere nomi, recapiti, diagnosi o altre informazioni sanitarie.</span></div>
 <section className="agenda-live-privacy" aria-label="Collega calendari esterni">
   <b>Collega un calendario esterno</b>
-  <span>Collega Google Calendar o Outlook. Sanità360 salva le credenziali cifrate e non importa titoli, nomi o note degli eventi.</span>
+  <span>Collega Google Calendar o Outlook. Puoi inviare e aggiornare gli appuntamenti di Sanità360 nel calendario esterno. Sanità360 resta l'agenda principale: le modifiche fatte direttamente su Google o Outlook non cambiano l'appuntamento interno e possono essere sovrascritte al prossimo aggiornamento. Condividiamo solo tipo e orario, mai nomi, recapiti o dati sanitari.</span>
   {canManageCalendars && <div className="agenda-calendar-actions">
     <button type="button" className="agenda-export-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar("google")}>{calendarBusy ? "Attendi…" : "Collega Google Calendar"}</button>
     <button type="button" className="agenda-export-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar("microsoft")}>{calendarBusy ? "Attendi…" : "Collega Outlook"}</button>
@@ -428,7 +443,11 @@ export default function MedoraAgenda({
     {calendarConnections.map((connection) => <div className="agenda-demo-appointment" key={connection.id}>
       <div className="agenda-appointment-details"><b>{connection.provider === "google" ? "Google Calendar" : connection.provider === "microsoft" ? "Outlook" : connection.provider}</b><small>{connection.external_account_label ?? "Account collegato"} · {connection.status === "connected" ? "Collegato" : "Richiede attenzione"}</small></div>
       <div className="agenda-appointment-actions">
-        <button type="button" className="agenda-edit-button" disabled={calendarBusy || connection.status !== "connected"} onClick={() => void syncExternalCalendar(connection.id)}>Aggiorna</button>
+        {connection.status === "connected"
+          ? <button type="button" className="agenda-edit-button" disabled={calendarBusy} onClick={() => void syncExternalCalendar(connection.id)}>Aggiorna</button>
+          : connection.provider === "google" || connection.provider === "microsoft"
+            ? <button type="button" className="agenda-edit-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar(connection.provider as "google" | "microsoft", connection.professional_subject)}>Ricollega</button>
+            : <span>Integrazione non attiva</span>}
         <button type="button" className="agenda-cancel-appointment" disabled={calendarBusy} onClick={() => void disconnectExternalCalendar(connection.id)}>Scollega</button>
       </div>
     </div>)}
@@ -472,7 +491,7 @@ export default function MedoraAgenda({
               </div>
               {professionals.length > 1 && <div className="agenda-calendar-actions agenda-calendar-filter"><label>Visualizza agenda <select value={selectedAgenda} onChange={(event) => setSelectedAgenda(event.target.value)}><option value="all">Tutti i professionisti</option>{professionals.map((person) => <option key={person.user_subject} value={person.user_subject}>{person.email}</option>)}</select></label></div>}\n              <div className="agenda-calendar-actions">
                 <button type="button" className="agenda-export-button" onClick={exportCalendar} disabled={!appointments.some((item) => item.status !== "cancelled")}>Scarica calendario .ics</button>
-                <span>Importabile in Google, Outlook e Apple Calendar. Non sincronizza le modifiche.</span>
+                <span>Puoi sincronizzare gli appuntamenti con Google Calendar e Outlook dal collegamento esterno.</span>
               </div>
               <div className="agenda-calendar-nav">
                 <button type="button" onClick={() => movePeriod(-1)} aria-label="Periodo precedente">←</button>
