@@ -23,13 +23,15 @@
 - 0010: lingua scelta dal medico, versione approvata e dichiarazioni del paziente.
 - 0011: bootstrap studio e agenda persistente con funzioni SQL protette.
 - 0012: conflitti di agenda per professionista, prenotazioni parallele tra responsabili diversi e blocco delle date passate.
+- 0013: modifica e riprogrammazione sicura degli appuntamenti.
+- 0014: visibilità e gestione agenda limitate in base al ruolo del collaboratore.
 
 ## Funzioni attive nel codice
 
 - Account Supabase Auth email/password.
 - Creazione del primo studio e ruolo proprietario.
 - Elenco degli studi associati all'utente.
-- Agenda persistente con tipo generico, data, ora e durata; esportazione .ics per importazione manuale in calendari esterni.
+- Agenda persistente con tipo generico, data, ora e durata; modifica, annullamento, esportazione .ics e permessi diversi per proprietario, amministratore, professionista e sola lettura.
 - Vista giorno/settimana, annullamento e controllo delle sovrapposizioni.
 - Isolamento per studio e audit delle operazioni.
 
