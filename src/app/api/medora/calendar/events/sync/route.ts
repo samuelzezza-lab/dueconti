@@ -205,24 +205,39 @@ export async function POST(request: NextRequest) {
       const appointment = appointmentsById.get(appointmentId);
       const belongsToProfessional = appointment && (appointment.assigned_to || appointment.created_by) === connection.professional_subject;
       const shouldDelete = !appointment || appointment.status === "cancelled" || !belongsToProfessional;
-      if (!shouldDelete) continue;
+      if (shouldDelete) {
+        try {
+          await deleteExternalEvent(connection.provider as CalendarProvider, connection.external_calendar_id || "primary", accessToken, link.external_event_id);
+          const { error } = await admin.from("calendar_event_links").delete().eq("id", link.id);
+          if (error) throw new Error("Evento rimosso dal calendario, ma stato locale non aggiornato.");
+          deleted++;
+        } catch (error) {
+          failed++;
+          errors.push(error instanceof Error ? error.message : "Errore durante l'eliminazione di un evento.");
+        }
+        continue;
+      }
+      if (!appointment || !["scheduled", "confirmed"].includes(appointment.status)) continue;
       try {
-        await deleteExternalEvent(connection.provider as CalendarProvider, connection.external_calendar_id || "primary", accessToken, link.external_event_id);
-        const { error } = await admin.from("calendar_event_links").delete().eq("id", link.id);
-        if (error) throw new Error("Evento rimosso dal calendario, ma stato locale non aggiornato.");
-        deleted++;
+        const eventId = await upsertExternalEvent(connection.provider as CalendarProvider, connection.external_calendar_id || "primary", accessToken, appointment, link);
+        const { error } = await admin.from("calendar_event_links").update({
+          external_event_id: eventId,
+          synced_at: new Date().toISOString(),
+        }).eq("id", link.id);
+        if (error) throw new Error("Evento aggiornato, ma stato locale non aggiornato.");
+        updated++;
       } catch (error) {
         failed++;
-        errors.push(error instanceof Error ? error.message : "Errore durante l'eliminazione di un evento.");
+        errors.push(error instanceof Error ? error.message : "Errore durante l'aggiornamento di un appuntamento.");
       }
     }
 
     for (const appointment of (upcoming ?? []) as Appointment[]) {
       if (!["scheduled", "confirmed"].includes(appointment.status) ||
-          (appointment.assigned_to || appointment.created_by) !== connection.professional_subject) continue;
+          (appointment.assigned_to || appointment.created_by) !== connection.professional_subject ||
+          linksByAppointment.has(appointment.id)) continue;
       try {
-        const link = linksByAppointment.get(appointment.id);
-        const eventId = await upsertExternalEvent(connection.provider as CalendarProvider, connection.external_calendar_id || "primary", accessToken, appointment, link);
+        const eventId = await upsertExternalEvent(connection.provider as CalendarProvider, connection.external_calendar_id || "primary", accessToken, appointment);
         const { error } = await admin.from("calendar_event_links").upsert({
           organization_id: organizationId,
           connection_id: connection.id,
