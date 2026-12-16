@@ -295,9 +295,9 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
         />
 
         <div className="pro-status-note">
-          <b>{isDocuments ? "Caricamento e lettura automatica dei file non ancora attivi" : "Controllo automatico dei file non ancora attivo"}</b>
+          <b>{isDocuments ? "Lettura automatica e analisi AI non ancora attive" : "Controllo automatico dei file non ancora attivo"}</b>
           <p>{isDocuments
-            ? `Hai selezionato: ${documentTasks.find((item) => item.id === task)?.title.toLowerCase()}. L'analisi AI, l'estrazione con riferimenti alle pagine, il confronto e la preparazione delle bozze saranno attivati solo dopo l'integrazione e la verifica dei servizi sicuri.`
+            ? `Hai selezionato: ${documentTasks.find((item) => item.id === task)?.title.toLowerCase()}. Il caricamento viene accettato solo dopo un esito ClamAV pulito. L'estrazione del testo, l'OCR con riferimenti alle pagine, il confronto e la preparazione delle bozze saranno attivati solo dopo l'integrazione di un ambiente di elaborazione isolato.`
             : "Questa versione permette di organizzare manualmente i controlli nel browser. Non legge i file, non rileva automaticamente firme o incongruenze e non stabilisce se una pratica sia legalmente completa."}</p>
         </div>
       </section>
