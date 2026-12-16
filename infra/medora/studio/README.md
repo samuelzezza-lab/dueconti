@@ -22,6 +22,7 @@
 - 0008–0009: isolamento archivio legacy, bucket privato e disattivazione job legacy.
 - 0010: lingua scelta dal medico, versione approvata e dichiarazioni del paziente.
 - 0011: bootstrap studio e agenda persistente con funzioni SQL protette.
+- 0012: conflitti di agenda per professionista, prenotazioni parallele tra responsabili diversi e blocco delle date passate.
 
 ## Funzioni attive nel codice
 
