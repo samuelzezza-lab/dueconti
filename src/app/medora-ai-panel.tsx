@@ -17,12 +17,14 @@ export default function MedoraAiPanel({
   targetLanguage,
   title = "Elabora il testo con l'assistente",
   initialText = "",
+  simplifiedLanguage = false,
 }: {
   organizationId: string | null;
   task: MedoraAiTask;
   targetLanguage?: string;
   title?: string;
   initialText?: string;
+  simplifiedLanguage?: boolean;
 }) {
   const [text, setText] = useState("");
   const [sessionToken, setSessionToken] = useState("");
@@ -89,7 +91,7 @@ export default function MedoraAiPanel({
           task,
           organizationId,
           content,
-          ...(task === "patient_communication_translation" ? { targetLanguage } : {}),
+          ...(task === "patient_communication_translation" ? { targetLanguage, simplifiedLanguage } : {}),
         }),
         cache: "no-store",
       });
