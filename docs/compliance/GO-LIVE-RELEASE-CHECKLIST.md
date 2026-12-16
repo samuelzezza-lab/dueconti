@@ -20,7 +20,7 @@ Questa checklist distingue lavoro documentale, implementazione software e prove 
 | G12 | AI documentale | NON IMPLEMENTATO | fonti/pagine, astensione, prompt-injection tests, human approval, no autonomous actions |
 | G13 | Controllo pratiche | SOLO CHECKLIST MANUALE DEMO | controlli automatici verificati e nessuna attestazione legale universale |
 | G14 | Traduzione | SOLO UI DEMO | provider approvato, quality tests, controllo umano e gestione contenuti clinici |
-| G15 | QR Paziente | FONDAMENTA SQL IN TEST | endpoint pubblico, cookie HttpOnly, rate limit, log, UI medico/paziente e test concorrenza end-to-end |
+| G15 | QR Paziente | PARZIALE — BLOCCATO PER DATI REALI | QR legato alla lingua/versione approvata dal medico, presa visione e dichiarazione destinatario registrate, audit creazione/claim/revoca, cookie HttpOnly, sessione breve e revoca. Restano informativa specifica per ente, OTP/identificazione adeguata, consensi specifici ove necessari, rate limit, test end-to-end e approvazione DPO/titolare. Vedi PATIENT-QR-PRIVACY-AND-ASL-CONTROLS.md |
 | G16 | Agenda interna | NON IMPLEMENTATO | CRUD, permessi, audit, timezone, conflitti, retention e test |
 | G17 | Google/Outlook/GipoNext/AlfaDocs | NON COLLEGATI | OAuth/API ufficiali, scopes minimi, contratti, secrets e revoca testati |
 | G18 | Retention/cancellazione/export | NON IMPLEMENTATO | regole per categoria, cancellazione backup/log, export e test verificati |
@@ -37,6 +37,7 @@ Questa checklist distingue lavoro documentale, implementazione software e prove 
 
 ## Evidenze repository disponibili
 - La UI Medora corrente è una demo; selezione file client-side, nessuna elaborazione AI o upload server.
+- Il flusso QR ora fissa la lingua e la versione del messaggio approvato dal medico, registra la presa visione dichiarata e la conferma di destinatario, e traccia creazione, claim e revoca. La dichiarazione non autentica l'identità; informativa specifica dell'ente, OTP/SSO, consensi specifici configurabili e test end-to-end restano bloccanti. Vedi `PATIENT-QR-PRIVACY-AND-ASL-CONTROLS.md`.
 - Le funzioni agenda e area personale sono placeholder e non hanno autenticazione/salvataggio reale.
 - Nel repository sono presenti route API e migrazioni Supabase di precedenti progetti; non vanno riutilizzate per Medora senza audit e separazione.
 - La configurazione corrente usa Cloudflare Worker `fudget` e un binding AI remoto; non è stata approvata per dati sanitari.
