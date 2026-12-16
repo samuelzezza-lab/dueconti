@@ -43,6 +43,10 @@ async function readBoundedResponse(response: Response, maxBytes: number): Promis
   return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
 }
 
+export function isMedoraScannerConfigured(env: ScannerEnvironment): boolean {
+  return scannerEndpoint(env) !== null;
+}
+
 function scannerEndpoint(env: ScannerEnvironment): { url: string; token: string } | null {
   const rawUrl = env.MEDORA_AV_SCANNER_URL?.trim();
   const token = env.MEDORA_AV_SCANNER_TOKEN;
