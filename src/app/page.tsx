@@ -105,7 +105,7 @@ export default function HomePage() {
           <div className="medora-note"><span>i</span><p><b>Versione di presentazione</b><br />Puoi esplorare le schermate, ma le funzioni AI, gli account e i collegamenti non sono ancora attivi. Non inserire dati reali di pazienti.</p></div>
         </div>}
 
-        {(section === "documents" || section === "practices") && <ProfessionalTools mode={section} />}
+        {(section === "documents" || section === "practices") && <ProfessionalTools mode={section} onBack={() => navigateSection("home")} />}
 
         {section === "translate" && <div className="medora-content tool-content">
           <button className="back-link" onClick={() => navigateSection("home")}>← Torna all'inizio</button>
