@@ -112,6 +112,19 @@ describe("Medora private AI gateway", () => {
     expect(body.messages[1].content).toContain("frasi brevi, parole comuni");
   });
 
+  it("rejects oversized private-provider responses without parsing or returning them", async () => {
+    const oversized = new Response(JSON.stringify({
+      choices: [{ message: { content: "x".repeat(300_000) } }],
+    }), { status: 200, headers: { "content-type": "application/json" } });
+    const fetcher = vi.fn().mockResolvedValue(oversized);
+    const result = await runMedoraAiTask(owner, {
+      task: "administrative_document_summary",
+      organizationId: "clinic-1",
+      content: "Documento dimostrativo senza dati personali.",
+    }, env, fetcher);
+    expect(result).toEqual({ ok: false, reason: "ai_provider_error" });
+  });
+
   it("rejects clinical tasks before making a provider request", async () => {
     const fetcher = vi.fn();
     const result = await runMedoraAiTask(owner, {
