@@ -11,7 +11,7 @@ docker run --rm -p 127.0.0.1:8080:8080 \
   sanita360-clamav
 ```
 
-Per l'applicazione in produzione il servizio deve essere raggiungibile soltanto dall'ambiente server Sanità360 tramite HTTPS e hostname esatto allowlistato. Non esporre la porta pubblicamente senza proxy TLS e regole firewall. Non usare il mapping localhost come configurazione di produzione.
+Per l'applicazione in produzione l'hostname HTTPS deve essere raggiungibile dal Cloudflare Worker; mantenere l'origine privata dietro un reverse proxy o Cloudflare Tunnel e consentire soltanto le richieste autorizzate con il bearer token. Non esporre direttamente il socket TCP di clamd (porta 3310): pubblicare solo l'API HTTP tramite TLS. Non usare il mapping localhost come configurazione di produzione.
 
 ## Contratto HTTP
 
