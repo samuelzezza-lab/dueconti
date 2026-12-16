@@ -26,7 +26,8 @@
 - 0013: modifica e riprogrammazione sicura degli appuntamenti.
 - 0014: visibilità e gestione agenda limitate in base al ruolo del collaboratore.
 - 0015: elenco sicuro dei professionisti attivi dello studio.
-- 0016: collegamenti calendario cifrati, stati OAuth monouso, fasce occupate senza dettagli evento e blocco SQL delle sovrapposizioni con calendari esterni. Applicata su primary e staging.
+- 0016: collegamenti calendario cifrati, stati OAuth monouso, fasce occupate senza dettagli evento e blocco SQL delle sovrapposizioni con calendari esterni.
+- 0017: indice per pulizia efficiente degli stati OAuth. Entrambe applicate su primary e staging.
 
 ## Funzioni attive nel codice
 
