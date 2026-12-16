@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import "./clinic-demo.css";
 
 type Section = "home" | "documents" | "practices" | "translate" | "agenda" | "account";
-type TranslateInputMode = "text" | "file";
+type TranslateInputMode = "photo" | "file";
 const tools = [
   { id: "documents" as const, title: "Documenti AI", description: "Apri un documento. Fai una domanda. Ottieni aiuto per capirlo.", icon: "▤", color: "blue" },
   { id: "practices" as const, title: "Controllo pratiche", description: "Verifica che una pratica sia completa e individua cosa manca.", icon: "✓", color: "green" },
@@ -21,9 +21,10 @@ export default function HomePage() {
   const [document, setDocument] = useState<File | null>(null);
   const [practice, setPractice] = useState<File | null>(null);
   const [text, setText] = useState("");
-  const [translateInputMode, setTranslateInputMode] = useState<TranslateInputMode>("text");
+  const [translateInputMode, setTranslateInputMode] = useState<TranslateInputMode>("photo");
   const [translateFile, setTranslateFile] = useState<File | null>(null);
   const translateFileRef = useRef<HTMLInputElement>(null);
+  const translatePhotoRef = useRef<HTMLInputElement>(null);
   const [language, setLanguage] = useState("Inglese");
   const [simple, setSimple] = useState(false);
   const [agendaChoice, setAgendaChoice] = useState("");
@@ -102,25 +103,31 @@ export default function HomePage() {
           <button className="back-link" onClick={() => setSection("home")}>← Torna all'inizio</button>
           <div className="tool-intro"><span className="eyebrow-small">STRUMENTO 3 DI 3</span><h1>Traduttore sanitario</h1><p>Prepara un testo che il paziente possa capire nella propria lingua.</p></div>
           <div className="work-panel translate-panel">
-            <div className="panel-title"><div><h2>1. Cosa vuoi tradurre?</h2><p>Puoi scrivere o incollare un testo, oppure caricare un documento già pronto.</p></div><span className="panel-icon">文</span></div>
-            <div className="translate-input-choices" role="group" aria-label="Scegli come inserire il contenuto">
-              <button type="button" className={translateInputMode === "text" ? "active" : ""} onClick={() => setTranslateInputMode("text")}>✎ <span>Inserisci testo</span></button>
-              <button type="button" className={translateInputMode === "file" ? "active" : ""} onClick={() => setTranslateInputMode("file")}>↑ <span>Carica un file</span></button>
+            <div className="panel-title"><div><h2>1. Come vuoi caricare il contenuto?</h2><p>Scegli una sola opzione: una foto del documento oppure un file dal computer.</p></div><span className="panel-icon">文</span></div>
+            <div className="translate-input-choices translate-upload-choices" role="group" aria-label="Scegli cosa caricare">
+              <button type="button" className={translateInputMode === "photo" ? "active" : ""} onClick={() => setTranslateInputMode("photo")}><span className="choice-symbol">▧</span><span><b>Carica una foto</b><small>Fotografa o scegli un'immagine</small></span></button>
+              <button type="button" className={translateInputMode === "file" ? "active" : ""} onClick={() => setTranslateInputMode("file")}><span className="choice-symbol">▤</span><span><b>Inserisci un file</b><small>Scegli un PDF o un documento</small></span></button>
             </div>
-            {translateInputMode === "text" ? (
-              <textarea value={text} onChange={(event) => setText(event.target.value)} placeholder="Scrivi o incolla qui il testo da tradurre…" rows={6} />
-            ) : (
-              <div className="translate-file-area">
-                <input ref={translateFileRef} className="hidden-input" type="file" accept=".pdf,.doc,.docx,.txt,.rtf,.odt,.jpg,.jpeg,.png" onChange={(event) => setTranslateFile(event.target.files?.[0] ?? null)} />
-                {!translateFile ? (
-                  <button type="button" className="translate-file-picker" onClick={() => translateFileRef.current?.click()}>
-                    <span className="upload-icon">↑</span><b>Scegli il documento da tradurre</b><span>Seleziona un file già preparato sul tuo computer</span><small>PDF, Word, TXT o immagini</small>
+            <div className="translate-file-area">
+              {translateInputMode === "photo" ? (
+                <>
+                  <input ref={translatePhotoRef} className="hidden-input" type="file" accept="image/*" capture="environment" onChange={(event) => setTranslateFile(event.target.files?.[0] ?? null)} />
+                  <button type="button" className="translate-file-picker" onClick={() => translatePhotoRef.current?.click()}>
+                    <span className="upload-icon">＋</span><b>Seleziona o scatta una foto</b><span>Usa una foto già presente oppure scatta la foto del documento</span><small>JPG, PNG o HEIC</small>
                   </button>
-                ) : (
-                  <div className="selected-file"><span className="file-type">FILE</span><div><b>{translateFile.name}</b><small>File selezionato · {(translateFile.size / 1024 / 1024).toFixed(2)} MB</small></div><button type="button" onClick={() => {setTranslateFile(null); if (translateFileRef.current) translateFileRef.current.value = "";}} aria-label="Rimuovi file">×</button></div>
-                )}
-              </div>
-            )}
+                </>
+              ) : (
+                <>
+                  <input ref={translateFileRef} className="hidden-input" type="file" accept=".pdf,.doc,.docx,.txt,.rtf,.odt,.xls,.xlsx" onChange={(event) => setTranslateFile(event.target.files?.[0] ?? null)} />
+                  <button type="button" className="translate-file-picker" onClick={() => translateFileRef.current?.click()}>
+                    <span className="upload-icon">↑</span><b>Scegli un file dal computer</b><span>Apri il documento che vuoi tradurre</span><small>PDF, Word, Excel o TXT</small>
+                  </button>
+                </>
+              )}
+              {translateFile && (
+                <div className="selected-file"><span className="file-type">{translateInputMode === "photo" ? "FOTO" : "FILE"}</span><div><b>{translateFile.name}</b><small>Selezionato · {(translateFile.size / 1024 / 1024).toFixed(2)} MB</small></div><button type="button" onClick={() => {setTranslateFile(null); if (translateFileRef.current) translateFileRef.current.value = ""; if (translatePhotoRef.current) translatePhotoRef.current.value = "";}} aria-label="Rimuovi contenuto">×</button></div>
+              )}
+            </div>
             <div className="translate-controls"><label>2. Scegli la lingua<select value={language} onChange={(event) => setLanguage(event.target.value)}>{["Italiano","Inglese","Francese","Spagnolo","Tedesco","Portoghese","Rumeno","Albanese","Arabo","Cinese (semplificato)","Russo","Ucraino","Polacco","Bengalese","Hindi","Urdu","Punjabi","Turco","Olandese","Greco","Serbo","Croato","Bulgaro","Ungherese","Ceco","Slovacco","Svedese","Giapponese","Filippino","Persiano"].map((item) => <option key={item}>{item}</option>)}</select></label><label className="simple-language"><input type="checkbox" checked={simple} onChange={(event) => setSimple(event.target.checked)} /> Usa parole più semplici</label></div>
             <div className="coming-note"><b>3. Rivedi prima di condividere</b><p>Potrai controllare la traduzione prima di condividerla con il paziente. In questa versione la selezione del testo o del file è dimostrativa: la traduzione effettiva non è ancora collegata.</p></div>
           </div>
