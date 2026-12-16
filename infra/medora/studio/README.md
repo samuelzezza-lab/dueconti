@@ -50,6 +50,14 @@ Le route server-side per QR e documenti richiedono secrets server-side:
 
 Non inviare chiavi o password in chat, non inserirle nel browser e non committarle nel repository. La chiave service role è esclusivamente server-side.
 
+## Supabase Auth — impostazioni richieste
+
+- Provider email/password: abilitato; conferma email obbligatoria.
+- Google OAuth: disabilitato e non mostrato nell'interfaccia.
+- Prima del test pubblico verificare nel pannello Auth → URL Configuration che Site URL e Redirect URLs includano il dominio effettivo (attualmente https://prezzospesa.it e https://prezzospesa.it/**). La configurazione allowlist non è stata verificata via API.
+- La registrazione e il recupero password ritornano a /?account=confirm e /?account=recovery.
+- Se il dominio cambia, aggiornare Site URL e Redirect URLs prima di riattivare la registrazione.
+
 ## Limiti attuali
 
 - Le tabelle Sanità360 risultano vuote; le prove SQL di agenda sono state eseguite con ROLLBACK.
