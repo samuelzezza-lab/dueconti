@@ -33,10 +33,11 @@ INSERT INTO medora.patient_message_versions (
   'qr-race-user', transaction_timestamp(), 1
 );
 INSERT INTO medora.qr_shares (
-  organization_id, document_id, created_by, token_sha256, expires_at
+  organization_id, document_id, patient_message_version_id, created_by, token_sha256, expires_at
 ) VALUES (
   '33333333-3333-4333-8333-333333333333',
   'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+  (SELECT id FROM medora.patient_message_versions WHERE document_id = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'),
   'qr-race-user', repeat('a', 64),
   transaction_timestamp() + interval '15 minutes'
 );
@@ -48,7 +49,7 @@ claim() {
     SET ROLE medora_app;
     SET medora.user_subject = 'qr-race-user';
     SELECT count(*)
-    FROM medora.claim_patient_qr(repeat('a', 64), '$session_hash', 'it');
+    FROM medora.claim_patient_qr(repeat('a', 64), '$session_hash', true, true, 'sanita360-patient-notice-v1');
   "
 }
 
