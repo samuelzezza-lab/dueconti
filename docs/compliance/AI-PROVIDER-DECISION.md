@@ -49,6 +49,12 @@ Per le funzioni strettamente documentali e linguistiche è preferibile valutare 
 - Document AI richiede una località esplicita e supporta la multi-regione UE. Per il primo rilascio valutare solo il processore OCR, non estrattori generativi o riepilogatori.
 - Il listino pubblica una quota gratuita iniziale per OCR; verificare unità di fatturazione, limiti e condizioni prima di abilitare la fatturazione.
 
+### Cloudflare Workers AI — solo dimostrazioni senza dati reali
+
+Il Worker Cloudflare ha già un binding AI e il catalogo offre il modello di traduzione Meta M2M100. Cloudflare dichiara zero retention per richieste standard stateless e nessun uso dei contenuti per addestrare modelli. Tuttavia l'inferenza avviene sulla rete globale e non è una garanzia di residenza UE; inoltre vanno verificati i termini/licenze del singolo modello e i sub-responsabili. Per questo resta limitato a prove con testi inventati, non a referti o comunicazioni reali di pazienti.
+
+Fonti: https://developers.cloudflare.com/workers-ai/platform/data-usage/ — https://developers.cloudflare.com/workers-ai/models/m2m100-1.2b/
+
 ### Decisione
 
 Cloud Translation Advanced UE è il candidato preferito per tradurre testo già approvato dal professionista. Document AI OCR UE è il candidato preferito per estrarre testo da documenti. Nessuno dei due è ancora collegato o approvato: prima servono progetto, credenziali server-side, DPA, regione effettiva, retention, test qualità, limiti di costo, DPIA e approvazione del titolare.
