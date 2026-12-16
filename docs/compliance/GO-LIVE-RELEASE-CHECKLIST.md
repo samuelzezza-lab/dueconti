@@ -44,7 +44,8 @@ Questa checklist distingue lavoro documentale, implementazione software e prove 
 - Il file `.env.production` contiene configurazione pubblica Supabase di un altro progetto (URL e publishable key); non va considerata configurazione Medora né prova di un ambiente clinico sicuro.
 - Sono stati aggiunti test unitari per autorizzazioni, token, QR e validazione file, oltre a una GitHub Action PostgreSQL effimera che applica le migrazioni draft e verifica RLS, ultimo proprietario, QR monouso e revoca. Verificare sempre l'esito sullo SHA corrente.
 - CodeQL è attivo. L'audit npm e la generazione SBOM sono stati aggiunti alla CI e devono superare la prima esecuzione.
-- Il workflow GitHub di deploy Cloudflare è presente e include uno smoke test del dominio, ma il job deploy è stato saltato perché `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` non sono configurati nei GitHub Actions secrets. Nessun deploy di produzione è quindi verificato.
+- Il deploy viene gestito da Cloudflare Workers Builds collegato al repository. Il workflow GitHub duplicato è stato rimosso per evitare un secondo percorso di pubblicazione. La pubblicazione è verificata solo quando il build Cloudflare del commit corrente risulta `Ready` e lo smoke test del dominio ha esito positivo; non dedurre il deploy dal solo push su GitHub.
+- La validazione PostgreSQL va controllata sullo SHA corrente. Se il job si ferma durante l'inizializzazione del servizio PostgreSQL, le migrazioni e i test SQL non sono stati eseguiti e non possono essere considerati superati.
 
 ## Criterio di chiusura
 Nessun gate può essere marcato chiuso sulla base di questa tabella. Aggiornare stato, data, responsabile, collegamento alla prova e revisore. Non aprire il servizio a dati sanitari reali finché G01–G28 applicabili non sono chiusi.
