@@ -137,31 +137,33 @@ export default function ProfessionalTools({ mode }: { mode: "documents" | "pract
         <span className="eyebrow-small">{isDocuments ? "DOCUMENTI DELLO STUDIO" : "VERIFICA DOCUMENTAZIONE"}</span>
         <h1>{isDocuments ? "Documenti AI" : "Controllo pratiche"}</h1>
         <p>{isDocuments
-          ? "Scegli cosa vuoi fare: Medora ti aiuterà a lavorare sui documenti senza perdere di vista la fonte originale."
-          : "Organizza i controlli della pratica e individua ciò che devi ancora verificare."}</p>
+          ? "Carica una foto o un documento e scegli cosa vuoi fare."
+          : "Scegli il tipo di pratica e segna i controlli che hai completato."}</p>
       </div>
 
       <section className="pro-workspace" aria-label={isDocuments ? "Area Documenti AI" : "Area Controllo pratiche"}>
-        <div className="pro-step">
-          <div className="pro-step-heading">
-            <span className="pro-step-number">1</span>
-            <div><h2>Per quale professionista?</h2><p>La scelta adatta il percorso e i modelli proposti.</p></div>
+        {!isDocuments && (
+          <div className="pro-step">
+            <div className="pro-step-heading">
+              <span className="pro-step-number">1</span>
+              <div><h2>Che tipo di studio hai?</h2><p>La lista di controllo cambia in base alla professione.</p></div>
+            </div>
+            <div className="pro-choice-grid pro-profession-grid">
+              <button type="button" className={profession === "doctor" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "doctor"} onClick={() => { setProfession("doctor"); setChecked({}); }}>
+                <span className="pro-choice-icon">MD</span><span><b>Studio medico</b><small>Medico e ambulatorio</small></span><span className="pro-choice-check">{profession === "doctor" ? "✓" : ""}</span>
+              </button>
+              <button type="button" className={profession === "physio" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "physio"} onClick={() => { setProfession("physio"); setChecked({}); }}>
+                <span className="pro-choice-icon">F</span><span><b>Studio di fisioterapia</b><small>Fisioterapista e riabilitazione</small></span><span className="pro-choice-check">{profession === "physio" ? "✓" : ""}</span>
+              </button>
+            </div>
           </div>
-          <div className="pro-choice-grid pro-profession-grid">
-            <button type="button" className={profession === "doctor" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "doctor"} onClick={() => { setProfession("doctor"); setChecked({}); }}>
-              <span className="pro-choice-icon">MD</span><span><b>Medico</b><small>Studio medico e ambulatorio</small></span><span className="pro-choice-check">{profession === "doctor" ? "✓" : ""}</span>
-            </button>
-            <button type="button" className={profession === "physio" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "physio"} onClick={() => { setProfession("physio"); setChecked({}); }}>
-              <span className="pro-choice-icon">F</span><span><b>Fisioterapista</b><small>Studio e percorso riabilitativo</small></span><span className="pro-choice-check">{profession === "physio" ? "✓" : ""}</span>
-            </button>
-          </div>
-        </div>
+        )}
 
         {isDocuments ? (
           <div className="pro-step">
             <div className="pro-step-heading">
-              <span className="pro-step-number">2</span>
-              <div><h2>Che cosa vuoi fare?</h2><p>Seleziona l'attività da svolgere sui documenti.</p></div>
+              <span className="pro-step-number">1</span>
+              <div><h2>Che cosa vuoi fare?</h2><p>Scegli una sola attività. Potrai cambiare idea in qualsiasi momento.</p></div>
             </div>
             <div className="pro-task-grid">
               {documentTasks.map((item, index) => (
@@ -194,7 +196,7 @@ export default function ProfessionalTools({ mode }: { mode: "documents" | "pract
           </div>
           <input ref={inputRef} className="hidden-input" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.txt" onChange={(event) => addFiles(event.target.files)} />
           <button type="button" className="pro-upload" onClick={() => inputRef.current?.click()}>
-            <span className="pro-upload-icon">↑</span><b>Seleziona file dal dispositivo</b><small>PDF, Word, Excel, TXT o immagini</small>
+            <span className="pro-upload-icon">↑</span><b>Carica foto o scegli un file</b><small>Apri una foto o un documento dal dispositivo</small>
           </button>
           {error && <p className="pro-error" role="alert">{error}</p>}
           {files.length > 0 && <div className="pro-file-list" aria-live="polite">
