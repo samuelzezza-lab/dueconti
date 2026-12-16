@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import "./clinic-demo.css";
+import ProfessionalTools from "./professional-tools";
 
 type Section = "home" | "documents" | "practices" | "translate" | "agenda" | "account";
 type TranslateInputMode = "photo" | "file";
@@ -76,27 +77,7 @@ export default function HomePage() {
           <div className="medora-note"><span>i</span><p><b>Prima di iniziare</b><br />Questa è una versione di presentazione. Non inserire nomi, documenti o informazioni sanitarie reali.</p></div>
         </div>}
 
-        {section === "documents" && <div className="medora-content tool-content">
-          <button className="back-link" onClick={() => setSection("home")}>← Torna all'inizio</button>
-          <div className="tool-intro"><span className="eyebrow-small">STRUMENTO 1 DI 3</span><h1>Documenti AI</h1><p>Hai un documento da leggere? Comincia da qui.</p></div>
-          <div className="work-panel">
-            <div className="panel-title"><div><h2>1. Scegli il documento</h2><p>Caricalo dal computer. È sufficiente premere il pulsante qui sotto.</p></div><span className="panel-icon">▤</span></div>
-            <input ref={fileRef} className="hidden-input" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={(event) => chooseFile(event.target.files?.[0], "document")} />
-            {!document ? <button className="upload-area" onClick={() => fileRef.current?.click()}><span className="upload-icon">↑</span><b>Scegli un documento</b><span>Premi qui e seleziona il file dal tuo computer</span><small>PDF, Word, Excel o immagine</small></button> : <div className="selected-file"><span className="file-type">FILE</span><div><b>{document.name}</b><small>File selezionato · {(document.size / 1024 / 1024).toFixed(2)} MB</small></div><button onClick={() => {setDocument(null); if(fileRef.current) fileRef.current.value="";}} aria-label="Rimuovi file">×</button></div>}
-            <div className="coming-note"><b>Il passo successivo</b><p>Quando l'analisi AI sarà attiva, potrai chiedere al documento di spiegarti un punto, riassumerlo o aiutarti a preparare un testo.</p></div>
-          </div>
-        </div>}
-
-        {section === "practices" && <div className="medora-content tool-content">
-          <button className="back-link" onClick={() => setSection("home")}>← Torna all'inizio</button>
-          <div className="tool-intro"><span className="eyebrow-small">STRUMENTO 2 DI 3</span><h1>Controllo pratiche</h1><p>Vuoi controllare che una pratica sia completa? Carica i documenti.</p></div>
-          <div className="work-panel">
-            <div className="panel-title"><div><h2>1. Scegli i documenti</h2><p>Puoi selezionare il file della pratica da controllare.</p></div><span className="panel-icon">✓</span></div>
-            <input ref={practiceRef} className="hidden-input" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={(event) => chooseFile(event.target.files?.[0], "practice")} />
-            {!practice ? <button className="upload-area" onClick={() => practiceRef.current?.click()}><span className="upload-icon">↑</span><b>Scegli i documenti della pratica</b><span>Premi qui e seleziona il file dal tuo computer</span><small>PDF, Word, Excel o immagini</small></button> : <div className="selected-file"><span className="file-type">FILE</span><div><b>{practice.name}</b><small>File selezionato · {(practice.size / 1024 / 1024).toFixed(2)} MB</small></div><button onClick={() => {setPractice(null); if(practiceRef.current) practiceRef.current.value="";}} aria-label="Rimuovi file">×</button></div>}
-            <div className="coming-note"><b>Cosa farà Medora</b><p>Quando il controllo sarà attivo, ti aiuterà a individuare documenti mancanti, campi non compilati e possibili incongruenze. Le verifiche andranno sempre confermate da te.</p></div>
-          </div>
-        </div>}
+        {(section === "documents" || section === "practices") && <ProfessionalTools mode={section} />}
 
         {section === "translate" && <div className="medora-content tool-content">
           <button className="back-link" onClick={() => setSection("home")}>← Torna all'inizio</button>
