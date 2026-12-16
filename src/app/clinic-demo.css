@@ -469,3 +469,6 @@
   .agenda-live-layout{grid-template-columns:minmax(0,1fr)}
   .agenda-live-empty{padding:38px 18px}
 }
+
+.account-live-reset{justify-self:start;padding:8px 0;border:0;background:transparent;color:#2864a6;font-size:13px;font-weight:650;text-decoration:underline;cursor:pointer}
+.account-live-reset:disabled{opacity:.5;cursor:wait}
