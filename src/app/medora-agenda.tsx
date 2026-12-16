@@ -107,7 +107,7 @@ export default function MedoraAgenda({
       const roster = (data ?? []) as Professional[];
       setProfessionals(roster);
       const own = userData.user?.id ?? "";
-      setSelectedAssignee((current) => current || own);
+      setSelectedAssignee(own);
       const me = roster.find((item) => item.user_subject === own);
       setSelectedAgenda(me?.role === "professional" ? own : "all");
     }
@@ -259,7 +259,7 @@ export default function MedoraAgenda({
   }
 
   function exportCalendar() {
-    const active = appointments.filter((item) => item.status !== "cancelled");
+    const active = agendaAppointments.filter((item) => item.status !== "cancelled");
     if (active.length === 0) return;
     const escapeIcs = (value: string) => value
       .replace(/\\/g, "\\\\")
