@@ -6,12 +6,14 @@ Questa scheda confronta le opzioni tecniche, non costituisce parere legale e non
 
 ## 1. Google AI Studio e Gemini API diretta
 
-- Il piano gratuito/non pagato non va usato per referti, prescrizioni, documenti o dati sanitari: i termini dei servizi gratuiti non offrono la stessa protezione dei servizi a pagamento rispetto all'uso dei prompt per migliorare i prodotti.
-- Nei servizi a pagamento Google dichiara che prompt e risposte non vengono usati per migliorare i prodotti; restano però log limitati per sicurezza/abusi e possibili trattamenti transitori o cache in paesi in cui Google opera.
-- Per i progetti Gemini API creati dal 26 ottobre 2026, la registrazione delle richieste Generate Content è attiva per impostazione predefinita; la conservazione standard dei log è fino a 55 giorni, salvo impostazioni diverse. I log possono contenere prompt, risposte, metadati e file.
+- I termini aggiuntivi Gemini API (efficaci dal 23 marzo 2026) impongono l'uso di soli Paid Services quando si rende disponibile un API Client a utenti nello Spazio economico europeo, in Svizzera o nel Regno Unito. Per l'EEA i termini sul trattamento dati dei Paid Services si applicano anche ad AI Studio e alla quota API non pagata, ma ciò non elimina l'obbligo di usare Paid Services per un API Client rivolto a utenti EEA.
+- Nei Paid Services Google dichiara che prompt e risposte non vengono usati per migliorare i prodotti e sono trattati secondo il DPA Google per i servizi in cui Google è responsabile. Restano però log limitati per sicurezza/abusi e possibili trattamenti transitori o cache in qualsiasi paese in cui Google o i suoi agenti operano.
+- Le condizioni vietano espressamente l'uso dei servizi nella pratica clinica, per fornire consigli medici o in modalità sottoposte a o bisognose di autorizzazione da un'autorità regolatoria dei dispositivi medici. Questo vincolo è separato dal tema privacy e va valutato rispetto alla destinazione d'uso concreta di Sanità360.
+- Per i progetti Gemini API creati dal 26 ottobre 2026, la registrazione delle richieste Generate Content è attiva per impostazione predefinita; la conservazione standard dei log di progetto è fino a 55 giorni, salvo impostazioni diverse. Questi log di progetto sono distinti dai log di abuse monitoring.
+- Per il Gemini platform su Google Cloud, i prompt possono essere registrati per abuse monitoring fino a 90 giorni quando necessari a investigare possibili violazioni; alcune famiglie/feature Advanced AI hanno regole differenti e fino a 30 giorni di prompt/risposte.
 - La presenza di un'opzione di logging disattivabile non equivale a zero data retention e non risolve da sola localizzazione, accessi di supporto, trasferimenti o obblighi contrattuali.
 
-**Decisione:** non usare AI Studio o Gemini API gratuita con dati personali/sanitari. La variante a pagamento non è approvata finché non sono verificati DPA, log, retention, trasferimenti e condizioni del progetto concreto.
+**Decisione:** nessun uso Gemini è approvato per Sanità360. Prima occorre un parere sulla destinazione d'uso e sulla clausola che vieta la pratica clinica/consigli medici; solo eventuali funzioni strettamente amministrative e non cliniche potranno essere valutate, con Paid Services, DPA e controlli tecnici/contrattuali.
 
 ## 2. Vertex AI / Gemini platform su Google Cloud
 
@@ -26,7 +28,7 @@ Condizioni tecniche da verificare prima di un test con dati reali:
 6. eventuale zero-data-retention solo se la specifica famiglia di modelli e il progetto sono esplicitamente idonei e l'approvazione è stata ottenuta; non presumere che sia disponibile per Gemini;
 7. DPA art. 28, lista sub-responsabili, trasferimenti, retention, cancellazione e supporto approvati dal titolare e dal DPO.
 
-Google pubblica una lista di servizi inclusi nel proprio BAA HIPAA, fra cui Generative AI on Agent Platform. Il BAA riguarda il quadro statunitense HIPAA: non sostituisce il DPA GDPR, la valutazione del trasferimento, la DPIA, i requisiti italiani o la valutazione MDR/AI Act.
+Google pubblica una lista di servizi inclusi nel proprio BAA HIPAA, fra cui Generative AI on Agent Platform. Il BAA riguarda il quadro statunitense HIPAA: non sostituisce il DPA GDPR, la valutazione del trasferimento, la DPIA, i requisiti italiani o la valutazione MDR/AI Act. Anche le condizioni Google Cloud per i servizi generativi contengono una restrizione contro l'uso nella pratica clinica, per consigli medici o in modalità che richiedono approvazione regolatoria.
 
 **Decisione:** Vertex AI con endpoint UE resta un candidato da valutare, non un provider già approvato. La copertura regionale va verificata per il singolo modello, perché non tutti i modelli supportano tutti gli endpoint.
 
