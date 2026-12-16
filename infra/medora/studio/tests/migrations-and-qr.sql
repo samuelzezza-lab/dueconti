@@ -1,4 +1,4 @@
--- PostgreSQL integration test for Medora Studio migrations 0001–0010.
+-- PostgreSQL integration test for Sanità360 migrations 0000–0012.
 -- Run only against the disposable CI database after applying every migration.
 -- The API uses the Supabase service_role only after validating the user JWT.
 -- Ensure the updated function signature retained its narrow server-side grant.
