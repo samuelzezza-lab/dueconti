@@ -150,12 +150,12 @@ export default function AgendaDemo() {
       <div className="tool-intro">
         <span className="eyebrow-small">IL TUO STUDIO</span>
         <h1>La tua agenda</h1>
-        <p>Organizza gli appuntamenti in un calendario semplice. Puoi provare ad aggiungerli e modificarne la giornata.</p>
+        <p>Organizza gli appuntamenti in un calendario semplice. In questa anteprima puoi provarne l’inserimento, consultare giorno e settimana e scaricare un calendario.</p>
       </div>
 
       <div className="agenda-demo-warning" role="note">
         <b>Ambiente di prova</b>
-        <p>Non inserire nomi, recapiti o informazioni sanitarie reali. Gli appuntamenti qui aggiunti restano solo in questa schermata e si cancellano quando la ricarichi: non sono ancora salvati in un account.</p>
+        <p>Non inserire nomi, recapiti o informazioni sanitarie reali. Usa solo titoli di prova, senza nomi o dati di pazienti. Gli appuntamenti restano temporanei in questa schermata e vengono cancellati quando la ricarichi: non sono salvati su un account.</p>
       </div>
 
       <section className="agenda-demo-layout" aria-label="Agenda dimostrativa">
@@ -228,9 +228,9 @@ export default function AgendaDemo() {
       </section>
 
       <section className="agenda-integrations-card">
-        <div><h2>Collega i calendari che già usi</h2><p>Le integrazioni saranno facoltative: prima di attivarle servono le autorizzazioni ufficiali dei rispettivi servizi.</p></div>
+        <div><h2>Continua a usare il calendario che conosci</h2><p>In futuro potrai richiedere il collegamento dei calendari già usati dallo studio. Il collegamento sarà facoltativo e richiederà la tua autorizzazione.</p></div>
         <div className="agenda-integration-list">
-          <span>Google Calendar <small>Da collegare</small></span>
+          <span>Google Calendar <small>Non ancora disponibile</small></span>
           <span>Microsoft Outlook <small>Da collegare</small></span>
           <span>GipoNext <small>Da collegare</small></span>
           <span>AlfaDocs <small>Da collegare</small></span>
