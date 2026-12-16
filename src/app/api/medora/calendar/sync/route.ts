@@ -84,7 +84,8 @@ export async function POST(request: NextRequest) {
           refresh_token: refreshed.refresh_token ?? credentials.refresh_token,
           expires_at: Date.now() + (refreshed.expires_in ?? 3600) * 1000,
         };
-        await admin.from("calendar_connections").update({ credential_ciphertext: encryptCalendarSecret(JSON.stringify(updatedCredentials)) }).eq("id", connection.id);
+        const { error: credentialUpdateError } = await admin.from("calendar_connections").update({ credential_ciphertext: encryptCalendarSecret(JSON.stringify(updatedCredentials)) }).eq("id", connection.id);
+        if (credentialUpdateError) return fail("Non è stato possibile aggiornare in modo sicuro il token. Ricollega il calendario.", 503);
       } catch {
         await admin.from("calendar_connections").update({ status: "reauthorization_required", last_error_code: "refresh_failed" }).eq("id", connection.id);
         return fail("Ricollega il calendario: l'autorizzazione deve essere rinnovata.", 409);
@@ -118,7 +119,7 @@ export async function POST(request: NextRequest) {
       if (!response.ok) return fail("Outlook non ha restituito le disponibilità. Verifica che l'account sia Microsoft 365 aziendale o scolastico.", 502);
       const data = await response.json() as { value?: Array<{ scheduleItems?: Array<{ start: { dateTime: string }; end: { dateTime: string }; status: string }> }> };
       busy = (data.value?.[0]?.scheduleItems ?? [])
-        .filter((slot) => !["free", "workingElsewhere"].includes(slot.status))
+        .filter((slot) => slot.status !== "free")
         .map((slot) => ({ start: toIso(slot.start.dateTime), end: toIso(slot.end.dateTime) }));
     } else {
       return fail("Questo fornitore non supporta ancora la sincronizzazione automatica.", 501);
