@@ -99,6 +99,48 @@ export default function AgendaDemo() {
     setError("");
   }
 
+  function exportCalendar() {
+    if (appointments.length === 0) return;
+    const escapeIcs = (value: string) => value
+      .replace(/\\\\/g, "\\\\\\\\")
+      .replace(/;/g, "\\\\;")
+      .replace(/,/g, "\\\\,")
+      .replace(/\\r?\\n/g, "\\\\n");
+    const formatUtc = (day: string, clock: string) => {
+      const [year, month, dayOfMonth] = day.split("-").map(Number);
+      const [hours, minutes] = clock.split(":").map(Number);
+      return new Date(year, month - 1, dayOfMonth, hours, minutes)
+        .toISOString()
+        .replace(/[-:]/g, "")
+        .replace(/\\.\\d{3}Z$/, "Z");
+    };
+    const events = appointments.map((item) => {
+      const [hours, minutes] = item.time.split(":").map(Number);
+      const start = new Date(`${item.date}T12:00:00`);
+      start.setHours(hours, minutes, 0, 0);
+      const end = new Date(start.getTime() + item.duration * 60_000);
+      const endDate = localDate(end);
+      const endTime = `${String(end.getHours()).padStart(2, "0")}:${String(end.getMinutes()).padStart(2, "0")}`;
+      return [
+        "BEGIN:VEVENT",
+        `UID:${item.id}@medora.local`,
+        `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\\.\\d{3}Z$/, "Z")}`,
+        `DTSTART:${formatUtc(item.date, item.time)}`,
+        `DTEND:${formatUtc(endDate, endTime)}`,
+        `SUMMARY:${escapeIcs(item.title)}`,
+        "END:VEVENT",
+      ].join("\\r\\n");
+    });
+    const content = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Medora//Agenda di prova//IT", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join("\\r\\n");
+    const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = window.document.createElement("a");
+    anchor.href = url;
+    anchor.download = "agenda-medora.ics";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
   function removeAppointment(id: string) {
     setAppointments((current) => current.filter((item) => item.id !== id));
   }
@@ -160,7 +202,7 @@ export default function AgendaDemo() {
             <button type="button" onClick={() => movePeriod(-1)} aria-label="Periodo precedente">←</button>
             <button type="button" onClick={() => { setSelectedDate(today); setDate(today); }} className="agenda-today-button">Oggi</button>
             <button type="button" onClick={() => movePeriod(1)} aria-label="Periodo successivo">→</button>
-            <label className="agenda-jump-date">Vai al giorno <input type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} /></label>
+            <label className="agenda-jump-date">Vai al giorno <input type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} /></label>\n            <button type="button" className="agenda-export-button" disabled={appointments.length === 0} onClick={exportCalendar}>Scarica .ics</button>
           </div>
           {view === "week" && <div className="agenda-week-strip">
             {weekDays.map((day) => {
