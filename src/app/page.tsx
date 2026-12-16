@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import "./clinic-demo.css";
 import ProfessionalTools from "./professional-tools";
-import AgendaDemo from "./agenda-demo";
+import MedoraAccount from "./medora-account";
+import MedoraAgenda from "./medora-agenda";
 
 type Section = "home" | "documents" | "practices" | "translate" | "agenda" | "account";
 type TranslateInputMode = "photo" | "file";
@@ -31,6 +32,7 @@ export default function HomePage() {
   const [language, setLanguage] = useState("Inglese");
   const [simple, setSimple] = useState(false);
   const [agendaChoice, setAgendaChoice] = useState("");
+  const [activeOrganizationId, setActiveOrganizationId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const practiceRef = useRef<HTMLInputElement>(null);
   const activeTool = tools.find((tool) => tool.id === section);
@@ -87,7 +89,7 @@ export default function HomePage() {
       <section className="medora-main">
         <header className="medora-header">
           <div className="header-breadcrumb"><span>Sanità360</span>{activeTool && <><i>/</i><b>{activeTool.title}</b></>}{section === "agenda" && <><i>/</i><b>La mia agenda</b></>}{section === "account" && <><i>/</i><b>Area personale</b></>}</div>
-          <div className="header-status"><span className="status-dot status-dot-demo" /> Modalità dimostrativa</div>
+          <div className="header-status"><span className={"status-dot " + ((section === "agenda" || section === "account") && activeOrganizationId ? "status-dot-live" : "status-dot-demo")} /> {section === "agenda" && activeOrganizationId ? "Agenda collegata" : section === "account" ? "Area personale" : "Modalità dimostrativa"}</div>
         </header>
 
         {section === "home" && <div className="medora-content home-content">
@@ -102,7 +104,7 @@ export default function HomePage() {
             <button className="home-shortcut" onClick={() => navigateSection("agenda")}><span className="shortcut-icon">▦</span><span><b>Apri la tua agenda</b><small>Consulta e organizza gli appuntamenti in un unico calendario.</small></span><strong>→</strong></button>
             <button className="home-shortcut" onClick={() => navigateSection("account")}><span className="shortcut-icon account-shortcut">○</span><span><b>La tua area personale</b><small>Gestisci profilo, collaboratori e collegamenti.</small></span><strong>→</strong></button>
           </div>
-          <div className="medora-note"><span>i</span><p><b>Versione di presentazione</b><br />Puoi esplorare le schermate, ma le funzioni AI, gli account e i collegamenti non sono ancora attivi. Non inserire dati reali di pazienti.</p></div>
+          <div className="medora-note"><span>i</span><p><b>Account e agenda</b><br />Puoi creare un account e salvare appuntamenti generici nello spazio del tuo studio. Documenti AI, controllo pratiche, traduzione automatica e collegamenti ai calendari esterni sono ancora in preparazione. Non inserire dati reali di pazienti.</p></div>
         </div>}
 
         {(section === "documents" || section === "practices") && <ProfessionalTools mode={section} onBack={() => navigateSection("home")} />}
@@ -156,18 +158,12 @@ export default function HomePage() {
           </div>
         </div>}
 
-        {section === "agenda" && <AgendaDemo onBack={() => navigateSection("home")} />}
+        {section === "agenda" && <MedoraAgenda organizationId={activeOrganizationId} onBack={() => navigateSection("home")} onOpenAccount={() => navigateSection("account")} />}
 
         {section === "account" && <div className="medora-content tool-content">
           <button className="back-link" onClick={() => navigateSection("home")}>← Torna all'inizio</button>
-          <div className="tool-intro"><span className="eyebrow-small">IL TUO STUDIO</span><h1>Area personale</h1><p>Un unico posto per il tuo profilo, lo studio e i collegamenti.</p></div>
-          <div className="account-intro-note"><b>Il tuo spazio di lavoro</b><p>Qui saranno raccolti i dati del tuo account, le persone autorizzate e le impostazioni. La registrazione non è ancora attiva in questa anteprima.</p></div><div className="account-grid">
-            <div className="account-card"><span className="account-card-icon">○</span><h2>Il tuo profilo</h2><p>Nome, email e preferenze personali.</p><span className="account-status">Non ancora attivo</span></div>
-            <div className="account-card"><span className="account-card-icon">⌂</span><h2>Il tuo studio</h2><p>Informazioni dello studio e persone autorizzate.</p><span className="account-status">Non ancora attivo</span></div>
-            <div className="account-card"><span className="account-card-icon">▦</span><h2>Agenda e collegamenti</h2><p>Gestisci i calendari che scegli di collegare.</p><button className="account-link" onClick={()=>navigateSection("agenda")}>Vai alle agende →</button></div>
-            <div className="account-card"><span className="account-card-icon">♧</span><h2>Privacy e sicurezza</h2><p>Requisiti, protezione dei dati e documentazione.</p><a className="account-link" href="/privacy">Apri centro privacy →</a></div>
-          </div>
-          <div className="account-preview-note"><b>Area personale in preparazione</b><p>Questa schermata mostra come sarà organizzato il tuo spazio. La creazione dell'account e il salvataggio dei dati personali non sono ancora attivi. Per questa prova non usare dati reali di pazienti.</p></div>
+          <div className="tool-intro"><span className="eyebrow-small">IL TUO STUDIO</span><h1>Area personale</h1><p>Accedi al tuo profilo e collega lo spazio di lavoro del tuo studio.</p></div>
+          <MedoraAccount onStudioSelected={setActiveOrganizationId} />
         </div>}
 
         <footer className="medora-footer">Sanità360 <span>Strumenti semplici per il lavoro sanitario</span> <a href="/privacy">Privacy e sicurezza</a></footer>
