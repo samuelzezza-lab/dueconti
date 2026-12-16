@@ -127,6 +127,7 @@ export async function POST(request: NextRequest) {
     if (typeof document.object_key !== "string" ||
         !document.object_key.startsWith(`${context.principal.organizationId}/${document.id}/`) ||
         !Number.isInteger(document.byte_size) || document.byte_size < 1 || document.byte_size > 15 * 1024 * 1024 ||
+        typeof document.detected_media_type !== "string" ||
         typeof document.content_sha256 !== "string" || !/^[a-f0-9]{64}$/.test(document.content_sha256)) {
       return jsonError("Metadati del documento non validi.", 409);
     }
