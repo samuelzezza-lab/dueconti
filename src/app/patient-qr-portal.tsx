@@ -7,6 +7,8 @@ type Notice = { version: string; controllerName: string; contact: string; text: 
 type PatientMessage = { language: string; message: string; expiresAt: string; humanApproved: boolean };
 
 export default function PatientQrPortal({ token }: { token: string | null }) {
+  const [activeToken, setActiveToken] = useState<string | null>(token);
+  const [tokenResolved, setTokenResolved] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [noticeError, setNoticeError] = useState("");
   const [recipientConfirmed, setRecipientConfirmed] = useState(false);
@@ -25,14 +27,23 @@ export default function PatientQrPortal({ token }: { token: string | null }) {
   }
 
   useEffect(() => {
+    const fragmentToken = window.location.hash.startsWith("#")
+      ? window.location.hash.slice(1)
+      : "";
+    setActiveToken(token ?? (fragmentToken || null));
+    setTokenResolved(true);
+  }, [token]);
+
+  useEffect(() => {
     let active = true;
-    if (!token) {
+    if (!tokenResolved) return () => { active = false; };
+    if (!activeToken) {
       loadMessage().catch((caught) => {
         if (active) setError(caught instanceof Error ? caught.message : "Sessione non disponibile.");
       });
       return () => { active = false; };
     }
-    if (!/^[A-Za-z0-9_-]{43}$/.test(token)) {
+    if (!/^[A-Za-z0-9_-]{43}$/.test(activeToken)) {
       setNoticeError("Il codice non è valido. Chiedi allo studio di crearne uno nuovo.");
       return () => { active = false; };
     }
@@ -46,11 +57,11 @@ export default function PatientQrPortal({ token }: { token: string | null }) {
         if (active) setNoticeError(caught instanceof Error ? caught.message : "Informativa non disponibile.");
       });
     return () => { active = false; };
-  }, [token]);
+  }, [activeToken, tokenResolved]);
 
   async function confirmAndOpen() {
     setError("");
-    if (!token || !notice || !recipientConfirmed || !privacyNoticeRead) {
+    if (!activeToken || !notice || !recipientConfirmed || !privacyNoticeRead) {
       setError("Completa entrambe le conferme per continuare.");
       return;
     }
@@ -62,7 +73,7 @@ export default function PatientQrPortal({ token }: { token: string | null }) {
         credentials: "same-origin",
         cache: "no-store",
         body: JSON.stringify({
-          token,
+          token: activeToken,
           recipientConfirmed,
           privacyNoticeRead,
           privacyNoticeVersion: notice.version,
@@ -93,7 +104,7 @@ export default function PatientQrPortal({ token }: { token: string | null }) {
             <button type="button" className="patient-qr-primary" onClick={() => window.print()}>Stampa o salva una copia</button>
             <p className="patient-qr-footnote">Il testo è stato predisposto e approvato dallo studio. Per chiarimenti, contatta direttamente il personale sanitario.</p>
           </div>
-        ) : token ? (
+        ) : activeToken ? (
           <>
             <div className="patient-qr-status">ACCESSO TEMPORANEO</div>
             <h1>Prima di aprire il messaggio</h1>
