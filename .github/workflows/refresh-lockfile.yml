@@ -28,7 +28,7 @@ jobs:
       - name: Resolve patched dependencies and regenerate lockfile
         run: npm install --package-lock=true --no-audit --no-fund
       - name: Require no high or critical npm advisories
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=moderate
       - name: Generate CycloneDX SBOM
         run: npm sbom --sbom-format cyclonedx > medora-sbom.cdx.json
       - name: Commit only the regenerated lockfile
