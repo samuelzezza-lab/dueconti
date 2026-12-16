@@ -70,7 +70,7 @@ export default function HomePage() {
     <main className="medora-app">
       <aside className="medora-sidebar">
         <button className="medora-brand" onClick={() => navigateSection("home")} aria-label="Vai alla pagina iniziale">
-          <span className="medora-logo">+</span><span className="medora-brand-name">medora</span>
+          <span className="medora-logo">+</span><span className="medora-brand-name">Sanità360</span>
         </button>
         <div className="sidebar-label">MENU</div>
         <nav className="medora-nav" aria-label="Menu principale">
@@ -81,18 +81,18 @@ export default function HomePage() {
           <button className={section === "agenda" ? "selected" : ""} onClick={() => navigateSection("agenda")}><span>▦</span> La mia agenda</button>
           <button className={section === "account" ? "selected" : ""} onClick={() => navigateSection("account")}><span>○</span> Area personale</button>
         </nav>
-        <div className="sidebar-bottom"><div className="sidebar-help-icon">?</div><p>Non sei pratico con il computer? Medora è pensato per essere semplice, passo dopo passo.</p></div>
+        <div className="sidebar-bottom"><div className="sidebar-help-icon">?</div><p>Non sei pratico con il computer? Sanità360 è pensato per essere semplice, passo dopo passo.</p></div>
       </aside>
 
       <section className="medora-main">
         <header className="medora-header">
-          <div className="header-breadcrumb"><span>Medora</span>{activeTool && <><i>/</i><b>{activeTool.title}</b></>}{section === "agenda" && <><i>/</i><b>La mia agenda</b></>}{section === "account" && <><i>/</i><b>Area personale</b></>}</div>
-          <div className="header-status"><span className="status-dot" /> Anteprima di Medora</div>
+          <div className="header-breadcrumb"><span>Sanità360</span>{activeTool && <><i>/</i><b>{activeTool.title}</b></>}{section === "agenda" && <><i>/</i><b>La mia agenda</b></>}{section === "account" && <><i>/</i><b>Area personale</b></>}</div>
+          <div className="header-status"><span className="status-dot" /> Anteprima di Sanità360</div>
         </header>
 
         {section === "home" && <div className="medora-content home-content">
           <div className="hero-copy">
-            <div className="eyebrow"><span /> BENVENUTO IN MEDORA</div>
+            <div className="eyebrow"><span /> BENVENUTO IN SANITÀ360</div>
             <h1>Il lavoro dello studio, più semplice.</h1>
             <p>Tre strumenti per lavorare con documenti, pratiche e comunicazioni. Scegli da dove iniziare.</p>
           </div>
@@ -112,7 +112,7 @@ export default function HomePage() {
           <div className="tool-intro"><span className="eyebrow-small">STRUMENTO 3 DI 3</span><h1>Traduttore sanitario</h1><p>Prepara un testo che il paziente possa capire nella propria lingua.</p></div>
           <div className="work-panel translate-panel">
             <div className="panel-title"><div><h2>1. Come vuoi caricare il contenuto?</h2><p>Scegli una sola opzione: una foto del documento oppure un file dal computer.</p></div><span className="panel-icon">文</span></div>
-            <div className="pro-privacy-notice" role="note"><b>Versione dimostrativa: usa solo esempi fittizi</b><p>Non inserire dati reali di pazienti o referti. Il file resta nel browser: non viene inviato a Medora e la traduzione non è ancora attiva.</p></div>
+            <div className="pro-privacy-notice" role="note"><b>Versione dimostrativa: usa solo esempi fittizi</b><p>Non inserire dati reali di pazienti o referti. Il file resta nel browser: non viene inviato a Sanità360 e la traduzione non è ancora attiva.</p></div>
             <div className="translate-input-choices translate-upload-choices" role="group" aria-label="Scegli cosa caricare">
               <button type="button" className={translateInputMode === "photo" ? "active" : ""} onClick={() => setTranslateInputMode("photo")}><span className="choice-symbol">▧</span><span><b>Carica una foto</b><small>Fotografa o scegli un'immagine</small></span></button>
               <button type="button" className={translateInputMode === "file" ? "active" : ""} onClick={() => setTranslateInputMode("file")}><span className="choice-symbol">▤</span><span><b>Inserisci un file</b><small>Scegli un PDF o un documento</small></span></button>
@@ -170,7 +170,7 @@ export default function HomePage() {
           <div className="account-preview-note"><b>Area personale in preparazione</b><p>Questa schermata mostra come sarà organizzato il tuo spazio. La creazione dell'account e il salvataggio dei dati personali non sono ancora attivi. Per questa prova non usare dati reali di pazienti.</p></div>
         </div>}
 
-        <footer className="medora-footer">Medora <span>Strumenti semplici per il lavoro sanitario</span> <a href="/privacy">Privacy e sicurezza</a></footer>
+        <footer className="medora-footer">Sanità360 <span>Strumenti semplici per il lavoro sanitario</span> <a href="/privacy">Privacy e sicurezza</a></footer>
       </section>
     </main>
   );
