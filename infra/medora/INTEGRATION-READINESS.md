@@ -8,13 +8,13 @@ Aggiornato: 16 dicembre 2026. Agenda demo aggiunta nel commit `7505408`.
 | Contratti API | Schemi Zod per agenda, upload, QR e traduzione | No: nessun endpoint Medora collegato |
 | Token QR e consegna monouso | Token 256-bit, hash, claim atomico SQL monouso, versioni linguistiche immutabili, scadenza massima 30 minuti e revoca sessione; test PostgreSQL RLS/replay | No: manca database, resolver HTTP, cookie sessione, polling medico, rate limit e test concorrenza end-to-end |
 | Evidenze documentali | Schema che impone pagina, astensione e revisione umana | No: nessun OCR/AI provider o pipeline file |
-| Agenda — interfaccia dimostrativa | Prototipo interattivo: crea/elimina appuntamenti temporanei, vista giorno/settimana e navigazione date; nessuna persistenza | No: manca autenticazione, API, database e permessi; i dati si perdono al refresh |
+| Agenda — interfaccia dimostrativa | Prototipo interattivo: crea/elimina appuntamenti temporanei, controllo sovrapposizioni, vista giorno/settimana, navigazione date ed esportazione .ics; nessuna persistenza | No: manca autenticazione, API, database e permessi; i dati si perdono al refresh |
 | Adattatori agenda | Interfaccia e registro vuoto | No: Google, Outlook, GipoNext e AlfaDocs non collegati |
 | Database Studio | Schema + migrazioni SQL draft (RLS per ruolo, ultimo owner) | No: database non provisionato e migrazioni non applicate |
 | Ultimo proprietario | Migrazione SQL draft | No: da testare e applicare dopo revisione |
 | Storage e pre-validazione file | Helper per magic bytes, confronto MIME e verifica struttura Office dai metadati di parser isolato; test unitari | No: helper non collegato; bucket privato, parser isolato, malware scan, limiti anti-zip-bomb e retention mancanti |
 | AI | Nessun provider configurato | No: DPA, regione, retention e test mancanti |
-| Deploy Cloudflare | Build OpenNext verificata in CI; workflow di deploy presente | No: il workflow si arresta perché mancano le credenziali Cloudflare in GitHub Actions; nessun deploy live verificato |
+| Deploy Cloudflare | Build OpenNext verificata in CI; workflow di deploy presente | No: il workflow salta il deploy se le credenziali Cloudflare non sono configurate; nessun deploy live verificato |
 
 ## Regole di rilascio
 - Non inserire dati sanitari reali nella demo.
