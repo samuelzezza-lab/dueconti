@@ -14,6 +14,10 @@ type Appointment = {
 };
 
 type View = "day" | "week";
+type Professional = { user_subject: string; email: string; role: string };
+function roleName(role: string) {
+  return role === "owner" ? "Proprietario" : role === "admin" ? "Amministratore" : role === "professional" ? "Professionista" : role === "assistant" ? "Assistente" : "Sola lettura";
+}
 
 function localDate(date = new Date()) {
   return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0") + "-" + String(date.getDate()).padStart(2, "0");
@@ -70,7 +74,7 @@ export default function MedoraAgenda({
   const [activeOrganizationId, setActiveOrganizationId] = useState(organizationId);
   const [selectedDate, setSelectedDate] = useState(today);
   const [view, setView] = useState<View>("week");
-  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);\n  const [professionals, setProfessionals] = useState<Professional[]>([]);\n  const [currentUserSubject, setCurrentUserSubject] = useState("");\n  const [selectedAgenda, setSelectedAgenda] = useState("all");\n  const [selectedAssignee, setSelectedAssignee] = useState("");
   const [appointmentType, setAppointmentType] = useState<Appointment["appointment_type"]>("Visita");
   const [editingAppointmentId, setEditingAppointmentId] = useState<string | null>(null);
   const [date, setDate] = useState(today);
@@ -85,7 +89,7 @@ export default function MedoraAgenda({
     setActiveOrganizationId(organizationId);
   }, [organizationId]);
 
-  const weekDays = useMemo(() => {
+  useEffect(() => {\n    let active = true;\n    async function loadProfessionals() {\n      if (!activeOrganizationId) { setProfessionals([]); return; }\n      const [{ data: userData }, { data, error: rosterError }] = await Promise.all([\n        medoraSupabase.auth.getUser(),\n        medoraSupabase.schema("medora").rpc("list_my_studio_professionals", { p_organization_id: activeOrganizationId }),\n      ]);\n      if (!active) return;\n      if (userData.user?.id) setCurrentUserSubject(userData.user.id);\n      if (rosterError) { setError(friendlyError(rosterError.message)); return; }\n      const roster = (data ?? []) as Professional[];\n      setProfessionals(roster);\n      const own = userData.user?.id ?? "";\n      setSelectedAssignee((current) => current || own);\n      const me = roster.find((item) => item.user_subject === own);\n      setSelectedAgenda(me?.role === "professional" ? own : "all");\n    }\n    void loadProfessionals();\n    return () => { active = false; };\n  }, [activeOrganizationId]);\n\n  const weekDays = useMemo(() => {
     const monday = mondayOf(selectedDate);
     return Array.from({ length: 7 }, (_, index) => {
       const current = new Date(monday);
@@ -158,14 +162,14 @@ export default function MedoraAgenda({
           p_appointment_type: appointmentType,
           p_starts_at: starts.toISOString(),
           p_ends_at: ends.toISOString(),
-          p_assigned_to: null,
+          p_assigned_to: selectedAssignee || null,
         })
       : await medoraSupabase.schema("medora").rpc("create_my_appointment", {
           p_organization_id: activeOrganizationId,
           p_appointment_type: appointmentType,
           p_starts_at: starts.toISOString(),
           p_ends_at: ends.toISOString(),
-          p_assigned_to: null,
+          p_assigned_to: selectedAssignee || null,
         });
     if (operation.error) {
       setError(friendlyError(operation.error.message));
@@ -297,7 +301,7 @@ export default function MedoraAgenda({
                 <label className="agenda-field">Giorno<input type="date" min={today} value={date} onChange={(event) => setDate(event.target.value)} /></label>
                 <label className="agenda-field">Ora<input type="time" value={time} onChange={(event) => setTime(event.target.value)} /></label>
               </div>
-              <label className="agenda-field">Durata
+              {professionals.length > 1 && <label className="agenda-field">Agenda del professionista\n                <select value={selectedAssignee} onChange={(event) => setSelectedAssignee(event.target.value)} disabled={professionals.find((item) => item.user_subject === currentUserSubject)?.role === "professional"}>\n                  {professionals.map((person) => <option key={person.user_subject} value={person.user_subject}>{person.email} · {roleName(person.role)}</option>)}\n                </select>\n              </label>}\n              <label className="agenda-field">Durata
                 <select value={duration} onChange={(event) => setDuration(event.target.value)}>
                   <option value="15">15 minuti</option><option value="20">20 minuti</option><option value="30">30 minuti</option><option value="45">45 minuti</option><option value="60">1 ora</option><option value="90">1 ora e 30</option><option value="120">2 ore</option>
                 </select>
@@ -316,7 +320,7 @@ export default function MedoraAgenda({
                   <button type="button" className={view === "week" ? "active" : ""} onClick={() => setView("week")}>Settimana</button>
                 </div>
               </div>
-              <div className="agenda-calendar-actions">
+              {professionals.length > 1 && <div className="agenda-calendar-actions agenda-calendar-filter"><label>Visualizza agenda <select value={selectedAgenda} onChange={(event) => setSelectedAgenda(event.target.value)}><option value="all">Tutti i professionisti</option>{professionals.map((person) => <option key={person.user_subject} value={person.user_subject}>{person.email}</option>)}</select></label></div>}\n              <div className="agenda-calendar-actions">
                 <button type="button" className="agenda-export-button" onClick={exportCalendar} disabled={!appointments.some((item) => item.status !== "cancelled")}>Scarica calendario .ics</button>
                 <span>Importabile in Google, Outlook e Apple Calendar. Non sincronizza le modifiche.</span>
               </div>
@@ -328,7 +332,7 @@ export default function MedoraAgenda({
               </div>
               {view === "week" && <div className="agenda-week-strip">
                 {weekDays.map((day) => {
-                  const count = appointments.filter((item) => localDate(new Date(item.starts_at)) === day && item.status !== "cancelled").length;
+                  const count = agendaAppointments.filter((item) => localDate(new Date(item.starts_at)) === day && item.status !== "cancelled").length;
                   return <button type="button" key={day} className={selectedDate === day ? "selected" : ""} onClick={() => {setSelectedDate(day);setView("day");}}>
                     <small>{readableDate(day, { weekday: "short" })}</small><b>{dateFromKey(day).getDate()}</b><i>{count ? count + " app." : "—"}</i>
                   </button>;
@@ -346,7 +350,7 @@ export default function MedoraAgenda({
                   ))
                 }
               </div>
-              <div className="agenda-demo-count">{appointments.length} appuntamenti nel periodo visualizzato</div>
+              <div className="agenda-demo-count">{agendaAppointments.length} appuntamenti nel periodo visualizzato</div>
             </div>
           </section>
         </>
