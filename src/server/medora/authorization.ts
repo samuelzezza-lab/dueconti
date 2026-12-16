@@ -60,11 +60,19 @@ export function authorizeMedora(
   requestedOrganizationId: string,
   permission: MedoraPermission,
 ): AuthorizationResult {
-  if (!principal.membershipActive) return { allowed: false, reason: "inactive_membership" };
-  if (!principal.subject || !principal.organizationId || principal.organizationId !== requestedOrganizationId) {
+  if (principal.membershipActive !== true) return { allowed: false, reason: "inactive_membership" };
+  if (
+    typeof principal.subject !== "string" ||
+    principal.subject.trim().length === 0 ||
+    typeof principal.organizationId !== "string" ||
+    principal.organizationId.trim().length === 0 ||
+    typeof requestedOrganizationId !== "string" ||
+    principal.organizationId !== requestedOrganizationId
+  ) {
     return { allowed: false, reason: "organization_mismatch" };
   }
-  if (!rolePermissions[principal.role]?.has(permission)) {
+  const permissions = rolePermissions[principal.role];
+  if (!permissions || !permissions.has(permission)) {
     return { allowed: false, reason: "permission_denied" };
   }
   return { allowed: true };
@@ -72,6 +80,7 @@ export function authorizeMedora(
 
 /** Only an owner may assign or change the owner role. */
 export function canAssignMedoraRole(actorRole: MedoraRole, targetRole: MedoraRole): boolean {
+  if (!medoraRoles.includes(actorRole) || !medoraRoles.includes(targetRole)) return false;
   if (targetRole === "owner") return actorRole === "owner";
   return actorRole === "owner" || actorRole === "admin";
 }

@@ -71,15 +71,70 @@ export function detectMedoraUploadType(bytes: Uint8Array): MedoraUploadMediaType
 }
 
 /**
- * Check a claimed media type against bytes. ZIP/OLE office containers need
- * isolated package inspection to distinguish their exact document subtype.
+ * ZIP/compound-file metadata extracted by a hardened, isolated parser.
+ * That parser must cap expanded bytes, entry count and compression ratio.
  */
-export function uploadSignatureMatches(bytes: Uint8Array, claimedType: string): boolean {
+export type OfficePackageEntry = {
+  path: string;
+  /** First bytes of the ODT mimetype entry, when present. */
+  contentPrefix?: string;
+};
+
+const MAX_OFFICE_ENTRIES = 10_000;
+
+export function officePackageMatches(
+  entries: readonly OfficePackageEntry[],
+  claimedType: string,
+): boolean {
+  if (entries.length === 0 || entries.length > MAX_OFFICE_ENTRIES) return false;
+  const paths = new Set<string>();
+  for (const entry of entries) {
+    if (
+      !entry.path ||
+      entry.path.startsWith("/") ||
+      entry.path.includes("\\") ||
+      entry.path.split("/").some((part) => part === ".." || part === "." || part === "")
+    ) return false;
+    if (paths.has(entry.path)) return false;
+    paths.add(entry.path);
+  }
+
+  if (claimedType === "application/msword") {
+    return paths.has("WordDocument") && !paths.has("Workbook") && !paths.has("Book");
+  }
+  if (claimedType === "application/vnd.ms-excel") {
+    return (paths.has("Workbook") || paths.has("Book")) && !paths.has("WordDocument");
+  }
+  if (claimedType === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
+    return paths.has("[Content_Types].xml") && paths.has("word/document.xml") && !paths.has("xl/workbook.xml");
+  }
+  if (claimedType === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet") {
+    return paths.has("[Content_Types].xml") && paths.has("xl/workbook.xml") && !paths.has("word/document.xml");
+  }
+  if (claimedType === "application/vnd.oasis.opendocument.text") {
+    return entries.some((entry) =>
+      entry.path === "mimetype" &&
+      entry.contentPrefix === "application/vnd.oasis.opendocument.text"
+    );
+  }
+  return false;
+}
+
+/**
+ * Check a claimed media type against bytes. ZIP/OLE signatures alone cannot
+ * distinguish document subtypes; package metadata from a hardened parser is required.
+ */
+export function uploadSignatureMatches(
+  bytes: Uint8Array,
+  claimedType: string,
+  officeEntries?: readonly OfficePackageEntry[],
+): boolean {
   if (!medoraUploadMediaTypes.includes(claimedType as MedoraUploadMediaType)) return false;
   const detected = detectMedoraUploadType(bytes);
   if (!detected) return false;
   if (detected === "application/vnd.openxmlformats-officedocument.wordprocessingml.document") {
-    return ZIP_BASED_TYPES.has(claimedType as MedoraUploadMediaType);
+    return ZIP_BASED_TYPES.has(claimedType as MedoraUploadMediaType) &&
+      officePackageMatches(officeEntries ?? [], claimedType);
   }
   if (detected === "application/msword") {
     return OLE_BASED_TYPES.has(claimedType as MedoraUploadMediaType) &&

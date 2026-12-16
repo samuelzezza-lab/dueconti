@@ -38,9 +38,25 @@ describe("Medora authorization", () => {
     expect(authorizeMedora(principal("read_only"), "org-a", "documents:upload").allowed).toBe(false);
   });
 
+  it("fails closed for malformed runtime session data", () => {
+    expect(authorizeMedora({ ...principal(), membershipActive: "true" as unknown as boolean }, "org-a", "documents:read")).toEqual({
+      allowed: false,
+      reason: "inactive_membership",
+    });
+    expect(authorizeMedora({ ...principal(), subject: "   " }, "org-a", "documents:read")).toEqual({
+      allowed: false,
+      reason: "organization_mismatch",
+    });
+    expect(authorizeMedora({ ...principal(), role: "superuser" as MedoraPrincipal["role"] }, "org-a", "documents:read")).toEqual({
+      allowed: false,
+      reason: "permission_denied",
+    });
+  });
+
   it("allows only owners to assign the owner role", () => {
     expect(canAssignMedoraRole("admin", "professional")).toBe(true);
     expect(canAssignMedoraRole("admin", "owner")).toBe(false);
     expect(canAssignMedoraRole("owner", "owner")).toBe(true);
+    expect(canAssignMedoraRole("superuser" as MedoraPrincipal["role"], "admin")).toBe(false);
   });
 });
