@@ -1,0 +1,102 @@
+# Sanità360 — consegna QR al paziente: privacy e requisiti per enti sanitari
+
+**Versione:** 1.0 — 16 dicembre 2026  
+**Stato:** requisiti e prime protezioni implementati; NON autorizzato per dati sanitari reali.
+
+Questo documento definisce i sette controlli che devono essere presenti nel flusso QR. Non costituisce parere legale, certificazione, DPIA approvata o autorizzazione di una ASL.
+
+## 1. Informativa specifica del titolare
+
+Prima della lettura il paziente deve poter consultare l'informativa del soggetto che determina finalità e mezzi del trattamento (ASL, ospedale, clinica o studio). Deve identificare almeno:
+- titolare e contatti;
+- DPO/RPD e contatti, se nominato;
+- finalità e categorie di dati;
+- base giuridica ai sensi degli artt. 6 e 9 GDPR;
+- destinatari e responsabili/sub-responsabili;
+- tempi o criteri di conservazione;
+- diritti, modalità di esercizio e reclamo al Garante;
+- eventuali trasferimenti e informazioni pertinenti.
+
+**Stato software:** schermata paziente predisposta per la presa visione; l'informativa specifica dell'ente non è ancora caricata/collegata dinamicamente. La pagina privacy generale di Sanità360 non la sostituisce. Il QR deve restare fuori dalla produzione finché il titolare non ha pubblicato e approvato la propria informativa e il sistema non ne registra la versione effettivamente mostrata.
+
+## 2. Base giuridica e consensi separati
+
+Non usare una casella generica «Acconsento al trattamento dei dati sanitari» per ogni messaggio. L'ente deve individuare la base giuridica corretta per ciascuna finalità e categoria di dati. Quando un consenso è davvero richiesto, deve essere:
+- separato per finalità;
+- specifico, informato e dimostrabile;
+- libero e revocabile, senza conseguenze improprie;
+- non preselezionato e non confuso con la presa visione dell'informativa.
+
+**Stato software:** il flusso registra la presa visione e la dichiarazione di essere il destinatario; non le chiama consenso privacy. I consensi specifici non sono ancora implementati come moduli configurabili per finalità: non avviare trattamenti che li richiedono finché non è disponibile il relativo workflow approvato.
+
+## 3. Prova della presa visione e delle dichiarazioni
+
+Registrare solo gli elementi necessari:
+- identificativo della condivisione;
+- versione dell'informativa mostrata;
+- timestamp server della presa visione;
+- dichiarazione di essere il destinatario;
+- lingua e versione esatta del messaggio approvato;
+- esito del tentativo, apertura e revoca.
+
+Non registrare nel log il testo clinico, token in chiaro, diagnosi, nominativi o codici fiscali. I log devono avere accessi, retention e protezione da alterazioni definiti dal titolare.
+
+**Stato software:** migrazione 0010 aggiunge le attestazioni alla condivisione e un evento append-only di claim; creazione e revoca QR scrivono eventi di audit. La versione informativa è attualmente un identificatore tecnico provvisorio, non la prova che l'informativa specifica dell'ente sia stata pubblicata.
+
+## 4. Verifica del destinatario
+
+La casella «Confermo di essere il destinatario» è una dichiarazione, non un'identificazione certa. Per dati sanitari l'ente deve scegliere e collaudare un livello adeguato, per esempio:
+- QR consegnato tramite canale autenticato già in uso dall'ente;
+- OTP su recapito verificato o altro secondo fattore;
+- verifica assistita dal personale con procedura documentata;
+- SSO/identità digitale, se applicabile e proporzionata.
+
+Non inserire dati identificativi nel QR o nell'URL. Prevedere alternative accessibili per chi non possiede smartphone o non può usarlo.
+
+**Stato software:** QR casuale monouso e dichiarazione del destinatario implementati; OTP, SSO e verifica indipendente del destinatario non sono ancora collegati. La sola dichiarazione non deve essere considerata sufficiente per consegnare documenti clinici riservati.
+
+## 5. Sicurezza, revoca e tracciabilità
+
+Controlli minimi:
+- token casuale ad alta entropia; nel database solo hash;
+- QR monouso, scadenza breve e sessione temporanea;
+- messaggio immutabile, approvato da un professionista e associato a una lingua scelta dal medico;
+- bucket privato, checksum e risposta senza cache;
+- cookie HttpOnly, Secure in produzione e SameSite;
+- revoca server-side immediata;
+- rate limiting, monitoraggio abuso, protezione da replay e test concorrenza;
+- audit di creazione, claim, lettura e revoca.
+
+**Stato software:** token hash, QR monouso, sessione a tempo, versione approvata vincolata al QR, verifica checksum e revoca server-side presenti nel progetto. Sono ancora necessari test end-to-end con storage reale, rate limit/abuse controls e verifica dei log in ambiente dedicato.
+
+## 6. Contratti, governance e valutazioni dell'ente
+
+Prima dell'uso operativo:
+- definire ruoli privacy effettivi e firmare il DPA art. 28 quando Sanità360 opera da responsabile;
+- completare la DPIA del titolare con DPO e consultazione preventiva se richiesta;
+- approvare sub-responsabili, localizzazione, trasferimenti e accessi di supporto;
+- definire retention, cancellazione, backup, export e gestione richieste interessati;
+- definire incident response, notifica al titolare, continuità, RPO/RTO e audit;
+- verificare sicurezza, penetration test, vulnerabilità, SBOM e segregazione tenant;
+- valutare ACN/cloud PA, NIS2, AI Act e MDR/IVDR in base a servizio, cliente e destinazione d'uso.
+
+**Stato software/documentale:** modelli e checklist sono presenti in docs/compliance, ma DPA/DPIA sono bozze e le verifiche esterne non sono concluse. Nessuna approvazione ASL/ospedaliera è implicita.
+
+## 7. Accessibilità, comprensibilità e percorso alternativo
+
+La pagina deve:
+- usare testo grande, istruzioni brevi e pulsanti chiari;
+- essere compatibile con screen reader, tastiera e zoom;
+- supportare lingua scelta dal medico e testo approvato;
+- non affidare al paziente la scelta di una traduzione non approvata;
+- indicare un contatto dello studio per dubbi;
+- offrire un'alternativa assistita o cartacea senza penalizzare il paziente;
+- essere testata con anziani, persone con disabilità e persone con bassa alfabetizzazione digitale.
+
+**Stato software:** pagina mobile semplificata, lingua fissata dal medico e istruzioni essenziali presenti. Mancano test di accessibilità indipendenti, contatti dinamici dello studio e percorso alternativo integrato.
+
+## Blocco di rilascio
+
+**Non attivare il QR con dati reali** finché non sono completati almeno: informativa specifica dell'ente e sua versione registrata; base giuridica/consensi per finalità; livello di verifica destinatario approvato; OTP o alternativa equivalente quando richiesta; rate limiting e test end-to-end; retention e audit approvati; accessibilità testata; DPA/DPIA e autorizzazione del titolare.
+
+La presa visione dell'informativa e la dichiarazione di destinatario non equivalgono a consenso privacy né provano da sole l'identità della persona.
