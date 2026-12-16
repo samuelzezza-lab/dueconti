@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { z } from "zod";
 
 export type OcrEnvironment = Record<string, string | undefined>;
@@ -119,7 +120,8 @@ export async function extractMedoraDocument(
   const endpoint = ocrEndpoint(env);
   if (!endpoint) return { ok: false, reason: env.MEDORA_OCR_URL || env.MEDORA_OCR_TOKEN ? "invalid_configuration" : "not_configured" };
   if (bytes.byteLength < 1 || bytes.byteLength > 15 * 1024 * 1024 ||
-      !/^[a-f0-9]{64}$/.test(expectedSha256)) {
+      !/^[a-f0-9]{64}$/.test(expectedSha256) ||
+      createHash("sha256").update(bytes).digest("hex") !== expectedSha256) {
     return { ok: false, reason: "invalid_response" };
   }
   const controller = new AbortController();
