@@ -52,7 +52,7 @@ export async function POST(request: NextRequest) {
       status: m.status === "active" ? "active" : m.status === "suspended" ? "suspended" : "invited",
     }));
     const context = await resolveMedoraRequestContext({ subject: userData.user.id }, organizationId, "appointments:write", { listForSubject: async () => records });
-    if (!context.ok) return fail("Non hai i permessi per collegare un calendario a questo studio.", 403);
+    if (!context.ok || !["owner", "admin", "professional"].includes(context.principal.role)) return fail("Solo un professionista o un amministratore può collegare un calendario.", 403);
 
     const target = professionalSubject || userData.user.id;
     if (target !== userData.user.id && !["owner", "admin"].includes(context.principal.role)) {
