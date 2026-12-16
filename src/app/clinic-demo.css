@@ -136,3 +136,88 @@
 .translate-file-picker>span:not(.upload-icon){font-size:12px}
 .translate-file-picker small{font-size:11px;color:#8995a8}
 @media(max-width:600px){.translate-input-choices{display:grid;grid-template-columns:1fr 1fr}.translate-input-choices button{padding:10px 8px;font-size:12px}.translate-controls{align-items:stretch;flex-direction:column}.translate-controls select{width:100%}}
+
+
+/* MEDORA ACCESSIBILITY PASS: larger typography, stronger contrast, clearer controls */
+.medora-app{--ink:#17243a;--muted:#46556b;--line:#cbd5e3;background:#f4f6fa;color:#17243a}
+.medora-app :where(p,small,label,span){text-wrap:pretty}
+.medora-sidebar{background:#fff;border-right-color:#cbd5e3}
+.sidebar-label,.eyebrow-small{font-size:12px;color:#465873}
+.medora-nav button{font-size:15px;color:#34445c;min-height:48px}
+.medora-nav button>span{color:#405675}
+.medora-nav button:hover,.medora-nav button.selected{background:#e5edff;color:#174da9}
+.medora-nav button.selected>span{color:#174da9}
+.nav-separator{font-size:11px;color:#52627a}
+.sidebar-bottom{background:#f0f3f8;border-color:#d4dce8}
+.sidebar-bottom p{font-size:13px;color:#46556b}
+.header-breadcrumb{font-size:14px;color:#53627a}
+.header-breadcrumb i{color:#77859a}
+.header-breadcrumb b{color:#17243a}
+.header-status{font-size:13px;color:#40516a}
+.eyebrow{font-size:12px;color:#405b8c}
+.hero-copy>p,.tool-intro>p{color:#43516a;font-size:17px;line-height:1.7}
+.tools-heading h2{color:#17243a}
+.medora-tool-card{border-color:#cbd5e3;box-shadow:0 2px 8px #17243a0a}
+.tool-card-copy h3{font-size:19px;color:#17243a}
+.tool-card-copy p{font-size:15px;color:#46556b;line-height:1.65}
+.tool-open{font-size:14px;color:#174da9}
+.tool-arrow{color:#536782}
+.home-shortcut{border-color:#cbd5e3}
+.home-shortcut b{font-size:15px;color:#17243a}
+.home-shortcut small{font-size:13px;color:#46556b}
+.medora-note{background:#e8eef8}
+.medora-note p{font-size:13px;color:#34445c}
+.medora-note b{color:#17243a}
+.back-link{font-size:15px;color:#174da9}
+.tool-intro h1{color:#17243a}
+.work-panel{border-color:#cbd5e3;box-shadow:0 3px 14px #17243a0a}
+.panel-title h2{font-size:20px;color:#17243a}
+.panel-title p{font-size:15px;color:#46556b}
+.upload-area{border-color:#899bb5;background:#f7f9fc}
+.upload-area b{font-size:16px;color:#17243a}
+.upload-area>span:not(.upload-icon){font-size:14px;color:#46556b}
+.upload-area small{font-size:13px;color:#53627a}
+.selected-file{border-color:#cbd5e3;background:#f7f9fc}
+.selected-file b{font-size:15px;color:#17243a}
+.selected-file small{font-size:13px;color:#46556b}
+.coming-note{background:#edf1f7;border:1px solid #d5deea}
+.coming-note b{font-size:15px;color:#17243a}
+.coming-note p{font-size:14px;color:#34445c;line-height:1.65}
+.translate-panel textarea{font-size:16px;line-height:1.65;border-color:#9aa9bd;background:#fff;color:#17243a}
+.translate-panel textarea::placeholder{color:#596a82}
+.translate-controls label{font-size:14px;color:#263750}
+.translate-controls select{font-size:15px;color:#17243a;border-color:#9aa9bd;min-height:46px}
+.translate-input-choices button{font-size:15px;color:#263750;border-color:#9aa9bd;min-height:50px}
+.translate-input-choices button.active{background:#e5edff;border:2px solid #2459b5;color:#174da9}
+.translate-file-picker{border-color:#7186a5;background:#f7f9fc;color:#34445c;min-height:190px}
+.translate-file-picker b{font-size:17px;color:#17243a}
+.translate-file-picker>span:not(.upload-icon){font-size:14px;color:#34445c}
+.translate-file-picker small{font-size:13px;color:#46556b}
+.agenda-option{border-color:#cbd5e3}
+.agenda-option b{font-size:15px;color:#17243a}
+.agenda-option small{font-size:13px;color:#46556b}
+.agenda-explain{background:#eaf0fa;border-color:#cbd7e8}
+.agenda-explain>b,.agenda-next b{font-size:15px;color:#17243a}
+.agenda-explain p,.agenda-next p{font-size:14px;color:#34445c;line-height:1.65}
+.agenda-explain>span{font-size:13px;color:#674b18}
+.privacy-strip{background:#edf1f7}
+.privacy-strip p{font-size:13px;color:#34445c}
+.privacy-strip b{color:#17243a}
+.account-card{border-color:#cbd5e3}
+.account-card h2{font-size:17px;color:#17243a}
+.account-card p{font-size:14px;color:#34445c;line-height:1.65}
+.account-status{font-size:12px;background:#e8edf4;color:#34445c}
+.account-link{font-size:13px;color:#174da9}
+.account-preview-note{background:#eaf0fa;border:1px solid #d0dbea}
+.account-preview-note b{font-size:15px;color:#17243a}
+.account-preview-note p{font-size:14px;color:#34445c;line-height:1.65}
+.medora-footer{font-size:13px;color:#46556b}
+@media(max-width:720px){
+ .medora-nav button{font-size:13px;min-height:42px}
+ .hero-copy>p,.tool-intro>p{font-size:16px}
+ .tool-intro h1{font-size:34px}
+ .tool-card-copy h3{font-size:17px}
+ .tool-card-copy p{font-size:14px}
+ .medora-note p{font-size:12px}
+ .medora-footer{font-size:12px}
+}
