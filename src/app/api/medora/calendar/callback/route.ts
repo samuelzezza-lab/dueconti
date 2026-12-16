@@ -78,10 +78,7 @@ export async function GET(request: NextRequest) {
       resource_id: savedConnection.id,
       metadata: { provider, professional_subject: oauthState.professional_subject },
     });
-    if (auditError) {
-      await admin.from("calendar_connections").delete().eq("id", savedConnection.id);
-      return returnToApp("error");
-    }
+    if (auditError) return returnToApp("error");
     return returnToApp("connected");
   } catch {
     return returnToApp("error");
