@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { scanMedoraDocument } from "../src/server/medora/document-scanner";
+import { isMedoraScannerConfigured, scanMedoraDocument } from "../src/server/medora/document-scanner";
 
 const bytes = new TextEncoder().encode("%PDF-1.7 safe sample");
 const sha256 = createHash("sha256").update(bytes).digest("hex");
@@ -15,6 +15,12 @@ const clean = {
 };
 
 describe("Sanità360 malware scanner gate", () => {
+  it("reports readiness only for an HTTPS allowlisted endpoint with a strong token", () => {
+    expect(isMedoraScannerConfigured(env)).toBe(true);
+    expect(isMedoraScannerConfigured({ ...env, MEDORA_AV_SCANNER_TOKEN: "short" })).toBe(false);
+    expect(isMedoraScannerConfigured({ ...env, MEDORA_AV_SCANNER_ALLOWED_HOSTS: "" })).toBe(false);
+  });
+
   it("fails closed when no scanner is configured", async () => {
     await expect(scanMedoraDocument(bytes, "application/pdf", sha256, {}))
       .resolves.toEqual({ ok: false, reason: "not_configured" });
