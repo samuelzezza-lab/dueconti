@@ -61,6 +61,16 @@ export async function POST(request: NextRequest) {
       if (error) return fail("Non è stato possibile revocare il codice.", 503);
     }
 
+    const { error: auditError } = await admin.from("audit_events").insert({
+      organization_id: context.principal.organizationId,
+      actor_subject: userData.user.id,
+      action: "patient_qr_revoked",
+      resource_type: "qr_share",
+      resource_id: share.id,
+      metadata: { had_patient_session: Boolean(share.consumed_at) },
+    });
+    if (auditError) return fail("La revoca è stata applicata, ma il registro di sicurezza non è disponibile. Contatta l'amministratore.", 503);
+
     return NextResponse.json({ ok: true, revoked: true }, { headers: noStore });
   } catch {
     return fail("Servizio temporaneamente non disponibile.", 503);
