@@ -75,6 +75,20 @@ export async function POST(request: NextRequest) {
     }).select("id,expires_at").single();
     if (insertError || !share) return fail("Non è stato possibile creare il codice. Verifica che il database Sanità360 sia pronto.", 503);
 
+    const { error: auditError } = await admin.from("audit_events").insert({
+      organization_id: context.principal.organizationId,
+      actor_subject: userData.user.id,
+      action: "patient_qr_created",
+      resource_type: "qr_share",
+      resource_id: share.id,
+      metadata: { language: version.language, max_uses: 1, expires_at: share.expires_at },
+    });
+    if (auditError) {
+      await admin.from("qr_shares").update({ revoked_at: new Date().toISOString() })
+        .eq("organization_id", context.principal.organizationId).eq("id", share.id).is("revoked_at", null);
+      return fail("Il registro di sicurezza non è disponibile: il codice non è stato attivato.", 503);
+    }
+
     return NextResponse.json({ shareId: share.id, token: qrToken, expiresAt: share.expires_at, maxUses: 1, language: version.language }, { status: 201, headers: noStore });
   } catch {
     return fail("Servizio temporaneamente non disponibile.", 503);
