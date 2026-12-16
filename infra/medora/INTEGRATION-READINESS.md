@@ -11,7 +11,7 @@ Aggiornato: 16 dicembre 2026.
 | Isolamento studi | Membership attive verificate dentro RPC SQL; funzioni con SECURITY DEFINER e auth.uid(); privilegi ristretti; RLS come difesa aggiuntiva | Servono test indipendenti di sicurezza e verifica dei ruoli multi-utente prima dell'uso professionale |
 | Database | Schema medora presente in eivmktaoxyynjhhwmeri e cetoufgylarhsvjbmbxb; migrazioni account/agenda e QR applicate; tabelle applicative senza dati di prova permanenti | Configurazione e monitoraggio di backup/ripristino, retention e gestione account da completare |
 | QR paziente | Token casuale monouso, hash, scadenza, revoca, lingua scelta dal medico, presa visione e dichiarazione del destinatario; endpoint di claim/read e pagina paziente raggiungibile | La creazione richiede un documento con scansione clean e una versione tradotta approvata. Upload, scansione, approvazione e consegna end-to-end non sono ancora disponibili nell'interfaccia |
-| Documenti | Endpoint server con controllo sessione, appartenenza allo studio, limite dimensione e verifica magic bytes; Document AI OCR UE valutato come candidato non generativo | Upload disattivato; manca antivirus isolato, OCR collegato, recupero file, cancellazione e retention verificata |
+| Documenti | Endpoint upload con sessione/membership, quarantena privata e scansione ClamAV nel codice; OCR isolato e route DELETE con revoca QR/sessioni e rimozione oggetti nel ramo `feat/sanita360-document-lifecycle` | Servizi ClamAV/OCR non distribuiti; upload disattivato; cancellazione non collaudata end-to-end; retention e backup non configurati |
 | Controllo pratiche | Schermata e logica di presentazione nel client | Nessun controllo documentale automatico operativo; niente esiti simulati o dichiarati reali |
 | Traduttore sanitario | Selezione lingua e flusso di revisione umana nel client; Cloud Translation Advanced UE valutato come candidato non generativo | Nessun provider configurato; non inviare documenti reali; traduzione non attiva; il medico deve approvare ogni risultato |
 | Agenda esterna | Struttura per adapter presente | Nessuna integrazione OAuth/API attiva |
@@ -45,7 +45,7 @@ Aggiornato: 16 dicembre 2026.
 3. Attivare upload solo dopo antivirus, parser isolato, scansione, retention e cancellazione.
 4. Attivare AI/traduzione solo dopo verifica contrattuale e tecnica del fornitore, DPA, localizzazione, conservazione e trasferimenti.
 5. Completare QR end-to-end con documento scansionato, traduzione approvata, informativa dell'ente e revoca testata.
-6. Completare backup, ripristino, audit, gestione incidenti, cancellazione account e test indipendenti.
+6. Collaudare la cancellazione documenti/QR; definire retention con il Titolare; configurare backup separati di database e Storage e superare una prova di ripristino; completare audit, gestione incidenti e test indipendenti.
 7. Ottenere le valutazioni e approvazioni necessarie per il contesto specifico; la piattaforma non è dichiarata pronta per ASL/ospedali.
 
 **Regola:** non inserire dati reali di pazienti finché tutti i controlli pertinenti non sono completati e approvati dal titolare e dai suoi referenti privacy/sicurezza.
