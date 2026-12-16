@@ -75,3 +75,24 @@ export async function getCalendarAccountLabel(provider: CalendarProvider, access
   const data = await response.json() as { email?: string; mail?: string; userPrincipalName?: string };
   return data.email ?? data.mail ?? data.userPrincipalName ?? null;
 }
+
+export async function refreshCalendarAccessToken(provider: CalendarProvider, refreshToken: string) {
+  const google = provider === "google";
+  const clientId = google ? process.env.GOOGLE_CALENDAR_CLIENT_ID : process.env.MICROSOFT_CALENDAR_CLIENT_ID;
+  const clientSecret = google ? process.env.GOOGLE_CALENDAR_CLIENT_SECRET : process.env.MICROSOFT_CALENDAR_CLIENT_SECRET;
+  if (!clientId || !clientSecret) throw new Error("Calendar OAuth credentials are not configured.");
+  const body = new URLSearchParams({
+    client_id: clientId,
+    client_secret: clientSecret,
+    refresh_token: refreshToken,
+    grant_type: "refresh_token",
+  });
+  const response = await fetch(
+    google ? "https://oauth2.googleapis.com/token" : "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+    { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store", signal: AbortSignal.timeout(15000) },
+  );
+  if (!response.ok) throw new Error("Calendar authorization must be renewed.");
+  const tokens = await response.json() as { access_token?: string; refresh_token?: string; expires_in?: number; scope?: string; token_type?: string };
+  if (!tokens.access_token) throw new Error("Calendar provider returned no access token.");
+  return tokens;
+}
