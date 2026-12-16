@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./clinic-demo.css";
 import ProfessionalTools from "./professional-tools";
 import MedoraAccount from "./medora-account";
@@ -26,6 +26,19 @@ export default function HomePage() {
   const [language, setLanguage] = useState("Inglese");
   const [simple, setSimple] = useState(false);
   const [activeOrganizationId, setActiveOrganizationId] = useState<string | null>(null);
+  const [passwordRecoveryRequested, setPasswordRecoveryRequested] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const accountFlow = params.get("account");
+    if (accountFlow === "recovery" || accountFlow === "confirm") {
+      setSection("account");
+      if (accountFlow === "recovery") setPasswordRecoveryRequested(true);
+      params.delete("account");
+      const query = params.toString();
+      window.history.replaceState(null, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
+    }
+  }, []);
   const fileRef = useRef<HTMLInputElement>(null);
   const practiceRef = useRef<HTMLInputElement>(null);
   const activeTool = tools.find((tool) => tool.id === section);
@@ -156,7 +169,7 @@ export default function HomePage() {
         {section === "account" && <div className="medora-content tool-content">
           <button className="back-link" onClick={() => navigateSection("home")}>← Torna all'inizio</button>
           <div className="tool-intro"><span className="eyebrow-small">IL TUO STUDIO</span><h1>Area personale</h1><p>Accedi al tuo profilo e collega lo spazio di lavoro del tuo studio.</p></div>
-          <MedoraAccount onStudioSelected={setActiveOrganizationId} />
+          <MedoraAccount onStudioSelected={setActiveOrganizationId} passwordRecoveryRequested={passwordRecoveryRequested} />
         </div>}
 
         <footer className="medora-footer">Sanità360 <span>Strumenti semplici per il lavoro sanitario</span> <a href="/privacy">Privacy e sicurezza</a></footer>
