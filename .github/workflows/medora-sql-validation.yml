@@ -46,7 +46,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          for migration in infra/medora/studio/migrations/000*.sql; do
+          for migration in infra/medora/studio/migrations/*.sql; do
             echo "Applying $migration"
             psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f "$migration"
           done
