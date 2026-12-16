@@ -32,7 +32,30 @@ Google pubblica una lista di servizi inclusi nel proprio BAA HIPAA, fra cui Gene
 
 **Decisione:** Vertex AI con endpoint UE resta un candidato da valutare, non un provider già approvato. La copertura regionale va verificata per il singolo modello, perché non tutti i modelli supportano tutti gli endpoint.
 
-## 3. Scelta per Sanità360
+## 3. Alternativa più adatta: OCR e traduzione non generativi
+
+Per le funzioni strettamente documentali e linguistiche è preferibile valutare servizi specializzati, non un modello generativo generalista.
+
+### Cloud Translation Advanced — endpoint UE
+
+- Google dichiara che il testo inviato a Cloud Translation non viene usato per addestrare o migliorare i modelli e viene mantenuto brevemente in memoria per eseguire la traduzione.
+- Cloud Translation Advanced dispone di endpoint multiregionali UE; usando translate-eu.googleapis.com e una location europea supportata, i dati a riposo e l'elaborazione restano nel perimetro UE. L'endpoint globale è quello predefinito e non garantisce residenza UE: non deve essere usato per questo progetto.
+- Il listino pubblica 500.000 caratteri/mese gratuiti per la traduzione NMT, con prezzo a consumo oltre la soglia. Il piano richiede comunque un progetto Cloud e configurazione di fatturazione; serve un limite applicativo mensile per impedire spese oltre soglia.
+
+### Document AI — OCR UE
+
+- Google dichiara che i contenuti dei documenti e le predizioni non sono usati per addestrare i modelli.
+- Le richieste sincrone sono elaborate in memoria e cifrate in transito; possono essere registrati metadati tecnici per sicurezza e contrasto agli abusi.
+- Document AI richiede una località esplicita e supporta la multi-regione UE. Per il primo rilascio valutare solo il processore OCR, non estrattori generativi o riepilogatori.
+- Il listino pubblica una quota gratuita iniziale per OCR; verificare unità di fatturazione, limiti e condizioni prima di abilitare la fatturazione.
+
+### Decisione
+
+Cloud Translation Advanced UE è il candidato preferito per tradurre testo già approvato dal professionista. Document AI OCR UE è il candidato preferito per estrarre testo da documenti. Nessuno dei due è ancora collegato o approvato: prima servono progetto, credenziali server-side, DPA, regione effettiva, retention, test qualità, limiti di costo, DPIA e approvazione del titolare.
+
+Questi servizi non devono interpretare clinicamente i documenti. Il traduttore deve mostrare il testo originale e quello tradotto, richiedere revisione del medico e non inviare nulla al paziente automaticamente.
+
+## 4. Scelta per Sanità360
 
 - Demo e test: usare esclusivamente documenti inventati, senza dati personali o sanitari.
 - Produzione: nessuna chiamata AI a Google è attiva.
@@ -40,7 +63,7 @@ Google pubblica una lista di servizi inclusi nel proprio BAA HIPAA, fra cui Gene
 - Il professionista deve sempre poter rivedere e approvare l'output. Nessuna traduzione o sintesi deve essere inviata al paziente automaticamente.
 - Non inviare dati a Google AI Studio, Gemini API o Vertex AI finché il titolare non ha approvato il fornitore e il flusso.
 
-## 4. Fonti ufficiali verificate
+## 5. Fonti ufficiali verificate
 
 - Gemini API — termini aggiuntivi: https://ai.google.dev/gemini-api/terms
 - Gemini API — logging e condivisione: https://ai.google.dev/gemini-api/docs/logs-policy
@@ -49,5 +72,11 @@ Google pubblica una lista di servizi inclusi nel proprio BAA HIPAA, fra cui Gene
 - Gemini platform — abuse monitoring: https://docs.cloud.google.com/gemini/platform/models/safety/abuse-monitoring
 - Gemini platform — zero data retention: https://docs.cloud.google.com/gemini/platform/resources/zero-data-retention
 - Google Cloud — servizi inclusi nel BAA HIPAA: https://docs.cloud.google.com/docs/security/compliance/hipaa
+- Cloud Translation — uso dei dati: https://docs.cloud.google.com/translate/data-usage
+- Cloud Translation — endpoint regionali: https://docs.cloud.google.com/translate/docs/advanced/endpoints
+- Document AI — sicurezza e uso dei dati: https://docs.cloud.google.com/document-ai/docs/security
+- Document AI — regioni: https://docs.cloud.google.com/document-ai/docs/regions
+- Document AI — prezzi: https://cloud.google.com/products/document-ai/pricing
+- Cloud Translation — prezzi: https://cloud.google.com/products/translate/pricing
 
 Le condizioni, le tabelle di modello, i log e le opzioni di retention possono cambiare. Ripetere la verifica prima di ogni attivazione o cambio di modello.
