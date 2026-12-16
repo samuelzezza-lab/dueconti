@@ -78,7 +78,7 @@ const practiceLabels: Record<PracticeType, string> = {
   administrative: "Pratica amministrativa",
 };
 
-const allowedExtensions = [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".png", ".jpg", ".jpeg", ".webp", ".heic", ".heif", ".avif", ".tif", ".tiff", ".rtf", ".odt", ".txt"];
+const allowedExtensions = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".heic", ".heif", ".avif", ".tif", ".tiff", ".rtf", ".txt"];
 
 function formatSize(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -105,7 +105,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
     const incoming = Array.from(fileList);
     const invalid = incoming.find((file) => !allowedExtensions.some((ext) => file.name.toLowerCase().endsWith(ext)));
     if (invalid) {
-      setError(`Il formato di “${invalid.name}” non è supportato. Scegli PDF, Word, Excel, TXT o immagini JPG, PNG, HEIC/HEIF, WebP, AVIF o TIFF.`);
+      setError(`Il formato di “${invalid.name}” non è supportato. Scegli PDF, TXT, RTF o immagini JPG, PNG, HEIC/HEIF, WebP, AVIF o TIFF.`);
       if (photoInputRef.current) photoInputRef.current.value = "";
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
@@ -240,13 +240,13 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           </div>
           <div className="pro-privacy-notice" role="note"><b>Protezione dei documenti</b><p>I file selezionati vengono inviati solo se il servizio antivirus privato è configurato e disponibile. Prima di usare dati reali, lo studio deve completare verifiche privacy, autorizzazioni e sicurezza. Il controllo antivirus non equivale a una verifica clinica o legale e l'analisi AI resta separata.</p></div>
           <input ref={photoInputRef} className="hidden-input" type="file" multiple accept="image/*" capture="environment" onChange={(event) => addFiles(event.target.files)} />
-          <input ref={fileInputRef} className="hidden-input" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.rtf,.odt,.txt" onChange={(event) => addFiles(event.target.files)} />
+          <input ref={fileInputRef} className="hidden-input" type="file" multiple accept=".pdf,.rtf,.txt" onChange={(event) => addFiles(event.target.files)} />
           <div className="pro-upload-choices">
             <button type="button" className="pro-upload-choice" onClick={() => photoInputRef.current?.click()}>
               <span className="pro-upload-icon">▧</span><b>Carica una foto</b><small>Scatta una foto o scegline una</small>
             </button>
             <button type="button" className="pro-upload-choice" onClick={() => fileInputRef.current?.click()}>
-              <span className="pro-upload-icon">↑</span><b>Inserisci un file</b><small>Scegli PDF, Word, Excel o TXT</small>
+              <span className="pro-upload-icon">↑</span><b>Inserisci un file</b><small>Scegli PDF, TXT o RTF</small>
             </button>
           </div>
           {error && <p className="pro-error" role="alert">{error}</p>}
