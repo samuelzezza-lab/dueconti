@@ -61,7 +61,7 @@ async function recognizeImage(inputPath, mediaType, directory) {
   return stdout.trim();
 }
 async function extractPdf(inputPath, directory) {
-  const { stdout: info } = await run("pdfinfo", [inputPath], 5_000, 16 * 1024);
+  const { stdout: info } = await run("pdfinfo", [inputPath], 4_000, 16 * 1024);
   const pageMatch = info.match(/^Pages:\s+(\d+)$/m);
   const pageCount = pageMatch ? Number(pageMatch[1]) : 0;
   if (!Number.isInteger(pageCount) || pageCount < 1) throw new Error("invalid_pdf");
