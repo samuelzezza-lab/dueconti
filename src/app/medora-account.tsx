@@ -22,9 +22,11 @@ function readableError(message: string) {
 export default function MedoraAccount({
   onStudioSelected,
   passwordRecoveryRequested = false,
+  onPasswordRecoveryComplete,
 }: {
   onStudioSelected: (organizationId: string | null) => void;
   passwordRecoveryRequested?: boolean;
+  onPasswordRecoveryComplete: () => void;
 }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loadingSession, setLoadingSession] = useState(true);
@@ -195,6 +197,7 @@ export default function MedoraAccount({
     } else {
       await medoraSupabase.auth.signOut();
       setRecoveryMode(false);
+      onPasswordRecoveryComplete();
       setMode("login");
       setNewPassword("");
       setPassword("");
