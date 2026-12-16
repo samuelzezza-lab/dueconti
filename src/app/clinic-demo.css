@@ -221,3 +221,16 @@
  .medora-note p{font-size:12px}
  .medora-footer{font-size:12px}
 }
+
+
+/* Translator upload choices: clearly separate photo from document */
+.translate-upload-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 18px}
+.translate-upload-choices button{min-height:94px;justify-content:flex-start;text-align:left;padding:17px 19px;gap:14px;border:2px solid #c5d0df;border-radius:14px;background:#fff;color:#17243a}
+.translate-upload-choices button.active{border-color:#2459b5;background:#eaf1ff;box-shadow:0 0 0 2px rgba(36,89,181,.08)}
+.translate-upload-choices .choice-symbol{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:12px;background:#edf2fa;color:#2459b5;font-size:25px}
+.translate-upload-choices button>span:last-child{display:grid;gap:5px}
+.translate-upload-choices b{font-size:17px;color:#17243a}
+.translate-upload-choices small{font-size:13px;font-weight:500;color:#46556b}
+.translate-file-picker{border-style:solid;border-width:1px;border-color:#aab8ca;border-radius:14px;background:#fff}
+.translate-file-picker .upload-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#eaf1ff;color:#2459b5;font-size:25px}
+@media(max-width:600px){.translate-upload-choices{grid-template-columns:1fr;gap:10px}.translate-upload-choices button{min-height:78px;padding:13px 15px}}
