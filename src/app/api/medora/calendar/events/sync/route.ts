@@ -184,7 +184,7 @@ export async function POST(request: NextRequest) {
           .eq("organization_id", organizationId).in("id", linkedIds)
       : { data: [], error: null };
     if (mappedError) return fail("Impossibile leggere gli appuntamenti già sincronizzati.", 503);
-    const appointmentsById = new Map<string, Appointment>((mappedAppointments ?? []).map((item) => [item.id, item as Appointment]));
+    const appointmentsById = new Map<string, Appointment>((mappedAppointments ?? []).map((item) => [item.id, item as Appointment] as const));
 
     const { data: upcoming, error: appointmentsError } = await admin.from("appointments")
       .select("id,appointment_type,starts_at,ends_at,status,assigned_to,created_by")
@@ -194,7 +194,7 @@ export async function POST(request: NextRequest) {
     if (appointmentsError) return fail("Impossibile leggere gli appuntamenti dello studio.", 503);
     for (const item of (upcoming ?? []) as Appointment[]) appointmentsById.set(item.id, item);
 
-    const linksByAppointment = new Map(existingLinks.map((item) => [item.appointment_id, item]));
+    const linksByAppointment = new Map(existingLinks.map((item) => [item.appointment_id, item] as const));
     let created = 0;
     let updated = 0;
     let deleted = 0;
