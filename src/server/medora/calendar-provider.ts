@@ -9,7 +9,9 @@ export function calendarRedirectUri(provider: CalendarProvider) {
     ? process.env.GOOGLE_CALENDAR_REDIRECT_URI
     : process.env.MICROSOFT_CALENDAR_REDIRECT_URI;
   if (!configured) throw new Error("Calendar OAuth redirect URI is not configured.");
-  return configured;
+  const redirect = new URL(configured);
+  redirect.searchParams.set("provider", provider);
+  return redirect.toString();
 }
 
 export function calendarAuthorizationUrl(provider: CalendarProvider, state: string) {
@@ -24,7 +26,7 @@ export function calendarAuthorizationUrl(provider: CalendarProvider, state: stri
       access_type: "offline",
       prompt: "consent",
       include_granted_scopes: "true",
-      scope: "openid email https://www.googleapis.com/auth/calendar.events",
+      scope: "openid email https://www.googleapis.com/auth/calendar.events.freebusy",
       state,
     });
     return "https://accounts.google.com/o/oauth2/v2/auth?" + params.toString();
@@ -37,7 +39,7 @@ export function calendarAuthorizationUrl(provider: CalendarProvider, state: stri
     response_type: "code",
     response_mode: "query",
     prompt: "select_account",
-    scope: "openid email offline_access User.Read Calendars.ReadWrite",
+    scope: "openid email offline_access User.Read Calendars.ReadBasic",
     state,
   });
   return "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?" + params.toString();
