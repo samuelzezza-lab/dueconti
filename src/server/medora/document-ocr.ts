@@ -8,6 +8,10 @@ export type OcrResult =
   | { ok: false; reason: "not_configured" | "invalid_configuration" | "unavailable" | "invalid_response" | "too_many_pages" | "too_large" | "unsupported" };
 
 const languagesSchema = z.array(z.enum(["ita", "eng"])).min(2).max(2);
+const supportedMediaTypes = new Set([
+  "application/pdf", "application/rtf", "text/plain", "image/jpeg", "image/png",
+  "image/webp", "image/heic", "image/heif", "image/avif", "image/tiff",
+]);
 const healthSchema = z.object({
   ok: z.literal(true),
   engine: z.literal("tesseract"),
@@ -119,6 +123,7 @@ export async function extractMedoraDocument(
 ): Promise<OcrResult> {
   const endpoint = ocrEndpoint(env);
   if (!endpoint) return { ok: false, reason: env.MEDORA_OCR_URL || env.MEDORA_OCR_TOKEN ? "invalid_configuration" : "not_configured" };
+  if (!supportedMediaTypes.has(mediaType)) return { ok: false, reason: "unsupported" };
   if (bytes.byteLength < 1 || bytes.byteLength > 15 * 1024 * 1024 ||
       !/^[a-f0-9]{64}$/.test(expectedSha256) ||
       createHash("sha256").update(bytes).digest("hex") !== expectedSha256) {
