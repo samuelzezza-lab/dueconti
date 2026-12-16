@@ -1,4 +1,4 @@
--- PostgreSQL integration test for Sanità360 migrations 0000–0012.
+-- PostgreSQL integration test for Sanità360 migrations 0000–0014.
 -- Run only against the disposable CI database after applying every migration.
 -- The API uses the Supabase service_role only after validating the user JWT.
 -- Ensure the updated function signature retained its narrow server-side grant.
@@ -358,6 +358,7 @@ BEGIN
      NOT has_function_privilege('authenticated', 'medora.list_my_studios()', 'EXECUTE') OR
      NOT has_function_privilege('authenticated', 'medora.list_my_appointments(uuid,timestamptz,timestamptz)', 'EXECUTE') OR
      NOT has_function_privilege('authenticated', 'medora.create_my_appointment(uuid,text,timestamptz,timestamptz,text)', 'EXECUTE') OR
+     NOT has_function_privilege('authenticated', 'medora.update_my_appointment(uuid,uuid,text,timestamptz,timestamptz,text)', 'EXECUTE') OR
      NOT has_function_privilege('authenticated', 'medora.cancel_my_appointment(uuid,uuid)', 'EXECUTE') THEN
     RAISE EXCEPTION 'Authenticated account/agenda RPC grants are incomplete';
   END IF;
