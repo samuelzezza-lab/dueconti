@@ -3,12 +3,16 @@
 import { useRef, useState } from "react";
 import "./clinic-demo.css";
 
-type Section = "home" | "documents" | "practices" | "translate";
-
+type Section = "home" | "documents" | "practices" | "translate" | "agenda" | "account";
 const tools = [
-  { id: "documents" as const, number: "01", title: "Documenti AI", description: "Leggi, comprendi e lavora sui documenti dello studio.", icon: "▤" },
-  { id: "practices" as const, number: "02", title: "Controllo pratiche", description: "Controlla che documenti e informazioni siano completi.", icon: "✓" },
-  { id: "translate" as const, number: "03", title: "Traduttore sanitario", description: "Prepara comunicazioni chiare per ogni paziente.", icon: "文" },
+  { id: "documents" as const, title: "Documenti AI", description: "Apri un documento. Fai una domanda. Ottieni aiuto per capirlo.", icon: "▤", color: "blue" },
+  { id: "practices" as const, title: "Controllo pratiche", description: "Verifica che una pratica sia completa e individua cosa manca.", icon: "✓", color: "green" },
+  { id: "translate" as const, title: "Traduttore sanitario", description: "Prepara testi più chiari e traducili nella lingua del paziente.", icon: "文", color: "purple" },
+];
+const agendaOptions = [
+  { id: "google", name: "Google Calendar", detail: "Se usi il calendario Google", icon: "G" },
+  { id: "outlook", name: "Microsoft Outlook", detail: "Se usi Outlook o Microsoft 365", icon: "O" },
+  { id: "other", name: "Un'altra agenda", detail: "Valutiamo il collegamento con il tuo gestionale", icon: "＋" },
 ];
 
 export default function HomePage() {
@@ -17,9 +21,10 @@ export default function HomePage() {
   const [practice, setPractice] = useState<File | null>(null);
   const [text, setText] = useState("");
   const [language, setLanguage] = useState("Inglese");
+  const [simple, setSimple] = useState(false);
+  const [agendaChoice, setAgendaChoice] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const practiceRef = useRef<HTMLInputElement>(null);
-
   const activeTool = tools.find((tool) => tool.id === section);
 
   function chooseFile(file: File | undefined, target: "document" | "practice") {
@@ -31,108 +36,100 @@ export default function HomePage() {
   return (
     <main className="medora-app">
       <aside className="medora-sidebar">
-        <button className="medora-brand" onClick={() => setSection("home")} aria-label="Torna alla home">
-          <span className="medora-logo">+</span>
-          <span className="medora-brand-name">medora</span>
+        <button className="medora-brand" onClick={() => setSection("home")} aria-label="Vai alla pagina iniziale">
+          <span className="medora-logo">+</span><span className="medora-brand-name">medora</span>
         </button>
-        <div className="sidebar-label">IL TUO SPAZIO</div>
-        <nav className="medora-nav" aria-label="Navigazione principale">
-          <button className={section === "home" ? "selected" : ""} onClick={() => setSection("home")}><span>⌂</span> Panoramica</button>
-          {tools.map((tool) => (
-            <button key={tool.id} className={section === tool.id ? "selected" : ""} onClick={() => setSection(tool.id)}>
-              <span>{tool.icon}</span>{tool.title}
-            </button>
-          ))}
+        <div className="sidebar-label">MENU</div>
+        <nav className="medora-nav" aria-label="Menu principale">
+          <button className={section === "home" ? "selected" : ""} onClick={() => setSection("home")}><span>⌂</span> Inizio</button>
+          <div className="nav-separator">STRUMENTI</div>
+          {tools.map((tool) => <button key={tool.id} className={section === tool.id ? "selected" : ""} onClick={() => setSection(tool.id)}><span>{tool.icon}</span>{tool.title}</button>)}
+          <div className="nav-separator">IL TUO STUDIO</div>
+          <button className={section === "agenda" ? "selected" : ""} onClick={() => setSection("agenda")}><span>▦</span> La mia agenda</button>
+          <button className={section === "account" ? "selected" : ""} onClick={() => setSection("account")}><span>○</span> Area personale</button>
         </nav>
-        <div className="sidebar-bottom">
-          <div className="sidebar-help-icon">?</div>
-          <p>Uno spazio semplice per il lavoro quotidiano dello studio.</p>
-        </div>
+        <div className="sidebar-bottom"><div className="sidebar-help-icon">?</div><p>Non sei pratico con il computer? Medora è pensato per essere semplice, passo dopo passo.</p></div>
       </aside>
 
       <section className="medora-main">
         <header className="medora-header">
-          <div className="header-breadcrumb"><span>Medora</span>{activeTool && <><i>/</i><b>{activeTool.title}</b></>}</div>
-          <div className="header-status"><span className="status-dot" /> Area professionale</div>
+          <div className="header-breadcrumb"><span>Medora</span>{activeTool && <><i>/</i><b>{activeTool.title}</b></>}{section === "agenda" && <><i>/</i><b>La mia agenda</b></>}{section === "account" && <><i>/</i><b>Area personale</b></>}</div>
+          <div className="header-status"><span className="status-dot" /> Spazio dello studio</div>
         </header>
 
-        {section === "home" && (
-          <div className="medora-content home-content">
-            <div className="hero-copy">
-              <div className="eyebrow"><span /> IL TUO SPAZIO DI LAVORO</div>
-              <h1>La parte più semplice<br />del lavoro in studio.</h1>
-              <p>Strumenti intelligenti per documenti, pratiche e comunicazioni sanitarie. Tutto in un unico spazio, senza complicazioni.</p>
-            </div>
-
-            <div className="tools-heading">
-              <div><span className="eyebrow-small">I TUOI STRUMENTI</span><h2>Da dove vuoi iniziare?</h2></div>
-              <span className="tools-count">03 strumenti</span>
-            </div>
-            <div className="medora-tools">
-              {tools.map((tool, index) => (
-                <button className="medora-tool-card" key={tool.id} onClick={() => setSection(tool.id)}>
-                  <div className="tool-card-top"><span className={"tool-symbol symbol-" + index}>{tool.icon}</span><span className="tool-number">{tool.number}</span></div>
-                  <div className="tool-card-copy"><h3>{tool.title}</h3><p>{tool.description}</p></div>
-                  <span className="tool-open">Apri strumento <b>↗</b></span>
-                </button>
-              ))}
-            </div>
-            <div className="medora-note"><span>✳</span><p><b>Un solo spazio. Meno passaggi.</b><br />Apri uno strumento e concentrati su quello che devi fare.</p></div>
+        {section === "home" && <div className="medora-content home-content">
+          <div className="hero-copy">
+            <div className="eyebrow"><span /> BENVENUTO IN MEDORA</div>
+            <h1>La tecnologia al tuo servizio.<br />Senza complicazioni.</h1>
+            <p>Qui trovi gli strumenti per aiutarti nel lavoro di ogni giorno. Non servono competenze informatiche: scegli cosa vuoi fare e segui le indicazioni.</p>
           </div>
-        )}
-
-        {section === "documents" && (
-          <div className="medora-content tool-content">
-            <button className="back-link" onClick={() => setSection("home")}>← Tutti gli strumenti</button>
-            <div className="tool-intro"><span className="eyebrow-small">01 · DOCUMENTI</span><h1>Documenti AI</h1><p>Carica un documento per lavorare sui suoi contenuti.</p></div>
-            <div className="work-panel">
-              <div className="panel-title"><div><h2>Il tuo documento</h2><p>Seleziona un file dal tuo dispositivo.</p></div><span className="panel-icon">▤</span></div>
-              <input ref={fileRef} className="hidden-input" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={(event) => chooseFile(event.target.files?.[0], "document")} />
-              {!document ? (
-                <button className="upload-area" onClick={() => fileRef.current?.click()}>
-                  <span className="upload-icon">↑</span><b>Carica un documento</b><span>Scegli un file PDF, Word, Excel o un'immagine</span><small>Massimo 20 MB</small>
-                </button>
-              ) : (
-                <div className="selected-file"><span className="file-type">{document.name.split(".").pop()?.toUpperCase().slice(0, 4) || "FILE"}</span><div><b>{document.name}</b><small>{(document.size / 1024 / 1024).toFixed(2)} MB · Selezionato su questo dispositivo</small></div><button onClick={() => { setDocument(null); if (fileRef.current) fileRef.current.value = ""; }} aria-label="Rimuovi documento">×</button></div>
-              )}
-              <p className="privacy-note">Il file è stato selezionato nel browser. L'analisi AI sarà disponibile quando il servizio documentale sarà collegato.</p>
-            </div>
+          <div className="tools-heading"><div><span className="eyebrow-small">I TUOI STRUMENTI</span><h2>Di cosa hai bisogno oggi?</h2></div></div>
+          <div className="medora-tools">{tools.map((tool) => <button className="medora-tool-card" key={tool.id} onClick={() => setSection(tool.id)}><div className="tool-card-top"><span className={"tool-symbol symbol-" + tool.color}>{tool.icon}</span><span className="tool-arrow">↗</span></div><div className="tool-card-copy"><h3>{tool.title}</h3><p>{tool.description}</p></div><span className="tool-open">Apri <b>→</b></span></button>)}</div>
+          <div className="home-bottom-grid">
+            <button className="home-shortcut" onClick={() => setSection("agenda")}><span className="shortcut-icon">▦</span><span><b>Collega la tua agenda</b><small>Scopri come usare il calendario che hai già.</small></span><strong>→</strong></button>
+            <button className="home-shortcut" onClick={() => setSection("account")}><span className="shortcut-icon account-shortcut">○</span><span><b>La tua area personale</b><small>Il tuo profilo e le impostazioni dello studio.</small></span><strong>→</strong></button>
           </div>
-        )}
+          <div className="medora-note"><span>i</span><p><b>Prima di iniziare</b><br />Questa è una versione di presentazione. Non inserire nomi, documenti o informazioni sanitarie reali.</p></div>
+        </div>}
 
-        {section === "practices" && (
-          <div className="medora-content tool-content">
-            <button className="back-link" onClick={() => setSection("home")}>← Tutti gli strumenti</button>
-            <div className="tool-intro"><span className="eyebrow-small">02 · VERIFICA</span><h1>Controllo pratiche</h1><p>Prepara una pratica da controllare, senza inserire dati manualmente.</p></div>
-            <div className="work-panel">
-              <div className="panel-title"><div><h2>Carica la pratica</h2><p>Seleziona il documento o il fascicolo da verificare.</p></div><span className="panel-icon">✓</span></div>
-              <input ref={practiceRef} className="hidden-input" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={(event) => chooseFile(event.target.files?.[0], "practice")} />
-              {!practice ? (
-                <button className="upload-area" onClick={() => practiceRef.current?.click()}>
-                  <span className="upload-icon">↑</span><b>Carica una pratica</b><span>Scegli il documento da sottoporre a controllo</span><small>PDF, Word, Excel o immagini</small>
-                </button>
-              ) : (
-                <div className="selected-file"><span className="file-type">FILE</span><div><b>{practice.name}</b><small>{(practice.size / 1024 / 1024).toFixed(2)} MB · Selezionato su questo dispositivo</small></div><button onClick={() => { setPractice(null); if (practiceRef.current) practiceRef.current.value = ""; }} aria-label="Rimuovi pratica">×</button></div>
-              )}
-              <p className="privacy-note">Il controllo automatico non è ancora collegato: non verranno mostrati esiti o verifiche inventati.</p>
-            </div>
+        {section === "documents" && <div className="medora-content tool-content">
+          <button className="back-link" onClick={() => setSection("home")}>← Torna all'inizio</button>
+          <div className="tool-intro"><span className="eyebrow-small">STRUMENTO 1 DI 3</span><h1>Documenti AI</h1><p>Hai un documento da leggere? Comincia da qui.</p></div>
+          <div className="work-panel">
+            <div className="panel-title"><div><h2>1. Scegli il documento</h2><p>Caricalo dal computer. È sufficiente premere il pulsante qui sotto.</p></div><span className="panel-icon">▤</span></div>
+            <input ref={fileRef} className="hidden-input" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={(event) => chooseFile(event.target.files?.[0], "document")} />
+            {!document ? <button className="upload-area" onClick={() => fileRef.current?.click()}><span className="upload-icon">↑</span><b>Scegli un documento</b><span>Premi qui e seleziona il file dal tuo computer</span><small>PDF, Word, Excel o immagine</small></button> : <div className="selected-file"><span className="file-type">FILE</span><div><b>{document.name}</b><small>File selezionato · {(document.size / 1024 / 1024).toFixed(2)} MB</small></div><button onClick={() => {setDocument(null); if(fileRef.current) fileRef.current.value="";}} aria-label="Rimuovi file">×</button></div>}
+            <div className="coming-note"><b>Il passo successivo</b><p>Quando l'analisi AI sarà attiva, potrai chiedere al documento di spiegarti un punto, riassumerlo o aiutarti a preparare un testo.</p></div>
           </div>
-        )}
+        </div>}
 
-        {section === "translate" && (
-          <div className="medora-content tool-content">
-            <button className="back-link" onClick={() => setSection("home")}>← Tutti gli strumenti</button>
-            <div className="tool-intro"><span className="eyebrow-small">03 · COMUNICAZIONE</span><h1>Traduttore sanitario</h1><p>Prepara il testo che vuoi rendere comprensibile al paziente.</p></div>
-            <div className="work-panel translate-panel">
-              <div className="panel-title"><div><h2>Testo da tradurre</h2><p>Inserisci le indicazioni o il messaggio.</p></div><span className="panel-icon">文</span></div>
-              <textarea value={text} onChange={(event) => setText(event.target.value)} placeholder="Scrivi o incolla qui il testo sanitario…" rows={7} />
-              <div className="translate-controls"><label>Lingua di destinazione<select value={language} onChange={(event) => setLanguage(event.target.value)}><option>Inglese</option><option>Francese</option><option>Spagnolo</option><option>Arabo</option><option>Rumeno</option><option>Cinese</option><option>Italiano</option></select></label><label className="simple-language"><input type="checkbox" /> Usa un linguaggio più semplice</label></div>
-              <div className="translation-empty"><span>文</span><div><b>La traduzione apparirà qui</b><p>Il servizio di traduzione non è ancora collegato. Nessun testo verrà tradotto o mostrato come risultato senza elaborazione reale.</p></div></div>
-              <div className="qr-footnote"><b>Condivisione con QR Paziente</b><span>Il QR verrà creato solo quando traduzione e condivisione sicura saranno operative.</span></div>
-            </div>
+        {section === "practices" && <div className="medora-content tool-content">
+          <button className="back-link" onClick={() => setSection("home")}>← Torna all'inizio</button>
+          <div className="tool-intro"><span className="eyebrow-small">STRUMENTO 2 DI 3</span><h1>Controllo pratiche</h1><p>Vuoi controllare che una pratica sia completa? Carica i documenti.</p></div>
+          <div className="work-panel">
+            <div className="panel-title"><div><h2>1. Scegli i documenti</h2><p>Puoi selezionare il file della pratica da controllare.</p></div><span className="panel-icon">✓</span></div>
+            <input ref={practiceRef} className="hidden-input" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" onChange={(event) => chooseFile(event.target.files?.[0], "practice")} />
+            {!practice ? <button className="upload-area" onClick={() => practiceRef.current?.click()}><span className="upload-icon">↑</span><b>Scegli i documenti della pratica</b><span>Premi qui e seleziona il file dal tuo computer</span><small>PDF, Word, Excel o immagini</small></button> : <div className="selected-file"><span className="file-type">FILE</span><div><b>{practice.name}</b><small>File selezionato · {(practice.size / 1024 / 1024).toFixed(2)} MB</small></div><button onClick={() => {setPractice(null); if(practiceRef.current) practiceRef.current.value="";}} aria-label="Rimuovi file">×</button></div>}
+            <div className="coming-note"><b>Cosa farà Medora</b><p>Quando il controllo sarà attivo, ti aiuterà a individuare documenti mancanti, campi non compilati e possibili incongruenze. Le verifiche andranno sempre confermate da te.</p></div>
           </div>
-        )}
-        <footer className="medora-footer">Medora <span>Strumenti per il lavoro sanitario</span></footer>
+        </div>}
+
+        {section === "translate" && <div className="medora-content tool-content">
+          <button className="back-link" onClick={() => setSection("home")}>← Torna all'inizio</button>
+          <div className="tool-intro"><span className="eyebrow-small">STRUMENTO 3 DI 3</span><h1>Traduttore sanitario</h1><p>Prepara un testo che il paziente possa capire nella propria lingua.</p></div>
+          <div className="work-panel translate-panel">
+            <div className="panel-title"><div><h2>1. Inserisci il testo</h2><p>Scrivi o incolla le indicazioni che vuoi tradurre.</p></div><span className="panel-icon">文</span></div>
+            <textarea value={text} onChange={(event) => setText(event.target.value)} placeholder="Scrivi qui il testo…" rows={6} />
+            <div className="translate-controls"><label>2. Scegli la lingua<select value={language} onChange={(event) => setLanguage(event.target.value)}><option>Inglese</option><option>Francese</option><option>Spagnolo</option><option>Arabo</option><option>Rumeno</option><option>Cinese</option><option>Italiano</option></select></label><label className="simple-language"><input type="checkbox" checked={simple} onChange={(event) => setSimple(event.target.checked)} /> Usa parole più semplici</label></div>
+            <div className="coming-note"><b>3. Rivedi prima di condividere</b><p>La traduzione e il QR per il paziente saranno disponibili quando il servizio sarà collegato. Il medico potrà sempre controllare il testo prima di condividerlo.</p></div>
+          </div>
+        </div>}
+
+        {section === "agenda" && <div className="medora-content tool-content">
+          <button className="back-link" onClick={() => setSection("home")}>← Torna all'inizio</button>
+          <div className="tool-intro"><span className="eyebrow-small">IL TUO STUDIO</span><h1>La tua agenda</h1><p>Continua a usare il calendario che conosci già. Medora è pensato per collegarsi alla tua agenda, non per costringerti a cambiarla.</p></div>
+          <div className="work-panel agenda-panel">
+            <div className="panel-title"><div><h2>Quale agenda utilizzi?</h2><p>Scegli quella che usi già nel tuo studio.</p></div><span className="panel-icon">▦</span></div>
+            <div className="agenda-options">{agendaOptions.map(option => <button key={option.id} className={"agenda-option "+(agendaChoice===option.id?"chosen":"")} onClick={()=>setAgendaChoice(option.id)}><span className={"agenda-provider provider-"+option.id}>{option.icon}</span><span><b>{option.name}</b><small>{option.detail}</small></span><span className="option-arrow">{agendaChoice===option.id?"✓":"→"}</span></button>)}</div>
+            {agendaChoice && <div className="agenda-explain"><b>Hai scelto {agendaOptions.find(x=>x.id===agendaChoice)?.name}.</b><p>Il collegamento non è ancora attivo in questa versione. Quando sarà pronto, ti guideremo con pochi passaggi: autorizzi l'accesso, scegli il calendario e controlli quali informazioni condividere. Non dovrai comunicare a Medora la password della tua agenda.</p><span>Stato: collegamento da attivare</span></div>}
+            <div className="privacy-strip"><span>🔒</span><p><b>Decidi tu cosa collegare.</b><br />L'accesso all'agenda dovrà essere autorizzato da te e potrà essere revocato in qualsiasi momento.</p></div>
+          </div>
+          <div className="agenda-next"><b>Usi un programma diverso?</b><p>Scrivici il nome del gestionale durante la prova: verificheremo se è possibile collegarlo.</p></div>
+        </div>}
+
+        {section === "account" && <div className="medora-content tool-content">
+          <button className="back-link" onClick={() => setSection("home")}>← Torna all'inizio</button>
+          <div className="tool-intro"><span className="eyebrow-small">IL TUO STUDIO</span><h1>Area personale</h1><p>Un unico posto per il tuo profilo, lo studio e i collegamenti.</p></div>
+          <div className="account-grid">
+            <div className="account-card"><span className="account-card-icon">○</span><h2>Il tuo profilo</h2><p>Nome, email e preferenze personali.</p><span className="account-status">Da configurare</span></div>
+            <div className="account-card"><span className="account-card-icon">⌂</span><h2>Il tuo studio</h2><p>Informazioni dello studio e persone autorizzate.</p><span className="account-status">Da configurare</span></div>
+            <div className="account-card"><span className="account-card-icon">▦</span><h2>Agenda e collegamenti</h2><p>Gestisci i calendari che scegli di collegare.</p><button className="account-link" onClick={()=>setSection("agenda")}>Vai alle agende →</button></div>
+            <div className="account-card"><span className="account-card-icon">♧</span><h2>Privacy e sicurezza</h2><p>Permessi, accessi e gestione dei tuoi dati.</p><span className="account-status">Da configurare</span></div>
+          </div>
+          <div className="account-preview-note"><b>Area personale in preparazione</b><p>Questa schermata mostra come sarà organizzato il tuo spazio. La creazione dell'account e il salvataggio dei dati personali non sono ancora attivi. Per questa prova non usare dati reali di pazienti.</p></div>
+        </div>}
+
+        <footer className="medora-footer">Medora <span>Strumenti semplici per il lavoro sanitario</span></footer>
       </section>
     </main>
   );
