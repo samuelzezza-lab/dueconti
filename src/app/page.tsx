@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import "./clinic-demo.css";
 import ProfessionalTools from "./professional-tools";
+import AgendaDemo from "./agenda-demo";
 
 type Section = "home" | "documents" | "practices" | "translate" | "agenda" | "account";
 type TranslateInputMode = "photo" | "file";
@@ -148,17 +149,7 @@ export default function HomePage() {
           </div>
         </div>}
 
-        {section === "agenda" && <div className="medora-content tool-content">
-          <button className="back-link" onClick={() => setSection("home")}>← Torna all'inizio</button>
-          <div className="tool-intro"><span className="eyebrow-small">IL TUO STUDIO</span><h1>La tua agenda</h1><p>La tua agenda sarà il punto unico per gli appuntamenti. Potrai collegare anche Google Calendar, Outlook, GipoNext o AlfaDocs.</p></div>
-          <div className="work-panel agenda-panel">
-            <div className="panel-title"><div><h2>La tua agenda Medora</h2><p>Un calendario unico per creare e gestire gli appuntamenti dello studio.</p></div><span className="panel-icon">▦</span></div>
-            <div className="agenda-core"><b>Agenda interna Medora</b><p>Un calendario semplice per appuntamenti e collaboratori. Potrai vedere la giornata, la settimana o il mese.</p><span>La gestione appuntamenti è in fase di realizzazione.</span></div><div className="agenda-options">{agendaOptions.map(option => <button key={option.id} className={"agenda-option "+(agendaChoice===option.id?"chosen":"")} onClick={()=>setAgendaChoice(option.id)}><span className={"agenda-provider provider-"+option.id}>{option.icon}</span><span><b>{option.name}</b><small>{option.detail}</small></span><span className="option-arrow">{agendaChoice===option.id?"✓":"→"}</span></button>)}</div>
-            {agendaChoice && <div className="agenda-explain"><b>Hai scelto {agendaOptions.find(x=>x.id===agendaChoice)?.name}.</b><p>Il collegamento non è ancora attivo. Quando sarà disponibile, ti guideremo: autorizzi il servizio, scegli il calendario e confermi. Non dovrai comunicare a Medora la password.</p><span>Stato: collegamento da attivare</span></div>}
-            <div className="privacy-strip"><span>🔒</span><p><b>Decidi tu cosa collegare.</b><br />La sincronizzazione sarà facoltativa e revocabile. Nei calendari esterni e nelle notifiche non dovranno comparire diagnosi o dettagli clinici.</p></div>
-          </div>
-          <div className="agenda-next"><b>Non trovi il tuo calendario?</b><p>Durante la prova puoi dirci quale programma usi: verificheremo se è possibile collegarlo.</p></div>
-        </div>}
+        {section === "agenda" && <AgendaDemo />}
 
         {section === "account" && <div className="medora-content tool-content">
           <button className="back-link" onClick={() => setSection("home")}>← Torna all'inizio</button>
