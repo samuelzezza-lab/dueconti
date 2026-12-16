@@ -10,6 +10,7 @@ function returnToApp(status: "connected" | "error") {
   const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://prezzospesa.it";
   const url = new URL("/", base);
   url.searchParams.set("calendar", status);
+  url.searchParams.set("section", "agenda");
   return NextResponse.redirect(url, { headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
 }
 
