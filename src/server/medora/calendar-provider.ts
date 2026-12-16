@@ -26,7 +26,7 @@ export function calendarAuthorizationUrl(provider: CalendarProvider, state: stri
       access_type: "offline",
       prompt: "consent",
       include_granted_scopes: "true",
-      scope: "openid email https://www.googleapis.com/auth/calendar.events",
+      scope: "openid email https://www.googleapis.com/auth/calendar.events.freebusy https://www.googleapis.com/auth/calendar.events.owned",
       state,
     });
     return "https://accounts.google.com/o/oauth2/v2/auth?" + params.toString();
