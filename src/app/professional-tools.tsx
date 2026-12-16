@@ -1,0 +1,236 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+
+type Profession = "doctor" | "physio";
+type DocumentTask = "understand" | "find" | "compare" | "draft";
+type PracticeType = "clinical" | "insurance" | "administrative";
+
+const documentTasks: { id: DocumentTask; title: string; description: string }[] = [
+  { id: "understand", title: "Capire un documento", description: "Preparare una spiegazione e un riepilogo del contenuto." },
+  { id: "find", title: "Trovare informazioni", description: "Individuare date, nominativi e passaggi già presenti nel documento." },
+  { id: "compare", title: "Confrontare documenti", description: "Mettere a confronto due o più documenti e rilevare differenze testuali." },
+  { id: "draft", title: "Preparare una bozza", description: "Organizzare le informazioni in una bozza da controllare e approvare." },
+];
+
+const practiceTemplates: Record<Profession, Record<PracticeType, string[]>> = {
+  doctor: {
+    clinical: [
+      "Identità e riferimenti della persona verificati secondo la procedura dello studio",
+      "Documentazione clinica pertinente presente e leggibile",
+      "Date e riferimenti temporali coerenti",
+      "Eventuale prescrizione o invio presente, se richiesto per questo percorso",
+      "Moduli e consensi applicabili verificati",
+      "Firme e campi obbligatori controllati",
+      "Eventuali allegati richiesti dal percorso presenti",
+    ],
+    insurance: [
+      "Richiesta o modulo della compagnia identificato",
+      "Documenti richiesti dalla specifica compagnia individuati",
+      "Referti o certificazioni pertinenti presenti, se richiesti",
+      "Date e dati anagrafici confrontati",
+      "Firme e autorizzazioni richieste verificate",
+      "Allegati leggibili e completi",
+    ],
+    administrative: [
+      "Tipo di richiesta amministrativa identificato",
+      "Modulistica aggiornata secondo la procedura dello studio",
+      "Campi obbligatori compilati",
+      "Date e riferimenti verificati",
+      "Firme richieste controllate",
+      "Allegati previsti presenti",
+    ],
+  },
+  physio: {
+    clinical: [
+      "Consenso e informativa applicabili verificati",
+      "Valutazione iniziale presente, se prevista dal percorso",
+      "Obiettivi e programma riabilitativo documentati",
+      "Diario delle sedute aggiornato",
+      "Misure o scale di valutazione presenti, se utilizzate",
+      "Eventuali prescrizioni o indicazioni ricevute allegate, se pertinenti",
+      "Relazione o riepilogo conclusivo presente, se previsto",
+    ],
+    insurance: [
+      "Richiesta o modulo della compagnia identificato",
+      "Documentazione richiesta dalla specifica compagnia individuata",
+      "Valutazione e relazione presenti, se richieste",
+      "Date delle sedute e del percorso confrontate",
+      "Ricevute o documenti amministrativi richiesti presenti",
+      "Firme e allegati verificati",
+    ],
+    administrative: [
+      "Dati e riferimenti della pratica verificati",
+      "Preventivo o accordo economico presente, se utilizzato",
+      "Moduli e consensi applicabili controllati",
+      "Date e registrazioni delle sedute coerenti",
+      "Firme richieste verificate",
+      "Documenti amministrativi previsti presenti",
+    ],
+  },
+};
+
+const practiceLabels: Record<PracticeType, string> = {
+  clinical: "Documentazione del percorso",
+  insurance: "Pratica assicurativa o rimborso",
+  administrative: "Pratica amministrativa",
+};
+
+const allowedExtensions = [".pdf", ".doc", ".docx", ".xls", ".xlsx", ".png", ".jpg", ".jpeg", ".txt"];
+
+function formatSize(bytes: number) {
+  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+export default function ProfessionalTools({ mode }: { mode: "documents" | "practices" }) {
+  const [profession, setProfession] = useState<Profession>("doctor");
+  const [task, setTask] = useState<DocumentTask>("understand");
+  const [practiceType, setPracticeType] = useState<PracticeType>("clinical");
+  const [files, setFiles] = useState<File[]>([]);
+  const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [error, setError] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const checklist = useMemo(() => practiceTemplates[profession][practiceType], [profession, practiceType]);
+  const checkedCount = checklist.filter((_, index) => checked[`${profession}-${practiceType}-${index}`]).length;
+
+  function addFiles(fileList: FileList | null) {
+    if (!fileList) return;
+    setError("");
+    const incoming = Array.from(fileList);
+    const invalid = incoming.find((file) => !allowedExtensions.some((ext) => file.name.toLowerCase().endsWith(ext)));
+    if (invalid) {
+      setError(`Il formato di “${invalid.name}” non è supportato. Scegli PDF, Word, Excel, TXT o immagini.`);
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
+    const tooLarge = incoming.find((file) => file.size > 15 * 1024 * 1024);
+    if (tooLarge) {
+      setError(`“${tooLarge.name}” supera il limite di 15 MB per file.`);
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
+    const combined = [...files, ...incoming];
+    if (combined.length > 10) {
+      setError("Puoi selezionare al massimo 10 file alla volta.");
+      if (inputRef.current) inputRef.current.value = "";
+      return;
+    }
+    setFiles(combined);
+    if (inputRef.current) inputRef.current.value = "";
+  }
+
+  function removeFile(index: number) {
+    setFiles((current) => current.filter((_, fileIndex) => fileIndex !== index));
+  }
+
+  function toggleChecklist(index: number) {
+    const key = `${profession}-${practiceType}-${index}`;
+    setChecked((current) => ({ ...current, [key]: !current[key] }));
+  }
+
+  const isDocuments = mode === "documents";
+
+  return (
+    <div className="medora-content tool-content professional-tool-content">
+      <div className="tool-intro">
+        <span className="eyebrow-small">{isDocuments ? "DOCUMENTI DELLO STUDIO" : "VERIFICA DOCUMENTAZIONE"}</span>
+        <h1>{isDocuments ? "Documenti AI" : "Controllo pratiche"}</h1>
+        <p>{isDocuments
+          ? "Scegli cosa vuoi fare: Medora ti aiuterà a lavorare sui documenti senza perdere di vista la fonte originale."
+          : "Organizza i controlli della pratica e individua ciò che devi ancora verificare."}</p>
+      </div>
+
+      <section className="pro-workspace" aria-label={isDocuments ? "Area Documenti AI" : "Area Controllo pratiche"}>
+        <div className="pro-step">
+          <div className="pro-step-heading">
+            <span className="pro-step-number">1</span>
+            <div><h2>Per quale professionista?</h2><p>La scelta adatta il percorso e i modelli proposti.</p></div>
+          </div>
+          <div className="pro-choice-grid pro-profession-grid">
+            <button type="button" className={profession === "doctor" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "doctor"} onClick={() => { setProfession("doctor"); setChecked({}); }}>
+              <span className="pro-choice-icon">MD</span><span><b>Medico</b><small>Studio medico e ambulatorio</small></span><span className="pro-choice-check">{profession === "doctor" ? "✓" : ""}</span>
+            </button>
+            <button type="button" className={profession === "physio" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "physio"} onClick={() => { setProfession("physio"); setChecked({}); }}>
+              <span className="pro-choice-icon">F</span><span><b>Fisioterapista</b><small>Studio e percorso riabilitativo</small></span><span className="pro-choice-check">{profession === "physio" ? "✓" : ""}</span>
+            </button>
+          </div>
+        </div>
+
+        {isDocuments ? (
+          <div className="pro-step">
+            <div className="pro-step-heading">
+              <span className="pro-step-number">2</span>
+              <div><h2>Che cosa vuoi fare?</h2><p>Seleziona l'attività da svolgere sui documenti.</p></div>
+            </div>
+            <div className="pro-task-grid">
+              {documentTasks.map((item, index) => (
+                <button key={item.id} type="button" className={task === item.id ? "pro-task selected" : "pro-task"} aria-pressed={task === item.id} onClick={() => setTask(item.id)}>
+                  <span className="pro-task-index">0{index + 1}</span><b>{item.title}</b><small>{item.description}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="pro-step">
+            <div className="pro-step-heading">
+              <span className="pro-step-number">2</span>
+              <div><h2>Che tipo di pratica stai preparando?</h2><p>La lista è un promemoria personalizzabile, non un elenco universale di obblighi.</p></div>
+            </div>
+            <div className="pro-practice-types">
+              {(Object.keys(practiceLabels) as PracticeType[]).map((type) => (
+                <button key={type} type="button" className={practiceType === type ? "pro-type selected" : "pro-type"} aria-pressed={practiceType === type} onClick={() => { setPracticeType(type); setChecked({}); }}>
+                  <b>{practiceLabels[type]}</b><span>{practiceType === type ? "Selezionata" : "Seleziona"}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="pro-step">
+          <div className="pro-step-heading">
+            <span className="pro-step-number">{isDocuments ? "3" : "3"}</span>
+            <div><h2>{isDocuments ? "Aggiungi i documenti" : "Aggiungi i documenti della pratica"}</h2><p>Puoi selezionare più file, fino a 10. Massimo 15 MB per file.</p></div>
+          </div>
+          <input ref={inputRef} className="hidden-input" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.txt" onChange={(event) => addFiles(event.target.files)} />
+          <button type="button" className="pro-upload" onClick={() => inputRef.current?.click()}>
+            <span className="pro-upload-icon">↑</span><b>Seleziona file dal dispositivo</b><small>PDF, Word, Excel, TXT o immagini</small>
+          </button>
+          {error && <p className="pro-error" role="alert">{error}</p>}
+          {files.length > 0 && <div className="pro-file-list" aria-live="polite">
+            {files.map((file, index) => <div className="pro-file" key={`${file.name}-${file.lastModified}-${index}`}>
+              <span className="pro-file-icon">FILE</span><span className="pro-file-name"><b>{file.name}</b><small>{formatSize(file.size)}</small></span>
+              <button type="button" onClick={() => removeFile(index)} aria-label={`Rimuovi ${file.name}`}>Rimuovi</button>
+            </div>)}
+          </div>}
+          <div className="pro-privacy-notice"><b>Attenzione: ambiente dimostrativo</b><p>I file selezionati restano nel browser: non vengono caricati su un server né analizzati. Non selezionare documenti reali, nomi, referti o dati sanitari di pazienti.</p></div>
+        </div>
+
+        {!isDocuments && (
+          <div className="pro-step">
+            <div className="pro-step-heading">
+              <span className="pro-step-number">4</span>
+              <div><h2>Checklist di controllo</h2><p>Segna gli elementi che hai verificato nella documentazione.</p></div>
+            </div>
+            <div className="pro-checklist-summary"><b>{checkedCount} di {checklist.length} controlli segnati</b><span>{Math.round((checkedCount / checklist.length) * 100)}%</span></div>
+            <div className="pro-progress"><span style={{ width: `${(checkedCount / checklist.length) * 100}%` }} /></div>
+            <div className="pro-checklist">
+              {checklist.map((item, index) => {
+                const key = `${profession}-${practiceType}-${index}`;
+                return <label className="pro-check-item" key={key}><input type="checkbox" checked={!!checked[key]} onChange={() => toggleChecklist(index)} /><span>{item}</span></label>;
+              })}
+            </div>
+            <p className="pro-checklist-footnote">Questa checklist è un supporto organizzativo generico. Adatta i controlli alle regole applicabili, al tipo di prestazione, alla compagnia o all'ente richiedente. Non certifica la completezza legale o clinica della pratica.</p>
+          </div>
+        )}
+
+        <div className="pro-status-note">
+          <b>{isDocuments ? "Funzioni AI non ancora attive" : "Controllo automatico non ancora attivo"}</b>
+          <p>{isDocuments
+            ? `Hai selezionato: ${documentTasks.find((item) => item.id === task)?.title.toLowerCase()}. L'analisi AI, l'estrazione con riferimenti alle pagine, il confronto e la preparazione delle bozze saranno attivati solo dopo l'integrazione e la verifica dei servizi sicuri.`
+            : "Questa versione permette di organizzare manualmente i controlli nel browser. Non legge i file, non rileva automaticamente firme o incongruenze e non stabilisce se una pratica sia legalmente completa."}</p>
+        </div>
+      </section>
+    </div>
+  );
+}
