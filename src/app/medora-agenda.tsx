@@ -194,9 +194,16 @@ export default function MedoraAgenda({
         body: JSON.stringify({ organizationId: activeOrganizationId, connectionId }),
       });
       const events = await eventResponse.json() as { error?: string; created?: number; updated?: number; deleted?: number; failed?: number; errors?: string[] };
+      const refreshResponse = await fetch("/api/medora/calendar/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
+        body: JSON.stringify({ organizationId: activeOrganizationId, connectionId }),
+      });
+      const refreshedAvailability = await refreshResponse.json() as { error?: string; busySlots?: number };
+      if (!refreshResponse.ok) throw new Error(refreshedAvailability.error ?? "Appuntamenti aggiornati, ma non è stato possibile rinfrescare le disponibilità.");
       if (!eventResponse.ok && eventResponse.status !== 207) throw new Error(events.error ?? "Disponibilità aggiornate, ma invio appuntamenti non riuscito.");
       if (events.failed) throw new Error("Disponibilità aggiornate. " + (events.errors?.[0] ?? ("Alcuni appuntamenti non sono stati sincronizzati (" + events.failed + ").")));
-      setNotice("Agenda sincronizzata: " + (events.created ?? 0) + " nuovi, " + (events.updated ?? 0) + " aggiornati, " + (events.deleted ?? 0) + " rimossi. " + (availability.busySlots ?? 0) + " fasce esterne occupate.");
+      setNotice("Agenda sincronizzata: " + (events.created ?? 0) + " nuovi, " + (events.updated ?? 0) + " aggiornati, " + (events.deleted ?? 0) + " rimossi. " + (refreshedAvailability.busySlots ?? 0) + " fasce esterne occupate.");
       await loadCalendarConnections();
     } catch (reason) {
       setCalendarError(reason instanceof Error ? reason.message : "Non è stato possibile aggiornare le disponibilità.");
