@@ -6,7 +6,7 @@ Aggiornato: 16 dicembre 2026.
 
 | Area | Stato nel codice e nei database | Limite ancora presente |
 |---|---|---|
-| Account studio | Registrazione/accesso email-password via Supabase Auth; creazione studio; ruolo proprietario; elenco studi | Verificare redirect email, conferma account, recupero password e disponibilità del provider Auth sul dominio live |
+| Account studio | Registrazione/accesso email-password via Supabase Auth; creazione studio; ruolo proprietario; elenco studi. Impostazioni pubbliche verificate: email e signup abilitati, conferma email obbligatoria; Google OAuth disabilitato | Verificare redirect URL consentito, consegna email, conferma account e recupero password sul dominio live |
 | Agenda | Salvataggio persistente; vista giorno/settimana; annullamento; tipi generici; controllo sovrapposizioni per responsabile; audit | Nessun nome, recapito o dato clinico; inviti collaboratori e sincronizzazione Google/Outlook/GipoNext/AlfaDocs non attivi |
 | Isolamento studi | Membership attive verificate dentro RPC SQL; funzioni con SECURITY DEFINER e auth.uid(); privilegi ristretti; RLS come difesa aggiuntiva | Servono test indipendenti di sicurezza e verifica dei ruoli multi-utente prima dell'uso professionale |
 | Database | Schema medora presente in eivmktaoxyynjhhwmeri e cetoufgylarhsvjbmbxb; migrazioni account/agenda e QR applicate; tabelle applicative senza dati di prova permanenti | Configurazione e monitoraggio di backup/ripristino, retention e gestione account da completare |
