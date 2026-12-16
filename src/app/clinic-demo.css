@@ -517,3 +517,7 @@
 .medora-qr-revoke{grid-column:1/-1;border:1px solid #d99a95;background:#fff;color:#a52c21;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}
 .medora-qr-status{margin:0;padding:12px;border-radius:10px;background:#eef6ff;color:#244f82;line-height:1.5}
 @media(max-width:768px){.medora-qr-workspace{padding:17px}.medora-qr-select-grid{grid-template-columns:1fr}.medora-qr-active{grid-template-columns:1fr}.medora-qr-active img{max-width:230px;margin:auto}}
+
+.medora-qr-consumed{padding:16px;border:1px solid #d5e2f1;border-radius:12px;background:#f7faff}
+.medora-qr-consumed b{color:#193b66}
+.medora-qr-consumed p{font-size:14px;color:#596d84;line-height:1.5}
