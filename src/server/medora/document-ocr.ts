@@ -20,9 +20,9 @@ const extractionSchema = z.object({
   languages: languagesSchema,
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
   pages: z.array(z.object({
-    page: z.number().int().min(1).max(10),
+    page: z.number().int().min(1).max(5),
     text: z.string().max(28_000),
-  }).strict()).min(1).max(10),
+  }).strict()).min(1).max(5),
   totalChars: z.number().int().min(0).max(28_000),
   humanReviewRequired: z.literal(true),
 }).strict().superRefine((value, context) => {
@@ -74,12 +74,6 @@ async function readBoundedResponse(response: Response, maxBytes: number): Promis
   return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
 }
 
-function signatureIsFresh(value: string): boolean {
-  const date = Date.parse(value);
-  return Number.isFinite(date) && date <= Date.now() + 5 * 60_000 &&
-    Date.now() - date <= 48 * 60 * 60_000;
-}
-
 export function isMedoraOcrConfigured(env: OcrEnvironment): boolean {
   return ocrEndpoint(env) !== null;
 }
@@ -129,7 +123,7 @@ export async function extractMedoraDocument(
     return { ok: false, reason: "invalid_response" };
   }
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 70_000);
+  const timeout = setTimeout(() => controller.abort(), 65_000);
   try {
     const response = await fetcher(endpoint.url, {
       method: "POST",
