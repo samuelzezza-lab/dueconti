@@ -16,7 +16,7 @@ const publicApiPaths = new Set<string>([
 ]);
 
 function normalizePath(pathname: string): string {
-  return pathname.length > 1 ? pathname.replace(/\\/+$/, "") : pathname;
+  return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
 }
 
 export function isPublicApiPath(pathname: string): boolean {
