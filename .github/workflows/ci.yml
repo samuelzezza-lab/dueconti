@@ -20,7 +20,7 @@ jobs:
           node-version: 22
       - name: Use npm with the fixed peer-resolution resolver
         run: npm install --global npm@11.21.2
-      - run: npm install --no-audit --no-fund
+      - run: npm install --package-lock=true --no-audit --no-fund
       - name: Check Cloudflare-compatible Next.js runtime
         run: |
           if grep -R -n --include='*.ts' --include='*.tsx' 'export const runtime = "edge"' src; then
