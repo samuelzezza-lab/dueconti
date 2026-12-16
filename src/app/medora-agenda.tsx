@@ -426,7 +426,7 @@ export default function MedoraAgenda({
 <div className="agenda-live-privacy"><b>Privacy dell'agenda</b><span>Inserisci solo il tipo di appuntamento. Non scrivere nomi, recapiti, diagnosi o altre informazioni sanitarie.</span></div>
 <section className="agenda-live-privacy" aria-label="Collega calendari esterni">
   <b>Collega un calendario esterno</b>
-  <span>Collega Google Calendar o Outlook. Puoi inviare e aggiornare gli appuntamenti anche nel calendario esterno. Vengono condivisi solo tipo e orario, mai nomi, recapiti o dati sanitari.</span>
+  <span>Collega Google Calendar o Outlook. Puoi inviare e aggiornare gli appuntamenti di Sanità360 nel calendario esterno. Le modifiche fatte direttamente su Google o Outlook non cambiano l'agenda interna: vengono considerate solo come orari occupati. Condividiamo solo tipo e orario, mai nomi, recapiti o dati sanitari.</span>
   {canManageCalendars && <div className="agenda-calendar-actions">
     <button type="button" className="agenda-export-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar("google")}>{calendarBusy ? "Attendi…" : "Collega Google Calendar"}</button>
     <button type="button" className="agenda-export-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar("microsoft")}>{calendarBusy ? "Attendi…" : "Collega Outlook"}</button>
