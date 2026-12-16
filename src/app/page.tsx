@@ -121,7 +121,7 @@ export default function HomePage() {
   async function extractTranslationFile() {
     if (!activeOrganizationId || !translateFile || !translationServicesAvailable || translationBusy) return;
     setTranslationBusy(true);
-    setTranslationFileError("");
+    setTranslateFileError("");
     setTranslationStatus("");
     setTranslationText("");
     try {
