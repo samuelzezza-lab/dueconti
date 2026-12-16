@@ -199,6 +199,7 @@ export default function ProfessionalTools({ mode }: { mode: "documents" | "pract
             <span className="pro-step-number">{isDocuments ? "2" : "3"}</span>
             <div><h2>{isDocuments ? "Carica foto o inserisci file" : "Aggiungi i documenti della pratica"}</h2><p>Scegli una foto o un documento dal dispositivo. Fino a 10 file.</p></div>
           </div>
+          <div className="pro-privacy-notice" role="note"><b>Versione dimostrativa: usa solo documenti di prova</b><p>Non caricare referti, nomi, documenti o altri dati reali di pazienti. I file selezionati restano nel browser: non vengono inviati a Medora né analizzati.</p></div>
           <input ref={photoInputRef} className="hidden-input" type="file" multiple accept="image/*" capture="environment" onChange={(event) => addFiles(event.target.files)} />
           <input ref={fileInputRef} className="hidden-input" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.rtf,.odt,.txt" onChange={(event) => addFiles(event.target.files)} />
           <div className="pro-upload-choices">
@@ -216,7 +217,6 @@ export default function ProfessionalTools({ mode }: { mode: "documents" | "pract
               <button type="button" onClick={() => removeFile(index)} aria-label={`Rimuovi ${file.name}`}>Rimuovi</button>
             </div>)}
           </div>}
-          <div className="pro-privacy-notice"><b>Attenzione: ambiente dimostrativo</b><p>I file selezionati restano nel browser: non vengono caricati su un server né analizzati. Non selezionare documenti reali, nomi, referti o dati sanitari di pazienti.</p></div>
         </div>
 
         {!isDocuments && (

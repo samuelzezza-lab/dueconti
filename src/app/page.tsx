@@ -104,6 +104,7 @@ export default function HomePage() {
           <div className="tool-intro"><span className="eyebrow-small">STRUMENTO 3 DI 3</span><h1>Traduttore sanitario</h1><p>Prepara un testo che il paziente possa capire nella propria lingua.</p></div>
           <div className="work-panel translate-panel">
             <div className="panel-title"><div><h2>1. Come vuoi caricare il contenuto?</h2><p>Scegli una sola opzione: una foto del documento oppure un file dal computer.</p></div><span className="panel-icon">文</span></div>
+            <div className="pro-privacy-notice" role="note"><b>Versione dimostrativa: usa solo esempi fittizi</b><p>Non inserire dati reali di pazienti o referti. Il file resta nel browser: non viene inviato a Medora e la traduzione non è ancora attiva.</p></div>
             <div className="translate-input-choices translate-upload-choices" role="group" aria-label="Scegli cosa caricare">
               <button type="button" className={translateInputMode === "photo" ? "active" : ""} onClick={() => setTranslateInputMode("photo")}><span className="choice-symbol">▧</span><span><b>Carica una foto</b><small>Fotografa o scegli un'immagine</small></span></button>
               <button type="button" className={translateInputMode === "file" ? "active" : ""} onClick={() => setTranslateInputMode("file")}><span className="choice-symbol">▤</span><span><b>Inserisci un file</b><small>Scegli un PDF o un documento</small></span></button>
