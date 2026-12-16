@@ -23,7 +23,7 @@ const sections = [
   },
   {
     title: "4. Nessuna decisione clinica automatica",
-    text: "Medora non formula diagnosi, non prescrive trattamenti, non sostituisce il giudizio del professionista e non certifica la completezza clinica, amministrativa o legale di documenti e pratiche.",
+    text: "Sanità360 non formula diagnosi, non prescrive trattamenti, non sostituisce il giudizio del professionista e non certifica la completezza clinica, amministrativa o legale di documenti e pratiche.",
   },
   {
     title: "5. Uso corretto",
@@ -48,7 +48,7 @@ export default function TermsPage() {
           <div className="tool-intro">
             <span className="eyebrow-small">CONDIZIONI DI UTILIZZO</span>
             <h1>Condizioni della demo</h1>
-            <p>Queste informazioni descrivono i limiti della versione dimostrativa disponibile oggi. Non costituiscono ancora le condizioni commerciali di un servizio Medora attivo.</p>
+            <p>Queste informazioni descrivono i limiti della versione dimostrativa disponibile oggi. Non costituiscono ancora le condizioni commerciali di un servizio Sanità360 attivo.</p>
           </div>
           <div className="privacy-status-banner">
             <b>Account e agenda in prova — non usare dati di pazienti</b>
