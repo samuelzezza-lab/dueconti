@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { decryptCalendarSecret, encryptCalendarSecret } from "@/server/medora/calendar-crypto";
 import { refreshCalendarAccessToken, type CalendarProvider } from "@/server/medora/calendar-provider";
@@ -22,6 +23,9 @@ type Link = { id: string; appointment_id: string; external_event_id: string; syn
 function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: noStore });
 }
+function externalEventKey(appointmentId: string) {
+  return createHash("sha256").update(appointmentId).digest("hex");
+}
 function eventBody(appointment: Appointment, forCreate = false) {
   return {
     subject: "Appuntamento · " + appointment.appointment_type,
@@ -29,7 +33,7 @@ function eventBody(appointment: Appointment, forCreate = false) {
     end: { dateTime: new Date(appointment.ends_at).toISOString().replace("Z", ""), timeZone: "UTC" },
     sensitivity: "private",
     showAs: "busy",
-    ...(forCreate ? { transactionId: "sanita360-" + appointment.id } : {}),
+    ...(forCreate ? { transactionId: "sanita360-" + externalEventKey(appointment.id) } : {}),
   };
 }
 async function providerRequest(url: string, token: string, method: string, body?: unknown) {
@@ -64,7 +68,7 @@ async function upsertExternalEvent(provider: CalendarProvider, calendarId: strin
       if (updated.status !== 404 && updated.status !== 410) throw new Error("Google Calendar non ha aggiornato un appuntamento.");
     }
     const created = await providerRequest(base, token, "POST", {
-      id: "s360" + appointment.id.replace(/-/g, ""),
+      id: "s360" + externalEventKey(appointment.id).slice(0, 40),
       ...googleBody,
     });
     if (created.ok) {
