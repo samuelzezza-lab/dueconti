@@ -44,6 +44,32 @@ CREATE INDEX qr_shares_patient_session_idx
   ON medora.qr_shares(patient_session_token_sha256, patient_session_expires_at)
   WHERE patient_session_token_sha256 IS NOT NULL;
 
+CREATE OR REPLACE FUNCTION medora.validate_qr_share_initial_state()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, medora
+AS $qr_lifetime$
+BEGIN
+  IF NEW.expires_at <= clock_timestamp()
+     OR NEW.expires_at > clock_timestamp() + interval '30 minutes' THEN
+    RAISE EXCEPTION 'Il QR deve scadere entro 30 minuti dalla creazione.';
+  END IF;
+  IF NEW.view_count <> 0
+     OR NEW.revoked_at IS NOT NULL
+     OR NEW.consumed_at IS NOT NULL
+     OR NEW.patient_session_token_sha256 IS NOT NULL THEN
+    RAISE EXCEPTION 'Un nuovo QR deve essere inutilizzato e non revocato.';
+  END IF;
+  RETURN NEW;
+END;
+$qr_lifetime$;
+
+REVOKE ALL ON FUNCTION medora.validate_qr_share_initial_state() FROM PUBLIC;
+
+CREATE TRIGGER qr_shares_validate_initial_state
+  BEFORE INSERT ON medora.qr_shares
+  FOR EACH ROW EXECUTE FUNCTION medora.validate_qr_share_initial_state();
+
 COMMIT;
 
 -- Atomic claim contract for the future anonymous resolver:

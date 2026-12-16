@@ -42,6 +42,19 @@ BEGIN
     RAISE EXCEPTION 'Organization RLS failed: expected 1, got %', visible_organizations;
   END IF;
 
+  BEGIN
+    INSERT INTO medora.qr_shares (
+      organization_id, document_id, created_by, token_sha256, expires_at
+    ) VALUES (
+      '11111111-1111-4111-8111-111111111111',
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      'user-a', repeat('9', 64), transaction_timestamp() - interval '1 second'
+    );
+    RAISE EXCEPTION 'An expired QR was unexpectedly accepted';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
+
   INSERT INTO medora.patient_message_versions (
     organization_id, document_id, language, content_object_key,
     content_sha256, approved_by, approved_at, version_number
