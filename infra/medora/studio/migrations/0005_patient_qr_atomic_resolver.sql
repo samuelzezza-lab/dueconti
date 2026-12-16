@@ -33,7 +33,7 @@ CREATE OR REPLACE FUNCTION medora.validate_patient_message_version()
 RETURNS trigger
 LANGUAGE plpgsql
 SET search_path = pg_catalog, medora
-AS $
+AS $medora_validate$
 DECLARE
   source_scan_status text;
 BEGIN
@@ -54,7 +54,7 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
-$;
+$medora_validate$;
 
 REVOKE ALL ON FUNCTION medora.validate_patient_message_version() FROM PUBLIC;
 
