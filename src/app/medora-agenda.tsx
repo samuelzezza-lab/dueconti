@@ -150,7 +150,7 @@ export default function MedoraAgenda({
 
   useEffect(() => { void loadCalendarConnections(); }, [loadCalendarConnections]);
 
-  async function connectExternalCalendar(provider: "google" | "microsoft") {
+  async function connectExternalCalendar(provider: "google" | "microsoft", professionalSubject?: string) {
     if (!activeOrganizationId || calendarBusy) return;
     setCalendarBusy(true);
     setCalendarError("");
@@ -161,7 +161,7 @@ export default function MedoraAgenda({
       const response = await fetch("/api/medora/calendar/connect", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
-        body: JSON.stringify({ provider, organizationId: activeOrganizationId, professionalSubject: selectedAssignee || currentUserSubject }),
+        body: JSON.stringify({ provider, organizationId: activeOrganizationId, professionalSubject: professionalSubject || selectedAssignee || currentUserSubject }),
       });
       const payload = await response.json() as { authorizationUrl?: string; error?: string };
       if (!response.ok || !payload.authorizationUrl) throw new Error(payload.error ?? "Collegamento non disponibile.");
@@ -193,9 +193,9 @@ export default function MedoraAgenda({
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
         body: JSON.stringify({ organizationId: activeOrganizationId, connectionId }),
       });
-      const events = await eventResponse.json() as { error?: string; created?: number; updated?: number; deleted?: number; failed?: number };
+      const events = await eventResponse.json() as { error?: string; created?: number; updated?: number; deleted?: number; failed?: number; errors?: string[] };
       if (!eventResponse.ok && eventResponse.status !== 207) throw new Error(events.error ?? "Disponibilità aggiornate, ma invio appuntamenti non riuscito.");
-      if (events.failed) throw new Error("Disponibilità aggiornate. Alcuni appuntamenti non sono stati inviati (" + events.failed + "). Riprova.");
+      if (events.failed) throw new Error("Disponibilità aggiornate. " + (events.errors?.[0] ?? ("Alcuni appuntamenti non sono stati sincronizzati (" + events.failed + ").")));
       setNotice("Agenda sincronizzata: " + (events.created ?? 0) + " nuovi, " + (events.updated ?? 0) + " aggiornati, " + (events.deleted ?? 0) + " rimossi. " + (availability.busySlots ?? 0) + " fasce esterne occupate.");
       await loadCalendarConnections();
     } catch (reason) {
@@ -436,7 +436,9 @@ export default function MedoraAgenda({
     {calendarConnections.map((connection) => <div className="agenda-demo-appointment" key={connection.id}>
       <div className="agenda-appointment-details"><b>{connection.provider === "google" ? "Google Calendar" : connection.provider === "microsoft" ? "Outlook" : connection.provider}</b><small>{connection.external_account_label ?? "Account collegato"} · {connection.status === "connected" ? "Collegato" : "Richiede attenzione"}</small></div>
       <div className="agenda-appointment-actions">
-        <button type="button" className="agenda-edit-button" disabled={calendarBusy || connection.status !== "connected"} onClick={() => void syncExternalCalendar(connection.id)}>Aggiorna</button>
+        {connection.status === "connected"
+          ? <button type="button" className="agenda-edit-button" disabled={calendarBusy} onClick={() => void syncExternalCalendar(connection.id)}>Aggiorna</button>
+          : <button type="button" className="agenda-edit-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar(connection.provider === "microsoft" ? "microsoft" : "google", connection.professional_subject)}>Ricollega</button>}
         <button type="button" className="agenda-cancel-appointment" disabled={calendarBusy} onClick={() => void disconnectExternalCalendar(connection.id)}>Scollega</button>
       </div>
     </div>)}
