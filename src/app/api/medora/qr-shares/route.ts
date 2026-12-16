@@ -14,6 +14,81 @@ function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: noStore });
 }
 
+export async function GET(request: NextRequest) {
+  const authorization = request.headers.get("authorization") ?? "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+  if (!token || token.length > 8192) return fail("Accesso richiesto.", 401);
+
+  const organizationId = request.nextUrl.searchParams.get("organizationId") ?? "";
+  if (!/^[0-9a-f-]{36}$/i.test(organizationId)) return fail("Seleziona uno studio valido.", 400);
+
+  const url = process.env.MEDORA_SUPABASE_URL;
+  const anonKey = process.env.MEDORA_SUPABASE_ANON_KEY;
+  const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !anonKey || !serviceKey) return fail("Account Sanità360 non configurato.", 503);
+
+  try {
+    const userClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data: userData, error: userError } = await userClient.auth.getUser(token);
+    if (userError || !userData.user) return fail("Sessione non valida.", 401);
+
+    const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false }, db: { schema: "medora" } });
+    const { data: memberships, error: membershipError } = await admin.from("memberships")
+      .select("organization_id,user_subject,role,status").eq("user_subject", userData.user.id);
+    if (membershipError || !memberships) return fail("Impossibile verificare lo studio.", 503);
+
+    const records: MembershipRecord[] = memberships.map((m) => ({
+      organizationId: m.organization_id, role: m.role,
+      status: m.status === "active" ? "active" : m.status === "suspended" ? "suspended" : "invited",
+    }));
+    const context = await resolveMedoraRequestContext({ subject: userData.user.id }, organizationId, "qr:create", { listForSubject: async () => records });
+    if (!context.ok) return fail("Non hai i permessi per gestire le condivisioni di questo studio.", 403);
+
+    const { data: documents, error: documentsError } = await admin.from("documents")
+      .select("id,created_at,scan_status")
+      .eq("organization_id", context.principal.organizationId)
+      .eq("scan_status", "clean")
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (documentsError || !documents) return fail("Impossibile caricare i documenti verificati.", 503);
+
+    const documentIds = documents.map((document) => document.id);
+    let versions: Array<{ id: string; document_id: string; language: string; version_number: number; approved_at: string }> = [];
+    if (documentIds.length) {
+      const { data, error } = await admin.from("patient_message_versions")
+        .select("id,document_id,language,version_number,approved_at")
+        .eq("organization_id", context.principal.organizationId)
+        .in("document_id", documentIds)
+        .order("version_number", { ascending: false })
+        .limit(500);
+      if (error || !data) return fail("Impossibile caricare le versioni approvate.", 503);
+      versions = data;
+    }
+
+    const { data: shares, error: sharesError } = await admin.from("qr_shares")
+      .select("id,document_id,expires_at,consumed_at,revoked_at,patient_session_revoked_at,created_at")
+      .eq("organization_id", context.principal.organizationId)
+      .order("created_at", { ascending: false })
+      .limit(10);
+    if (sharesError || !shares) return fail("Impossibile verificare le condivisioni recenti.", 503);
+
+    return NextResponse.json({
+      documents: documents.map((document) => ({
+        id: document.id,
+        versions: versions.filter((version) => version.document_id === document.id).map((version) => ({
+          id: version.id,
+          language: version.language,
+          versionNumber: version.version_number,
+          approvedAt: version.approved_at,
+        })),
+      })).filter((document) => document.versions.length > 0),
+      shares,
+    }, { headers: noStore });
+  } catch {
+    return fail("Servizio temporaneamente non disponibile.", 503);
+  }
+}
+
 export async function POST(request: NextRequest) {
   const authorization = request.headers.get("authorization") ?? "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
