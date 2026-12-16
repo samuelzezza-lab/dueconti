@@ -54,6 +54,7 @@ function readableStatus(value: Appointment["status"]) {
   return "Programmato";
 }
 function friendlyError(message: string) {
+  if (/calendario esterno/i.test(message)) return "Questa fascia è occupata nel calendario esterno collegato. Aggiorna le disponibilità o scegli un altro orario.";
   if (/Fascia oraria già occupata/i.test(message)) return "A quest'ora c'è già un appuntamento per questo professionista. Scegli un altro orario.";
   if (/orario futuro|Dati appuntamento non validi/i.test(message)) return "Scegli una data e un orario futuri e una durata valida.";
   if (/permessi|Studio non accessibile/i.test(message)) return "Non hai i permessi per modificare l'agenda di questo studio.";
