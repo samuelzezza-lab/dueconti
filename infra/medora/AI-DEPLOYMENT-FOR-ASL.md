@@ -1,0 +1,76 @@
+# Medora — distribuzione AI per studi privati e sanità pubblica
+
+Aggiornato: 16 dicembre 2026.
+
+## Decisione tecnica
+
+Medora non dipende da Gemini, Mistral API o da un altro servizio AI pubblico. Il gateway applicativo accetta esclusivamente un endpoint di inferenza self-hosted, configurato esplicitamente e protetto da allowlist hostname.
+
+Il protocollo è OpenAI-compatible per poter sostituire il runtime senza modificare le funzioni Medora. Il protocollo non implica che il modello o il runtime siano approvati per uso sanitario.
+
+## Cosa è stato aggiunto nel codice
+
+- `src/server/medora/ai-policy.ts`: elenco chiuso delle attività abilitate.
+- `src/server/medora/ai-gateway.ts`: gateway server-side, autorizzazione tenant, endpoint privato allowlisted, timeout, nessun log di prompt/risposte e revisione umana obbligatoria.
+- Test di policy, identità, separazione organizzazioni, allowlist e risposta del provider.
+
+Il gateway non è ancora collegato a una Route Handler o alla UI. Non esiste un identity provider Medora operativo e non va invocato da un client browser.
+
+## Attività abilitate
+
+- Estrazione di dati amministrativi esplicitamente presenti.
+- Riassunto amministrativo.
+- Controllo di campi, firme e allegati mancanti, senza certificare completezza legale o clinica.
+- Traduzione di comunicazioni per il paziente con revisione professionale.
+- Preparazione di messaggi amministrativi per appuntamenti.
+
+## Attività escluse
+
+Il gateway non espone diagnosi, triage, prescrizioni, prognosi, raccomandazioni terapeutiche o decisioni cliniche automatiche. Una futura funzione clinica richiederà un progetto regolatorio separato, destinazione d'uso definita, valutazione MDR/AI Act e validazione del modello prima di essere abilitata.
+
+## Configurazione
+
+Variabili server-side, mai con prefisso `NEXT_PUBLIC_`:
+
+- `MEDORA_AI_MODE=private`
+- `MEDORA_AI_BASE_URL=https://<hostname-privato>`
+- `MEDORA_AI_ALLOWED_HOSTS=<hostname-privato>`
+- `MEDORA_AI_MODEL=<id-modello-validato>`
+- `MEDORA_AI_API_KEY=<segreto-generato-per-il-runtime>`
+- `MEDORA_AI_TIMEOUT_MS=25000`
+
+Se la modalità, il segreto, il modello o la allowlist mancano, il gateway resta disattivato. In produzione è obbligatorio HTTPS. L'endpoint deve essere raggiungibile soltanto dalla rete applicativa autorizzata; la allowlist hostname non sostituisce firewall, autenticazione del runtime e segmentazione di rete.
+
+## Scelta del modello e licenza
+
+Non è stato fissato un modello specifico. Prima di distribuirlo occorre archiviare per ogni versione:
+- nome, versione e checksum del modello;
+- licenza esatta e diritto di uso commerciale, modifica e redistribuzione;
+- condizioni per uso sanitario e da parte della PA;
+- scheda tecnica, lingue supportate e limiti noti;
+- valutazioni su accuratezza, bias, robustezza, prompt injection e sicurezza;
+- esiti di test su casi italiani rappresentativi, con dati sintetici o adeguatamente anonimizzati.
+
+Non scaricare un modello soltanto perché è definito open-weight: alcune licenze hanno soglie, obblighi o restrizioni commerciali.
+
+## Requisiti per Medora Public
+
+Il deployment pubblico deve essere un ambiente separato da Medora Studio:
+- infrastruttura e servizio cloud verificati nel catalogo ACN rispetto alla classificazione dell'ente;
+- database, storage, backup, chiavi, log e credenziali separati;
+- identità federata dell'ente, MFA e ruoli;
+- cifratura in transito e a riposo, gestione chiavi e rotazione;
+- logging di audit con protezione da manomissione e retention definita;
+- vulnerability management, penetration test, incident response e continuità operativa;
+- DPA, sub-responsabili, localizzazione, accessi di supporto e trasferimenti documentati;
+- esportazione, cancellazione e restituzione dei dati a fine contratto;
+- DPIA e documentazione del trattamento definite con l'ente;
+- requisiti di gara, SLA, supporto e livelli di servizio verificati.
+
+Un modello self-hosted non rende automaticamente Medora conforme, né rende automaticamente qualificato il cloud. La qualificazione si verifica per il servizio concreto e per la classificazione dei dati e dei servizi dell'ente.
+
+## Stato
+
+Fondazioni di codice e test: aggiunte nel repository.
+Provider, modello, licenza, infrastruttura, autenticazione, database, storage, integrazione UI, test di sicurezza e qualificazione ACN: non ancora configurati o verificati.
+Non inserire dati sanitari reali finché questi requisiti non sono completati e verificati.
