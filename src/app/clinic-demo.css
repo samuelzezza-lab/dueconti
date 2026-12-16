@@ -501,3 +501,19 @@
 .medora-ai-result-heading span{font-size:12px;font-weight:700;color:#8a5a12}
 .medora-ai-result pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.6;color:#20344f}
 @media(max-width:768px){.medora-ai-panel{padding:17px;border-radius:14px}.medora-ai-panel-heading h2{font-size:19px}.medora-ai-actions{align-items:stretch;flex-direction:column}.medora-ai-actions .account-live-primary{width:100%}}
+
+
+.medora-qr-workspace{margin-top:22px;padding:22px;border:1px solid #dce5f1;border-radius:18px;background:#fff;display:grid;gap:14px}
+.medora-qr-workspace-heading h3{margin:5px 0 7px;font-size:21px;color:#18324f}
+.medora-qr-workspace-heading p{margin:0;color:#586b83;line-height:1.55}
+.medora-qr-select-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.medora-qr-select-grid label{display:grid;gap:7px;font-weight:700;color:#28415f;font-size:14px}
+.medora-qr-select-grid select{width:100%;min-width:0;padding:12px;border:1px solid #cbd6e5;border-radius:10px;background:#fff;color:#20344f;font:inherit}
+.medora-qr-empty{margin:0;padding:14px;border-radius:12px;background:#f4f7fb;color:#596d84;line-height:1.55}
+.medora-qr-active{display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:center;padding:18px;border:1px solid #d7e4f3;border-radius:14px;background:#f7faff}
+.medora-qr-active img{width:100%;height:auto;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px}
+.medora-qr-active b{color:#193b66}
+.medora-qr-active p{font-size:14px;line-height:1.5;color:#596d84}
+.medora-qr-revoke{grid-column:1/-1;border:1px solid #d99a95;background:#fff;color:#a52c21;border-radius:10px;padding:11px 14px;font-weight:700;cursor:pointer}
+.medora-qr-status{margin:0;padding:12px;border-radius:10px;background:#eef6ff;color:#244f82;line-height:1.5}
+@media(max-width:768px){.medora-qr-workspace{padding:17px}.medora-qr-select-grid{grid-template-columns:1fr}.medora-qr-active{grid-template-columns:1fr}.medora-qr-active img{max-width:230px;margin:auto}}
