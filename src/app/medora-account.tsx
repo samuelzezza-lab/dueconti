@@ -102,11 +102,9 @@ export default function MedoraAccount({
         setSelectedStudioId(available[0].organization_id);
         onStudioSelected(available[0].organization_id);
       } else if (available.length > 1) {
-        setSelectedStudioId((current) => {
-          const selected = available.find((item) => item.organization_id === current) ?? available[0];
-          onStudioSelected(selected.organization_id);
-          return selected.organization_id;
-        });
+        const selected = available.find((item) => item.organization_id === selectedStudioId) ?? available[0];
+        setSelectedStudioId(selected.organization_id);
+        onStudioSelected(selected.organization_id);
       } else {
         setSelectedStudioId("");
         onStudioSelected(null);
@@ -114,7 +112,7 @@ export default function MedoraAccount({
     }
     void loadStudios();
     return () => { active = false; };
-  }, [session?.access_token, onStudioSelected]);
+  }, [session?.access_token, selectedStudioId, onStudioSelected]);
 
   async function submitAccess(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
