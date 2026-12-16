@@ -71,6 +71,31 @@ describe("Medora private AI gateway", () => {
     expect(fetcher.mock.calls[0][0]).toBe("https://ai.internal.example/v1/chat/completions");
   });
 
+  it("supports administrative comparison and drafting with human review", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      choices: [{ message: { content: "Differenze testuali: nessuna." } }],
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    const result = await runMedoraAiTask(owner, {
+      task: "administrative_document_comparison",
+      organizationId: "clinic-1",
+      content: "DOCUMENTO A: Data 12/12/2026\\nDOCUMENTO B: Data 13/12/2026",
+    }, env, fetcher);
+    expect(result).toMatchObject({ ok: true, model: "medora-approved-model", humanReviewRequired: true });
+    const body = JSON.parse(fetcher.mock.calls[0][1].body as string);
+    expect(body.messages[1].content).toContain("Confronta i due o più testi");
+  });
+
+  it("requires a target language for patient communication translation", async () => {
+    const fetcher = vi.fn();
+    const result = await runMedoraAiTask(owner, {
+      task: "patient_communication_translation",
+      organizationId: "clinic-1",
+      content: "Messaggio di prova",
+    }, env, fetcher);
+    expect(result).toEqual({ ok: false, reason: "invalid_request" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it("rejects clinical tasks before making a provider request", async () => {
     const fetcher = vi.fn();
     const result = await runMedoraAiTask(owner, {

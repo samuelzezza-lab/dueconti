@@ -3,6 +3,8 @@ import type { MedoraPermission } from "./authorization";
 export const medoraAiTasks = [
   "administrative_document_extraction",
   "administrative_document_summary",
+  "administrative_document_comparison",
+  "administrative_document_draft",
   "practice_completeness_check",
   "patient_communication_translation",
   "appointment_administrative_message",
@@ -17,6 +19,8 @@ export type MedoraAiPolicyDecision =
 const taskPermissions: Record<MedoraAiTask, MedoraPermission> = {
   administrative_document_extraction: "documents:read",
   administrative_document_summary: "documents:read",
+  administrative_document_comparison: "documents:read",
+  administrative_document_draft: "documents:read",
   practice_completeness_check: "documents:read",
   patient_communication_translation: "documents:read",
   appointment_administrative_message: "appointments:read",

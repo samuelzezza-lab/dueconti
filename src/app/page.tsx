@@ -5,6 +5,7 @@ import "./clinic-demo.css";
 import ProfessionalTools from "./professional-tools";
 import MedoraAccount from "./medora-account";
 import MedoraAgenda from "./medora-agenda";
+import MedoraAiPanel from "./medora-ai-panel";
 
 type Section = "home" | "documents" | "practices" | "translate" | "agenda" | "account";
 type TranslateInputMode = "photo" | "file";
@@ -114,17 +115,17 @@ export default function HomePage() {
             <button className="home-shortcut" onClick={() => navigateSection("agenda")}><span className="shortcut-icon">▦</span><span><b>Apri la tua agenda</b><small>Consulta e organizza gli appuntamenti in un unico calendario.</small></span><strong>→</strong></button>
             <button className="home-shortcut" onClick={() => navigateSection("account")}><span className="shortcut-icon account-shortcut">○</span><span><b>La tua area personale</b><small>Accedi al tuo profilo e gestisci lo spazio dello studio.</small></span><strong>→</strong></button>
           </div>
-          <div className="medora-note"><span>i</span><p><b>Account e agenda</b><br />Puoi creare un account e salvare appuntamenti generici nello spazio del tuo studio. Documenti AI, controllo pratiche, traduzione automatica e collegamenti ai calendari esterni sono ancora in preparazione. Non inserire dati reali di pazienti.</p></div>
+          <div className="medora-note"><span>i</span><p><b>Account e agenda</b><br />Puoi creare un account e gestire l’agenda dello studio. Documenti AI, Controllo pratiche e Traduttore possono elaborare testo solo quando il modello privato è configurato. La lettura diretta dei file e il QR restano disattivati finché non sono completati scansione, OCR e controlli di sicurezza. Non inserire dati reali di pazienti in questa fase.</p></div>
         </div>}
 
-        {(section === "documents" || section === "practices") && <ProfessionalTools mode={section} onBack={() => navigateSection("home")} />}
+        {(section === "documents" || section === "practices") && <ProfessionalTools mode={section} onBack={() => navigateSection("home")} organizationId={activeOrganizationId} />}
 
         {section === "translate" && <div className="medora-content tool-content">
           <button className="back-link" onClick={() => navigateSection("home")}>← Torna all'inizio</button>
           <div className="tool-intro"><span className="eyebrow-small">STRUMENTO 3 DI 3</span><h1>Traduttore sanitario</h1><p>Prepara un testo che il paziente possa capire nella propria lingua.</p></div>
           <div className="work-panel translate-panel">
             <div className="panel-title"><div><h2>1. Come vuoi caricare il contenuto?</h2><p>Scegli una sola opzione: una foto del documento oppure un file dal computer.</p></div><span className="panel-icon">文</span></div>
-            <div className="pro-privacy-notice" role="note"><b>Versione dimostrativa: usa solo esempi fittizi</b><p>Non inserire dati reali di pazienti o referti. Il file resta nel browser: non viene inviato a Sanità360 e la traduzione non è ancora attiva.</p></div>
+            <div className="pro-privacy-notice" role="note"><b>Il file selezionato non viene ancora letto</b><p>Per provare la traduzione, incolla il testo nel riquadro sottostante. Fino alla verifica dei contratti e delle misure privacy, usa soltanto contenuti fittizi senza dati personali o sanitari reali.</p></div>
             <div className="translate-input-choices translate-upload-choices" role="group" aria-label="Scegli cosa caricare">
               <button type="button" className={translateInputMode === "photo" ? "active" : ""} onClick={() => setTranslateInputMode("photo")}><span className="choice-symbol">▧</span><span><b>Carica una foto</b><small>Fotografa o scegli un'immagine</small></span></button>
               <button type="button" className={translateInputMode === "file" ? "active" : ""} onClick={() => setTranslateInputMode("file")}><span className="choice-symbol">▤</span><span><b>Inserisci un file</b><small>Scegli un PDF o un documento</small></span></button>
@@ -151,7 +152,8 @@ export default function HomePage() {
               )}
             </div>
             <div className="translate-controls"><label>2. Scegli la lingua<select value={language} onChange={(event) => setLanguage(event.target.value)}>{["Italiano","Inglese","Francese","Spagnolo","Tedesco","Portoghese","Rumeno","Albanese","Arabo","Cinese (semplificato)","Russo","Ucraino","Polacco","Bengalese","Hindi","Urdu","Punjabi","Turco","Olandese","Greco","Serbo","Croato","Bulgaro","Ungherese","Ceco","Slovacco","Svedese","Giapponese","Filippino","Persiano"].map((item) => <option key={item}>{item}</option>)}</select></label><label className="simple-language"><input type="checkbox" checked={simple} onChange={(event) => setSimple(event.target.checked)} /> Usa parole più semplici</label></div>
-            <div className="coming-note"><b>3. Rivedi prima di condividere</b><p>Prima di inviare qualcosa al paziente, il medico controlla e approva il testo tradotto. La traduzione effettiva non è ancora collegata in questa versione dimostrativa.</p></div>
+            <MedoraAiPanel organizationId={activeOrganizationId} task="patient_communication_translation" targetLanguage={language} title="Traduci il testo nella lingua scelta" />
+            <div className="coming-note"><b>3. Rivedi prima di condividere</b><p>La traduzione generata dal modello privato deve essere sempre controllata e approvata dal medico. Il testo tradotto non viene inviato automaticamente al paziente.</p></div>
             <section className="qr-delivery-explainer" aria-labelledby="qr-delivery-title">
               <div className="qr-delivery-heading">
                 <span className="qr-delivery-symbol" aria-hidden="true">QR</span>
