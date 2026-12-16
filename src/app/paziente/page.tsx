@@ -21,7 +21,26 @@ export default function PatientPage() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    setToken(window.location.hash.startsWith("#") ? window.location.hash.slice(1) : "");
+    let cancelled = false;
+    const qrToken = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : "";
+    setToken(qrToken);
+
+    // Restore a previously claimed session after an accidental refresh.
+    // The HttpOnly cookie is the only credential used for this recovery read.
+    if (!qrToken) {
+      fetch("/api/patient/qr/message", { cache: "no-store" })
+        .then(async (response) => {
+          if (!response.ok) return;
+          const data = await response.json() as PatientMessage;
+          if (!cancelled) {
+            setMessage(data);
+            setClaimed(true);
+          }
+        })
+        .catch(() => undefined);
+    }
+
+    return () => { cancelled = true; };
   }, []);
 
   async function openMessage() {
