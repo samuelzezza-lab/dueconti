@@ -10,7 +10,7 @@ const execFileAsync = promisify(execFile);
 const token = process.env.MEDORA_OCR_TOKEN ?? "";
 const port = Number(process.env.PORT ?? "8081");
 const maxBytes = 15 * 1024 * 1024;
-const maxPages = 10;
+const maxPages = 5;
 const maxTextChars = 28_000;
 const maxConcurrentJobs = 1;
 let activeJobs = 0;
@@ -53,7 +53,7 @@ async function recognizeImage(inputPath, mediaType, directory) {
     imagePath = join(directory, "converted.png");
     await run("heif-convert", [inputPath, imagePath], 15_000, 2048);
   }
-  const { stdout } = await run("tesseract", [imagePath, "stdout", "-l", "ita+eng", "--psm", "3"], 30_000, 1024 * 1024);
+  const { stdout } = await run("tesseract", [imagePath, "stdout", "-l", "ita+eng", "--psm", "3"], 7_000, 1024 * 1024);
   return stdout.trim();
 }
 async function extractPdf(inputPath, directory) {
@@ -63,7 +63,7 @@ async function extractPdf(inputPath, directory) {
   if (!Number.isInteger(pageCount) || pageCount < 1) throw new Error("invalid_pdf");
   if (pageCount > maxPages) throw new Error("too_many_pages");
 
-  const { stdout: extracted } = await run("pdftotext", ["-layout", "-enc", "UTF-8", inputPath, "-"], 20_000, 2 * 1024 * 1024);
+  const { stdout: extracted } = await run("pdftotext", ["-layout", "-enc", "UTF-8", inputPath, "-"], 15_000, 2 * 1024 * 1024);
   const textPages = extracted.split("\f");
   const pages = [];
   for (let page = 1; page <= pageCount; page += 1) {
@@ -73,7 +73,7 @@ async function extractPdf(inputPath, directory) {
       await run("pdftoppm", [
         "-f", String(page), "-l", String(page), "-r", "150",
         "-scale-to", "1800", "-png", "-singlefile", inputPath, prefix,
-      ], 20_000, 2048);
+      ], 5_000, 2048);
       text = await recognizeImage(`${prefix}.png`, "image/png", directory);
     }
     pages.push({ page, text });
@@ -85,6 +85,8 @@ async function extractPdf(inputPath, directory) {
 const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && req.url === "/healthz") {
     try {
+      const authorization = req.headers.authorization;
+      if (!token || typeof authorization !== "string" || !safeEqual(authorization, `Bearer ${token}`)) return json(res, 401, { error: "unauthorized" });
       const metadata = await toolMetadata();
       return json(res, 200, { ok: true, engine: "tesseract", ...metadata });
     } catch {
@@ -156,7 +158,7 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.requestTimeout = 75_000;
-server.headersTimeout = 80_000;
+server.requestTimeout = 65_000;
+server.headersTimeout = 70_000;
 server.maxHeadersCount = 32;
 server.listen(port, "0.0.0.0");
