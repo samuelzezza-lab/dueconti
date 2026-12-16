@@ -1,10 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-.medora-app{--blue:#4778ee;--ink:#202a3b;--muted:#7d8798;--line:#e9edf3;min-height:100vh;background:#f8f9fc;color:var(--ink);font-family:'DM Sans',sans-serif;display:flex}
+.medora-app{--blue:#4778ee;--ink:#202a3b;--muted:#7d8798;--line:#e9edf3;min-height:100vh;background:#f8f9fc;color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;display:flex}
 .medora-app *{box-sizing:border-box}
 .medora-sidebar{width:252px;flex:0 0 252px;min-height:100vh;background:#fff;border-right:1px solid var(--line);padding:25px 17px 19px;display:flex;flex-direction:column}
 .medora-brand{display:flex;align-items:center;gap:11px;padding:0 9px 35px;border:0;background:none;text-align:left;cursor:pointer}
 .medora-logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#79a0ff,#4778ee);color:#fff;font-size:29px;font-weight:400;line-height:1;display:grid;place-items:center;box-shadow:0 7px 17px #4778ee30}
-.medora-brand-name{font:800 25px Manrope,sans-serif;letter-spacing:-1.3px;color:#24324a}
+.medora-brand-name{font:800 25px ui-sans-serif,system-ui,sans-serif;letter-spacing:-1.3px;color:#24324a}
 .sidebar-label,.eyebrow-small{font-size:10px;font-weight:800;letter-spacing:1.35px;color:#a0a9b7}
 .sidebar-label{padding:0 11px 12px}
 .medora-nav{display:grid;gap:5px}
@@ -27,10 +26,10 @@
 .hero-copy{max-width:790px}
 .eyebrow{display:flex;align-items:center;gap:9px;color:#7286b4;font-size:10px;font-weight:800;letter-spacing:1.5px}
 .eyebrow>span{width:7px;height:7px;border-radius:50%;background:#82a2f7}
-.hero-copy h1,.tool-intro h1{margin:18px 0 14px;font:800 clamp(36px,4vw,54px)/1.14 Manrope,sans-serif;letter-spacing:-2px;color:#202b40}
+.hero-copy h1,.tool-intro h1{margin:18px 0 14px;font:800 clamp(36px,4vw,54px)/1.14 ui-sans-serif,system-ui,sans-serif;letter-spacing:-2px;color:#202b40}
 .hero-copy>p,.tool-intro>p{max-width:680px;margin:0;color:#7b8799;font-size:15px;line-height:1.8}
 .tools-heading{margin:54px 0 19px;display:flex;align-items:end;justify-content:space-between;gap:15px}
-.tools-heading h2{margin:8px 0 0;font:700 22px Manrope,sans-serif;letter-spacing:-.7px;color:#26334a}
+.tools-heading h2{margin:8px 0 0;font:700 22px ui-sans-serif,system-ui,sans-serif;letter-spacing:-.7px;color:#26334a}
 .medora-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
 .medora-tool-card{min-height:218px;padding:21px;border:1px solid #e8edf4;border-radius:17px;background:#fff;text-align:left;display:flex;flex-direction:column;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
 .medora-tool-card:hover{transform:translateY(-2px);border-color:#cbd8f7;box-shadow:0 14px 30px #263e680d}
@@ -39,7 +38,7 @@
 .symbol-blue{background:#edf2ff;color:#4b78e8}.symbol-green{background:#eff7f3;color:#4c9a7b}.symbol-purple{background:#f4efff;color:#8a6acb}
 .tool-arrow{font-size:17px;color:#b5bfce}
 .tool-card-copy{margin-top:22px}
-.tool-card-copy h3{margin:0 0 8px;font:700 16px Manrope,sans-serif;letter-spacing:-.3px;color:#27344a}
+.tool-card-copy h3{margin:0 0 8px;font:700 16px ui-sans-serif,system-ui,sans-serif;letter-spacing:-.3px;color:#27344a}
 .tool-card-copy p{margin:0;color:#8490a1;font-size:12px;line-height:1.7}
 .tool-open{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:17px;color:#4a72d5;font-size:12px;font-weight:700}
 .tool-open b{font-size:18px;font-weight:500}
@@ -62,7 +61,7 @@
 .tool-intro>p{font-size:14px}
 .work-panel{max-width:850px;padding:25px;border:1px solid #e8edf4;border-radius:17px;background:#fff;box-shadow:0 8px 25px #263e6805}
 .panel-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-.panel-title h2{margin:0 0 5px;font:700 16px Manrope,sans-serif;color:#2c3950}
+.panel-title h2{margin:0 0 5px;font:700 16px ui-sans-serif,system-ui,sans-serif;color:#2c3950}
 .panel-title p{margin:0;color:#8a94a3;font-size:12px;line-height:1.6}
 .panel-icon{width:38px;height:38px;flex:none;border-radius:12px;background:#f0f4ff;color:#6484dd;display:grid;place-items:center;font-size:19px}
 .hidden-input{display:none}
@@ -95,7 +94,7 @@
 .account-grid{max-width:850px;display:grid;grid-template-columns:1fr 1fr;gap:13px}
 .account-card{min-height:165px;padding:19px;border:1px solid #e8edf4;border-radius:14px;background:#fff}
 .account-card-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;background:#f0f4ff;color:#6886dc;font-size:18px}
-.account-card h2{margin:14px 0 6px;font:700 14px Manrope,sans-serif;color:#35435a}
+.account-card h2{margin:14px 0 6px;font:700 14px ui-sans-serif,system-ui,sans-serif;color:#35435a}
 .account-card p{margin:0;color:#8b96a5;font-size:11px;line-height:1.6}
 .account-status{display:inline-block;margin-top:12px;padding:5px 8px;border-radius:20px;background:#f5f6f8;color:#929ba8;font-size:9px;font-weight:700}
 .account-link{margin-top:10px;padding:0;border:0;background:none;color:#5579d4;font:700 10px 'DM Sans',sans-serif;cursor:pointer}
@@ -112,10 +111,10 @@
 .privacy-cards{max-width:950px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:16px}
 .privacy-card{padding:19px;border:1px solid #e8edf4;border-radius:14px;background:#fff}
 .privacy-card>span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#eef3ff;color:#5579d8;font-size:11px;font-weight:800}
-.privacy-card h2{margin:13px 0 7px;font:700 15px Manrope,sans-serif;color:#35435a}
+.privacy-card h2{margin:13px 0 7px;font:700 15px ui-sans-serif,system-ui,sans-serif;color:#35435a}
 .privacy-card p,.privacy-legal-panel p{margin:0;color:#78869a;font-size:12px;line-height:1.8}
 .privacy-legal-panel{max-width:950px;margin-top:15px;padding:22px;border:1px solid #e8edf4;border-radius:14px;background:#fff}
-.privacy-legal-panel h2{margin:0 0 12px;font:700 17px Manrope,sans-serif;color:#35435a}
+.privacy-legal-panel h2{margin:0 0 12px;font:700 17px ui-sans-serif,system-ui,sans-serif;color:#35435a}
 .privacy-legal-panel ul{margin:0;padding-left:20px;color:#68778d;font-size:12px;line-height:1.9}
 .privacy-legal-panel p{margin-top:13px}
 .privacy-sources{max-width:950px;display:grid;gap:10px;margin-top:16px;padding:19px;border:1px solid #e8edf4;border-radius:14px;background:#fff}
@@ -242,7 +241,7 @@
 .pro-step{padding:22px;border:1px solid #cbd5e3;border-radius:16px;background:#fff;box-shadow:0 3px 14px #17243a08}
 .pro-step-heading{display:flex;align-items:flex-start;gap:13px;margin-bottom:17px}
 .pro-step-number{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;background:#e8efff;color:#174da9;font-size:15px;font-weight:800}
-.pro-step-heading h2{margin:1px 0 5px;color:#17243a;font:750 19px Manrope,sans-serif}
+.pro-step-heading h2{margin:1px 0 5px;color:#17243a;font:750 19px ui-sans-serif,system-ui,sans-serif}
 .pro-step-heading p{margin:0;color:#46556b;font-size:14px;line-height:1.55}
 .pro-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .pro-choice{min-height:82px;display:flex;align-items:center;gap:13px;padding:14px;border:2px solid #cbd5e3;border-radius:13px;background:#fff;text-align:left;color:#17243a}
