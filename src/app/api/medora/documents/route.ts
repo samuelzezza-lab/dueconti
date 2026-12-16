@@ -215,12 +215,14 @@ export async function POST(request: NextRequest) {
     return jsonError("Il registro di sicurezza non è disponibile. Il documento è stato bloccato e non può essere elaborato.", 503);
   }
 
-  const { error: cleanError } = await admin.from("documents")
+  const { data: cleanDocument, error: cleanError } = await admin.from("documents")
     .update({ scan_status: "clean" })
     .eq("organization_id", context.principal.organizationId)
     .eq("id", documentId)
-    .eq("scan_status", "pending");
-  if (cleanError) {
+    .eq("scan_status", "pending")
+    .select("id")
+    .single();
+  if (cleanError || !cleanDocument) {
     await admin.from("documents").update({ scan_status: "error" }).eq("organization_id", context.principal.organizationId).eq("id", documentId);
     await admin.storage.from(BUCKET).remove([objectKey]);
     return jsonError("Non è stato possibile completare la registrazione del controllo antivirus. Documento bloccato.", 503);
