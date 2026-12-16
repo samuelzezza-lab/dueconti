@@ -16,6 +16,7 @@ export default function PatientPage() {
   const [recipientConfirmed, setRecipientConfirmed] = useState(false);
   const [noticeRead, setNoticeRead] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [claimed, setClaimed] = useState(false);
   const [message, setMessage] = useState<PatientMessage | null>(null);
   const [error, setError] = useState("");
 
@@ -28,21 +29,26 @@ export default function PatientPage() {
     setLoading(true);
     setError("");
     try {
-      const claim = await fetch("/api/patient/qr/claim", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          token,
-          recipientConfirmed: true,
-          privacyNoticeRead: true,
-          privacyNoticeVersion: "sanita360-patient-notice-v1",
-        }),
-        cache: "no-store",
-      });
-      const claimData = await claim.json();
-      if (!claim.ok) throw new Error(claimData.error || "Questo codice non è più valido.");
-      window.history.replaceState(null, "", window.location.pathname);
+      if (!claimed) {
+        const claim = await fetch("/api/patient/qr/claim", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            token,
+            recipientConfirmed: true,
+            privacyNoticeRead: true,
+            privacyNoticeVersion: "sanita360-patient-notice-v1",
+          }),
+          cache: "no-store",
+        });
+        const claimData = await claim.json();
+        if (!claim.ok) throw new Error(claimData.error || "Questo codice non è più valido.");
+        setClaimed(true);
+        window.history.replaceState(null, "", window.location.pathname);
+      }
 
+      // If the one-time claim succeeds but loading the message fails temporarily,
+      // the patient can retry the read without attempting to consume the QR again.
       const response = await fetch("/api/patient/qr/message", { cache: "no-store" });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Messaggio non disponibile.");
@@ -107,8 +113,8 @@ export default function PatientPage() {
             {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-base text-red-800">{error}</p>}
             {!token && !error && <p className="mt-4 rounded-xl bg-amber-50 p-4 text-base text-amber-900">Apri il codice QR ricevuto dallo studio per continuare.</p>}
 
-            <button type="button" onClick={openMessage} disabled={!token || !recipientConfirmed || !noticeRead || loading} className="mt-6 min-h-14 w-full rounded-xl bg-blue-700 px-5 py-3 text-lg font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300">
-              {loading ? "Apertura in corso…" : "Conferma e apri il messaggio"}
+            <button type="button" onClick={openMessage} disabled={(!token && !claimed) || (!claimed && (!recipientConfirmed || !noticeRead)) || loading} className="mt-6 min-h-14 w-full rounded-xl bg-blue-700 px-5 py-3 text-lg font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:bg-slate-300">
+              {loading ? "Apertura in corso…" : claimed ? "Riprova ad aprire il messaggio" : "Conferma e apri il messaggio"}
             </button>
             <p className="mt-5 text-center text-sm leading-6 text-slate-500">Codice monouso · Accesso massimo 30 minuti · Lo studio può interrompere l'accesso in qualsiasi momento.</p>
           </section>
