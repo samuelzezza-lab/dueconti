@@ -96,6 +96,22 @@ describe("Medora private AI gateway", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it("adds a plain-language constraint only when requested for patient translations", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      choices: [{ message: { content: "Traduzione semplice di prova." } }],
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    const result = await runMedoraAiTask(owner, {
+      task: "patient_communication_translation",
+      organizationId: "clinic-1",
+      content: "Messaggio di prova",
+      targetLanguage: "Inglese",
+      simplifiedLanguage: true,
+    }, env, fetcher);
+    expect(result).toMatchObject({ ok: true, humanReviewRequired: true });
+    const body = JSON.parse(fetcher.mock.calls[0][1].body as string);
+    expect(body.messages[1].content).toContain("frasi brevi, parole comuni");
+  });
+
   it("rejects clinical tasks before making a provider request", async () => {
     const fetcher = vi.fn();
     const result = await runMedoraAiTask(owner, {
