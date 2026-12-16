@@ -26,7 +26,7 @@ export function calendarAuthorizationUrl(provider: CalendarProvider, state: stri
       access_type: "offline",
       prompt: "consent",
       include_granted_scopes: "true",
-      scope: "openid email https://www.googleapis.com/auth/calendar.events.freebusy",
+      scope: "openid email https://www.googleapis.com/auth/calendar.events",
       state,
     });
     return "https://accounts.google.com/o/oauth2/v2/auth?" + params.toString();
@@ -39,7 +39,7 @@ export function calendarAuthorizationUrl(provider: CalendarProvider, state: stri
     response_type: "code",
     response_mode: "query",
     prompt: "select_account",
-    scope: "openid email offline_access User.Read Calendars.ReadBasic",
+    scope: "openid email offline_access User.Read Calendars.ReadWrite",
     state,
   });
   return "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?" + params.toString();
