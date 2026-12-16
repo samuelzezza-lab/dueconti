@@ -9,6 +9,7 @@ fi
 mkdir -p /run/clamav /var/lib/clamav
 chown -R clamav:clamav /run/clamav /var/lib/clamav
 
+freshclam --user=clamav
 freshclam --daemon --foreground --user=clamav &
 FRESHCLAM_PID=$!
 clamd --foreground &
