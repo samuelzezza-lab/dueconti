@@ -7,6 +7,7 @@ import MedoraAccount from "./medora-account";
 import MedoraAgenda from "./medora-agenda";
 import MedoraAiPanel from "./medora-ai-panel";
 import MedoraQrDelivery from "./medora-qr-delivery";
+import { medoraSupabase } from "@/lib/medora-client";
 
 type Section = "home" | "documents" | "practices" | "translate" | "agenda" | "account";
 type TranslateInputMode = "photo" | "file";
@@ -23,12 +24,53 @@ export default function HomePage() {
   const [translateInputMode, setTranslateInputMode] = useState<TranslateInputMode>("photo");
   const [translateFile, setTranslateFile] = useState<File | null>(null);
   const [translateFileError, setTranslateFileError] = useState("");
+  const [translationServicesAvailable, setTranslationServicesAvailable] = useState(false);
+  const [translationBusy, setTranslationBusy] = useState(false);
+  const [translationText, setTranslationText] = useState("");
+  const [translationStatus, setTranslationStatus] = useState("");
   const translateFileRef = useRef<HTMLInputElement>(null);
   const translatePhotoRef = useRef<HTMLInputElement>(null);
   const [language, setLanguage] = useState("Inglese");
   const [simple, setSimple] = useState(false);
   const [activeOrganizationId, setActiveOrganizationId] = useState<string | null>(null);
   const [passwordRecoveryRequested, setPasswordRecoveryRequested] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function checkTranslationServices() {
+      if (!activeOrganizationId) {
+        setTranslationServicesAvailable(false);
+        return;
+      }
+      try {
+        const { data, error } = await medoraSupabase.auth.getSession();
+        const token = data.session?.access_token;
+        if (error || !token) {
+          if (active) setTranslationServicesAvailable(false);
+          return;
+        }
+        const [uploadResponse, ocrResponse] = await Promise.all([
+          fetch("/api/medora/documents", { cache: "no-store" }),
+          fetch("/api/medora/document-extraction", {
+            headers: { Authorization: `Bearer ${token}` },
+            cache: "no-store",
+          }),
+        ]);
+        const [upload, ocr] = await Promise.all([
+          uploadResponse.json().catch(() => null) as Promise<{ available?: boolean } | null>,
+          ocrResponse.json().catch(() => null) as Promise<{ available?: boolean } | null>,
+        ]);
+        if (active) setTranslationServicesAvailable(
+          uploadResponse.ok && upload?.available === true &&
+          ocrResponse.ok && ocr?.available === true
+        );
+      } catch {
+        if (active) setTranslationServicesAvailable(false);
+      }
+    }
+    void checkTranslationServices();
+    return () => { active = false; };
+  }, [activeOrganizationId]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -59,7 +101,7 @@ export default function HomePage() {
   function chooseTranslateFile(file: File | undefined) {
     setTranslateFileError("");
     if (!file) return;
-    const allowed = [".pdf", ".doc", ".docx", ".txt", ".rtf", ".odt", ".xls", ".xlsx", ".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".avif", ".tif", ".tiff"];
+    const allowed = [".pdf", ".txt", ".rtf", ".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".avif", ".tif", ".tiff"];
     const lowerName = file.name.toLowerCase();
     if (!allowed.some((extension) => lowerName.endsWith(extension))) {
       setTranslateFile(null);
@@ -72,6 +114,53 @@ export default function HomePage() {
       return;
     }
     setTranslateFile(file);
+    setTranslationText("");
+    setTranslationStatus("");
+  }
+
+  async function extractTranslationFile() {
+    if (!activeOrganizationId || !translateFile || !translationServicesAvailable || translationBusy) return;
+    setTranslationBusy(true);
+    setTranslationFileError("");
+    setTranslationStatus("");
+    setTranslationText("");
+    try {
+      const { data, error } = await medoraSupabase.auth.getSession();
+      const token = data.session?.access_token;
+      if (error || !token) throw new Error("Accedi nuovamente al tuo account per continuare.");
+      const form = new FormData();
+      form.set("organizationId", activeOrganizationId);
+      form.set("file", translateFile, "translation-source");
+      const uploadResponse = await fetch("/api/medora/documents", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+        body: form,
+        cache: "no-store",
+      });
+      const upload = await uploadResponse.json().catch(() => null) as { documentId?: string; error?: string } | null;
+      if (!uploadResponse.ok || !upload?.documentId) {
+        throw new Error(upload?.error ?? "Il documento non ha superato il controllo antivirus.");
+      }
+      const extractionResponse = await fetch("/api/medora/document-extraction", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ organizationId: activeOrganizationId, documentId: upload.documentId }),
+        cache: "no-store",
+      });
+      const extraction = await extractionResponse.json().catch(() => null) as { text?: string; error?: string; totalChars?: number } | null;
+      if (!extractionResponse.ok || !extraction?.text) {
+        throw new Error(extraction?.error ?? "Non è stato possibile leggere il testo del documento.");
+      }
+      setTranslationText(extraction.text);
+      setTranslationStatus("Testo estratto. Controllalo e correggi eventuali errori prima di tradurlo.");
+    } catch (caught) {
+      setTranslateFileError(caught instanceof Error ? caught.message : "Estrazione non disponibile. Riprova più tardi.");
+    } finally {
+      setTranslationBusy(false);
+    }
   }
 
   function chooseFile(file: File | undefined, target: "document" | "practice") {
@@ -141,7 +230,7 @@ export default function HomePage() {
                 </>
               ) : (
                 <>
-                  <input ref={translateFileRef} className="hidden-input" type="file" accept=".pdf,.doc,.docx,.txt,.rtf,.odt,.xls,.xlsx,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.tif,.tiff" onChange={(event) => chooseTranslateFile(event.target.files?.[0])} />
+                  <input ref={translateFileRef} className="hidden-input" type="file" accept=".pdf,.txt,.rtf,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.tif,.tiff" onChange={(event) => chooseTranslateFile(event.target.files?.[0])} />
                   <button type="button" className="translate-file-picker" onClick={() => translateFileRef.current?.click()}>
                     <span className="upload-icon">↑</span><b>Scegli un file dal computer</b><span>Apri il documento che vuoi tradurre</span><small>PDF, Word, Excel o TXT</small>
                   </button>
@@ -153,7 +242,16 @@ export default function HomePage() {
               )}
             </div>
             <div className="translate-controls"><label>2. Scegli la lingua<select value={language} onChange={(event) => setLanguage(event.target.value)}>{["Italiano","Inglese","Francese","Spagnolo","Tedesco","Portoghese","Rumeno","Albanese","Arabo","Cinese (semplificato)","Russo","Ucraino","Polacco","Bengalese","Hindi","Urdu","Punjabi","Turco","Olandese","Greco","Serbo","Croato","Bulgaro","Ungherese","Ceco","Slovacco","Svedese","Giapponese","Filippino","Persiano"].map((item) => <option key={item}>{item}</option>)}</select></label><label className="simple-language"><input type="checkbox" checked={simple} onChange={(event) => setSimple(event.target.checked)} /> Usa parole più semplici</label></div>
-            <MedoraAiPanel organizationId={activeOrganizationId} task="patient_communication_translation" targetLanguage={language} title="Traduci il testo nella lingua scelta" />
+            {translateFile && (
+              <div className="translation-extraction-actions">
+                <button type="button" className="account-live-primary" onClick={extractTranslationFile} disabled={!activeOrganizationId || !translationServicesAvailable || translationBusy}>
+                  {translationBusy ? "Controllo e lettura in corso…" : "Leggi il testo del documento"}
+                </button>
+                {!translationServicesAvailable && <p className="medora-ai-hint">Lettura file non disponibile: antivirus e OCR privati devono essere configurati e verificati.</p>}
+                {translationStatus && <p className="pro-upload-success" role="status">{translationStatus}</p>}
+              </div>
+            )}
+            <MedoraAiPanel organizationId={activeOrganizationId} task="patient_communication_translation" targetLanguage={language} simplifiedLanguage={simple} initialText={translationText} title="Traduci il testo nella lingua scelta" />
             <div className="coming-note"><b>3. Rivedi prima di condividere</b><p>La traduzione generata dal modello privato deve essere sempre controllata e approvata dal medico. Il testo tradotto non viene inviato automaticamente al paziente.</p></div>
             <section className="qr-delivery-explainer" aria-labelledby="qr-delivery-title">
               <div className="qr-delivery-heading">
