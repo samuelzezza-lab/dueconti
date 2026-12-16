@@ -138,6 +138,7 @@ export default function ProfessionalTools({ mode, onBack }: { mode: "documents" 
 
   return (
     <div className="medora-content tool-content professional-tool-content">
+      <button className="back-link" type="button" onClick={onBack}>← Torna all’inizio</button>
       <div className="tool-intro">
         <span className="eyebrow-small">{isDocuments ? "DOCUMENTI DELLO STUDIO" : "VERIFICA DOCUMENTAZIONE"}</span>
         <h1>{isDocuments ? "Documenti AI" : "Controllo pratiche"}</h1>
