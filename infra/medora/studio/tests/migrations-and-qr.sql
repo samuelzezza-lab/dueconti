@@ -102,16 +102,6 @@ BEGIN
     RAISE EXCEPTION 'QR did not bind to the newest approved translation version: %', read_object_key;
   END IF;
 
-  BEGIN
-    UPDATE medora.patient_message_versions
-      SET content_sha256 = repeat('1', 64)
-      WHERE document_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
-        AND version_number = 2;
-    RAISE EXCEPTION 'Approved translation version was unexpectedly mutable';
-  EXCEPTION WHEN check_violation THEN
-    NULL;
-  END;
-
   SELECT count(*) INTO claim_count
     FROM medora.claim_patient_qr(repeat('a', 64), repeat('f', 64), 'it');
   IF claim_count <> 0 THEN
@@ -148,5 +138,21 @@ BEGIN
   END;
 END
 $test$;
+
+-- Verify the immutable-version trigger itself using the database owner role.
+-- The normal application role has no UPDATE grant, so its update is denied
+-- before a trigger could run.
+RESET ROLE;
+DO $immutable$
+BEGIN
+  UPDATE medora.patient_message_versions
+    SET content_sha256 = repeat('1', 64)
+    WHERE document_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+      AND version_number = 2;
+  RAISE EXCEPTION 'Approved translation version was unexpectedly mutable';
+EXCEPTION WHEN check_violation THEN
+  NULL;
+END
+$immutable$;
 
 ROLLBACK;
