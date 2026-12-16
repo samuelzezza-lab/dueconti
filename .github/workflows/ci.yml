@@ -19,6 +19,14 @@ jobs:
         run: node --check infra/medora/scanner/server.mjs
       - name: Build isolated ClamAV scanner container
         run: docker build --pull -t sanita360-clamav:ci infra/medora/scanner
+  sanita360-ocr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check isolated OCR service JavaScript syntax
+        run: node --check infra/medora/ocr/server.mjs
+      - name: Build isolated Tesseract and Poppler OCR container
+        run: docker build --pull -t sanita360-ocr:ci infra/medora/ocr
   verify:
     runs-on: ubuntu-latest
     steps:
