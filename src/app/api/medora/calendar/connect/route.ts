@@ -68,6 +68,7 @@ export async function POST(request: NextRequest) {
 
     const state = newCalendarState();
     authUrl = calendarAuthorizationUrl(provider as CalendarProvider, state);
+    await admin.from("calendar_oauth_states").delete().lt("expires_at", new Date().toISOString());
     const { error: stateError } = await admin.from("calendar_oauth_states").insert({
       state_hash: hashCalendarState(state),
       organization_id: organizationId,
