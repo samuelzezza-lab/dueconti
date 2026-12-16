@@ -1,9 +1,10 @@
-name: Deploy Portale Italia to Cloudflare (manual fallback)
+name: Deploy Medora to Cloudflare
 
-# The production Worker is expected to be built by Cloudflare Workers Builds
-# directly from pushes to main. This fallback stays manual and is never
-# triggered by ordinary commits, so it cannot block or duplicate production deploys.
 on:
+  workflow_run:
+    workflows: ["Portale Italia CI"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -14,20 +15,42 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  credentials:
+    runs-on: ubuntu-latest
+    outputs:
+      configured: ${{ steps.check.outputs.configured }}
+    steps:
+      - id: check
+        name: Check deployment credentials without printing them
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+            echo "Cloudflare deployment credentials are configured."
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Deploy automatico non eseguito: configura CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID nei GitHub Actions secrets. La build e i test CI restano indipendenti."
+          fi
+
   deploy:
+    needs: credentials
+    if: >-
+      needs.credentials.outputs.configured == 'true' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     steps:
-      - name: Explain manual fallback requirement
-        run: |
-          echo "Use the Cloudflare Workers Builds integration connected to the existing fudget Worker for normal production deployments."
-          echo "This manual fallback is only for operators who intentionally configure Cloudflare credentials."
-      - uses: actions/checkout@v5
+      - name: Checkout the exact commit that passed CI
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
       - run: npm install --no-audit --no-fund
-      - run: npm run deploy
+      - name: Deploy the OpenNext Worker
+        run: npm run deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -13,7 +13,7 @@ Aggiornato: 16 dicembre 2026.
 | Ultimo proprietario | Migrazione SQL draft | No: da testare e applicare dopo revisione |
 | Storage e pre-validazione file | Rilevamento firme comuni e confronto MIME dichiarato | No: bucket privato, ispezione pacchetti Office, malware scan, parser isolato e retention mancanti |
 | AI | Nessun provider configurato | No: DPA, regione, retention e test mancanti |
-| Deploy Cloudflare | Build OpenNext in CI e workflow manuale con Wrangler | Build CI verificata; deploy di produzione Cloudflare non verificato via API in questa sessione |
+| Deploy Cloudflare | Build OpenNext in CI; deploy GitHub automatico dopo CI verde se i secrets Cloudflare sono configurati; avvio manuale disponibile | Build CI verificata; deploy effettivo in attesa di esito workflow e verifica live |
 
 ## Regole di rilascio
 - Non inserire dati sanitari reali nella demo.
