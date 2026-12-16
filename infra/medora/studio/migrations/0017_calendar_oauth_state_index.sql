@@ -1,0 +1,1 @@
+CREATE INDEX IF NOT EXISTS calendar_oauth_states_org_idx ON medora.calendar_oauth_states (organization_id, expires_at);
