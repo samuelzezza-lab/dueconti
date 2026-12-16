@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { detectMedoraUploadType } from "@/server/medora/file-validation";
 import { isMedoraScannerConfigured, scanMedoraDocument } from "@/server/medora/document-scanner";
+import { buildDocumentDeletionPlan } from "@/server/medora/document-deletion";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -327,25 +328,22 @@ export async function DELETE(request: NextRequest) {
     if (documentError) return jsonError("Impossibile verificare il documento.", 503);
     if (!document) return jsonError("Documento non trovato.", 404);
 
-    const prefix = `${context.principal.organizationId}/${document.id}/`;
-    if (typeof document.object_key !== "string" || !document.object_key.startsWith(prefix)) {
-      return jsonError("Percorso archivio non valido: eliminazione bloccata per sicurezza.", 409);
-    }
-
     const { data: versions, error: versionsError } = await admin.from("patient_message_versions")
       .select("id,content_object_key")
       .eq("organization_id", context.principal.organizationId)
       .eq("document_id", document.id);
     if (versionsError || !versions) return jsonError("Impossibile verificare le versioni condivise.", 503);
 
-    const objectKeys = [...new Set([
-      document.object_key,
-      ...versions.map((version) => version.content_object_key),
-    ])];
-    if (objectKeys.length > 501 || objectKeys.some((key) =>
-      typeof key !== "string" || !key.startsWith(prefix) || key.includes("..") || key.startsWith("/"))) {
+    const deletionPlan = buildDocumentDeletionPlan({
+      organizationId: context.principal.organizationId,
+      documentId: document.id,
+      originalObjectKey: document.object_key,
+      versionObjectKeys: versions.map((version) => version.content_object_key),
+    });
+    if (!deletionPlan.ok) {
       return jsonError("Percorsi degli oggetti non verificabili: eliminazione bloccata.", 409);
     }
+    const objectKeys = deletionPlan.objectKeys;
 
     const { data: shares, error: sharesError } = await admin.from("qr_shares")
       .select("id,consumed_at,revoked_at,patient_session_revoked_at")
