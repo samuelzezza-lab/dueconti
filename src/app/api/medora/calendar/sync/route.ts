@@ -56,7 +56,7 @@ export async function POST(request: NextRequest) {
       status: m.status === "active" ? "active" : m.status === "suspended" ? "suspended" : "invited",
     }));
     const context = await resolveMedoraRequestContext({ subject: userData.user.id }, organizationId, "appointments:read", { listForSubject: async () => records });
-    if (!context.ok) return fail("Studio non accessibile.", 403);
+    if (!context.ok || !["owner", "admin", "professional"].includes(context.principal.role)) return fail("Solo un professionista o un amministratore può sincronizzare un calendario.", 403);
 
     let query = admin.from("calendar_connections").select("id,provider,professional_subject,external_account_label,external_calendar_id,credential_ciphertext")
       .eq("id", connectionId).eq("organization_id", organizationId).eq("status", "connected");
