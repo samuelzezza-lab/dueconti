@@ -527,3 +527,24 @@
 .pro-upload-hint,.pro-upload-success{margin:10px 0 0;font-size:14px;line-height:1.5}
 .pro-upload-hint{color:#64748b}
 .pro-upload-success{padding:12px;border-radius:10px;background:#edf7f1;color:#17633b}
+
+
+/* Sanità360 collaborator management */
+.medora-team-card { gap: 18px; }
+.medora-team-invite { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 0.7fr); gap: 14px; align-items: end; }
+.medora-team-invite .account-live-primary { grid-column: 1 / -1; width: fit-content; min-width: 220px; }
+.medora-team-invite .account-live-hint { grid-column: 1 / -1; margin: 0; }
+.medora-team-list { display: grid; gap: 10px; }
+.medora-team-member { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid var(--line, #e5eaf1); }
+.medora-team-member-copy { display: grid; gap: 4px; min-width: 0; }
+.medora-team-member-copy b { overflow-wrap: anywhere; }
+.medora-team-member-copy small { color: var(--muted, #64748b); }
+.medora-team-member-actions { display: flex; align-items: center; gap: 10px; }
+.medora-team-member-actions select { min-width: 150px; max-width: 190px; }
+@media (max-width: 680px) {
+  .medora-team-invite { grid-template-columns: 1fr; }
+  .medora-team-invite .account-live-primary { width: 100%; }
+  .medora-team-member { align-items: flex-start; flex-direction: column; }
+  .medora-team-member-actions { width: 100%; flex-wrap: wrap; }
+  .medora-team-member-actions select { flex: 1; min-width: 0; max-width: none; }
+}
