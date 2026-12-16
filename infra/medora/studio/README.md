@@ -10,13 +10,14 @@ Questa cartella è separata dal vecchio progetto Samuel/Supabase.
 - `migrations/0003_role_based_rls_policies.sql`: policy RLS draft per ruoli e risorse.
 - `migrations/0004_patient_qr_one_time_delivery.sql`: stato di consegna QR monouso e sessione paziente temporanea.
 - `migrations/0005_patient_qr_atomic_resolver.sql`: versioni linguistiche approvate e funzioni SQL draft per claim atomico e lettura temporanea.
+- `migrations/0006_patient_qr_session_revocation.sql`: revoca immediata della sessione paziente dopo la consegna.
 - `QR-DELIVERY-FLOW.md`: esperienza prevista e regole di sicurezza del QR.
 
 ## Limiti attuali
 - Nessun database è stato creato o modificato.
 - Nessuna credenziale, storage, AI, OAuth o agenda esterna è configurata.
 - Lo schema non memorizza nomi paziente, diagnosi, note cliniche, testo dei documenti o prompt AI.
-- Il QR non è ancora utilizzabile pubblicamente: servono endpoint API, rate limit, cookie sicuro, logging e test di concorrenza.
+- Il QR non è ancora utilizzabile pubblicamente: servono endpoint API, rate limit, cookie sicuro, polling di conferma sullo schermo medico, logging e test di concorrenza.
 - Le policy RLS sono difesa aggiuntiva. L'API deve autenticare gli utenti, ricavare il tenant dalla sessione verificata, autorizzare ogni operazione e impostare il contesto DB per singola transazione.
 - Le migrazioni sono bozze; non applicarle a database legacy.
 

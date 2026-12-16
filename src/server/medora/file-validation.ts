@@ -82,7 +82,8 @@ export function uploadSignatureMatches(bytes: Uint8Array, claimedType: string): 
     return ZIP_BASED_TYPES.has(claimedType as MedoraUploadMediaType);
   }
   if (detected === "application/msword") {
-    return OLE_BASED_TYPES.has(claimedType as MedoraUploadMediaType);
+    return OLE_BASED_TYPES.has(claimedType as MedoraUploadMediaType) &&
+      officePackageMatches(officeEntries ?? [], claimedType);
   }
   if (detected === "application/rtf") return claimedType === "application/rtf" || claimedType === "text/rtf";
   return detected === claimedType;
