@@ -290,7 +290,8 @@ export default function MedoraAgenda({
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  const visibleAppointments = appointments.filter((item) =>
+  const agendaAppointments = selectedAgenda === "all" ? appointments : appointments.filter((item) => (item.assigned_to || item.created_by) === selectedAgenda);
+  const visibleAppointments = agendaAppointments.filter((item) =>
     view === "day" ? localDate(new Date(item.starts_at)) === selectedDate : weekDays.includes(localDate(new Date(item.starts_at)))
   );
 
