@@ -115,7 +115,7 @@ export default function HomePage() {
             <button className="home-shortcut" onClick={() => navigateSection("agenda")}><span className="shortcut-icon">▦</span><span><b>Apri la tua agenda</b><small>Consulta e organizza gli appuntamenti in un unico calendario.</small></span><strong>→</strong></button>
             <button className="home-shortcut" onClick={() => navigateSection("account")}><span className="shortcut-icon account-shortcut">○</span><span><b>La tua area personale</b><small>Accedi al tuo profilo e gestisci lo spazio dello studio.</small></span><strong>→</strong></button>
           </div>
-          <div className="medora-note"><span>i</span><p><b>Account e agenda</b><br />Puoi creare un account e salvare appuntamenti generici nello spazio del tuo studio. Documenti AI, controllo pratiche, traduzione automatica e collegamenti ai calendari esterni sono ancora in preparazione. Non inserire dati reali di pazienti.</p></div>
+          <div className="medora-note"><span>i</span><p><b>Account e agenda</b><br />Puoi creare un account e gestire l’agenda dello studio. Documenti AI, Controllo pratiche e Traduttore possono elaborare testo solo quando il modello privato è configurato. La lettura diretta dei file e il QR restano disattivati finché non sono completati scansione, OCR e controlli di sicurezza. Non inserire dati reali di pazienti in questa fase.</p></div>
         </div>}
 
         {(section === "documents" || section === "practices") && <ProfessionalTools mode={section} onBack={() => navigateSection("home")} organizationId={activeOrganizationId} />}
