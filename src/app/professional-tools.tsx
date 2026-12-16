@@ -306,7 +306,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
         <span className="eyebrow-small">{isDocuments ? "DOCUMENTI DELLO STUDIO" : "VERIFICA DOCUMENTAZIONE"}</span>
         <h1>{isDocuments ? "Documenti AI" : "Controllo pratiche"}</h1>
         <p>{isDocuments
-          ? "Prima scegli cosa vuoi ottenere. Poi aggiungi una foto o un file: in questa anteprima i documenti non vengono ancora letti."
+          ? "Prima scegli cosa vuoi ottenere. Poi aggiungi una foto o un file: dopo i controlli di sicurezza puoi estrarre il testo e rivederlo prima di elaborarlo."
           : "Scegli il tipo di pratica, aggiungi i documenti e segna ciò che hai verificato."}</p>
       </div>
 
