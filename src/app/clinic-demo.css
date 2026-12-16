@@ -20,7 +20,7 @@
 .header-breadcrumb{display:flex;align-items:center;gap:11px;color:#98a1af;font-size:12px}
 .header-breadcrumb i{font-style:normal;color:#d0d5de}.header-breadcrumb b{color:#354158;font-weight:600}
 .header-status{display:flex;align-items:center;gap:8px;color:#7c8797;font-size:11px}
-.status-dot{width:7px;height:7px;border-radius:50%;background:#76c5a1}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#aab4c2}
 .medora-content{width:min(100%,1250px);margin:0 auto;padding:52px 50px 35px}
 .home-content{padding-top:62px}
 .hero-copy{max-width:790px}
