@@ -17,7 +17,7 @@ type Appointment = {
   assigned_to: string | null;
   created_by: string;
 };
-type Link = { id: string; appointment_id: string; external_event_id: string };
+type Link = { id: string; appointment_id: string; external_event_id: string; synced_starts_at: string | null; synced_ends_at: string | null };
 
 function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: noStore });
@@ -175,7 +175,7 @@ export async function POST(request: NextRequest) {
     const now = new Date();
     const horizon = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
     const { data: links, error: linksError } = await admin.from("calendar_event_links")
-      .select("id,appointment_id,external_event_id").eq("connection_id", connection.id);
+      .select("id,appointment_id,external_event_id,synced_starts_at,synced_ends_at").eq("connection_id", connection.id);
     if (linksError) return fail("Impossibile leggere lo stato di sincronizzazione.", 503);
     const existingLinks = (links ?? []) as Link[];
     const linkedIds = existingLinks.map((item) => item.appointment_id);
@@ -195,6 +195,21 @@ export async function POST(request: NextRequest) {
     for (const item of (upcoming ?? []) as Appointment[]) appointmentsById.set(item.id, item);
 
     const linksByAppointment = new Map(existingLinks.map((item) => [item.appointment_id, item] as const));
+    const { data: busySlots, error: busySlotsError } = await admin.from("calendar_busy_slots")
+      .select("starts_at,ends_at")
+      .eq("organization_id", organizationId)
+      .eq("professional_subject", connection.professional_subject)
+      .lt("starts_at", horizon.toISOString())
+      .gt("ends_at", now.toISOString());
+    if (busySlotsError) return fail("Impossibile verificare le sovrapposizioni con il calendario esterno.", 503);
+    const hasExternalConflict = (appointment: Appointment, link?: Link) => (busySlots ?? []).some((slot) => {
+      const ownPreviouslySyncedInterval = !!link?.synced_starts_at && !!link?.synced_ends_at &&
+        new Date(slot.starts_at).getTime() === new Date(link.synced_starts_at).getTime() &&
+        new Date(slot.ends_at).getTime() === new Date(link.synced_ends_at).getTime();
+      return !ownPreviouslySyncedInterval &&
+        new Date(slot.starts_at).getTime() < new Date(appointment.ends_at).getTime() &&
+        new Date(slot.ends_at).getTime() > new Date(appointment.starts_at).getTime();
+    });
     let created = 0;
     let updated = 0;
     let deleted = 0;
@@ -218,10 +233,17 @@ export async function POST(request: NextRequest) {
         continue;
       }
       if (!appointment || !["scheduled", "confirmed"].includes(appointment.status)) continue;
+      if (hasExternalConflict(appointment, link)) {
+        failed++;
+        errors.push("Conflitto con un altro evento esterno: " + appointment.appointment_type + " non è stato sovrascritto.");
+        continue;
+      }
       try {
         const eventId = await upsertExternalEvent(connection.provider as CalendarProvider, connection.external_calendar_id || "primary", accessToken, appointment, link);
         const { error } = await admin.from("calendar_event_links").update({
           external_event_id: eventId,
+          synced_starts_at: appointment.starts_at,
+          synced_ends_at: appointment.ends_at,
           synced_at: new Date().toISOString(),
         }).eq("id", link.id);
         if (error) throw new Error("Evento aggiornato, ma stato locale non aggiornato.");
@@ -236,6 +258,11 @@ export async function POST(request: NextRequest) {
       if (!["scheduled", "confirmed"].includes(appointment.status) ||
           (appointment.assigned_to || appointment.created_by) !== connection.professional_subject ||
           linksByAppointment.has(appointment.id)) continue;
+      if (hasExternalConflict(appointment)) {
+        failed++;
+        errors.push("Conflitto con un evento esterno: " + appointment.appointment_type + " non è stato inviato.");
+        continue;
+      }
       try {
         const eventId = await upsertExternalEvent(connection.provider as CalendarProvider, connection.external_calendar_id || "primary", accessToken, appointment);
         const { error } = await admin.from("calendar_event_links").upsert({
@@ -243,6 +270,8 @@ export async function POST(request: NextRequest) {
           connection_id: connection.id,
           appointment_id: appointment.id,
           external_event_id: eventId,
+          synced_starts_at: appointment.starts_at,
+          synced_ends_at: appointment.ends_at,
           synced_at: new Date().toISOString(),
         }, { onConflict: "connection_id,appointment_id" });
         if (error) throw new Error("Evento inviato, ma non è stato possibile registrare la sincronizzazione.");
