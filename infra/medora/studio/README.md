@@ -1,6 +1,6 @@
 # Sanità360 — backend Supabase
 
-**Stato: schema applicativo e migrazioni QR/account/agenda applicati nei due progetti collegati. L'account e l'agenda hanno funzioni reali; documenti, AI, traduzione e QR completo restano non attivi. Non inserire dati sanitari reali.**
+**Stato: schema applicativo e migrazioni QR/account/agenda applicati nei due progetti collegati. Account e agenda sono implementati; workspace AI e flusso HTTP/pagina QR sono nel codice ma restano subordinati a configurazioni e gate di sicurezza. Upload documenti e OCR sono disattivati. Non inserire dati sanitari reali.**
 
 ## Database
 
@@ -83,7 +83,7 @@ Non inviare chiavi o password in chat, non inserirle nel browser e non committar
 - Inviti collaboratori, recupero password verificato e gestione completa dei ruoli sono da completare.
 - Il bucket privato esiste; l'endpoint upload resta disattivato finché non esistono scansione malware, parser isolato, retention e cancellazione verificate.
 - Le route AI sono presenti ma non costituiscono un servizio attivo finché non vengono configurate e approvate le credenziali e il runtime AI.
-- Il QR non è end-to-end: richiede un documento scansionato e una versione tradotta approvata, ma la pipeline di caricamento, scansione, traduzione e approvazione non è attiva.
+- Il codice QR dispone di endpoint autenticati per elenco dei documenti idonei, creazione, revoca, claim atomico, cookie paziente e lettura con checksum; esistono la pagina paziente e l'interfaccia professionista. La creazione resta bloccata in pratica finché non esistono documenti con scansione clean e versioni approvate.\n- La pagina paziente fallisce chiuso se l'informativa del titolare non è configurata. La verifica di presenza e lunghezza dei campi non sostituisce la revisione legale/DPO.\n- Prima del rilascio verificare redazione dei token nei log, rate limiting, test end-to-end su browser/mobile, concorrenza, revoca e retention.
 - Google Calendar e Outlook: codice OAuth e sincronizzazione manuale degli eventi implementati. Credenziali OAuth e chiave di cifratura Cloudflare devono ancora essere configurate; ogni studio deve autorizzare nuovamente i permessi di scrittura.
 - Non sono attivi webhook o sincronizzazione in background. GipoNext e AlfaDocs richiedono abilitazione e credenziali API ufficiali dei rispettivi fornitori; non vanno simulati con link o pulsanti finti.
 - La presenza dello schema non costituisce certificazione GDPR, qualifica ACN o approvazione per ASL/ospedali.
