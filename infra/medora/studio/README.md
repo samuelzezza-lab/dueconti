@@ -1,29 +1,38 @@
 # Medora Studio backend foundation
 
-**Status: implementation draft only — not deployed and not approved for real health data.**
+**Stato: implementazione draft — non distribuita e non approvata per dati sanitari reali.**
 
-This directory is intentionally separate from the legacy Samuel/Supabase setup.
+Questa cartella è separata dal vecchio progetto Samuel/Supabase.
 
-## Contents
+## Contenuto
 - `migrations/0001_medora_studio_foundation.sql`: schema iniziale per organizzazioni, ruoli, agenda, documenti privati, QR revocabili e audit append-only.
 - `migrations/0002_prevent_last_owner_removal.sql`: trigger draft per impedire la rimozione dell'ultimo proprietario attivo.
 - `migrations/0003_role_based_rls_policies.sql`: policy RLS draft per ruoli e risorse.
 - `migrations/0004_patient_qr_one_time_delivery.sql`: stato di consegna QR monouso e sessione paziente temporanea.
+- `migrations/0005_patient_qr_atomic_resolver.sql`: versioni linguistiche approvate e funzioni SQL draft per claim atomico e lettura temporanea.
+- `QR-DELIVERY-FLOW.md`: esperienza prevista e regole di sicurezza del QR.
 
-## Deliberate limits
-- No database has been provisioned or modified.
-- No credentials, storage bucket, AI provider, OAuth client or calendar connection is configured.
-- The schema stores no patient names, diagnoses, clinical notes, document text or AI prompts.
-- QR shares are not publicly resolvable until a dedicated anonymous resolver, atomic single-use claim, short-lived patient session, rate limits, expiry/revocation checks and access logging are implemented. The one-time delivery flow is specified in `QR-DELIVERY-FLOW.md`.
-- Row-level security is defense in depth. The API must authenticate users, derive tenant context from the verified identity, authorize every operation and set transaction-local database context.
-- This is not a GDPR compliance certification, DPIA, DPA or production security review.
+## Limiti attuali
+- Nessun database è stato creato o modificato.
+- Nessuna credenziale, storage, AI, OAuth o agenda esterna è configurata.
+- Lo schema non memorizza nomi paziente, diagnosi, note cliniche, testo dei documenti o prompt AI.
+- Il QR non è ancora utilizzabile pubblicamente: servono endpoint API, rate limit, cookie sicuro, logging e test di concorrenza.
+- Le policy RLS sono difesa aggiuntiva. L'API deve autenticare gli utenti, ricavare il tenant dalla sessione verificata, autorizzare ogni operazione e impostare il contesto DB per singola transazione.
+- Le migrazioni sono bozze; non applicarle a database legacy.
 
-## Next engineering gates
-1. Select and contract the EEA hosting/database/object-storage provider.
-2. Select identity provider and configure OIDC/MFA, session revocation and account recovery.
-3. Review this schema with the chosen provider and an independent security reviewer.
-4. Implement server-only database access, authorization middleware and negative cross-tenant tests.
-5. Implement encrypted private file storage, MIME/magic-byte validation, malware scanning and retention/deletion.
-6. Implement AI gateway only after provider DPA, region, retention, subprocessor and no-training terms are verified.
-7. Implement calendar OAuth adapters with least-privilege scopes and explicit user consent.
-8. Keep Medora Public isolated in separate infrastructure and contracts; do not reuse this Studio database for an ASL deployment.
+## Prerequisito per il resolver QR
+Prima della migrazione 0005, il provider deve creare:
+- `medora_app`: ruolo applicativo dedicato con `NOBYPASSRLS`.
+- `medora_qr_resolver`: ruolo tecnico `NOLOGIN BYPASSRLS`, senza membership assegnate ad altri ruoli. Deve avere solo i privilegi sulle tabelle e sulle due funzioni indicati nella migrazione.
+
+Il ruolo con `BYPASSRLS` è isolato e non deve essere usato direttamente dall'applicazione. Le sole operazioni anonime devono passare attraverso le due funzioni SQL con `search_path` fissato e parametri hash.
+
+## Prossimi gate tecnici
+1. Selezionare e contrattualizzare hosting, database e storage SEE.
+2. Configurare identity provider OIDC/MFA, revoca sessioni e recupero account.
+3. Far revisionare schema e ruoli al provider e a un revisore sicurezza indipendente.
+4. Implementare API server-only, middleware autorizzativo e test negativi cross-tenant.
+5. Implementare storage privato cifrato, scansione malware, parser isolato e retention/cancellazione.
+6. Attivare AI solo dopo verifica di DPA, regione, retention, sub-responsabili e no-training.
+7. Collegare i calendari tramite OAuth con scope minimi e consenso esplicito.
+8. Tenere Medora Public separata su infrastruttura e contratti distinti; non riutilizzare il database Studio per ASL.

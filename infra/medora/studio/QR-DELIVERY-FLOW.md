@@ -18,7 +18,7 @@
 - Non generare una traduzione al momento della scansione: il professionista deve aver già approvato le versioni linguistiche.
 - Non mettere dati personali o sanitari nel QR, nel link, nei parametri URL o nei log.
 - Conservare nel database solo l'hash del token QR e della sessione paziente, mai i token in chiaro.
-- Il primo utilizzo valido vince: claim atomico, una sola riga aggiornata. Due scansioni simultanee non devono ottenere entrambe accesso.
+- Il primo utilizzo valido vince: la migrazione 0005 definisce una funzione SQL atomica che aggiorna una sola riga e restituisce il riferimento al contenuto. Due scansioni simultanee non devono ottenere entrambe accesso.
 - Dopo il claim, il QR è revocato; il token paziente separato permette la lettura solo per un massimo di 30 minuti.
 - Cookie sessione: Secure, HttpOnly, SameSite=Strict; nessun token paziente in URL, referrer, analytics o log.
 - Pagina paziente: no-store, no-referrer, niente pixel/analytics/terze parti e contenuto minimo.
@@ -32,4 +32,4 @@ Se si cancella anche il messaggio nel momento in cui il paziente conferma la ric
 
 ## Gate prima dell'attivazione
 
-Mancano ancora resolver server-side, database dedicato, transazione atomica verificata, sessione cookie, rate limit, monitoraggio, test di concorrenza, storage privato, policy di conservazione e verifica privacy/sicurezza. La migrazione SQL è una bozza non applicata.
+Mancano ancora database dedicato, endpoint HTTP che invochino le funzioni SQL, sessione cookie, rate limit, monitoraggio, test di concorrenza sul provider, storage privato, policy di conservazione e verifica privacy/sicurezza. La funzione SQL è una bozza non applicata e richiede i ruoli tecnici dedicati. La migrazione SQL è una bozza non applicata.
