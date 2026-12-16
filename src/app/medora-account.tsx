@@ -102,12 +102,11 @@ export default function MedoraAccount({
         setSelectedStudioId(available[0].organization_id);
         onStudioSelected(available[0].organization_id);
       } else if (available.length > 1) {
-        setSelectedStudioId((current) =>
-          available.some((item) => item.organization_id === current)
-            ? current
-            : available[0].organization_id
-        );
-        onStudioSelected(available[0].organization_id);
+        setSelectedStudioId((current) => {
+          const selected = available.find((item) => item.organization_id === current) ?? available[0];
+          onStudioSelected(selected.organization_id);
+          return selected.organization_id;
+        });
       } else {
         setSelectedStudioId("");
         onStudioSelected(null);
