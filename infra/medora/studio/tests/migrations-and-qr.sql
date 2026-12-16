@@ -1,5 +1,26 @@
 -- PostgreSQL integration test for Medora Studio migrations 0001–0010.
 -- Run only against the disposable CI database after applying every migration.
+-- The API uses the Supabase service_role only after validating the user JWT.
+-- Ensure the updated function signature retained its narrow server-side grant.
+DO $service_role_grants$
+BEGIN
+  IF NOT has_function_privilege(
+    'service_role',
+    'medora.claim_patient_qr(text,text,boolean,boolean,text)',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'service_role cannot execute the current patient QR claim RPC';
+  END IF;
+  IF NOT has_function_privilege(
+    'service_role',
+    'medora.read_patient_qr_message(text)',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'service_role cannot execute the patient QR message read RPC';
+  END IF;
+END
+$service_role_grants$;
+
 INSERT INTO medora.organizations (id, display_name) VALUES
   ('11111111-1111-4111-8111-111111111111', 'Studio A'),
   ('22222222-2222-4222-8222-222222222222', 'Studio B');
