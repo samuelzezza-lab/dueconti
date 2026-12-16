@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import MedoraAiPanel, { type MedoraAiTask } from "./medora-ai-panel";
 import { medoraSupabase } from "@/lib/medora-client";
 
@@ -92,7 +92,21 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [uploadAvailable, setUploadAvailable] = useState(false);
   const [uploadStatus, setUploadStatus] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/medora/documents", { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json().catch(() => null) as { available?: boolean } | null;
+        if (active && response.ok) setUploadAvailable(payload?.available === true);
+      })
+      .catch(() => {
+        if (active) setUploadAvailable(false);
+      });
+    return () => { active = false; };
+  }, []);
   const photoInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -134,7 +148,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   }
 
   async function uploadSelectedFiles() {
-    if (!organizationId || files.length === 0 || uploading) return;
+    if (!organizationId || !uploadAvailable || files.length === 0 || uploading) return;
     setUploading(true);
     setUploadStatus("");
     setError("");
@@ -256,10 +270,11 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
               <button type="button" onClick={() => removeFile(index)} aria-label={`Rimuovi ${file.name}`} disabled={uploading}>Rimuovi</button>
             </div>)}
           </div>}
-          <button type="button" className="pro-upload-submit" onClick={uploadSelectedFiles} disabled={!organizationId || files.length === 0 || uploading}>
+          <button type="button" className="pro-upload-submit" onClick={uploadSelectedFiles} disabled={!organizationId || !uploadAvailable || files.length === 0 || uploading}>
             {uploading ? "Caricamento e scansione in corso…" : "Carica e verifica i file"}
           </button>
           {!organizationId && <p className="pro-upload-hint">Seleziona prima uno studio per caricare i documenti.</p>}
+          {organizationId && !uploadAvailable && <p className="pro-upload-hint" role="status">Caricamento non ancora attivo: lo studio deve collegare il servizio antivirus privato e completare le verifiche di sicurezza.</p>}
           {uploadStatus && <p className="pro-upload-success" role="status">{uploadStatus}</p>}
         </div>
 
