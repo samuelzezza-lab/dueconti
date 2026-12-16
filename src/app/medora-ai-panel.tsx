@@ -1,0 +1,148 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { medoraSupabase } from "@/lib/medora-client";
+
+export type MedoraAiTask =
+  | "administrative_document_extraction"
+  | "administrative_document_summary"
+  | "administrative_document_comparison"
+  | "administrative_document_draft"
+  | "practice_completeness_check"
+  | "patient_communication_translation";
+
+export default function MedoraAiPanel({
+  organizationId,
+  task,
+  targetLanguage,
+  title = "Elabora il testo con l'assistente",
+}: {
+  organizationId: string | null;
+  task: MedoraAiTask;
+  targetLanguage?: string;
+  title?: string;
+}) {
+  const [text, setText] = useState("");
+  const [sessionToken, setSessionToken] = useState("");
+  const [loadingSession, setLoadingSession] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    medoraSupabase.auth.getSession().then(({ data }) => {
+      if (active) {
+        setSessionToken(data.session?.access_token ?? "");
+        setLoadingSession(false);
+      }
+    }).catch(() => {
+      if (active) {
+        setError("Non riesco a verificare l'accesso. Accedi di nuovo e riprova.");
+        setLoadingSession(false);
+      }
+    });
+    const { data: listener } = medoraSupabase.auth.onAuthStateChange((_event, session) => {
+      setSessionToken(session?.access_token ?? "");
+    });
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  async function submit() {
+    setError("");
+    setResult("");
+    if (!organizationId) {
+      setError("Prima accedi e seleziona lo studio dall'Area personale.");
+      return;
+    }
+    if (!sessionToken) {
+      setError("Per usare questo strumento devi accedere al tuo account.");
+      return;
+    }
+    const content = text.trim();
+    if (!content) {
+      setError("Inserisci il testo da elaborare.");
+      return;
+    }
+    if (content.length > 30_000) {
+      setError("Il testo supera il limite di 30.000 caratteri.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const response = await fetch("/api/medora/ai", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${sessionToken}`,
+        },
+        body: JSON.stringify({
+          task,
+          organizationId,
+          content,
+          ...(task === "patient_communication_translation" ? { targetLanguage } : {}),
+        }),
+        cache: "no-store",
+      });
+      const payload = await response.json().catch(() => null) as { text?: string; error?: string; humanReviewRequired?: boolean } | null;
+      if (!response.ok || !payload?.text) {
+        const reason = payload?.error;
+        if (response.status === 401) throw new Error("La sessione è scaduta. Accedi di nuovo.");
+        if (response.status === 403) throw new Error("Il tuo account non ha i permessi necessari per questo studio.");
+        if (response.status === 503 && reason === "ai_not_configured") throw new Error("Il servizio AI privato dello studio non è ancora configurato. Nessun testo è stato elaborato.");
+        if (response.status === 503) throw new Error("Il servizio non è disponibile. Nessun testo è stato elaborato.");
+        throw new Error("Non è stato possibile elaborare il testo. Controlla il contenuto e riprova.");
+      }
+      setResult(payload.text);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Servizio temporaneamente non disponibile.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="medora-ai-panel" aria-labelledby="medora-ai-panel-title">
+      <div className="medora-ai-panel-heading">
+        <div>
+          <span className="eyebrow-small">ASSISTENTE SANITÀ360</span>
+          <h2 id="medora-ai-panel-title">{title}</h2>
+          <p>Puoi incollare il testo estratto da un documento. Massimo 30.000 caratteri.</p>
+        </div>
+      </div>
+      <div className="pro-privacy-notice" role="note">
+        <b>Ambiente da configurare e verificare</b>
+        <p>Il testo viene inviato solo al modello privato configurato dallo studio. Fino alla verifica dei contratti, delle misure privacy e della configurazione del servizio, usa esclusivamente contenuti fittizi e senza dati personali o sanitari reali.</p>
+      </div>
+      <label className="medora-ai-input-label" htmlFor="medora-ai-source">Testo da elaborare</label>
+      <textarea
+        id="medora-ai-source"
+        className="medora-ai-textarea"
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        maxLength={30_000}
+        rows={7}
+        placeholder="Incolla qui il testo di prova…"
+        disabled={busy}
+      />
+      <div className="medora-ai-actions">
+        <span>{text.length.toLocaleString("it-IT")} / 30.000 caratteri</span>
+        <button type="button" className="account-live-primary" onClick={submit} disabled={busy || loadingSession}>
+          {loadingSession ? "Verifica accesso…" : busy ? "Elaborazione…" : "Avvia elaborazione"}
+        </button>
+      </div>
+      {!organizationId && <p className="medora-ai-hint">Accedi e seleziona uno studio per abilitare l'elaborazione.</p>}
+      {error && <p className="pro-error" role="alert">{error}</p>}
+      {result && (
+        <div className="medora-ai-result" aria-live="polite">
+          <div className="medora-ai-result-heading"><b>Risultato da verificare</b><span>Revisione umana obbligatoria</span></div>
+          <pre>{result}</pre>
+          <button type="button" className="back-link" onClick={() => navigator.clipboard.writeText(result).catch(() => setError("Non è stato possibile copiare il risultato."))}>Copia risultato</button>
+        </div>
+      )}
+    </section>
+  );
+}
