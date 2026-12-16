@@ -116,8 +116,20 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
 
   useEffect(() => {
     let active = true;
-    fetch("/api/medora/document-extraction", { cache: "no-store" })
+    medoraSupabase.auth.getSession()
+      .then(async ({ data, error: sessionError }) => {
+        const accessToken = data.session?.access_token;
+        if (sessionError || !accessToken) return null;
+        return fetch("/api/medora/document-extraction", {
+          headers: { Authorization: `Bearer ${accessToken}` },
+          cache: "no-store",
+        });
+      })
       .then(async (response) => {
+        if (!response) {
+          if (active) setOcrAvailable(false);
+          return;
+        }
         const payload = await response.json().catch(() => null) as { available?: boolean } | null;
         if (active && response.ok) setOcrAvailable(payload?.available === true);
       })
