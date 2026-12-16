@@ -6,6 +6,7 @@ import ProfessionalTools from "./professional-tools";
 import MedoraAccount from "./medora-account";
 import MedoraAgenda from "./medora-agenda";
 import MedoraAiPanel from "./medora-ai-panel";
+import MedoraQrDelivery from "./medora-qr-delivery";
 
 type Section = "home" | "documents" | "practices" | "translate" | "agenda" | "account";
 type TranslateInputMode = "photo" | "file";
@@ -165,7 +166,8 @@ export default function HomePage() {
                 <li><b>Il codice si disattiva</b><span>Dopo il primo accesso valido non può essere riutilizzato. Il messaggio resta disponibile per massimo 30 minuti e lo studio può interrompere l’accesso prima.</span></li>
               </ol>
               <p className="qr-delivery-privacy">Il QR contiene solo un codice casuale e non mostra nome, codice fiscale o diagnosi. Prima della lettura, il flusso deve mostrare o rendere disponibile l'informativa approvata dall'ente e registrare la presa visione dichiarata. La dichiarazione non verifica l'identità. Gli eventuali consensi specifici devono essere raccolti separatamente, solo quando richiesti.</p>
-              <p className="qr-delivery-demo">La pagina paziente è predisposta. La creazione e consegna del QR saranno attivate quando saranno disponibili caricamento sicuro, scansione del documento e approvazione della versione da condividere. In questa demo non viene creato alcun QR reale.</p>
+              <p className="qr-delivery-demo">Il codice viene creato soltanto per documenti già verificati e per una versione nella lingua scelta e approvata dal professionista. Se non trovi documenti nell'elenco, la pipeline documentale non è ancora pronta: il QR resta correttamente bloccato.</p>
+              <MedoraQrDelivery organizationId={activeOrganizationId} />
             </section>
           </div>
         </div>}
