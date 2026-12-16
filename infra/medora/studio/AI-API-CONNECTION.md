@@ -1,25 +1,25 @@
-# Collegamento backend Medora AI
+# Collegamento backend Sanità360 AI
 
-La Route Handler `POST /api/medora/ai` è il punto di accesso server-side al gateway privato. Verifica il token Supabase con Auth, legge i ruoli dal solo schema `medora`, risolve il tenant dal database e applica i permessi prima di invocare il runtime privato.
+La Route Handler POST /api/medora/ai è il punto di accesso server-side al gateway privato. Verifica il token Supabase con Auth, legge i ruoli dallo schema medora, risolve lo studio dal database e applica i permessi prima di invocare il runtime privato.
 
-## Variabili server-side obbligatorie
+## Database
 
-- `MEDORA_SUPABASE_URL`: URL del progetto Supabase dedicato esclusivamente a Medora.
-- `MEDORA_SUPABASE_ANON_KEY`: chiave publishable/anon del medesimo progetto.
-- `MEDORA_SUPABASE_SERVICE_ROLE_KEY`: chiave privilegiata, solo secret del server, mai esporla al browser.
-- `MEDORA_AI_MODE=private`
-- `MEDORA_AI_BASE_URL`: endpoint privato raggiungibile dal server Next.js.
-- `MEDORA_AI_ALLOWED_HOSTS`: hostname esatto dell'endpoint.
-- `MEDORA_AI_MODEL`
-- `MEDORA_AI_API_KEY`
-- `MEDORA_AI_TIMEOUT_MS=25000`
+Due progetti Supabase distinti sono stati predisposti: eivmktaoxyynjhhwmeri e cetoufgylarhsvjbmbxb. Lo schema applicativo si chiama medora per compatibilità con il codice attuale. Le due basi devono restare separate e non devono condividere credenziali o dati.
 
-Il progetto Supabase deve essere nuovo e dedicato a Medora. Non usare il progetto storico di Samuel o SMLQUIZ. Prima di attivare il route occorre applicare le migration in `infra/medora/studio/migrations`, esporre lo schema `medora` in modo controllato e verificare grants, RLS e ruolo applicativo. La service-role key viene usata esclusivamente per leggere le membership dopo la verifica della sessione; non deve mai essere inviata al client.
+## Variabili server-side
 
-## Richiesta
+- MEDORA_SUPABASE_URL
+- MEDORA_SUPABASE_ANON_KEY
+- MEDORA_SUPABASE_SERVICE_ROLE_KEY
+- MEDORA_AI_MODE=private
+- MEDORA_AI_BASE_URL
+- MEDORA_AI_ALLOWED_HOSTS
+- MEDORA_AI_MODEL
+- MEDORA_AI_API_KEY
+- MEDORA_AI_TIMEOUT_MS=25000
 
-Inviare un token di sessione valido nell'header `Authorization: Bearer <access_token>` e un JSON con `task`, `organizationId`, `content` e, per la traduzione, `targetLanguage`. Il gateway accetta solo le attività amministrative definite nella policy. Ogni risposta richiede revisione umana.
+Le chiavi vanno configurate solo come secrets server-side. La service-role key non deve mai essere inviata al browser.
 
 ## Stato
 
-Route Handler implementato, non ancora attivabile finché non sono configurati un progetto Medora dedicato, le migration e il runtime privato. Nessun dato sanitario reale.
+Il database è predisposto, ma il gateway AI non è attivo finché non vengono configurati il runtime privato, il modello, le credenziali e i test di sicurezza. Ogni risposta AI richiede revisione umana. Nessun dato sanitario reale.
