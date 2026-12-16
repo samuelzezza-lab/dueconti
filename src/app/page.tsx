@@ -35,6 +35,13 @@ export default function HomePage() {
   const practiceRef = useRef<HTMLInputElement>(null);
   const activeTool = tools.find((tool) => tool.id === section);
 
+  function navigateSection(next: Section) {
+    setSection(next);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }
+
   function chooseTranslateFile(file: File | undefined) {
     setTranslateFileError("");
     if (!file) return;
@@ -62,17 +69,17 @@ export default function HomePage() {
   return (
     <main className="medora-app">
       <aside className="medora-sidebar">
-        <button className="medora-brand" onClick={() => setSection("home")} aria-label="Vai alla pagina iniziale">
+        <button className="medora-brand" onClick={() => navigateSection("home")} aria-label="Vai alla pagina iniziale">
           <span className="medora-logo">+</span><span className="medora-brand-name">medora</span>
         </button>
         <div className="sidebar-label">MENU</div>
         <nav className="medora-nav" aria-label="Menu principale">
-          <button className={section === "home" ? "selected" : ""} onClick={() => setSection("home")}><span>⌂</span> Inizio</button>
+          <button className={section === "home" ? "selected" : ""} onClick={() => navigateSection("home")}><span>⌂</span> Inizio</button>
           <div className="nav-separator">STRUMENTI</div>
-          {tools.map((tool) => <button key={tool.id} className={section === tool.id ? "selected" : ""} onClick={() => setSection(tool.id)}><span>{tool.icon}</span>{tool.title}</button>)}
+          {tools.map((tool) => <button key={tool.id} className={section === tool.id ? "selected" : ""} onClick={() => navigateSection(tool.id)}><span>{tool.icon}</span>{tool.title}</button>)}
           <div className="nav-separator">IL TUO STUDIO</div>
-          <button className={section === "agenda" ? "selected" : ""} onClick={() => setSection("agenda")}><span>▦</span> La mia agenda</button>
-          <button className={section === "account" ? "selected" : ""} onClick={() => setSection("account")}><span>○</span> Area personale</button>
+          <button className={section === "agenda" ? "selected" : ""} onClick={() => navigateSection("agenda")}><span>▦</span> La mia agenda</button>
+          <button className={section === "account" ? "selected" : ""} onClick={() => navigateSection("account")}><span>○</span> Area personale</button>
         </nav>
         <div className="sidebar-bottom"><div className="sidebar-help-icon">?</div><p>Non sei pratico con il computer? Medora è pensato per essere semplice, passo dopo passo.</p></div>
       </aside>
@@ -80,28 +87,28 @@ export default function HomePage() {
       <section className="medora-main">
         <header className="medora-header">
           <div className="header-breadcrumb"><span>Medora</span>{activeTool && <><i>/</i><b>{activeTool.title}</b></>}{section === "agenda" && <><i>/</i><b>La mia agenda</b></>}{section === "account" && <><i>/</i><b>Area personale</b></>}</div>
-          <div className="header-status"><span className="status-dot" /> Spazio dello studio</div>
+          <div className="header-status"><span className="status-dot" /> Anteprima di Medora</div>
         </header>
 
         {section === "home" && <div className="medora-content home-content">
           <div className="hero-copy">
             <div className="eyebrow"><span /> BENVENUTO IN MEDORA</div>
-            <h1>Cosa vuoi fare oggi?</h1>
-            <p>Scegli un’attività. Medora ti guiderà passo dopo passo, con indicazioni semplici e chiare.</p>
+            <h1>Il lavoro dello studio, più semplice.</h1>
+            <p>Tre strumenti per lavorare con documenti, pratiche e comunicazioni. Scegli da dove iniziare.</p>
           </div>
-          <div className="tools-heading"><div><h2>Scegli un’attività</h2></div></div>
-          <div className="medora-tools">{tools.map((tool) => <button className="medora-tool-card" key={tool.id} onClick={() => setSection(tool.id)}><div className="tool-card-top"><span className={"tool-symbol symbol-" + tool.color}>{tool.icon}</span><span className="tool-arrow">↗</span></div><div className="tool-card-copy"><h3>{tool.title}</h3><p>{tool.description}</p></div><span className="tool-open">Apri <b>→</b></span></button>)}</div>
+          <div className="tools-heading"><div><h2>Di cosa hai bisogno?</h2><p className="home-section-hint">Apri uno strumento: ti spiegheremo cosa fare, un passaggio alla volta.</p></div></div>
+          <div className="medora-tools">{tools.map((tool) => <button className="medora-tool-card" key={tool.id} onClick={() => navigateSection(tool.id)}><div className="tool-card-top"><span className={"tool-symbol symbol-" + tool.color}>{tool.icon}</span><span className="tool-arrow">↗</span></div><div className="tool-card-copy"><h3>{tool.title}</h3><p>{tool.description}</p></div><span className="tool-open">Apri <b>→</b></span></button>)}</div>
           <div className="home-bottom-grid">
-            <button className="home-shortcut" onClick={() => setSection("agenda")}><span className="shortcut-icon">▦</span><span><b>Apri la tua agenda</b><small>Gestisci gli appuntamenti dello studio.</small></span><strong>→</strong></button>
-            <button className="home-shortcut" onClick={() => setSection("account")}><span className="shortcut-icon account-shortcut">○</span><span><b>La tua area personale</b><small>Il tuo profilo e le impostazioni dello studio.</small></span><strong>→</strong></button>
+            <button className="home-shortcut" onClick={() => navigateSection("agenda")}><span className="shortcut-icon">▦</span><span><b>Apri la tua agenda</b><small>Consulta e organizza gli appuntamenti in un unico calendario.</small></span><strong>→</strong></button>
+            <button className="home-shortcut" onClick={() => navigateSection("account")}><span className="shortcut-icon account-shortcut">○</span><span><b>La tua area personale</b><small>Gestisci profilo, collaboratori e collegamenti.</small></span><strong>→</strong></button>
           </div>
-          <div className="medora-note"><span>i</span><p><b>Prima di iniziare</b><br />Questa è una versione di presentazione. Non inserire nomi, documenti o informazioni sanitarie reali.</p></div>
+          <div className="medora-note"><span>i</span><p><b>Versione di presentazione</b><br />Puoi esplorare le schermate, ma le funzioni AI, gli account e i collegamenti non sono ancora attivi. Non inserire dati reali di pazienti.</p></div>
         </div>}
 
         {(section === "documents" || section === "practices") && <ProfessionalTools mode={section} />}
 
         {section === "translate" && <div className="medora-content tool-content">
-          <button className="back-link" onClick={() => setSection("home")}>← Torna all'inizio</button>
+          <button className="back-link" onClick={() => navigateSection("home")}>← Torna all'inizio</button>
           <div className="tool-intro"><span className="eyebrow-small">STRUMENTO 3 DI 3</span><h1>Traduttore sanitario</h1><p>Prepara un testo che il paziente possa capire nella propria lingua.</p></div>
           <div className="work-panel translate-panel">
             <div className="panel-title"><div><h2>1. Come vuoi caricare il contenuto?</h2><p>Scegli una sola opzione: una foto del documento oppure un file dal computer.</p></div><span className="panel-icon">文</span></div>
@@ -152,12 +159,12 @@ export default function HomePage() {
         {section === "agenda" && <AgendaDemo />}
 
         {section === "account" && <div className="medora-content tool-content">
-          <button className="back-link" onClick={() => setSection("home")}>← Torna all'inizio</button>
+          <button className="back-link" onClick={() => navigateSection("home")}>← Torna all'inizio</button>
           <div className="tool-intro"><span className="eyebrow-small">IL TUO STUDIO</span><h1>Area personale</h1><p>Un unico posto per il tuo profilo, lo studio e i collegamenti.</p></div>
-          <div className="account-grid">
-            <div className="account-card"><span className="account-card-icon">○</span><h2>Il tuo profilo</h2><p>Nome, email e preferenze personali.</p><span className="account-status">Da configurare</span></div>
-            <div className="account-card"><span className="account-card-icon">⌂</span><h2>Il tuo studio</h2><p>Informazioni dello studio e persone autorizzate.</p><span className="account-status">Da configurare</span></div>
-            <div className="account-card"><span className="account-card-icon">▦</span><h2>Agenda e collegamenti</h2><p>Gestisci i calendari che scegli di collegare.</p><button className="account-link" onClick={()=>setSection("agenda")}>Vai alle agende →</button></div>
+          <div className="account-intro-note"><b>Il tuo spazio di lavoro</b><p>Qui saranno raccolti i dati del tuo account, le persone autorizzate e le impostazioni. La registrazione non è ancora attiva in questa anteprima.</p></div><div className="account-grid">
+            <div className="account-card"><span className="account-card-icon">○</span><h2>Il tuo profilo</h2><p>Nome, email e preferenze personali.</p><span className="account-status">Non ancora attivo</span></div>
+            <div className="account-card"><span className="account-card-icon">⌂</span><h2>Il tuo studio</h2><p>Informazioni dello studio e persone autorizzate.</p><span className="account-status">Non ancora attivo</span></div>
+            <div className="account-card"><span className="account-card-icon">▦</span><h2>Agenda e collegamenti</h2><p>Gestisci i calendari che scegli di collegare.</p><button className="account-link" onClick={()=>navigateSection("agenda")}>Vai alle agende →</button></div>
             <div className="account-card"><span className="account-card-icon">♧</span><h2>Privacy e sicurezza</h2><p>Requisiti, protezione dei dati e documentazione.</p><a className="account-link" href="/privacy">Apri centro privacy →</a></div>
           </div>
           <div className="account-preview-note"><b>Area personale in preparazione</b><p>Questa schermata mostra come sarà organizzato il tuo spazio. La creazione dell'account e il salvataggio dei dati personali non sono ancora attivi. Per questa prova non usare dati reali di pazienti.</p></div>
