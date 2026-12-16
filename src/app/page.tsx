@@ -10,14 +10,8 @@ type Section = "home" | "documents" | "practices" | "translate" | "agenda" | "ac
 type TranslateInputMode = "photo" | "file";
 const tools = [
   { id: "documents" as const, title: "Documenti AI", description: "Carica un documento e scegli cosa vuoi fare.", icon: "▤", color: "blue" },
-  { id: "practices" as const, title: "Controllo pratiche", description: "Controlla i documenti con una lista semplice.", icon: "✓", color: "green" },
-  { id: "translate" as const, title: "Traduttore sanitario", description: "Prepara un testo nella lingua del paziente.", icon: "文", color: "purple" },
-];
-const agendaOptions = [
-  { id: "google", name: "Google Calendar", detail: "Collega il calendario Google", icon: "G" },
-  { id: "outlook", name: "Microsoft Outlook", detail: "Collega il calendario Microsoft", icon: "O" },
-  { id: "giponext", name: "GipoNext", detail: "Collega l’agenda GipoNext", icon: "G" },
-  { id: "alfadocs", name: "AlfaDocs", detail: "Collega l’agenda AlfaDocs", icon: "A" },
+  { id: "practices" as const, title: "Controllo pratiche", description: "Controlla i documenti con una lista semplice.", icon: "✓", color: "blue" },
+  { id: "translate" as const, title: "Traduttore sanitario", description: "Prepara un testo nella lingua del paziente.", icon: "文", color: "blue" },
 ];
 
 export default function HomePage() {
@@ -31,7 +25,6 @@ export default function HomePage() {
   const translatePhotoRef = useRef<HTMLInputElement>(null);
   const [language, setLanguage] = useState("Inglese");
   const [simple, setSimple] = useState(false);
-  const [agendaChoice, setAgendaChoice] = useState("");
   const [activeOrganizationId, setActiveOrganizationId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const practiceRef = useRef<HTMLInputElement>(null);
