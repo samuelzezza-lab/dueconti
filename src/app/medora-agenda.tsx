@@ -72,6 +72,7 @@ export default function MedoraAgenda({
   const [view, setView] = useState<View>("week");
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [appointmentType, setAppointmentType] = useState<Appointment["appointment_type"]>("Visita");
+  const [editingAppointmentId, setEditingAppointmentId] = useState<string | null>(null);
   const [date, setDate] = useState(today);
   const [time, setTime] = useState("09:00");
   const [duration, setDuration] = useState("30");
@@ -150,22 +151,56 @@ export default function MedoraAgenda({
     setNotice("");
     const starts = new Date(date + "T" + time + ":00");
     const ends = new Date(starts.getTime() + Number(duration) * 60_000);
-    const { error: createError } = await medoraSupabase.schema("medora").rpc("create_my_appointment", {
-      p_organization_id: activeOrganizationId,
-      p_appointment_type: appointmentType,
-      p_starts_at: starts.toISOString(),
-      p_ends_at: ends.toISOString(),
-      p_assigned_to: null,
-    });
-    if (createError) {
-      setError(friendlyError(createError.message));
+    const operation = editingAppointmentId
+      ? await medoraSupabase.schema("medora").rpc("update_my_appointment", {
+          p_organization_id: activeOrganizationId,
+          p_appointment_id: editingAppointmentId,
+          p_appointment_type: appointmentType,
+          p_starts_at: starts.toISOString(),
+          p_ends_at: ends.toISOString(),
+          p_assigned_to: null,
+        })
+      : await medoraSupabase.schema("medora").rpc("create_my_appointment", {
+          p_organization_id: activeOrganizationId,
+          p_appointment_type: appointmentType,
+          p_starts_at: starts.toISOString(),
+          p_ends_at: ends.toISOString(),
+          p_assigned_to: null,
+        });
+    if (operation.error) {
+      setError(friendlyError(operation.error.message));
     } else {
       setSelectedDate(date);
       setView("day");
-      setNotice("Appuntamento salvato nell'agenda dello studio.");
+      setEditingAppointmentId(null);
+      setNotice(editingAppointmentId ? "Modifiche salvate." : "Appuntamento salvato nell'agenda dello studio.");
       await loadAppointments();
     }
     setBusy(false);
+  }
+
+  function editAppointment(item: Appointment) {
+    const starts = new Date(item.starts_at);
+    const ends = new Date(item.ends_at);
+    setEditingAppointmentId(item.id);
+    setAppointmentType(item.appointment_type);
+    setDate(localDate(starts));
+    setTime(String(starts.getHours()).padStart(2, "0") + ":" + String(starts.getMinutes()).padStart(2, "0"));
+    setDuration(String(Math.round((ends.getTime() - starts.getTime()) / 60_000)));
+    setSelectedDate(localDate(starts));
+    setView("day");
+    setError("");
+    setNotice("Stai modificando l'appuntamento selezionato.");
+  }
+
+  function stopEditing() {
+    setEditingAppointmentId(null);
+    setDate(today);
+    setTime("09:00");
+    setDuration("30");
+    setAppointmentType("Visita");
+    setNotice("");
+    setError("");
   }
 
   async function cancelAppointment(id: string) {
@@ -249,8 +284,8 @@ export default function MedoraAgenda({
           <section className="agenda-demo-layout agenda-live-layout" aria-label="Agenda dello studio">
             <form className="agenda-create-card" onSubmit={addAppointment}>
               <div className="agenda-demo-card-heading">
-                <span className="agenda-demo-icon">＋</span>
-                <div><h2>Nuovo appuntamento</h2><p>Si salva subito nel calendario dello studio.</p></div>
+                <span className="agenda-demo-icon">{editingAppointmentId ? "✎" : "＋"}</span>
+                <div><h2>{editingAppointmentId ? "Modifica appuntamento" : "Nuovo appuntamento"}</h2><p>{editingAppointmentId ? "Aggiorna giorno, ora, tipo o durata." : "Si salva subito nel calendario dello studio."}</p></div>
               </div>
               <label className="agenda-field">Tipo di appuntamento
                 <select value={appointmentType} onChange={(event) => setAppointmentType(event.target.value as Appointment["appointment_type"])}>
@@ -268,7 +303,8 @@ export default function MedoraAgenda({
               </label>
               {error && <p className="agenda-demo-error" role="alert">{error}</p>}
               {notice && <p className="account-live-success" role="status">{notice}</p>}
-              <button className="agenda-add-button" type="submit" disabled={busy}>{busy ? "Salvataggio…" : "Salva appuntamento"} <span>→</span></button>
+              <button className="agenda-add-button" type="submit" disabled={busy}>{busy ? "Salvataggio…" : editingAppointmentId ? "Salva modifiche" : "Salva appuntamento"} <span>→</span></button>
+              {editingAppointmentId && <button type="button" className="agenda-cancel-edit" onClick={stopEditing} disabled={busy}>Annulla modifica</button>}
             </form>
 
             <div className="agenda-calendar-card">
@@ -304,7 +340,7 @@ export default function MedoraAgenda({
                     <article className={"agenda-demo-appointment " + (item.status === "cancelled" ? "is-cancelled" : "")} key={item.id}>
                       <div className="agenda-appointment-time"><b>{readableTime(item.starts_at)}</b><small>{Math.round((new Date(item.ends_at).getTime() - new Date(item.starts_at).getTime()) / 60_000)} min</small></div>
                       <div className="agenda-appointment-details"><b>{item.appointment_type}</b><small>{readableDate(localDate(new Date(item.starts_at)), { weekday: "short", day: "numeric", month: "short" })} · {readableStatus(item.status)}</small></div>
-                      {item.status !== "cancelled" && item.status !== "completed" && <button type="button" disabled={busy} onClick={() => void cancelAppointment(item.id)}>Annulla</button>}
+                      {item.status !== "cancelled" && item.status !== "completed" && new Date(item.starts_at).getTime() > Date.now() && <div className="agenda-appointment-actions"><button type="button" className="agenda-edit-button" disabled={busy} onClick={() => editAppointment(item)}>Modifica</button><button type="button" className="agenda-cancel-appointment" disabled={busy} onClick={() => void cancelAppointment(item.id)}>Annulla</button></div>}
                     </article>
                   ))
                 }
