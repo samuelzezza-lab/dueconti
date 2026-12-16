@@ -14,6 +14,7 @@ Questa cartella è separata dal vecchio progetto Samuel/Supabase.
 - `migrations/0007_medora_app_least_privilege_grants.sql`: grants SQL minimi per il ruolo applicativo senza bypass RLS.
 - `tests/migrations-and-qr.sql`: test PostgreSQL per isolamento tenant, protezione ultimo proprietario, QR monouso e revoca sessione.
 - `QR-DELIVERY-FLOW.md`: esperienza prevista e regole di sicurezza del QR.
+- `SUPABASE-PROVISIONING.md`: procedura per creare il progetto Medora Studio separato, applicare le migrazioni e configurare il bucket privato.
 
 ## Limiti attuali
 - Nessun database è stato creato o modificato.
