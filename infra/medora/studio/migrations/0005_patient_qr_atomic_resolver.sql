@@ -29,6 +29,39 @@ CREATE TABLE medora.patient_message_versions (
 CREATE INDEX patient_message_versions_document_idx
   ON medora.patient_message_versions(organization_id, document_id, language, version_number DESC);
 
+CREATE OR REPLACE FUNCTION medora.validate_patient_message_version()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, medora
+AS $
+DECLARE
+  source_scan_status text;
+BEGIN
+  SELECT document.scan_status
+    INTO source_scan_status
+    FROM medora.documents AS document
+    WHERE document.organization_id = NEW.organization_id
+      AND document.id = NEW.document_id;
+
+  IF source_scan_status IS DISTINCT FROM 'clean' THEN
+    RAISE EXCEPTION 'Il documento deve superare la scansione prima della condivisione al paziente.';
+  END IF;
+  IF NEW.approved_by IS DISTINCT FROM nullif(current_setting('medora.user_subject', true), '') THEN
+    RAISE EXCEPTION 'Il professionista approvatore deve corrispondere alla sessione verificata.';
+  END IF;
+  IF NEW.approved_at > clock_timestamp() THEN
+    RAISE EXCEPTION 'La data di approvazione non può essere futura.';
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+REVOKE ALL ON FUNCTION medora.validate_patient_message_version() FROM PUBLIC;
+
+CREATE TRIGGER patient_message_versions_require_clean_document
+  BEFORE INSERT ON medora.patient_message_versions
+  FOR EACH ROW EXECUTE FUNCTION medora.validate_patient_message_version();
+
 ALTER TABLE medora.qr_shares
   ADD COLUMN patient_message_version_id uuid,
   ADD CONSTRAINT qr_shares_patient_message_version_fk

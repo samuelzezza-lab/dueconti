@@ -7,11 +7,17 @@ CREATE POLICY appointments_member_select ON medora.appointments
   FOR SELECT USING (medora.is_org_member(organization_id));
 CREATE POLICY appointments_writer_insert ON medora.appointments
   FOR INSERT
-  WITH CHECK (medora.has_org_role(organization_id, ARRAY['owner','admin','professional','assistant']));
+  WITH CHECK (
+    created_by = nullif(current_setting('medora.user_subject', true), '')
+    AND medora.has_org_role(organization_id, ARRAY['owner','admin','professional','assistant'])
+  );
 CREATE POLICY appointments_writer_update ON medora.appointments
   FOR UPDATE
   USING (medora.has_org_role(organization_id, ARRAY['owner','admin','professional','assistant']))
-  WITH CHECK (medora.has_org_role(organization_id, ARRAY['owner','admin','professional','assistant']));
+  WITH CHECK (
+    uploaded_by = nullif(current_setting('medora.user_subject', true), '')
+    AND medora.has_org_role(organization_id, ARRAY['owner','admin','professional','assistant'])
+  );
 CREATE POLICY appointments_writer_delete ON medora.appointments
   FOR DELETE
   USING (medora.has_org_role(organization_id, ARRAY['owner','admin','professional','assistant']));
@@ -25,7 +31,10 @@ CREATE POLICY documents_uploader_insert ON medora.documents
 CREATE POLICY documents_editor_update ON medora.documents
   FOR UPDATE
   USING (medora.has_org_role(organization_id, ARRAY['owner','admin','professional']))
-  WITH CHECK (medora.has_org_role(organization_id, ARRAY['owner','admin','professional']));
+  WITH CHECK (
+    created_by = nullif(current_setting('medora.user_subject', true), '')
+    AND medora.has_org_role(organization_id, ARRAY['owner','admin','professional'])
+  );
 CREATE POLICY documents_editor_delete ON medora.documents
   FOR DELETE
   USING (medora.has_org_role(organization_id, ARRAY['owner','admin','professional']));

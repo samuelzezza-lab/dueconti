@@ -38,7 +38,7 @@ GRANT SELECT ON medora.organizations TO medora_app;
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON medora.memberships TO medora_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON medora.appointments TO medora_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON medora.documents TO medora_app;
+GRANT SELECT, INSERT, DELETE ON medora.documents TO medora_app;
 
 -- QR claim and message reads are SECURITY DEFINER functions. The application
 -- can create/delete a share and revoke a patient session, but cannot rewrite

@@ -78,7 +78,9 @@ AS $$
     AND share.patient_session_expires_at > transaction_timestamp();
 $$;
 
+GRANT CREATE ON SCHEMA medora TO medora_qr_resolver;
 ALTER FUNCTION medora.read_patient_qr_message(text) OWNER TO medora_qr_resolver;
+REVOKE CREATE ON SCHEMA medora FROM medora_qr_resolver;
 REVOKE ALL ON FUNCTION medora.read_patient_qr_message(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION medora.read_patient_qr_message(text) TO medora_app;
 
