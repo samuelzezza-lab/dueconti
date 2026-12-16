@@ -1,0 +1,86 @@
+import { createHash } from "node:crypto";
+import { z } from "zod";
+
+export type ScannerEnvironment = Record<string, string | undefined>;
+export type ScannerResult =
+  | { ok: true; engine: "clamav"; engineVersion: string; signatureUpdatedAt: string; sha256: string }
+  | { ok: false; reason: "not_configured" | "invalid_configuration" | "unavailable" | "infected" | "invalid_response" };
+
+const responseSchema = z.object({
+  status: z.enum(["clean", "infected", "error"]),
+  engine: z.literal("clamav"),
+  engineVersion: z.string().min(1).max(100),
+  signatureUpdatedAt: z.string().datetime(),
+  sha256: z.string().regex(/^[a-f0-9]{64}$/),
+}).strict();
+
+function scannerEndpoint(env: ScannerEnvironment): { url: string; token: string } | null {
+  const rawUrl = env.MEDORA_AV_SCANNER_URL?.trim();
+  const token = env.MEDORA_AV_SCANNER_TOKEN;
+  const hosts = (env.MEDORA_AV_SCANNER_ALLOWED_HOSTS ?? "")
+    .split(",").map((host) => host.trim().toLowerCase()).filter(Boolean);
+  if (!rawUrl || !token || token.length < 32 || hosts.length === 0) return null;
+  let url: URL;
+  try { url = new URL(rawUrl); } catch { return null; }
+  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash ||
+      !hosts.includes(url.hostname.toLowerCase())) return null;
+  return { url: url.toString(), token };
+}
+
+/** A file is accepted only after a private, TLS-protected ClamAV service returns a matching clean verdict. */
+export async function scanMedoraDocument(
+  bytes: Uint8Array,
+  mediaType: string,
+  expectedSha256: string,
+  env: ScannerEnvironment,
+  fetcher: typeof fetch = fetch,
+): Promise<ScannerResult> {
+  const endpoint = scannerEndpoint(env);
+  if (!endpoint) return { ok: false, reason: env.MEDORA_AV_SCANNER_URL || env.MEDORA_AV_SCANNER_TOKEN ? "invalid_configuration" : "not_configured" };
+  if (bytes.byteLength < 1 || bytes.byteLength > 15 * 1024 * 1024 ||
+      !/^[a-f0-9]{64}$/.test(expectedSha256) ||
+      createHash("sha256").update(bytes).digest("hex") !== expectedSha256) {
+    return { ok: false, reason: "invalid_response" };
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 45_000);
+  try {
+    const response = await fetcher(endpoint.url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${endpoint.token}`,
+        "Content-Type": "application/octet-stream",
+        "X-Content-SHA256": expectedSha256,
+        "X-Detected-Media-Type": mediaType,
+      },
+      body: bytes,
+      cache: "no-store",
+      redirect: "error",
+      signal: controller.signal,
+    });
+    if (!response.ok) return { ok: false, reason: "unavailable" };
+    const raw = await response.text();
+    if (raw.length > 4096) return { ok: false, reason: "invalid_response" };
+    let parsed: unknown;
+    try { parsed = JSON.parse(raw); } catch { return { ok: false, reason: "invalid_response" }; }
+    const result = responseSchema.safeParse(parsed);
+    if (!result.success || result.data.sha256 !== expectedSha256) return { ok: false, reason: "invalid_response" };
+    if (result.data.status === "infected") return { ok: false, reason: "infected" };
+    if (result.data.status !== "clean") return { ok: false, reason: "unavailable" };
+    const signatureDate = Date.parse(result.data.signatureUpdatedAt);
+    if (!Number.isFinite(signatureDate) || signatureDate > Date.now() + 5 * 60_000 ||
+        Date.now() - signatureDate > 48 * 60 * 60_000) return { ok: false, reason: "unavailable" };
+    return {
+      ok: true,
+      engine: result.data.engine,
+      engineVersion: result.data.engineVersion,
+      signatureUpdatedAt: result.data.signatureUpdatedAt,
+      sha256: result.data.sha256,
+    };
+  } catch {
+    return { ok: false, reason: "unavailable" };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
