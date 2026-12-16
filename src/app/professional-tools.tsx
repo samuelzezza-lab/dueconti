@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import MedoraAiPanel, { type MedoraAiTask } from "./medora-ai-panel";
 
 type Profession = "doctor" | "physio";
 type DocumentTask = "understand" | "find" | "compare" | "draft";
@@ -82,7 +83,7 @@ function formatSize(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-export default function ProfessionalTools({ mode, onBack }: { mode: "documents" | "practices"; onBack: () => void }) {
+export default function ProfessionalTools({ mode, onBack, organizationId }: { mode: "documents" | "practices"; onBack: () => void; organizationId: string | null }) {
   const [profession, setProfession] = useState<Profession>("doctor");
   const [task, setTask] = useState<DocumentTask>("understand");
   const [practiceType, setPracticeType] = useState<PracticeType>("clinical");
@@ -238,8 +239,21 @@ export default function ProfessionalTools({ mode, onBack }: { mode: "documents" 
           </div>
         )}
 
+        <MedoraAiPanel
+          organizationId={organizationId}
+          task={isDocuments
+            ? ({
+                understand: "administrative_document_summary",
+                find: "administrative_document_extraction",
+                compare: "administrative_document_comparison",
+                draft: "administrative_document_draft",
+              } satisfies Record<DocumentTask, MedoraAiTask>)[task]
+            : "practice_completeness_check"}
+          title={isDocuments ? "Elabora il testo del documento" : "Verifica il testo della pratica"}
+        />
+
         <div className="pro-status-note">
-          <b>{isDocuments ? "Funzioni AI non ancora attive" : "Controllo automatico non ancora attivo"}</b>
+          <b>{isDocuments ? "Caricamento e lettura automatica dei file non ancora attivi" : "Controllo automatico dei file non ancora attivo"}</b>
           <p>{isDocuments
             ? `Hai selezionato: ${documentTasks.find((item) => item.id === task)?.title.toLowerCase()}. L'analisi AI, l'estrazione con riferimenti alle pagine, il confronto e la preparazione delle bozze saranno attivati solo dopo l'integrazione e la verifica dei servizi sicuri.`
             : "Questa versione permette di organizzare manualmente i controlli nel browser. Non legge i file, non rileva automaticamente firme o incongruenze e non stabilisce se una pratica sia legalmente completa."}</p>
