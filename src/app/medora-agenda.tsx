@@ -102,7 +102,7 @@ export default function MedoraAgenda({
   useEffect(() => {
     const url = new URL(window.location.href);
     const result = url.searchParams.get("calendar");
-    if (result === "connected") setNotice("Account calendario collegato. La sincronizzazione degli impegni deve ancora essere configurata.");
+    if (result === "connected") setNotice("Account calendario collegato. Premi Aggiorna per importare le fasce occupate.");
     if (result === "error") setCalendarError("Il collegamento non è riuscito. Verifica le autorizzazioni e riprova.");
     if (result) {
       url.searchParams.delete("calendar");
