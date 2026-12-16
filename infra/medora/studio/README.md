@@ -90,7 +90,8 @@ Non inviare chiavi o password in chat, non inserirle nel browser e non committar
 
 - Le tabelle Sanità360 risultano vuote; le prove SQL di agenda sono state eseguite con ROLLBACK.
 - Il flusso di registrazione deve essere verificato sul dominio definitivo, inclusi conferma email e redirect URL.
-- Inviti collaboratori, recupero password verificato e gestione completa dei ruoli sono da completare.
+- Inviti collaboratori, elenco membri, modifica ruolo e rimozione sono implementati via API server-side e interfaccia account. Il flusso email va ancora verificato su ambiente di test: richiede configurazione Auth email/SMTP e NEXT_PUBLIC_APP_URL con redirect consentito. Il trasferimento della proprietà dello studio non è ancora implementato.
+- Recupero password è implementato nel client; il flusso email e la revoca sessioni vanno ancora verificati end-to-end sul dominio definitivo.
 - L'endpoint upload richiede sia MEDORA_DOCUMENT_UPLOAD_ENABLED=true sia un servizio ClamAV HTTPS allowlistato. Se il servizio manca, non risponde, usa firme più vecchie di 48 ore, restituisce un checksum diverso o segnala un file infetto, il file non viene archiviato.
 - È presente un container ClamAV separato in infra/medora/scanner: il file entra prima nel bucket privato sanita360-document-quarantine; il servizio verifica checksum, scansiona in un file temporaneo con permessi 0600, elimina il temporaneo e limita a due le scansioni concorrenti. Solo dopo esito clean il file viene copiato nel bucket documentale privato e rimosso dalla quarantena. Nessun esito clean in caso di errore. Il container non è ancora distribuito né collegato a Cloudflare.
 - Il documento viene registrato prima come pending e passa a clean solo dopo scansione positiva e scrittura del relativo audit event. Il QR interroga esclusivamente documenti clean.
