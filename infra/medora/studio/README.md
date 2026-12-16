@@ -1,6 +1,6 @@
 # Sanità360 — backend Supabase
 
-**Stato: schema applicativo e migrazioni QR/account/agenda applicati nei due progetti collegati. Account e agenda sono implementati; workspace AI e flusso HTTP/pagina QR sono nel codice ma restano subordinati a configurazioni e gate di sicurezza. Upload documenti e OCR sono disattivati. Non inserire dati sanitari reali.**
+**Stato: account e agenda sono implementati; il flusso QR è in revisione nella PR #56. Il client di scansione ClamAV e il container antivirus isolato sono nel repository, ma il servizio non è ancora distribuito/configurato. Il caricamento resta disattivato finché non viene attivato esplicitamente. Non inserire dati sanitari reali.**
 
 ## Database
 
@@ -59,6 +59,10 @@ Le route server-side per QR, documenti e collegamenti calendario richiedono secr
 - MEDORA_SUPABASE_URL
 - MEDORA_SUPABASE_ANON_KEY
 - MEDORA_SUPABASE_SERVICE_ROLE_KEY
+- MEDORA_DOCUMENT_UPLOAD_ENABLED=true (solo dopo verifiche e autorizzazione del titolare)
+- MEDORA_AV_SCANNER_URL=https://<hostname-privato>/scan
+- MEDORA_AV_SCANNER_TOKEN (segreto casuale di almeno 32 caratteri)
+- MEDORA_AV_SCANNER_ALLOWED_HOSTS (hostname esatto del servizio)
 - MEDORA_CALENDAR_TOKEN_ENCRYPTION_KEY (32 byte casuali codificati Base64)
 - GOOGLE_CALENDAR_CLIENT_ID e GOOGLE_CALENDAR_CLIENT_SECRET
 - GOOGLE_CALENDAR_REDIRECT_URI (callback Sanità360 con query provider=google)
@@ -81,9 +85,14 @@ Non inviare chiavi o password in chat, non inserirle nel browser e non committar
 - Le tabelle Sanità360 risultano vuote; le prove SQL di agenda sono state eseguite con ROLLBACK.
 - Il flusso di registrazione deve essere verificato sul dominio definitivo, inclusi conferma email e redirect URL.
 - Inviti collaboratori, recupero password verificato e gestione completa dei ruoli sono da completare.
-- L'endpoint upload richiede sia MEDORA_DOCUMENT_UPLOAD_ENABLED=true sia un servizio ClamAV HTTPS allowlistato. Se il servizio manca, non risponde, usa firme più vecchie di 48 ore, restituisce un checksum diverso o segnala un file infetto, il file non viene archiviato.\n- È presente un container ClamAV separato in infra/medora/scanner: controllo checksum, file temporaneo con permessi 0600, scansione, cancellazione del temporaneo, massimo due scansioni concorrenti e nessun esito clean in caso di errore. Il container non è ancora distribuito né collegato a Cloudflare.\n- Il documento viene registrato prima come pending e passa a clean solo dopo scansione positiva e scrittura del relativo audit event. Il QR interroga esclusivamente documenti clean.\n- Il bucket privato esiste; retention, cancellazione verificata, parser/OCR isolato, backup e ripristino restano da completare.
+- L'endpoint upload richiede sia MEDORA_DOCUMENT_UPLOAD_ENABLED=true sia un servizio ClamAV HTTPS allowlistato. Se il servizio manca, non risponde, usa firme più vecchie di 48 ore, restituisce un checksum diverso o segnala un file infetto, il file non viene archiviato.
+- È presente un container ClamAV separato in infra/medora/scanner: controllo checksum, file temporaneo con permessi 0600, scansione, cancellazione del temporaneo, massimo due scansioni concorrenti e nessun esito clean in caso di errore. Il container non è ancora distribuito né collegato a Cloudflare.
+- Il documento viene registrato prima come pending e passa a clean solo dopo scansione positiva e scrittura del relativo audit event. Il QR interroga esclusivamente documenti clean.
+- Il bucket privato esiste; retention, cancellazione verificata, parser/OCR isolato, backup e ripristino restano da completare.
 - Le route AI sono presenti ma non costituiscono un servizio attivo finché non vengono configurate e approvate le credenziali e il runtime AI.
-- Il codice QR dispone di endpoint autenticati per elenco dei documenti idonei, creazione, revoca, claim atomico, cookie paziente e lettura con checksum; esistono la pagina paziente e l'interfaccia professionista. La creazione resta bloccata in pratica finché non esistono documenti con scansione clean e versioni approvate.\n- La pagina paziente fallisce chiuso se l'informativa del titolare non è configurata. La verifica di presenza e lunghezza dei campi non sostituisce la revisione legale/DPO.\n- Prima del rilascio verificare redazione dei token nei log, rate limiting, test end-to-end su browser/mobile, concorrenza, revoca e retention.
+- Il codice QR dispone di endpoint autenticati per elenco dei documenti idonei, creazione, revoca, claim atomico, cookie paziente e lettura con checksum; esistono la pagina paziente e l'interfaccia professionista. La creazione resta bloccata in pratica finché non esistono documenti con scansione clean e versioni approvate.
+- La pagina paziente fallisce chiuso se l'informativa del titolare non è configurata. La verifica di presenza e lunghezza dei campi non sostituisce la revisione legale/DPO.
+- Prima del rilascio verificare redazione dei token nei log, rate limiting, test end-to-end su browser/mobile, concorrenza, revoca e retention.
 - Google Calendar e Outlook: codice OAuth e sincronizzazione manuale degli eventi implementati. Credenziali OAuth e chiave di cifratura Cloudflare devono ancora essere configurate; ogni studio deve autorizzare nuovamente i permessi di scrittura.
 - Non sono attivi webhook o sincronizzazione in background. GipoNext e AlfaDocs richiedono abilitazione e credenziali API ufficiali dei rispettivi fornitori; non vanno simulati con link o pulsanti finti.
 - La presenza dello schema non costituisce certificazione GDPR, qualifica ACN o approvazione per ASL/ospedali.
