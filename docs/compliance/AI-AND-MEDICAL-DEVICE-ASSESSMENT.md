@@ -39,7 +39,7 @@ Calendario da ricontrollare: il Regolamento (UE) 2024/1689, nel testo consolidat
 
 ## 4-bis. Restrizioni del provider AI da verificare
 
-Le condizioni aggiuntive Gemini API (efficaci 23 marzo 2026) richiedono Paid Services per API Client rivolti a utenti EEA/UK/CH e vietano l'uso dei servizi nella pratica clinica, per fornire consigli medici o in modalità soggette ad approvazione di un'autorità regolatoria dei dispositivi medici. Le condizioni Google Cloud per i servizi generativi prevedono restrizioni analoghe. La classificazione di Sanità360 e la destinazione d'uso di ciascun modulo devono quindi essere valutate prima di scegliere Google come provider. Non attivare Gemini per traduzione di comunicazioni cliniche o analisi di documenti paziente senza un parere scritto sulla compatibilità con i termini del servizio.
+Le condizioni aggiuntive Gemini API (efficaci 23 marzo 2026) richiedono Paid Services per API Client rivolti a utenti EEA/UK/CH e vietano l'uso dei servizi nella pratica clinica, per fornire consigli medici o in modalità soggette ad approvazione di un'autorità regolatoria dei dispositivi medici. Le Service Specific Terms di Google Cloud chiariscono che attività amministrative non cliniche, come scheduling e altre attività amministrative, non sono ristrette, mentre gli usi clinici restano vietati. La classificazione di Sanità360 e la destinazione d'uso di ciascun modulo devono quindi essere valutate prima di scegliere Google come provider. Non attivare Gemini per traduzione di comunicazioni cliniche o analisi di documenti paziente senza un parere scritto sulla compatibilità con i termini del servizio.
 
 Fonte: https://ai.google.dev/gemini-api/terms — https://cloud.google.com/terms/service-terms/
 
