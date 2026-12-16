@@ -54,3 +54,10 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h 127.0.0.1 -U postgres -d medora_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/migrations-and-qr.sql
+      - name: Verify concurrent QR claims are atomic
+        env:
+          PGPASSWORD: postgres
+          PGHOST: 127.0.0.1
+          PGUSER: postgres
+          PGDATABASE: medora_test
+        run: bash infra/medora/studio/tests/concurrent-qr-claims.sh

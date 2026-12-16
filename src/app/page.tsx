@@ -140,7 +140,7 @@ export default function HomePage() {
               <ol className="qr-delivery-steps">
                 <li><b>Inquadra il codice</b><span>Il paziente usa la normale fotocamera del telefono.</span></li>
                 <li><b>Sceglie la sua lingua</b><span>Tocca la lingua e poi <strong>Apri il messaggio</strong>.</span></li>
-                <li><b>Il codice si disattiva</b><span>Dopo il primo accesso valido non può essere riutilizzato. Il messaggio resta disponibile per massimo 30 minuti e lo studio può interrompere l'accesso prima.</span></li>
+                <li><b>Il codice sparisce da solo</b><span>Quando il paziente sceglie la lingua e tocca “Apri il messaggio”, Medora disattiva il QR e lo rimuove automaticamente dallo schermo dello studio. Il messaggio resta disponibile per massimo 30 minuti; lo studio può interrompere l'accesso prima.</span></li>
               </ol>
               <p className="qr-delivery-privacy">Il QR contiene solo un codice casuale: non mostra nome, codice fiscale o diagnosi del paziente.</p>
               <p className="qr-delivery-demo">La generazione del QR e la pagina paziente saranno attivate dopo il collegamento del backend sicuro. In questa demo non viene creato alcun QR reale.</p>
