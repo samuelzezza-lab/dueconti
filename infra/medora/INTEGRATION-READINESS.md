@@ -21,3 +21,13 @@ Aggiornato: 16 dicembre 2026. Agenda demo aggiunta nel commit `7505408`.
 - Non attivare upload, AI, QR o agenda finché autenticazione, autorizzazioni, isolamento tenant, storage, logging e cancellazione non sono implementati e verificati.
 - Un adapter presente nel codice non equivale a un'integrazione attiva.
 - Le migrazioni sono bozze e non devono essere applicate al database legacy.
+
+
+## Aggiornamento — request context e account studio
+
+Aggiunti:
+- `src/server/medora/request-context.ts`: risoluzione del contesto da identità verificata e membership recuperate server-side; selezione automatica solo quando esiste un unico studio attivo; selezione esplicita e verifica per account multi-studio; comportamento fail-closed.
+- `tests/medora-request-context.test.ts`: test per identità assente, studio non associato, account multi-studio, membership sospesa e permesso negato.
+- `infra/medora/studio/ACCOUNT-AND-TENANT-CONTEXT.md`: contratto per ruoli, account e isolamento tenant.
+
+**Limite attuale:** il modulo è un componente applicativo testabile, non autentica autonomamente una persona. Non esiste ancora un identity provider collegato né un MembershipReader collegato al database Medora. Le Route Handler non sono ancora protette da questo resolver e nessun dato è stato scritto in un database. Non dichiarare attiva l'area personale o la separazione tenant in produzione.
