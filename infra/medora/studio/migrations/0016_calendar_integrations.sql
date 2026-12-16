@@ -61,4 +61,37 @@ ALTER TABLE medora.calendar_busy_slots FORCE ROW LEVEL SECURITY;
 REVOKE ALL ON medora.calendar_connections, medora.calendar_oauth_states, medora.calendar_busy_slots FROM PUBLIC, anon, authenticated;
 GRANT ALL ON medora.calendar_connections, medora.calendar_oauth_states, medora.calendar_busy_slots TO service_role;
 
+
+CREATE OR REPLACE FUNCTION medora.reject_appointment_during_external_busy_slot()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = pg_catalog, medora
+AS $function$
+DECLARE
+  v_professional_subject text := COALESCE(NEW.assigned_to::text, NEW.created_by::text);
+BEGIN
+  IF NEW.status <> 'cancelled' AND EXISTS (
+    SELECT 1
+    FROM medora.calendar_busy_slots AS busy
+    WHERE busy.organization_id = NEW.organization_id
+      AND busy.professional_subject = v_professional_subject
+      AND busy.starts_at < NEW.ends_at
+      AND busy.ends_at > NEW.starts_at
+  ) THEN
+    RAISE EXCEPTION 'Fascia oraria già occupata da un calendario esterno.'
+      USING ERRCODE = '23P01';
+  END IF;
+  RETURN NEW;
+END;
+$function$;
+
+REVOKE ALL ON FUNCTION medora.reject_appointment_during_external_busy_slot() FROM PUBLIC, anon, authenticated;
+
+DROP TRIGGER IF EXISTS appointments_external_calendar_conflict ON medora.appointments;
+CREATE TRIGGER appointments_external_calendar_conflict
+BEFORE INSERT OR UPDATE OF organization_id, assigned_to, created_by, starts_at, ends_at, status
+ON medora.appointments
+FOR EACH ROW
+EXECUTE FUNCTION medora.reject_appointment_during_external_busy_slot();
+
 COMMIT;
