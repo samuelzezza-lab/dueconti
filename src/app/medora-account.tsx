@@ -10,6 +10,15 @@ type Studio = {
   role: string;
 };
 
+function roleLabel(role: string) {
+  if (role === "owner") return "Proprietario";
+  if (role === "admin") return "Amministratore";
+  if (role === "professional") return "Professionista";
+  if (role === "assistant") return "Assistente";
+  if (role === "read_only") return "Sola lettura";
+  return "Collaboratore";
+}
+
 function readableError(message: string) {
   if (/Invalid login credentials/i.test(message)) return "Email o password non corretti.";
   if (/Email not confirmed/i.test(message)) return "Prima conferma l'indirizzo email dal messaggio che ti abbiamo inviato.";
@@ -277,11 +286,11 @@ export default function MedoraAccount({
             {studios.length > 1 && (
               <label className="account-live-studio-select">Studio attivo
                 <select value={selectedStudioId} onChange={(event) => selectStudio(event.target.value)}>
-                  {studios.map((studio) => <option key={studio.organization_id} value={studio.organization_id}>{studio.display_name} · {studio.role}</option>)}
+                  {studios.map((studio) => <option key={studio.organization_id} value={studio.organization_id}>{studio.display_name} · {roleLabel(studio.role)}</option>)}
                 </select>
               </label>
             )}
-            {studios.length === 1 && <div className="account-live-studio"><span>Studio</span><b>{studios[0].display_name}</b><small>Ruolo: {studios[0].role}</small></div>}
+            {studios.length === 1 && <div className="account-live-studio"><span>Studio</span><b>{studios[0].display_name}</b><small>Ruolo: {roleLabel(studios[0].role)}</small></div>}
             {studios.length === 0 && (
               <form className="account-live-form" onSubmit={createStudio}>
                 <h3>Crea lo spazio del tuo studio</h3>
