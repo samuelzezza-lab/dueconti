@@ -9,7 +9,7 @@ Aggiornato: 16 dicembre 2026.
 | Token QR | Generazione casuale, hash e verifica constant-time | No: manca archivio, endpoint pubblico, scadenza/revoca e rate limit |
 | Evidenze documentali | Schema che impone pagina, astensione e revisione umana | No: nessun OCR/AI provider o pipeline file |
 | Adattatori agenda | Interfaccia e registro vuoto | No: Google, Outlook, GipoNext e AlfaDocs non collegati |
-| Database Studio | Migrazioni SQL draft | No: database non provisionato e migrazioni non applicate |
+| Database Studio | Schema + migrazioni SQL draft (RLS per ruolo, ultimo owner) | No: database non provisionato e migrazioni non applicate |
 | Ultimo proprietario | Migrazione SQL draft | No: da testare e applicare dopo revisione |
 | Storage | Nessuna pipeline | No: bucket privato, malware scan e retention mancanti |
 | AI | Nessun provider configurato | No: DPA, regione, retention e test mancanti |

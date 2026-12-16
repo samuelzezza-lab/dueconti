@@ -5,7 +5,7 @@
 This directory is intentionally separate from the legacy Samuel/Supabase setup.
 
 ## Contents
-- `migrations/0001_medora_studio_foundation.sql`: PostgreSQL starting schema for organizations, memberships, appointment metadata, private document object references, revocable QR shares and append-only audit events.
+- `migrations/0001_medora_studio_foundation.sql`: PostgreSQL starting schema for organizations, memberships, appointment metadata, private document object references, revocable QR shares and append-only audit events.\n- `migrations/0002_prevent_last_owner_removal.sql`: draft trigger that prevents deleting or demoting the final active owner.\n- `migrations/0003_role_based_rls_policies.sql`: draft role-specific row-level policies for appointments, documents, QR shares and audit visibility.
 
 ## Deliberate limits
 - No database has been provisioned or modified.
