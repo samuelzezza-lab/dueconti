@@ -57,7 +57,7 @@ async function recognizeImage(inputPath, mediaType, directory) {
     imagePath = join(directory, "converted.png");
     await run("heif-convert", [inputPath, imagePath], 15_000, 2048);
   }
-  const { stdout } = await run("tesseract", [imagePath, "stdout", "-l", "ita+eng", "--psm", "3"], 7_000, 1024 * 1024);
+  const { stdout } = await run("tesseract", [imagePath, "stdout", "-l", "ita+eng", "--psm", "3"], 5_000, 1024 * 1024);
   return stdout.trim();
 }
 async function extractPdf(inputPath, directory) {
@@ -67,7 +67,7 @@ async function extractPdf(inputPath, directory) {
   if (!Number.isInteger(pageCount) || pageCount < 1) throw new Error("invalid_pdf");
   if (pageCount > maxPages) throw new Error("too_many_pages");
 
-  const { stdout: extracted } = await run("pdftotext", ["-layout", "-enc", "UTF-8", inputPath, "-"], 8_000, 2 * 1024 * 1024);
+  const { stdout: extracted } = await run("pdftotext", ["-layout", "-enc", "UTF-8", inputPath, "-"], 6_000, 2 * 1024 * 1024);
   const textPages = extracted.split("\f");
   const pages = [];
   for (let page = 1; page <= pageCount; page += 1) {
