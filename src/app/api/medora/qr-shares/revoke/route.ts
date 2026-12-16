@@ -11,11 +11,16 @@ function fail(message: string, status: number) {
 }
 
 export async function POST(request: NextRequest) {
-  const token = (request.headers.get("authorization") ?? "").replace(/^Bearer /, "").trim();
+  const authorization = request.headers.get("authorization") ?? "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
   if (!token || token.length > 8192) return fail("Accesso richiesto.", 401);
 
   let body: unknown;
-  try { body = await request.json(); } catch { return fail("Richiesta non valida.", 400); }
+  try {
+    const raw = await request.text();
+    if (raw.length > 4096) return fail("Richiesta troppo grande.", 413);
+    body = JSON.parse(raw);
+  } catch { return fail("Richiesta non valida.", 400); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return fail("Richiesta non valida.", 400);
   const input = body as Record<string, unknown>;
   if (typeof input.organizationId !== "string" || typeof input.shareId !== "string" ||
