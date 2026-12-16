@@ -308,3 +308,20 @@
 .pro-upload-choice b{font-size:16px;color:#17243a}
 .pro-upload-choice small{font-size:13px;color:#46556b;text-align:center}
 @media(max-width:600px){.pro-upload-choices{grid-template-columns:1fr}.pro-upload-choice{min-height:88px}}
+
+
+/* Patient QR delivery explained as a simple, non-interactive demo flow */
+.qr-delivery-explainer{margin-top:20px;padding:20px;border:1px solid #cbd5e3;border-radius:15px;background:#f8faff}
+.qr-delivery-heading{display:flex;align-items:center;gap:13px;margin-bottom:16px}
+.qr-delivery-symbol{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;background:#e8efff;color:#174da9;font-size:13px;font-weight:900;letter-spacing:.5px}
+.qr-delivery-heading h3{margin:0 0 4px;color:#17243a;font-size:17px;font-weight:800}
+.qr-delivery-heading p{margin:0;color:#46556b;font-size:13px;line-height:1.55}
+.qr-delivery-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none;counter-reset:qrstep}
+.qr-delivery-steps li{min-width:0;display:flex;flex-direction:column;gap:7px;padding:13px;border:1px solid #d5deea;border-radius:11px;background:#fff;counter-increment:qrstep}
+.qr-delivery-steps li:before{content:counter(qrstep);width:25px;height:25px;display:grid;place-items:center;border-radius:50%;background:#e8efff;color:#174da9;font-size:12px;font-weight:850}
+.qr-delivery-steps b{color:#17243a;font-size:14px}
+.qr-delivery-steps span{color:#46556b;font-size:12px;line-height:1.55}
+.qr-delivery-steps strong{color:#17243a}
+.qr-delivery-privacy{margin:13px 0 0;padding:11px 12px;border-radius:9px;background:#edf2f8;color:#34445c;font-size:12px;line-height:1.55}
+.qr-delivery-demo{margin:10px 0 0;color:#52627a;font-size:12px;line-height:1.55}
+@media(max-width:720px){.qr-delivery-explainer{padding:15px}.qr-delivery-steps{grid-template-columns:1fr}.qr-delivery-steps li{display:grid;grid-template-columns:25px 1fr;column-gap:10px;align-items:start}.qr-delivery-steps li:before{grid-row:span 2}.qr-delivery-steps b{align-self:end}.qr-delivery-steps span{grid-column:2}}

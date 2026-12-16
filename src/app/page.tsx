@@ -131,7 +131,20 @@ export default function HomePage() {
               )}
             </div>
             <div className="translate-controls"><label>2. Scegli la lingua<select value={language} onChange={(event) => setLanguage(event.target.value)}>{["Italiano","Inglese","Francese","Spagnolo","Tedesco","Portoghese","Rumeno","Albanese","Arabo","Cinese (semplificato)","Russo","Ucraino","Polacco","Bengalese","Hindi","Urdu","Punjabi","Turco","Olandese","Greco","Serbo","Croato","Bulgaro","Ungherese","Ceco","Slovacco","Svedese","Giapponese","Filippino","Persiano"].map((item) => <option key={item}>{item}</option>)}</select></label><label className="simple-language"><input type="checkbox" checked={simple} onChange={(event) => setSimple(event.target.checked)} /> Usa parole più semplici</label></div>
-            <div className="coming-note"><b>3. Rivedi prima di condividere</b><p>Potrai controllare la traduzione prima di condividerla con il paziente. In questa versione la selezione del testo o del file è dimostrativa: la traduzione effettiva non è ancora collegata.</p></div>
+            <div className="coming-note"><b>3. Rivedi prima di condividere</b><p>Prima di inviare qualcosa al paziente, il medico controlla e approva il testo tradotto. La traduzione effettiva non è ancora collegata in questa versione dimostrativa.</p></div>
+            <section className="qr-delivery-explainer" aria-labelledby="qr-delivery-title">
+              <div className="qr-delivery-heading">
+                <span className="qr-delivery-symbol" aria-hidden="true">QR</span>
+                <div><h3 id="qr-delivery-title">Condividi con un QR sicuro</h3><p>Il paziente apre il messaggio dal proprio telefono. Non deve installare un'app.</p></div>
+              </div>
+              <ol className="qr-delivery-steps">
+                <li><b>Inquadra il codice</b><span>Il paziente usa la normale fotocamera del telefono.</span></li>
+                <li><b>Sceglie la sua lingua</b><span>Tocca la lingua e poi <strong>Apri il messaggio</strong>.</span></li>
+                <li><b>Il codice si disattiva</b><span>Dopo il primo accesso valido non può essere riutilizzato. Il messaggio resta disponibile per massimo 30 minuti e lo studio può interrompere l'accesso prima.</span></li>
+              </ol>
+              <p className="qr-delivery-privacy">Il QR contiene solo un codice casuale: non mostra nome, codice fiscale o diagnosi del paziente.</p>
+              <p className="qr-delivery-demo">La generazione del QR e la pagina paziente saranno attivate dopo il collegamento del backend sicuro. In questa demo non viene creato alcun QR reale.</p>
+            </section>
           </div>
         </div>}
 
