@@ -123,7 +123,7 @@ export default function AgendaDemo({ onBack }: { onBack: () => void }) {
       const endTime = `${String(end.getHours()).padStart(2, "0")}:${String(end.getMinutes()).padStart(2, "0")}`;
       return [
         "BEGIN:VEVENT",
-        `UID:${item.id}@medora.local`,
+        `UID:${item.id}@sanita360.local`,
         `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z")}`,
         `DTSTART:${formatUtc(item.date, item.time)}`,
         `DTEND:${formatUtc(endDate, endTime)}`,
@@ -131,12 +131,12 @@ export default function AgendaDemo({ onBack }: { onBack: () => void }) {
         "END:VEVENT",
       ].join("\r\n");
     });
-    const content = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Medora//Agenda di prova//IT", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join("\r\n");
+    const content = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sanità360//Agenda di prova//IT", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join("\r\n");
     const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = window.document.createElement("a");
     anchor.href = url;
-    anchor.download = "agenda-medora.ics";
+    anchor.download = "agenda-sanita360.ics";
     anchor.click();
     URL.revokeObjectURL(url);
   }
