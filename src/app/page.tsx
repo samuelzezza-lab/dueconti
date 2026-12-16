@@ -87,7 +87,7 @@ export default function HomePage() {
       <section className="medora-main">
         <header className="medora-header">
           <div className="header-breadcrumb"><span>Sanità360</span>{activeTool && <><i>/</i><b>{activeTool.title}</b></>}{section === "agenda" && <><i>/</i><b>La mia agenda</b></>}{section === "account" && <><i>/</i><b>Area personale</b></>}</div>
-          <div className="header-status"><span className="status-dot" /> Anteprima di Sanità360</div>
+          <div className="header-status"><span className="status-dot status-dot-demo" /> Modalità dimostrativa</div>
         </header>
 
         {section === "home" && <div className="medora-content home-content">
@@ -146,11 +146,11 @@ export default function HomePage() {
                 <div><h3 id="qr-delivery-title">Condividi con un QR sicuro</h3><p>Il paziente apre il messaggio dal proprio telefono. Non deve installare un'app.</p></div>
               </div>
               <ol className="qr-delivery-steps">
-                <li><b>Il medico prepara il messaggio</b><span>Controlla e approva il testo prima di creare il QR. Il paziente sceglie la propria lingua quando apre il codice.</span></li>
-                <li><b>Il paziente inquadra il codice</b><span>Con la fotocamera apre la pagina, legge l'informativa dello studio e conferma di essere il destinatario.</span></li>
+                <li><b>Il medico prepara il messaggio</b><span>Controlla e approva il testo prima di creare il QR. Il medico sceglie la lingua prima di creare il QR; il paziente riceve il messaggio già predisposto.</span></li>
+                <li><b>Il paziente inquadra il codice</b><span>Con la fotocamera apre la pagina. Prima di leggere il messaggio deve poter consultare l'informativa specifica fornita dall'ente e dichiarare di esserne il destinatario.</span></li>
                 <li><b>Il codice si disattiva</b><span>Dopo il primo accesso valido non può essere riutilizzato. Il messaggio resta disponibile per massimo 30 minuti e lo studio può interrompere l’accesso prima.</span></li>
               </ol>
-              <p className="qr-delivery-privacy">Il QR contiene solo un codice casuale e non mostra nome, codice fiscale o diagnosi. Prima della lettura il paziente prende visione dell'informativa e conferma di essere il destinatario. Eventuali consensi specifici sono raccolti separatamente, solo quando richiesti.</p>
+              <p className="qr-delivery-privacy">Il QR contiene solo un codice casuale e non mostra nome, codice fiscale o diagnosi. Prima della lettura, il flusso deve mostrare o rendere disponibile l'informativa approvata dall'ente e registrare la presa visione dichiarata. La dichiarazione non verifica l'identità. Gli eventuali consensi specifici devono essere raccolti separatamente, solo quando richiesti.</p>
               <p className="qr-delivery-demo">La generazione del QR e la pagina paziente saranno attivate dopo il collegamento del backend sicuro. In questa demo non viene creato alcun QR reale.</p>
             </section>
           </div>
