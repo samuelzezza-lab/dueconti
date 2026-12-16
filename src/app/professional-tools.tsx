@@ -319,7 +319,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
             <span className="pro-step-number">{isDocuments ? "2" : "3"}</span>
             <div><h2>{isDocuments ? "Carica foto o inserisci file" : "Aggiungi i documenti della pratica"}</h2><p>Puoi aggiungere foto o documenti dal dispositivo. Massimo 10 file, 15 MB ciascuno.</p></div>
           </div>
-          <div className="pro-privacy-notice" role="note"><b>Protezione dei documenti</b><p>I file selezionati vengono inviati solo se il servizio antivirus privato è configurato e disponibile. Prima di usare dati reali, lo studio deve completare verifiche privacy, autorizzazioni e sicurezza. Il controllo antivirus non equivale a una verifica clinica o legale e l'analisi AI resta separata.</p></div>
+          <div className="pro-privacy-notice" role="note"><b>Protezione dei documenti</b><p>I file selezionati vengono inviati solo se il servizio antivirus privato è configurato e disponibile. Se attivo, l'OCR elabora il documento pulito in un servizio separato e cancella i file temporanei; il testo estratto compare qui e non viene inviato all'AI finché non premi tu “Avvia elaborazione”. Prima di usare dati reali, lo studio deve completare verifiche privacy, autorizzazioni e sicurezza. Antivirus e OCR non certificano la correttezza clinica o legale.</p></div>
           <input ref={photoInputRef} className="hidden-input" type="file" multiple accept="image/*" capture="environment" onChange={(event) => addFiles(event.target.files)} />
           <input ref={fileInputRef} className="hidden-input" type="file" multiple accept=".pdf,.rtf,.txt" onChange={(event) => addFiles(event.target.files)} />
           <div className="pro-upload-choices">
