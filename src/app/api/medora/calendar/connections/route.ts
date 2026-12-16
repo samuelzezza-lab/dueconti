@@ -41,7 +41,17 @@ export async function GET(request: NextRequest) {
   if (context.principal.role === "professional") query = query.eq("professional_subject", auth.user.id);
   const { data, error } = await query.order("created_at", { ascending: true });
   if (error) return NextResponse.json({ error: "Impossibile leggere i calendari collegati." }, { status: 503, headers: noStore });
-  return NextResponse.json({ connections: data ?? [] }, { headers: noStore });
+  const from = new Date();
+  const to = new Date(from.getTime() + 60 * 24 * 60 * 60 * 1000);
+  let busyQuery = auth.admin.from("calendar_busy_slots")
+    .select("id,professional_subject,starts_at,ends_at")
+    .eq("organization_id", organizationId)
+    .gte("starts_at", from.toISOString())
+    .lt("starts_at", to.toISOString());
+  if (context.principal.role === "professional") busyQuery = busyQuery.eq("professional_subject", auth.user.id);
+  const { data: busySlots, error: busyError } = await busyQuery.order("starts_at", { ascending: true }).limit(1000);
+  if (busyError) return NextResponse.json({ error: "Impossibile leggere le disponibilità esterne." }, { status: 503, headers: noStore });
+  return NextResponse.json({ connections: data ?? [], busySlots: busySlots ?? [] }, { headers: noStore });
 }
 
 export async function DELETE(request: NextRequest) {
