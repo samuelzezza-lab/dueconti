@@ -146,9 +146,12 @@ export async function POST(request: NextRequest) {
         .eq("connection_id", connection.id).gte("starts_at", from.toISOString()).lt("starts_at", to.toISOString())
         .not("external_event_hash", "in", "(" + keep.join(",") + ")");
       if (cleanupError) return fail("Sincronizzazione incompleta: riprova per aggiornare le fasce occupate.", 503);
+      const { error: oldError } = await admin.from("calendar_busy_slots").delete().eq("connection_id", connection.id).lt("starts_at", from.toISOString());
+      if (oldError) return fail("Disponibilità aggiornate, ma non è stato possibile eliminare gli intervalli scaduti.", 503);
+      const { error: futureError } = await admin.from("calendar_busy_slots").delete().eq("connection_id", connection.id).gte("starts_at", to.toISOString());
+      if (futureError) return fail("Disponibilità aggiornate, ma non è stato possibile pulire gli intervalli futuri.", 503);
     } else {
-      const { error: clearError } = await admin.from("calendar_busy_slots").delete()
-        .eq("connection_id", connection.id).gte("starts_at", from.toISOString()).lt("starts_at", to.toISOString());
+      const { error: clearError } = await admin.from("calendar_busy_slots").delete().eq("connection_id", connection.id);
       if (clearError) return fail("Non è stato possibile aggiornare le fasce occupate.", 503);
     }
     await admin.from("calendar_connections").update({ last_synced_at: new Date().toISOString(), last_error_code: null }).eq("id", connection.id);
