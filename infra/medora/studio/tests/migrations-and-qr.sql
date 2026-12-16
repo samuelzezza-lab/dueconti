@@ -31,6 +31,7 @@ DECLARE
   visible_organizations integer;
   claim_count integer;
   read_count integer;
+  read_object_key text;
 BEGIN
   SELECT count(*) INTO visible_documents FROM medora.documents;
   IF visible_documents <> 1 THEN
@@ -65,6 +66,16 @@ BEGIN
     repeat('e', 64), 'user-a', transaction_timestamp(), 1
   );
 
+  INSERT INTO medora.patient_message_versions (
+    organization_id, document_id, language, content_object_key,
+    content_sha256, approved_by, approved_at, version_number
+  ) VALUES (
+    '11111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'it', 'studio-a/patient/document-a/it-v2.pdf',
+    repeat('f', 64), 'user-a', transaction_timestamp(), 2
+  );
+
   INSERT INTO medora.qr_shares (
     organization_id, document_id, created_by, token_sha256, expires_at
   ) VALUES (
@@ -84,6 +95,22 @@ BEGIN
   IF read_count <> 1 THEN
     RAISE EXCEPTION 'Patient session must read exactly one approved version; got %', read_count;
   END IF;
+
+  SELECT content_object_key INTO read_object_key
+    FROM medora.read_patient_qr_message(repeat('b', 64));
+  IF read_object_key <> 'studio-a/patient/document-a/it-v2.pdf' THEN
+    RAISE EXCEPTION 'QR did not bind to the newest approved translation version: %', read_object_key;
+  END IF;
+
+  BEGIN
+    UPDATE medora.patient_message_versions
+      SET content_sha256 = repeat('1', 64)
+      WHERE document_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+        AND version_number = 2;
+    RAISE EXCEPTION 'Approved translation version was unexpectedly mutable';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
 
   SELECT count(*) INTO claim_count
     FROM medora.claim_patient_qr(repeat('a', 64), repeat('f', 64), 'it');

@@ -100,7 +100,8 @@ LANGUAGE plpgsql
 SET search_path = pg_catalog, medora
 AS $$
 BEGIN
-  RAISE EXCEPTION 'Le versioni approvate dei messaggi paziente sono immutabili; crea una nuova versione del documento.';
+  RAISE EXCEPTION 'Le versioni approvate dei messaggi paziente sono immutabili; crea una nuova versione del documento.'
+    USING ERRCODE = '23514';
 END;
 $$;
 
