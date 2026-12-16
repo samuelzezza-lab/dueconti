@@ -6,9 +6,9 @@ function withSecurityHeaders(response: NextResponse) {
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   // Geolocation is available only to this origin and still requires browser permission.
-  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self), payment=()");
-  response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
-  response.headers.set("Cross-Origin-Resource-Policy", "same-origin");
+  response.headers.set("Permissions-Policy", "camera=(self), microphone=(), geolocation=(self), payment=()");
+  response.headers.set("Cross-Origin-Opener-Policy", "same-origin-allow-popups");
+  response.headers.set("Cross-Origin-Resource-Policy", "same-site");
   return response;
 }
 
