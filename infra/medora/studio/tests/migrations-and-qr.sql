@@ -279,6 +279,73 @@ END
 $account_agenda$;
 ROLLBACK;
 
+-- Appointment edit and role-scoped access tests.
+BEGIN;
+INSERT INTO medora.organizations(id,display_name) VALUES ('fefefefe-fefe-4fef-8fef-fefefefefefe','Studio agenda ruoli');
+INSERT INTO medora.memberships(organization_id,user_subject,role,status) VALUES
+ ('fefefefe-fefe-4fef-8fef-fefefefefefe','11111111-1111-4111-8111-111111111111','owner','active'),
+ ('fefefefe-fefe-4fef-8fef-fefefefefefe','22222222-2222-4222-8222-222222222222','professional','active'),
+ ('fefefefe-fefe-4fef-8fef-fefefefefefe','33333333-3333-4333-8333-333333333333','read_only','active');
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
+DO $agenda_owner_role$
+DECLARE
+  v_org uuid := 'fefefefe-fefe-4fef-8fef-fefefefefefe';
+  v_start timestamptz := date_trunc('day',now()+interval '3 days') + interval '9 hours';
+  v_owner_appt uuid;
+  v_prof_appt uuid;
+  v_count integer;
+BEGIN
+  SELECT id INTO v_owner_appt
+  FROM medora.create_my_appointment(v_org,'Visita',v_start,v_start+interval '30 minutes',NULL);
+  SELECT id INTO v_prof_appt
+  FROM medora.create_my_appointment(v_org,'Terapia',v_start,v_start+interval '30 minutes','22222222-2222-4222-8222-222222222222');
+  PERFORM set_config('test.owner_appt',v_owner_appt::text,true);
+  PERFORM set_config('test.prof_appt',v_prof_appt::text,true);
+  PERFORM * FROM medora.update_my_appointment(v_org,v_owner_appt,'Controllo',v_start+interval '1 hour',v_start+interval '90 minutes',NULL);
+  SELECT count(*) INTO v_count FROM medora.list_my_appointments(v_org,v_start-interval '1 minute',v_start+interval '3 hours');
+  IF v_count <> 2 THEN RAISE EXCEPTION 'Owner should see both professionals appointments'; END IF;
+END
+$agenda_owner_role$;
+
+SELECT set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',true);
+DO $agenda_professional_role$
+DECLARE
+  v_org uuid := 'fefefefe-fefe-4fef-8fef-fefefefefefe';
+  v_start timestamptz := date_trunc('day',now()+interval '3 days') + interval '9 hours';
+  v_owner_appt uuid := current_setting('test.owner_appt')::uuid;
+  v_prof_appt uuid := current_setting('test.prof_appt')::uuid;
+  v_count integer;
+  v_cancelled boolean;
+BEGIN
+  SELECT count(*) INTO v_count FROM medora.list_my_appointments(v_org,v_start-interval '1 minute',v_start+interval '3 hours');
+  IF v_count <> 1 THEN RAISE EXCEPTION 'Professional must see only their own appointments'; END IF;
+  BEGIN
+    PERFORM * FROM medora.update_my_appointment(v_org,v_owner_appt,'Visita',v_start+interval '2 hours',v_start+interval '150 minutes',NULL);
+    RAISE EXCEPTION 'Professional edited another professional appointment';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  SELECT medora.cancel_my_appointment(v_org,v_owner_appt) INTO v_cancelled;
+  IF v_cancelled THEN RAISE EXCEPTION 'Professional cancelled another professional appointment'; END IF;
+  PERFORM * FROM medora.update_my_appointment(v_org,v_prof_appt,'Controllo',v_start+interval '2 hours',v_start+interval '150 minutes',NULL);
+END
+$agenda_professional_role$;
+
+SELECT set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',true);
+DO $agenda_readonly_role$
+DECLARE
+  v_org uuid := 'fefefefe-fefe-4fef-8fef-fefefefefefe';
+  v_start timestamptz := date_trunc('day',now()+interval '4 days') + interval '9 hours';
+BEGIN
+  BEGIN
+    PERFORM * FROM medora.create_my_appointment(v_org,'Visita',v_start,v_start+interval '30 minutes',NULL);
+    RAISE EXCEPTION 'Read-only member created an appointment';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END
+$agenda_readonly_role$;
+ROLLBACK;
+
 DO $account_agenda_privileges$
 BEGIN
   IF NOT has_schema_privilege('authenticated', 'medora', 'USAGE') THEN
