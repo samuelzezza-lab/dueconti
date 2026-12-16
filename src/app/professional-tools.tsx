@@ -89,7 +89,8 @@ export default function ProfessionalTools({ mode }: { mode: "documents" | "pract
   const [files, setFiles] = useState<File[]>([]);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [error, setError] = useState("");
-  const inputRef = useRef<HTMLInputElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const checklist = useMemo(() => practiceTemplates[profession][practiceType], [profession, practiceType]);
   const checkedCount = checklist.filter((_, index) => checked[`${profession}-${practiceType}-${index}`]).length;
@@ -101,23 +102,27 @@ export default function ProfessionalTools({ mode }: { mode: "documents" | "pract
     const invalid = incoming.find((file) => !allowedExtensions.some((ext) => file.name.toLowerCase().endsWith(ext)));
     if (invalid) {
       setError(`Il formato di “${invalid.name}” non è supportato. Scegli PDF, Word, Excel, TXT o immagini.`);
-      if (inputRef.current) inputRef.current.value = "";
+      if (photoInputRef.current) photoInputRef.current.value = "";
+      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
     const tooLarge = incoming.find((file) => file.size > 15 * 1024 * 1024);
     if (tooLarge) {
       setError(`“${tooLarge.name}” supera il limite di 15 MB per file.`);
-      if (inputRef.current) inputRef.current.value = "";
+      if (photoInputRef.current) photoInputRef.current.value = "";
+      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
     const combined = [...files, ...incoming];
     if (combined.length > 10) {
       setError("Puoi selezionare al massimo 10 file alla volta.");
-      if (inputRef.current) inputRef.current.value = "";
+      if (photoInputRef.current) photoInputRef.current.value = "";
+      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
     setFiles(combined);
-    if (inputRef.current) inputRef.current.value = "";
+    if (photoInputRef.current) photoInputRef.current.value = "";
+      if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
   function removeFile(index: number) {
@@ -194,10 +199,16 @@ export default function ProfessionalTools({ mode }: { mode: "documents" | "pract
             <span className="pro-step-number">{isDocuments ? "2" : "3"}</span>
             <div><h2>{isDocuments ? "Carica foto o inserisci file" : "Aggiungi i documenti della pratica"}</h2><p>Scegli una foto o un documento dal dispositivo. Fino a 10 file.</p></div>
           </div>
-          <input ref={inputRef} className="hidden-input" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.txt" onChange={(event) => addFiles(event.target.files)} />
-          <button type="button" className="pro-upload" onClick={() => inputRef.current?.click()}>
-            <span className="pro-upload-icon">↑</span><b>Carica foto o scegli un file</b><small>Apri una foto o un documento dal dispositivo</small>
-          </button>
+          <input ref={photoInputRef} className="hidden-input" type="file" multiple accept="image/*" capture="environment" onChange={(event) => addFiles(event.target.files)} />
+          <input ref={fileInputRef} className="hidden-input" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.txt" onChange={(event) => addFiles(event.target.files)} />
+          <div className="pro-upload-choices">
+            <button type="button" className="pro-upload-choice" onClick={() => photoInputRef.current?.click()}>
+              <span className="pro-upload-icon">▧</span><b>Carica una foto</b><small>Scatta una foto o scegline una</small>
+            </button>
+            <button type="button" className="pro-upload-choice" onClick={() => fileInputRef.current?.click()}>
+              <span className="pro-upload-icon">↑</span><b>Inserisci un file</b><small>Scegli PDF, Word, Excel o TXT</small>
+            </button>
+          </div>
           {error && <p className="pro-error" role="alert">{error}</p>}
           {files.length > 0 && <div className="pro-file-list" aria-live="polite">
             {files.map((file, index) => <div className="pro-file" key={`${file.name}-${file.lastModified}-${index}`}>
