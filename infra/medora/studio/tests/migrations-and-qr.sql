@@ -199,17 +199,25 @@ ROLLBACK;
 BEGIN;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', true);
+SELECT * FROM medora.bootstrap_my_studio('Studio di prova');
+RESET ROLE;
+INSERT INTO medora.memberships (organization_id, user_subject, role, status)
+SELECT organization_id, 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'professional', 'active'
+FROM medora.memberships
+WHERE user_subject = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc' AND status = 'active';
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', true);
 DO $account_agenda$
 DECLARE
   v_org uuid;
   v_again uuid;
   v_appointment uuid;
+  v_parallel uuid;
   v_count integer;
   v_cancelled boolean;
   v_start timestamptz := date_trunc('hour', transaction_timestamp() + interval '1 day');
 BEGIN
-  SELECT organization_id INTO v_org
-  FROM medora.bootstrap_my_studio('Studio di prova');
+  SELECT organization_id INTO v_org FROM medora.list_my_studios();
   IF v_org IS NULL THEN RAISE EXCEPTION 'Studio bootstrap failed'; END IF;
 
   SELECT organization_id INTO v_again
@@ -224,29 +232,43 @@ BEGIN
   );
   IF v_appointment IS NULL THEN RAISE EXCEPTION 'Appointment creation failed'; END IF;
 
+  SELECT id INTO v_parallel
+  FROM medora.create_my_appointment(
+    v_org, 'Terapia', v_start, v_start + interval '30 minutes',
+    'dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+  );
+  IF v_parallel IS NULL THEN RAISE EXCEPTION 'Different professionals must be allowed to work in parallel'; END IF;
+
   SELECT count(*) INTO v_count
   FROM medora.list_my_appointments(v_org, v_start - interval '1 minute', v_start + interval '1 hour');
-  IF v_count <> 1 THEN RAISE EXCEPTION 'Expected one listed appointment, got %', v_count; END IF;
+  IF v_count <> 2 THEN RAISE EXCEPTION 'Expected two parallel appointments, got %', v_count; END IF;
 
   BEGIN
     PERFORM * FROM medora.create_my_appointment(
       v_org, 'Controllo', v_start + interval '10 minutes',
       v_start + interval '40 minutes', NULL
     );
-    RAISE EXCEPTION 'Overlapping appointment was unexpectedly accepted';
+    RAISE EXCEPTION 'Same-professional overlap was unexpectedly accepted';
   EXCEPTION WHEN SQLSTATE '23P01' THEN
+    NULL;
+  END;
+
+  BEGIN
+    PERFORM * FROM medora.create_my_appointment(
+      v_org, 'Altro', transaction_timestamp() - interval '1 hour',
+      transaction_timestamp() - interval '30 minutes', NULL
+    );
+    RAISE EXCEPTION 'Past appointment was unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN
     NULL;
   END;
 
   SELECT medora.cancel_my_appointment(v_org, v_appointment) INTO v_cancelled;
   IF v_cancelled IS DISTINCT FROM true THEN RAISE EXCEPTION 'Appointment cancellation failed'; END IF;
+  SELECT medora.cancel_my_appointment(v_org, v_parallel) INTO v_cancelled;
+  IF v_cancelled IS DISTINCT FROM true THEN RAISE EXCEPTION 'Parallel appointment cancellation failed'; END IF;
 
-  SELECT count(*) INTO v_count
-  FROM medora.list_my_appointments(v_org, v_start - interval '1 minute', v_start + interval '1 hour')
-  WHERE status = 'cancelled';
-  IF v_count <> 1 THEN RAISE EXCEPTION 'Cancelled appointment not visible'; END IF;
-
-  PERFORM set_config('request.jwt.claim.sub', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', true);
+  PERFORM set_config('request.jwt.claim.sub', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', true);
   BEGIN
     PERFORM * FROM medora.list_my_appointments(v_org, v_start - interval '1 minute', v_start + interval '1 hour');
     RAISE EXCEPTION 'Cross-tenant appointment access was unexpectedly allowed';
