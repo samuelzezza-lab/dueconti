@@ -98,6 +98,17 @@ export default function MedoraAgenda({
   }, [organizationId]);
 
   useEffect(() => {
+    const url = new URL(window.location.href);
+    const result = url.searchParams.get("calendar");
+    if (result === "connected") setNotice("Account calendario collegato. La sincronizzazione degli impegni deve ancora essere configurata.");
+    if (result === "error") setCalendarError("Il collegamento non è riuscito. Verifica le autorizzazioni e riprova.");
+    if (result) {
+      url.searchParams.delete("calendar");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    }
+  }, []);
+
+  useEffect(() => {
     let active = true;
     async function loadProfessionals() {
       if (!activeOrganizationId) { setProfessionals([]); return; }
