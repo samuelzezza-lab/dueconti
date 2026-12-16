@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
-import { mkdtemp, writeFile, rm, stat } from "node:fs/promises";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -15,7 +15,7 @@ const maxTextChars = 28_000;
 const maxConcurrentJobs = 1;
 let activeJobs = 0;
 const allowedTypes = new Set([
-  "application/pdf", "text/plain", "image/jpeg", "image/png",
+  "application/pdf", "application/rtf", "text/plain", "image/jpeg", "image/png",
   "image/webp", "image/heic", "image/heif", "image/avif", "image/tiff",
 ]);
 const json = (res, status, value) => {
@@ -57,13 +57,13 @@ async function recognizeImage(inputPath, mediaType, directory) {
   return stdout.trim();
 }
 async function extractPdf(inputPath, directory) {
-  const { stdout: info } = await run("pdfinfo", [inputPath], 10_000, 16 * 1024);
+  const { stdout: info } = await run("pdfinfo", [inputPath], 5_000, 16 * 1024);
   const pageMatch = info.match(/^Pages:\s+(\d+)$/m);
   const pageCount = pageMatch ? Number(pageMatch[1]) : 0;
   if (!Number.isInteger(pageCount) || pageCount < 1) throw new Error("invalid_pdf");
   if (pageCount > maxPages) throw new Error("too_many_pages");
 
-  const { stdout: extracted } = await run("pdftotext", ["-layout", "-enc", "UTF-8", inputPath, "-"], 15_000, 2 * 1024 * 1024);
+  const { stdout: extracted } = await run("pdftotext", ["-layout", "-enc", "UTF-8", inputPath, "-"], 8_000, 2 * 1024 * 1024);
   const textPages = extracted.split("\f");
   const pages = [];
   for (let page = 1; page <= pageCount; page += 1) {
@@ -71,9 +71,9 @@ async function extractPdf(inputPath, directory) {
     if (text.length < 20) {
       const prefix = join(directory, `page-${page}`);
       await run("pdftoppm", [
-        "-f", String(page), "-l", String(page), "-r", "150",
-        "-scale-to", "1800", "-png", "-singlefile", inputPath, prefix,
-      ], 5_000, 2048);
+        "-f", String(page), "-l", String(page), "-r", "120",
+        "-scale-to", "1500", "-png", "-singlefile", inputPath, prefix,
+      ], 4_000, 2048);
       text = await recognizeImage(`${prefix}.png`, "image/png", directory);
     }
     pages.push({ page, text });
@@ -132,6 +132,9 @@ const server = http.createServer(async (req, res) => {
     } else if (mediaType === "text/plain") {
       const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/\u0000/g, "").trim();
       pages = [{ page: 1, text }];
+    } else if (mediaType === "application/rtf") {
+      const { stdout } = await run("unrtf", ["--text", inputPath], 8_000, 1024 * 1024);
+      pages = [{ page: 1, text: stdout.trim() }];
     } else {
       const text = await recognizeImage(inputPath, mediaType, directory);
       pages = [{ page: 1, text }];
@@ -158,7 +161,7 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.requestTimeout = 65_000;
-server.headersTimeout = 70_000;
+server.requestTimeout = 60_000;
+server.headersTimeout = 65_000;
 server.maxHeadersCount = 32;
 server.listen(port, "0.0.0.0");
