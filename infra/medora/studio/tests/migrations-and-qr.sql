@@ -36,6 +36,22 @@ BEGIN
 END
 $service_role_grants$;
 
+DO $document_scan_privileges$
+BEGIN
+  IF NOT has_column_privilege('service_role', 'medora.documents', 'scan_status', 'UPDATE') THEN
+    RAISE EXCEPTION 'service_role must be able to advance only the antivirus scan status';
+  END IF;
+  IF has_column_privilege('service_role', 'medora.documents', 'object_key', 'UPDATE') THEN
+    RAISE EXCEPTION 'service_role must not be able to rewrite document object keys';
+  END IF;
+  IF has_column_privilege('medora_app', 'medora.documents', 'scan_status', 'UPDATE') OR
+     has_column_privilege('authenticated', 'medora.documents', 'scan_status', 'UPDATE') OR
+     has_column_privilege('anon', 'medora.documents', 'scan_status', 'UPDATE') THEN
+    RAISE EXCEPTION 'Only the trusted service_role may update antivirus scan status';
+  END IF;
+END
+$document_scan_privileges$;
+
 INSERT INTO medora.organizations (id, display_name) VALUES
   ('11111111-1111-4111-8111-111111111111', 'Studio A'),
   ('22222222-2222-4222-8222-222222222222', 'Studio B');
