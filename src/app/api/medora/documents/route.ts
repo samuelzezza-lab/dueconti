@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { detectMedoraUploadType } from "@/server/medora/file-validation";
-import { scanMedoraDocument } from "@/server/medora/document-scanner";
+import { isMedoraScannerConfigured, scanMedoraDocument } from "@/server/medora/document-scanner";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,6 +48,12 @@ async function readBoundedBody(request: NextRequest): Promise<Uint8Array | null>
     offset += chunk.byteLength;
   }
   return bytes;
+}
+
+export async function GET() {
+  const available = process.env.MEDORA_DOCUMENT_UPLOAD_ENABLED === "true" &&
+    isMedoraScannerConfigured(process.env);
+  return NextResponse.json({ available }, { headers: noStore });
 }
 
 export async function POST(request: NextRequest) {
