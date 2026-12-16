@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 const MAX_FILE_BYTES = 15 * 1024 * 1024;
 const MAX_REQUEST_BYTES = MAX_FILE_BYTES + 64 * 1024;
-const BUCKET = "medora-private-documents";
+const BUCKET = "sanita360-private-documents";
 const noStore = {
   "Cache-Control": "no-store, max-age=0",
   "Referrer-Policy": "no-referrer",
@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
   const anonKey = process.env.MEDORA_SUPABASE_ANON_KEY;
   const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !anonKey || !serviceKey) {
-    return jsonError("Account Medora non ancora configurato.", 503);
+    return jsonError("Account Sanità360 non ancora configurato.", 503);
   }
 
   let form: FormData;
