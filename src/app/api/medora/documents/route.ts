@@ -20,6 +20,34 @@ function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: noStore });
 }
 
+async function readBoundedBody(request: NextRequest): Promise<Uint8Array | null> {
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_REQUEST_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
+}
+
 export async function POST(request: NextRequest) {
   // Storage is deliberately opt-in and remains disabled until the dedicated
   // project, private bucket, malware scanning and compliance gates are ready.
@@ -43,9 +71,17 @@ export async function POST(request: NextRequest) {
     return jsonError("Account Sanità360 non ancora configurato.", 503);
   }
 
+  const boundedBody = await readBoundedBody(request);
+  if (!boundedBody) return jsonError("Il caricamento supera il limite consentito.", 413);
+
   let form: FormData;
   try {
-    form = await request.formData();
+    const boundedRequest = new Request(request.url, {
+      method: "POST",
+      headers: request.headers,
+      body: boundedBody,
+    });
+    form = await boundedRequest.formData();
   } catch {
     return jsonError("Caricamento non valido.", 400);
   }
