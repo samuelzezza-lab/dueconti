@@ -12,5 +12,5 @@ RUN chown -R ocr:ocr /opt/sanita360-ocr
 USER ocr
 ENV PORT=8081
 EXPOSE 8081
-HEALTHCHECK --interval=60s --timeout=10s --start-period=30s --retries=3 CMD node -e "fetch('http://127.0.0.1:8081/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+HEALTHCHECK --interval=60s --timeout=10s --start-period=30s --retries=3 CMD node -e "fetch('http://127.0.0.1:8081/healthz',{headers:{Authorization:'Bearer '+process.env.MEDORA_OCR_TOKEN}}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "./server.mjs"]
