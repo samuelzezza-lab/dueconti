@@ -53,6 +53,11 @@ export default function MedoraAccount({
         setSession(data.session);
         setLoadingSession(false);
       }
+    }).catch(() => {
+      if (active) {
+        setError("Non riesco a verificare l'accesso. Controlla la connessione e riprova.");
+        setLoadingSession(false);
+      }
     });
     const { data: listener } = medoraSupabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession);
