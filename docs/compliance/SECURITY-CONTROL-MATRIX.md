@@ -12,14 +12,14 @@
 | CRY-01 | Trasporto | TLS e HSTS, cookie Secure/HttpOnly/SameSite | scan configurazione e TLS | parziale/non verificato |
 | CRY-02 | Dati | cifratura storage/db/backup con KMS | evidenza provider e key rotation | non implementato |
 | KEY-01 | Segreti | vault, rotazione, separazione ambienti | secret scanning e audit accessi | non implementato |
-| FIL-01 | Upload | MIME + magic bytes, allowlist, dimensioni | corpus file benigni/malevoli | solo selezione client |
+| FIL-01 | Upload | allowlist, magic bytes e struttura Office verificabile da parser isolato | corpus file benigni/malevoli e limiti zip-bomb | helper e test unitari presenti; non collegati a endpoint upload |
 | FIL-02 | Parsing | antivirus, sandbox, zip-bomb limits, timeout | test parser isolato | non implementato |
 | STO-01 | Storage | bucket privati, URL firmati brevi | test accesso anonimo e scadenza | non implementato |
 | AI-01 | Provider | DPA, SEE, sub-responsabili, retention e no-training | contratti e test regione/config | non selezionato |
 | AI-02 | Prompt injection | contenuti documentali non sono istruzioni | red-team prompt injection | non implementato |
 | AI-03 | Grounding | citazioni pagina, astensione e schema validato | benchmark documentale | solo schema preparato |
 | AI-04 | Supervisione | approvazione umana prima di export/share | test flusso end-to-end | non implementato |
-| QR-01 | Condivisione | token ad alta entropia, hash, scadenza/revoca | test enumeration, replay e revoca | token helper aggiunto |
+| QR-01 | Condivisione | token ad alta entropia, claim atomico monouso, scadenza breve e revoca sessione | test replay, concorrenza, enumeration e revoca | funzioni SQL draft e test PostgreSQL; nessun endpoint/cookie/rate limit |
 | QR-02 | Privacy | QR/URL senza dati paziente, PIN opzionale, no index | test URL/log/cache/referrer | non implementato |
 | CAL-01 | Agenda | permessi e audit per appuntamento | test accesso per ruolo | non implementato |
 | CAL-02 | Esterni | OAuth ufficiale e scope minimi | verifica scope/token/revoca | non collegato |
@@ -28,7 +28,7 @@
 | BAK-01 | Backup | cifrati, account separato, immutabilità ove disponibile | restore drill | non implementato |
 | BAK-02 | Continuità | RTO/RPO concordati e testati | report BCP/DR | non implementato |
 | NET-01 | Rete | segmentazione, egress allowlist, no SSRF | test DAST/SSRF | non implementato |
-| SEC-01 | SDLC | review, SAST, SCA, secret scan, SBOM | report CI e SBOM | parziale |
+| SEC-01 | SDLC | review, SAST, SCA, secret scan, SBOM | report CI e SBOM | CI/CodeQL e npm audit/SBOM in attivazione; secret scan e pen test non ancora presenti |
 | SEC-02 | Vulnerabilità | triage, patch SLA, disclosure e remediation | registro vulnerabilità | non implementato |
 | SEC-03 | Pen test | test indipendente pre-go-live e dopo cambiamenti rilevanti | report e retest | non eseguito |
 | IR-01 | Incidenti | runbook, escalation, notifica cliente e tabletop | esercitazione documentata | bozza |

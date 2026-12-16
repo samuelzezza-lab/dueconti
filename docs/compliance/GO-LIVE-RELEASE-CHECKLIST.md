@@ -20,7 +20,7 @@ Questa checklist distingue lavoro documentale, implementazione software e prove 
 | G12 | AI documentale | NON IMPLEMENTATO | fonti/pagine, astensione, prompt-injection tests, human approval, no autonomous actions |
 | G13 | Controllo pratiche | SOLO CHECKLIST MANUALE DEMO | controlli automatici verificati e nessuna attestazione legale universale |
 | G14 | Traduzione | SOLO UI DEMO | provider approvato, quality tests, controllo umano e gestione contenuti clinici |
-| G15 | QR Paziente | NON IMPLEMENTATO | token casuale, scadenza, revoca, PIN opzionale, log e minimizzazione testati |
+| G15 | QR Paziente | FONDAMENTA SQL IN TEST | endpoint pubblico, cookie HttpOnly, rate limit, log, UI medico/paziente e test concorrenza end-to-end |
 | G16 | Agenda interna | NON IMPLEMENTATO | CRUD, permessi, audit, timezone, conflitti, retention e test |
 | G17 | Google/Outlook/GipoNext/AlfaDocs | NON COLLEGATI | OAuth/API ufficiali, scopes minimi, contratti, secrets e revoca testati |
 | G18 | Retention/cancellazione/export | NON IMPLEMENTATO | regole per categoria, cancellazione backup/log, export e test verificati |
@@ -30,7 +30,7 @@ Questa checklist distingue lavoro documentale, implementazione software e prove 
 | G22 | EHDS | DA PIANIFICARE | applicability assessment e roadmap alle date di applicazione |
 | G23 | NIS2 | DA VALUTARE | perimetro soggettivo e dimensionale documentato |
 | G24 | Medora Public / ACN | BLOCCATO | separazione completa, classificazione PA, servizio cloud esatto e qualifica SaaS verificati |
-| G25 | Test sicurezza | NON ESEGUITI | SAST/DAST, dependency scan, penetration test e remediation |
+| G25 | Test sicurezza | PARZIALE | CodeQL, audit dipendenze, test PostgreSQL RLS/QR; restano DAST, secret scan, penetration test indipendente e remediation |
 | G26 | Verifica legale indipendente | NON ESEGUITA | parere scritto su contratti, informative, ruoli, AI Act e MDR |
 | G27 | Deploy produzione | NON VERIFICATO | CI verde sul commit finale, deploy Cloudflare verificato, smoke test e rollback |
 | G28 | Go-live con dati reali | BLOCCATO | tutti i gate pertinenti chiusi e autorizzazione del titolare cliente |
@@ -41,8 +41,9 @@ Questa checklist distingue lavoro documentale, implementazione software e prove 
 - Nel repository sono presenti route API e migrazioni Supabase di precedenti progetti; non vanno riutilizzate per Medora senza audit e separazione.
 - La configurazione corrente usa Cloudflare Worker `fudget` e un binding AI remoto; non è stata approvata per dati sanitari.
 - Il file `.env.production` contiene configurazione pubblica Supabase di un altro progetto (URL e publishable key); non va considerata configurazione Medora né prova di un ambiente clinico sicuro.
-- La CI precedente sul commit `972f655...` ha superato typecheck, test, Next build e OpenNext build. Le esecuzioni successive dei commit documentali sono state cancellate/accodate; la CI del commit finale va verificata.
-- Non è stata verificata la pubblicazione su Cloudflare.
+- Sono stati aggiunti test unitari per autorizzazioni, token, QR e validazione file, oltre a una GitHub Action PostgreSQL effimera che applica le migrazioni draft e verifica RLS, ultimo proprietario, QR monouso e revoca. Verificare sempre l'esito sullo SHA corrente.
+- CodeQL è attivo. L'audit npm e la generazione SBOM sono stati aggiunti alla CI e devono superare la prima esecuzione.
+- Il workflow GitHub di deploy Cloudflare è presente e include uno smoke test del dominio, ma il job deploy è stato saltato perché `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` non sono configurati nei GitHub Actions secrets. Nessun deploy di produzione è quindi verificato.
 
 ## Criterio di chiusura
 Nessun gate può essere marcato chiuso sulla base di questa tabella. Aggiornare stato, data, responsabile, collegamento alla prova e revisore. Non aprire il servizio a dati sanitari reali finché G01–G28 applicabili non sono chiusi.

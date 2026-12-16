@@ -6,12 +6,12 @@ Aggiornato: 16 dicembre 2026.
 |---|---|---|
 | Ruoli e autorizzazioni applicative | Funzioni pure fail-closed, matrice ruoli e test negativi | No: manca identity provider/sessione verificata e enforcement nelle API |
 | Contratti API | Schemi Zod per agenda, upload, QR e traduzione | No: nessun endpoint Medora collegato |
-| Token QR e consegna monouso | Token 256-bit, hash, policy monouso, migrazioni draft per claim atomico, sessione breve e revoca della sessione | No: manca database, resolver HTTP, cookie sessione, polling medico, rate limit e test concorrenza |
+| Token QR e consegna monouso | Token 256-bit, hash, claim atomico SQL monouso, versioni linguistiche immutabili, scadenza massima 30 minuti e revoca sessione; test PostgreSQL RLS/replay | No: manca database, resolver HTTP, cookie sessione, polling medico, rate limit e test concorrenza end-to-end |
 | Evidenze documentali | Schema che impone pagina, astensione e revisione umana | No: nessun OCR/AI provider o pipeline file |
 | Adattatori agenda | Interfaccia e registro vuoto | No: Google, Outlook, GipoNext e AlfaDocs non collegati |
 | Database Studio | Schema + migrazioni SQL draft (RLS per ruolo, ultimo owner) | No: database non provisionato e migrazioni non applicate |
 | Ultimo proprietario | Migrazione SQL draft | No: da testare e applicare dopo revisione |
-| Storage e pre-validazione file | Rilevamento firme comuni, confronto MIME e controllo struttura Office tramite metadati di parser isolato | No: bucket privato, parser/ZIP parser isolato, malware scan, limiti anti-zip-bomb e retention mancanti |
+| Storage e pre-validazione file | Helper per magic bytes, confronto MIME e verifica struttura Office dai metadati di parser isolato; test unitari | No: helper non collegato; bucket privato, parser isolato, malware scan, limiti anti-zip-bomb e retention mancanti |
 | AI | Nessun provider configurato | No: DPA, regione, retention e test mancanti |
 | Deploy Cloudflare | Build OpenNext in CI; deploy GitHub automatico dopo CI verde se i secrets Cloudflare sono configurati; avvio manuale disponibile | Build CI verificata; deploy effettivo in attesa di esito workflow e verifica live |
 
