@@ -7,7 +7,7 @@ Aggiornato: 16 dicembre 2026.
 | Area | Stato nel codice e nei database | Limite ancora presente |
 |---|---|---|
 | Account studio | Registrazione/accesso email-password via Supabase Auth; creazione studio; ruolo proprietario; elenco studi. Impostazioni pubbliche verificate: email e signup abilitati, conferma email obbligatoria; Google OAuth disabilitato | Verificare redirect URL consentito, consegna email, conferma account e recupero password sul dominio live |
-| Agenda | Salvataggio persistente; vista giorno/settimana; annullamento; tipi generici; controllo sovrapposizioni per responsabile; audit; esportazione calendario .ics | Nessun nome, recapito o dato clinico; inviti collaboratori e sincronizzazione diretta Google/Outlook/GipoNext/AlfaDocs non attivi; .ics è solo esportazione manuale |
+| Agenda | Salvataggio persistente; vista giorno/settimana; creazione, modifica e annullamento; tipi generici; controllo sovrapposizioni per responsabile; visibilità per ruolo; audit; esportazione calendario .ics | Nessun nome, recapito o dato clinico; inviti collaboratori e sincronizzazione diretta Google/Outlook/GipoNext/AlfaDocs non attivi; .ics è solo esportazione manuale |
 | Isolamento studi | Membership attive verificate dentro RPC SQL; funzioni con SECURITY DEFINER e auth.uid(); privilegi ristretti; RLS come difesa aggiuntiva | Servono test indipendenti di sicurezza e verifica dei ruoli multi-utente prima dell'uso professionale |
 | Database | Schema medora presente in eivmktaoxyynjhhwmeri e cetoufgylarhsvjbmbxb; migrazioni account/agenda e QR applicate; tabelle applicative senza dati di prova permanenti | Configurazione e monitoraggio di backup/ripristino, retention e gestione account da completare |
 | QR paziente | Token casuale monouso, hash, scadenza, revoca, lingua scelta dal medico, presa visione e dichiarazione del destinatario; endpoint di claim/read e pagina paziente raggiungibile | La creazione richiede un documento con scansione clean e una versione tradotta approvata. Upload, scansione, approvazione e consegna end-to-end non sono ancora disponibili nell'interfaccia |
@@ -25,7 +25,9 @@ Aggiornato: 16 dicembre 2026.
 - medora.bootstrap_my_studio(text): crea in modo atomico il primo studio e assegna il ruolo owner; non crea un secondo studio se l'account ha già inviti o membership.
 - medora.list_my_appointments(uuid,timestamptz,timestamptz): lettura limitata allo studio verificato e a intervalli massimi di 90 giorni.
 - medora.create_my_appointment(...): crea appuntamenti generici, controlla il responsabile e blocca sovrapposizioni concorrenti.
+- medora.update_my_appointment(...): modifica tipo, orario e durata; verifica sovrapposizioni e permessi sul responsabile.
 - medora.cancel_my_appointment(uuid,uuid): annulla senza cancellare la traccia storica.
+- Il ruolo professional vede e modifica soltanto i propri appuntamenti; owner/admin/assistant gestiscono l'agenda dello studio; read_only può consultare ma non modificare.
 - Le funzioni sono eseguibili da authenticated, non da anon; gli utenti non hanno accesso diretto alle tabelle dell'agenda.
 
 ## Ambienti Supabase
