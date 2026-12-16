@@ -7,14 +7,15 @@ import ProfessionalTools from "./professional-tools";
 type Section = "home" | "documents" | "practices" | "translate" | "agenda" | "account";
 type TranslateInputMode = "photo" | "file";
 const tools = [
-  { id: "documents" as const, title: "Documenti AI", description: "Apri un documento. Fai una domanda. Ottieni aiuto per capirlo.", icon: "▤", color: "blue" },
-  { id: "practices" as const, title: "Controllo pratiche", description: "Verifica che una pratica sia completa e individua cosa manca.", icon: "✓", color: "green" },
-  { id: "translate" as const, title: "Traduttore sanitario", description: "Prepara testi più chiari e traducili nella lingua del paziente.", icon: "文", color: "purple" },
+  { id: "documents" as const, title: "Documenti AI", description: "Carica un documento e scegli cosa vuoi fare.", icon: "▤", color: "blue" },
+  { id: "practices" as const, title: "Controllo pratiche", description: "Controlla i documenti con una lista semplice.", icon: "✓", color: "green" },
+  { id: "translate" as const, title: "Traduttore sanitario", description: "Prepara un testo nella lingua del paziente.", icon: "文", color: "purple" },
 ];
 const agendaOptions = [
-  { id: "google", name: "Google Calendar", detail: "Se usi il calendario Google", icon: "G" },
-  { id: "outlook", name: "Microsoft Outlook", detail: "Se usi Outlook o Microsoft 365", icon: "O" },
-  { id: "other", name: "Un'altra agenda", detail: "Valutiamo il collegamento con il tuo gestionale", icon: "＋" },
+  { id: "google", name: "Google Calendar", detail: "Collega il calendario Google", icon: "G" },
+  { id: "outlook", name: "Microsoft Outlook", detail: "Collega il calendario Microsoft", icon: "O" },
+  { id: "giponext", name: "GipoNext", detail: "Collega l’agenda GipoNext", icon: "G" },
+  { id: "alfadocs", name: "AlfaDocs", detail: "Collega l’agenda AlfaDocs", icon: "A" },
 ];
 
 export default function HomePage() {
@@ -65,13 +66,13 @@ export default function HomePage() {
         {section === "home" && <div className="medora-content home-content">
           <div className="hero-copy">
             <div className="eyebrow"><span /> BENVENUTO IN MEDORA</div>
-            <h1>L’assistente digitale per il tuo studio sanitario.</h1>
-            <p>Medora è pensato per medici, fisioterapisti e professionisti della salute: ti aiuta con documenti, pratiche, traduzioni e agenda, in un unico spazio semplice da usare.</p>
+            <h1>Cosa vuoi fare oggi?</h1>
+            <p>Scegli un’attività. Medora ti guiderà passo dopo passo, con indicazioni semplici e chiare.</p>
           </div>
-          <div className="tools-heading"><div><h2>Gli strumenti per il lavoro in studio</h2></div></div>
+          <div className="tools-heading"><div><h2>Scegli un’attività</h2></div></div>
           <div className="medora-tools">{tools.map((tool) => <button className="medora-tool-card" key={tool.id} onClick={() => setSection(tool.id)}><div className="tool-card-top"><span className={"tool-symbol symbol-" + tool.color}>{tool.icon}</span><span className="tool-arrow">↗</span></div><div className="tool-card-copy"><h3>{tool.title}</h3><p>{tool.description}</p></div><span className="tool-open">Apri <b>→</b></span></button>)}</div>
           <div className="home-bottom-grid">
-            <button className="home-shortcut" onClick={() => setSection("agenda")}><span className="shortcut-icon">▦</span><span><b>Collega la tua agenda</b><small>Scopri come usare il calendario che hai già.</small></span><strong>→</strong></button>
+            <button className="home-shortcut" onClick={() => setSection("agenda")}><span className="shortcut-icon">▦</span><span><b>Apri la tua agenda</b><small>Gestisci gli appuntamenti dello studio.</small></span><strong>→</strong></button>
             <button className="home-shortcut" onClick={() => setSection("account")}><span className="shortcut-icon account-shortcut">○</span><span><b>La tua area personale</b><small>Il tuo profilo e le impostazioni dello studio.</small></span><strong>→</strong></button>
           </div>
           <div className="medora-note"><span>i</span><p><b>Prima di iniziare</b><br />Questa è una versione di presentazione. Non inserire nomi, documenti o informazioni sanitarie reali.</p></div>
@@ -115,14 +116,14 @@ export default function HomePage() {
 
         {section === "agenda" && <div className="medora-content tool-content">
           <button className="back-link" onClick={() => setSection("home")}>← Torna all'inizio</button>
-          <div className="tool-intro"><span className="eyebrow-small">IL TUO STUDIO</span><h1>La tua agenda</h1><p>Gestisci gli appuntamenti direttamente in Medora. La sincronizzazione con Google Calendar e Outlook sarà facoltativa.</p></div>
+          <div className="tool-intro"><span className="eyebrow-small">IL TUO STUDIO</span><h1>La tua agenda</h1><p>La tua agenda sarà il punto unico per gli appuntamenti. Potrai collegare anche Google Calendar, Outlook, GipoNext o AlfaDocs.</p></div>
           <div className="work-panel agenda-panel">
             <div className="panel-title"><div><h2>La tua agenda Medora</h2><p>Un calendario unico per creare e gestire gli appuntamenti dello studio.</p></div><span className="panel-icon">▦</span></div>
-            <div className="agenda-core"><b>Gestione interna degli appuntamenti</b><p>Creazione, modifica e cancellazione; viste giornaliera, settimanale e mensile; orari, durata e gestione dei collaboratori.</p><span>Funzione da realizzare</span></div><div className="agenda-options">{agendaOptions.map(option => <button key={option.id} className={"agenda-option "+(agendaChoice===option.id?"chosen":"")} onClick={()=>setAgendaChoice(option.id)}><span className={"agenda-provider provider-"+option.id}>{option.icon}</span><span><b>{option.name}</b><small>{option.detail}</small></span><span className="option-arrow">{agendaChoice===option.id?"✓":"→"}</span></button>)}</div>
-            {agendaChoice && <div className="agenda-explain"><b>Hai scelto {agendaOptions.find(x=>x.id===agendaChoice)?.name}.</b><p>Il collegamento non è ancora attivo in questa versione. Quando sarà pronto, ti guideremo con pochi passaggi: autorizzi l'accesso, scegli il calendario e controlli quali informazioni condividere. Non dovrai comunicare a Medora la password della tua agenda.</p><span>Stato: collegamento da attivare</span></div>}
+            <div className="agenda-core"><b>Agenda interna Medora</b><p>Un calendario semplice per appuntamenti e collaboratori. Potrai vedere la giornata, la settimana o il mese.</p><span>La gestione appuntamenti è in fase di realizzazione.</span></div><div className="agenda-options">{agendaOptions.map(option => <button key={option.id} className={"agenda-option "+(agendaChoice===option.id?"chosen":"")} onClick={()=>setAgendaChoice(option.id)}><span className={"agenda-provider provider-"+option.id}>{option.icon}</span><span><b>{option.name}</b><small>{option.detail}</small></span><span className="option-arrow">{agendaChoice===option.id?"✓":"→"}</span></button>)}</div>
+            {agendaChoice && <div className="agenda-explain"><b>Hai scelto {agendaOptions.find(x=>x.id===agendaChoice)?.name}.</b><p>Il collegamento non è ancora attivo. Quando sarà disponibile, ti guideremo: autorizzi il servizio, scegli il calendario e confermi. Non dovrai comunicare a Medora la password.</p><span>Stato: collegamento da attivare</span></div>}
             <div className="privacy-strip"><span>🔒</span><p><b>Decidi tu cosa collegare.</b><br />La sincronizzazione sarà facoltativa e revocabile. Nei calendari esterni e nelle notifiche non dovranno comparire diagnosi o dettagli clinici.</p></div>
           </div>
-          <div className="agenda-next"><b>Usi un programma diverso?</b><p>Scrivici il nome del gestionale durante la prova: verificheremo se è possibile collegarlo.</p></div>
+          <div className="agenda-next"><b>Non trovi il tuo calendario?</b><p>Durante la prova puoi dirci quale programma usi: verificheremo se è possibile collegarlo.</p></div>
         </div>}
 
         {section === "account" && <div className="medora-content tool-content">
