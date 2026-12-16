@@ -24,6 +24,7 @@ export default function HomePage() {
   const [practice, setPractice] = useState<File | null>(null);
   const [translateInputMode, setTranslateInputMode] = useState<TranslateInputMode>("photo");
   const [translateFile, setTranslateFile] = useState<File | null>(null);
+  const [translateFileError, setTranslateFileError] = useState("");
   const translateFileRef = useRef<HTMLInputElement>(null);
   const translatePhotoRef = useRef<HTMLInputElement>(null);
   const [language, setLanguage] = useState("Inglese");
@@ -32,6 +33,24 @@ export default function HomePage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const practiceRef = useRef<HTMLInputElement>(null);
   const activeTool = tools.find((tool) => tool.id === section);
+
+  function chooseTranslateFile(file: File | undefined) {
+    setTranslateFileError("");
+    if (!file) return;
+    const allowed = [".pdf", ".doc", ".docx", ".txt", ".rtf", ".odt", ".xls", ".xlsx", ".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".avif", ".tif", ".tiff"];
+    const lowerName = file.name.toLowerCase();
+    if (!allowed.some((extension) => lowerName.endsWith(extension))) {
+      setTranslateFile(null);
+      setTranslateFileError("Questo formato non è supportato. Scegli un PDF, un documento o una foto comune del telefono.");
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      setTranslateFile(null);
+      setTranslateFileError("Il file supera il limite di 15 MB. Scegli un file più leggero.");
+      return;
+    }
+    setTranslateFile(file);
+  }
 
   function chooseFile(file: File | undefined, target: "document" | "practice") {
     if (!file) return;
@@ -92,19 +111,20 @@ export default function HomePage() {
             <div className="translate-file-area">
               {translateInputMode === "photo" ? (
                 <>
-                  <input ref={translatePhotoRef} className="hidden-input" type="file" accept="image/*" capture="environment" onChange={(event) => setTranslateFile(event.target.files?.[0] ?? null)} />
+                  <input ref={translatePhotoRef} className="hidden-input" type="file" accept="image/*,.heic,.heif,.avif,.tif,.tiff" capture="environment" onChange={(event) => chooseTranslateFile(event.target.files?.[0])} />
                   <button type="button" className="translate-file-picker" onClick={() => translatePhotoRef.current?.click()}>
-                    <span className="upload-icon">＋</span><b>Seleziona o scatta una foto</b><span>Usa una foto già presente oppure scatta la foto del documento</span><small>JPG, PNG o HEIC</small>
+                    <span className="upload-icon">＋</span><b>Seleziona o scatta una foto</b><span>Usa una foto già presente oppure scatta la foto del documento</span><small>JPG, PNG, HEIC/HEIF, WebP, AVIF o TIFF</small>
                   </button>
                 </>
               ) : (
                 <>
-                  <input ref={translateFileRef} className="hidden-input" type="file" accept=".pdf,.doc,.docx,.txt,.rtf,.odt,.xls,.xlsx" onChange={(event) => setTranslateFile(event.target.files?.[0] ?? null)} />
+                  <input ref={translateFileRef} className="hidden-input" type="file" accept=".pdf,.doc,.docx,.txt,.rtf,.odt,.xls,.xlsx,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.tif,.tiff" onChange={(event) => chooseTranslateFile(event.target.files?.[0])} />
                   <button type="button" className="translate-file-picker" onClick={() => translateFileRef.current?.click()}>
                     <span className="upload-icon">↑</span><b>Scegli un file dal computer</b><span>Apri il documento che vuoi tradurre</span><small>PDF, Word, Excel o TXT</small>
                   </button>
                 </>
               )}
+              {translateFileError && <p className="pro-error" role="alert">{translateFileError}</p>}
               {translateFile && (
                 <div className="selected-file"><span className="file-type">{translateInputMode === "photo" ? "FOTO" : "FILE"}</span><div><b>{translateFile.name}</b><small>Selezionato · {(translateFile.size / 1024 / 1024).toFixed(2)} MB</small></div><button type="button" onClick={() => {setTranslateFile(null); if (translateFileRef.current) translateFileRef.current.value = ""; if (translatePhotoRef.current) translatePhotoRef.current.value = "";}} aria-label="Rimuovi contenuto">×</button></div>
               )}
