@@ -29,7 +29,14 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/api/:path*", headers: [
+        { key: "Cache-Control", value: "no-store, max-age=0" },
+        { key: "Pragma", value: "no-cache" },
+        { key: "X-Robots-Tag", value: "noindex, nofollow" },
+      ] },
+    ];
   },
 };
 

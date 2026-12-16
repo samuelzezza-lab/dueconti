@@ -9,7 +9,7 @@
 | IAM-03 | Privilegi | RBAC e least privilege, access review | matrice permessi e test negativi | non implementato |
 | TEN-01 | Tenant | tenant da sessione server, non da client | test cross-tenant per ogni endpoint | non implementato |
 | TEN-02 | Database | policy per tenant e ruoli, transazioni | test RLS/SQL e accesso diretto | non implementato |
-| CRY-01 | Trasporto | TLS e HSTS, cookie Secure/HttpOnly/SameSite | scan configurazione e TLS | parziale/non verificato |
+| CRY-01 | Trasporto | TLS e HSTS, cookie Secure/HttpOnly/SameSite | scan configurazione e TLS | header HSTS configurato; TLS live e cookie da verificare |
 | CRY-02 | Dati | cifratura storage/db/backup con KMS | evidenza provider e key rotation | non implementato |
 | KEY-01 | Segreti | vault, rotazione, separazione ambienti | secret scanning e audit accessi | non implementato |
 | FIL-01 | Upload | allowlist, magic bytes e struttura Office verificabile da parser isolato | corpus file benigni/malevoli e limiti zip-bomb | helper e test unitari presenti; non collegati a endpoint upload |
@@ -20,7 +20,7 @@
 | AI-03 | Grounding | citazioni pagina, astensione e schema validato | benchmark documentale | solo schema preparato |
 | AI-04 | Supervisione | approvazione umana prima di export/share | test flusso end-to-end | non implementato |
 | QR-01 | Condivisione | token ad alta entropia, claim atomico monouso, scadenza breve e revoca sessione | test replay, concorrenza, enumeration e revoca | funzioni SQL draft e test PostgreSQL; nessun endpoint/cookie/rate limit |
-| QR-02 | Privacy | QR/URL senza dati paziente, PIN opzionale, no index | test URL/log/cache/referrer | non implementato |
+| QR-02 | Privacy | QR/URL senza dati paziente, PIN opzionale, no index | test URL/log/cache/referrer | contratto SQL e UI descrittiva; endpoint, cookie e test runtime mancanti |
 | CAL-01 | Agenda | permessi e audit per appuntamento | test accesso per ruolo | non implementato |
 | CAL-02 | Esterni | OAuth ufficiale e scope minimi | verifica scope/token/revoca | non collegato |
 | LOG-01 | Audit | append-only, accessi/azioni, niente testo clinico | test integrità e redaction | non implementato |
