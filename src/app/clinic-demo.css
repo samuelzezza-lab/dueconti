@@ -386,3 +386,11 @@
 @media(max-width:520px){.agenda-export-button{margin-left:0}}
 
 @media(max-width:520px){.agenda-calendar-nav{flex-wrap:wrap}.agenda-jump-date{margin-left:auto}.agenda-export-button{margin-left:auto}}
+
+/* Readability and keyboard navigation */
+.medora-app button:focus-visible,.medora-app a:focus-visible,.medora-app input:focus-visible,.medora-app select:focus-visible,.medora-app textarea:focus-visible{outline:3px solid #86a7ff;outline-offset:3px}
+.home-section-hint{margin:7px 0 0;color:#7b8799;font-size:13px;line-height:1.6}
+.account-intro-note{max-width:850px;margin:0 0 15px;padding:17px 19px;border:1px solid #e3eaff;border-radius:13px;background:#f5f8ff}
+.account-intro-note b{font-size:13px;color:#405780}
+.account-intro-note p{margin:6px 0 0;color:#72819a;font-size:12px;line-height:1.7}
+@media(max-width:720px){.home-section-hint{font-size:12px}.account-intro-note{padding:15px}}
