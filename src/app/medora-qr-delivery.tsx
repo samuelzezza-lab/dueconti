@@ -17,6 +17,7 @@ export default function MedoraQrDelivery({ organizationId }: { organizationId: s
   const [documentId, setDocumentId] = useState("");
   const [language, setLanguage] = useState("");
   const [shareId, setShareId] = useState("");
+  const [qrConsumed, setQrConsumed] = useState(false);
   const [qrImage, setQrImage] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
   const [status, setStatus] = useState("");
@@ -75,7 +76,7 @@ export default function MedoraQrDelivery({ organizationId }: { organizationId: s
   const availableLanguages = selectedDocument?.versions ?? [];
 
   useEffect(() => {
-    if (!shareId || !organizationId || !sessionToken) return;
+    if (!shareId || qrConsumed || !organizationId || !sessionToken) return;
     const timer = window.setInterval(async () => {
       try {
         const response = await fetch(`/api/medora/qr-shares?organizationId=${encodeURIComponent(organizationId)}`, {
@@ -88,13 +89,14 @@ export default function MedoraQrDelivery({ organizationId }: { organizationId: s
         if (!current) return;
         if (current.consumed_at) {
           setQrImage("");
-          setStatus("Codice utilizzato. Il messaggio è stato aperto; la sessione paziente resta disponibile per il tempo residuo, salvo revoca.");
-          setShareId("");
+          setQrConsumed(true);
+          setStatus("Codice utilizzato. Il paziente ha aperto il messaggio; puoi interrompere subito la sessione da qui.");
           setSnapshot(payload);
         } else if (current.revoked_at || Date.parse(current.expires_at) <= Date.now()) {
           setQrImage("");
           setStatus(current.revoked_at ? "Codice revocato." : "Codice scaduto.");
           setShareId("");
+          setQrConsumed(false);
           setSnapshot(payload);
         }
       } catch {
@@ -102,7 +104,7 @@ export default function MedoraQrDelivery({ organizationId }: { organizationId: s
       }
     }, 4000);
     return () => window.clearInterval(timer);
-  }, [shareId, organizationId, sessionToken]);
+  }, [shareId, qrConsumed, organizationId, sessionToken]);
 
   async function createShare() {
     setError("");
@@ -127,6 +129,7 @@ export default function MedoraQrDelivery({ organizationId }: { organizationId: s
       const image = await QRCode.toDataURL(patientUrl, { width: 360, margin: 2, errorCorrectionLevel: "H" });
       setQrImage(image);
       setShareId(payload.shareId);
+      setQrConsumed(false);
       setExpiresAt(payload.expiresAt);
       setStatus("Codice monouso pronto. Mostralo al paziente e attendi la conferma di apertura.");
       await loadSnapshot();
@@ -152,6 +155,7 @@ export default function MedoraQrDelivery({ organizationId }: { organizationId: s
       if (!response.ok) throw new Error(payload?.error ?? "Non è stato possibile revocare il codice.");
       setQrImage("");
       setShareId("");
+      setQrConsumed(false);
       setStatus("Codice o sessione paziente revocati dallo studio.");
       await loadSnapshot();
     } catch (caught) {
@@ -204,6 +208,13 @@ export default function MedoraQrDelivery({ organizationId }: { organizationId: s
               <img src={qrImage} alt="Codice QR temporaneo per il paziente" />
               <div><b>Mostra il codice al paziente</b><p>Scade il {new Date(expiresAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}. Il codice si disattiva al primo utilizzo valido.</p></div>
               <button type="button" className="medora-qr-revoke" onClick={revokeShare} disabled={loading}>Revoca accesso</button>
+            </div>
+          )}
+          {qrConsumed && shareId && (
+            <div className="medora-qr-consumed">
+              <b>Messaggio aperto dal paziente</b>
+              <p>La sessione resta attiva fino alla scadenza, a meno che tu non la interrompa.</p>
+              <button type="button" className="medora-qr-revoke" onClick={revokeShare} disabled={loading}>Interrompi subito la sessione</button>
             </div>
           )}
           {status && <p className="medora-qr-status" role="status">{status}</p>}
