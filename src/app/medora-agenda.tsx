@@ -59,10 +59,12 @@ export default function MedoraAgenda({
   organizationId,
   onBack,
   onOpenAccount,
+  onOrganizationSelected,
 }: {
   organizationId: string | null;
   onBack: () => void;
   onOpenAccount: () => void;
+  onOrganizationSelected: (organizationId: string | null) => void;
 }) {
   const today = localDate();
   const [activeOrganizationId, setActiveOrganizationId] = useState(organizationId);
@@ -128,11 +130,14 @@ export default function MedoraAgenda({
       const { data, error: studioError } = await medoraSupabase.schema("medora").rpc("list_my_studios");
       if (!active || studioError) return;
       const studios = data as Array<{ organization_id: string }> | null;
-      if (studios?.[0]?.organization_id) setActiveOrganizationId(studios[0].organization_id);
+      if (studios?.[0]?.organization_id) {
+        setActiveOrganizationId(studios[0].organization_id);
+        onOrganizationSelected(studios[0].organization_id);
+      }
     }
     void discoverStudio();
     return () => { active = false; };
-  }, [activeOrganizationId]);
+  }, [activeOrganizationId, onOrganizationSelected]);
 
   async function addAppointment(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
