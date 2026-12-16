@@ -1,0 +1,246 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { medoraSupabase } from "@/lib/medora-client";
+
+type Studio = {
+  organization_id: string;
+  display_name: string;
+  role: string;
+};
+
+function readableError(message: string) {
+  if (/Invalid login credentials/i.test(message)) return "Email o password non corretti.";
+  if (/Email not confirmed/i.test(message)) return "Prima conferma l'indirizzo email dal messaggio che ti abbiamo inviato.";
+  if (/already registered/i.test(message)) return "Questa email è già registrata. Accedi con la tua password.";
+  if (/Password should be at least/i.test(message)) return "La password deve contenere almeno 12 caratteri.";
+  if (/rate limit/i.test(message)) return "Hai effettuato troppe richieste. Attendi qualche minuto e riprova.";
+  return "Non è stato possibile completare l'operazione. Controlla i dati e riprova.";
+}
+
+export default function MedoraAccount({
+  onStudioSelected,
+}: {
+  onStudioSelected: (organizationId: string | null) => void;
+}) {
+  const [session, setSession] = useState<Session | null>(null);
+  const [loadingSession, setLoadingSession] = useState(true);
+  const [mode, setMode] = useState<"login" | "signup">("signup");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [studioName, setStudioName] = useState("");
+  const [studios, setStudios] = useState<Studio[]>([]);
+  const [selectedStudioId, setSelectedStudioId] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    medoraSupabase.auth.getSession().then(({ data }) => {
+      if (active) {
+        setSession(data.session);
+        setLoadingSession(false);
+      }
+    });
+    const { data: listener } = medoraSupabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
+    });
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    async function loadStudios() {
+      if (!session) {
+        setStudios([]);
+        setSelectedStudioId("");
+        onStudioSelected(null);
+        return;
+      }
+      const { data, error: loadError } = await medoraSupabase
+        .schema("medora")
+        .rpc("list_my_studios");
+      if (!active) return;
+      if (loadError) {
+        setError("Non riesco a leggere il tuo studio. Riprova tra poco.");
+        return;
+      }
+      const available = (data ?? []) as Studio[];
+      setStudios(available);
+      if (available.length === 1) {
+        setSelectedStudioId(available[0].organization_id);
+        onStudioSelected(available[0].organization_id);
+      } else if (available.length > 1) {
+        setSelectedStudioId((current) =>
+          available.some((item) => item.organization_id === current)
+            ? current
+            : available[0].organization_id
+        );
+        onStudioSelected(available[0].organization_id);
+      } else {
+        setSelectedStudioId("");
+        onStudioSelected(null);
+      }
+    }
+    void loadStudios();
+    return () => { active = false; };
+  }, [session?.access_token, onStudioSelected]);
+
+  async function submitAccess(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      if (password.length < 12) {
+        setError("Per proteggere l'account, usa una password di almeno 12 caratteri.");
+        return;
+      }
+      if (mode === "signup") {
+        const { data, error: authError } = await medoraSupabase.auth.signUp({
+          email: email.trim().toLowerCase(),
+          password,
+          options: { emailRedirectTo: window.location.origin },
+        });
+        if (authError) throw authError;
+        if (data.session) {
+          setMessage("Account creato. Ora crea lo studio per iniziare.");
+        } else {
+          setMessage("Ti abbiamo inviato un'email. Conferma l'indirizzo, poi torna qui e accedi.");
+          setMode("login");
+        }
+      } else {
+        const { error: authError } = await medoraSupabase.auth.signInWithPassword({
+          email: email.trim().toLowerCase(),
+          password,
+        });
+        if (authError) throw authError;
+        setMessage("Accesso effettuato.");
+        setPassword("");
+      }
+    } catch (caught) {
+      setError(readableError(caught instanceof Error ? caught.message : ""));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createStudio(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const { data, error: createError } = await medoraSupabase
+        .schema("medora")
+        .rpc("bootstrap_my_studio", { p_display_name: studioName.trim() });
+      if (createError) throw createError;
+      const created = (data ?? []) as Studio[];
+      if (!created[0]?.organization_id) throw new Error("Studio non creato");
+      setStudios(created);
+      setSelectedStudioId(created[0].organization_id);
+      onStudioSelected(created[0].organization_id);
+      setMessage("Studio creato. L'agenda può ora salvare gli appuntamenti.");
+    } catch (caught) {
+      const text = caught instanceof Error ? caught.message : "";
+      if (/already has an invitation|already associated|already exists/i.test(text)) {
+        setError("Questo account ha già uno studio o un invito. Seleziona lo studio oppure chiedi al proprietario di aggiungerti.");
+      } else if (/Studio non accessibile/i.test(text)) {
+        setError("Non hai accesso a questo studio.");
+      } else {
+        setError(readableError(text));
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signOut() {
+    setBusy(true);
+    setError("");
+    const { error: signOutError } = await medoraSupabase.auth.signOut();
+    if (signOutError) setError("Non è stato possibile uscire. Riprova.");
+    setMessage("");
+    setBusy(false);
+  }
+
+  function selectStudio(value: string) {
+    setSelectedStudioId(value);
+    onStudioSelected(value || null);
+  }
+
+  if (loadingSession) {
+    return <section className="account-live-card"><p>Controllo dell'accesso in corso…</p></section>;
+  }
+
+  return (
+    <div className="medora-account-live">
+      {!session ? (
+        <section className="account-live-card">
+          <div className="account-live-heading">
+            <span className="account-live-icon">○</span>
+            <div><h2>{mode === "signup" ? "Crea il tuo account" : "Accedi al tuo account"}</h2><p>Il tuo spazio personale e l'agenda dello studio, sempre disponibili dopo l'accesso.</p></div>
+          </div>
+          <div className="account-live-switch" role="group" aria-label="Tipo di accesso">
+            <button type="button" className={mode === "signup" ? "active" : ""} onClick={() => {setMode("signup");setError("");setMessage("");}}>Crea account</button>
+            <button type="button" className={mode === "login" ? "active" : ""} onClick={() => {setMode("login");setError("");setMessage("");}}>Accedi</button>
+          </div>
+          <form className="account-live-form" onSubmit={submitAccess}>
+            <label>Email
+              <input type="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} placeholder="nome@studio.it" />
+            </label>
+            <label>Password
+              <input type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} required minLength={12} maxLength={128} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Almeno 12 caratteri" />
+            </label>
+            {mode === "signup" && <p className="account-live-hint">Dopo la registrazione potresti dover confermare l'email prima di accedere.</p>}
+            {error && <p className="account-live-error" role="alert">{error}</p>}
+            {message && <p className="account-live-success" role="status">{message}</p>}
+            <button className="account-live-primary" type="submit" disabled={busy}>{busy ? "Attendi…" : mode === "signup" ? "Crea account" : "Accedi"}</button>
+          </form>
+          <p className="account-live-privacy">Non usare qui informazioni sanitarie o dati identificativi dei pazienti.</p>
+        </section>
+      ) : (
+        <>
+          <section className="account-live-card">
+            <div className="account-live-heading">
+              <span className="account-live-icon">✓</span>
+              <div><h2>Account collegato</h2><p>{session.user.email}</p></div>
+              <button type="button" className="account-live-signout" onClick={signOut} disabled={busy}>Esci</button>
+            </div>
+            {studios.length > 1 && (
+              <label className="account-live-studio-select">Studio attivo
+                <select value={selectedStudioId} onChange={(event) => selectStudio(event.target.value)}>
+                  {studios.map((studio) => <option key={studio.organization_id} value={studio.organization_id}>{studio.display_name} · {studio.role}</option>)}
+                </select>
+              </label>
+            )}
+            {studios.length === 1 && <div className="account-live-studio"><span>Studio</span><b>{studios[0].display_name}</b><small>Ruolo: {studios[0].role}</small></div>}
+            {studios.length === 0 && (
+              <form className="account-live-form" onSubmit={createStudio}>
+                <h3>Crea lo spazio del tuo studio</h3>
+                <p>Il primo account diventa proprietario. Potrai gestire gli accessi dei collaboratori in una fase successiva.</p>
+                <label>Nome dello studio
+                  <input value={studioName} onChange={(event) => setStudioName(event.target.value)} required minLength={2} maxLength={120} placeholder="Es. Studio medico Rossi" />
+                </label>
+                {error && <p className="account-live-error" role="alert">{error}</p>}
+                {message && <p className="account-live-success" role="status">{message}</p>}
+                <button className="account-live-primary" type="submit" disabled={busy}>{busy ? "Creazione in corso…" : "Crea il mio studio"}</button>
+              </form>
+            )}
+            {studios.length > 0 && message && <p className="account-live-success" role="status">{message}</p>}
+            {studios.length > 0 && error && <p className="account-live-error" role="alert">{error}</p>}
+          </section>
+          <section className="account-live-card account-live-secondary">
+            <h2>Collaboratori e collegamenti</h2>
+            <p>Il database è già predisposto per ruoli e accessi separati. Gli inviti ai collaboratori e i collegamenti esterni non sono ancora attivi: non mostro pulsanti che non funzionano.</p>
+          </section>
+        </>
+      )}
+    </div>
+  );
+}
