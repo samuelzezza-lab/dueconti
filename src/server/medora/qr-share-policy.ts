@@ -23,11 +23,10 @@ export function checkQrShareAccess(
   now: Date = new Date(),
 ): QrShareAccessDecision {
   if (
-    !Number.isInteger(share.maxViews) ||
-    share.maxViews < 1 ||
-    share.maxViews > 100 ||
+    share.maxViews !== 1 ||
     !Number.isInteger(share.viewCount) ||
     share.viewCount < 0 ||
+    share.viewCount > 1 ||
     !Number.isFinite(Date.parse(share.expiresAt))
   ) {
     return { allowed: false, reason: "invalid_share" };

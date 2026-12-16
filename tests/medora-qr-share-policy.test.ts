@@ -29,6 +29,8 @@ describe("Medora QR share access policy", () => {
   it("rejects exhausted or malformed view limits", () => {
     const token = createQrToken();
     expect(checkQrShareAccess(token, { ...share(token), viewCount: 1 }, now)).toEqual({ allowed: false, reason: "view_limit_reached" });
+    expect(checkQrShareAccess(token, { ...share(token), maxViews: 2 }, now)).toEqual({ allowed: false, reason: "invalid_share" });
     expect(checkQrShareAccess(token, { ...share(token), maxViews: 101 }, now)).toEqual({ allowed: false, reason: "invalid_share" });
+    expect(checkQrShareAccess(token, { ...share(token), viewCount: 2 }, now)).toEqual({ allowed: false, reason: "invalid_share" });
   });
 });
