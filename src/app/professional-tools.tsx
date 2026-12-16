@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import MedoraAiPanel, { type MedoraAiTask } from "./medora-ai-panel";
+import { medoraSupabase } from "@/lib/medora-client";
 
 type Profession = "doctor" | "physio";
 type DocumentTask = "understand" | "find" | "compare" | "draft";
@@ -90,6 +91,8 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   const [files, setFiles] = useState<File[]>([]);
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [error, setError] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [uploadStatus, setUploadStatus] = useState("");
   const photoInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -128,6 +131,40 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
 
   function removeFile(index: number) {
     setFiles((current) => current.filter((_, fileIndex) => fileIndex !== index));
+  }
+
+  async function uploadSelectedFiles() {
+    if (!organizationId || files.length === 0 || uploading) return;
+    setUploading(true);
+    setUploadStatus("");
+    setError("");
+    try {
+      const { data: sessionData, error: sessionError } = await medoraSupabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (sessionError || !accessToken) throw new Error("Accedi nuovamente al tuo account per caricare i documenti.");
+      let completed = 0;
+      for (const file of files) {
+        const form = new FormData();
+        form.set("organizationId", organizationId);
+        form.set("file", file, "document-upload");
+        const response = await fetch("/api/medora/documents", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${accessToken}` },
+          body: form,
+          cache: "no-store",
+        });
+        const payload = await response.json().catch(() => null) as { error?: string; status?: string; message?: string } | null;
+        if (!response.ok) throw new Error(payload?.error ?? "Caricamento non riuscito. Il file non è stato accettato.");
+        completed += 1;
+        setFiles((current) => current.filter((item) => item !== file));
+        setUploadStatus(`${completed} di ${files.length} file verificati con antivirus.`);
+      }
+      setUploadStatus(`Caricamento completato: ${completed} file hanno superato il controllo antivirus. L'analisi AI non è ancora attiva.`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Caricamento non riuscito. Riprova più tardi.");
+    } finally {
+      setUploading(false);
+    }
   }
 
   function toggleChecklist(index: number) {
@@ -201,7 +238,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
             <span className="pro-step-number">{isDocuments ? "2" : "3"}</span>
             <div><h2>{isDocuments ? "Carica foto o inserisci file" : "Aggiungi i documenti della pratica"}</h2><p>Puoi aggiungere foto o documenti dal dispositivo. Massimo 10 file, 15 MB ciascuno.</p></div>
           </div>
-          <div className="pro-privacy-notice" role="note"><b>Versione dimostrativa: usa solo documenti di prova</b><p>Non caricare referti, nomi, documenti o altri dati reali di pazienti. I file restano sul tuo dispositivo e non vengono inviati né analizzati. Rimuovili al termine della prova.</p></div>
+          <div className="pro-privacy-notice" role="note"><b>Protezione dei documenti</b><p>I file selezionati vengono inviati solo se il servizio antivirus privato è configurato e disponibile. Prima di usare dati reali, lo studio deve completare verifiche privacy, autorizzazioni e sicurezza. Il controllo antivirus non equivale a una verifica clinica o legale e l'analisi AI resta separata.</p></div>
           <input ref={photoInputRef} className="hidden-input" type="file" multiple accept="image/*" capture="environment" onChange={(event) => addFiles(event.target.files)} />
           <input ref={fileInputRef} className="hidden-input" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.rtf,.odt,.txt" onChange={(event) => addFiles(event.target.files)} />
           <div className="pro-upload-choices">
@@ -216,9 +253,14 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           {files.length > 0 && <div className="pro-file-list" aria-live="polite">
             {files.map((file, index) => <div className="pro-file" key={`${file.name}-${file.lastModified}-${index}`}>
               <span className="pro-file-icon">FILE</span><span className="pro-file-name"><b>{file.name}</b><small>{formatSize(file.size)}</small></span>
-              <button type="button" onClick={() => removeFile(index)} aria-label={`Rimuovi ${file.name}`}>Rimuovi</button>
+              <button type="button" onClick={() => removeFile(index)} aria-label={`Rimuovi ${file.name}`} disabled={uploading}>Rimuovi</button>
             </div>)}
           </div>}
+          <button type="button" className="pro-upload-submit" onClick={uploadSelectedFiles} disabled={!organizationId || files.length === 0 || uploading}>
+            {uploading ? "Caricamento e scansione in corso…" : "Carica e verifica i file"}
+          </button>
+          {!organizationId && <p className="pro-upload-hint">Seleziona prima uno studio per caricare i documenti.</p>}
+          {uploadStatus && <p className="pro-upload-success" role="status">{uploadStatus}</p>}
         </div>
 
         {!isDocuments && (
