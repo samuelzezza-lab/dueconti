@@ -22,6 +22,9 @@ Per ogni servizio raccogliere:
 | Cloudflare Worker fudget | Attuale hosting frontend/build | NON APPROVATO per dati sanitari | Verificare piano, servizio, regioni, log, sub-responsabili, accessi e DPA; non inviare dati salute |
 | Seeweb | Candidato hosting/ambiente SEE e possibile percorso PA | NON SELEZIONATO | Verificare prodotto esatto, scheda ACN, livello, DPA, regioni, supporto, backup, log e costi |
 | Mistral AI EU endpoint | Candidato elaborazione AI | NON APPROVATO | Verificare endpoint/region effettiva, DPA, sub-responsabili, retention, ZDR applicabile, metadati, training, log e trasferimenti |
+| Google AI Studio / Gemini API gratuita | Prototipi con dati inventati soltanto | ESCLUSO per dati sanitari | I termini dei servizi non pagati non offrono la stessa protezione dei servizi a pagamento; logging e retention dei prompt da verificare. Non inviare dati personali/sanitari |
+| Gemini API a pagamento | Candidato solo dopo due diligence | NON APPROVATO | No training dichiarato sui prompt/risposte nei servizi a pagamento, ma restano log di sicurezza, possibili cache/trasferimenti e retention; verificare DPA e condizioni specifiche |
+| Vertex AI / Gemini platform EU endpoint | Candidato per futura elaborazione documentale | NON APPROVATO | Verificare modello con supporto UE, endpoint regionale, abuse monitoring, retention/ZDR specifica, DPA, sub-responsabili e trasferimenti. Endpoint global non garantisce residenza UE |
 | Google Calendar | Sincronizzazione facoltativa | NON COLLEGATO | OAuth, scope minimo, DPA/termini, regioni/accessi e minimizzazione eventi |
 | Microsoft Outlook / Graph | Sincronizzazione facoltativa | NON COLLEGATO | App registration, OAuth, scope minimo, DPA/termini e minimizzazione |
 | GipoNext | Agenda gestionale | NON COLLEGATO | App OAuth/API, autorizzazione fornitore, DPA e condizioni contrattuali |
