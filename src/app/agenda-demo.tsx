@@ -76,6 +76,17 @@ export default function AgendaDemo() {
       setError("Inserisci il titolo dell'appuntamento.");
       return;
     }
+    const newStart = Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+    const newEnd = newStart + Number(duration);
+    const overlaps = appointments.some((item) => {
+      if (item.date !== date) return false;
+      const start = Number(item.time.slice(0, 2)) * 60 + Number(item.time.slice(3, 5));
+      return newStart < start + item.duration && start < newEnd;
+    });
+    if (overlaps) {
+      setError("C'è già un appuntamento in questa fascia oraria. Scegli un altro orario.");
+      return;
+    }
     setAppointments((current) => [...current, {
       id: `${Date.now()}-${Math.random().toString(36).slice(2)}`,
       title: cleanTitle,
