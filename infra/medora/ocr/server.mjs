@@ -8,6 +8,10 @@ import http from "node:http";
 
 const execFileAsync = promisify(execFile);
 const token = process.env.MEDORA_OCR_TOKEN ?? "";
+if (token.length < 32) {
+  process.stderr.write("MEDORA_OCR_TOKEN must contain at least 32 characters\\n");
+  process.exit(1);
+}
 const port = Number(process.env.PORT ?? "8081");
 const maxBytes = 15 * 1024 * 1024;
 const maxPages = 5;
