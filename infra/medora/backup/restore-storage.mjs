@@ -16,10 +16,14 @@ if (origin.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(origin.
 }
 
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+const maxObjectBytes = 100 * 1024 * 1024;
+const maxTotalBytes = 5 * 1024 * 1024 * 1024;
+const maxObjects = 10_000;
 const targetProjectRef = origin.hostname.split(".")[0];
 if (!manifest || !/^[a-z0-9]{20}$/.test(manifest.projectRef ?? "") ||
     targetProjectRef === manifest.projectRef ||
-    !Array.isArray(manifest.buckets) || !Array.isArray(manifest.objects)) {
+    !Array.isArray(manifest.buckets) || !Array.isArray(manifest.objects) ||
+    manifest.objects.length > maxObjects || manifest.totalBytes > maxTotalBytes) {
   throw new Error("Invalid manifest or restore target matches the source project");
 }
 
@@ -87,9 +91,14 @@ let restoredObjects = 0;
 let restoredBytes = 0;
 for (const object of manifest.objects) {
   if (!object || typeof object.bucket !== "string" || !expectedBucketNames.has(object.bucket) ||
-      typeof object.key !== "string" || !Number.isInteger(object.sizeBytes) || object.sizeBytes < 0 ||
-      !/^[a-f0-9]{64}$/.test(object.sha256)) {
+      typeof object.key !== "string" || !Number.isInteger(object.sizeBytes) ||
+      object.sizeBytes < 0 || object.sizeBytes > maxObjectBytes ||
+      typeof object.contentType !== "string" || object.contentType.length > 255 ||
+      /[\r\n]/.test(object.contentType) || !/^[a-f0-9]{64}$/.test(object.sha256)) {
     throw new Error("Invalid Storage object entry in backup manifest");
+  }
+  if (restoredBytes + object.sizeBytes > maxTotalBytes) {
+    throw new Error("Storage restore exceeds 5 GB total limit");
   }
   const filePath = safeObjectPath(object.bucket, object.key);
   const bytes = await readFile(filePath);
