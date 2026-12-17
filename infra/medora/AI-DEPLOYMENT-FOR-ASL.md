@@ -28,6 +28,16 @@ Il gateway è collegato alla Route Handler `/api/medora/ai` e alla UI per il tes
 
 Il gateway non espone diagnosi, triage, prescrizioni, prognosi, raccomandazioni terapeutiche o decisioni cliniche automatiche. Una futura funzione clinica richiederà un progetto regolatorio separato, destinazione d'uso definita, valutazione MDR/AI Act e validazione del modello prima di essere abilitata.
 
+## Verifica del runtime prima dell'attivazione
+
+Dopo aver distribuito i tre servizi privati e configurato gli endpoint lato server, eseguire dal nodo applicativo:
+
+```sh
+node infra/medora/runtime/smoke-test.mjs
+```
+
+Lo smoke test verifica HTTPS e hostname allowlistati, ClamAV con firme aggiornate e OCR italiano/inglese, health del trascrittore Whisper e una richiesta AI sintetica senza dati sanitari. Non stampa token, prompt o risposta del modello. Un esito positivo è un controllo tecnico iniziale, non sostituisce test di carico, qualità linguistica, penetration test, DPA/DPIA o approvazione del titolare. Lo script non viene eseguito dalla CI perché richiede i runtime e i segreti privati reali.
+
 ## Configurazione
 
 Variabili server-side, mai con prefisso `NEXT_PUBLIC_`:
