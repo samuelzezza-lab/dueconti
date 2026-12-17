@@ -23,6 +23,7 @@ export default function MedoraAiPanel({
   contextPrefix,
   selectedDocumentId,
   targetLanguageCode,
+  onPatientVersionSaved,
   voiceInput = false,
   title = "Elabora il testo con l'assistente",
 }: {
@@ -32,6 +33,7 @@ export default function MedoraAiPanel({
   contextPrefix?: string;
   selectedDocumentId?: string;
   targetLanguageCode?: string;
+  onPatientVersionSaved?: () => void;
   voiceInput?: boolean;
   title?: string;
 }) {
@@ -216,6 +218,7 @@ export default function MedoraAiPanel({
       }
       setApprovedVersionNote("Versione " + payload.versionNumber + " salvata in area privata. Ora è disponibile nel Portale Paziente per creare il QR monouso.");
       setPatientApprovalConfirmed(false);
+      onPatientVersionSaved?.();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Approvazione non riuscita.");
     } finally {
