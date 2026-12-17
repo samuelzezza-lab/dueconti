@@ -6,6 +6,7 @@ const baseUrl = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const storageBackupDir = resolve(process.env.STORAGE_BACKUP_DIR ?? "");
 const manifestPath = resolve(process.env.STORAGE_BACKUP_MANIFEST ?? storageBackupDir + "/storage-manifest.json");
+const expectedSourceProjectRef = process.env.EXPECTED_SOURCE_PROJECT_REF;
 
 if (!baseUrl || !serviceKey || !process.env.STORAGE_BACKUP_DIR || process.env.RESTORE_CONFIRM !== "YES" ||
     !/^[a-z0-9]{20}$/.test(expectedSourceProjectRef ?? "")) {
@@ -17,7 +18,6 @@ if (origin.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(origin.
 }
 
 const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
-const expectedSourceProjectRef = process.env.EXPECTED_SOURCE_PROJECT_REF;
 const maxObjectBytes = 100 * 1024 * 1024;
 const maxTotalBytes = 5 * 1024 * 1024 * 1024;
 const maxObjects = 10_000;
@@ -135,4 +135,7 @@ for (const object of manifest.objects) {
   restoredBytes += bytes.byteLength;
 }
 
+if (restoredObjects !== manifest.objectCount || restoredBytes !== manifest.totalBytes) {
+  throw new Error("Restored Storage totals do not match the backup manifest");
+}
 process.stdout.write("Storage restore completed: " + restoredObjects + " objects, " + restoredBytes + " bytes.\n");
