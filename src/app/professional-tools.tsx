@@ -172,7 +172,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
             };
           });
           setUploadedDocuments(loadedDocuments);
-          setSelectedDocumentId(loadedDocuments[0]?.id ?? "");
+          setSelectedDocumentId((current) => current || loadedDocuments[0]?.id || "");
         } else {
           setUploadedDocuments([]);
           setSelectedDocumentId("");
@@ -444,13 +444,13 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           <div className="pro-step">
             <div className="pro-step-heading"><span className="pro-step-number">1</span><div><h2>Tipo di studio</h2><p>Adattiamo le verifiche al lavoro del medico o del fisioterapista.</p></div></div>
             <div className="pro-choice-grid pro-profession-grid">
-              <button type="button" className={profession === "doctor" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "doctor"} onClick={() => { setProfession("doctor"); setChecked({}); }}>
+              <button type="button" className={profession === "doctor" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "doctor"} onClick={() => { setProfession("doctor"); setChecked({}); setActivePracticeCaseId(null); setPracticeCaseStatus(""); }}>
                 <span className="pro-choice-icon">MD</span><span><b>Studio medico</b><small>Medico e ambulatorio</small></span><span className="pro-choice-check">{profession === "doctor" ? "✓" : ""}</span>
               </button>
-              <button type="button" className={profession === "physio" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "physio"} onClick={() => { setProfession("physio"); setChecked({}); }}>
+              <button type="button" className={profession === "physio" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "physio"} onClick={() => { setProfession("physio"); setChecked({}); setActivePracticeCaseId(null); setPracticeCaseStatus(""); }}>
                 <span className="pro-choice-icon">F</span><span><b>Studio di fisioterapia</b><small>Fisioterapista e riabilitazione</small></span><span className="pro-choice-check">{profession === "physio" ? "✓" : ""}</span>
               </button>
-              <button type="button" className={profession === "nurse" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "nurse"} onClick={() => { setProfession("nurse"); setChecked({}); }}>
+              <button type="button" className={profession === "nurse" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "nurse"} onClick={() => { setProfession("nurse"); setChecked({}); setActivePracticeCaseId(null); setPracticeCaseStatus(""); }}>
                 <span className="pro-choice-icon">N</span><span><b>Studio infermieristico</b><small>Infermiere e assistenza territoriale</small></span><span className="pro-choice-check">{profession === "nurse" ? "✓" : ""}</span>
               </button>
             </div>
@@ -461,7 +461,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           <div className="pro-step-heading"><span className="pro-step-number">{isDocuments ? "1" : "2"}</span><div><h2>{isDocuments ? "Che cosa devi fare?" : "Quale controllo vuoi eseguire?"}</h2><p>Queste sono le sole attività disponibili in questa sezione.</p></div></div>
           <div className="pro-task-grid">
             {(isDocuments ? documentTasks : practiceTasks).map((item, index) => (
-              <button key={item.id} type="button" className={(isDocuments ? documentTask === item.id : practiceTask === item.id) ? "pro-task selected" : "pro-task"} aria-pressed={isDocuments ? documentTask === item.id : practiceTask === item.id} onClick={() => { if (isDocuments) setDocumentTask(item.id as DocumentTask); else { setPracticeTask(item.id as PracticeTask); setChecked({}); } }}>
+              <button key={item.id} type="button" className={(isDocuments ? documentTask === item.id : practiceTask === item.id) ? "pro-task selected" : "pro-task"} aria-pressed={isDocuments ? documentTask === item.id : practiceTask === item.id} onClick={() => { if (isDocuments) setDocumentTask(item.id as DocumentTask); else { setPracticeTask(item.id as PracticeTask); setChecked({}); setActivePracticeCaseId(null); setPracticeCaseStatus(""); } }}>
                 <span className="pro-task-index">0{index + 1}</span><b>{item.title}</b><small>{item.description}</small>
               </button>
             ))}
@@ -498,6 +498,40 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
               return <label className="pro-check-item" key={key}><input type="checkbox" checked={!!checked[key]} onChange={() => toggleChecklist(index)} /><span>{item}</span></label>;
             })}</div>
             <p className="pro-checklist-footnote">I requisiti effettivi dipendono da prestazione, fondo, Regione, ruolo del professionista e regole aggiornate. Le caselle spuntate non certificano la conformità.</p>
+            <div className="pro-practice-save">
+              <div>
+                <b>{activePracticeCaseId ? "Pratica salvata selezionata" : "Salva questa pratica"}</b>
+                <small>Vengono salvati solo attività, professione, documento collegato e caselle spuntate. Il testo sanitario e la risposta AI non vengono archiviati qui.</small>
+              </div>
+              <button type="button" className="pro-upload-submit" onClick={savePracticeCase} disabled={!organizationId || practiceCaseSaving}>
+                {practiceCaseSaving ? "Salvataggio…" : activePracticeCaseId ? "Aggiorna pratica" : "Salva pratica"}
+              </button>
+              {activePracticeCaseId && <button type="button" className="back-link" onClick={startNewPracticeCase} disabled={practiceCaseSaving}>Nuova pratica</button>}
+            </div>
+            {practiceCaseStatus && <p className="pro-upload-success" role="status">{practiceCaseStatus}</p>}
+            {practiceCaseError && <p className="pro-error" role="alert">{practiceCaseError}</p>}
+            <div className="pro-saved-cases">
+              <div className="pro-step-heading"><div><h3>Pratiche salvate</h3><p>Ultime 100 pratiche dello studio, senza contenuti clinici o testo AI.</p></div></div>
+              {practiceCasesLoading ? <p>Caricamento pratiche…</p> : practiceCases.length === 0 ? <p>Nessuna pratica salvata per questo studio.</p> : practiceCases.map((item) => {
+                const total = practiceChecklists[item.task][item.profession].length;
+                const professionLabel = item.profession === "nurse" ? "Infermiere" : item.profession === "physio" ? "Fisioterapista" : "Medico";
+                return (
+                  <div className="pro-saved-case" key={item.id}>
+                    <div>
+                      <b>{practiceLabels[item.task]}</b>
+                      <small>{professionLabel} · {new Date(item.updated_at).toLocaleString("it-IT")} · {item.checked_items.length}/{total} verifiche</small>
+                      <small>{item.document_id ? "Documento collegato" : "Nessun documento collegato"} · {item.status === "completed" ? "Completata" : "In corso"}</small>
+                    </div>
+                    <div className="pro-saved-case-actions">
+                      <button type="button" className="back-link" onClick={() => openPracticeCase(item)}>Apri</button>
+                      <button type="button" className="back-link" onClick={() => deletePracticeCase(item)} disabled={practiceCaseDeleting === item.id}>
+                        {practiceCaseDeleting === item.id ? "Eliminazione…" : "Elimina"}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 
