@@ -147,7 +147,7 @@ export async function POST(request: NextRequest) {
     if (!version || !languages.has(version.language)) return fail("Non esiste una versione approvata nella lingua scelta dal medico.", 409);
 
     const qrToken = createQrToken();
-    const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
     const { data: share, error: insertError } = await admin.from("qr_shares").insert({
       id: randomUUID(), organization_id: context.principal.organizationId, document_id: input.documentId,
       patient_message_version_id: version.id,
