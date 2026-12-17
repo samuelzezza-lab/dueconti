@@ -9,6 +9,9 @@ export function calendarOwnerSubject(actorSubject: string, requestedSubject?: st
 }
 export const newCalendarState = () => randomBytes(32).toString("base64url");
 export const hashCalendarState = (state: string) => createHash("sha256").update(state).digest("hex");
+export function calendarEventTransactionId(appointmentId: string) {
+  return "sanita360-" + createHash("sha256").update(appointmentId).digest("hex");
+}
 
 export function calendarRedirectUri(provider: CalendarProvider) {
   const configured = provider === "google"
