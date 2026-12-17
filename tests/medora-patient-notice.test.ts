@@ -33,4 +33,12 @@ describe("Sanità360 per-studio patient privacy notice", () => {
     expect(createPatientNoticeVersion(valid.controllerName, valid.contact, valid.text)).toBe(first);
     expect(createPatientNoticeVersion(valid.controllerName, valid.contact, valid.text + " Aggiornamento.")).not.toBe(first);
   });
+
+  it("rejects malformed or non-ISO update timestamps", () => {
+    expect(normalizePatientNotice({ ...valid, updatedAt: "yesterday" })).toBeNull();
+    expect(normalizePatientNotice({ ...valid, updatedAt: "2026-13-40T25:61:00Z" })).toBeNull();
+    expect(normalizePatientNotice({ ...valid, updatedAt: 123 })).toBeNull();
+    expect(normalizePatientNotice({ ...valid, updatedAt: "2026-12-18T10:30:00Z" })).not.toBeNull();
+  });
+
 });
