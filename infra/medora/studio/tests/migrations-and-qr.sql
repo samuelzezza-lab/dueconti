@@ -1,4 +1,4 @@
--- PostgreSQL integration test for Sanità360 migrations 0000–0023.
+-- PostgreSQL integration test for Sanità360 migrations 0000–0024.
 -- Run only against the disposable CI database after applying every migration.
 -- The API uses the Supabase service_role only after validating the user JWT.
 -- Ensure the updated function signature retained its narrow server-side grant.
@@ -20,6 +20,32 @@ BEGIN
   END IF;
   IF NOT has_table_privilege('service_role', 'medora.patient_message_versions', 'SELECT') THEN
     RAISE EXCEPTION 'service_role cannot read the approved patient message version';
+  END IF;
+  IF NOT has_table_privilege('service_role', 'medora.organization_patient_notices', 'SELECT') OR
+     NOT has_table_privilege('service_role', 'medora.organization_patient_notices', 'INSERT') OR
+     NOT has_table_privilege('service_role', 'medora.organization_patient_notices', 'UPDATE') THEN
+    RAISE EXCEPTION 'service_role cannot manage per-studio patient notices';
+  END IF;
+  IF NOT has_table_privilege('medora_qr_resolver', 'medora.organization_patient_notices', 'SELECT') THEN
+    RAISE EXCEPTION 'QR resolver cannot verify the current studio notice version';
+  END IF;
+  IF has_function_privilege(
+    'anon',
+    'medora.save_organization_patient_notice(uuid,text,text,text,text,text)',
+    'EXECUTE'
+  ) OR has_function_privilege(
+    'authenticated',
+    'medora.save_organization_patient_notice(uuid,text,text,text,text,text)',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'Only the trusted server may save a patient notice';
+  END IF;
+  IF NOT has_function_privilege(
+    'service_role',
+    'medora.save_organization_patient_notice(uuid,text,text,text,text,text)',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'service_role cannot save a per-studio patient notice';
   END IF;
   IF NOT has_function_privilege(
     'service_role',
@@ -78,6 +104,12 @@ INSERT INTO medora.memberships (organization_id, user_subject, role, status) VAL
   ('11111111-1111-4111-8111-111111111111', 'user-a', 'owner', 'active'),
   ('22222222-2222-4222-8222-222222222222', 'user-b', 'owner', 'active');
 
+INSERT INTO medora.organization_patient_notices (
+  organization_id, version, controller_name, contact, notice_text, updated_by
+) VALUES
+  ('11111111-1111-4111-8111-111111111111', repeat('1', 64), 'Studio A', 'privacy-a@example.invalid', repeat('Informativa Studio A. ', 8), 'user-a'),
+  ('22222222-2222-4222-8222-222222222222', repeat('2', 64), 'Studio B', 'privacy-b@example.invalid', repeat('Informativa Studio B. ', 8), 'user-b');
+
 INSERT INTO medora.documents (
   id, organization_id, uploaded_by, object_key, detected_media_type,
   byte_size, content_sha256, scan_status
@@ -111,6 +143,11 @@ BEGIN
   SELECT count(*) INTO visible_organizations FROM medora.organizations;
   IF visible_organizations <> 1 THEN
     RAISE EXCEPTION 'Organization RLS failed: expected 1, got %', visible_organizations;
+  END IF;
+
+  SELECT count(*) INTO visible_organizations FROM medora.organization_patient_notices;
+  IF visible_organizations <> 1 THEN
+    RAISE EXCEPTION 'Per-studio patient notice RLS failed: expected 1, got %', visible_organizations;
   END IF;
 
   BEGIN
@@ -155,8 +192,15 @@ BEGIN
     'user-a', repeat('a', 64), transaction_timestamp() + interval '15 minutes'
   );
 
+  
   SELECT count(*) INTO claim_count
-    FROM medora.claim_patient_qr(repeat('a', 64), repeat('b', 64), true, true, 'sanita360-patient-notice-v1');
+    FROM medora.claim_patient_qr(repeat('a', 64), repeat('c', 64), true, true, repeat('2', 64));
+  IF claim_count <> 0 THEN
+    RAISE EXCEPTION 'A notice version belonging to another studio must not claim this QR';
+  END IF;
+
+  SELECT count(*) INTO claim_count
+    FROM medora.claim_patient_qr(repeat('a', 64), repeat('b', 64), true, true, repeat('1', 64));
   IF claim_count <> 1 THEN
     RAISE EXCEPTION 'First QR claim must succeed exactly once; got %', claim_count;
   END IF;
@@ -174,7 +218,7 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO claim_count
-    FROM medora.claim_patient_qr(repeat('a', 64), repeat('f', 64), true, true, 'sanita360-patient-notice-v1');
+    FROM medora.claim_patient_qr(repeat('a', 64), repeat('f', 64), true, true, repeat('1', 64));
   IF claim_count <> 0 THEN
     RAISE EXCEPTION 'QR replay must fail; got % successful claims', claim_count;
   END IF;
@@ -466,3 +510,42 @@ BEGIN
   END IF;
 END
 $account_agenda_privileges$;
+
+
+-- The privacy notice save operation is atomic and restricted to active owners/admins.
+BEGIN;
+SET LOCAL ROLE service_role;
+DO $patient_notice_save$
+DECLARE
+  saved_version text;
+  saved_controller text;
+BEGIN
+  SELECT version, controller_name INTO saved_version, saved_controller
+  FROM medora.save_organization_patient_notice(
+    '11111111-1111-4111-8111-111111111111',
+    'user-a',
+    repeat('3', 64),
+    'Studio A aggiornato',
+    'privacy-updated@example.invalid',
+    repeat('Informativa aggiornata Studio A. ', 8)
+  );
+  IF saved_version <> repeat('3', 64) OR saved_controller <> 'Studio A aggiornato' THEN
+    RAISE EXCEPTION 'Owner could not update the studio privacy notice';
+  END IF;
+
+  BEGIN
+    PERFORM * FROM medora.save_organization_patient_notice(
+      '11111111-1111-4111-8111-111111111111',
+      'user-b',
+      repeat('4', 64),
+      'Tentativo non autorizzato',
+      'privacy-b@example.invalid',
+      repeat('Informativa non autorizzata. ', 8)
+    );
+    RAISE EXCEPTION 'A different studio owner modified this studio privacy notice';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+END
+$patient_notice_save$;
+ROLLBACK;

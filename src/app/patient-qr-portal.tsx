@@ -47,7 +47,12 @@ export default function PatientQrPortal({ token }: { token: string | null }) {
       setNoticeError("Il codice non è valido. Chiedi allo studio di crearne uno nuovo.");
       return () => { active = false; };
     }
-    fetch("/api/patient/qr/notice", { cache: "no-store" })
+    fetch("/api/patient/qr/notice", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token: activeToken }),
+      cache: "no-store",
+    })
       .then(async (response) => {
         const payload = await response.json().catch(() => null) as Notice | { error?: string } | null;
         if (!response.ok || !payload || !("text" in payload)) throw new Error(payload && "error" in payload && payload.error ? payload.error : "Informativa non disponibile.");

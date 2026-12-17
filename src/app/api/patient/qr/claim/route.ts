@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { createQrToken, hashQrToken } from "@/server/medora/qr-token";
-import { getConfiguredPatientNotice } from "@/server/medora/patient-notice";
+import { normalizePatientNotice } from "@/server/medora/patient-notice";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,11 +23,9 @@ export async function POST(request: NextRequest) {
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) return fail("Richiesta non valida.", 400);
   const input = body as Record<string, unknown>;
-  const notice = getConfiguredPatientNotice(process.env);
-  if (!notice) return fail("Lo studio non ha ancora configurato l'informativa. Non è possibile proseguire.", 503);
-  if (typeof input.token !== "string" || input.token.length !== 43 ||
+  if (typeof input.token !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(input.token) ||
       input.recipientConfirmed !== true || input.privacyNoticeRead !== true ||
-      input.privacyNoticeVersion !== notice.version) {
+      typeof input.privacyNoticeVersion !== "string" || !/^[a-f0-9]{64}$/.test(input.privacyNoticeVersion)) {
     return fail("Conferma di essere il destinatario e la presa visione dell'informativa prima di continuare.", 400);
   }
 
@@ -41,8 +39,36 @@ export async function POST(request: NextRequest) {
       auth: { persistSession: false, autoRefreshToken: false },
       db: { schema: "medora" },
     });
+    const tokenHash = hashQrToken(input.token);
+    const { data: share, error: shareError } = await admin.from("qr_shares")
+      .select("organization_id,expires_at,revoked_at,consumed_at")
+      .eq("token_sha256", tokenHash)
+      .maybeSingle();
+    if (shareError) return fail("Impossibile verificare il codice QR.", 503);
+    if (!share || share.revoked_at || share.consumed_at || Date.parse(share.expires_at) <= Date.now()) {
+      return fail("Questo codice non è più valido. Chiedi allo studio di crearne uno nuovo.", 410);
+    }
+
+    const { data: noticeRow, error: noticeError } = await admin.from("organization_patient_notices")
+      .select("version,controller_name,contact,notice_text,updated_at")
+      .eq("organization_id", share.organization_id)
+      .maybeSingle();
+    if (noticeError) return fail("Impossibile verificare l'informativa dello studio.", 503);
+    if (!noticeRow) return fail("Lo studio non ha configurato la propria informativa. Non è possibile proseguire.", 503);
+    const notice = normalizePatientNotice({
+      version: noticeRow.version,
+      controllerName: noticeRow.controller_name,
+      contact: noticeRow.contact,
+      text: noticeRow.notice_text,
+      updatedAt: noticeRow.updated_at,
+    });
+    if (!notice) return fail("L'informativa dello studio non supera i controlli di integrità.", 503);
+    if (input.privacyNoticeVersion !== notice.version) {
+      return fail("L'informativa è stata aggiornata. Ricarica la pagina e leggila prima di continuare.", 409);
+    }
+
     const { data, error } = await admin.rpc("claim_patient_qr", {
-      p_qr_token_sha256: hashQrToken(input.token),
+      p_qr_token_sha256: tokenHash,
       p_patient_session_token_sha256: hashQrToken(sessionToken),
       p_recipient_confirmed: true,
       p_privacy_notice_acknowledged: true,

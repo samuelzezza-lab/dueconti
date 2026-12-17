@@ -7,7 +7,7 @@
 - eivmktaoxyynjhhwmeri — ambiente principale collegato al client pubblico.
 - cetoufgylarhsvjbmbxb — secondo ambiente separato per verifiche.
 - Regione: eu-west-1.
-- Entrambi contengono lo schema medora e le tabelle organizations, memberships, appointments, documents, qr_shares, audit_events e patient_message_versions.
+- Entrambi contengono lo schema medora e le tabelle organizations, memberships, appointments, documents, qr_shares, audit_events, patient_message_versions e organization_patient_notices.
 - Le vecchie tabelle applicative sono isolate nello schema legacy_archive_20261216; i dati archiviati non sono stati cancellati.
 - Il bucket sanita360-private-documents è privato.
 
@@ -33,6 +33,8 @@
 - 0020: ottimizzazione delle cinque policy INSERT che leggevano il subject per ogni riga e indici composti per le foreign key delle condivisioni QR. Applicata e verificata su entrambi i progetti.
 - 0021: bucket privato dedicato alla quarantena documentale; applicato e verificato su primary e staging. Entrambi sono non pubblici e non hanno policy su storage.objects per anon/authenticated: accesso previsto esclusivamente dal server con service role.
 - 0022: privilegio UPDATE a livello di sola colonna `documents.scan_status` per service_role; applicato e verificato su entrambi gli ambienti. anon, authenticated e medora_app non possono aggiornare lo stato né cambiare l'object_key.
+- 0023: RPC per creare versioni paziente immutabili, approvate da un professionista attivo.
+- 0024: informativa privacy specifica per studio, modifica riservata a owner/admin, audit atomico e claim QR legato alla versione corrente dell'informativa dello stesso studio.
 
 ## Funzioni attive nel codice
 
@@ -93,7 +95,7 @@ Non inviare chiavi o password in chat, non inserirle nel browser e non committar
 - Il bucket privato esiste; retention, cancellazione verificata, parser/OCR isolato, backup e ripristino restano da completare.
 - Le route AI sono presenti ma non costituiscono un servizio attivo finché non vengono configurate e approvate le credenziali e il runtime AI.
 - Il codice QR dispone di endpoint autenticati per elenco dei documenti idonei, creazione, revoca, claim atomico, cookie paziente e lettura con checksum; esistono la pagina paziente e l'interfaccia professionista. La creazione resta bloccata in pratica finché non esistono documenti con scansione clean e versioni approvate.
-- La pagina paziente fallisce chiuso se l'informativa del titolare non è configurata. La verifica di presenza e lunghezza dei campi non sostituisce la revisione legale/DPO.
+- L'informativa paziente è ora specifica per ogni studio e si configura dall'Area personale da parte di owner/admin. La pagina paziente riceve il token QR nel body, risolve lo studio e mostra solo la relativa informativa; il claim SQL verifica nuovamente la versione corrente in modo atomico. La verifica tecnica di presenza e lunghezza dei campi non sostituisce la revisione legale/DPO.
 - Prima del rilascio verificare redazione dei token nei log, rate limiting, test end-to-end su browser/mobile, concorrenza, revoca e retention.
 - Google Calendar e Outlook: codice OAuth e sincronizzazione manuale degli eventi implementati. Credenziali OAuth e chiave di cifratura Cloudflare devono ancora essere configurate; ogni studio deve autorizzare nuovamente i permessi di scrittura.
 - Non sono attivi webhook o sincronizzazione in background. GipoNext e AlfaDocs richiedono abilitazione e credenziali API ufficiali dei rispettivi fornitori; non vanno simulati con link o pulsanti finti.
