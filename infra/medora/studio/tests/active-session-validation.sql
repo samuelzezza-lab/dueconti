@@ -11,8 +11,7 @@ INSERT INTO auth.sessions(id, user_id, not_after) VALUES
 
 DO $session_grants$
 BEGIN
-  IF NOT has_function_privilege('anon', 'medora.is_active_auth_session(uuid,uuid)', 'EXECUTE')
-     = false
+  IF has_function_privilege('anon', 'medora.is_active_auth_session(uuid,uuid)', 'EXECUTE')
      OR has_function_privilege('authenticated', 'medora.is_active_auth_session(uuid,uuid)', 'EXECUTE')
      OR has_function_privilege('medora_app', 'medora.is_active_auth_session(uuid,uuid)', 'EXECUTE')
      OR NOT has_function_privilege('service_role', 'medora.is_active_auth_session(uuid,uuid)', 'EXECUTE') THEN
