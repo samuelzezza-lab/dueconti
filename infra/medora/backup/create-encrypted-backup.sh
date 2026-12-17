@@ -3,8 +3,8 @@ set -euo pipefail
 umask 077
 
 required=(SUPABASE_DB_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY AGE_RECIPIENT BACKUP_DIR)
-for name in "\${required[@]}"; do
-  if [[ -z "\${!name:-}" ]]; then
+for name in "${required[@]}"; do
+  if [[ -z "${!name:-}" ]]; then
     printf 'Missing required environment variable: %s\n' "$name" >&2
     exit 2
   fi
@@ -19,8 +19,8 @@ done
 
 mkdir -p "$BACKUP_DIR"
 timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
-temporary_root="$(mktemp -d "\${TMPDIR:-/tmp}/sanita360-backup.XXXXXX")"
-output_file="$BACKUP_DIR/sanita360-\${timestamp}.tar.gz.age"
+temporary_root="$(mktemp -d "${TMPDIR:-/tmp}/sanita360-backup.XXXXXX")"
+output_file="$BACKUP_DIR/sanita360-${timestamp}.tar.gz.age"
 trap 'rm -rf "$temporary_root"' EXIT
 
 # Keep the plaintext workspace on an encrypted/ephemeral host disk.
@@ -42,8 +42,8 @@ project_ref="$(node -e 'const u=new URL(process.env.SUPABASE_URL); process.stdou
 cat > "$temporary_root/backup-manifest.json" <<EOF
 {
   "product": "Sanità360",
-  "createdAt": "\${timestamp}",
-  "projectRef": "\${project_ref}",
+  "createdAt": "${timestamp}",
+  "projectRef": "${project_ref}",
   "gitCommit": "$(git rev-parse HEAD 2>/dev/null || printf 'unknown')",
   "databaseDumps": ["roles.sql", "schema.sql", "data.sql"],
   "storageManifest": "storage/storage-manifest.json",
@@ -58,6 +58,6 @@ cat > "$temporary_root/backup-manifest.json" <<EOF
 EOF
 
 tar -czf - -C "$temporary_root" . | age -r "$AGE_RECIPIENT" -o "$output_file"
-sha256sum "$output_file" > "\${output_file}.sha256"
+sha256sum "$output_file" > "${output_file}.sha256"
 printf 'Encrypted backup created: %s\n' "$output_file"
 printf 'Checksum file: %s.sha256\n' "$output_file"
