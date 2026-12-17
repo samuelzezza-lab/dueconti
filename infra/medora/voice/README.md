@@ -5,8 +5,8 @@ Il servizio esegue Whisper localmente in un container CPU. L'audio viene scritto
 ## Requisiti di distribuzione
 
 - Host Linux con Docker Compose, CPU e memoria sufficienti; il modello small è il punto di partenza.
-- Modello approvato con licenza commerciale verificata e revisione immutabile.
-- Variabili server-side: MEDORA_WHISPER_TOKEN (almeno 32 caratteri), MEDORA_WHISPER_MODEL e MEDORA_WHISPER_REVISION (commit immutabile verificato).
+- Modello predefinito Systran/faster-whisper-small, revisione immutabile 536b0662742c02347bc0e980a01041f333bce120; la scheda pubblica dichiara licenza MIT e supporto multilingue. Verificare comunque licenza e provenienza nel processo di approvazione del titolare.
+- Variabile server-side obbligatoria: MEDORA_WHISPER_TOKEN (almeno 32 caratteri). Modello e revisione hanno un default fissato; possono essere sovrascritti solo con un modello approvato e una revisione immutabile.
 - Proxy HTTPS privato e firewall: la porta 8090 resta su loopback.
 
 ## Avvio
