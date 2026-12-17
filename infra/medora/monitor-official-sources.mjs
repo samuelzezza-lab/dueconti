@@ -15,7 +15,7 @@ const allowedHosts = new Set([
 ]);
 
 const sourceText = await readFile(sourcePath, "utf8");
-const sources = [...sourceText.matchAll(/\\{\\s*id:\\s*"([^"]+)"([\\s\\S]*?)url:\\s*"([^"]+)"/g)]
+const sources = [...sourceText.matchAll(/\{\s*id:\s*"([^"]+)"([\s\S]*?)url:\s*"([^"]+)"/g)]
   .map((match) => ({ id: match[1], url: match[3] }));
 
 if (sources.length < 5) throw new Error("Il catalogo fonti non è stato letto correttamente.");
@@ -70,7 +70,7 @@ for (const source of sources) {
   }
 }
 
-await writeFile(statePath, JSON.stringify(next, null, 2) + "\\n");
+await writeFile(statePath, JSON.stringify(next, null, 2) + "\n");
 const firstRun = Object.keys(previous.sources ?? {}).length === 0;
 const lines = [
   "# Monitoraggio fonti ufficiali Sanità360",
@@ -96,11 +96,11 @@ if (errors.length) {
 }
 if (!changed.length && !errors.length && !firstRun) lines.push("Nessuna variazione tecnica rilevata nelle pagine controllate.", "");
 lines.push("## Procedura obbligatoria", "", "1. Aprire il documento ufficiale e confrontare il testo integrale e gli allegati.", "2. Verificare pubblicazione, decorrenza, modifiche e abrogazioni su Gazzetta Ufficiale.", "3. Verificare le specifiche e gli atti regionali pertinenti.", "4. Aggiornare il catalogo solo dopo revisione umana documentata.", "5. Non trasformare il rilevamento automatico in requisiti, scadenze o attestazioni di conformità.");
-await writeFile(reportPath, lines.join("\\n") + "\\n");
+await writeFile(reportPath, lines.join("\n") + "\n");
 
 const output = process.env.GITHUB_OUTPUT;
 if (output) {
   const { appendFile } = await import("node:fs/promises");
-  await appendFile(output, `changed=${changed.length > 0}\\nerrors=${errors.length > 0}\\nfirst_run=${firstRun}\\n`);
+  await appendFile(output, `changed=${changed.length > 0}\nerrors=${errors.length > 0}\nfirst_run=${firstRun}\n`);
 }
-console.log(lines.join("\\n"));
+console.log(lines.join("\n"));
