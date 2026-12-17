@@ -58,7 +58,7 @@ try {
   await waitForServer();
 
   await checkPage("/", "Sanità360");
-  await checkPage("/patient/qr", "Messaggio dello studio");
+  await checkPage("/patient/qr/", "Messaggio dello studio");
 
   await checkJson("/api/medora/documents", 200, (body) => {
     assert(body && typeof body.available === "boolean", "Document API availability flag is missing");
