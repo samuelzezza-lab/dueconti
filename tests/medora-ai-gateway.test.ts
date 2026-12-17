@@ -85,7 +85,7 @@ describe("Medora private AI gateway", () => {
     expect(body.messages[1].content).toContain("Confronta valutazione iniziale e finale");
   });
 
-  it("requires a target language for patient communication translation", async () => {
+  it("requires a target language for patient handout", async () => {
     const fetcher = vi.fn();
     const result = await runMedoraAiTask(owner, {
       task: "patient_instruction_sheet",
