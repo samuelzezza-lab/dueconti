@@ -71,6 +71,29 @@ describe("Medora private AI gateway", () => {
     expect(fetcher.mock.calls[0][0]).toBe("https://ai.internal.example/v1/chat/completions");
   });
 
+  it("rejects oversized model responses before parsing", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response("x".repeat(1_048_577), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    }));
+    const result = await runMedoraAiTask(owner, {
+      task: "patient_history_summary",
+      organizationId: "clinic-1",
+      content: "Test sintetico",
+    }, env, fetcher);
+    expect(result).toEqual({ ok: false, reason: "ai_provider_error" });
+  });
+
+  it("does not follow redirects from the private AI endpoint", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
+    await runMedoraAiTask(owner, {
+      task: "patient_history_summary",
+      organizationId: "clinic-1",
+      content: "Test sintetico",
+    }, env, fetcher);
+    expect(fetcher.mock.calls[0][1]).toMatchObject({ redirect: "error" });
+  });
+
   it("supports administrative comparison and drafting with human review", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       choices: [{ message: { content: "Differenze testuali: nessuna." } }],
