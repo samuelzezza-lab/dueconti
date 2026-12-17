@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { readBoundedJson } from "../src/server/medora/bounded-json";
+
+describe("bounded JSON request reader", () => {
+  it("parses a JSON object within the byte limit", async () => {
+    const request = new Request("https://example.test/api", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ task: "visita", count: 2 }),
+    });
+    await expect(readBoundedJson(request, 128)).resolves.toEqual({
+      ok: true,
+      value: { task: "visita", count: 2 },
+    });
+  });
+
+  it("rejects a declared body larger than the limit before reading it", async () => {
+    const request = new Request("https://example.test/api", {
+      method: "POST",
+      headers: { "content-type": "application/json", "content-length": "129" },
+      body: "{}",
+    });
+    await expect(readBoundedJson(request, 128)).resolves.toEqual({ ok: false, tooLarge: true });
+  });
+
+  it("enforces the byte limit when content-length is absent or inaccurate", async () => {
+    const request = new Request("https://example.test/api", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text: "x".repeat(256) }),
+    });
+    await expect(readBoundedJson(request, 32)).resolves.toEqual({ ok: false, tooLarge: true });
+  });
+
+  it("rejects non-JSON, missing, malformed, invalid UTF-8 and non-object bodies", async () => {
+    const nonJson = new Request("https://example.test/api", { method: "POST", headers: { "content-type": "text/plain" }, body: "{}" });
+    const missing = new Request("https://example.test/api", { method: "POST", headers: { "content-type": "application/json" } });
+    const malformed = new Request("https://example.test/api", { method: "POST", headers: { "content-type": "application/json" }, body: "{" });
+    const array = new Request("https://example.test/api", { method: "POST", headers: { "content-type": "application/json" }, body: "[]" });
+    const invalidUtf8 = new Request("https://example.test/api", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: new Uint8Array([0xff, 0xfe]),
+    });
+
+    await expect(readBoundedJson(nonJson, 128)).resolves.toEqual({ ok: false, tooLarge: false });
+    await expect(readBoundedJson(missing, 128)).resolves.toEqual({ ok: false, tooLarge: false });
+    await expect(readBoundedJson(malformed, 128)).resolves.toEqual({ ok: false, tooLarge: false });
+    await expect(readBoundedJson(array, 128)).resolves.toEqual({ ok: false, tooLarge: false });
+    await expect(readBoundedJson(invalidUtf8, 128)).resolves.toEqual({ ok: false, tooLarge: false });
+  });
+});
