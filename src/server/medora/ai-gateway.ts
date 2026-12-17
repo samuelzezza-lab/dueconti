@@ -141,6 +141,10 @@ function buildTaskPrompt(task: MedoraAiTask, content: string, targetLanguage?: s
       "Prepara un messaggio amministrativo chiaro relativo a un appuntamento. Non inserire diagnosi o dettagli clinici.",
   };
 
+  if (task === "patient_instruction_sheet" && targetLanguage) {
+    instructions.patient_instruction_sheet += " Lingua scelta dal professionista: " + targetLanguage + ".";
+  }
+
   return [
     ...common,
     instructions[task],
