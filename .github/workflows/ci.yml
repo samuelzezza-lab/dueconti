@@ -55,6 +55,8 @@ jobs:
         run: node --check infra/medora/monitor-official-sources.mjs
       - name: Check Supabase Storage backup exporter syntax
         run: node --check infra/medora/backup/export-storage.mjs
+      - name: Check Supabase Storage restore syntax
+        run: node --check infra/medora/backup/restore-storage.mjs
       - name: Check encrypted backup shell script syntax
         run: bash -n infra/medora/backup/create-encrypted-backup.sh
       - name: Install pinned Gitleaks release and verify checksum
