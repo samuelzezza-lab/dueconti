@@ -192,6 +192,7 @@ BEGIN
     'user-a', repeat('a', 64), transaction_timestamp() + interval '15 minutes'
   );
 
+  
   SELECT count(*) INTO claim_count
     FROM medora.claim_patient_qr(repeat('a', 64), repeat('b', 64), true, true, repeat('1', 64));
   IF claim_count <> 1 THEN
