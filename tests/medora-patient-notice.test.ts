@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createPatientNoticeVersion, normalizePatientNotice } from "../src/server/medora/patient-notice";
 
 const valid = {
+  version: "",
   controllerName: "Studio Medico di prova",
   contact: "privacy@example.invalid",
   text: "Informativa di prova sufficientemente lunga. " + "Testo informativo. ".repeat(8),
