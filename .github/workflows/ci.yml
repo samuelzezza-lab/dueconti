@@ -9,7 +9,7 @@ permissions:
   contents: read
 concurrency:
   group: portale-italia-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   sanita360-scanner:
     runs-on: ubuntu-latest
