@@ -49,4 +49,18 @@ describe("bounded JSON request reader", () => {
     await expect(readBoundedJson(array, 128)).resolves.toEqual({ ok: false, tooLarge: false });
     await expect(readBoundedJson(invalidUtf8, 128)).resolves.toEqual({ ok: false, tooLarge: false });
   });
+
+  it("measures UTF-8 bytes rather than JavaScript character count at the exact limit", async () => {
+    const body = JSON.stringify({ label: "è" });
+    const byteLength = new TextEncoder().encode(body).byteLength;
+    const accepted = new Request("https://example.test/api", {
+      method: "POST", headers: { "content-type": "application/json" }, body,
+    });
+    const rejected = new Request("https://example.test/api", {
+      method: "POST", headers: { "content-type": "application/json" }, body,
+    });
+    await expect(readBoundedJson(accepted, byteLength)).resolves.toMatchObject({ ok: true, value: { label: "è" } });
+    await expect(readBoundedJson(rejected, byteLength - 1)).resolves.toEqual({ ok: false, tooLarge: true });
+  });
+
 });
