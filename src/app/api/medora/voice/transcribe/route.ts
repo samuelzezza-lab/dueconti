@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
-import { transcribeMedoraAudio } from "@/server/medora/voice-transcription";
+import { isMedoraVoiceTranscriberConfigured, transcribeMedoraAudio } from "@/server/medora/voice-transcription";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -45,6 +45,13 @@ async function readBoundedBody(request: NextRequest): Promise<Uint8Array | null>
     offset += chunk.byteLength;
   }
   return bytes;
+}
+
+export async function GET() {
+  return NextResponse.json(
+    { available: isMedoraVoiceTranscriberConfigured(process.env) },
+    { headers: noStore },
+  );
 }
 
 export async function POST(request: NextRequest) {
