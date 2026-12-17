@@ -7,13 +7,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ffmpeg libgomp1 ca-certificates \
  && rm -rf /var/lib/apt/lists/* \
- && useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin voice
+ && useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin sanita360
 
 RUN pip install --no-cache-dir faster-whisper==1.2.1
 
 WORKDIR /opt/sanita360-voice
 COPY server.py ./server.py
-RUN mkdir -p /models/cache && chown -R voice:voice /models /opt/sanita360-voice
+RUN mkdir -p /models/cache && chown -R sanita360:sanita360 /models /opt/sanita360-voice
 
 USER voice
 ENV PORT=8090
