@@ -1,6 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
 
 export type CalendarProvider = "google" | "microsoft";
+export function calendarOwnerSubject(actorSubject: string, requestedSubject?: string) {
+  if (!actorSubject || (requestedSubject && requestedSubject !== actorSubject)) {
+    throw new Error("Ogni professionista deve autorizzare personalmente il proprio calendario.");
+  }
+  return actorSubject;
+}
 export const newCalendarState = () => randomBytes(32).toString("base64url");
 export const hashCalendarState = (state: string) => createHash("sha256").update(state).digest("hex");
 
