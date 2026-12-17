@@ -12,13 +12,15 @@ INSERT INTO auth.users(id, email, email_confirmed_at) VALUES
   ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'collaboratore@example.invalid', now()),
   ('ffffffff-ffff-4fff-8fff-ffffffffffff', 'altro@example.invalid', now()),
   ('99999999-9999-4999-8999-999999999999', 'scaduto@example.invalid', now()),
-  ('88888888-8888-4888-8888-888888888888', 'invito-revocato@example.invalid', now());
+  ('88888888-8888-4888-8888-888888888888', 'invito-revocato@example.invalid', now()),
+  ('77777777-7777-4777-8777-777777777777', 'sessione-revocata@example.invalid', now());
 
 INSERT INTO auth.sessions(id, user_id, not_after) VALUES
   ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeee01', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', NULL),
   ('ffffffff-ffff-4fff-8fff-fffffffffff1', 'ffffffff-ffff-4fff-8fff-ffffffffffff', NULL),
   ('99999999-9999-4999-8999-999999999991', '99999999-9999-4999-8999-999999999999', NULL),
-  ('88888888-8888-4888-8888-888888888881', '88888888-8888-4888-8888-888888888888', NULL);
+  ('88888888-8888-4888-8888-888888888881', '88888888-8888-4888-8888-888888888888', NULL),
+  ('77777777-7777-4777-8777-777777777771', '77777777-7777-4777-8777-777777777777', now() - interval '1 minute');
 
 INSERT INTO medora.memberships(organization_id, user_subject, role, status)
 VALUES ('33333333-3333-4333-8333-333333333333', 'admin-revocato', 'admin', 'active');
@@ -31,7 +33,9 @@ INSERT INTO medora.team_invitations(
   ('33333333-3333-4333-8333-333333333333', 'scaduto@example.invalid',
    'assistant', repeat('b', 64), 'owner-invites', now() - interval '1 minute'),
   ('33333333-3333-4333-8333-333333333333', 'invito-revocato@example.invalid',
-   'professional', repeat('c', 64), 'admin-revocato', now() + interval '7 days');
+   'professional', repeat('c', 64), 'admin-revocato', now() + interval '7 days'),
+  ('33333333-3333-4333-8333-333333333333', 'sessione-revocata@example.invalid',
+   'professional', repeat('d', 64), 'owner-invites', now() + interval '7 days');
 
 UPDATE medora.memberships SET status = 'suspended'
 WHERE organization_id = '33333333-3333-4333-8333-333333333333'
@@ -113,6 +117,20 @@ BEGIN
   END;
 END
 $invitation_creator_revoked$;
+
+SELECT set_config('request.jwt.claim.sub', '77777777-7777-4777-8777-777777777777', true);
+SELECT set_config('request.jwt.claims', '{"session_id":"77777777-7777-4777-8777-777777777771"}', true);
+
+DO $invitation_session_revoked$
+BEGIN
+  BEGIN
+    PERFORM * FROM medora.accept_team_invitation(repeat('d', 64));
+    RAISE EXCEPTION 'An invitation was accepted using a revoked Auth session';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+END
+$invitation_session_revoked$;
 
 RESET ROLE;
 
