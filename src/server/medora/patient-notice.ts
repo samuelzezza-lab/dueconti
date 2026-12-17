@@ -22,11 +22,16 @@ export function normalizePatientNotice(input: {
     typeof input.text !== "string" || input.text.trim().length < 100 || input.text.trim().length > 12_000
   ) return null;
 
+  const controllerName = input.controllerName.trim();
+  const contact = input.contact.trim();
+  const text = input.text.trim();
+  if (createPatientNoticeVersion(controllerName, contact, text) !== input.version) return null;
+
   return {
     version: input.version,
-    controllerName: input.controllerName.trim(),
-    contact: input.contact.trim(),
-    text: input.text.trim(),
+    controllerName,
+    contact,
+    text,
     ...(typeof input.updatedAt === "string" ? { updatedAt: input.updatedAt } : {}),
   };
 }
