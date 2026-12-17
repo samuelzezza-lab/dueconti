@@ -16,6 +16,102 @@ function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: noStore });
 }
 
+async function authorizeTeamManager(request: NextRequest, organizationId: string) {
+  const header = request.headers.get("authorization") ?? "";
+  const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  if (!token || token.length > 8_192) return { response: fail("Accesso richiesto.", 401) } as const;
+
+  const url = process.env.MEDORA_SUPABASE_URL;
+  const anonKey = process.env.MEDORA_SUPABASE_ANON_KEY;
+  const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !anonKey || !serviceKey) return { response: fail("Gestione collaboratori non configurata.", 503) } as const;
+
+  const userClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: userData, error: userError } = await userClient.auth.getUser(token);
+  if (userError || !userData.user || !userData.user.email_confirmed_at) {
+    return { response: fail("Accedi con un account email verificato.", 401) } as const;
+  }
+  const admin = createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    db: { schema: "medora" },
+  });
+  const { data: memberships, error: membershipError } = await admin.from("memberships")
+    .select("organization_id,user_subject,role,status").eq("user_subject", userData.user.id);
+  if (membershipError || !memberships) return { response: fail("Impossibile verificare i permessi dello studio.", 503) } as const;
+  const records: MembershipRecord[] = memberships.map((item) => ({
+    organizationId: item.organization_id,
+    role: item.role,
+    status: item.status === "active" ? "active" : item.status === "suspended" ? "suspended" : "invited",
+  }));
+  const context = await resolveMedoraRequestContext(
+    { subject: userData.user.id }, organizationId, "team:manage",
+    { listForSubject: async () => records },
+  );
+  if (!context.ok) return { response: fail("Non hai i permessi per gestire gli inviti di questo studio.", 403) } as const;
+  return { admin, subject: userData.user.id, role: context.principal.role } as const;
+}
+
+export async function GET(request: NextRequest) {
+  try {
+    const organizationId = request.nextUrl.searchParams.get("organizationId") ?? "";
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(organizationId)) {
+      return fail("Seleziona uno studio valido.", 400);
+    }
+    const context = await authorizeTeamManager(request, organizationId);
+    if ("response" in context) return context.response;
+    const { data, error } = await context.admin.from("team_invitations")
+      .select("id,email,role,created_at,expires_at,accepted_at,revoked_at")
+      .eq("organization_id", organizationId)
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (error) return fail("Impossibile leggere gli inviti dello studio.", 503);
+    return NextResponse.json({ invitations: data ?? [] }, { headers: noStore });
+  } catch {
+    return fail("Servizio inviti temporaneamente non disponibile.", 503);
+  }
+}
+
+export async function DELETE(request: NextRequest) {
+  try {
+    const raw = await request.text();
+    if (raw.length > 2_048) return fail("Richiesta troppo grande.", 413);
+    let input: unknown;
+    try { input = JSON.parse(raw); } catch { return fail("Richiesta non valida.", 400); }
+    if (!input || typeof input !== "object" || Array.isArray(input)) return fail("Richiesta non valida.", 400);
+    const body = input as Record<string, unknown>;
+    const organizationId = typeof body.organizationId === "string" ? body.organizationId : "";
+    const invitationId = typeof body.invitationId === "string" ? body.invitationId : "";
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(organizationId) ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(invitationId)) {
+      return fail("Seleziona un invito valido.", 400);
+    }
+    const context = await authorizeTeamManager(request, organizationId);
+    if ("response" in context) return context.response;
+    const { data: invitation, error: revokeError } = await context.admin.from("team_invitations")
+      .update({ revoked_at: new Date().toISOString() })
+      .eq("id", invitationId)
+      .eq("organization_id", organizationId)
+      .is("accepted_at", null)
+      .is("revoked_at", null)
+      .select("id,role")
+      .maybeSingle();
+    if (revokeError) return fail("Non è stato possibile revocare l'invito.", 503);
+    if (!invitation) return fail("Invito non trovato, già utilizzato o già revocato.", 404);
+    const { error: auditError } = await context.admin.from("audit_events").insert({
+      organization_id: organizationId,
+      actor_subject: context.subject,
+      action: "team_invitation_revoked",
+      resource_type: "team_invitation",
+      resource_id: invitation.id,
+      metadata: { role: invitation.role },
+    });
+    if (auditError) return fail("Invito revocato, ma registro di sicurezza non disponibile. Avvisa il gestore.", 503);
+    return NextResponse.json({ ok: true }, { headers: noStore });
+  } catch {
+    return fail("Servizio inviti temporaneamente non disponibile.", 503);
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     const header = request.headers.get("authorization") ?? "";
