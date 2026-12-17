@@ -236,7 +236,15 @@ export async function runMedoraAiTask(
 
     if (!response.ok) return { ok: false, reason: "ai_provider_error" };
 
-    const rawResponse = await readBoundedProviderResponse(response);\n    if (rawResponse === null) return { ok: false, reason: "ai_provider_error" };\n    let responseBody: unknown;\n    try { responseBody = JSON.parse(rawResponse); } catch { return { ok: false, reason: "ai_provider_error" }; }\n    const payload = modelResponseSchema.safeParse(responseBody);
+    const rawResponse = await readBoundedProviderResponse(response);
+    if (rawResponse === null) return { ok: false, reason: "ai_provider_error" };
+    let responseBody: unknown;
+    try {
+      responseBody = JSON.parse(rawResponse);
+    } catch {
+      return { ok: false, reason: "ai_provider_error" };
+    }
+    const payload = modelResponseSchema.safeParse(responseBody);
     const text = payload.success
       ? payload.data.choices[0]?.message.content.trim()
       : "";
