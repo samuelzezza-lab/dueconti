@@ -19,6 +19,11 @@ function discoverApiRoutes(directory: string): string[] {
 }
 
 describe("Sanità360 middleware route allowlist", () => {
+  it("allows the patient QR portal to load without redirecting to the homepage", () => {
+    expect(isPublicRequestPath("/patient/qr")).toBe(true);
+    expect(isPublicRequestPath("/patient/qr/")).toBe(true);
+  });
+
   it("allows reviewed authenticated API handlers to reach their own authorization checks", () => {
     const paths = [
       "/api/medora/calendar/callback",
