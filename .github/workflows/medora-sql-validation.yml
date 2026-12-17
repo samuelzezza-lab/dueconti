@@ -86,6 +86,11 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/active-session-validation.sql
+      - name: Verify bounded ephemeral retention cleanup
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/ephemeral-retention.sql
       - name: Verify concurrent QR claims are atomic
         env:
           PGPASSWORD: postgres
