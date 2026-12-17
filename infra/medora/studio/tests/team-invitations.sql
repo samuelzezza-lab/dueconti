@@ -52,7 +52,6 @@ DECLARE
   accepted_org uuid;
   accepted_role text;
   accepted_count integer;
-  audit_count integer;
 BEGIN
   SELECT organization_id, role INTO accepted_org, accepted_role
   FROM medora.accept_team_invitation(repeat('a', 64));
@@ -63,22 +62,12 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO accepted_count
-  FROM medora.memberships
-  WHERE organization_id = accepted_org
-    AND user_subject = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
-    AND role = 'professional' AND status = 'active';
+  FROM medora.list_my_studios()
+  WHERE organization_id = accepted_org AND role = 'professional';
   IF accepted_count <> 1 THEN
     RAISE EXCEPTION 'Invitation acceptance did not create exactly one active membership';
   END IF;
 
-  SELECT count(*) INTO audit_count
-  FROM medora.audit_events
-  WHERE organization_id = accepted_org
-    AND action = 'team_invitation_accepted'
-    AND actor_subject = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
-  IF audit_count <> 1 THEN
-    RAISE EXCEPTION 'Invitation acceptance must create exactly one audit event';
-  END IF;
 
   BEGIN
     PERFORM * FROM medora.accept_team_invitation(repeat('a', 64));
@@ -116,4 +105,20 @@ END
 $invitation_creator_revoked$;
 
 RESET ROLE;
+
+DO $invitation_audit$
+DECLARE
+  audit_count integer;
+BEGIN
+  SELECT count(*) INTO audit_count
+  FROM medora.audit_events
+  WHERE organization_id = '33333333-3333-4333-8333-333333333333'
+    AND action = 'team_invitation_accepted'
+    AND actor_subject = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+  IF audit_count <> 1 THEN
+    RAISE EXCEPTION 'Invitation acceptance must create exactly one audit event';
+  END IF;
+END
+$invitation_audit$;
+
 ROLLBACK;
