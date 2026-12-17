@@ -33,9 +33,14 @@ export async function GET(request: NextRequest) {
       .eq("provider", provider)
       .is("consumed_at", null)
       .gt("expires_at", new Date().toISOString())
-      .select("organization_id,professional_subject,initiated_by")
+      .select("organization_id,professional_subject,initiated_by,auth_session_id")
       .maybeSingle();
-    if (stateError || !oauthState) return returnToApp("error");
+    if (stateError || !oauthState || !oauthState.auth_session_id) return returnToApp("error");
+    const { data: sessionActive, error: sessionError } = await admin.rpc("is_active_auth_session", {
+      p_user_id: oauthState.initiated_by,
+      p_session_id: oauthState.auth_session_id,
+    });
+    if (sessionError || sessionActive !== true) return returnToApp("error");
 
     const { data: activeMemberships, error: membershipError } = await admin.from("memberships")
       .select("user_subject,role")
