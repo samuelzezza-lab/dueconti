@@ -159,6 +159,17 @@ export async function POST(request: NextRequest) {
   });
   if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return jsonError("Sessione revocata o non più attiva.", 401);
 
+  const uploadRateLimit = await consumeMedoraRateLimit(
+    admin, serviceKey, "professional_document_upload", userData.user.id, 3600, 10,
+  );
+  if (uploadRateLimit === "unavailable") return jsonError("Protezione caricamenti temporaneamente non disponibile. Riprova.", 503);
+  if (uploadRateLimit === "limited") {
+    return NextResponse.json(
+      { error: "Hai raggiunto il limite di 10 caricamenti documenti per ora. Riprova più tardi." },
+      { status: 429, headers: { ...noStore, "Retry-After": "3600" } },
+    );
+  }
+
   const boundedBody = await readBoundedBody(request);
   if (!boundedBody) return jsonError("Il caricamento supera il limite consentito.", 413);
 
@@ -210,16 +221,6 @@ export async function POST(request: NextRequest) {
   );
   if (!context.ok) return jsonError("Non hai i permessi per caricare documenti in questo studio.", 403);
 
-  const uploadRateLimit = await consumeMedoraRateLimit(
-    admin, serviceKey, "professional_document_upload", userData.user.id, 3600, 10,
-  );
-  if (uploadRateLimit === "unavailable") return jsonError("Protezione caricamenti temporaneamente non disponibile. Riprova.", 503);
-  if (uploadRateLimit === "limited") {
-    return NextResponse.json(
-      { error: "Hai raggiunto il limite di 10 caricamenti documenti per ora. Riprova più tardi." },
-      { status: 429, headers: { ...noStore, "Retry-After": "3600" } },
-    );
-  }
 
   let bytes: Uint8Array;
   try {
