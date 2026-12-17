@@ -18,6 +18,17 @@ type PracticeTask =
   | "practice_fse_readiness"
   | "practice_studio_status";
 
+type SavedPracticeCase = {
+  id: string;
+  task: PracticeTask;
+  profession: Profession;
+  checked_items: number[];
+  status: "in_progress" | "completed";
+  document_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 const documentTasks: { id: DocumentTask; title: string; description: string; inputHint: string }[] = [
   { id: "voice_report_from_transcript", title: "Dal vocale alla relazione", description: "Detta una relazione e ottieni una bozza ordinata da correggere e firmare.", inputHint: "Dettatura vocale o trascrizione del professionista" },
   { id: "patient_history_summary", title: "Il paziente in 10 righe", description: "Riepiloga diagnosi documentate, farmaci, interventi e date, indicando le pagine disponibili.", inputHint: "Testo estratto dai referti, con numeri di pagina quando disponibili" },
@@ -114,6 +125,13 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   const [deletingDocument, setDeletingDocument] = useState(false);
   const [uploadedDocuments, setUploadedDocuments] = useState<{ id: string; name: string; pageCount: number }[]>([]);
   const [selectedDocumentId, setSelectedDocumentId] = useState("");
+  const [practiceCases, setPracticeCases] = useState<SavedPracticeCase[]>([]);
+  const [practiceCasesLoading, setPracticeCasesLoading] = useState(false);
+  const [practiceCaseSaving, setPracticeCaseSaving] = useState(false);
+  const [practiceCaseDeleting, setPracticeCaseDeleting] = useState("");
+  const [activePracticeCaseId, setActivePracticeCaseId] = useState<string | null>(null);
+  const [practiceCaseError, setPracticeCaseError] = useState("");
+  const [practiceCaseStatus, setPracticeCaseStatus] = useState("");
   const photoInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
