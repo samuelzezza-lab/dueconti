@@ -1,17 +1,17 @@
-# Medora — modello di supporto alla DPIA
+# Sanità360 — modello di supporto alla DPIA
 
 **Stato: BOZZA NON APPROVATA — da compilare e validare prima del trattamento.**  
-La responsabilità della DPIA ex art. 35 GDPR resta del titolare del trattamento (normalmente lo studio/ente per i dati dei pazienti). Medora può fornire informazioni tecniche e supporto, non approvare o firmare la valutazione al posto del titolare.
+La responsabilità della DPIA ex art. 35 GDPR resta del titolare del trattamento (normalmente lo studio/ente per i dati dei pazienti). Sanità360 può fornire informazioni tecniche e supporto, non approvare o firmare la valutazione al posto del titolare.
 
 ## 1. Identificazione
 - Titolare:
 - DPO/RPD, se designato:
 - Referente clinico:
 - Responsabile sicurezza:
-- Responsabile del trattamento (fornitore Medora):
+- Responsabile del trattamento (fornitore Sanità360):
 - Versione del servizio e data:
 - Data prevista di avvio:
-- Ambito: ☐ Medora Studio ☐ Medora Public
+- Ambito: ☐ Sanità360 Studio ☐ Sanità360 Public
 - Funzioni: ☐ Documenti AI ☐ Controllo pratiche ☐ Traduttore ☐ QR Paziente ☐ Agenda ☐ integrazioni
 
 ## 2. Descrizione sistematica
