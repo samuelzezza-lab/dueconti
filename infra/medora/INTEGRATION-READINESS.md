@@ -10,14 +10,14 @@ Aggiornato: 16 dicembre 2026.
 | Agenda | Salvataggio persistente; vista giorno/settimana; creazione, modifica e annullamento; tipi generici; controllo sovrapposizioni per responsabile; visibilità per ruolo; audit; esportazione calendario .ics | Nessun nome, recapito o dato clinico; inviti collaboratori e sincronizzazione diretta Google/Outlook/GipoNext/AlfaDocs non attivi; .ics è solo esportazione manuale |
 | Isolamento studi | Membership attive verificate dentro RPC SQL; funzioni con SECURITY DEFINER e auth.uid(); privilegi ristretti; RLS come difesa aggiuntiva | Servono test indipendenti di sicurezza e verifica dei ruoli multi-utente prima dell'uso professionale |
 | Database | Schema medora presente in eivmktaoxyynjhhwmeri e cetoufgylarhsvjbmbxb; migrazioni account/agenda e QR applicate; tabelle applicative senza dati di prova permanenti | Configurazione e monitoraggio di backup/ripristino, retention e gestione account da completare |
-| QR paziente | Token casuale monouso, hash, scadenza, revoca, lingua scelta dal medico, presa visione e dichiarazione del destinatario; endpoint di claim/read e pagina paziente raggiungibile | La creazione richiede un documento con scansione clean e una versione tradotta approvata. Upload, scansione, approvazione e consegna end-to-end non sono ancora disponibili nell'interfaccia |
-| Documenti | Endpoint server con controllo sessione, appartenenza allo studio, limite dimensione e verifica magic bytes; Document AI OCR UE valutato come candidato non generativo | Upload disattivato; manca antivirus isolato, OCR collegato, recupero file, cancellazione e retention verificata |
+| QR paziente | Token casuale monouso, hash, scadenza, revoca, lingua scelta dal medico, presa visione e dichiarazione del destinatario; endpoint di claim/read, pagina paziente e pannello professionista per creazione/revoca presenti nel ramo | La creazione richiede un documento con scansione clean e una versione approvata. La catena completa upload/scansione/OCR/approvazione/consegna/revoca non è ancora collaudata end-to-end |
+| Documenti | Endpoint upload autenticato, bucket privati `sanita360-document-quarantine` e `sanita360-private-documents` (15 MB), scansione ClamAV, OCR isolato, estrazione solo su file clean e cancellazione con revoca QR/sessioni presenti nel ramo | ClamAV/OCR non distribuiti su host HTTPS persistente; upload resta disattivato finché scanner non è configurato; cancellazione non collaudata end-to-end; retention e backup non configurati |
 | Controllo pratiche | Schermata e logica di presentazione nel client | Nessun controllo documentale automatico operativo; niente esiti simulati o dichiarati reali |
-| Traduttore sanitario | Selezione lingua e flusso di revisione umana nel client; Cloud Translation Advanced UE valutato come candidato non generativo | Nessun provider configurato; non inviare documenti reali; traduzione non attiva; il medico deve approvare ogni risultato |
+| Traduttore sanitario | Pannello professionista collegato alla route AI privata; selezione lingua, opzione linguaggio semplice e revisione umana obbligatoria | Nessun runtime AI privato configurato; traduzione non operativa finché provider/modello/host non sono disponibili e approvati |
 | Agenda esterna | Struttura per adapter presente | Nessuna integrazione OAuth/API attiva |
-| AI e dati sanitari | Gemini/Vertex AI solo candidati per attività amministrative non cliniche; OCR e traduzione non generativi UE sono candidati preferiti | DPA, regione, retention, trasferimenti, limiti di costo, valutazione MDR e approvazione privacy/legale da completare |
+| AI e dati sanitari | Route server-side collegata al pannello, con membership/permessi, allowlist HTTPS, timeout, risposta limitata e revisione umana; accetta esclusivamente runtime self-hosted esplicitamente configurato | Nessun host GPU, modello, licenza verificata, endpoint privato o secrets configurati; non inviare dati reali e nessun provider pubblico di fallback |
 | ASL/ospedali | Documentazione di readiness e controlli tecnici in repository | Nessuna qualifica ACN, certificazione, gara, approvazione ASL o autorizzazione all'uso clinico dichiarata |
-| Pubblicazione | Build Next.js/OpenNext verificata nella CI sui commit che hanno superato i job | La pubblicazione Cloudflare del commit corrente va confermata con build Ready e smoke test live; non basta il push GitHub |
+| Pubblicazione | Build Next.js/OpenNext e smoke test dei container superati nella CI GitHub sul commit `8d4b7e5`; CodeQL e test PostgreSQL superati | Check esterno `Workers Builds: fudget` ancora in esecuzione; pubblicazione e smoke test live non confermati |
 
 ## Funzioni database aggiunte
 
@@ -45,7 +45,7 @@ Aggiornato: 16 dicembre 2026.
 3. Attivare upload solo dopo antivirus, parser isolato, scansione, retention e cancellazione.
 4. Attivare AI/traduzione solo dopo verifica contrattuale e tecnica del fornitore, DPA, localizzazione, conservazione e trasferimenti.
 5. Completare QR end-to-end con documento scansionato, traduzione approvata, informativa dell'ente e revoca testata.
-6. Completare backup, ripristino, audit, gestione incidenti, cancellazione account e test indipendenti.
+6. Collaudare la cancellazione documenti/QR; definire retention con il Titolare; configurare backup separati di database e Storage e superare una prova di ripristino; completare audit, gestione incidenti e test indipendenti.
 7. Ottenere le valutazioni e approvazioni necessarie per il contesto specifico; la piattaforma non è dichiarata pronta per ASL/ospedali.
 
 **Regola:** non inserire dati reali di pazienti finché tutti i controlli pertinenti non sono completati e approvati dal titolare e dai suoi referenti privacy/sicurezza.

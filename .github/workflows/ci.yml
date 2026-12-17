@@ -19,6 +19,39 @@ jobs:
         run: node --check infra/medora/scanner/server.mjs
       - name: Build isolated ClamAV scanner container
         run: docker build --pull -t sanita360-clamav:ci infra/medora/scanner
+  sanita360-ocr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check isolated OCR service JavaScript syntax
+        run: node --check infra/medora/ocr/server.mjs
+      - name: Build isolated Tesseract and Poppler OCR container
+        run: docker build --pull -t sanita360-ocr:ci infra/medora/ocr
+      - name: Smoke-test OCR container health and text extraction
+        shell: bash
+        run: |
+          set -euo pipefail
+          token="$(openssl rand -hex 32)"
+          docker run -d --name sanita360-ocr-ci -p 127.0.0.1:8081:8081 -e MEDORA_OCR_TOKEN="$token" sanita360-ocr:ci
+          trap 'docker rm -f sanita360-ocr-ci >/dev/null 2>&1 || true' EXIT
+          ready=false
+          for attempt in $(seq 1 30); do
+            if curl -fsS -H "Authorization: Bearer $token" http://127.0.0.1:8081/healthz >/dev/null; then
+              ready=true
+              break
+            fi
+            sleep 2
+          done
+          test "$ready" = true
+          printf 'Sanità360 OCR smoke test' > /tmp/sanita360-ocr-input.txt
+          checksum="$(sha256sum /tmp/sanita360-ocr-input.txt | cut -d ' ' -f 1)"
+          curl -fsS -X POST http://127.0.0.1:8081/extract \
+            -H "Authorization: Bearer $token" \
+            -H "Content-Type: application/octet-stream" \
+            -H "X-Detected-Media-Type: text/plain" \
+            -H "X-Content-SHA256: $checksum" \
+            --data-binary @/tmp/sanita360-ocr-input.txt > /tmp/sanita360-ocr-output.json
+          node -e 'const p=require("/tmp/sanita360-ocr-output.json"); if(p.status!=="ok" || p.sha256!=="'"$checksum"'" || !p.pages?.[0]?.text?.includes("smoke test") || p.humanReviewRequired!==true) process.exit(1)'
   verify:
     runs-on: ubuntu-latest
     steps:

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { medoraSupabase } from "@/lib/medora-client";
+import MedoraTeam, { type TeamRole } from "./medora-team";
 
 type Studio = {
   organization_id: string;
@@ -101,12 +102,9 @@ export default function MedoraAccount({
         setSelectedStudioId(available[0].organization_id);
         onStudioSelected(available[0].organization_id);
       } else if (available.length > 1) {
-        setSelectedStudioId((current) =>
-          available.some((item) => item.organization_id === current)
-            ? current
-            : available[0].organization_id
-        );
-        onStudioSelected(available[0].organization_id);
+        const selected = available.find((item) => item.organization_id === selectedStudioId) ?? available[0];
+        setSelectedStudioId(selected.organization_id);
+        onStudioSelected(selected.organization_id);
       } else {
         setSelectedStudioId("");
         onStudioSelected(null);
@@ -114,7 +112,7 @@ export default function MedoraAccount({
     }
     void loadStudios();
     return () => { active = false; };
-  }, [session?.access_token, onStudioSelected]);
+  }, [session?.access_token, selectedStudioId, onStudioSelected]);
 
   async function submitAccess(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -306,10 +304,14 @@ export default function MedoraAccount({
             {studios.length > 0 && message && <p className="account-live-success" role="status">{message}</p>}
             {studios.length > 0 && error && <p className="account-live-error" role="alert">{error}</p>}
           </section>
-          <section className="account-live-card account-live-secondary">
-            <h2>Collaboratori e collegamenti</h2>
-            <p>Il database è già predisposto per ruoli e accessi separati. Gli inviti ai collaboratori e i collegamenti esterni non sono ancora attivi: non mostro pulsanti che non funzionano.</p>
-          </section>
+          {selectedStudioId && ["owner", "admin"].includes(
+            studios.find((studio) => studio.organization_id === selectedStudioId)?.role ?? ""
+          ) && (
+            <MedoraTeam
+              organizationId={selectedStudioId}
+              actorRole={(studios.find((studio) => studio.organization_id === selectedStudioId)?.role ?? "read_only") as TeamRole}
+            />
+          )}
         </>
       )}
     </div>

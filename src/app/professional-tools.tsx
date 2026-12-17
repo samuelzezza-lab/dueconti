@@ -7,6 +7,7 @@ import { medoraSupabase } from "@/lib/medora-client";
 type Profession = "doctor" | "physio";
 type DocumentTask = "understand" | "find" | "compare" | "draft";
 type PracticeType = "clinical" | "insurance" | "administrative";
+type UploadedDocument = { documentId: string; name: string };
 
 const documentTasks: { id: DocumentTask; title: string; description: string }[] = [
   { id: "understand", title: "Capire un documento", description: "Preparare una spiegazione e un riepilogo del contenuto." },
@@ -93,6 +94,12 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadAvailable, setUploadAvailable] = useState(false);
+  const [ocrAvailable, setOcrAvailable] = useState(false);
+  const [uploadedDocuments, setUploadedDocuments] = useState<UploadedDocument[]>([]);
+  const [extractingDocumentId, setExtractingDocumentId] = useState<string | null>(null);
+  const [deletingDocumentId, setDeletingDocumentId] = useState<string | null>(null);
+  const [extractedText, setExtractedText] = useState("");
+  const [extractionStatus, setExtractionStatus] = useState("");
   const [uploadStatus, setUploadStatus] = useState("");
 
   useEffect(() => {
@@ -107,6 +114,40 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
       });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    let active = true;
+    medoraSupabase.auth.getSession()
+      .then(async ({ data, error: sessionError }) => {
+        const accessToken = data.session?.access_token;
+        if (sessionError || !accessToken) return null;
+        return fetch("/api/medora/document-extraction", {
+          headers: { Authorization: `Bearer ${accessToken}` },
+          cache: "no-store",
+        });
+      })
+      .then(async (response) => {
+        if (!response) {
+          if (active) setOcrAvailable(false);
+          return;
+        }
+        const payload = await response.json().catch(() => null) as { available?: boolean } | null;
+        if (active && response.ok) setOcrAvailable(payload?.available === true);
+      })
+      .catch(() => {
+        if (active) setOcrAvailable(false);
+      });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    setFiles([]);
+    setUploadedDocuments([]);
+    setExtractedText("");
+    setExtractionStatus("");
+    setUploadStatus("");
+  }, [organizationId]);
+
   const photoInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -167,9 +208,10 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           body: form,
           cache: "no-store",
         });
-        const payload = await response.json().catch(() => null) as { error?: string; status?: string; message?: string } | null;
-        if (!response.ok) throw new Error(payload?.error ?? "Caricamento non riuscito. Il file non è stato accettato.");
+        const payload = await response.json().catch(() => null) as { error?: string; status?: string; message?: string; documentId?: string } | null;
+        if (!response.ok || !payload?.documentId) throw new Error(payload?.error ?? "Caricamento non riuscito. Il file non è stato accettato.");
         completed += 1;
+        setUploadedDocuments((current) => [...current, { documentId: payload.documentId!, name: file.name }]);
         setFiles((current) => current.filter((item) => item !== file));
         setUploadStatus(`${completed} di ${files.length} file verificati con antivirus.`);
       }
@@ -178,6 +220,75 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
       setError(caught instanceof Error ? caught.message : "Caricamento non riuscito. Riprova più tardi.");
     } finally {
       setUploading(false);
+    }
+  }
+
+  async function extractDocument(document: UploadedDocument) {
+    if (!organizationId || !ocrAvailable || extractingDocumentId) return;
+    setExtractingDocumentId(document.documentId);
+    setExtractionStatus("");
+    setError("");
+    try {
+      const { data: sessionData, error: sessionError } = await medoraSupabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (sessionError || !accessToken) throw new Error("Accedi nuovamente al tuo account per estrarre il testo.");
+      const response = await fetch("/api/medora/document-extraction", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ organizationId, documentId: document.documentId }),
+        cache: "no-store",
+      });
+      const payload = await response.json().catch(() => null) as {
+        error?: string; text?: string; pages?: { page: number; text: string }[];
+        engine?: string; engineVersion?: string; totalChars?: number; humanReviewRequired?: boolean;
+      } | null;
+      if (!response.ok || !payload?.text || payload.humanReviewRequired !== true) {
+        if (response.status === 413) throw new Error("Documento troppo lungo: prova a dividerlo in file più piccoli.");
+        if (response.status === 415) throw new Error("Questo formato non è ancora supportato per l'estrazione.");
+        if (response.status === 503) throw new Error("Servizio OCR privato non disponibile. Il documento originale non è stato modificato.");
+        throw new Error(payload?.error ?? "Non è stato possibile estrarre il testo.");
+      }
+      const section = `DOCUMENTO: ${document.name}\n${payload.text}`;
+      const combined = extractedText ? `${extractedText}\n\n---\n\n${section}` : section;
+      if (combined.length > 30_000) throw new Error("Il testo complessivo supera 30.000 caratteri. Elabora meno documenti alla volta.");
+      setExtractedText(combined);
+      setExtractionStatus(`Testo estratto da ${document.name}. Controlla e correggi il testo prima di elaborarlo.`);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Estrazione non riuscita.");
+    } finally {
+      setExtractingDocumentId(null);
+    }
+  }
+
+  async function deleteDocument(document: UploadedDocument) {
+    if (!organizationId || uploading || extractingDocumentId || deletingDocumentId) return;
+    if (!window.confirm(`Eliminare definitivamente “${document.name}” e revocare ogni QR o sessione paziente collegata?`)) return;
+    setDeletingDocumentId(document.documentId);
+    setError("");
+    setUploadStatus("");
+    try {
+      const { data: sessionData, error: sessionError } = await medoraSupabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (sessionError || !accessToken) throw new Error("Accedi nuovamente al tuo account per eliminare il documento.");
+      const query = new URLSearchParams({ organizationId, documentId: document.documentId });
+      const response = await fetch(`/api/medora/documents?${query.toString()}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${accessToken}` },
+        cache: "no-store",
+      });
+      const payload = await response.json().catch(() => null) as { error?: string; message?: string; deleted?: boolean } | null;
+      if (!response.ok || payload?.deleted !== true) throw new Error(payload?.error ?? "Eliminazione non completata. Verifica lo stato prima di riprovare.");
+      setUploadedDocuments((current) => current.filter((item) => item.documentId !== document.documentId));
+      setExtractedText("");
+      setExtractionStatus("");
+      setUploadStatus(payload.message ?? "Documento eliminato e condivisioni revocate.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Eliminazione non riuscita.");
+    } finally {
+      setDeletingDocumentId(null);
     }
   }
 
@@ -195,7 +306,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
         <span className="eyebrow-small">{isDocuments ? "DOCUMENTI DELLO STUDIO" : "VERIFICA DOCUMENTAZIONE"}</span>
         <h1>{isDocuments ? "Documenti AI" : "Controllo pratiche"}</h1>
         <p>{isDocuments
-          ? "Prima scegli cosa vuoi ottenere. Poi aggiungi una foto o un file: in questa anteprima i documenti non vengono ancora letti."
+          ? "Prima scegli cosa vuoi ottenere. Poi aggiungi una foto o un file: dopo i controlli di sicurezza puoi estrarre il testo e rivederlo prima di elaborarlo."
           : "Scegli il tipo di pratica, aggiungi i documenti e segna ciò che hai verificato."}</p>
       </div>
 
@@ -252,7 +363,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
             <span className="pro-step-number">{isDocuments ? "2" : "3"}</span>
             <div><h2>{isDocuments ? "Carica foto o inserisci file" : "Aggiungi i documenti della pratica"}</h2><p>Puoi aggiungere foto o documenti dal dispositivo. Massimo 10 file, 15 MB ciascuno.</p></div>
           </div>
-          <div className="pro-privacy-notice" role="note"><b>Protezione dei documenti</b><p>I file selezionati vengono inviati solo se il servizio antivirus privato è configurato e disponibile. Prima di usare dati reali, lo studio deve completare verifiche privacy, autorizzazioni e sicurezza. Il controllo antivirus non equivale a una verifica clinica o legale e l'analisi AI resta separata.</p></div>
+          <div className="pro-privacy-notice" role="note"><b>Protezione dei documenti</b><p>I file selezionati vengono inviati solo se il servizio antivirus privato è configurato e disponibile. Se attivo, l'OCR elabora il documento pulito in un servizio separato e cancella i file temporanei; il testo estratto compare qui e non viene inviato all'AI finché non premi tu “Avvia elaborazione”. Prima di usare dati reali, lo studio deve completare verifiche privacy, autorizzazioni e sicurezza. Antivirus e OCR non certificano la correttezza clinica o legale.</p></div>
           <input ref={photoInputRef} className="hidden-input" type="file" multiple accept="image/*" capture="environment" onChange={(event) => addFiles(event.target.files)} />
           <input ref={fileInputRef} className="hidden-input" type="file" multiple accept=".pdf,.rtf,.txt" onChange={(event) => addFiles(event.target.files)} />
           <div className="pro-upload-choices">
@@ -275,6 +386,23 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           </button>
           {!organizationId && <p className="pro-upload-hint">Seleziona prima uno studio per caricare i documenti.</p>}
           {organizationId && !uploadAvailable && <p className="pro-upload-hint" role="status">Caricamento non ancora attivo: lo studio deve collegare il servizio antivirus privato e completare le verifiche di sicurezza.</p>}
+          {uploadedDocuments.length > 0 && <div className="pro-file-list" aria-label="Documenti caricati e verificati">
+            {uploadedDocuments.map((document) => (
+              <div className="pro-file" key={document.documentId}>
+                <span className="pro-file-icon">OK</span>
+                <span className="pro-file-name"><b>{document.name}</b><small>Antivirus superato · archivio privato</small></span>
+                <button type="button" onClick={() => extractDocument(document)} disabled={!ocrAvailable || !!extractingDocumentId || !!deletingDocumentId}>
+                  {extractingDocumentId === document.documentId ? "Estrazione…" : "Estrai testo"}
+                </button>
+                <button type="button" onClick={() => deleteDocument(document)} disabled={!!extractingDocumentId || !!deletingDocumentId || uploading}>
+                  {deletingDocumentId === document.documentId ? "Eliminazione…" : "Elimina"}
+                </button>
+              </div>
+            ))}
+          </div>}
+          {uploadedDocuments.length > 0 && !ocrAvailable && <p className="pro-upload-hint" role="status">Estrazione automatica non ancora attiva: il servizio OCR isolato non è collegato.</p>}
+          {extractionStatus && <p className="pro-upload-success" role="status">{extractionStatus}</p>}
+          {extractedText && <p className="pro-upload-hint">Il testo estratto è stato inserito nel campo di elaborazione. Rivedilo: l'OCR può commettere errori.</p>}
           {uploadStatus && <p className="pro-upload-success" role="status">{uploadStatus}</p>}
         </div>
 
@@ -307,12 +435,15 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
               } satisfies Record<DocumentTask, MedoraAiTask>)[task]
             : "practice_completeness_check"}
           title={isDocuments ? "Elabora il testo del documento" : "Verifica il testo della pratica"}
+          initialText={extractedText}
         />
 
         <div className="pro-status-note">
-          <b>{isDocuments ? "Lettura automatica e analisi AI non ancora attive" : "Controllo automatico dei file non ancora attivo"}</b>
+          <b>{isDocuments ? (ocrAvailable ? "Estrazione OCR disponibile · AI da configurare" : "OCR e analisi AI non ancora attivi") : "Controllo automatico dei file non ancora attivo"}</b>
           <p>{isDocuments
-            ? `Hai selezionato: ${documentTasks.find((item) => item.id === task)?.title.toLowerCase()}. Il caricamento viene accettato solo dopo un esito ClamAV pulito. L'estrazione del testo, l'OCR con riferimenti alle pagine, il confronto e la preparazione delle bozze saranno attivati solo dopo l'integrazione di un ambiente di elaborazione isolato.`
+            ? (ocrAvailable
+              ? `Hai selezionato: ${documentTasks.find((item) => item.id === task)?.title.toLowerCase()}. I documenti puliti possono essere estratti in un ambiente OCR isolato; controlla sempre il testo e i riferimenti di pagina. L'elaborazione AI resta separata e richiede un modello privato configurato.`
+              : `Hai selezionato: ${documentTasks.find((item) => item.id === task)?.title.toLowerCase()}. Il caricamento viene accettato solo dopo un esito ClamAV pulito. Il servizio OCR isolato non è ancora collegato; l'analisi AI resta separata.`)
             : "Questa versione permette di organizzare manualmente i controlli nel browser. Non legge i file, non rileva automaticamente firme o incongruenze e non stabilisce se una pratica sia legalmente completa."}</p>
         </div>
       </section>

@@ -15,6 +15,7 @@ const taskRequestSchema = z.object({
   organizationId: z.string().trim().min(1).max(200),
   content: z.string().trim().min(1).max(30_000),
   targetLanguage: z.string().trim().min(2).max(80).optional(),
+  simplifiedLanguage: z.boolean().optional(),
 }).strict().superRefine((value, context) => {
   if (value.task === "patient_communication_translation" && !value.targetLanguage) {
     context.addIssue({
@@ -33,6 +34,35 @@ export type MedoraAiConfig = {
   apiKey: string;
   timeoutMs: number;
 };
+
+async function readBoundedProviderResponse(response: Response, maxBytes = 256 * 1024): Promise<string | null> {
+  const declaredLength = Number(response.headers.get("content-length") ?? "0");
+  if (declaredLength > maxBytes || !response.body) return null;
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+}
 
 export type MedoraAiResult =
   | { ok: true; text: string; model: string; humanReviewRequired: true }
@@ -100,7 +130,7 @@ function getMedoraAiConfig(env: MedoraAiEnvironment): MedoraAiConfig | null {
   };
 }
 
-function buildTaskPrompt(task: MedoraAiTask, content: string, targetLanguage?: string) {
+function buildTaskPrompt(task: MedoraAiTask, content: string, targetLanguage?: string, simplifiedLanguage = false) {
   const common = [
     "Sei un assistente amministrativo per uno studio o ente sanitario.",
     "Non formulare diagnosi, prognosi, triage, prescrizioni o raccomandazioni terapeutiche.",
@@ -129,6 +159,9 @@ function buildTaskPrompt(task: MedoraAiTask, content: string, targetLanguage?: s
   return [
     ...common,
     instructions[task],
+    ...(task === "patient_communication_translation" && simplifiedLanguage
+      ? ["Usa frasi brevi, parole comuni e una struttura semplice, senza eliminare o modificare informazioni, avvertenze, numeri o istruzioni."]
+      : []),
     "Restituisci soltanto il testo richiesto, senza affermare che sia stato verificato da un medico.",
     "CONTENUTO DA ELABORARE:",
     content,
@@ -192,6 +225,7 @@ export async function runMedoraAiTask(
               parsed.data.task,
               parsed.data.content,
               parsed.data.targetLanguage,
+              parsed.data.simplifiedLanguage === true,
             ),
           },
         ],
@@ -202,7 +236,15 @@ export async function runMedoraAiTask(
 
     if (!response.ok) return { ok: false, reason: "ai_provider_error" };
 
-    const payload = modelResponseSchema.safeParse(await response.json());
+    const rawResponse = await readBoundedProviderResponse(response);
+    if (rawResponse === null) return { ok: false, reason: "ai_provider_error" };
+    let responseBody: unknown;
+    try {
+      responseBody = JSON.parse(rawResponse);
+    } catch {
+      return { ok: false, reason: "ai_provider_error" };
+    }
+    const payload = modelResponseSchema.safeParse(responseBody);
     const text = payload.success
       ? payload.data.choices[0]?.message.content.trim()
       : "";

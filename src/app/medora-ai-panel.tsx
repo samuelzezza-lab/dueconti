@@ -16,11 +16,15 @@ export default function MedoraAiPanel({
   task,
   targetLanguage,
   title = "Elabora il testo con l'assistente",
+  initialText = "",
+  simplifiedLanguage = false,
 }: {
   organizationId: string | null;
   task: MedoraAiTask;
   targetLanguage?: string;
   title?: string;
+  initialText?: string;
+  simplifiedLanguage?: boolean;
 }) {
   const [text, setText] = useState("");
   const [sessionToken, setSessionToken] = useState("");
@@ -28,6 +32,10 @@ export default function MedoraAiPanel({
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    setText(initialText);
+  }, [initialText]);
 
   useEffect(() => {
     let active = true;
@@ -83,7 +91,7 @@ export default function MedoraAiPanel({
           task,
           organizationId,
           content,
-          ...(task === "patient_communication_translation" ? { targetLanguage } : {}),
+          ...(task === "patient_communication_translation" ? { targetLanguage, simplifiedLanguage } : {}),
         }),
         cache: "no-store",
       });
@@ -125,7 +133,7 @@ export default function MedoraAiPanel({
         onChange={(event) => setText(event.target.value)}
         maxLength={30_000}
         rows={7}
-        placeholder="Incolla qui il testo di prova…"
+        placeholder="Il testo estratto apparirà qui. Puoi correggerlo prima di elaborarlo…"
         disabled={busy}
       />
       <div className="medora-ai-actions">

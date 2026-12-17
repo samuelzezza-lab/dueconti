@@ -11,11 +11,11 @@ docker run --rm -p 127.0.0.1:8080:8080 \
   sanita360-clamav
 ```
 
-Per l'applicazione in produzione il servizio deve essere raggiungibile soltanto dall'ambiente server Sanità360 tramite HTTPS e hostname esatto allowlistato. Non esporre la porta pubblicamente senza proxy TLS e regole firewall. Non usare il mapping localhost come configurazione di produzione.
+Per l'applicazione in produzione l'hostname HTTPS deve essere raggiungibile dal Cloudflare Worker; mantenere l'origine privata dietro un reverse proxy o Cloudflare Tunnel e consentire soltanto le richieste autorizzate con il bearer token. Non esporre direttamente il socket TCP di clamd (porta 3310): pubblicare solo l'API HTTP tramite TLS. Non usare il mapping localhost come configurazione di produzione.
 
 ## Contratto HTTP
 
-- `GET /healthz`: stato del demone e freschezza dei database firme. Ritorna 503 se firme mancanti o più vecchie di 48 ore.
+- `GET /healthz`: stato del demone e freschezza dei database firme; richiede lo stesso bearer token del servizio e ritorna 503 se firme mancanti o più vecchie di 48 ore.
 - `POST /scan`: riceve il file binario (massimo 15 MB), con `Authorization: Bearer <token>`, `X-Content-SHA256` e `X-Detected-Media-Type`.
 - Verifica il checksum prima della scansione, usa un file temporaneo con permessi 0600 e lo elimina sempre dopo il controllo.
 - Risposta `clean` o `infected` soltanto dopo ClamAV. Timeout, firme non aggiornate, errori del demone e risultati incoerenti producono un errore, mai un esito pulito.

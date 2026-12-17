@@ -35,14 +35,14 @@ const rolePermissions: Record<MedoraRole, ReadonlySet<MedoraPermission>> = {
   professional: new Set([
     "appointments:read", "appointments:write",
     "documents:read", "documents:upload", "documents:delete",
-    "qr:create", "team:read",
+    "qr:create",
   ]),
   assistant: new Set([
     "appointments:read", "appointments:write",
-    "documents:read", "documents:upload", "team:read",
+    "documents:read", "documents:upload",
   ]),
   read_only: new Set([
-    "appointments:read", "documents:read", "team:read",
+    "appointments:read", "documents:read",
   ]),
 };
 

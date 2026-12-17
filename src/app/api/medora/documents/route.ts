@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { detectMedoraUploadType } from "@/server/medora/file-validation";
 import { isMedoraScannerConfigured, scanMedoraDocument } from "@/server/medora/document-scanner";
+import { buildDocumentDeletionPlan } from "@/server/medora/document-deletion";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -263,4 +264,171 @@ export async function POST(request: NextRequest) {
     scan: { engine: scan.engine, engineVersion: scan.engineVersion, signatureUpdatedAt: scan.signatureUpdatedAt },
     message: "Controllo antivirus superato. Il documento è archiviato in area privata; l'estrazione e l'analisi AI richiedono ancora ulteriori controlli.",
   }, { status: 201, headers: noStore });
+}
+
+
+/**
+ * Permanently removes one document and every approved patient-message object.
+ * The sequence is deliberately fail-closed: block OCR/new shares, revoke every
+ * QR/session, remove private objects, then delete metadata (which cascades to
+ * versions and shares). If storage deletion fails, metadata remains blocked so
+ * the operation can be safely retried.
+ */
+export async function DELETE(request: NextRequest) {
+  const organizationId = request.nextUrl.searchParams.get("organizationId") ?? "";
+  const documentId = request.nextUrl.searchParams.get("documentId") ?? "";
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  if (!uuid.test(organizationId) || !uuid.test(documentId)) {
+    return jsonError("Seleziona un documento valido.", 400);
+  }
+
+  const authorization = request.headers.get("authorization") ?? "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+  if (!token || token.length > 8_192) return jsonError("Accesso richiesto.", 401);
+
+  const url = process.env.MEDORA_SUPABASE_URL;
+  const anonKey = process.env.MEDORA_SUPABASE_ANON_KEY;
+  const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !anonKey || !serviceKey) return jsonError("Account Sanità360 non configurato.", 503);
+
+  try {
+    const userClient = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+    const { data: userData, error: userError } = await userClient.auth.getUser(token);
+    if (userError || !userData.user) return jsonError("Sessione non valida.", 401);
+
+    const admin = createClient(url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      db: { schema: "medora" },
+    });
+    const { data: memberships, error: membershipError } = await admin.from("memberships")
+      .select("organization_id,user_subject,role,status")
+      .eq("user_subject", userData.user.id);
+    if (membershipError || !memberships) return jsonError("Impossibile verificare le autorizzazioni dello studio.", 503);
+
+    const membershipRecords: MembershipRecord[] = memberships.map((item) => ({
+      organizationId: item.organization_id,
+      role: item.role,
+      status: item.status === "active" ? "active" : item.status === "suspended" ? "suspended" : "invited",
+    }));
+    const context = await resolveMedoraRequestContext(
+      { subject: userData.user.id },
+      organizationId,
+      "documents:delete",
+      { listForSubject: async () => membershipRecords },
+    );
+    if (!context.ok) return jsonError("Non hai i permessi per eliminare documenti da questo studio.", 403);
+
+    const { data: document, error: documentError } = await admin.from("documents")
+      .select("id,object_key,scan_status")
+      .eq("organization_id", context.principal.organizationId)
+      .eq("id", documentId)
+      .maybeSingle();
+    if (documentError) return jsonError("Impossibile verificare il documento.", 503);
+    if (!document) return jsonError("Documento non trovato.", 404);
+
+    const { data: versions, error: versionsError } = await admin.from("patient_message_versions")
+      .select("id,content_object_key")
+      .eq("organization_id", context.principal.organizationId)
+      .eq("document_id", document.id);
+    if (versionsError || !versions) return jsonError("Impossibile verificare le versioni condivise.", 503);
+
+    const deletionPlan = buildDocumentDeletionPlan({
+      organizationId: context.principal.organizationId,
+      documentId: document.id,
+      originalObjectKey: document.object_key,
+      versionObjectKeys: versions.map((version) => version.content_object_key),
+    });
+    if (!deletionPlan.ok) {
+      return jsonError("Percorsi degli oggetti non verificabili: eliminazione bloccata.", 409);
+    }
+    const objectKeys = deletionPlan.objectKeys;
+
+    const { data: shares, error: sharesError } = await admin.from("qr_shares")
+      .select("id,consumed_at,revoked_at,patient_session_revoked_at")
+      .eq("organization_id", context.principal.organizationId)
+      .eq("document_id", document.id);
+    if (sharesError || !shares) return jsonError("Impossibile verificare le condivisioni QR.", 503);
+
+    const { error: auditStartError } = await admin.from("audit_events").insert({
+      organization_id: context.principal.organizationId,
+      actor_subject: userData.user.id,
+      action: "document_deletion_started",
+      resource_type: "document",
+      resource_id: document.id,
+      metadata: { storage_object_count: objectKeys.length, approved_version_count: versions.length, qr_share_count: shares.length },
+    });
+    if (auditStartError) return jsonError("Registro di sicurezza non disponibile. Nessun file è stato eliminato.", 503);
+
+    // Block future extraction and QR listing before revoking existing shares.
+    const { error: blockError } = await admin.from("documents")
+      .update({ scan_status: "error" })
+      .eq("organization_id", context.principal.organizationId)
+      .eq("id", document.id);
+    if (blockError) return jsonError("Non è stato possibile bloccare il documento. Nessun file è stato eliminato.", 503);
+
+    const consumedIds = shares.filter((share) => share.consumed_at && !share.patient_session_revoked_at).map((share) => share.id);
+    const unconsumedIds = shares.filter((share) => !share.consumed_at && !share.revoked_at).map((share) => share.id);
+    if (consumedIds.length) {
+      const { error } = await admin.from("qr_shares")
+        .update({ patient_session_revoked_at: new Date().toISOString() })
+        .in("id", consumedIds)
+        .is("patient_session_revoked_at", null);
+      if (error) return jsonError("Revoca delle sessioni paziente non riuscita. Riprova: i file sono ancora conservati.", 503);
+    }
+    if (unconsumedIds.length) {
+      const { error } = await admin.from("qr_shares")
+        .update({ revoked_at: new Date().toISOString() })
+        .in("id", unconsumedIds)
+        .is("revoked_at", null);
+      if (error) return jsonError("Revoca dei codici QR non riuscita. Riprova: i file sono ancora conservati.", 503);
+    }
+
+    const { data: remainingShares, error: verifySharesError } = await admin.from("qr_shares")
+      .select("id,consumed_at,revoked_at,patient_session_revoked_at")
+      .eq("organization_id", context.principal.organizationId)
+      .eq("document_id", document.id);
+    if (verifySharesError || !remainingShares || remainingShares.some((share) =>
+      share.consumed_at ? !share.patient_session_revoked_at : !share.revoked_at)) {
+      return jsonError("Non è stato possibile verificare tutte le revoche QR. I file sono ancora conservati.", 503);
+    }
+
+    // Storage is not part of the PostgreSQL transaction. Keep metadata if any
+    // object removal fails; the document remains blocked and deletion is retryable.
+    for (let offset = 0; offset < objectKeys.length; offset += 100) {
+      const batch = objectKeys.slice(offset, offset + 100);
+      const { error } = await admin.storage.from(BUCKET).remove(batch);
+      if (error) return jsonError("Eliminazione archivio incompleta. Il documento resta bloccato: ripeti l'eliminazione o contatta l'amministratore.", 503);
+    }
+
+    const { data: deleted, error: deleteError } = await admin.from("documents")
+      .delete()
+      .eq("organization_id", context.principal.organizationId)
+      .eq("id", document.id)
+      .select("id")
+      .maybeSingle();
+    if (deleteError || !deleted) {
+      return jsonError("I file sono stati rimossi e le condivisioni revocate, ma la registrazione non è stata eliminata. Contatta l'amministratore.", 503);
+    }
+
+    const { error: auditCompleteError } = await admin.from("audit_events").insert({
+      organization_id: context.principal.organizationId,
+      actor_subject: userData.user.id,
+      action: "document_deleted",
+      resource_type: "document",
+      resource_id: document.id,
+      metadata: { storage_object_count: objectKeys.length, approved_version_count: versions.length, qr_share_count: shares.length },
+    });
+    return NextResponse.json({
+      ok: true,
+      deleted: true,
+      auditRecorded: !auditCompleteError,
+      message: auditCompleteError
+        ? "Documento eliminato e condivisioni revocate. Il registro finale non è disponibile: avvisa l'amministratore."
+        : "Documento eliminato. Versioni approvate e condivisioni QR revocate.",
+    }, { headers: noStore });
+  } catch {
+    return jsonError("Servizio temporaneamente non disponibile. Verifica lo stato prima di riprovare.", 503);
+  }
 }

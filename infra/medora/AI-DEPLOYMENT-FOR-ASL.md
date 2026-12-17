@@ -11,10 +11,12 @@ Il protocollo è OpenAI-compatible per poter sostituire il runtime senza modific
 ## Cosa è stato aggiunto nel codice
 
 - `src/server/medora/ai-policy.ts`: elenco chiuso delle attività abilitate.
-- `src/server/medora/ai-gateway.ts`: gateway server-side, autorizzazione tenant, endpoint privato allowlisted, timeout, nessun log di prompt/risposte e revisione umana obbligatoria.
+- `src/server/medora/ai-gateway.ts`: gateway server-side, autorizzazione tenant, endpoint privato allowlisted, timeout, limite dimensione risposta, nessun log di prompt/risposte e revisione umana obbligatoria.
+- `src/app/api/medora/ai/route.ts`: Route Handler autenticato che verifica JWT, membership attiva, studio e permesso prima di invocare il gateway.
+- `src/app/medora-ai-panel.tsx` e `src/app/professional-tools.tsx`: pannello operatore collegato alla route; l'AI parte soltanto su azione esplicita.
 - Test di policy, identità, separazione organizzazioni, allowlist e risposta del provider.
 
-Il gateway non è ancora collegato a una Route Handler o alla UI. Non esiste un identity provider Medora operativo e non va invocato da un client browser.
+Il percorso applicativo è collegato nel codice, ma il provider self-hosted, il modello, l'host GPU, la rete privata e i secrets non sono configurati. Senza questi elementi la route restituisce servizio non configurato; non è una funzione AI operativa.
 
 ## Attività abilitate
 

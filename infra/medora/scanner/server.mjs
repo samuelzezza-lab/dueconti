@@ -43,6 +43,10 @@ async function scannerMetadata() {
 
 const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && req.url === "/healthz") {
+    const authorization = req.headers.authorization;
+    if (!token || typeof authorization !== "string" || !safeEqual(authorization, `Bearer ${token}`)) {
+      return json(res, 401, { error: "unauthorized" });
+    }
     try {
       const metadata = await scannerMetadata();
       return json(res, 200, { ok: true, engine: "clamav", ...metadata });
