@@ -94,6 +94,15 @@ export async function POST(request: NextRequest) {
       .limit(1);
     if (existing?.length) return fail("Esiste già un invito valido per questo indirizzo.", 409);
 
+    const { count: pendingCount, error: countError } = await admin.from("team_invitations")
+      .select("id", { count: "exact", head: true })
+      .eq("organization_id", organizationId)
+      .is("accepted_at", null)
+      .is("revoked_at", null)
+      .gt("expires_at", new Date().toISOString());
+    if (countError) return fail("Impossibile verificare il numero di inviti attivi.", 503);
+    if ((pendingCount ?? 0) >= 25) return fail("Questo studio ha raggiunto il limite di 25 inviti in attesa. Attendi l'accettazione o la scadenza degli inviti esistenti.", 429);
+
     const rawToken = randomBytes(32).toString("base64url");
     const tokenHash = createHash("sha256").update(rawToken).digest("hex");
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
