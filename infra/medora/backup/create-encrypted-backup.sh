@@ -2,7 +2,7 @@
 set -euo pipefail
 umask 077
 
-required=(SUPABASE_DB_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY AGE_RECIPIENT BACKUP_DIR)
+required=(SUPABASE_DB_URL SUPABASE_DB_PROJECT_REF SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY AGE_RECIPIENT BACKUP_DIR)
 for name in "${required[@]}"; do
   if [[ -z "${!name:-}" ]]; then
     printf 'Missing required environment variable: %s\n' "$name" >&2
@@ -39,6 +39,10 @@ STORAGE_BACKUP_DIR="$temporary_root/storage" \
   node "$(dirname "$0")/export-storage.mjs"
 
 project_ref="$(node -e 'const u=new URL(process.env.SUPABASE_URL); process.stdout.write(u.hostname.split(".")[0])')"
+if [[ "$project_ref" != "$SUPABASE_DB_PROJECT_REF" ]]; then
+  printf 'SUPABASE_URL and SUPABASE_DB_PROJECT_REF do not identify the same source project.\n' >&2
+  exit 2
+fi
 cat > "$temporary_root/backup-manifest.json" <<EOF
 {
   "product": "Sanità360",
