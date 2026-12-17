@@ -11,6 +11,16 @@ type Studio = {
   role: string;
 };
 
+type Invitation = {
+  id: string;
+  email: string;
+  role: string;
+  created_at: string;
+  expires_at: string;
+  accepted_at: string | null;
+  revoked_at: string | null;
+};
+
 function roleLabel(role: string) {
   if (role === "owner") return "Proprietario";
   if (role === "admin") return "Amministratore";
@@ -53,6 +63,7 @@ export default function MedoraAccount({
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<"admin" | "professional" | "assistant" | "read_only">("professional");
   const [inviteLink, setInviteLink] = useState("");
+  const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [studios, setStudios] = useState<Studio[]>([]);
   const [selectedStudioId, setSelectedStudioId] = useState("");
   const [busy, setBusy] = useState(false);
@@ -135,6 +146,64 @@ export default function MedoraAccount({
     void loadStudios();
     return () => { active = false; };
   }, [session?.access_token, onStudioSelected]);
+
+  useEffect(() => {
+    let active = true;
+    async function loadInvitations() {
+      const role = studios.find((studio) => studio.organization_id === selectedStudioId)?.role;
+      if (!session || !selectedStudioId || (role !== "owner" && role !== "admin")) {
+        setInvitations([]);
+        return;
+      }
+      try {
+        const response = await fetch("/api/medora/team-invitations?organizationId=" + encodeURIComponent(selectedStudioId), {
+          headers: { Authorization: "Bearer " + session.access_token },
+          cache: "no-store",
+        });
+        const result = await response.json() as { invitations?: Invitation[] };
+        if (active && response.ok) setInvitations(result.invitations ?? []);
+      } catch {
+        if (active) setError("Non è stato possibile caricare gli inviti dello studio.");
+      }
+    }
+    void loadInvitations();
+    return () => { active = false; };
+  }, [session?.access_token, selectedStudioId, studios]);
+
+  async function refreshInvitations() {
+    if (!session || !selectedStudioId) return;
+    const response = await fetch("/api/medora/team-invitations?organizationId=" + encodeURIComponent(selectedStudioId), {
+      headers: { Authorization: "Bearer " + session.access_token },
+      cache: "no-store",
+    });
+    const result = await response.json() as { invitations?: Invitation[] };
+    if (response.ok) setInvitations(result.invitations ?? []);
+  }
+
+  async function revokeInvitation(invitationId: string) {
+    if (!session || !selectedStudioId) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/medora/team-invitations", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + session.access_token,
+        },
+        body: JSON.stringify({ organizationId: selectedStudioId, invitationId }),
+      });
+      const result = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(result.error || "Non è stato possibile revocare l'invito.");
+      setInvitations((current) => current.map((item) =>
+        item.id === invitationId ? { ...item, revoked_at: new Date().toISOString() } : item
+      ));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Non è stato possibile revocare l'invito.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function submitAccess(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -237,6 +306,7 @@ export default function MedoraAccount({
       setInviteLink(result.invitationUrl);
       setInviteEmail("");
       setMessage(result.message || "Invito creato.");
+      await refreshInvitations();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Non è stato possibile creare l'invito.");
     } finally {
@@ -395,6 +465,21 @@ export default function MedoraAccount({
                 {message && <p className="account-live-success" role="status">{message}</p>}
                 <button className="account-live-primary" type="submit" disabled={busy || !inviteEmail.trim()}>{busy ? "Creazione invito…" : "Crea link invito"}</button>
               </form>
+              <h3>Inviti dello studio</h3>
+              {invitations.length === 0 ? <p>Nessun invito registrato.</p> : (
+                <ul>
+                  {invitations.map((invitation) => {
+                    const status = invitation.accepted_at ? "Accettato" : invitation.revoked_at ? "Revocato" : new Date(invitation.expires_at).getTime() <= Date.now() ? "Scaduto" : "In attesa";
+                    return <li key={invitation.id}>
+                      <strong>{invitation.email}</strong> · {roleLabel(invitation.role)} · {status}
+                      <small>Scadenza: {new Date(invitation.expires_at).toLocaleString("it-IT")}</small>
+                      {!invitation.accepted_at && !invitation.revoked_at && status === "In attesa" && (
+                        <button type="button" disabled={busy} onClick={() => void revokeInvitation(invitation.id)}>Revoca invito</button>
+                      )}
+                    </li>;
+                  })}
+                </ul>
+              )}
             </section>
           )}
         </>
