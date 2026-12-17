@@ -79,7 +79,10 @@ export async function POST(request: NextRequest) {
       p_privacy_notice_acknowledged: true,
       p_privacy_notice_version: notice.version,
     });
-    if (error || !Array.isArray(data) || data.length !== 1) {
+    if (error) {
+      return fail("Non è stato possibile attivare la sessione paziente. Riprova tra poco.", 503);
+    }
+    if (!Array.isArray(data) || data.length !== 1) {
       return fail("Questo codice non è più valido. Chiedi allo studio di crearne uno nuovo.", 410);
     }
 
