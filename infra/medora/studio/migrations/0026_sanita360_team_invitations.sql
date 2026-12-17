@@ -64,9 +64,8 @@ BEGIN
     SELECT 1 FROM medora.memberships
     WHERE organization_id = v_invite.organization_id
       AND user_subject = v_subject
-      AND status = 'active'
   ) THEN
-    RAISE EXCEPTION 'Sei già membro di questo studio.' USING ERRCODE = '23505';
+    RAISE EXCEPTION 'Esiste già una membership per questo account in questo studio.' USING ERRCODE = '23505';
   END IF;
 
   INSERT INTO medora.memberships(organization_id, user_subject, role, status)
