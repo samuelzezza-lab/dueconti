@@ -187,7 +187,7 @@ export default function MedoraAiPanel({
   }, [task, selectedDocumentId, targetLanguageCode]);
 
   async function approvePatientVersion() {
-    if (!organizationId || !selectedDocumentId || !targetLanguageCode || !sessionToken || !result.trim() || !patientApprovalConfirmed || savingVersion) return;
+    if (!organizationId || !selectedDocumentId || !targetLanguageCode || !sessionToken || !result.trim() || result.length > 20_000 || !patientApprovalConfirmed || savingVersion) return;
     setSavingVersion(true);
     setError("");
     setApprovedVersionNote("");
@@ -340,6 +340,7 @@ export default function MedoraAiPanel({
               aria-label="Testo per il paziente da verificare e approvare"
             />
           ) : <pre>{result}</pre>}
+          {task === "patient_instruction_sheet" && <p className="medora-ai-hint">{result.length.toLocaleString("it-IT")} / 20.000 caratteri</p>}
           <button type="button" className="back-link" onClick={() => navigator.clipboard.writeText(result).catch(() => setError("Non è stato possibile copiare il risultato."))}>Copia risultato</button>
           {task === "patient_instruction_sheet" && (
             selectedDocumentId && targetLanguageCode ? <div className="medora-ai-actions">
@@ -352,7 +353,7 @@ export default function MedoraAiPanel({
                 />
                 Ho letto e verificato il testo, inclusi nomi, dosaggi, date e indicazioni. Approvo questa versione per il paziente.
               </label>
-              <button type="button" className="account-live-primary" onClick={approvePatientVersion} disabled={!patientApprovalConfirmed || savingVersion || !sessionToken}>
+              <button type="button" className="account-live-primary" onClick={approvePatientVersion} disabled={!patientApprovalConfirmed || savingVersion || !sessionToken || result.length > 20_000}>
                 {savingVersion ? "Salvataggio…" : "Approva e salva versione per QR"}
               </button>
             </div> : <p className="medora-ai-hint">Per salvare una versione da condividere con QR, seleziona prima un documento caricato e una lingua scelta dal professionista.</p>
