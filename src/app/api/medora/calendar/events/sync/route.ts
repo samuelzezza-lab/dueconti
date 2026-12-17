@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { decryptCalendarSecret, encryptCalendarSecret } from "@/server/medora/calendar-crypto";
-import { refreshCalendarAccessToken, type CalendarProvider } from "@/server/medora/calendar-provider";
+import { calendarEventTransactionId, refreshCalendarAccessToken, type CalendarProvider } from "@/server/medora/calendar-provider";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 
 export const runtime = "nodejs";
@@ -33,7 +33,7 @@ function eventBody(appointment: Appointment, forCreate = false) {
     end: { dateTime: new Date(appointment.ends_at).toISOString().replace("Z", ""), timeZone: "UTC" },
     sensitivity: "private",
     showAs: "busy",
-    ...(forCreate ? { transactionId: "sanita360-" + externalEventKey(appointment.id) } : {}),
+    ...(forCreate ? { transactionId: calendarEventTransactionId(appointment.id) } : {}),
   };
 }
 async function providerRequest(url: string, token: string, method: string, body?: unknown) {
