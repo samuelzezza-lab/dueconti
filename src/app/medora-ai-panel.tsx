@@ -81,6 +81,7 @@ export default function MedoraAiPanel({
   useEffect(() => {
     if (!voiceInput) return;
     let active = true;
+    setVoiceAvailable(false);
     fetch("/api/medora/voice/transcribe", { cache: "no-store" })
       .then(async (response) => {
         const payload = await response.json().catch(() => null) as { available?: boolean } | null;
@@ -243,10 +244,10 @@ export default function MedoraAiPanel({
       <label className="medora-ai-input-label" htmlFor="medora-ai-source">{voiceInput ? "Trascrizione del vocale o testo della relazione" : "Testo da elaborare"}</label>
       {voiceInput && (voiceAvailable ? <div className="medora-ai-actions">
         <p className="medora-ai-hint">Registra fino a 5 minuti. L'audio (massimo 25 MB) viene inviato solo al trascrittore privato configurato dallo studio e cancellato al termine; la trascrizione resta modificabile prima dell'uso.</p>
-        <button type="button" className="account-live-primary" onClick={isRecording ? stopRecording : startRecording} disabled={transcribing || loadingSession || !organizationId}>
+        <button type="button" className="account-live-primary" onClick={isRecording ? stopRecording : startRecording} disabled={transcribing || loadingSession || !organizationId || !sessionToken}>
           {isRecording ? "Interrompi registrazione" : "Registra voce"}
         </button>
-        {audioBlob && <button type="button" className="back-link" onClick={transcribeAudio} disabled={transcribing || !organizationId}>
+        {audioBlob && <button type="button" className="back-link" onClick={transcribeAudio} disabled={transcribing || !organizationId || loadingSession || !sessionToken}>
           {transcribing ? "Trascrizione privata in corso…" : "Trascrivi registrazione"}
         </button>}
       </div> : <p className="medora-ai-hint" role="status">Il trascrittore privato non è ancora collegato a questo ambiente. Puoi incollare una trascrizione qui sotto; la registrazione si attiverà quando il servizio sarà distribuito e verificato.</p>)}
