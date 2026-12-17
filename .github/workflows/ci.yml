@@ -59,6 +59,8 @@ jobs:
         run: node --check infra/medora/backup/restore-storage.mjs
       - name: Check encrypted backup shell script syntax
         run: bash -n infra/medora/backup/create-encrypted-backup.sh
+      - name: Check encrypted restore shell script syntax
+        run: bash -n infra/medora/backup/restore-encrypted-backup.sh
       - name: Install pinned Gitleaks release and verify checksum
         run: |
           curl --fail --silent --show-error --location \
