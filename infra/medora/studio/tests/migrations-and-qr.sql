@@ -21,6 +21,18 @@ BEGIN
   IF NOT has_table_privilege('service_role', 'medora.patient_message_versions', 'SELECT') THEN
     RAISE EXCEPTION 'service_role cannot read the approved patient message version';
   END IF;
+  IF NOT has_table_privilege('service_role', 'medora.organization_patient_notices', 'SELECT') OR
+     NOT has_table_privilege('service_role', 'medora.organization_patient_notices', 'INSERT') OR
+     NOT has_table_privilege('service_role', 'medora.organization_patient_notices', 'UPDATE') THEN
+    RAISE EXCEPTION 'service_role cannot manage per-studio patient notices';
+  END IF;
+  IF NOT has_function_privilege(
+    'service_role',
+    'medora.save_organization_patient_notice(uuid,text,text,text,text,text)',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'service_role cannot save a per-studio patient notice';
+  END IF;
   IF NOT has_function_privilege(
     'service_role',
     'medora.create_patient_message_version(uuid,uuid,text,text,text,text)',
@@ -78,6 +90,12 @@ INSERT INTO medora.memberships (organization_id, user_subject, role, status) VAL
   ('11111111-1111-4111-8111-111111111111', 'user-a', 'owner', 'active'),
   ('22222222-2222-4222-8222-222222222222', 'user-b', 'owner', 'active');
 
+INSERT INTO medora.organization_patient_notices (
+  organization_id, version, controller_name, contact, notice_text, updated_by
+) VALUES
+  ('11111111-1111-4111-8111-111111111111', repeat('1', 64), 'Studio A', 'privacy-a@example.invalid', repeat('Informativa Studio A. ', 8), 'user-a'),
+  ('22222222-2222-4222-8222-222222222222', repeat('2', 64), 'Studio B', 'privacy-b@example.invalid', repeat('Informativa Studio B. ', 8), 'user-b');
+
 INSERT INTO medora.documents (
   id, organization_id, uploaded_by, object_key, detected_media_type,
   byte_size, content_sha256, scan_status
@@ -111,6 +129,11 @@ BEGIN
   SELECT count(*) INTO visible_organizations FROM medora.organizations;
   IF visible_organizations <> 1 THEN
     RAISE EXCEPTION 'Organization RLS failed: expected 1, got %', visible_organizations;
+  END IF;
+
+  SELECT count(*) INTO visible_organizations FROM medora.organization_patient_notices;
+  IF visible_organizations <> 1 THEN
+    RAISE EXCEPTION 'Per-studio patient notice RLS failed: expected 1, got %', visible_organizations;
   END IF;
 
   BEGIN
@@ -156,7 +179,7 @@ BEGIN
   );
 
   SELECT count(*) INTO claim_count
-    FROM medora.claim_patient_qr(repeat('a', 64), repeat('b', 64), true, true, 'sanita360-patient-notice-v1');
+    FROM medora.claim_patient_qr(repeat('a', 64), repeat('b', 64), true, true, repeat('1', 64));
   IF claim_count <> 1 THEN
     RAISE EXCEPTION 'First QR claim must succeed exactly once; got %', claim_count;
   END IF;
@@ -174,9 +197,15 @@ BEGIN
   END IF;
 
   SELECT count(*) INTO claim_count
-    FROM medora.claim_patient_qr(repeat('a', 64), repeat('f', 64), true, true, 'sanita360-patient-notice-v1');
+    FROM medora.claim_patient_qr(repeat('a', 64), repeat('f', 64), true, true, repeat('1', 64));
   IF claim_count <> 0 THEN
     RAISE EXCEPTION 'QR replay must fail; got % successful claims', claim_count;
+  END IF;
+
+  SELECT count(*) INTO claim_count
+    FROM medora.claim_patient_qr(repeat('a', 64), repeat('c', 64), true, true, repeat('2', 64));
+  IF claim_count <> 0 THEN
+    RAISE EXCEPTION 'A notice version belonging to another studio must not claim this QR';
   END IF;
 
   UPDATE medora.qr_shares
