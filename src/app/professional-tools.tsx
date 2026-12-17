@@ -125,6 +125,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
 
   useEffect(() => {
     let active = true;
+    setSelectedDocumentId("");
     async function loadDocuments() {
       try {
         const { data: sessionData } = await medoraSupabase.auth.getSession();
@@ -139,7 +140,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
         if (!active || !response.ok) return;
         setUploadAvailable(payload?.available === true);
         if (accessToken && organizationId) {
-          setUploadedDocuments((payload?.documents ?? []).map((document) => {
+          const loadedDocuments = (payload?.documents ?? []).map((document) => {
             const format = (document.mediaType?.split("/")[1] ?? "file").toUpperCase();
             const date = document.createdAt ? new Date(document.createdAt).toLocaleDateString("it-IT") : "Data non disponibile";
             return {
@@ -147,9 +148,12 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
               name: format + " · " + date,
               pageCount: document.pageCount ?? 1,
             };
-          }));
+          });
+          setUploadedDocuments(loadedDocuments);
+          setSelectedDocumentId(loadedDocuments[0]?.id ?? "");
         } else {
           setUploadedDocuments([]);
+          setSelectedDocumentId("");
         }
       } catch {
         if (active) setUploadAvailable(false);
