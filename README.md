@@ -1,21 +1,33 @@
-# Portale Italia
+# Sanità360
 
-Portale Italia è un portale gratuito pensato per rendere più semplici alcune attività quotidiane: capire come chiedere un rimborso, trovare i canali per prenotare, seguire le offerte dei volantini e confrontare i prezzi della spesa.
+Sanità360 è una piattaforma in sviluppo per semplificare il lavoro amministrativo di medici, fisioterapisti e studi sanitari italiani. L'obiettivo è offrire un'interfaccia semplice, accessibile e con revisione sempre affidata al professionista.
 
-## Le quattro aree
+## Aree del prodotto
 
-- **Rimborsi e reclami** — informazioni orientative, regole strutturate e ricerca di fonti pubbliche per individuare la procedura corretta. Non è consulenza legale e non invia reclami al posto dell'utente.
-- **Prenotazioni** — ricerca di pagine pubbliche, strutture e canali ufficiali. Non accede alle agende private e non conferma appuntamenti.
-- **Monitora prezzi** — i monitoraggi vengono salvati sul server e un worker Supabase programmato controlla ogni ora le offerte dei volantini indicizzati da Prezzi in Vista, anche a pagina chiusa. Gli eventi sono persistenti e si ritrovano con il codice di recupero. Non copre tutti gli e-commerce, hotel, voli o abbonamenti; gli avvisi browser richiedono il browser aperto.
-- **Offerte spesa** — ricerca offerte dei volantini tramite l'API pubblica di Prezzi in Vista. È possibile indicare un comune o, dopo aver dato il consenso al browser, usare la posizione per cercare entro 15 km.
+- **Agenda** — appuntamenti dello studio con archiviazione persistente, viste giorno/settimana e permessi per ruolo.
+- **Documenti AI** — cinque flussi di bozza: relazione da trascrizione, riepilogo documentale, relazione di fine ciclo, lettera al collega e foglio per il paziente.
+- **Controllo pratiche** — cinque controlli assistiti per rimborsi, cartella, prescrizioni, Fascicolo sanitario e scadenze dello studio.
+- **Traduttore sanitario** — preparazione di comunicazioni nella lingua scelta dal professionista, con revisione obbligatoria.
+- **Area personale** — account e impostazioni dello studio.
+- **QR paziente** — infrastruttura per condivisioni monouso, a scadenza e revocabili, basate su versioni approvate dal professionista.
 
-## Fonti e limiti dei dati
+## Stato funzionale verificato nel codice
 
-- Le offerte e i relativi collegamenti provengono da [Prezzi in Vista](https://www.prezzinvista.it/). Ogni offerta rimanda alla propria pagina fonte. I prezzi dei volantini sono indicativi: fa fede il prezzo esposto dal punto vendita.
-- La ricerca di appuntamenti e canali pubblici usa DuckDuckGo. I risultati non rappresentano disponibilità in tempo reale.
-- Le coordinate GPS vengono richieste solo quando l'utente preme il pulsante dedicato e vengono inoltrate al servizio di ricerca per filtrare i negozi vicini.
-- Non sono presenti pagamenti, prenotazioni automatiche o invio automatico di reclami. Gli appuntamenti non sono ancora collegati a calendari con slot in tempo reale: la ricerca individua fonti e canali ufficiali.
-- Il browser conserva soltanto i codici di accesso dei monitoraggi; il database conserva richieste ed eventi. Conserva il codice di recupero per riaprire un monitoraggio da un altro dispositivo.
+- Le schermate Documenti AI e Controllo pratiche contengono cinque flussi ciascuna.
+- Le bozze AI accettano testo inserito manualmente e passano dal gateway server-side. Il gateway accetta esclusivamente un endpoint privato OpenAI-compatible configurato e allowlisted; senza configurazione resta disattivato.
+- I file possono essere caricati soltanto quando il flag di attivazione, le credenziali Supabase e il servizio ClamAV privato sono configurati. Il flusso attuale verifica il file e lo archivia in area privata; **non esegue ancora OCR né passa automaticamente il contenuto del file all'AI**.
+- Il dettato vocale non è ancora trascritto automaticamente: il flusso usa una trascrizione inserita dal professionista.
+- I controlli delle pratiche includono checklist e indicatori organizzativi; non certificano conformità, appropriatezza clinica, validità assicurativa o diritto al rimborso.
+- Il controllo FSE è orientativo: non invia documenti e l'applicabilità del termine va verificata per soggetto, documento e regole regionali.
+- La pagina QR richiede un documento con scansione pulita e una versione tradotta approvata. Il flusso non va considerato pronto per l'uso con pazienti finché non sono completati test end-to-end, informative e verifiche privacy/sicurezza.
+
+## Sicurezza e dati sanitari
+
+- Non inserire dati reali di pazienti negli ambienti di test.
+- Non attivare upload o AI con dati sanitari reali finché non sono stati verificati contratti, ruoli privacy, DPA, localizzazione, conservazione, sub-responsabili, misure tecniche e valutazioni richieste.
+- Le chiavi amministrative e i segreti devono restare esclusivamente lato server; non usare variabili `NEXT_PUBLIC_*` per segreti.
+- Le funzioni AI producono bozze e richiedono controllo umano. Non forniscono diagnosi, triage, prescrizioni o decisioni cliniche.
+- Nessuna certificazione, qualifica ACN, approvazione ASL/ospedaliera o conformità normativa è dichiarata da questo repository.
 
 ## Sviluppo
 
@@ -32,10 +44,18 @@ npm run cf:build
 
 ## Pubblicazione
 
-Il target di produzione resta il Worker Cloudflare esistente **fudget** e il dominio **prezzospesa.it**. Il workflow di deploy usa il commit verificato da CI e non crea nuovi Worker o domini.
+Il target Cloudflare previsto resta il Worker esistente **fudget**. Il file `wrangler.toml` mantiene questo nome e usa OpenNext per Cloudflare Workers.
 
-La pubblicazione non è considerata completata finché il workflow non esegue il deploy e il dominio non viene verificato. Al momento il controllo del workflow si arresta perché l'autorizzazione Cloudflare richiesta non è disponibile nell'ambiente GitHub Actions.
+La CI GitHub verifica scanner, dipendenze, segreti nel repository, TypeScript, test, build Next.js e artefatto OpenNext. **La CI non equivale a un deploy**: la pubblicazione deve essere verificata separatamente sul Worker e sul dominio configurato, con smoke test dopo il rilascio.
 
-## Stato
+## Criteri prima del lancio
 
-La build Next.js e l'artefatto OpenNext vengono verificati in CI. Il monitoraggio dei volantini è attivo lato server con controlli programmati ogni cinque minuti e intervallo minimo di un'ora per singolo monitoraggio. Le notifiche email/push e la disponibilità appuntamenti in tempo reale non sono ancora attive e non devono essere presentate come tali.
+1. Completare ed esercitare il flusso OCR/estrazione testo per PDF e immagini, con riferimenti di pagina e limiti di sicurezza.
+2. Configurare e validare il runtime AI privato e la traduzione, inclusi DPA, localizzazione, retention e test su dati sintetici.
+3. Completare il flusso QR end-to-end, consenso/informativa, accesso paziente, scadenza, monouso e revoca.
+4. Completare inviti e ruoli multi-utente, integrazioni agenda previste e test di isolamento tra studi.
+5. Verificare backup/ripristino, retention/cancellazione, audit, incident response e test di sicurezza indipendenti.
+6. Eseguire test funzionali e accessibilità su desktop, Android e iPhone.
+7. Eseguire deploy verificato e smoke test su URL di produzione.
+
+Sanità360 non è pronto per l'uso con dati sanitari reali o per una distribuzione ASL/ospedaliera finché i requisiti pertinenti non sono completati e approvati.
