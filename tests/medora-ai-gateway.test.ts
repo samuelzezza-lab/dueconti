@@ -21,7 +21,7 @@ const env = {
 describe("Medora private AI gateway", () => {
   it("fails closed when the caller has no verified identity", async () => {
     const result = await runMedoraAiTask(null, {
-      task: "administrative_document_summary",
+      task: "patient_history_summary",
       organizationId: "clinic-1",
       content: "Test sintetico",
     }, env);
@@ -31,7 +31,7 @@ describe("Medora private AI gateway", () => {
   it("rejects access to another organization's data", async () => {
     const fetcher = vi.fn();
     const result = await runMedoraAiTask(owner, {
-      task: "administrative_document_summary",
+      task: "patient_history_summary",
       organizationId: "clinic-2",
       content: "Test sintetico",
     }, env, fetcher);
@@ -42,7 +42,7 @@ describe("Medora private AI gateway", () => {
   it("does not call an endpoint outside the explicit private host allowlist", async () => {
     const fetcher = vi.fn();
     const result = await runMedoraAiTask(owner, {
-      task: "administrative_document_summary",
+      task: "patient_history_summary",
       organizationId: "clinic-1",
       content: "Test sintetico",
     }, { ...env, MEDORA_AI_BASE_URL: "https://public-ai.example" }, fetcher);
@@ -56,7 +56,7 @@ describe("Medora private AI gateway", () => {
     }), { status: 200, headers: { "content-type": "application/json" } }));
 
     const result = await runMedoraAiTask(owner, {
-      task: "administrative_document_summary",
+      task: "patient_history_summary",
       organizationId: "clinic-1",
       content: "Documento dimostrativo senza dati personali.",
     }, env, fetcher);
@@ -76,19 +76,19 @@ describe("Medora private AI gateway", () => {
       choices: [{ message: { content: "Differenze testuali: nessuna." } }],
     }), { status: 200, headers: { "content-type": "application/json" } }));
     const result = await runMedoraAiTask(owner, {
-      task: "administrative_document_comparison",
+      task: "physio_cycle_report",
       organizationId: "clinic-1",
       content: "DOCUMENTO A: Data 12/12/2026\\nDOCUMENTO B: Data 13/12/2026",
     }, env, fetcher);
     expect(result).toMatchObject({ ok: true, model: "medora-approved-model", humanReviewRequired: true });
     const body = JSON.parse(fetcher.mock.calls[0][1].body as string);
-    expect(body.messages[1].content).toContain("Confronta i due o più testi");
+    expect(body.messages[1].content).toContain("Confronta valutazione iniziale e finale");
   });
 
   it("requires a target language for patient communication translation", async () => {
     const fetcher = vi.fn();
     const result = await runMedoraAiTask(owner, {
-      task: "patient_communication_translation",
+      task: "patient_instruction_sheet",
       organizationId: "clinic-1",
       content: "Messaggio di prova",
     }, env, fetcher);
