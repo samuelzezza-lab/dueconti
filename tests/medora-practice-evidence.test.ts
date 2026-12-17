@@ -25,7 +25,9 @@ describe("Sanità360 evidence-based practice checks", () => {
 
   it("attaches institutional FSE navigation sources without presenting them as verified rules", () => {
     const sources = getOfficialPracticeSources("practice_fse_readiness");
-    expect(sources.length).toBeGreaterThanOrEqual(3);
+    expect(sources.length).toBeGreaterThanOrEqual(5);
+    expect(sources.some((source) => source.id === "fse-decree-2025-11-11" && source.officialIdentifier?.includes("25A06570"))).toBe(true);
+    expect(sources.some((source) => source.id === "fse-amendment-2024-12-30" && source.amends?.includes("fse-decree-2023-09-07"))).toBe(true);
     expect(sources.every((source) => source.url.startsWith("https://"))).toBe(true);
     expect(sources.every((source) => source.checkedAt === "2026-12-17")).toBe(true);
     expect(formatOfficialPracticeSources("practice_fse_readiness")).toContain("non sono stati scaricati né verificati i testi integrali");
@@ -36,6 +38,9 @@ describe("Sanità360 evidence-based practice checks", () => {
     const prompt = buildTaskPrompt("practice_fse_readiness", "Documento: referto.");
     expect(prompt).toContain("Ministero della Salute");
     expect(prompt).toContain("Agenzia per l'Italia Digitale");
+    expect(prompt).toContain("25A06570");
+    expect(prompt).toContain("25A00808");
+    expect(prompt).toContain("Non ricostruire il testo coordinato per supposizione");
     expect(prompt).toContain("Non dedurre da questi soli titoli requisiti, scadenze, obblighi o conformità");
     expect(prompt).toContain("allegare il testo ufficiale applicabile");
   });
