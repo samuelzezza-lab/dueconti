@@ -21,6 +21,7 @@ export default function MedoraAiPanel({
   task,
   targetLanguage,
   contextPrefix,
+  selectedDocumentId,
   voiceInput = false,
   title = "Elabora il testo con l'assistente",
 }: {
@@ -28,6 +29,7 @@ export default function MedoraAiPanel({
   task: MedoraAiTask;
   targetLanguage?: string;
   contextPrefix?: string;
+  selectedDocumentId?: string;
   voiceInput?: boolean;
   title?: string;
 }) {
@@ -73,8 +75,8 @@ export default function MedoraAiPanel({
       return;
     }
     const content = [contextPrefix?.trim(), text.trim()].filter(Boolean).join("\n\n");
-    if (!content) {
-      setError("Inserisci il testo da elaborare.");
+    if (!content && !selectedDocumentId) {
+      setError("Inserisci il testo oppure seleziona un documento caricato.");
       return;
     }
     if (content.length > 30_000) {
@@ -93,6 +95,7 @@ export default function MedoraAiPanel({
           task,
           organizationId,
           content,
+          ...(selectedDocumentId ? { documentId: selectedDocumentId } : {}),
           ...(["patient_communication_translation", "patient_instruction_sheet"].includes(task) && targetLanguage ? { targetLanguage } : {}),
         }),
         cache: "no-store",
@@ -120,7 +123,7 @@ export default function MedoraAiPanel({
         <div>
           <span className="eyebrow-small">ASSISTENTE SANITÀ360</span>
           <h2 id="medora-ai-panel-title">{title}</h2>
-          <p>Puoi incollare il testo estratto da un documento. Massimo 30.000 caratteri.</p>
+          <p>Puoi usare il documento privato selezionato qui sopra oppure incollare un testo. Il testo OCR viene recuperato dal server senza esporre link pubblici.</p>
         </div>
       </div>
       <div className="pro-privacy-notice" role="note">
