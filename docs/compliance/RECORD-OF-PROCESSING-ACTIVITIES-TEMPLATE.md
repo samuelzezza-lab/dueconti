@@ -50,6 +50,7 @@ Per ogni cliente/studio, mantenere una scheda con:
 - Trasferimenti extra SEE:
 - Retention:
 - Misure:
+- Dati tecnici anti-abuso: chiavi HMAC pseudonimizzate da IP/sessione/account, usate per rate limiting; nessun identificativo grezzo persistito nei record di rate limit; soglia di cancellazione 48 ore con job giornaliero (retention massima indicativa circa 72 ore). Trattare come dati pseudonimizzati, non anonimi.
 - DPIA necessaria? motivazione:
 - Rischio residuo:
 - Responsabile interno:
