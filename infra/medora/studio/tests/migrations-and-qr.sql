@@ -549,3 +549,157 @@ BEGIN
 END
 $patient_notice_save$;
 ROLLBACK;
+
+
+-- Persistent practice cases contain checklist state only and remain tenant-isolated.
+BEGIN;
+SET LOCAL ROLE service_role;
+DO $practice_case_seed$
+DECLARE
+  case_a uuid;
+  case_b uuid;
+BEGIN
+  SELECT id INTO case_a
+  FROM medora.save_practice_case(
+    NULL,
+    '11111111-1111-4111-8111-111111111111',
+    'user-a',
+    'practice_fse_readiness',
+    'doctor',
+    '[0,2]'::jsonb,
+    'in_progress',
+    NULL
+  );
+  SELECT id INTO case_b
+  FROM medora.save_practice_case(
+    NULL,
+    '22222222-2222-4222-8222-222222222222',
+    'user-b',
+    'practice_record_audit',
+    'nurse',
+    '[1]'::jsonb,
+    'in_progress',
+    NULL
+  );
+  PERFORM set_config('test.practice_case_a', case_a::text, true);
+  PERFORM set_config('test.practice_case_b', case_b::text, true);
+
+  BEGIN
+    PERFORM * FROM medora.save_practice_case(
+      NULL,
+      '11111111-1111-4111-8111-111111111111',
+      'user-a',
+      'practice_fse_readiness',
+      'doctor',
+      '[0,0]'::jsonb,
+      'in_progress',
+      NULL
+    );
+    RAISE EXCEPTION 'Duplicate checklist items were unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN
+    NULL;
+  END;
+
+  BEGIN
+    PERFORM * FROM medora.save_practice_case(
+      case_a,
+      '11111111-1111-4111-8111-111111111111',
+      'user-b',
+      'practice_fse_readiness',
+      'doctor',
+      '[0,2]'::jsonb,
+      'in_progress',
+      NULL
+    );
+    RAISE EXCEPTION 'A different studio member updated another tenant case';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+END
+$practice_case_seed$;
+
+SET LOCAL ROLE medora_app;
+SET LOCAL medora.user_subject = 'user-a';
+DO $practice_case_rls$
+DECLARE
+  visible_cases integer;
+BEGIN
+  SELECT count(*) INTO visible_cases FROM medora.practice_cases;
+  IF visible_cases <> 1 THEN
+    RAISE EXCEPTION 'Practice case RLS failed: expected 1 tenant case, got %', visible_cases;
+  END IF;
+END
+$practice_case_rls$;
+
+RESET ROLE;
+SET LOCAL ROLE service_role;
+DO $practice_case_delete$
+DECLARE
+  case_a uuid := current_setting('test.practice_case_a')::uuid;
+  case_b uuid := current_setting('test.practice_case_b')::uuid;
+  deleted boolean;
+BEGIN
+  BEGIN
+    SELECT medora.delete_practice_case(
+      case_a,
+      '11111111-1111-4111-8111-111111111111',
+      'user-b'
+    ) INTO deleted;
+    RAISE EXCEPTION 'A different studio member deleted another tenant case';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  SELECT medora.delete_practice_case(
+    case_a,
+    '11111111-1111-4111-8111-111111111111',
+    'user-a'
+  ) INTO deleted;
+  IF deleted IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Practice case owner could not delete their case';
+  END IF;
+
+  SELECT medora.delete_practice_case(
+    case_b,
+    '22222222-2222-4222-8222-222222222222',
+    'user-b'
+  ) INTO deleted;
+  IF deleted IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'Practice case owner could not delete their own case';
+  END IF;
+END
+$practice_case_delete$;
+ROLLBACK;
+
+DO $practice_case_privileges$
+BEGIN
+  IF NOT has_table_privilege('medora_app', 'medora.practice_cases', 'SELECT') OR
+     NOT has_table_privilege('service_role', 'medora.practice_cases', 'INSERT') OR
+     NOT has_table_privilege('service_role', 'medora.practice_cases', 'UPDATE') OR
+     NOT has_table_privilege('service_role', 'medora.practice_cases', 'DELETE') THEN
+    RAISE EXCEPTION 'Practice case table grants are incomplete';
+  END IF;
+  IF NOT has_function_privilege(
+    'service_role',
+    'medora.save_practice_case(uuid,uuid,text,text,text,jsonb,text,uuid)',
+    'EXECUTE'
+  ) OR NOT has_function_privilege(
+    'service_role',
+    'medora.delete_practice_case(uuid,uuid,text)',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'Practice case RPC grants are incomplete';
+  END IF;
+  IF has_function_privilege(
+    'authenticated',
+    'medora.save_practice_case(uuid,uuid,text,text,text,jsonb,text,uuid)',
+    'EXECUTE'
+  ) OR has_function_privilege(
+    'anon',
+    'medora.delete_practice_case(uuid,uuid,text)',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'Practice case RPCs must remain server-only';
+  END IF;
+END
+$practice_case_privileges$;
