@@ -17,15 +17,15 @@ export async function validateStorageRestoreManifest(
   const root = resolve(storageBackupDir);
   const bucketNames = new Set();
   for (const bucket of manifest.buckets) {
+    const validMimeTypes = bucket?.allowedMimeTypes === null || bucket?.allowedMimeTypes === undefined ||
+      (Array.isArray(bucket.allowedMimeTypes) &&
+        bucket.allowedMimeTypes.every((item) => typeof item === "string" && item.length <= 255 && !/[\r\n]/.test(item)));
     if (!bucket || typeof bucket.name !== "string" ||
         !/^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$/.test(bucket.name) ||
         typeof bucket.public !== "boolean" ||
         !(bucket.fileSizeLimit === null || bucket.fileSizeLimit === undefined ||
           (Number.isSafeInteger(bucket.fileSizeLimit) && bucket.fileSizeLimit > 0)) ||
-        !(bucket.allowedMimeTypes === null || bucket.allowedMimeTypes === undefined ||
-          (Array.isArray(bucket.allowedMimeTypes) &&
-            bucket.allowedMimeTypes.every((item) => typeof item === "string" && item.length <= 255 && !/[\r\n]/.test(item))) ||
-        bucketNames.has(bucket.name)) {
+        !validMimeTypes || bucketNames.has(bucket.name)) {
       throw new Error("Invalid or duplicate Storage bucket metadata in backup manifest");
     }
     bucketNames.add(bucket.name);
