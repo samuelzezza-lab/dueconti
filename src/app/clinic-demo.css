@@ -1147,3 +1147,33 @@
   .s360-main :where(.medora-content,.tool-content,.professional-tool-content){padding-left:14px!important;padding-right:14px!important}
   .s360-main :where(.work-panel,.pro-step,.medora-ai-panel,.account-live-card,.agenda-create-card,.agenda-calendar-card){border-radius:15px!important}
 }
+
+
+/* Contrast pass: override legacy component-level light text declarations */
+.s360-main .medora-content :is(h1,h2,h3,h4,b,strong,legend),
+.s360-main .pro-step :is(h1,h2,h3,h4,b,strong,legend),
+.s360-main .work-panel :is(h1,h2,h3,h4,b,strong,legend),
+.s360-main .agenda-demo-layout :is(h1,h2,h3,h4,b,strong,legend),
+.s360-main .medora-account-live :is(h1,h2,h3,h4,b,strong,legend),
+.s360-main .medora-ai-panel :is(h1,h2,h3,h4,b,strong,legend),
+.s360-main .medora-qr-workspace :is(h1,h2,h3,h4,b,strong,legend){color:#f5f7ff!important}
+.s360-main .medora-content :is(p,small,label,li,span),
+.s360-main .pro-step :is(p,small,label,li,span),
+.s360-main .work-panel :is(p,small,label,li,span),
+.s360-main .agenda-demo-layout :is(p,small,label,li,span),
+.s360-main .medora-account-live :is(p,small,label,li,span),
+.s360-main .medora-ai-panel :is(p,small,label,li,span),
+.s360-main .medora-qr-workspace :is(p,small,label,li,span){color:#bdc6da}
+.s360-main .medora-content :is(.tool-intro p,.panel-title p,.pro-upload-hint,.pro-checklist-footnote,.agenda-demo-empty small,.agenda-live-empty small){color:#bdc6da!important}
+.s360-main .medora-content :is(.pro-step,.pro-saved-case,.work-panel,.agenda-create-card,.agenda-calendar-card,.agenda-demo-card,.account-live-card,.medora-ai-panel,.medora-qr-workspace,.pro-checklist,.pro-file,.selected-file,.agenda-demo-appointment,.agenda-week-strip,.agenda-live-empty,.agenda-demo-empty,.pro-privacy-notice,.agenda-live-privacy,.privacy-strip,.coming-note,.qr-delivery-explainer){
+  background:#171d2b!important;border-color:#30394e!important;color:#f5f7ff!important;
+}
+.s360-main .medora-content :is(.pro-step,.work-panel,.agenda-create-card,.agenda-calendar-card,.agenda-demo-card,.account-live-card,.medora-ai-panel,.medora-qr-workspace) :is(input:not([type=checkbox]):not([type=radio]),textarea,select){
+  background:#101725!important;color:#f5f7ff!important;border-color:#46536b!important;color-scheme:dark;
+}
+.s360-main .medora-content :is(.pro-choice-grid button,.pro-upload-choice,.translate-input-choices button,.agenda-view-switch button,.agenda-calendar-nav button,.agenda-today-button,.agenda-jump-date){
+  background:#202a3d!important;color:#eaf1ff!important;border-color:#3b4962!important;
+}
+.s360-main .medora-content :is(.pro-choice-grid button.selected,.pro-upload-choice.active,.translate-input-choices button.active,.agenda-view-switch button.active){
+  background:#202f4d!important;color:#fff!important;border-color:#4778c8!important;
+}
