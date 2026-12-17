@@ -4,7 +4,7 @@ const publicPaths = new Set([
   "/robots.txt", "/sitemap.xml", "/opengraph-image",
 ]);
 
-// Middleware allowlist only: every listed handler must enforce its own
+// Middleware allowlist only: every listed handler enforces its own
 // authentication, active-session, membership, permission, token or rate-limit
 // checks. Do not add legacy Portale Italia endpoints here.
 const publicApiPaths = new Set<string>([
@@ -19,11 +19,8 @@ const publicApiPaths = new Set<string>([
   "/api/medora/qr-shares/revoke",
   "/api/medora/qr-shares/versions",
   "/api/medora/documents",
-  "/api/medora/documents/[documentId]",
-  "/api/medora/documents/[documentId]/text",
   "/api/medora/ai",
   "/api/medora/practice-cases",
-  "/api/medora/practice-cases/[caseId]",
   "/api/medora/privacy-notice",
   "/api/medora/team-invitations",
   "/api/medora/voice/transcribe",
@@ -38,16 +35,25 @@ const publicApiPaths = new Set<string>([
 ]);
 
 function normalizePath(pathname: string): string {
-  return pathname.length > 1 ? pathname.replace(/\\/+$/, "") : pathname;
+  let normalized = pathname;
+  while (normalized.length > 1 && normalized.endsWith("/")) {
+    normalized = normalized.slice(0, -1);
+  }
+  return normalized;
 }
 
 export function isPublicApiPath(pathname: string): boolean {
   const normalizedPath = normalizePath(pathname);
   if (publicApiPaths.has(normalizedPath)) return true;
 
-  // Match only the dynamic ID segment, never arbitrary subpaths.
-  return /^\\/api\\/medora\\/documents\\/[^/]+(?:\\/text)?$/.test(normalizedPath) ||
-    /^\\/api\\/medora\\/practice-cases\\/[^/]+$/.test(normalizedPath);
+  // Allow exactly one dynamic ID segment, optionally followed by /text.
+  const segments = normalizedPath.split("/");
+  if (segments[1] !== "api" || segments[2] !== "medora" || !segments[4]) return false;
+  if (segments[3] === "documents") {
+    return segments.length === 5 || (segments.length === 6 && segments[5] === "text");
+  }
+  if (segments[3] === "practice-cases") return segments.length === 5;
+  return false;
 }
 
 export function isPublicRequestPath(pathname: string): boolean {
