@@ -35,6 +35,7 @@
 - 0022: privilegio UPDATE a livello di sola colonna `documents.scan_status` per service_role; applicato e verificato su entrambi gli ambienti. anon, authenticated e medora_app non possono aggiornare lo stato né cambiare l'object_key.
 - 0023: RPC per creare versioni paziente immutabili, approvate da un professionista attivo.
 - 0024: informativa privacy specifica per studio, modifica riservata a owner/admin, audit atomico e claim QR legato alla versione corrente dell'informativa dello stesso studio.
+- 0025: archivio delle checklist amministrative per studio; salva solo attività, professione, caselle verificate, stato e collegamento opzionale a un documento pulito. Nessun testo sanitario o output AI viene archiviato nella pratica.
 
 ## Funzioni attive nel codice
 

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import MedoraAiPanel, { type MedoraAiTask } from "./medora-ai-panel";
 import { medoraSupabase } from "@/lib/medora-client";
 
-type Profession = "doctor" | "physio";
+type Profession = "doctor" | "physio" | "nurse";
 type DocumentTask =
   | "voice_report_from_transcript"
   | "patient_history_summary"
@@ -17,6 +17,17 @@ type PracticeTask =
   | "practice_prescription_check"
   | "practice_fse_readiness"
   | "practice_studio_status";
+
+type SavedPracticeCase = {
+  id: string;
+  task: PracticeTask;
+  profession: Profession;
+  checked_items: number[];
+  status: "in_progress" | "completed";
+  document_id: string | null;
+  created_at: string;
+  updated_at: string;
+};
 
 const documentTasks: { id: DocumentTask; title: string; description: string; inputHint: string }[] = [
   { id: "voice_report_from_transcript", title: "Dal vocale alla relazione", description: "Detta una relazione e ottieni una bozza ordinata da correggere e firmare.", inputHint: "Dettatura vocale o trascrizione del professionista" },
@@ -44,26 +55,31 @@ const languageCodes: Record<string, string> = {
   Giapponese: "ja", Filippino: "tl", Persiano: "fa",
 };
 
-const practiceChecklists: Record<PracticeTask, { doctor: string[]; physio: string[] }> = {
+const practiceChecklists: Record<PracticeTask, { doctor: string[]; physio: string[]; nurse: string[] }> = {
   practice_reimbursement_check: {
     doctor: ["Fondo o assicurazione e piano sanitario identificati", "Prescrizione o certificazione richiesta presente", "Prestazione e date corrispondono alla richiesta", "Fattura o documento di spesa leggibile", "Firme e allegati richiesti dal fondo verificati"],
     physio: ["Fondo e specifica garanzia identificati", "Certificazione medica della patologia presente, se richiesta", "Prescrizione dettagliata con numero di sedute presente, se richiesta", "Documento di spesa con trattamento, numero sedute e costo unitario", "Per infortunio: certificazione e tempistiche da verificare sulla specifica garanzia aggiornata", "Termine di presentazione della richiesta verificato sulla guida aggiornata del fondo", "Titolo professionale del prestatore documentato, se richiesto"],
+    nurse: ["Fondo o assicurazione e piano sanitario identificati", "Prestazione infermieristica e date corrispondenti alla garanzia", "Prescrizione o indicazione richiesta dalla specifica garanzia presente", "Fattura o attestazione della prestazione leggibile", "Documenti e firme richiesti dalla guida aggiornata verificati"],
   },
   practice_record_audit: {
     doctor: ["Consenso e informativa applicabili presenti", "Firme richieste presenti", "Date e cronologia coerenti", "Referti e allegati richiamati presenti", "Modifiche e integrazioni tracciate secondo procedura"],
     physio: ["Consenso e informativa applicabili presenti", "Valutazione iniziale e obiettivi documentati", "Diario di ogni seduta aggiornato", "Date, durata e sequenza delle sedute coerenti", "Valutazione finale o relazione conclusiva presente, se prevista", "Firme e allegati applicabili verificati"],
+    nurse: ["Consenso e informativa applicabili presenti", "Piano assistenziale o indicazioni documentate", "Diario/registrazione delle attività aggiornato", "Date, orari e attività coerenti", "Firme, consegne e allegati applicabili verificati"],
   },
   practice_prescription_check: {
     doctor: ["Identificazione del prescrittore e firma presenti", "Quesito diagnostico presente", "Prestazione e quantità indicate", "Date e dati obbligatori coerenti", "Eventuale nota AIFA individuata e verificata su fonte aggiornata"],
     physio: ["Prescrizione leggibile e identificabile", "Quesito diagnostico o patologia indicati", "Trattamento e numero di sedute indicati, se richiesti", "Prescrittore e firma presenti", "Eventuali note o limitazioni verificate manualmente su fonte ufficiale"],
+    nurse: ["Prescrizione o piano assistenziale presente e leggibile, se richiesto", "Prescrittore e firma identificabili", "Prestazione e quantità indicate", "Date e dati formali coerenti", "Dubbi su appropriatezza o indicazioni cliniche rimessi al prescrittore"],
   },
   practice_fse_readiness: {
     doctor: ["Tipologia di documento e soggetto responsabile dell'invio identificati", "Dati obbligatori e anagrafici verificati", "Formato conforme alle specifiche applicabili", "Firma digitale o altra firma richiesta verificata", "Regole di oscuramento applicabili verificate", "Scadenza e canale regionale verificati"],
     physio: ["Verificato se il professionista e il documento rientrano tra i soggetti obbligati", "Tipologia di documento e dati richiesti identificati", "Formato e firma richiesti dalla Regione verificati", "Dati anagrafici e data prestazione verificati", "Canale di trasmissione e scadenza applicabili verificati"],
+    nurse: ["Verificato se il professionista e il documento rientrano tra i soggetti obbligati", "Tipologia di documento e dati richiesti identificati", "Formato e firma richiesti dalla Regione verificati", "Dati anagrafici e data prestazione verificati", "Canale di trasmissione e scadenza applicabili verificati"],
   },
   practice_studio_status: {
     doctor: ["Posizione ECM individuale e triennio verificati su Co.Ge.A.P.S.", "Soglia ECM applicabile alla polizza verificata", "Polizza, massimali e data di scadenza controllati", "Prossime scadenze professionali e amministrative annotate"],
     physio: ["Posizione ECM individuale e triennio verificati su Co.Ge.A.P.S.", "Soglia ECM applicabile alla polizza verificata", "Polizza, massimali e data di scadenza controllati", "Prossime scadenze professionali e amministrative annotate"],
+    nurse: ["Posizione ECM individuale e triennio verificati su Co.Ge.A.P.S.", "Soglia ECM applicabile alla polizza verificata", "Polizza, massimali e data di scadenza controllati", "Prossime scadenze professionali e amministrative annotate"],
   },
 };
 
@@ -109,6 +125,13 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   const [deletingDocument, setDeletingDocument] = useState(false);
   const [uploadedDocuments, setUploadedDocuments] = useState<{ id: string; name: string; pageCount: number }[]>([]);
   const [selectedDocumentId, setSelectedDocumentId] = useState("");
+  const [practiceCases, setPracticeCases] = useState<SavedPracticeCase[]>([]);
+  const [practiceCasesLoading, setPracticeCasesLoading] = useState(false);
+  const [practiceCaseSaving, setPracticeCaseSaving] = useState(false);
+  const [practiceCaseDeleting, setPracticeCaseDeleting] = useState("");
+  const [activePracticeCaseId, setActivePracticeCaseId] = useState<string | null>(null);
+  const [practiceCaseError, setPracticeCaseError] = useState("");
+  const [practiceCaseStatus, setPracticeCaseStatus] = useState("");
   const photoInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -149,7 +172,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
             };
           });
           setUploadedDocuments(loadedDocuments);
-          setSelectedDocumentId(loadedDocuments[0]?.id ?? "");
+          setSelectedDocumentId((current) => current || loadedDocuments[0]?.id || "");
         } else {
           setUploadedDocuments([]);
           setSelectedDocumentId("");
@@ -161,6 +184,40 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
     void loadDocuments();
     return () => { active = false; };
   }, [organizationId]);
+
+  useEffect(() => {
+    let active = true;
+    if (mode !== "practices" || !organizationId) {
+      setPracticeCases([]);
+      setActivePracticeCaseId(null);
+      setPracticeCasesLoading(false);
+      return () => { active = false; };
+    }
+    const activeOrganizationId = organizationId;
+
+    async function loadPracticeCases() {
+      setPracticeCasesLoading(true);
+      setPracticeCaseError("");
+      try {
+        const { data: sessionData, error: sessionError } = await medoraSupabase.auth.getSession();
+        const accessToken = sessionData.session?.access_token;
+        if (sessionError || !accessToken) throw new Error("Accedi nuovamente per caricare le pratiche salvate.");
+        const response = await fetch(
+          "/api/medora/practice-cases?organizationId=" + encodeURIComponent(activeOrganizationId),
+          { headers: { Authorization: "Bearer " + accessToken }, cache: "no-store" },
+        );
+        const payload = await response.json().catch(() => null) as { cases?: SavedPracticeCase[]; error?: string } | null;
+        if (!response.ok) throw new Error(payload?.error ?? "Non è stato possibile caricare le pratiche salvate.");
+        if (active) setPracticeCases(payload?.cases ?? []);
+      } catch (caught) {
+        if (active) setPracticeCaseError(caught instanceof Error ? caught.message : "Caricamento pratiche non riuscito.");
+      } finally {
+        if (active) setPracticeCasesLoading(false);
+      }
+    }
+    void loadPracticeCases();
+    return () => { active = false; };
+  }, [organizationId, mode]);
 
   function addFiles(fileList: FileList | null) {
     if (!fileList) return;
@@ -238,6 +295,101 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
     setChecked((current) => ({ ...current, [key]: !current[key] }));
   }
 
+  function startNewPracticeCase() {
+    setActivePracticeCaseId(null);
+    setChecked({});
+    setPracticeCaseError("");
+    setPracticeCaseStatus("Nuova pratica: seleziona le verifiche da completare e salva.");
+  }
+
+  function openPracticeCase(item: SavedPracticeCase) {
+    setPracticeTask(item.task);
+    setProfession(item.profession);
+    setSelectedDocumentId(item.document_id ?? "");
+    setChecked(Object.fromEntries(item.checked_items.map((index) => [
+      item.task + "-" + item.profession + "-" + index,
+      true,
+    ])));
+    setActivePracticeCaseId(item.id);
+    setPracticeCaseError("");
+    setPracticeCaseStatus("Pratica caricata. Puoi aggiornare le verifiche e salvare le modifiche.");
+  }
+
+  async function savePracticeCase() {
+    if (!organizationId || isDocuments || practiceCaseSaving) return;
+    setPracticeCaseSaving(true);
+    setPracticeCaseError("");
+    setPracticeCaseStatus("");
+    try {
+      const { data: sessionData, error: sessionError } = await medoraSupabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (sessionError || !accessToken) throw new Error("Accedi nuovamente per salvare la pratica.");
+      const checkedItems = checklist
+        .map((_, index) => checked[practiceTask + "-" + profession + "-" + index] ? index : null)
+        .filter((index): index is number => index !== null);
+      const body = {
+        organizationId,
+        task: practiceTask,
+        profession,
+        status: checkedItems.length === checklist.length ? "completed" : "in_progress",
+        checkedItems,
+        documentId: selectedDocumentId || null,
+      };
+      const path = activePracticeCaseId
+        ? "/api/medora/practice-cases/" + encodeURIComponent(activePracticeCaseId) + "?organizationId=" + encodeURIComponent(organizationId)
+        : "/api/medora/practice-cases?organizationId=" + encodeURIComponent(organizationId);
+      const response = await fetch(path, {
+        method: activePracticeCaseId ? "PATCH" : "POST",
+        headers: { Authorization: "Bearer " + accessToken, "content-type": "application/json" },
+        body: JSON.stringify(body),
+        cache: "no-store",
+      });
+      const payload = await response.json().catch(() => null) as { case?: SavedPracticeCase; error?: string } | null;
+      if (!response.ok || !payload?.case) {
+        if (response.status === 403) throw new Error("Il tuo ruolo non consente di salvare o modificare pratiche in questo studio.");
+        throw new Error(payload?.error ?? "Salvataggio della pratica non riuscito.");
+      }
+      const saved = payload.case;
+      setPracticeCases((current) => [saved, ...current.filter((item) => item.id !== saved.id)].slice(0, 100));
+      setActivePracticeCaseId(saved.id);
+      setPracticeCaseStatus(saved.status === "completed" ? "Pratica salvata come completata." : "Pratica salvata. Puoi riprendere il lavoro in seguito.");
+    } catch (caught) {
+      setPracticeCaseError(caught instanceof Error ? caught.message : "Salvataggio della pratica non riuscito.");
+    } finally {
+      setPracticeCaseSaving(false);
+    }
+  }
+
+  async function deletePracticeCase(item: SavedPracticeCase) {
+    if (!organizationId || practiceCaseDeleting) return;
+    const confirmed = window.confirm("Eliminare questa pratica e la relativa checklist salvata? Il documento collegato non verrà eliminato.");
+    if (!confirmed) return;
+    setPracticeCaseDeleting(item.id);
+    setPracticeCaseError("");
+    setPracticeCaseStatus("");
+    try {
+      const { data: sessionData, error: sessionError } = await medoraSupabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (sessionError || !accessToken) throw new Error("Accedi nuovamente per eliminare la pratica.");
+      const response = await fetch(
+        "/api/medora/practice-cases/" + encodeURIComponent(item.id) + "?organizationId=" + encodeURIComponent(organizationId),
+        { method: "DELETE", headers: { Authorization: "Bearer " + accessToken }, cache: "no-store" },
+      );
+      const payload = await response.json().catch(() => null) as { error?: string; deleted?: boolean } | null;
+      if (!response.ok || payload?.deleted !== true) {
+        if (response.status === 403) throw new Error("Il tuo ruolo non consente di eliminare pratiche.");
+        throw new Error(payload?.error ?? "Eliminazione della pratica non riuscita.");
+      }
+      setPracticeCases((current) => current.filter((entry) => entry.id !== item.id));
+      if (activePracticeCaseId === item.id) startNewPracticeCase();
+      setPracticeCaseStatus("Pratica eliminata.");
+    } catch (caught) {
+      setPracticeCaseError(caught instanceof Error ? caught.message : "Eliminazione della pratica non riuscita.");
+    } finally {
+      setPracticeCaseDeleting("");
+    }
+  }
+
   async function deleteSelectedDocument() {
     if (!organizationId || !selectedDocumentId || deletingDocument) return;
     const selected = uploadedDocuments.find((item) => item.id === selectedDocumentId);
@@ -263,7 +415,10 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
       const remaining = uploadedDocuments.filter((item) => item.id !== selectedDocumentId);
       setUploadedDocuments(remaining);
       setSelectedDocumentId(remaining[0]?.id ?? "");
-      setUploadStatus("Documento eliminato. I QR collegati e le sessioni paziente sono stati revocati.");
+      const linkedCases = practiceCases.filter((item) => item.document_id === selectedDocumentId);
+      setPracticeCases((current) => current.filter((item) => item.document_id !== selectedDocumentId));
+      if (linkedCases.some((item) => item.id === activePracticeCaseId)) startNewPracticeCase();
+      setUploadStatus("Documento eliminato. I QR, le sessioni paziente e le pratiche collegate sono stati revocati o rimossi.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Eliminazione non riuscita. Riprova.");
     } finally {
@@ -271,12 +426,15 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
     }
   }
 
+  const selectedProfessionLabel = profession === "nurse" ? "infermiere" : profession === "physio" ? "fisioterapista" : "medico";
   const contextPrefix = isDocuments
     ? documentTask === "patient_instruction_sheet" ? "Lingua scelta dal professionista: " + patientLanguage + ". Prepara una bozza in questa lingua." : ""
-    : practiceTask === "practice_reimbursement_check" ? "Fondo o assicurazione selezionata: " + fund + ". Verifica esclusivamente i requisiti di questa opzione e segnala quando serve la guida aggiornata."
-      : practiceTask === "practice_fse_readiness" ? "Data della prestazione: " + (serviceDate || "non indicata") + ". Non applicare termini generali: verifica il testo ufficiale vigente, il tipo di documento, il soggetto responsabile e le regole regionali pertinenti."
-        : practiceTask === "practice_studio_status" ? "Crediti ECM acquisiti: " + (ecmEarned || "non indicati") + "; fabbisogno individuale: " + (ecmRequired || "non indicato") + "; data scadenza polizza: " + (insuranceExpiry || "non indicata") + "; prossima scadenza: " + (nextDeadline || "non indicata") + "; percentuale calcolata: " + (ecmPercentage === null ? "non disponibile" : ecmPercentage + "%") + ". Indicatore orientativo, non certificazione assicurativa."
-          : "";
+    : "Professione selezionata: " + selectedProfessionLabel + ". " + (
+        practiceTask === "practice_reimbursement_check" ? "Fondo o assicurazione selezionata: " + fund + ". Verifica esclusivamente i requisiti di questa opzione e segnala quando serve la guida aggiornata."
+          : practiceTask === "practice_fse_readiness" ? "Data della prestazione: " + (serviceDate || "non indicata") + ". Non applicare termini generali: verifica il testo ufficiale vigente, il tipo di documento, il soggetto responsabile e le regole regionali pertinenti."
+            : practiceTask === "practice_studio_status" ? "Crediti ECM acquisiti: " + (ecmEarned || "non indicati") + "; fabbisogno individuale: " + (ecmRequired || "non indicato") + "; data scadenza polizza: " + (insuranceExpiry || "non indicata") + "; prossima scadenza: " + (nextDeadline || "non indicata") + "; percentuale calcolata: " + (ecmPercentage === null ? "non disponibile" : ecmPercentage + "%") + ". Indicatore orientativo, non certificazione assicurativa."
+              : ""
+      );
   const selectedAiTask: MedoraAiTask = isDocuments ? documentTask : practiceTask;
 
   return (
@@ -293,11 +451,14 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           <div className="pro-step">
             <div className="pro-step-heading"><span className="pro-step-number">1</span><div><h2>Tipo di studio</h2><p>Adattiamo le verifiche al lavoro del medico o del fisioterapista.</p></div></div>
             <div className="pro-choice-grid pro-profession-grid">
-              <button type="button" className={profession === "doctor" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "doctor"} onClick={() => { setProfession("doctor"); setChecked({}); }}>
+              <button type="button" className={profession === "doctor" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "doctor"} onClick={() => { setProfession("doctor"); setChecked({}); setActivePracticeCaseId(null); setPracticeCaseStatus(""); }}>
                 <span className="pro-choice-icon">MD</span><span><b>Studio medico</b><small>Medico e ambulatorio</small></span><span className="pro-choice-check">{profession === "doctor" ? "✓" : ""}</span>
               </button>
-              <button type="button" className={profession === "physio" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "physio"} onClick={() => { setProfession("physio"); setChecked({}); }}>
+              <button type="button" className={profession === "physio" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "physio"} onClick={() => { setProfession("physio"); setChecked({}); setActivePracticeCaseId(null); setPracticeCaseStatus(""); }}>
                 <span className="pro-choice-icon">F</span><span><b>Studio di fisioterapia</b><small>Fisioterapista e riabilitazione</small></span><span className="pro-choice-check">{profession === "physio" ? "✓" : ""}</span>
+              </button>
+              <button type="button" className={profession === "nurse" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "nurse"} onClick={() => { setProfession("nurse"); setChecked({}); setActivePracticeCaseId(null); setPracticeCaseStatus(""); }}>
+                <span className="pro-choice-icon">N</span><span><b>Studio infermieristico</b><small>Infermiere e assistenza territoriale</small></span><span className="pro-choice-check">{profession === "nurse" ? "✓" : ""}</span>
               </button>
             </div>
           </div>
@@ -307,7 +468,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           <div className="pro-step-heading"><span className="pro-step-number">{isDocuments ? "1" : "2"}</span><div><h2>{isDocuments ? "Che cosa devi fare?" : "Quale controllo vuoi eseguire?"}</h2><p>Queste sono le sole attività disponibili in questa sezione.</p></div></div>
           <div className="pro-task-grid">
             {(isDocuments ? documentTasks : practiceTasks).map((item, index) => (
-              <button key={item.id} type="button" className={(isDocuments ? documentTask === item.id : practiceTask === item.id) ? "pro-task selected" : "pro-task"} aria-pressed={isDocuments ? documentTask === item.id : practiceTask === item.id} onClick={() => { if (isDocuments) setDocumentTask(item.id as DocumentTask); else { setPracticeTask(item.id as PracticeTask); setChecked({}); } }}>
+              <button key={item.id} type="button" className={(isDocuments ? documentTask === item.id : practiceTask === item.id) ? "pro-task selected" : "pro-task"} aria-pressed={isDocuments ? documentTask === item.id : practiceTask === item.id} onClick={() => { if (isDocuments) setDocumentTask(item.id as DocumentTask); else { setPracticeTask(item.id as PracticeTask); setChecked({}); setActivePracticeCaseId(null); setPracticeCaseStatus(""); } }}>
                 <span className="pro-task-index">0{index + 1}</span><b>{item.title}</b><small>{item.description}</small>
               </button>
             ))}
@@ -332,10 +493,10 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
               <label className="agenda-field">Scadenza polizza<input type="date" value={insuranceExpiry} onChange={(event) => setInsuranceExpiry(event.target.value)} /></label>
               <label className="agenda-field">Prossima scadenza dello studio<input type="date" value={nextDeadline} onChange={(event) => setNextDeadline(event.target.value)} /></label>
               <div className="pro-checklist">
-                <div className="pro-check-item"><b>ECM: {ecmPercentage === null ? "Da completare" : ecmPercentage + "%"}</b><span>{ecmPercentage === null ? "Inserisci i crediti per calcolare l'indicatore." : ecmPercentage < 70 ? "Sotto il 70%: verifica la posizione individuale e le condizioni della polizza." : "Soglia indicativa del 70% raggiunta: verifica comunque triennio e polizza."}</span></div>
+                <div className="pro-check-item"><b>ECM: {ecmPercentage === null ? "Da completare" : ecmPercentage + "%"}</b><span>{ecmPercentage === null ? "Inserisci i crediti acquisiti e il fabbisogno individuale." : "Percentuale calcolata sui valori inseriti. Verifica obbligo, esoneri, triennio e soglia prevista dalla tua polizza."}</span></div>
                 <div className="pro-check-item"><b>Polizza</b><span className={insuranceDays === null ? "" : insuranceDays < 0 ? "risk-red" : insuranceDays <= 30 ? "risk-yellow" : "risk-green"}>{insuranceStatus}</span></div><div className="pro-check-item"><b>Prossima scadenza</b><span className={nextDeadlineDays === null ? "" : nextDeadlineDays < 0 ? "risk-red" : nextDeadlineDays <= 30 ? "risk-yellow" : "risk-green"}>{nextDeadlineDays === null ? "Inserisci una data per ricevere un promemoria." : nextDeadlineDays < 0 ? "Scadenza trascorsa da " + Math.abs(nextDeadlineDays) + " giorni." : "Scade tra " + nextDeadlineDays + " giorni."}</span></div>
               </div>
-              <p className="pro-checklist-footnote">Il 70% è un indicatore da verificare in relazione al triennio e alla posizione individuale: non certifica l'efficacia della polizza. Controlla Co.Ge.A.P.S., condizioni contrattuali e assicuratore.</p>
+              <p className="pro-checklist-footnote">La percentuale è un calcolo sui dati inseriti, non certifica l'assolvimento dell'obbligo ECM. Verifica Co.Ge.A.P.S., esoneri, triennio e condizioni contrattuali della polizza.</p>
             </div>}
             <div className="pro-checklist-summary"><b>{checkedCount} di {checklist.length} verifiche segnate</b><span>{Math.round((checkedCount / checklist.length) * 100)}%</span></div>
             <div className="pro-progress"><span style={{ width: (checkedCount / checklist.length) * 100 + "%" }} /></div>
@@ -344,6 +505,40 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
               return <label className="pro-check-item" key={key}><input type="checkbox" checked={!!checked[key]} onChange={() => toggleChecklist(index)} /><span>{item}</span></label>;
             })}</div>
             <p className="pro-checklist-footnote">I requisiti effettivi dipendono da prestazione, fondo, Regione, ruolo del professionista e regole aggiornate. Le caselle spuntate non certificano la conformità.</p>
+            <div className="pro-practice-save">
+              <div>
+                <b>{activePracticeCaseId ? "Pratica salvata selezionata" : "Salva questa pratica"}</b>
+                <small>Vengono salvati solo attività, professione, documento collegato e caselle spuntate. Il testo sanitario e la risposta AI non vengono archiviati qui.</small>
+              </div>
+              <button type="button" className="pro-upload-submit" onClick={savePracticeCase} disabled={!organizationId || practiceCaseSaving}>
+                {practiceCaseSaving ? "Salvataggio…" : activePracticeCaseId ? "Aggiorna pratica" : "Salva pratica"}
+              </button>
+              {activePracticeCaseId && <button type="button" className="back-link" onClick={startNewPracticeCase} disabled={practiceCaseSaving}>Nuova pratica</button>}
+            </div>
+            {practiceCaseStatus && <p className="pro-upload-success" role="status">{practiceCaseStatus}</p>}
+            {practiceCaseError && <p className="pro-error" role="alert">{practiceCaseError}</p>}
+            <div className="pro-saved-cases">
+              <div className="pro-step-heading"><div><h3>Pratiche salvate</h3><p>Ultime 100 pratiche dello studio, senza contenuti clinici o testo AI.</p></div></div>
+              {practiceCasesLoading ? <p>Caricamento pratiche…</p> : practiceCases.length === 0 ? <p>Nessuna pratica salvata per questo studio.</p> : practiceCases.map((item) => {
+                const total = practiceChecklists[item.task][item.profession].length;
+                const professionLabel = item.profession === "nurse" ? "Infermiere" : item.profession === "physio" ? "Fisioterapista" : "Medico";
+                return (
+                  <div className="pro-saved-case" key={item.id}>
+                    <div>
+                      <b>{practiceLabels[item.task]}</b>
+                      <small>{professionLabel} · {new Date(item.updated_at).toLocaleString("it-IT")} · {item.checked_items.length}/{total} verifiche</small>
+                      <small>{item.document_id ? "Documento collegato" : "Nessun documento collegato"} · {item.status === "completed" ? "Completata" : "In corso"}</small>
+                    </div>
+                    <div className="pro-saved-case-actions">
+                      <button type="button" className="back-link" onClick={() => openPracticeCase(item)}>Apri</button>
+                      <button type="button" className="back-link" onClick={() => deletePracticeCase(item)} disabled={practiceCaseDeleting === item.id}>
+                        {practiceCaseDeleting === item.id ? "Eliminazione…" : "Elimina"}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
 
