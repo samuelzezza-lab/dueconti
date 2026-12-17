@@ -51,6 +51,8 @@ jobs:
           fi
       - name: Check service worker JavaScript syntax
         run: node --check public/sw.js
+      - name: Check official source monitor syntax
+        run: node --check infra/medora/monitor-official-sources.mjs
       - name: Install pinned Gitleaks release and verify checksum
         run: |
           curl --fail --silent --show-error --location \
