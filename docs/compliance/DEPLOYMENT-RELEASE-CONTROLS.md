@@ -41,8 +41,8 @@ Un deploy riuscito non certifica da solo DNS, dominio personalizzato, configuraz
 ## Stato verificato al 17 dicembre 2026
 
 - `Portale Italia CI` sul commit `7ddbcd63da6d7495cb688553a4731352a5d07abb`: **success**; typecheck, test, build Next, build OpenNext, build scanner e build servizio voce completati.
-- `Sanità360 PostgreSQL Migration Tests` sul commit `7ddbcd63da6d7495cb688553a4731352a5d07abb`: **success**, incluse le migrazioni fino a `0039` e le prove atomiche di calendario.
-- CodeQL sul commit `b7b5a1a0a72213f1d4386a565fee2f849967c402`: **success**; i successivi commit hanno modificato solo workflow e documentazione.
+- `Sanità360 PostgreSQL Migration Tests` sul commit `b6acedb4f92fcb886cf17942e5016adc89966ff6`: **success**, incluse le migrazioni fino a `0041` e le prove atomiche di calendario, inviti, documenti, QR, AI, upload e voce.
+- CodeQL sul commit `b7b5a1a0a72213f1d4386a565fee2f849967c402`: **success** per il codice allora presente; la nuova analisi sullo SHA corrente è in esecuzione. La CI completa sullo SHA corrente è in attesa.
 - Deploy Cloudflare: non verificato; nessun workflow GitHub di deploy presente nel repository.
 - Smoke test del dominio `prezzospesa.it`: non completato in questa verifica.
 
