@@ -30,7 +30,15 @@ Aggiornato: 17 dicembre 2026.
 - Il ruolo professional vede e modifica soltanto i propri appuntamenti; owner/admin/assistant gestiscono l'agenda dello studio; read_only può consultare ma non modificare.
 - Le funzioni sono eseguibili da authenticated, non da anon; gli utenti non hanno accesso diretto alle tabelle dell'agenda.
 
-## Verifiche database recenti\n\n- Nell'ambiente principale `eivmktaoxyynjhhwmeri`, i cinque avvisi performance `auth_rls_initplan` sulle policy INSERT di agenda, audit, documenti, versioni paziente e QR non compaiono più dopo l'introduzione dell'helper SQL stabile.\n- Rimane l'avviso `extension_in_public` relativo a `pg_net`. L'estensione risulta non relocatable e ha oggetti dipendenti: non è stata spostata manualmente per evitare una modifica non supportata o rischiosa. La sua gestione va concordata con Supabase.\n\n## Ambienti Supabase
+## Verifiche database recenti\n\n- Nell'ambiente principale `eivmktaoxyynjhhwmeri`, i cinque avvisi performance `auth_rls_initplan` sulle policy INSERT di agenda, audit, documenti, versioni paziente e QR non compaiono più dopo l'introduzione dell'helper SQL stabile.\n- Rimane l'avviso `extension_in_public` relativo a `pg_net`. L'estensione risulta non relocatable e ha oggetti dipendenti: non è stata spostata manualmente per evitare una modifica non supportata o rischiosa. La sua gestione va concordata con Supabase.\n\n## Advisor Supabase — verifica 17 dicembre 2026
+
+- Controlli Supabase completati su entrambi i progetti dopo le migrazioni recenti.
+- Ambiente principale: nessun warning RLS/performance riferito alle tabelle Sanità360 nello schema `medora`; resta un solo warning security, `extension_in_public`, relativo a `pg_net` nello schema `public`.
+- Ambiente staging: nessun warning security con severità warning.
+- Gli avvisi informativi RLS/no-policy e indici non utilizzati si riferiscono a tabelle nello schema legacy isolato `legacy_archive_20261216`; RLS senza policy nega l'accesso e non riguarda le tabelle Sanità360 attive. Non rimuovere o modificare l'archivio senza una revisione delle dipendenze.
+- `pg_net` non è stato spostato o rimosso: l'estensione risulta non relocatable e la modifica potrebbe interrompere componenti legacy. Il warning resta visibile e documentato, non dichiarato risolto.
+
+## Ambienti Supabase
 
 - eivmktaoxyynjhhwmeri: ambiente principale collegato al client pubblico.
 - cetoufgylarhsvjbmbxb: secondo ambiente separato per verifiche.
