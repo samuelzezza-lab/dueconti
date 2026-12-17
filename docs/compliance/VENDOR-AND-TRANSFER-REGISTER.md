@@ -1,4 +1,4 @@
-# Medora — registro fornitori, sub-responsabili e trasferimenti
+# Sanità360 — registro fornitori, sub-responsabili e trasferimenti
 
 **Stato: nessun fornitore è approvato per dati sanitari finché la riga non è completata e approvata.**
 
