@@ -117,14 +117,39 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
 
   useEffect(() => {
     let active = true;
-    fetch("/api/medora/documents", { cache: "no-store" })
-      .then(async (response) => {
-        const payload = await response.json().catch(() => null) as { available?: boolean } | null;
-        if (active && response.ok) setUploadAvailable(payload?.available === true);
-      })
-      .catch(() => { if (active) setUploadAvailable(false); });
+    async function loadDocuments() {
+      try {
+        const { data: sessionData } = await medoraSupabase.auth.getSession();
+        const accessToken = sessionData.session?.access_token;
+        const query = organizationId ? "?organizationId=" + encodeURIComponent(organizationId) : "";
+        const headers: HeadersInit = accessToken ? { Authorization: "Bearer " + accessToken } : {};
+        const response = await fetch("/api/medora/documents" + query, { headers, cache: "no-store" });
+        const payload = await response.json().catch(() => null) as {
+          available?: boolean;
+          documents?: { id: string; mediaType?: string; pageCount?: number | null; createdAt?: string }[];
+        } | null;
+        if (!active || !response.ok) return;
+        setUploadAvailable(payload?.available === true);
+        if (accessToken && organizationId) {
+          setUploadedDocuments((payload?.documents ?? []).map((document) => {
+            const format = (document.mediaType?.split("/")[1] ?? "file").toUpperCase();
+            const date = document.createdAt ? new Date(document.createdAt).toLocaleDateString("it-IT") : "Data non disponibile";
+            return {
+              id: document.id,
+              name: format + " · " + date,
+              pageCount: document.pageCount ?? 1,
+            };
+          }));
+        } else {
+          setUploadedDocuments([]);
+        }
+      } catch {
+        if (active) setUploadAvailable(false);
+      }
+    }
+    void loadDocuments();
     return () => { active = false; };
-  }, []);
+  }, [organizationId]);
 
   function addFiles(fileList: FileList | null) {
     if (!fileList) return;
