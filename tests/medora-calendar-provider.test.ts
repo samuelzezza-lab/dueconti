@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   calendarAuthorizationUrl,
+  calendarEventTransactionId,
   calendarOwnerSubject,
   calendarRedirectUri,
   hashCalendarState,
@@ -43,6 +44,14 @@ describe("Sanità360 calendar OAuth configuration", () => {
     vi.stubEnv("NODE_ENV", "development");
     vi.stubEnv("GOOGLE_CALENDAR_REDIRECT_URI", "http://localhost:3000/api/medora/calendar/callback");
     expect(calendarRedirectUri("google")).toContain("provider=google");
+  });
+
+  it("generates stable non-sensitive transaction identifiers for calendar retries", () => {
+    const first = calendarEventTransactionId("appointment-123");
+    expect(first).toBe(calendarEventTransactionId("appointment-123"));
+    expect(first).not.toBe(calendarEventTransactionId("appointment-456"));
+    expect(first).toMatch(/^sanita360-[a-f0-9]{64}$/);
+    expect(first).not.toContain("appointment-123");
   });
 
   it("only lets the authenticated professional authorize their own external calendar", () => {
