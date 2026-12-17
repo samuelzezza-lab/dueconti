@@ -247,21 +247,27 @@ export default function MedoraAgenda({
   }, [selectedDate, view, weekDays]);
 
   const loadAppointments = useCallback(async () => {
-    if (!activeOrganizationId) return;
+    if (!activeOrganizationId) {
+      setAppointments([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError("");
-    const { data, error: loadError } = await medoraSupabase.schema("medora").rpc("list_my_appointments", {
-      p_organization_id: activeOrganizationId,
-      p_from: range.from,
-      p_to: range.to,
-    });
-    if (loadError) {
-      setError(friendlyError(loadError.message));
-      setAppointments([]);
-    } else {
+    try {
+      const { data, error: loadError } = await medoraSupabase.schema("medora").rpc("list_my_appointments", {
+        p_organization_id: activeOrganizationId,
+        p_from: range.from,
+        p_to: range.to,
+      });
+      if (loadError) throw loadError;
       setAppointments((data ?? []) as Appointment[]);
+    } catch (reason) {
+      setAppointments([]);
+      setError(friendlyError(reason instanceof Error ? reason.message : ""));
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, [activeOrganizationId, range.from, range.to]);
 
   useEffect(() => {
@@ -295,34 +301,39 @@ export default function MedoraAgenda({
     setBusy(true);
     setError("");
     setNotice("");
-    const starts = new Date(date + "T" + time + ":00");
-    const ends = new Date(starts.getTime() + Number(duration) * 60_000);
-    const operation = editingAppointmentId
-      ? await medoraSupabase.schema("medora").rpc("update_my_appointment", {
-          p_organization_id: activeOrganizationId,
-          p_appointment_id: editingAppointmentId,
-          p_appointment_type: appointmentType,
-          p_starts_at: starts.toISOString(),
-          p_ends_at: ends.toISOString(),
-          p_assigned_to: selectedAssignee || null,
-        })
-      : await medoraSupabase.schema("medora").rpc("create_my_appointment", {
-          p_organization_id: activeOrganizationId,
-          p_appointment_type: appointmentType,
-          p_starts_at: starts.toISOString(),
-          p_ends_at: ends.toISOString(),
-          p_assigned_to: selectedAssignee || null,
-        });
-    if (operation.error) {
-      setError(friendlyError(operation.error.message));
-    } else {
+    try {
+      const starts = new Date(date + "T" + time + ":00");
+      const ends = new Date(starts.getTime() + Number(duration) * 60_000);
+      if (!Number.isFinite(starts.getTime()) || !Number.isFinite(ends.getTime()) || ends <= starts) {
+        throw new Error("Dati appuntamento non validi");
+      }
+      const operation = editingAppointmentId
+        ? await medoraSupabase.schema("medora").rpc("update_my_appointment", {
+            p_organization_id: activeOrganizationId,
+            p_appointment_id: editingAppointmentId,
+            p_appointment_type: appointmentType,
+            p_starts_at: starts.toISOString(),
+            p_ends_at: ends.toISOString(),
+            p_assigned_to: selectedAssignee || null,
+          })
+        : await medoraSupabase.schema("medora").rpc("create_my_appointment", {
+            p_organization_id: activeOrganizationId,
+            p_appointment_type: appointmentType,
+            p_starts_at: starts.toISOString(),
+            p_ends_at: ends.toISOString(),
+            p_assigned_to: selectedAssignee || null,
+          });
+      if (operation.error) throw operation.error;
       setSelectedDate(date);
       setView("day");
       setEditingAppointmentId(null);
       setNotice(editingAppointmentId ? "Modifiche salvate." : "Appuntamento salvato nell'agenda dello studio.");
       await loadAppointments();
+    } catch (reason) {
+      setError(friendlyError(reason instanceof Error ? reason.message : ""));
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   function editAppointment(item: Appointment) {
@@ -355,17 +366,20 @@ export default function MedoraAgenda({
     setBusy(true);
     setError("");
     setNotice("");
-    const { data, error: cancelError } = await medoraSupabase.schema("medora").rpc("cancel_my_appointment", {
-      p_organization_id: activeOrganizationId,
-      p_appointment_id: id,
-    });
-    if (cancelError || data !== true) {
-      setError(cancelError ? friendlyError(cancelError.message) : "L'appuntamento non è più modificabile.");
-    } else {
+    try {
+      const { data, error: cancelError } = await medoraSupabase.schema("medora").rpc("cancel_my_appointment", {
+        p_organization_id: activeOrganizationId,
+        p_appointment_id: id,
+      });
+      if (cancelError) throw cancelError;
+      if (data !== true) throw new Error("L'appuntamento non è più modificabile.");
       setNotice("Appuntamento annullato.");
       await loadAppointments();
+    } catch (reason) {
+      setError(friendlyError(reason instanceof Error ? reason.message : ""));
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   function movePeriod(direction: number) {
