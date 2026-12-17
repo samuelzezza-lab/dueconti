@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { medoraSupabase } from "@/lib/medora-client";
 
 export type MedoraAiTask =
@@ -39,6 +39,14 @@ export default function MedoraAiPanel({
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
+  const [isRecording, setIsRecording] = useState(false);
+  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+  const [transcribing, setTranscribing] = useState(false);
+  const [transcriptionNote, setTranscriptionNote] = useState("");
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const recordingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
 
   useEffect(() => {
@@ -60,8 +68,94 @@ export default function MedoraAiPanel({
     return () => {
       active = false;
       listener.subscription.unsubscribe();
+      if (recordingTimerRef.current) clearTimeout(recordingTimerRef.current);
+      recorderRef.current?.stop();
+      streamRef.current?.getTracks().forEach((track) => track.stop());
     };
   }, []);
+
+  async function startRecording() {
+    setError("");
+    setTranscriptionNote("");
+    setAudioBlob(null);
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setError("Questo browser non supporta la registrazione audio. Puoi incollare una trascrizione.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      });
+      streamRef.current = stream;
+      const candidates = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"];
+      const mimeType = candidates.find((candidate) => MediaRecorder.isTypeSupported(candidate));
+      const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+      audioChunksRef.current = [];
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) audioChunksRef.current.push(event.data);
+      };
+      recorder.onstop = () => {
+        const blob = new Blob(audioChunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        setAudioBlob(blob);
+        setIsRecording(false);
+        stream.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
+        if (recordingTimerRef.current) clearTimeout(recordingTimerRef.current);
+        recordingTimerRef.current = null;
+      };
+      recorderRef.current = recorder;
+      recorder.start(1000);
+      setIsRecording(true);
+      recordingTimerRef.current = setTimeout(() => {
+        if (recorder.state === "recording") recorder.stop();
+      }, 300_000);
+    } catch {
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+      setError("Non riesco ad accedere al microfono. Controlla i permessi del browser e riprova.");
+    }
+  }
+
+  function stopRecording() {
+    if (recorderRef.current?.state === "recording") recorderRef.current.stop();
+  }
+
+  async function transcribeAudio() {
+    if (!audioBlob || !organizationId || !sessionToken || transcribing) return;
+    if (audioBlob.size > 25 * 1024 * 1024) {
+      setError("La registrazione supera il limite di 25 MB.");
+      return;
+    }
+    setError("");
+    setTranscribing(true);
+    try {
+      const mediaType = (audioBlob.type || "audio/webm").split(";")[0].toLowerCase();
+      const response = await fetch("/api/medora/voice/transcribe", {
+        method: "POST",
+        headers: {
+          authorization: `Bearer ${sessionToken}`,
+          "content-type": mediaType,
+          "x-organization-id": organizationId,
+        },
+        body: audioBlob,
+        cache: "no-store",
+      });
+      const payload = await response.json().catch(() => null) as { text?: string; language?: string; error?: string } | null;
+      if (!response.ok || !payload?.text) {
+        if (response.status === 401) throw new Error("La sessione è scaduta. Accedi di nuovo.");
+        if (response.status === 403) throw new Error("Non hai i permessi per trascrivere per questo studio.");
+        if (response.status === 503) throw new Error("Il servizio di trascrizione privata non è ancora configurato o non è disponibile.");
+        throw new Error("Non è stato possibile trascrivere l'audio. Prova con una registrazione più breve.");
+      }
+      setText(payload.text);
+      setAudioBlob(null);
+      setTranscriptionNote("Trascrizione pronta (" + (payload.language || "lingua rilevata") + "). Rileggi e correggi nomi, date e termini prima di elaborare.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Trascrizione non riuscita.");
+    } finally {
+      setTranscribing(false);
+    }
+  }
 
   async function submit() {
     setError("");
@@ -131,7 +225,16 @@ export default function MedoraAiPanel({
         <p>Il testo viene inviato solo al modello privato configurato dallo studio. Fino alla verifica dei contratti, delle misure privacy e della configurazione del servizio, usa esclusivamente contenuti fittizi e senza dati personali o sanitari reali.</p>
       </div>
       <label className="medora-ai-input-label" htmlFor="medora-ai-source">{voiceInput ? "Trascrizione del vocale o testo della relazione" : "Testo da elaborare"}</label>
-      {voiceInput && <p className="medora-ai-hint">La trascrizione vocale privata non è ancora attiva. Per proteggere i dati sanitari non usiamo la dettatura del browser, che potrebbe inviare l'audio a servizi esterni. Per ora incolla una trascrizione di prova.</p>}
+      {voiceInput && <div className="medora-ai-actions">
+        <p className="medora-ai-hint">Registra fino a 5 minuti. L'audio viene inviato solo al trascrittore privato configurato dallo studio e cancellato al termine; la trascrizione resta modificabile prima dell'uso.</p>
+        <button type="button" className="account-live-primary" onClick={isRecording ? stopRecording : startRecording} disabled={transcribing || loadingSession}>
+          {isRecording ? "Interrompi registrazione" : "Registra voce"}
+        </button>
+        {audioBlob && <button type="button" className="back-link" onClick={transcribeAudio} disabled={transcribing || !organizationId}>
+          {transcribing ? "Trascrizione privata in corso…" : "Trascrivi registrazione"}
+        </button>}
+      </div>}
+      {transcriptionNote && <p className="medora-ai-hint" role="status">{transcriptionNote}</p>}
       <textarea
         id="medora-ai-source"
         className="medora-ai-textarea"
