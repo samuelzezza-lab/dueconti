@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
+import { isTeamInvitationRateLimited, TEAM_INVITATION_MAX_PENDING, teamInvitationExpiry } from "@/server/medora/invitation-policy";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -173,6 +174,18 @@ export async function POST(request: NextRequest) {
       return fail("Solo il proprietario può invitare un amministratore.", 403);
     }
 
+    // Limit invitation creation per actor to reduce accidental or abusive bulk sends.
+    const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const { count: actorInvites, error: actorLimitError } = await admin.from("team_invitations")
+      .select("id", { count: "exact", head: true })
+      .eq("organization_id", organizationId)
+      .eq("created_by", userData.user.id)
+      .gte("created_at", hourAgo);
+    if (actorLimitError) return fail("Impossibile verificare il limite di inviti. Riprova.", 503);
+    if (isTeamInvitationRateLimited(actorInvites)) {
+      return fail("Hai raggiunto il limite di 10 inviti per ora. Riprova più tardi.", 429);
+    }
+
     // Expired pending rows are closed before enforcing the one-open-invite rule.
     const { error: expireError } = await admin.from("team_invitations")
       .update({ revoked_at: new Date().toISOString() })
@@ -200,11 +213,11 @@ export async function POST(request: NextRequest) {
       .is("revoked_at", null)
       .gt("expires_at", new Date().toISOString());
     if (countError) return fail("Impossibile verificare il numero di inviti attivi.", 503);
-    if ((pendingCount ?? 0) >= 25) return fail("Questo studio ha raggiunto il limite di 25 inviti in attesa. Attendi l'accettazione o la scadenza degli inviti esistenti.", 429);
+    if ((pendingCount ?? 0) >= TEAM_INVITATION_MAX_PENDING) return fail("Questo studio ha raggiunto il limite di 25 inviti in attesa. Attendi l'accettazione o la scadenza degli inviti esistenti.", 429);
 
     const rawToken = randomBytes(32).toString("base64url");
     const tokenHash = createHash("sha256").update(rawToken).digest("hex");
-    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    const expiresAt = teamInvitationExpiry();
     const { data: invitation, error: insertError } = await admin.from("team_invitations")
       .insert({
         organization_id: organizationId,
