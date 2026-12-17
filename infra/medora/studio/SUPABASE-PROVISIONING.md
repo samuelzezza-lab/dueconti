@@ -21,17 +21,22 @@ Non inviare chiavi o password in chat, non inserirle nel browser e non committar
 
 Il bucket privato accetta PDF, testo e immagini comuni, con limite di 15 MB. L'endpoint di upload rimane disattivato finché non è disponibile una scansione malware isolata e non sono verificati controlli, retention e cancellazione. Non caricare dati sanitari reali.
 
-## Cosa manca prima dell'attivazione
+## Blocco di attivazione ancora aperto
 
-1. Configurare secrets in GitHub/Cloudflare senza esporli.
-2. Verificare che il backend punti all'ambiente corretto.
-3. Implementare e collaudare autenticazione, inviti e membership.
-4. Implementare scansione malware e recupero sicuro dei documenti.
-5. Collegare un runtime AI privato e verificare modello, licenza, hosting e trattamento dati.
-6. Completare test di isolamento tenant, QR, agenda, backup e ripristino.
-7. Per ASL: valutare separatamente requisiti ACN, contratti, procurement, sicurezza e infrastruttura. La configurazione attuale non è una qualifica o approvazione per la sanità pubblica.
+Le seguenti componenti applicative sono presenti nel repository e coperte da test automatici: autenticazione e sessioni attive, inviti e membership, isolamento per studio, upload in quarantena, controllo antivirus, OCR, gateway AI privato, QR monouso, approvazione professionale, revoca e API agenda. La presenza del codice non equivale alla disponibilità in produzione.
 
-Non inserire dati reali di pazienti finché questi controlli non sono completati.
+Prima di attivare il servizio con dati reali occorre ancora:
+
+1. Scegliere formalmente un solo progetto Supabase come produzione e verificare che URL, anon key e service-role key appartengano allo stesso progetto.
+2. Configurare i secrets server-side su Cloudflare e verificare che il Worker legga i valori previsti senza esporli al browser.
+3. Distribuire scanner ClamAV e OCR su rete privata; verificare firme aggiornate, TLS, firewall, health check e test con file sintetici.
+4. Distribuire il runtime AI privato, fissare modello/versione/checksum, verificare licenza commerciale e qualità italiana, quindi eseguire lo smoke test privato.
+5. Configurare i client OAuth Google/Microsoft, redirect HTTPS, cifratura token e account di test autorizzati.
+6. Eseguire test autenticati end-to-end con account e studi di prova, compresi isolamento tenant, QR, agenda, backup e ripristino.
+7. Verificare monitoraggio, alert, retention, cancellazione e procedure di incident response.
+8. Per ASL: valutare separatamente requisiti ACN, contratti, procurement, sicurezza, DPIA e infrastruttura. La configurazione attuale non è una qualifica o approvazione per la sanità pubblica.
+
+Non inserire dati sanitari reali finché questi controlli tecnici, contrattuali e privacy non sono completati e approvati dal titolare.
 
 
 ## Runtime secrets e variabili — inventario del codice
