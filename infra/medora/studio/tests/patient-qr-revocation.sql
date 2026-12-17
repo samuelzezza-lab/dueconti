@@ -59,8 +59,8 @@ DECLARE
   changed boolean;
   had_session boolean;
   audit_count integer;
-  revoked_at timestamptz;
-  session_revoked_at timestamptz;
+  v_qr_revoked_at timestamptz;
+  v_session_revoked_at timestamptz;
 BEGIN
   SELECT revoked, had_patient_session INTO changed, had_session
   FROM medora.revoke_patient_qr_share(
@@ -72,9 +72,9 @@ BEGIN
     RAISE EXCEPTION 'Unclaimed QR revocation did not report the expected state';
   END IF;
 
-  SELECT revoked_at INTO revoked_at FROM medora.qr_shares
+  SELECT share.revoked_at INTO v_qr_revoked_at FROM medora.qr_shares AS share
   WHERE id = '55555555-5555-4555-8555-555555555553';
-  IF revoked_at IS NULL THEN
+  IF v_qr_revoked_at IS NULL THEN
     RAISE EXCEPTION 'Unclaimed QR was not revoked';
   END IF;
 
@@ -88,9 +88,9 @@ BEGIN
     RAISE EXCEPTION 'Claimed patient session revocation did not report the expected state';
   END IF;
 
-  SELECT patient_session_revoked_at INTO session_revoked_at FROM medora.qr_shares
+  SELECT share.patient_session_revoked_at INTO v_session_revoked_at FROM medora.qr_shares AS share
   WHERE id = '55555555-5555-4555-8555-555555555554';
-  IF session_revoked_at IS NULL THEN
+  IF v_session_revoked_at IS NULL THEN
     RAISE EXCEPTION 'Claimed patient session was not revoked';
   END IF;
 
