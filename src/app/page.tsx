@@ -19,6 +19,7 @@ const tools = [
 
 export default function HomePage() {
   const [section, setSection] = useState<Section>("home");
+  const [chatInput, setChatInput] = useState("");
   const [document, setDocument] = useState<File | null>(null);
   const [practice, setPractice] = useState<File | null>(null);
   const [translateInputMode, setTranslateInputMode] = useState<TranslateInputMode>("photo");
@@ -165,6 +166,7 @@ export default function HomePage() {
     }
   }
 
+  function submitChat(event: React.FormEvent<HTMLFormElement>) { event.preventDefault(); const value = chatInput.trim().toLocaleLowerCase("it"); if (!value) return; if (/agenda|appuntament|calendario/.test(value)) navigateSection("agenda"); else if (/pratiche|controll|modul|richiest/.test(value)) navigateSection("practices"); else if (/trad|lingua|paziente/.test(value)) navigateSection("translate"); else navigateSection("documents"); setChatInput(""); }
   function chooseFile(file: File | undefined, target: "document" | "practice") {
     if (!file) return;
     if (target === "document") setDocument(file);
@@ -173,44 +175,34 @@ export default function HomePage() {
 
   return (
     <main className="medora-app">
-      <aside className="medora-sidebar">
-        <button className="medora-brand" onClick={() => navigateSection("home")} aria-label="Vai alla pagina iniziale">
-          <span className="medora-logo">+</span><span className="medora-brand-name">Sanità360</span>
-        </button>
-        <div className="sidebar-label">MENU</div>
-        <nav className="medora-nav" aria-label="Menu principale">
-          <button className={section === "home" ? "selected" : ""} onClick={() => navigateSection("home")}><span>⌂</span> Inizio</button>
-          <div className="nav-separator">STRUMENTI</div>
-          {tools.map((tool) => <button key={tool.id} className={section === tool.id ? "selected" : ""} onClick={() => navigateSection(tool.id)}><span>{tool.icon}</span>{tool.title}</button>)}
-          <div className="nav-separator">IL TUO STUDIO</div>
-          <button className={section === "agenda" ? "selected" : ""} onClick={() => navigateSection("agenda")}><span>▦</span> La mia agenda</button>
-          <button className={section === "account" ? "selected" : ""} onClick={() => navigateSection("account")}><span>○</span> Area personale</button>
+      <aside className="s360-sidebar">
+        <button className="s360-brand" onClick={() => navigateSection("home")} aria-label="Vai alla nuova chat"><span className="s360-logo">✚<i>⌁</i></span><span><b>Sanità<span>360</span></b><small>AI per la sanità, al tuo fianco</small></span></button>
+        <nav className="s360-nav" aria-label="Menu principale">
+          <button className={section === "home" ? "active" : ""} onClick={() => navigateSection("home")}><span>▣</span>Nuova chat</button>
+          <button className={section === "documents" ? "active" : ""} onClick={() => navigateSection("documents")}><span>▤</span>Documenti AI</button>
+          <button className={section === "practices" ? "active" : ""} onClick={() => navigateSection("practices")}><span>☑</span>Controllo pratiche</button>
+          <button className={section === "translate" ? "active" : ""} onClick={() => navigateSection("translate")}><span>文</span>Traduttore sanitario</button>
+          <button className={section === "agenda" ? "active" : ""} onClick={() => navigateSection("agenda")}><span>▦</span>Agenda</button>
+          <div className="s360-nav-divider" /><button className="muted" onClick={() => navigateSection("home")}><span>◷</span>Cronologia chat</button>
+          <button onClick={() => navigateSection("account")}><span>⚙</span>Impostazioni</button><button onClick={() => navigateSection("account")}><span>♙</span>Account</button>
         </nav>
-        <div className="sidebar-bottom"><div className="sidebar-help-icon">?</div><p>Non sei pratico con il computer? Sanità360 è pensato per essere semplice, passo dopo passo.</p></div>
+        <div className="s360-privacy"><span>◆</span><div><b>I tuoi dati sono al sicuro</b><small>Conformità GDPR e massima privacy</small></div></div>
+        <div className="s360-sidebar-footer"><span>♡</span><div><b>Sanità360</b><small>Innovazione. Accessibilità. Cura.</small></div></div>
       </aside>
 
       <section className="medora-main">
-        <header className="medora-header">
-          <div className="header-breadcrumb"><span>Sanità360</span>{activeTool && <><i>/</i><b>{activeTool.title}</b></>}{section === "agenda" && <><i>/</i><b>La mia agenda</b></>}{section === "account" && <><i>/</i><b>Area personale</b></>}</div>
-          <div className="header-status"><span className={"status-dot " + (section === "agenda" && activeOrganizationId ? "status-dot-live" : "status-dot-demo")} /> {section === "agenda" ? activeOrganizationId ? "Agenda collegata" : "Accesso richiesto" : section === "account" ? "Area personale" : "Modalità dimostrativa"}</div>
-        </header>
-
-        {section === "home" && <div className="medora-content home-content">
-          <div className="hero-copy">
-            <div className="eyebrow"><span /> BENVENUTO IN SANITÀ360</div>
-            <h1>Il lavoro dello studio, più semplice.</h1>
-            <p>Tre strumenti per lavorare con documenti, pratiche e comunicazioni. Scegli da dove iniziare.</p>
+        <header className="s360-topbar"><div></div><button className="s360-profile" onClick={() => navigateSection("account")}><span>D</span><b>Dott. Rossi</b><i>⌄</i></button></header>
+        {section === "home" && <div className="s360-chat-home">
+          <div className="s360-welcome"><div className="s360-app-mark">✚<i>⌁</i></div><h1>Ciao <em>Dott. Rossi</em> 👋</h1><h2>Come posso aiutarti oggi?</h2><p>Il tuo assistente AI per semplificare il lavoro, migliorare la comunicazione<br className="desktop-break" /> e offrire un’assistenza sanitaria più accessibile.</p></div>
+          <div className="s360-tool-grid">
+            <button className="s360-tool-card blue" onClick={() => navigateSection("documents")}><span className="s360-tool-icon">▤</span><b>Documenti AI</b><p>Carica un documento e ottieni un riassunto o una spiegazione chiara.</p><i>→</i></button>
+            <button className="s360-tool-card green" onClick={() => navigateSection("practices")}><span className="s360-tool-icon">✓</span><b>Controllo pratiche</b><p>Verifica lo stato delle pratiche e ricevi un riepilogo immediato.</p><i>→</i></button>
+            <button className="s360-tool-card purple" onClick={() => navigateSection("translate")}><span className="s360-tool-icon">文</span><b>Traduttore sanitario</b><p>Traduci e semplifica informazioni mediche per i tuoi pazienti.</p><i>→</i></button>
+            <button className="s360-tool-card orange" onClick={() => navigateSection("agenda")}><span className="s360-tool-icon">▦</span><b>Agenda</b><p>Collega le tue agende e gestisci gli appuntamenti.</p><i>→</i></button>
           </div>
-          <div className="tools-heading"><div><h2>Di cosa hai bisogno?</h2><p className="home-section-hint">Apri uno strumento: ti spiegheremo cosa fare, un passaggio alla volta.</p></div></div>
-          <div className="medora-tools">{tools.map((tool) => <button className="medora-tool-card" key={tool.id} onClick={() => navigateSection(tool.id)}><div className="tool-card-top"><span className={"tool-symbol symbol-" + tool.color}>{tool.icon}</span><span className="tool-arrow">↗</span></div><div className="tool-card-copy"><h3>{tool.title}</h3><p>{tool.description}</p></div><span className="tool-open">Apri <b>→</b></span></button>)}</div>
-          <div className="home-bottom-grid">
-            <button className="home-shortcut" onClick={() => navigateSection("agenda")}><span className="shortcut-icon">▦</span><span><b>Apri la tua agenda</b><small>Consulta e organizza gli appuntamenti in un unico calendario.</small></span><strong>→</strong></button>
-            <button className="home-shortcut" onClick={() => navigateSection("account")}><span className="shortcut-icon account-shortcut">○</span><span><b>La tua area personale</b><small>Accedi al tuo profilo e gestisci lo spazio dello studio.</small></span><strong>→</strong></button>
-          </div>
-          <div className="medora-note"><span>i</span><p><b>Account e agenda</b><br />Puoi creare un account e gestire l’agenda dello studio. Documenti AI, Controllo pratiche e Traduttore possono elaborare testo solo quando il modello privato è configurato. La lettura diretta dei file e il QR restano disattivati finché non sono completati scansione, OCR e controlli di sicurezza. Non inserire dati reali di pazienti in questa fase.</p></div>
-        </div>}
-
-        {(section === "documents" || section === "practices") && <ProfessionalTools mode={section} onBack={() => navigateSection("home")} organizationId={activeOrganizationId} />}
+          <div className="s360-assistant-row"><div className="s360-assistant-avatar">✚<i>⌁</i></div><div className="s360-assistant-message"><p>Sono qui per aiutarti. Puoi:</p><ul><li>Caricare una foto o un documento</li><li>Inserire un testo o caricare un file</li><li>Chiedere una traduzione in 30 lingue</li><li>Gestire la tua agenda sanitaria</li></ul><p>Fammi sapere cosa vuoi fare!</p></div></div>
+          <form className="s360-composer" onSubmit={submitChat}><button type="button" aria-label="Carica un file" onClick={() => navigateSection("documents")}>⌁</button><input value={chatInput} onChange={(event) => setChatInput(event.target.value)} placeholder="Scrivi qui la tua richiesta..." aria-label="Scrivi qui la tua richiesta" /><button type="submit" aria-label="Invia richiesta">➤</button></form>
+        </div>}{(section === "documents" || section === "practices") && <ProfessionalTools mode={section} onBack={() => navigateSection("home")} organizationId={activeOrganizationId} />}
 
         {section === "translate" && <div className="medora-content tool-content">
           <button className="back-link" onClick={() => navigateSection("home")}>← Torna all'inizio</button>
