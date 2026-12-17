@@ -67,6 +67,17 @@ BEGIN
     RAISE EXCEPTION 'Invito non valido, scaduto o destinato a un altro indirizzo email.' USING ERRCODE = '42501';
   END IF;
 
+  IF NOT EXISTS (
+    SELECT 1 FROM medora.memberships
+    WHERE organization_id = v_invite.organization_id
+      AND user_subject = v_invite.created_by
+      AND status = 'active'
+      AND role IN ('owner','admin')
+      AND (v_invite.role <> 'admin' OR role = 'owner')
+  ) THEN
+    RAISE EXCEPTION 'L'invito non è più autorizzato dal gestore dello studio.' USING ERRCODE = '42501';
+  END IF;
+
   IF EXISTS (
     SELECT 1 FROM medora.memberships
     WHERE organization_id = v_invite.organization_id
