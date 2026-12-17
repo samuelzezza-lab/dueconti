@@ -33,7 +33,9 @@ DO $schedule$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_cron')
      AND to_regnamespace('cron') IS NOT NULL THEN
-    PERFORM cron.unschedule('sanita360_ephemeral_cleanup');
+    IF EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'sanita360_ephemeral_cleanup') THEN
+      PERFORM cron.unschedule('sanita360_ephemeral_cleanup');
+    END IF;
     PERFORM cron.schedule(
       'sanita360_ephemeral_cleanup',
       '30 3 * * *',
