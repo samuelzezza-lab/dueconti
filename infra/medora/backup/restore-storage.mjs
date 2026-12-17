@@ -43,6 +43,13 @@ const existingBuckets = await existingResponse.json();
 if (!Array.isArray(existingBuckets)) throw new Error("Invalid destination bucket listing");
 const bucketMap = new Map(existingBuckets.map((bucket) => [bucket.name, bucket]));
 
+const expectedBucketNames = new Set(
+  manifest.buckets.map((bucket) => bucket?.name).filter((name) => typeof name === "string"),
+);
+if (expectedBucketNames.size !== manifest.buckets.length) {
+  throw new Error("Duplicate or invalid bucket names in backup manifest");
+}
+
 for (const bucket of manifest.buckets) {
   if (!bucket || typeof bucket.name !== "string" || typeof bucket.public !== "boolean") {
     throw new Error("Invalid bucket metadata in backup manifest");
@@ -79,8 +86,8 @@ function safeObjectPath(bucket, key) {
 let restoredObjects = 0;
 let restoredBytes = 0;
 for (const object of manifest.objects) {
-  if (!object || typeof object.bucket !== "string" || typeof object.key !== "string" ||
-      !Number.isInteger(object.sizeBytes) || object.sizeBytes < 0 ||
+  if (!object || typeof object.bucket !== "string" || !expectedBucketNames.has(object.bucket) ||
+      typeof object.key !== "string" || !Number.isInteger(object.sizeBytes) || object.sizeBytes < 0 ||
       !/^[a-f0-9]{64}$/.test(object.sha256)) {
     throw new Error("Invalid Storage object entry in backup manifest");
   }
