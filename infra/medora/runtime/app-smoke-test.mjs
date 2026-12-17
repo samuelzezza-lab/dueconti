@@ -34,9 +34,10 @@ async function waitForServer() {
 }
 
 async function checkPage(path, expectedText) {
-  const response = await fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(10_000) });
+  const response = await fetch(origin + path, { redirect: "follow", signal: AbortSignal.timeout(10_000) });
   const html = await response.text();
   assert(response.status === 200, path + " returned HTTP " + response.status);
+  assert(new URL(response.url).origin === origin, path + " redirected outside the local smoke-test server");
   assert(html.includes(expectedText), path + " is missing expected page content: " + expectedText);
   process.stdout.write("PASS page " + path + "\n");
 }
