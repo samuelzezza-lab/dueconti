@@ -41,4 +41,10 @@ describe("Sanità360 per-studio patient privacy notice", () => {
     expect(normalizePatientNotice({ ...valid, updatedAt: "2026-12-18T10:30:00Z" })).not.toBeNull();
   });
 
+
+  it("rejects normalized impossible calendar dates", () => {
+    expect(normalizePatientNotice({ ...valid, updatedAt: "2026-02-31T10:30:00Z" })).toBeNull();
+    expect(normalizePatientNotice({ ...valid, updatedAt: "2026-12-18T10:30:00.1Z" })).not.toBeNull();
+  });
+
 });
