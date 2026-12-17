@@ -1236,3 +1236,16 @@
   .s360-assistant-avatar{width:34px;height:34px;font-size:22px}
   .s360-assistant-message{font-size:12px;padding:8px 12px}
 }
+
+/* Home: spiegazione "come funziona" nel messaggio dell'assistente */
+.s360-chat-home .s360-assistant-row{max-width:900px}
+.s360-chat-home .s360-assistant-message.s360-how{max-width:820px;padding:16px 22px;font-size:16px;line-height:1.45}
+.s360-chat-home .s360-assistant-message.s360-how p{font-size:16px;margin-bottom:8px}
+.s360-chat-home .s360-assistant-message.s360-how p b{font-size:18px}
+.s360-chat-home .s360-assistant-message.s360-how ul{font-size:16px;margin-bottom:8px;padding-left:30px}
+.s360-chat-home .s360-assistant-message.s360-how li{margin-bottom:5px}
+@media(max-width:700px){
+  .s360-chat-home{height:auto;max-height:none;overflow:visible}
+  .s360-chat-home .s360-assistant-message.s360-how{padding:14px 16px;font-size:15px}
+  .s360-chat-home .s360-assistant-message.s360-how p,.s360-chat-home .s360-assistant-message.s360-how ul{font-size:15px}
+}
