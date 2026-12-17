@@ -77,7 +77,7 @@ describe("Sanità360 Storage restore preflight", () => {
     await expect(validateStorageRestoreManifest(missing.manifest, missing.root)).rejects.toThrow();
 
     const malformed = await fixture();
-    malformed.manifest.buckets[0].allowedMimeTypes = ["application/pdf\\r\\nX-Injected: yes"];
+    malformed.manifest.buckets[0].allowedMimeTypes = ["application/pdf\r\nX-Injected: yes"];
     await expect(validateStorageRestoreManifest(malformed.manifest, malformed.root)).rejects.toThrow(/bucket metadata/);
   });
 
