@@ -220,7 +220,8 @@ export async function POST(request: NextRequest) {
 
     const appUrl = (process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin).replace(/\/$/, "");
     const inviteUrl = new URL("/", appUrl);
-    inviteUrl.searchParams.set("teamInvite", rawToken);
+    // Keep the bearer token in the URL fragment: fragments are not sent in HTTP requests or Referer headers.
+    inviteUrl.hash = new URLSearchParams({ teamInvite: rawToken }).toString();
 
     const { error: auditError } = await admin.from("audit_events").insert({
       organization_id: organizationId,
