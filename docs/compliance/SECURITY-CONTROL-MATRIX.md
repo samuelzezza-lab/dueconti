@@ -19,8 +19,8 @@
 | AI-02 | Prompt injection | contenuti documentali non sono istruzioni | red-team prompt injection | non implementato |
 | AI-03 | Grounding | citazioni pagina, astensione e schema validato | benchmark documentale | solo schema preparato |
 | AI-04 | Supervisione | approvazione umana prima di export/share | test flusso end-to-end | non implementato |
-| QR-01 | Condivisione | token ad alta entropia, claim atomico monouso, scadenza breve e revoca sessione | test replay, concorrenza, enumeration e revoca | funzioni SQL draft e test PostgreSQL; nessun endpoint/cookie/rate limit |
-| QR-02 | Privacy | QR/URL senza dati paziente, PIN opzionale, no index | test URL/log/cache/referrer | contratto SQL e UI descrittiva; endpoint, cookie e test runtime mancanti |
+| QR-01 | Condivisione | token 256-bit, hash-only DB, claim atomico monouso, scadenza 10 minuti, sessione 30 minuti, revoca e rate limit HMAC | test replay, concorrenza, scadenza, sessione revocata, rate limit e cleanup | endpoint e RPC attivi in codice; test PostgreSQL CI e test rollback su primary/staging; smoke test mobile live ancora aperto |
+| QR-02 | Privacy | nessun dato paziente nel token/URL; token nel frammento, cookie HttpOnly/SameSite Strict e Secure in produzione; informativa specifica versionata e presa visione distinta dal consenso | test URL/log/cache/referrer, cookie, versione informativa, destinatario e accessibilità | flusso server e pagina paziente implementati; informativa configurabile per studio; OTP/SSO e test indipendenti destinatario non implementati |
 | CAL-01 | Agenda | permessi e audit per appuntamento | test accesso per ruolo | non implementato |
 | CAL-02 | Esterni | OAuth ufficiale e scope minimi | verifica scope/token/revoca | non collegato |
 | LOG-01 | Audit | append-only, accessi/azioni, niente testo clinico | test integrità e redaction | non implementato |
