@@ -21,7 +21,7 @@ const taskRequestSchema = z.object({
   content: z.string().trim().min(1).max(30_000),
   targetLanguage: z.string().trim().min(2).max(80).optional(),
 }).strict().superRefine((value, context) => {
-  if (value.task === "patient_communication_translation" && !value.targetLanguage) {
+  if ((value.task === "patient_communication_translation" || value.task === "patient_instruction_sheet") && !value.targetLanguage) {
     context.addIssue({
       code: "custom",
       path: ["targetLanguage"],
