@@ -93,10 +93,9 @@ export async function POST(request: NextRequest) {
   try {
     const context = await resolveContext(request, "documents:upload");
     if ("response" in context) return context.response;
-    const parsed = await readBoundedJson(request, 4_096);
-    if (!parsed.ok) return fail(parsed.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", parsed.tooLarge ? 413 : 400);
-    const input = parsed.value;
-    const parsed = parsePracticeCaseInput(input, context.organizationId);
+    const body = await readBoundedJson(request, 4_096);
+    if (!body.ok) return fail(body.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", body.tooLarge ? 413 : 400);
+    const parsed = parsePracticeCaseInput(body.value, context.organizationId);
     if (!parsed) return fail("Controlla attività, professione e stato della checklist.", 400);
 
     const { data, error } = await context.admin.rpc("save_practice_case", {
