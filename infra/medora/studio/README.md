@@ -36,6 +36,7 @@
 - 0023: RPC per creare versioni paziente immutabili, approvate da un professionista attivo.
 - 0024: informativa privacy specifica per studio, modifica riservata a owner/admin, audit atomico e claim QR legato alla versione corrente dell'informativa dello stesso studio.
 - 0025: archivio delle checklist amministrative per studio; salva solo attività, professione, caselle verificate, stato e collegamento opzionale a un documento pulito. Nessun testo sanitario o output AI viene archiviato nella pratica.
+- 0026: inviti collaboratori monouso, vincolati all'email verificata, con hash del token, scadenza di 7 giorni, ruoli consentiti e audit dell'accettazione. La migrazione va applicata e verificata su primary e staging prima di usare la funzione.
 
 ## Funzioni attive nel codice
 
@@ -89,7 +90,8 @@ Non inviare chiavi o password in chat, non inserirle nel browser e non committar
 
 - Le tabelle Sanità360 risultano vuote; le prove SQL di agenda sono state eseguite con ROLLBACK.
 - Il flusso di registrazione deve essere verificato sul dominio definitivo, inclusi conferma email e redirect URL.
-- Inviti collaboratori, recupero password verificato e gestione completa dei ruoli sono da completare.
+- Inviti collaboratori: endpoint e interfaccia implementati nel codice; richiedono l'applicazione della migrazione 0026 su primary e staging e test end-to-end con due account email distinti. Il link viene condiviso manualmente dal proprietario/amministratore, non viene inviata un'email automatica. La gestione completa di revoca/lista inviti resta da completare.
+- Recupero password e conferma email devono essere verificati end-to-end sul dominio definitivo.
 - L'endpoint upload richiede sia MEDORA_DOCUMENT_UPLOAD_ENABLED=true sia un servizio ClamAV HTTPS allowlistato. Se il servizio manca, non risponde, usa firme più vecchie di 48 ore, restituisce un checksum diverso o segnala un file infetto, il file non viene archiviato.
 - È presente un container ClamAV separato in infra/medora/scanner: il file entra prima nel bucket privato sanita360-document-quarantine; il servizio verifica checksum, scansiona in un file temporaneo con permessi 0600, elimina il temporaneo e limita a due le scansioni concorrenti. Solo dopo esito clean viene copiato nel bucket documentale privato e rimosso dalla quarantena. Nessun esito clean in caso di errore. Il container non è ancora distribuito né collegato a Cloudflare.
 - Il documento viene registrato prima come pending e passa a clean solo dopo scansione positiva e scrittura del relativo audit event. Il QR interroga esclusivamente documenti clean.
