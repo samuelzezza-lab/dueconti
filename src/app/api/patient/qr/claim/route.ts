@@ -41,9 +41,9 @@ export async function POST(request: NextRequest) {
       db: { schema: "medora" },
     });
     const clientIp = request.headers.get("cf-connecting-ip")?.trim() || "unavailable";
-    if (!(await consumeMedoraRateLimit(admin, serviceKey, "patient_qr_claim", clientIp, 600, 10))) {
-      return fail("Hai effettuato troppe richieste. Attendi un minuto e riprova.", 429, { "Retry-After": "60" });
-    }
+    const rateLimit = await consumeMedoraRateLimit(admin, serviceKey, "patient_qr_claim", clientIp, 600, 10);
+    if (rateLimit === "unavailable") return fail("Protezione delle richieste temporaneamente non disponibile. Riprova.", 503);
+    if (rateLimit === "limited") return fail("Hai effettuato troppe richieste. Attendi un minuto e riprova.", 429, { "Retry-After": "60" });
     const tokenHash = hashQrToken(input.token);
     const { data: share, error: shareError } = await admin.from("qr_shares")
       .select("organization_id,expires_at,revoked_at,consumed_at")
