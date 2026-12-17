@@ -85,13 +85,13 @@ export FAKE_PSQL_LOG="$temporary_root/psql.log"
 : > "$FAKE_SUPABASE_LOG"
 : > "$FAKE_PSQL_LOG"
 
-if env -u BACKUP_QUIESCED "$backup_script" > "$temporary_root/missing-quiescence.log" 2>&1; then
+if env -u BACKUP_QUIESCED bash "$backup_script" > "$temporary_root/missing-quiescence.log" 2>&1; then
   printf 'Backup unexpectedly ran without write-quiescence confirmation.\n' >&2
   exit 1
 fi
 grep -F "Missing required environment variable: BACKUP_QUIESCED" "$temporary_root/missing-quiescence.log" >/dev/null
 
-BACKUP_QUIESCED="YES" "$backup_script"
+BACKUP_QUIESCED="YES" bash "$backup_script"
 
 shopt -s nullglob
 archives=("$backup_dir"/sanita360-*.tar.gz.age)
@@ -112,7 +112,7 @@ export AGE_IDENTITY_FILE="$temporary_root/synthetic-age-identity"
 export RESTORE_TARGET_ENV="isolated"
 export RESTORE_CONFIRM="YES"
 
-if "$restore_script" > "$temporary_root/restore-guard.log" 2>&1; then
+if bash "$restore_script" > "$temporary_root/restore-guard.log" 2>&1; then
   printf 'Restore unexpectedly accepted a generic YES confirmation.\n' >&2
   exit 1
 fi
