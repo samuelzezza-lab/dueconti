@@ -70,7 +70,10 @@ export default function MedoraAiPanel({
       active = false;
       listener.subscription.unsubscribe();
       if (recordingTimerRef.current) clearTimeout(recordingTimerRef.current);
-      recorderRef.current?.stop();
+      if (recorderRef.current?.state === "recording") {
+        recorderRef.current.onstop = null;
+        recorderRef.current.stop();
+      }
       streamRef.current?.getTracks().forEach((track) => track.stop());
     };
   }, []);
