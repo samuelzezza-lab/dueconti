@@ -16,20 +16,21 @@
 
 ## Configurazione obbligatoria di Workers Builds per OpenNext
 
-Questi valori si configurano in Cloudflare Dashboard → Workers & Pages → `fudget` → Settings → Build. **Non sono letti da `wrangler.toml` e non possono essere corretti con un commit al repository.**
+Questi valori si configurano in Cloudflare Dashboard → Workers & Pages → `fudget` → Settings → Build. Non sono letti da `wrangler.toml`.
 
 Impostare:
-- Root directory: lasciare vuoto (il repository root è la directory predefinita).
-- Build command: `npx opennextjs-cloudflare build`.
-- Deploy command (production): `npx opennextjs-cloudflare deploy`.
-- Preview command (pull request): `npx opennextjs-cloudflare preview`.
+- Root directory: lasciare vuoto (repository root).
+- Build command: `npx @opennextjs/cloudflare build`.
+- Deploy command: `npx @opennextjs/cloudflare deploy` (oppure `upload` solo se si usa esplicitamente il rilascio graduale).
 
-Il build command genera `.open-next/worker.js` e `.open-next/assets`; deploy e preview devono usare l'adapter OpenNext, non i default generici Wrangler. I build settings sono la fonte di verità della CI Cloudflare. Dopo aver salvato, avviare un nuovo build su ciascuna PR e controllare il log completo. Il solo esito GitHub CI verde non dimostra che Workers Builds sia configurato correttamente.
+Workers Builds deve avere anche le variabili/segreti richiesti dall'applicazione durante il build Next.js, configurati nella sezione Build variables and secrets. Non inventare o inserire valori fittizi: confrontare i nomi richiesti dal codice e configurare i valori reali nell'ambiente Cloudflare. Un build che non dispone di una variabile necessaria alla generazione statica può fallire anche se i comandi sono corretti.
 
-Script locali in `package.json`:
+La preview locale è uno script del repository, non un campo da presumere nelle impostazioni Workers Builds:
+- `npm run preview`: `opennextjs-cloudflare build && opennextjs-cloudflare preview`.
 - `npm run cf:build`: build OpenNext.
-- `npm run preview`: build e preview locale tramite OpenNext.
 - `npm run deploy`: build e deploy tramite OpenNext.
+
+Dopo aver salvato le impostazioni Cloudflare, riavviare il build della PR e controllare il log completo. Non unire finché il check Workers Builds non è verde sullo SHA corrente.
 
 ## Requisiti per pubblicare
 
