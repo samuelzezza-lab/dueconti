@@ -47,7 +47,7 @@ INSERT INTO medora.qr_shares(
    '55555555-5555-4555-8555-555555555555',
    '55555555-5555-4555-8555-555555555551',
    '55555555-5555-4555-8555-555555555552',
-   'qr-owner', repeat('d',64), now(), 1, 1);
+   'qr-owner', repeat('d',64), now() + interval '10 minutes', 1, 1);
 
 UPDATE medora.qr_shares
 SET consumed_at = now(),
