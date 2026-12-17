@@ -81,6 +81,12 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/team-invitations.sql
+
+      - name: Verify collaborator invitation revocation is atomic with audit
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/team-invitation-revocation.sql
       - name: Verify active Supabase session validation and revocation
         env:
           PGPASSWORD: postgres
