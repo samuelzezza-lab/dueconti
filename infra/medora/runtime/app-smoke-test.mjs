@@ -1,0 +1,96 @@
+import { spawn } from "node:child_process";
+
+const host = "127.0.0.1";
+const port = Number(process.env.SANITA360_SMOKE_PORT || 4317);
+const origin = `http://${host}:${port}`;
+const child = spawn(process.execPath, [
+  "node_modules/next/dist/bin/next", "start", "--hostname", host, "--port", String(port),
+], {
+  env: { ...process.env, HOSTNAME: host, PORT: String(port) },
+  stdio: ["ignore", "pipe", "pipe"],
+});
+
+let serverOutput = "";
+child.stdout.on("data", (chunk) => { serverOutput += chunk.toString(); });
+child.stderr.on("data", (chunk) => { serverOutput += chunk.toString(); });
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+async function waitForServer() {
+  const deadline = Date.now() + 60_000;
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null) {
+      throw new Error("Next.js production server exited early. " + serverOutput.slice(-4_000));
+    }
+    try {
+      const response = await fetch(origin, { signal: AbortSignal.timeout(2_000) });
+      if (response.status === 200) return;
+    } catch {}
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error("Next.js production server did not become ready. " + serverOutput.slice(-4_000));
+}
+
+async function checkPage(path, expectedText) {
+  const response = await fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(10_000) });
+  const html = await response.text();
+  assert(response.status === 200, path + " returned HTTP " + response.status);
+  assert(html.includes(expectedText), path + " is missing expected page content: " + expectedText);
+  process.stdout.write("PASS page " + path + "\n");
+}
+
+async function checkJson(path, expectedStatus, validate) {
+  const response = await fetch(origin + path, {
+    redirect: "manual",
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
+  const body = await response.json().catch(() => null);
+  assert(response.status === expectedStatus, path + " returned HTTP " + response.status + ", expected " + expectedStatus);
+  assert(response.headers.get("cache-control")?.includes("no-store"), path + " is missing no-store cache protection");
+  validate(body);
+  process.stdout.write("PASS API " + path + " HTTP " + expectedStatus + "\n");
+}
+
+try {
+  await waitForServer();
+
+  await checkPage("/", "Sanità360");
+  await checkPage("/patient/qr", "Messaggio dello studio");
+
+  await checkJson("/api/medora/documents", 200, (body) => {
+    assert(body && typeof body.available === "boolean", "Document API availability flag is missing");
+    assert(Array.isArray(body.documents), "Document API must return a documents array");
+  });
+
+  await checkJson("/api/medora/voice/transcribe", 200, (body) => {
+    assert(body && typeof body.available === "boolean", "Voice API availability flag is missing");
+  });
+
+  await checkJson("/api/medora/ai", 401, (body) => {
+    assert(body && typeof body.error === "string", "AI API must reject unauthenticated requests");
+  });
+
+  await checkJson("/api/medora/qr-shares", 401, (body) => {
+    assert(body && typeof body.error === "string", "QR management API must reject unauthenticated requests");
+  });
+
+  await checkJson("/api/medora/practice-cases", 401, (body) => {
+    assert(body && typeof body.error === "string", "Practice API must reject unauthenticated requests");
+  });
+
+  process.stdout.write("Sanità360 production-build smoke checks passed.\n");
+} catch (error) {
+  process.stderr.write("Sanità360 production-build smoke checks failed: " +
+    (error instanceof Error ? error.message : String(error)) + "\n");
+  process.exitCode = 1;
+} finally {
+  child.kill("SIGTERM");
+  await new Promise((resolve) => {
+    if (child.exitCode !== null) return resolve();
+    const timeout = setTimeout(() => { child.kill("SIGKILL"); resolve(); }, 5_000);
+    child.once("exit", () => { clearTimeout(timeout); resolve(); });
+  });
+}
