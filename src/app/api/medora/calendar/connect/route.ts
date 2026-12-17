@@ -66,14 +66,12 @@ export async function POST(request: NextRequest) {
       .select("user_subject").eq("organization_id", organizationId).eq("user_subject", target).eq("status", "active").maybeSingle();
     if (targetError || !targetMembership) return fail("Il professionista selezionato non appartiene a questo studio.", 400);
 
-    let authUrl: string;
-    try { authUrl = calendarAuthorizationUrl(provider as CalendarProvider, "state-placeholder"); }
-    catch { return fail("Il collegamento a questo calendario non è ancora configurato dal gestore di Sanità360.", 503); }
-
     const authSessionId = extractVerifiedMedoraSessionId(token, userData.user.id);
     if (!authSessionId) return fail("Sessione non valida per collegare il calendario.", 401);
     const state = newCalendarState();
-    authUrl = calendarAuthorizationUrl(provider as CalendarProvider, state);
+    let authUrl: string;
+    try { authUrl = calendarAuthorizationUrl(provider as CalendarProvider, state); }
+    catch { return fail("Il collegamento a questo calendario non è ancora configurato dal gestore di Sanità360.", 503); }
     await admin.from("calendar_oauth_states").delete().lt("expires_at", new Date().toISOString());
     const { error: stateError } = await admin.from("calendar_oauth_states").insert({
       state_hash: hashCalendarState(state),
