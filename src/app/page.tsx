@@ -84,7 +84,7 @@ export default function HomePage() {
     <main className="medora-app">
       <section className="medora-main">
         <header className="medora-header medora-topbar">
-          <button className="medora-brand" onClick={() => navigateSection("home")} aria-label="Vai alla pagina iniziale"><span className="medora-logo">+</span><span className="medora-brand-name">medora</span></button>
+          <button className="medora-brand" onClick={() => navigateSection("home")} aria-label="Vai alla pagina iniziale"><span className="medora-logo">+</span><span className="medora-brand-name">Sanità360</span></button>
           <nav className="medora-nav medora-top-nav" aria-label="Menu principale">
             <button className={section === "home" ? "selected" : ""} onClick={() => navigateSection("home")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span className="nav-full">Inizio</span><span className="nav-short">Inizio</span></button>
             <button className={section === "documents" ? "selected" : ""} onClick={() => navigateSection("documents")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/></svg><span className="nav-full">Documenti AI</span><span className="nav-short">Documenti</span></button>
@@ -98,9 +98,10 @@ export default function HomePage() {
         {section === "home" && <div className="medora-content home-content">
           <div className="medora-hero">
             <div className="hero-copy"><h1>Meno burocrazia, più tempo per i tuoi pazienti.</h1><p>Documenti, pratiche, traduzioni e agenda in un unico posto. Pensato per studi medici e di fisioterapia.</p></div>
-            <div className="patient-preview"><div className="patient-preview-heading"><b>Cosa riceverà il tuo paziente</b><span>Esempio, funzione in arrivo</span></div>
-              <div className="patient-message patient-message-original"><b>Tu scrivi</b><p>Ghiaccio sul ginocchio per 15 minuti, 3 volte al giorno. Ci rivediamo martedì alle 10.</p></div>
-              <div className="patient-message patient-message-translated"><b>Il paziente legge, in inglese</b><p>Put ice on your knee for 15 minutes, 3 times a day. See you on Tuesday at 10 am.</p></div>
+            <div className="patient-preview"><div className="patient-preview-heading"><b>Un percorso semplice, in un unico posto</b><span>Panoramica delle funzioni · nessun dato di paziente</span></div>
+              <div className="patient-flow-step"><span>01</span><div><b>Carica</b><p>Inserisci una foto o un documento dal tuo dispositivo.</p></div></div>
+              <div className="patient-flow-step"><span>02</span><div><b>Controlla</b><p>Esamina il contenuto e verifica ogni informazione.</p></div></div>
+              <div className="patient-flow-step"><span>03</span><div><b>Organizza e condividi</b><p>Usa gli strumenti disponibili, mantenendo il controllo del professionista.</p></div></div>
             </div>
           </div>
           <div className="tools-heading"><h2>Cosa vuoi fare oggi?</h2></div>
