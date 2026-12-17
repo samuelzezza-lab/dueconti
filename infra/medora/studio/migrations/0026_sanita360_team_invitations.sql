@@ -39,11 +39,18 @@ SET search_path = pg_catalog, medora, auth
 AS $function$
 DECLARE
   v_subject text := auth.uid()::text;
-  v_email text := lower(btrim(coalesce(auth.jwt() ->> 'email', '')));
+  v_email text;
+  v_email_confirmed_at timestamptz;
   v_invite medora.team_invitations%ROWTYPE;
   v_name text;
 BEGIN
-  IF v_subject IS NULL OR v_email = '' OR coalesce(auth.jwt() ->> 'email_confirmed_at', '') = '' THEN
+  IF v_subject IS NULL THEN
+    RAISE EXCEPTION 'Accesso richiesto.' USING ERRCODE = '28000';
+  END IF;
+  SELECT lower(btrim(email)), email_confirmed_at
+    INTO v_email, v_email_confirmed_at
+  FROM auth.users WHERE id = auth.uid();
+  IF v_email IS NULL OR v_email = '' OR v_email_confirmed_at IS NULL THEN
     RAISE EXCEPTION 'Accedi con un indirizzo email verificato.' USING ERRCODE = '28000';
   END IF;
   IF p_token_sha256 IS NULL OR p_token_sha256 !~ '^[a-f0-9]{64}$' THEN
@@ -69,9 +76,7 @@ BEGIN
   END IF;
 
   INSERT INTO medora.memberships(organization_id, user_subject, role, status)
-  VALUES (v_invite.organization_id, v_subject, v_invite.role, 'active')
-  ON CONFLICT (organization_id, user_subject)
-  DO UPDATE SET role = EXCLUDED.role, status = 'active';
+  VALUES (v_invite.organization_id, v_subject, v_invite.role, 'active');
 
   UPDATE medora.team_invitations
   SET accepted_at = now(), accepted_by = v_subject
