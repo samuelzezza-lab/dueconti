@@ -11,7 +11,11 @@ VALUES ('33333333-3333-4333-8333-333333333333', 'owner-invites', 'owner', 'activ
 INSERT INTO auth.users(id, email, email_confirmed_at) VALUES
   ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'collaboratore@example.invalid', now()),
   ('ffffffff-ffff-4fff-8fff-ffffffffffff', 'altro@example.invalid', now()),
-  ('99999999-9999-4999-8999-999999999999', 'scaduto@example.invalid', now());
+  ('99999999-9999-4999-8999-999999999999', 'scaduto@example.invalid', now()),
+  ('88888888-8888-4888-8888-888888888888', 'invito-revocato@example.invalid', now());
+
+INSERT INTO medora.memberships(organization_id, user_subject, role, status)
+VALUES ('33333333-3333-4333-8333-333333333333', 'admin-revocato', 'admin', 'active');
 
 INSERT INTO medora.team_invitations(
   organization_id, email, role, token_sha256, created_by, expires_at
@@ -19,7 +23,13 @@ INSERT INTO medora.team_invitations(
   ('33333333-3333-4333-8333-333333333333', 'collaboratore@example.invalid',
    'professional', repeat('a', 64), 'owner-invites', now() + interval '7 days'),
   ('33333333-3333-4333-8333-333333333333', 'scaduto@example.invalid',
-   'assistant', repeat('b', 64), 'owner-invites', now() - interval '1 minute');
+   'assistant', repeat('b', 64), 'owner-invites', now() - interval '1 minute'),
+  ('33333333-3333-4333-8333-333333333333', 'invito-revocato@example.invalid',
+   'professional', repeat('c', 64), 'admin-revocato', now() + interval '7 days');
+
+UPDATE medora.memberships SET status = 'suspended'
+WHERE organization_id = '33333333-3333-4333-8333-333333333333'
+  AND user_subject = 'admin-revocato';
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'ffffffff-ffff-4fff-8fff-ffffffffffff', true);
@@ -91,6 +101,19 @@ BEGIN
   END;
 END
 $invitation_expiry$;
+
+SELECT set_config('request.jwt.claim.sub', '88888888-8888-4888-8888-888888888888', true);
+
+DO $invitation_creator_revoked$
+BEGIN
+  BEGIN
+    PERFORM * FROM medora.accept_team_invitation(repeat('c', 64));
+    RAISE EXCEPTION 'An invitation created by a suspended administrator was accepted';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+END
+$invitation_creator_revoked$;
 
 RESET ROLE;
 ROLLBACK;
