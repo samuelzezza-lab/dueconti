@@ -185,6 +185,39 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
     return () => { active = false; };
   }, [organizationId]);
 
+  useEffect(() => {
+    let active = true;
+    if (mode !== "practices" || !organizationId) {
+      setPracticeCases([]);
+      setActivePracticeCaseId(null);
+      setPracticeCasesLoading(false);
+      return () => { active = false; };
+    }
+
+    async function loadPracticeCases() {
+      setPracticeCasesLoading(true);
+      setPracticeCaseError("");
+      try {
+        const { data: sessionData, error: sessionError } = await medoraSupabase.auth.getSession();
+        const accessToken = sessionData.session?.access_token;
+        if (sessionError || !accessToken) throw new Error("Accedi nuovamente per caricare le pratiche salvate.");
+        const response = await fetch(
+          "/api/medora/practice-cases?organizationId=" + encodeURIComponent(organizationId),
+          { headers: { Authorization: "Bearer " + accessToken }, cache: "no-store" },
+        );
+        const payload = await response.json().catch(() => null) as { cases?: SavedPracticeCase[]; error?: string } | null;
+        if (!response.ok) throw new Error(payload?.error ?? "Non è stato possibile caricare le pratiche salvate.");
+        if (active) setPracticeCases(payload?.cases ?? []);
+      } catch (caught) {
+        if (active) setPracticeCaseError(caught instanceof Error ? caught.message : "Caricamento pratiche non riuscito.");
+      } finally {
+        if (active) setPracticeCasesLoading(false);
+      }
+    }
+    void loadPracticeCases();
+    return () => { active = false; };
+  }, [organizationId, mode]);
+
   function addFiles(fileList: FileList | null) {
     if (!fileList) return;
     setError("");
