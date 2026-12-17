@@ -22,6 +22,7 @@ export default function MedoraAiPanel({
   targetLanguage,
   contextPrefix,
   selectedDocumentId,
+  targetLanguageCode,
   voiceInput = false,
   title = "Elabora il testo con l'assistente",
 }: {
@@ -30,6 +31,7 @@ export default function MedoraAiPanel({
   targetLanguage?: string;
   contextPrefix?: string;
   selectedDocumentId?: string;
+  targetLanguageCode?: string;
   voiceInput?: boolean;
   title?: string;
 }) {
@@ -44,6 +46,9 @@ export default function MedoraAiPanel({
   const [transcribing, setTranscribing] = useState(false);
   const [voiceAvailable, setVoiceAvailable] = useState(false);
   const [transcriptionNote, setTranscriptionNote] = useState("");
+  const [patientApprovalConfirmed, setPatientApprovalConfirmed] = useState(false);
+  const [savingVersion, setSavingVersion] = useState(false);
+  const [approvedVersionNote, setApprovedVersionNote] = useState("");
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
@@ -174,9 +179,55 @@ export default function MedoraAiPanel({
     }
   }
 
+  useEffect(() => {
+    setResult("");
+    setPatientApprovalConfirmed(false);
+    setApprovedVersionNote("");
+    setError("");
+  }, [task, selectedDocumentId, targetLanguageCode]);
+
+  async function approvePatientVersion() {
+    if (!organizationId || !selectedDocumentId || !targetLanguageCode || !sessionToken || !result.trim() || !patientApprovalConfirmed || savingVersion) return;
+    setSavingVersion(true);
+    setError("");
+    setApprovedVersionNote("");
+    try {
+      const response = await fetch("/api/medora/qr-shares/versions", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${sessionToken}`,
+        },
+        body: JSON.stringify({
+          organizationId,
+          documentId: selectedDocumentId,
+          language: targetLanguageCode,
+          content: result,
+          humanApproved: true,
+        }),
+        cache: "no-store",
+      });
+      const payload = await response.json().catch(() => null) as { versionNumber?: number; error?: string } | null;
+      if (!response.ok || !payload || typeof payload.versionNumber !== "number") {
+        if (response.status === 401) throw new Error("La sessione è scaduta. Accedi di nuovo.");
+        if (response.status === 403) throw new Error("Solo il titolare, l'amministratore o il professionista possono approvare il testo.");
+        if (response.status === 409) throw new Error("Il documento non è pronto: verifica antivirus ed estrazione OCR.");
+        throw new Error(payload?.error ?? "Non è stato possibile salvare la versione approvata.");
+      }
+      setApprovedVersionNote("Versione " + payload.versionNumber + " salvata in area privata. Ora è disponibile nel Portale Paziente per creare il QR monouso.");
+      setPatientApprovalConfirmed(false);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Approvazione non riuscita.");
+    } finally {
+      setSavingVersion(false);
+    }
+  }
+
   async function submit() {
     setError("");
     setResult("");
+    setPatientApprovalConfirmed(false);
+    setApprovedVersionNote("");
     if (!organizationId) {
       setError("Prima accedi e seleziona lo studio dall'Area personale.");
       return;
@@ -221,6 +272,8 @@ export default function MedoraAiPanel({
         throw new Error("Non è stato possibile elaborare il testo. Controlla il contenuto e riprova.");
       }
       setResult(payload.text);
+      setPatientApprovalConfirmed(false);
+      setApprovedVersionNote("");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Servizio temporaneamente non disponibile.");
     } finally {
@@ -273,8 +326,38 @@ export default function MedoraAiPanel({
       {result && (
         <div className="medora-ai-result" aria-live="polite">
           <div className="medora-ai-result-heading"><b>Risultato da verificare</b><span>Revisione umana obbligatoria</span></div>
-          <pre>{result}</pre>
+          {task === "patient_instruction_sheet" ? (
+            <textarea
+              className="medora-ai-textarea"
+              value={result}
+              onChange={(event) => {
+                setResult(event.target.value);
+                setPatientApprovalConfirmed(false);
+                setApprovedVersionNote("");
+              }}
+              rows={10}
+              maxLength={20_000}
+              aria-label="Testo per il paziente da verificare e approvare"
+            />
+          ) : <pre>{result}</pre>}
           <button type="button" className="back-link" onClick={() => navigator.clipboard.writeText(result).catch(() => setError("Non è stato possibile copiare il risultato."))}>Copia risultato</button>
+          {task === "patient_instruction_sheet" && (
+            selectedDocumentId && targetLanguageCode ? <div className="medora-ai-actions">
+              <label className="medora-ai-hint">
+                <input
+                  type="checkbox"
+                  checked={patientApprovalConfirmed}
+                  onChange={(event) => setPatientApprovalConfirmed(event.target.checked)}
+                  disabled={savingVersion}
+                />
+                Ho letto e verificato il testo, inclusi nomi, dosaggi, date e indicazioni. Approvo questa versione per il paziente.
+              </label>
+              <button type="button" className="account-live-primary" onClick={approvePatientVersion} disabled={!patientApprovalConfirmed || savingVersion || !sessionToken}>
+                {savingVersion ? "Salvataggio…" : "Approva e salva versione per QR"}
+              </button>
+            </div> : <p className="medora-ai-hint">Per salvare una versione da condividere con QR, seleziona prima un documento caricato e una lingua scelta dal professionista.</p>
+          )}
+          {approvedVersionNote && <p className="medora-ai-hint" role="status">{approvedVersionNote}</p>}
         </div>
       )}
     </section>
