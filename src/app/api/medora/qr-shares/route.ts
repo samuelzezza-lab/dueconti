@@ -4,6 +4,7 @@ import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { randomUUID } from "node:crypto";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { createQrToken, hashQrToken } from "@/server/medora/qr-token";
+import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,8 +12,8 @@ export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "no-store, max-age=0", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" };
 const languages = new Set(["it","en","fr","es","de","pt","ro","sq","ar","zh","ru","uk","pl","bn","hi","ur","pa","tr","nl","el","sr","hr","bg","hu","cs","sk","sv","ja","tl","fa"]);
 
-function fail(message: string, status: number) {
-  return NextResponse.json({ error: message }, { status, headers: noStore });
+function fail(message: string, status: number, extraHeaders: Record<string, string> = {}) {
+  return NextResponse.json({ error: message }, { status, headers: { ...noStore, ...extraHeaders } });
 }
 
 export async function GET(request: NextRequest) {
@@ -35,6 +36,9 @@ export async function GET(request: NextRequest) {
 
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false }, db: { schema: "medora" } });
     if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return fail("Sessione revocata o non più attiva.", 401);
+    if (!(await consumeMedoraRateLimit(admin, serviceKey, "professional_qr_create", userData.user.id, 3600, 10))) {
+      return fail("Hai raggiunto il limite di 10 codici QR per ora. Riprova più tardi.", 429, { "Retry-After": "60" });
+    }
     const { data: memberships, error: membershipError } = await admin.from("memberships")
       .select("organization_id,user_subject,role,status").eq("user_subject", userData.user.id);
     if (membershipError || !memberships) return fail("Impossibile verificare lo studio.", 503);
