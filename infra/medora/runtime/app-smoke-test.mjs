@@ -83,6 +83,30 @@ try {
     assert(body && typeof body.error === "string", "Practice API must reject unauthenticated requests");
   });
 
+  await checkJson("/api/medora/qr-shares", 401, (body) => {
+    assert(body && typeof body.error === "string", "QR creation API must reject unauthenticated requests");
+  }, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+
+  await checkJson("/api/medora/practice-cases", 401, (body) => {
+    assert(body && typeof body.error === "string", "Practice creation API must reject unauthenticated requests");
+  }, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+
+  await checkJson("/api/medora/voice/transcribe", 401, (body) => {
+    assert(body && typeof body.error === "string", "Voice API must reject unauthenticated requests");
+  }, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+
+  await checkJson("/api/medora/calendar/connections", 401, (body) => {
+    assert(body && typeof body.error === "string", "Calendar connections API must reject unauthenticated requests");
+  });
+
+  await checkJson("/api/medora/calendar/sync", 401, (body) => {
+    assert(body && typeof body.error === "string", "Calendar sync API must reject unauthenticated requests");
+  }, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+
+  await checkJson("/api/medora/documents", 503, (body) => {
+    assert(body && typeof body.error === "string", "Document upload must remain fail-closed until scanner, OCR and storage are configured");
+  }, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+
   process.stdout.write("Sanità360 production-build smoke checks passed.\n");
 } catch (error) {
   process.stderr.write("Sanità360 production-build smoke checks failed: " +
