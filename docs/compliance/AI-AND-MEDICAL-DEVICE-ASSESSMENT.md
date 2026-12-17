@@ -1,9 +1,9 @@
-# Medora — valutazione per funzione AI Act e MDR/IVDR
+# Sanità360 — valutazione per funzione AI Act e MDR/IVDR
 
 **Stato: valutazione preliminare; non è una classificazione legale definitiva.**
 
 ## 1. Destinazione d'uso proposta
-Medora è progettato come strumento di supporto documentale e organizzativo per professionisti sanitari. Non è progettato per diagnosticare, prevenire, monitorare, prevedere, prognosticare, trattare o alleviare una malattia, né per guidare decisioni cliniche individuali. La destinazione d'uso effettiva dipende da funzionalità, marketing, istruzioni, output, contesto e uso ragionevolmente prevedibile.
+Sanità360 è progettato come strumento di supporto documentale e organizzativo per professionisti sanitari. Non è progettato per diagnosticare, prevenire, monitorare, prevedere, prognosticare, trattare o alleviare una malattia, né per guidare decisioni cliniche individuali. La destinazione d'uso effettiva dipende da funzionalità, marketing, istruzioni, output, contesto e uso ragionevolmente prevedibile.
 
 Qualsiasi funzione che analizzi dati del paziente per produrre informazioni utilizzate in decisioni diagnostiche o terapeutiche richiede nuova valutazione MDR/IVDR, incluso Rule 11 MDR e guidance MDCG 2019-11 rev.1. Non è sufficiente aggiungere un disclaimer per evitare la disciplina.
 
@@ -18,7 +18,7 @@ Qualsiasi funzione che analizzi dati del paziente per produrre informazioni util
 
 ## 3. AI Act
 Per ogni modello e funzione documentare:
-- ruolo di Medora: provider, deployer o entrambi, in base al servizio effettivo;
+- ruolo di Sanità360: provider, deployer o entrambi, in base al servizio effettivo;
 - modello GPAI usato e obblighi del provider;
 - classificazione del sistema, incluso eventuale high-risk in relazione a MDR/legislazione armonizzata;
 - trasparenza verso gli utenti e istruzioni;
