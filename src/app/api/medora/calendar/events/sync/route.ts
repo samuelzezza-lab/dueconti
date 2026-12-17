@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { decryptCalendarSecret, encryptCalendarSecret } from "@/server/medora/calendar-crypto";
-import { calendarEventTransactionId, refreshCalendarAccessToken, type CalendarProvider } from "@/server/medora/calendar-provider";
+import { calendarEventTransactionId, readCalendarProviderJson, refreshCalendarAccessToken, type CalendarProvider } from "@/server/medora/calendar-provider";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 
 export const runtime = "nodejs";
@@ -74,7 +74,7 @@ async function upsertExternalEvent(provider: CalendarProvider, calendarId: strin
       ...googleBody,
     });
     if (created.ok) {
-      const data = await created.json() as { id?: string };
+      const data = await readCalendarProviderJson(created, 32 * 1024) as { id?: string };
       if (!data.id) throw new Error("Google Calendar non ha restituito l'identificativo dell'evento.");
       return data.id;
     }
