@@ -68,20 +68,20 @@ BEGIN
   END IF;
 
   IF NOT EXISTS (
-    SELECT 1 FROM medora.memberships
-    WHERE organization_id = v_invite.organization_id
-      AND user_subject = v_invite.created_by
-      AND status = 'active'
-      AND role IN ('owner','admin')
-      AND (v_invite.role <> 'admin' OR role = 'owner')
+    SELECT 1 FROM medora.memberships AS inviter_membership
+    WHERE inviter_membership.organization_id = v_invite.organization_id
+      AND inviter_membership.user_subject = v_invite.created_by
+      AND inviter_membership.status = 'active'
+      AND inviter_membership.role IN ('owner','admin')
+      AND (v_invite.role <> 'admin' OR inviter_membership.role = 'owner')
   ) THEN
     RAISE EXCEPTION 'L'invito non è più autorizzato dal gestore dello studio.' USING ERRCODE = '42501';
   END IF;
 
   IF EXISTS (
-    SELECT 1 FROM medora.memberships
-    WHERE organization_id = v_invite.organization_id
-      AND user_subject = v_subject
+    SELECT 1 FROM medora.memberships AS existing_membership
+    WHERE existing_membership.organization_id = v_invite.organization_id
+      AND existing_membership.user_subject = v_subject
   ) THEN
     RAISE EXCEPTION 'Esiste già una membership per questo account in questo studio.' USING ERRCODE = '23505';
   END IF;
