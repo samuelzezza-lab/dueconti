@@ -130,6 +130,15 @@ export async function POST(request: NextRequest) {
     const context = await resolveMedoraRequestContext({ subject: userData.user.id }, input.organizationId, "qr:create", { listForSubject: async () => records });
     if (!context.ok) return fail("Non hai i permessi per condividere documenti in questo studio.", 403);
 
+    const { data: notice, error: noticeError } = await admin.from("organization_patient_notices")
+      .select("version")
+      .eq("organization_id", context.principal.organizationId)
+      .maybeSingle();
+    if (noticeError) return fail("Impossibile verificare l'informativa dello studio.", 503);
+    if (!notice || !/^[a-f0-9]{64}$/.test(notice.version)) {
+      return fail("Prima di creare un QR, il proprietario o amministratore deve configurare l'informativa dello studio.", 409);
+    }
+
     const { data: document, error: documentError } = await admin.from("documents")
       .select("id,scan_status").eq("organization_id", context.principal.organizationId).eq("id", input.documentId).maybeSingle();
     if (documentError) return fail("Impossibile verificare il documento.", 503);
