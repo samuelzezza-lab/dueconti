@@ -61,6 +61,13 @@ jobs:
         run: bash -n infra/medora/backup/create-encrypted-backup.sh
       - name: Check encrypted restore shell script syntax
         run: bash -n infra/medora/backup/restore-encrypted-backup.sh
+      - name: Verify backup uses documented CLI flags and explicit safety guards
+        run: |
+          grep -F 'supabase db dump --db-url "$SUPABASE_DB_URL"' infra/medora/backup/create-encrypted-backup.sh
+          ! grep -F 'supabase db dump --remote' infra/medora/backup/create-encrypted-backup.sh
+          grep -F 'BACKUP_QUIESCED" != "YES"' infra/medora/backup/create-encrypted-backup.sh
+          grep -F 'RESTORE_CONFIRM" != "RESTORE_TO_${target_url}"' infra/medora/backup/restore-encrypted-backup.sh
+          grep -F 'tar --no-same-owner --no-same-permissions' infra/medora/backup/restore-encrypted-backup.sh
       - name: Verify backup scripts fail closed when required configuration is missing
         run: |
           set -euo pipefail
