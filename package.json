@@ -8,10 +8,11 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "cf:build": "opennextjs-cloudflare build",
-    "preview": "opennextjs-cloudflare build && wrangler dev",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
-    "cf:upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload"
+    "cf:build": "npx @opennextjs/cloudflare build",
+    "preview": "npx @opennextjs/cloudflare build && npx @opennextjs/cloudflare preview",
+    "deploy": "npx @opennextjs/cloudflare build && npx @opennextjs/cloudflare deploy",
+    "cf:upload": "npx @opennextjs/cloudflare build && npx @opennextjs/cloudflare upload",
+    "preview:dev": "npx @opennextjs/cloudflare build && npx wrangler dev"
   },
   "dependencies": {
     "next": "16.5.1",
