@@ -24,6 +24,16 @@ INSERT INTO medora.calendar_connections(
    'calendar-professional-b', 'calendar-professional-b', 'microsoft',
    'b@example.invalid', 'calendar', 'encrypted-test-value', 'connected');
 
+INSERT INTO medora.calendar_busy_slots(
+  id, connection_id, organization_id, professional_subject,
+  external_event_hash, starts_at, ends_at
+) VALUES (
+  '88888888-8888-4888-8888-888888888884',
+  '88888888-8888-4888-8888-888888888882',
+  '88888888-8888-4888-8888-888888888881',
+  'calendar-professional-a', repeat('a',64), now() + interval '1 day', now() + interval '1 day 1 hour'
+);
+
 DO $calendar_disconnect_tests$
 DECLARE
   changed boolean;
@@ -67,6 +77,10 @@ BEGIN
   SELECT count(*) INTO remaining FROM medora.calendar_connections
   WHERE id = '88888888-8888-4888-8888-888888888882';
   IF remaining <> 0 THEN RAISE EXCEPTION 'Disconnected calendar row remains'; END IF;
+
+  SELECT count(*) INTO remaining FROM medora.calendar_busy_slots
+  WHERE connection_id = '88888888-8888-4888-8888-888888888882';
+  IF remaining <> 0 THEN RAISE EXCEPTION 'Busy slots were not removed with disconnected calendar'; END IF;
 
   SELECT count(*) INTO audit_count FROM medora.audit_events
   WHERE organization_id = '88888888-8888-4888-8888-888888888881'
