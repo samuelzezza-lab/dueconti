@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { authorizeMedora, type MedoraPrincipal } from "./authorization";
 import { decideMedoraAiTask, type MedoraAiTask } from "./ai-policy";
+import { formatOfficialPracticeSources } from "./official-practice-sources";
 
 const taskRequestSchema = z.object({
   task: z.enum([
@@ -151,6 +152,7 @@ export function buildTaskPrompt(task: MedoraAiTask, content: string, targetLangu
   return [
     ...common,
     instructions[task],
+    formatOfficialPracticeSources(task),
     "Restituisci soltanto il testo richiesto, senza affermare che sia stato verificato da un medico.",
     "CONTENUTO DA ELABORARE:",
     content,
