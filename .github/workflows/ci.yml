@@ -19,6 +19,18 @@ jobs:
         run: node --check infra/medora/scanner/server.mjs
       - name: Build isolated ClamAV scanner container
         run: docker build --pull -t sanita360-clamav:ci infra/medora/scanner
+  sanita360-voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Check private transcription service syntax
+        run: python -m py_compile infra/medora/voice/server.py
+      - name: Build isolated CPU voice transcription container
+        run: docker build --pull -t sanita360-voice:ci infra/medora/voice
+
   verify:
     runs-on: ubuntu-latest
     steps:
