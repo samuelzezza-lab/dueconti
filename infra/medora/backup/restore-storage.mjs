@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
+import { validateStorageRestoreManifest } from "./restore-manifest.mjs";
 
 const baseUrl = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -31,56 +32,12 @@ if (!manifest || !/^[a-z0-9]{20}$/.test(manifest.projectRef ?? "") ||
   throw new Error("Invalid manifest or restore target matches the source project");
 }
 
-// Validate the complete manifest and every local object before making any
-// change to the destination project. A late malformed entry must not leave a
-// partially-created set of buckets or partially-restored patient files.
-const bucketNames = new Set();
-for (const bucket of manifest.buckets) {
-  if (!bucket || typeof bucket.name !== "string" ||
-      !/^[a-z0-9](?:[a-z0-9._-]{0,98}[a-z0-9])?$/.test(bucket.name) ||
-      typeof bucket.public !== "boolean" ||
-      !(bucket.fileSizeLimit === null || bucket.fileSizeLimit === undefined ||
-        (Number.isSafeInteger(bucket.fileSizeLimit) && bucket.fileSizeLimit > 0)) ||
-      !(bucket.allowedMimeTypes === null || bucket.allowedMimeTypes === undefined ||
-        (Array.isArray(bucket.allowedMimeTypes) &&
-          bucket.allowedMimeTypes.every((item) => typeof item === "string" && item.length <= 255 && !/[\r\n]/.test(item))))) {
-    throw new Error("Invalid Storage bucket metadata in backup manifest");
-  }
-  if (bucketNames.has(bucket.name)) throw new Error("Duplicate Storage bucket name in backup manifest");
-  bucketNames.add(bucket.name);
-}
-
-let preflightBytes = 0;
-const preflightObjects = new Set();
-for (const object of manifest.objects) {
-  if (!object || typeof object.bucket !== "string" || !bucketNames.has(object.bucket) ||
-      typeof object.key !== "string" || object.key.length > 1024 ||
-      !object.key.split("/").every((part) => part && part !== "." && part !== ".." &&
-        !part.includes("\\") && !part.includes("\0")) ||
-      !Number.isSafeInteger(object.sizeBytes) || object.sizeBytes < 0 ||
-      object.sizeBytes > maxObjectBytes ||
-      typeof object.contentType !== "string" || object.contentType.length > 255 ||
-      /[\r\n]/.test(object.contentType) ||
-      !/^[a-f0-9]{64}$/.test(object.sha256)) {
-    throw new Error("Invalid Storage object entry in backup manifest");
-  }
-  const objectId = object.bucket + "/" + object.key;
-  if (preflightObjects.has(objectId)) throw new Error("Duplicate Storage object in backup manifest");
-  preflightObjects.add(objectId);
-  preflightBytes += object.sizeBytes;
-  if (preflightBytes > maxTotalBytes) throw new Error("Storage restore exceeds 5 GB total limit");
-
-  const localPath = resolve(storageBackupDir, object.bucket, ...object.key.split("/"));
-  if (!localPath.startsWith(storageBackupDir + sep)) throw new Error("Storage object path escaped backup directory");
-  const localBytes = await readFile(localPath);
-  if (localBytes.byteLength !== object.sizeBytes ||
-      createHash("sha256").update(localBytes).digest("hex") !== object.sha256) {
-    throw new Error("Storage backup checksum mismatch during restore preflight");
-  }
-}
-if (preflightBytes !== manifest.totalBytes) {
-  throw new Error("Storage object byte total does not match the backup manifest");
-}
+// Verify all local objects before making any change to the destination project.
+const manifestBucketNames = await validateStorageRestoreManifest(manifest, storageBackupDir, {
+  maxObjects,
+  maxObjectBytes,
+  maxTotalBytes,
+});
 
 async function request(url, init = {}) {
   const response = await fetch(url, {
@@ -100,10 +57,6 @@ const existingResponse = await request(new URL("/storage/v1/bucket", origin));
 if (!existingResponse.ok) throw new Error("Unable to inspect destination Storage buckets");
 const existingBuckets = await existingResponse.json();
 if (!Array.isArray(existingBuckets)) throw new Error("Invalid destination bucket listing");
-const manifestBucketNames = new Set(manifest.buckets.map((bucket) => bucket?.name).filter((name) => typeof name === "string"));
-if (manifestBucketNames.size !== manifest.buckets.length) {
-  throw new Error("Backup manifest contains duplicate or invalid bucket names");
-}
 const bucketMap = new Map(existingBuckets.map((bucket) => [bucket.name, bucket]));
 for (const existingBucket of existingBuckets) {
   if (!manifestBucketNames.has(existingBucket.name)) {
@@ -125,12 +78,7 @@ for (const existingBucket of existingBuckets) {
   }
 }
 
-const expectedBucketNames = new Set(
-  manifest.buckets.map((bucket) => bucket?.name).filter((name) => typeof name === "string"),
-);
-if (expectedBucketNames.size !== manifest.buckets.length) {
-  throw new Error("Duplicate or invalid bucket names in backup manifest");
-}
+const expectedBucketNames = manifestBucketNames;
 
 for (const bucket of manifest.buckets) {
   if (!bucket || typeof bucket.name !== "string" || typeof bucket.public !== "boolean") {
