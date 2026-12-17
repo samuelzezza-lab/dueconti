@@ -8,6 +8,8 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MAX_BODY_BYTES = 64 * 1024;
+const MAX_EXTRACTED_TEXT_BYTES = 512 * 1024;
+const DOCUMENT_BUCKET = "sanita360-private-documents";
 const noStore = {
   "Cache-Control": "no-store, max-age=0",
   "Referrer-Policy": "no-referrer",
@@ -115,7 +117,61 @@ export async function POST(request: NextRequest) {
     );
     if (!context.ok) return jsonError("Non hai i permessi per questo studio.", 403);
 
-    const result = await runMedoraAiTask(context.principal, body, {
+    let aiBody: Record<string, unknown> = input;
+    if (input.documentId !== undefined) {
+      if (typeof input.documentId !== "string" ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.documentId)) {
+        return jsonError("Documento non valido.", 400);
+      }
+      const { data: document, error: documentError } = await admin
+        .from("documents")
+        .select("id,organization_id,scan_status,extraction_status,extracted_text_key,extracted_page_count,extraction_method")
+        .eq("id", input.documentId)
+        .eq("organization_id", context.principal.organizationId)
+        .maybeSingle();
+      if (documentError) return jsonError("Impossibile verificare il documento.", 503);
+      if (!document || document.scan_status !== "clean" || document.extraction_status !== "completed" ||
+          typeof document.extracted_text_key !== "string") {
+        return jsonError("Documento non disponibile per l'elaborazione.", 404);
+      }
+      const expectedPrefix = `${context.principal.organizationId}/${document.id}/`;
+      if (!document.extracted_text_key.startsWith(expectedPrefix) || !document.extracted_text_key.endsWith(".txt")) {
+        return jsonError("Riferimento al testo non valido.", 409);
+      }
+      const { data: extractedFile, error: extractedError } = await admin.storage
+        .from(DOCUMENT_BUCKET)
+        .download(document.extracted_text_key);
+      if (extractedError || !extractedFile) return jsonError("Testo estratto non disponibile.", 503);
+      if (extractedFile.size < 1 || extractedFile.size > MAX_EXTRACTED_TEXT_BYTES) {
+        return jsonError("Il documento supera il limite di elaborazione.", 413);
+      }
+      const extractedText = await extractedFile.text();
+      if (!extractedText.trim() || extractedText.length > 360_000) {
+        return jsonError("Il testo estratto non è valido o supera il limite AI.", 413);
+      }
+      const additionalContext = typeof input.content === "string" ? input.content.trim() : "";
+      if (additionalContext.length > 30_000) return jsonError("Il testo aggiuntivo supera 30.000 caratteri.", 413);
+      const combinedContent = [extractedText, additionalContext].filter(Boolean).join("\\n\\n");
+      if (combinedContent.length > 360_000) return jsonError("Il contenuto supera il limite di elaborazione.", 413);
+
+      const { error: auditError } = await admin.from("audit_events").insert({
+        organization_id: context.principal.organizationId,
+        actor_subject: userData.user.id,
+        action: "document_ai_processing",
+        resource_type: "document",
+        resource_id: document.id,
+        metadata: {
+          task: input.task,
+          extraction_method: document.extraction_method,
+          page_count: document.extracted_page_count,
+          text_characters: extractedText.length,
+        },
+      });
+      if (auditError) return jsonError("Registro di sicurezza non disponibile. Il documento non è stato elaborato.", 503);
+      aiBody = { ...input, content: combinedContent };
+    }
+
+    const result = await runMedoraAiTask(context.principal, aiBody, {
       NODE_ENV: process.env.NODE_ENV,
       MEDORA_AI_MODE: process.env.MEDORA_AI_MODE,
       MEDORA_AI_BASE_URL: process.env.MEDORA_AI_BASE_URL,
