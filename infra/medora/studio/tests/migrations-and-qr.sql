@@ -248,14 +248,6 @@ BEGIN
     RAISE EXCEPTION 'Approved patient message RPC did not create the first immutable version';
   END IF;
 
-  SELECT count(*) INTO audit_count
-  FROM medora.audit_events
-  WHERE action = 'patient_message_version_approved'
-    AND resource_id = created_id;
-  IF audit_count <> 1 THEN
-    RAISE EXCEPTION 'Patient message approval must create exactly one audit event';
-  END IF;
-
   BEGIN
     PERFORM * FROM medora.create_patient_message_version(
       '22222222-2222-4222-8222-222222222222',
@@ -273,6 +265,27 @@ END
 $approved_patient_version_rpc$;
 
 RESET ROLE;
+DO $approved_patient_version_audit$
+DECLARE
+  approved_id uuid;
+  audit_count integer;
+BEGIN
+  SELECT version.id INTO approved_id
+  FROM medora.patient_message_versions AS version
+  WHERE version.organization_id = '11111111-1111-4111-8111-111111111111'
+    AND version.document_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+    AND version.language = 'it'
+    AND version.content_sha256 = repeat('a', 64);
+  SELECT count(*) INTO audit_count
+  FROM medora.audit_events
+  WHERE action = 'patient_message_version_approved'
+    AND resource_id = approved_id;
+  IF approved_id IS NULL OR audit_count <> 1 THEN
+    RAISE EXCEPTION 'Patient message approval must create exactly one audit event';
+  END IF;
+END
+$approved_patient_version_audit$;
+
 ROLLBACK;
 
 
