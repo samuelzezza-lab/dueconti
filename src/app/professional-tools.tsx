@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import MedoraAiPanel, { type MedoraAiTask } from "./medora-ai-panel";
 import { medoraSupabase } from "@/lib/medora-client";
 
-type Profession = "doctor" | "physio";
+type Profession = "doctor" | "physio" | "nurse";
 type DocumentTask =
   | "voice_report_from_transcript"
   | "patient_history_summary"
@@ -44,26 +44,31 @@ const languageCodes: Record<string, string> = {
   Giapponese: "ja", Filippino: "tl", Persiano: "fa",
 };
 
-const practiceChecklists: Record<PracticeTask, { doctor: string[]; physio: string[] }> = {
+const practiceChecklists: Record<PracticeTask, { doctor: string[]; physio: string[]; nurse: string[] }> = {
   practice_reimbursement_check: {
     doctor: ["Fondo o assicurazione e piano sanitario identificati", "Prescrizione o certificazione richiesta presente", "Prestazione e date corrispondono alla richiesta", "Fattura o documento di spesa leggibile", "Firme e allegati richiesti dal fondo verificati"],
     physio: ["Fondo e specifica garanzia identificati", "Certificazione medica della patologia presente, se richiesta", "Prescrizione dettagliata con numero di sedute presente, se richiesta", "Documento di spesa con trattamento, numero sedute e costo unitario", "Per infortunio: certificazione e tempistiche da verificare sulla specifica garanzia aggiornata", "Termine di presentazione della richiesta verificato sulla guida aggiornata del fondo", "Titolo professionale del prestatore documentato, se richiesto"],
+    nurse: ["Fondo o assicurazione e piano sanitario identificati", "Prestazione infermieristica e date corrispondenti alla garanzia", "Prescrizione o indicazione richiesta dalla specifica garanzia presente", "Fattura o attestazione della prestazione leggibile", "Documenti e firme richiesti dalla guida aggiornata verificati"],
   },
   practice_record_audit: {
     doctor: ["Consenso e informativa applicabili presenti", "Firme richieste presenti", "Date e cronologia coerenti", "Referti e allegati richiamati presenti", "Modifiche e integrazioni tracciate secondo procedura"],
     physio: ["Consenso e informativa applicabili presenti", "Valutazione iniziale e obiettivi documentati", "Diario di ogni seduta aggiornato", "Date, durata e sequenza delle sedute coerenti", "Valutazione finale o relazione conclusiva presente, se prevista", "Firme e allegati applicabili verificati"],
+    nurse: ["Consenso e informativa applicabili presenti", "Piano assistenziale o indicazioni documentate", "Diario/registrazione delle attività aggiornato", "Date, orari e attività coerenti", "Firme, consegne e allegati applicabili verificati"],
   },
   practice_prescription_check: {
     doctor: ["Identificazione del prescrittore e firma presenti", "Quesito diagnostico presente", "Prestazione e quantità indicate", "Date e dati obbligatori coerenti", "Eventuale nota AIFA individuata e verificata su fonte aggiornata"],
     physio: ["Prescrizione leggibile e identificabile", "Quesito diagnostico o patologia indicati", "Trattamento e numero di sedute indicati, se richiesti", "Prescrittore e firma presenti", "Eventuali note o limitazioni verificate manualmente su fonte ufficiale"],
+    nurse: ["Prescrizione o piano assistenziale presente e leggibile, se richiesto", "Prescrittore e firma identificabili", "Prestazione e quantità indicate", "Date e dati formali coerenti", "Dubbi su appropriatezza o indicazioni cliniche rimessi al prescrittore"],
   },
   practice_fse_readiness: {
     doctor: ["Tipologia di documento e soggetto responsabile dell'invio identificati", "Dati obbligatori e anagrafici verificati", "Formato conforme alle specifiche applicabili", "Firma digitale o altra firma richiesta verificata", "Regole di oscuramento applicabili verificate", "Scadenza e canale regionale verificati"],
     physio: ["Verificato se il professionista e il documento rientrano tra i soggetti obbligati", "Tipologia di documento e dati richiesti identificati", "Formato e firma richiesti dalla Regione verificati", "Dati anagrafici e data prestazione verificati", "Canale di trasmissione e scadenza applicabili verificati"],
+    nurse: ["Verificato se il professionista e il documento rientrano tra i soggetti obbligati", "Tipologia di documento e dati richiesti identificati", "Formato e firma richiesti dalla Regione verificati", "Dati anagrafici e data prestazione verificati", "Canale di trasmissione e scadenza applicabili verificati"],
   },
   practice_studio_status: {
     doctor: ["Posizione ECM individuale e triennio verificati su Co.Ge.A.P.S.", "Soglia ECM applicabile alla polizza verificata", "Polizza, massimali e data di scadenza controllati", "Prossime scadenze professionali e amministrative annotate"],
     physio: ["Posizione ECM individuale e triennio verificati su Co.Ge.A.P.S.", "Soglia ECM applicabile alla polizza verificata", "Polizza, massimali e data di scadenza controllati", "Prossime scadenze professionali e amministrative annotate"],
+    nurse: ["Posizione ECM individuale e triennio verificati su Co.Ge.A.P.S.", "Soglia ECM applicabile alla polizza verificata", "Polizza, massimali e data di scadenza controllati", "Prossime scadenze professionali e amministrative annotate"],
   },
 };
 
@@ -298,6 +303,9 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
               </button>
               <button type="button" className={profession === "physio" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "physio"} onClick={() => { setProfession("physio"); setChecked({}); }}>
                 <span className="pro-choice-icon">F</span><span><b>Studio di fisioterapia</b><small>Fisioterapista e riabilitazione</small></span><span className="pro-choice-check">{profession === "physio" ? "✓" : ""}</span>
+              </button>
+              <button type="button" className={profession === "nurse" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "nurse"} onClick={() => { setProfession("nurse"); setChecked({}); }}>
+                <span className="pro-choice-icon">N</span><span><b>Studio infermieristico</b><small>Infermiere e assistenza territoriale</small></span><span className="pro-choice-check">{profession === "nurse" ? "✓" : ""}</span>
               </button>
             </div>
           </div>
