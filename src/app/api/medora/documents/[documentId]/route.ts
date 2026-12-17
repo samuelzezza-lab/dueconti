@@ -105,12 +105,24 @@ export async function DELETE(
     });
     if (startAuditError) return jsonError("Registro di sicurezza non disponibile. Il documento non è stato eliminato.", 503);
 
-    // Revoke both unused QR codes and already claimed patient sessions first.
-    const { error: revokeError } = await admin.from("qr_shares")
-      .update({ revoked_at: now, patient_session_revoked_at: now })
+    // Revoke unused QR codes and claimed patient sessions separately.
+    // The database trigger correctly forbids setting session revocation on an
+    // unclaimed QR, so never update that column for rows without consumed_at.
+    const { error: unusedQrRevokeError } = await admin.from("qr_shares")
+      .update({ revoked_at: now })
       .eq("organization_id", context.principal.organizationId)
-      .eq("document_id", documentId);
-    if (revokeError) return jsonError("Non è stato possibile revocare tutte le condivisioni QR. I file sono rimasti intatti.", 503);
+      .eq("document_id", documentId)
+      .is("consumed_at", null)
+      .is("revoked_at", null);
+    if (unusedQrRevokeError) return jsonError("Non è stato possibile revocare tutte le condivisioni QR. I file sono rimasti intatti.", 503);
+
+    const { error: patientSessionRevokeError } = await admin.from("qr_shares")
+      .update({ patient_session_revoked_at: now })
+      .eq("organization_id", context.principal.organizationId)
+      .eq("document_id", documentId)
+      .not("consumed_at", "is", null)
+      .is("patient_session_revoked_at", null);
+    if (patientSessionRevokeError) return jsonError("Non è stato possibile interrompere tutte le sessioni paziente. I file sono rimasti intatti.", 503);
 
     // Remove private objects before deleting metadata so a failed Storage
     // operation can be retried with all object keys still available.
