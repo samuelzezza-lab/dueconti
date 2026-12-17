@@ -24,7 +24,7 @@ export async function validateStorageRestoreManifest(
           (Number.isSafeInteger(bucket.fileSizeLimit) && bucket.fileSizeLimit > 0)) ||
         !(bucket.allowedMimeTypes === null || bucket.allowedMimeTypes === undefined ||
           (Array.isArray(bucket.allowedMimeTypes) &&
-            bucket.allowedMimeTypes.every((item) => typeof item === "string" && item.length <= 255 && !/[\\r\\n]/.test(item)))) ||
+            bucket.allowedMimeTypes.every((item) => typeof item === "string" && item.length <= 255 && !/[\r\n]/.test(item))) ||
         bucketNames.has(bucket.name)) {
       throw new Error("Invalid or duplicate Storage bucket metadata in backup manifest");
     }
@@ -37,11 +37,11 @@ export async function validateStorageRestoreManifest(
     if (!object || typeof object.bucket !== "string" || !bucketNames.has(object.bucket) ||
         typeof object.key !== "string" || object.key.length > 1024 ||
         !object.key.split("/").every((part) => part && part !== "." && part !== ".." &&
-          !part.includes("\\\\") && !part.includes("\\0")) ||
+          !part.includes("\\") && !part.includes("\0")) ||
         !Number.isSafeInteger(object.sizeBytes) || object.sizeBytes < 0 ||
         object.sizeBytes > maxObjectBytes ||
         typeof object.contentType !== "string" || object.contentType.length > 255 ||
-        /[\\r\\n]/.test(object.contentType) ||
+        /[\r\n]/.test(object.contentType) ||
         !/^[a-f0-9]{64}$/.test(object.sha256)) {
       throw new Error("Invalid Storage object entry in backup manifest");
     }
