@@ -19,7 +19,7 @@ Aggiornato: 17 dicembre 2026.
 | ASL/ospedali | Documentazione di readiness e controlli tecnici in repository | Nessuna qualifica ACN, certificazione, gara, approvazione ASL o autorizzazione all'uso clinico dichiarata |
 | Pubblicazione | Build Next.js/OpenNext verificata nella CI sui commit che hanno superato i job | La pubblicazione Cloudflare del commit corrente va confermata con build Ready e smoke test live; non basta il push GitHub |
 
-- `medora.create_team_invitation(...)`: crea l'invito, applica i limiti e scrive l'evento audit nella stessa transazione; eseguibile solo da `service_role` lato server.\n\n## Funzioni database aggiunte
+- `medora.create_team_invitation(...)`: crea l'invito, applica i limiti e scrive l'evento audit nella stessa transazione; eseguibile solo da `service_role` lato server.\n- `medora.disconnect_calendar_connection(...)`: scollega il calendario, elimina le fasce occupate collegate e registra l'evento audit nella stessa transazione; professionisti limitati al proprio calendario.\n\n## Funzioni database aggiunte
 
 - medora.current_user_subject(): helper SQL STABLE per leggere il soggetto autenticato dal contesto applicativo; le policy INSERT lo richiamano tramite SELECT per evitare rivalutazioni per riga.\n- medora.list_my_studios(): restituisce soltanto gli studi con membership attiva dell'utente autenticato.
 - medora.bootstrap_my_studio(text): crea in modo atomico il primo studio e assegna il ruolo owner; non crea un secondo studio se l'account ha già inviti o membership.
