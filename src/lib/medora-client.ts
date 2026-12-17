@@ -19,7 +19,7 @@ if (typeof window !== "undefined") {
       window.sessionStorage.setItem(key, value);
     });
   } catch {
-    // The account screen can still recover the token from the fragment if storage is unavailable.
+    // Component-level fragment parsing remains a best-effort fallback if storage is unavailable.
   }
 }
 
