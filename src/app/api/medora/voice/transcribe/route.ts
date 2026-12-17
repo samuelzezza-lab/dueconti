@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 const MAX_AUDIO_BYTES = 25 * 1024 * 1024;
 const MAX_REQUEST_BYTES = MAX_AUDIO_BYTES;
+const ALLOWED_AUDIO_TYPES = new Set(["audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg", "audio/wav", "audio/x-wav", "audio/aac", "audio/flac"]);
 const noStore = {
   "Cache-Control": "no-store, max-age=0",
   "Referrer-Policy": "no-referrer",
@@ -54,6 +55,7 @@ export async function POST(request: NextRequest) {
   const mediaType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
   const organizationId = request.headers.get("x-organization-id") ?? "";
   if (!organizationId || organizationId.length > 128) return jsonError("Seleziona lo studio.", 400);
+  if (!ALLOWED_AUDIO_TYPES.has(mediaType)) return jsonError("Formato audio non supportato.", 415);
 
   const contentLength = Number(request.headers.get("content-length") ?? "0");
   if (contentLength > MAX_REQUEST_BYTES) return jsonError("L'audio supera il limite di 25 MB.", 413);
