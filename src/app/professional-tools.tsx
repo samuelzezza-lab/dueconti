@@ -35,6 +35,14 @@ const practiceTasks: { id: PracticeTask; title: string; description: string; inp
 ];
 
 const languages = ["Italiano","Inglese","Francese","Spagnolo","Tedesco","Portoghese","Rumeno","Albanese","Arabo","Cinese (semplificato)","Russo","Ucraino","Polacco","Bengalese","Hindi","Urdu","Punjabi","Turco","Olandese","Greco","Serbo","Croato","Bulgaro","Ungherese","Ceco","Slovacco","Svedese","Giapponese","Filippino","Persiano"];
+const languageCodes: Record<string, string> = {
+  Italiano: "it", Inglese: "en", Francese: "fr", Spagnolo: "es", Tedesco: "de",
+  Portoghese: "pt", Rumeno: "ro", Albanese: "sq", Arabo: "ar", "Cinese (semplificato)": "zh",
+  Russo: "ru", Ucraino: "uk", Polacco: "pl", Bengalese: "bn", Hindi: "hi", Urdu: "ur",
+  Punjabi: "pa", Turco: "tr", Olandese: "nl", Greco: "el", Serbo: "sr", Croato: "hr",
+  Bulgaro: "bg", Ungherese: "hu", Ceco: "cs", Slovacco: "sk", Svedese: "sv",
+  Giapponese: "ja", Filippino: "tl", Persiano: "fa",
+};
 
 const practiceChecklists: Record<PracticeTask, { doctor: string[]; physio: string[] }> = {
   practice_reimbursement_check: {
@@ -338,6 +346,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           organizationId={organizationId}
           task={selectedAiTask}
           targetLanguage={isDocuments && documentTask === "patient_instruction_sheet" ? patientLanguage : undefined}
+          targetLanguageCode={isDocuments && documentTask === "patient_instruction_sheet" ? languageCodes[patientLanguage] : undefined}
           contextPrefix={contextPrefix + (isDocuments && documentTask === "colleague_letter_draft" ? " Destinatario della lettera: " + colleagueRole + "." : "")}
           selectedDocumentId={selectedDocumentId || undefined}
           voiceInput={isDocuments && documentTask === "voice_report_from_transcript"}
