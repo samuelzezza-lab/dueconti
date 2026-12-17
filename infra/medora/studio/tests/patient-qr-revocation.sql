@@ -7,7 +7,8 @@ VALUES ('55555555-5555-4555-8555-555555555555', 'Studio QR Revoca');
 INSERT INTO medora.memberships(organization_id, user_subject, role, status)
 VALUES
   ('55555555-5555-4555-8555-555555555555', 'qr-owner', 'owner', 'active'),
-  ('55555555-5555-4555-8555-555555555555', 'qr-assistant', 'assistant', 'active');
+  ('55555555-5555-4555-8555-555555555555', 'qr-assistant', 'assistant', 'active'),
+  ('55555555-5555-4555-8555-555555555555', 'qr-professional', 'professional', 'active');
 
 INSERT INTO medora.documents(
   id, organization_id, uploaded_by, object_key, detected_media_type,
@@ -47,7 +48,12 @@ INSERT INTO medora.qr_shares(
    '55555555-5555-4555-8555-555555555555',
    '55555555-5555-4555-8555-555555555551',
    '55555555-5555-4555-8555-555555555552',
-   'qr-owner', repeat('d',64), now() + interval '10 minutes', 1, 0);
+   'qr-owner', repeat('d',64), now() + interval '10 minutes', 1, 0),
+  ('55555555-5555-4555-8555-555555555555',
+   '55555555-5555-4555-8555-555555555555',
+   '55555555-5555-4555-8555-555555555551',
+   '55555555-5555-4555-8555-555555555552',
+   'qr-professional', repeat('1',64), now() + interval '10 minutes', 1, 0);
 
 UPDATE medora.qr_shares
 SET consumed_at = now(),
@@ -102,10 +108,31 @@ BEGIN
     RAISE EXCEPTION 'Claimed patient session was not revoked';
   END IF;
 
+  BEGIN
+    PERFORM * FROM medora.revoke_patient_qr_share(
+      '55555555-5555-4555-8555-555555555555',
+      '55555555-5555-4555-8555-555555555553',
+      'qr-professional'
+    );
+    RAISE EXCEPTION 'A professional revoked a QR created by another professional';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  SELECT revoked INTO changed
+  FROM medora.revoke_patient_qr_share(
+    '55555555-5555-4555-8555-555555555555',
+    '55555555-5555-4555-8555-555555555555',
+    'qr-professional'
+  );
+  IF changed IS DISTINCT FROM true THEN
+    RAISE EXCEPTION 'A professional could not revoke their own QR';
+  END IF;
+
   SELECT count(*) INTO audit_count FROM medora.audit_events
   WHERE organization_id = '55555555-5555-4555-8555-555555555555'
     AND action = 'patient_qr_revoked';
-  IF audit_count <> 2 THEN
+  IF audit_count <> 3 THEN
     RAISE EXCEPTION 'Each successful QR revocation must have one audit event';
   END IF;
 
