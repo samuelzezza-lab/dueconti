@@ -6,9 +6,9 @@ import { exchangeCalendarCode, getCalendarAccountLabel, hashCalendarState, type 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function returnToApp(status: "connected" | "error") {
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? "https://prezzospesa.it";
-  const url = new URL("/", base);
+function returnToApp(request: NextRequest, status: "connected" | "error") {
+  // Always return to the same origin that received the signed OAuth callback.
+  const url = new URL("/", request.nextUrl.origin);
   url.searchParams.set("calendar", status);
   url.searchParams.set("section", "agenda");
   return NextResponse.redirect(url, { headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
@@ -19,11 +19,11 @@ export async function GET(request: NextRequest) {
   const provider = providerValue === "google" || providerValue === "microsoft" ? providerValue as CalendarProvider : null;
   const code = request.nextUrl.searchParams.get("code");
   const state = request.nextUrl.searchParams.get("state");
-  if (!provider || !code || !state || code.length > 4096 || state.length > 256) return returnToApp("error");
+  if (!provider || !code || !state || code.length > 4096 || state.length > 256) return returnToApp(request, "error");
 
   const url = process.env.MEDORA_SUPABASE_URL;
   const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) return returnToApp("error");
+  if (!url || !serviceKey) return returnToApp(request, "error");
 
   try {
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false }, db: { schema: "medora" } });
@@ -35,12 +35,12 @@ export async function GET(request: NextRequest) {
       .gt("expires_at", new Date().toISOString())
       .select("organization_id,professional_subject,initiated_by,auth_session_id")
       .maybeSingle();
-    if (stateError || !oauthState || !oauthState.auth_session_id) return returnToApp("error");
+    if (stateError || !oauthState || !oauthState.auth_session_id) return returnToApp(request, "error");
     const { data: sessionActive, error: sessionError } = await admin.rpc("is_active_auth_session", {
       p_user_id: oauthState.initiated_by,
       p_session_id: oauthState.auth_session_id,
     });
-    if (sessionError || sessionActive !== true) return returnToApp("error");
+    if (sessionError || sessionActive !== true) return returnToApp(request, "error");
 
     const { data: activeMemberships, error: membershipError } = await admin.from("memberships")
       .select("user_subject,role")
@@ -51,10 +51,10 @@ export async function GET(request: NextRequest) {
     const actorMembership = activeMemberships?.find((member) => member.user_subject === oauthState.initiated_by);
     const actorStillAuthorized = oauthState.initiated_by === oauthState.professional_subject ||
       actorMembership?.role === "owner" || actorMembership?.role === "admin";
-    if (membershipError || !targetStillActive || !actorMembership || !actorStillAuthorized) return returnToApp("error");
+    if (membershipError || !targetStillActive || !actorMembership || !actorStillAuthorized) return returnToApp(request, "error");
 
     const tokens = await exchangeCalendarCode(provider, code);
-    if (!tokens.refresh_token) return returnToApp("error");
+    if (!tokens.refresh_token) return returnToApp(request, "error");
     const accountLabel = await getCalendarAccountLabel(provider, tokens.access_token!);
     const payload = JSON.stringify({
       access_token: tokens.access_token,
@@ -75,7 +75,7 @@ export async function GET(request: NextRequest) {
       status: "connected",
       updated_at: new Date().toISOString(),
     }, { onConflict: "organization_id,professional_subject,provider,external_calendar_id" }).select("id").single();
-    if (insertError || !savedConnection) return returnToApp("error");
+    if (insertError || !savedConnection) return returnToApp(request, "error");
     const { error: auditError } = await admin.from("audit_events").insert({
       organization_id: oauthState.organization_id,
       actor_subject: oauthState.initiated_by,
@@ -84,9 +84,9 @@ export async function GET(request: NextRequest) {
       resource_id: savedConnection.id,
       metadata: { provider, professional_subject: oauthState.professional_subject },
     });
-    if (auditError) return returnToApp("error");
-    return returnToApp("connected");
+    if (auditError) return returnToApp(request, "error");
+    return returnToApp(request, "connected");
   } catch {
-    return returnToApp("error");
+    return returnToApp(request, "error");
   }
 }
