@@ -65,8 +65,8 @@ BEGIN
   FOR UPDATE;
 
   IF v_existing_id IS NOT NULL THEN
-    DELETE FROM medora.calendar_busy_slots
-    WHERE connection_id = v_existing_id;
+    DELETE FROM medora.calendar_busy_slots AS busy
+    WHERE busy.connection_id = v_existing_id;
   END IF;
 
   INSERT INTO medora.calendar_connections(
