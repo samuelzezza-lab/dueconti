@@ -5,95 +5,110 @@ import MedoraAiPanel, { type MedoraAiTask } from "./medora-ai-panel";
 import { medoraSupabase } from "@/lib/medora-client";
 
 type Profession = "doctor" | "physio";
-type DocumentTask = "understand" | "find" | "compare" | "draft";
-type PracticeType = "clinical" | "insurance" | "administrative";
+type DocumentTask =
+  | "voice_report_from_transcript"
+  | "patient_history_summary"
+  | "physio_cycle_report"
+  | "colleague_letter_draft"
+  | "patient_instruction_sheet";
+type PracticeTask =
+  | "practice_reimbursement_check"
+  | "practice_record_audit"
+  | "practice_prescription_check"
+  | "practice_fse_readiness"
+  | "practice_studio_status";
 
-const documentTasks: { id: DocumentTask; title: string; description: string }[] = [
-  { id: "understand", title: "Capire un documento", description: "Preparare una spiegazione e un riepilogo del contenuto." },
-  { id: "find", title: "Trovare informazioni", description: "Individuare date, nominativi e passaggi già presenti nel documento." },
-  { id: "compare", title: "Confrontare documenti", description: "Mettere a confronto due o più documenti e rilevare differenze testuali." },
-  { id: "draft", title: "Preparare una bozza", description: "Organizzare le informazioni in una bozza da controllare e approvare." },
+const documentTasks: { id: DocumentTask; title: string; description: string; inputHint: string }[] = [
+  { id: "voice_report_from_transcript", title: "Dal vocale alla relazione", description: "Detta una relazione e ottieni una bozza ordinata da correggere e firmare.", inputHint: "Dettatura vocale o trascrizione del professionista" },
+  { id: "patient_history_summary", title: "Il paziente in 10 righe", description: "Riepiloga diagnosi documentate, farmaci, interventi e date, indicando le pagine disponibili.", inputHint: "Testo estratto dai referti, con numeri di pagina quando disponibili" },
+  { id: "physio_cycle_report", title: "Relazione di fine ciclo", description: "Confronta valutazione iniziale e finale, sedute, dolore, mobilità e forza.", inputHint: "Valutazione iniziale, diario delle sedute e valutazione finale" },
+  { id: "colleague_letter_draft", title: "Lettera al collega", description: "Prepara una lettera mirata al medico di base, fisioterapista o specialista.", inputHint: "Informazioni pertinenti e ruolo del collega destinatario" },
+  { id: "patient_instruction_sheet", title: "Foglio per il paziente", description: "Una pagina chiara con indicazioni già approvate, tempi e quando ricontattare lo studio.", inputHint: "Indicazioni già approvate dal professionista" },
 ];
 
-const practiceTemplates: Record<Profession, Record<PracticeType, string[]>> = {
-  doctor: {
-    clinical: [
-      "Identità e riferimenti della persona verificati secondo la procedura dello studio",
-      "Documentazione clinica pertinente presente e leggibile",
-      "Date e riferimenti temporali coerenti",
-      "Eventuale prescrizione o invio presente, se richiesto per questo percorso",
-      "Moduli e consensi applicabili verificati",
-      "Firme e campi obbligatori controllati",
-      "Eventuali allegati richiesti dal percorso presenti",
-    ],
-    insurance: [
-      "Richiesta o modulo della compagnia identificato",
-      "Documenti richiesti dalla specifica compagnia individuati",
-      "Referti o certificazioni pertinenti presenti, se richiesti",
-      "Date e dati anagrafici confrontati",
-      "Firme e autorizzazioni richieste verificate",
-      "Allegati leggibili e completi",
-    ],
-    administrative: [
-      "Tipo di richiesta amministrativa identificato",
-      "Modulistica aggiornata secondo la procedura dello studio",
-      "Campi obbligatori compilati",
-      "Date e riferimenti verificati",
-      "Firme richieste controllate",
-      "Allegati previsti presenti",
-    ],
+const practiceTasks: { id: PracticeTask; title: string; description: string; inputHint: string }[] = [
+  { id: "practice_reimbursement_check", title: "Pronta per il rimborso?", description: "Confronta i documenti con i requisiti del fondo o dell'assicurazione scelti.", inputHint: "Fondo, prestazione e documenti della richiesta" },
+  { id: "practice_record_audit", title: "Cartella completa?", description: "Controlla consensi, firme, date, note delle sedute e allegati mancanti.", inputHint: "Cartella e documenti collegati" },
+  { id: "practice_prescription_check", title: "Controllo della prescrizione", description: "Verifica i campi formali, il quesito diagnostico, la quantità e le note da controllare.", inputHint: "Testo della prescrizione e riferimenti ufficiali disponibili" },
+  { id: "practice_fse_readiness", title: "Pronto per il Fascicolo sanitario?", description: "Lista dei documenti, requisiti e scadenza, se il caso rientra nell'obbligo.", inputHint: "Tipo di documento, data prestazione, formato e regole applicabili" },
+  { id: "practice_studio_status", title: "Semaforo dello studio", description: "Tieni sotto controllo ECM, polizza e prossime scadenze.", inputHint: "Crediti ECM, fabbisogno individuale, polizza e scadenze" },
+];
+
+const languages = ["Italiano","Inglese","Francese","Spagnolo","Tedesco","Portoghese","Rumeno","Albanese","Arabo","Cinese (semplificato)","Russo","Ucraino","Polacco","Bengalese","Hindi","Urdu","Punjabi","Turco","Olandese","Greco","Serbo","Croato","Bulgaro","Ungherese","Ceco","Slovacco","Svedese","Giapponese","Filippino","Persiano"];
+
+const practiceChecklists: Record<PracticeTask, { doctor: string[]; physio: string[] }> = {
+  practice_reimbursement_check: {
+    doctor: ["Fondo o assicurazione e piano sanitario identificati", "Prescrizione o certificazione richiesta presente", "Prestazione e date corrispondono alla richiesta", "Fattura o documento di spesa leggibile", "Firme e allegati richiesti dal fondo verificati"],
+    physio: ["Fondo e specifica garanzia identificati", "Certificazione medica della patologia presente, se richiesta", "Prescrizione dettagliata con numero di sedute presente, se richiesta", "Documento di spesa con trattamento, numero sedute e costo unitario", "Per infortunio: certificazione di Pronto Soccorso entro 48 ore, se richiesta dalla garanzia", "Titolo professionale del prestatore documentato, se richiesto"],
   },
-  physio: {
-    clinical: [
-      "Consenso e informativa applicabili verificati",
-      "Valutazione iniziale presente, se prevista dal percorso",
-      "Obiettivi e programma riabilitativo documentati",
-      "Diario delle sedute aggiornato",
-      "Misure o scale di valutazione presenti, se utilizzate",
-      "Eventuali prescrizioni o indicazioni ricevute allegate, se pertinenti",
-      "Relazione o riepilogo conclusivo presente, se previsto",
-    ],
-    insurance: [
-      "Richiesta o modulo della compagnia identificato",
-      "Documentazione richiesta dalla specifica compagnia individuata",
-      "Valutazione e relazione presenti, se richieste",
-      "Date delle sedute e del percorso confrontate",
-      "Ricevute o documenti amministrativi richiesti presenti",
-      "Firme e allegati verificati",
-    ],
-    administrative: [
-      "Dati e riferimenti della pratica verificati",
-      "Preventivo o accordo economico presente, se utilizzato",
-      "Moduli e consensi applicabili controllati",
-      "Date e registrazioni delle sedute coerenti",
-      "Firme richieste verificate",
-      "Documenti amministrativi previsti presenti",
-    ],
+  practice_record_audit: {
+    doctor: ["Consenso e informativa applicabili presenti", "Firme richieste presenti", "Date e cronologia coerenti", "Referti e allegati richiamati presenti", "Modifiche e integrazioni tracciate secondo procedura"],
+    physio: ["Consenso e informativa applicabili presenti", "Valutazione iniziale e obiettivi documentati", "Diario di ogni seduta aggiornato", "Date, durata e sequenza delle sedute coerenti", "Valutazione finale o relazione conclusiva presente, se prevista", "Firme e allegati applicabili verificati"],
+  },
+  practice_prescription_check: {
+    doctor: ["Identificazione del prescrittore e firma presenti", "Quesito diagnostico presente", "Prestazione e quantità indicate", "Date e dati obbligatori coerenti", "Eventuale nota AIFA individuata e verificata su fonte aggiornata"],
+    physio: ["Prescrizione leggibile e identificabile", "Quesito diagnostico o patologia indicati", "Trattamento e numero di sedute indicati, se richiesti", "Prescrittore e firma presenti", "Eventuali note o limitazioni verificate manualmente su fonte ufficiale"],
+  },
+  practice_fse_readiness: {
+    doctor: ["Tipologia di documento e soggetto responsabile dell'invio identificati", "Dati obbligatori e anagrafici verificati", "Formato conforme alle specifiche applicabili", "Firma digitale o altra firma richiesta verificata", "Regole di oscuramento applicabili verificate", "Scadenza e canale regionale verificati"],
+    physio: ["Verificato se il professionista e il documento rientrano tra i soggetti obbligati", "Tipologia di documento e dati richiesti identificati", "Formato e firma richiesti dalla Regione verificati", "Dati anagrafici e data prestazione verificati", "Canale di trasmissione e scadenza applicabili verificati"],
+  },
+  practice_studio_status: {
+    doctor: ["Posizione ECM individuale e triennio verificati su Co.Ge.A.P.S.", "Soglia ECM applicabile alla polizza verificata", "Polizza, massimali e data di scadenza controllati", "Prossime scadenze professionali e amministrative annotate"],
+    physio: ["Posizione ECM individuale e triennio verificati su Co.Ge.A.P.S.", "Soglia ECM applicabile alla polizza verificata", "Polizza, massimali e data di scadenza controllati", "Prossime scadenze professionali e amministrative annotate"],
   },
 };
 
-const practiceLabels: Record<PracticeType, string> = {
-  clinical: "Documentazione del percorso",
-  insurance: "Pratica assicurativa o rimborso",
-  administrative: "Pratica amministrativa",
+const practiceLabels: Record<PracticeTask, string> = {
+  practice_reimbursement_check: "Controllo rimborso",
+  practice_record_audit: "Cartella clinica",
+  practice_prescription_check: "Prescrizione",
+  practice_fse_readiness: "Fascicolo sanitario",
+  practice_studio_status: "Scadenze studio",
 };
 
 const allowedExtensions = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".heic", ".heif", ".avif", ".tif", ".tiff", ".rtf", ".txt"];
 
 function formatSize(bytes: number) {
-  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  return bytes < 1024 * 1024 ? Math.max(1, Math.round(bytes / 1024)) + " KB" : (bytes / 1024 / 1024).toFixed(1) + " MB";
+}
+
+function daysUntil(date: string): number | null {
+  if (!date) return null;
+  const target = new Date(date + "T12:00:00");
+  if (Number.isNaN(target.getTime())) return null;
+  return Math.ceil((target.getTime() - Date.now()) / 86400000);
 }
 
 export default function ProfessionalTools({ mode, onBack, organizationId }: { mode: "documents" | "practices"; onBack: () => void; organizationId: string | null }) {
   const [profession, setProfession] = useState<Profession>("doctor");
-  const [task, setTask] = useState<DocumentTask>("understand");
-  const [practiceType, setPracticeType] = useState<PracticeType>("clinical");
-  const [files, setFiles] = useState<File[]>([]);
+  const [documentTask, setDocumentTask] = useState<DocumentTask>("voice_report_from_transcript");
+  const [practiceTask, setPracticeTask] = useState<PracticeTask>("practice_reimbursement_check");
+  const [fund, setFund] = useState("Fondo Est");
+  const [patientLanguage, setPatientLanguage] = useState("Italiano");
+  const [serviceDate, setServiceDate] = useState("");
+  const [ecmEarned, setEcmEarned] = useState("");
+  const [ecmRequired, setEcmRequired] = useState("");
+  const [insuranceExpiry, setInsuranceExpiry] = useState("");
+  const [nextDeadline, setNextDeadline] = useState("");
   const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const [files, setFiles] = useState<File[]>([]);
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadAvailable, setUploadAvailable] = useState(false);
   const [uploadStatus, setUploadStatus] = useState("");
+  const photoInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const isDocuments = mode === "documents";
+  const currentDocumentTask = documentTasks.find((item) => item.id === documentTask)!;
+  const currentPracticeTask = practiceTasks.find((item) => item.id === practiceTask)!;
+  const checklist = useMemo(() => practiceChecklists[practiceTask][profession], [practiceTask, profession]);
+  const checkedCount = checklist.filter((_, index) => checked[practiceTask + "-" + profession + "-" + index]).length;
+  const ecmPercentage = ecmRequired && Number(ecmRequired) > 0 && ecmEarned !== "" ? Math.round((Number(ecmEarned) / Number(ecmRequired)) * 100) : null;
+  const insuranceDays = daysUntil(insuranceExpiry);
+  const insuranceStatus = insuranceDays === null ? "Inserisci la scadenza della polizza." : insuranceDays < 0 ? "Data di scadenza trascorsa: contatta subito l'assicuratore." : insuranceDays <= 30 ? "Polizza in scadenza tra " + insuranceDays + " giorni." : "Polizza con " + insuranceDays + " giorni alla scadenza.";
+  const fseDueDate = serviceDate ? new Date(new Date(serviceDate + "T12:00:00").getTime() + 5 * 86400000).toLocaleDateString("it-IT") : "";
 
   useEffect(() => {
     let active = true;
@@ -102,16 +117,9 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
         const payload = await response.json().catch(() => null) as { available?: boolean } | null;
         if (active && response.ok) setUploadAvailable(payload?.available === true);
       })
-      .catch(() => {
-        if (active) setUploadAvailable(false);
-      });
+      .catch(() => { if (active) setUploadAvailable(false); });
     return () => { active = false; };
   }, []);
-  const photoInputRef = useRef<HTMLInputElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const checklist = useMemo(() => practiceTemplates[profession][practiceType], [profession, practiceType]);
-  const checkedCount = checklist.filter((_, index) => checked[`${profession}-${practiceType}-${index}`]).length;
 
   function addFiles(fileList: FileList | null) {
     if (!fileList) return;
@@ -119,14 +127,14 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
     const incoming = Array.from(fileList);
     const invalid = incoming.find((file) => !allowedExtensions.some((ext) => file.name.toLowerCase().endsWith(ext)));
     if (invalid) {
-      setError(`Il formato di “${invalid.name}” non è supportato. Scegli PDF, TXT, RTF o immagini JPG, PNG, HEIC/HEIF, WebP, AVIF o TIFF.`);
+      setError("Il formato di “" + invalid.name + "” non è supportato. Scegli PDF, TXT, RTF o immagini JPG, PNG, HEIC/HEIF, WebP, AVIF o TIFF.");
       if (photoInputRef.current) photoInputRef.current.value = "";
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
     const tooLarge = incoming.find((file) => file.size > 15 * 1024 * 1024);
     if (tooLarge) {
-      setError(`“${tooLarge.name}” supera il limite di 15 MB per file.`);
+      setError("“" + tooLarge.name + "” supera il limite di 15 MB per file.");
       if (photoInputRef.current) photoInputRef.current.value = "";
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
@@ -163,17 +171,17 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
         form.set("file", file, "document-upload");
         const response = await fetch("/api/medora/documents", {
           method: "POST",
-          headers: { Authorization: `Bearer ${accessToken}` },
+          headers: { Authorization: "Bearer " + accessToken },
           body: form,
           cache: "no-store",
         });
-        const payload = await response.json().catch(() => null) as { error?: string; status?: string; message?: string } | null;
-        if (!response.ok) throw new Error(payload?.error ?? "Caricamento non riuscito. Il file non è stato accettato.");
+        const payload = await response.json().catch(() => null) as { error?: string } | null;
+        if (!response.ok) throw new Error(payload?.error ?? "Caricamento non riuscito.");
         completed += 1;
         setFiles((current) => current.filter((item) => item !== file));
-        setUploadStatus(`${completed} di ${files.length} file verificati con antivirus.`);
+        setUploadStatus(completed + " di " + files.length + " file hanno superato il controllo antivirus.");
       }
-      setUploadStatus(`Caricamento completato: ${completed} file hanno superato il controllo antivirus. L'analisi AI non è ancora attiva.`);
+      setUploadStatus("Caricamento completato: " + completed + " file hanno superato il controllo antivirus. OCR e analisi AI dei file non sono ancora attivi.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Caricamento non riuscito. Riprova più tardi.");
     } finally {
@@ -182,30 +190,31 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   }
 
   function toggleChecklist(index: number) {
-    const key = `${profession}-${practiceType}-${index}`;
+    const key = practiceTask + "-" + profession + "-" + index;
     setChecked((current) => ({ ...current, [key]: !current[key] }));
   }
 
-  const isDocuments = mode === "documents";
+  const contextPrefix = isDocuments
+    ? documentTask === "patient_instruction_sheet" ? "Lingua scelta dal professionista: " + patientLanguage + ". Prepara una bozza in questa lingua." : ""
+    : practiceTask === "practice_reimbursement_check" ? "Fondo o assicurazione selezionata: " + fund + ". Verifica esclusivamente i requisiti di questa opzione e segnala quando serve la guida aggiornata."
+      : practiceTask === "practice_fse_readiness" ? "Data della prestazione: " + (serviceDate || "non indicata") + ". Termine generale di cinque giorni solo se il soggetto e il documento rientrano nel DM 7/9/2023; chiedi verifica delle regole regionali e dell'applicabilità."
+        : practiceTask === "practice_studio_status" ? "Crediti ECM acquisiti: " + (ecmEarned || "non indicati") + "; fabbisogno individuale: " + (ecmRequired || "non indicato") + "; data scadenza polizza: " + (insuranceExpiry || "non indicata") + "; prossima scadenza: " + (nextDeadline || "non indicata") + "; percentuale calcolata: " + (ecmPercentage === null ? "non disponibile" : ecmPercentage + "%") + ". Indicatore orientativo, non certificazione assicurativa."
+          : "";
+  const selectedAiTask: MedoraAiTask = isDocuments ? documentTask : practiceTask;
 
   return (
     <div className="medora-content tool-content professional-tool-content">
       <button className="back-link" type="button" onClick={onBack}>← Torna all’inizio</button>
       <div className="tool-intro">
-        <span className="eyebrow-small">{isDocuments ? "DOCUMENTI DELLO STUDIO" : "VERIFICA DOCUMENTAZIONE"}</span>
+        <span className="eyebrow-small">{isDocuments ? "CINQUE STRUMENTI PER RISPARMIARE TEMPO" : "CINQUE CONTROLLI PER RIDURRE LE OMISSIONI"}</span>
         <h1>{isDocuments ? "Documenti AI" : "Controllo pratiche"}</h1>
-        <p>{isDocuments
-          ? "Prima scegli cosa vuoi ottenere. Poi aggiungi una foto o un file: in questa anteprima i documenti non vengono ancora letti."
-          : "Scegli il tipo di pratica, aggiungi i documenti e segna ciò che hai verificato."}</p>
+        <p>{isDocuments ? "Scegli il lavoro da svolgere: prepara relazioni, riepiloga referti, confronta percorsi e comunica in modo più chiaro." : "Individua i documenti mancanti, controlla i requisiti e tieni sotto controllo le scadenze dello studio."}</p>
       </div>
 
-      <section className="pro-workspace" aria-label={isDocuments ? "Area Documenti AI" : "Area Controllo pratiche"}>
+      <section className="pro-workspace" aria-label={isDocuments ? "I cinque strumenti Documenti AI" : "I cinque controlli pratiche"}>
         {!isDocuments && (
           <div className="pro-step">
-            <div className="pro-step-heading">
-              <span className="pro-step-number">1</span>
-              <div><h2>Che tipo di studio hai?</h2><p>La lista di controllo cambia in base alla professione.</p></div>
-            </div>
+            <div className="pro-step-heading"><span className="pro-step-number">1</span><div><h2>Tipo di studio</h2><p>Adattiamo le verifiche al lavoro del medico o del fisioterapista.</p></div></div>
             <div className="pro-choice-grid pro-profession-grid">
               <button type="button" className={profession === "doctor" ? "pro-choice selected" : "pro-choice"} aria-pressed={profession === "doctor"} onClick={() => { setProfession("doctor"); setChecked({}); }}>
                 <span className="pro-choice-icon">MD</span><span><b>Studio medico</b><small>Medico e ambulatorio</small></span><span className="pro-choice-check">{profession === "doctor" ? "✓" : ""}</span>
@@ -217,103 +226,87 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           </div>
         )}
 
-        {isDocuments ? (
-          <div className="pro-step">
-            <div className="pro-step-heading">
-              <span className="pro-step-number">1</span>
-              <div><h2>Che cosa vuoi fare?</h2><p>Scegli una sola attività. Potrai cambiare idea in qualsiasi momento.</p></div>
-            </div>
-            <div className="pro-task-grid">
-              {documentTasks.map((item, index) => (
-                <button key={item.id} type="button" className={task === item.id ? "pro-task selected" : "pro-task"} aria-pressed={task === item.id} onClick={() => setTask(item.id)}>
-                  <span className="pro-task-index">0{index + 1}</span><b>{item.title}</b><small>{item.description}</small>
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <div className="pro-step">
-            <div className="pro-step-heading">
-              <span className="pro-step-number">2</span>
-              <div><h2>Che tipo di pratica stai preparando?</h2><p>La lista è un promemoria personalizzabile, non un elenco universale di obblighi.</p></div>
-            </div>
-            <div className="pro-practice-types">
-              {(Object.keys(practiceLabels) as PracticeType[]).map((type) => (
-                <button key={type} type="button" className={practiceType === type ? "pro-type selected" : "pro-type"} aria-pressed={practiceType === type} onClick={() => { setPracticeType(type); setChecked({}); }}>
-                  <b>{practiceLabels[type]}</b><span>{practiceType === type ? "Selezionata" : "Seleziona"}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
         <div className="pro-step">
-          <div className="pro-step-heading">
-            <span className="pro-step-number">{isDocuments ? "2" : "3"}</span>
-            <div><h2>{isDocuments ? "Carica foto o inserisci file" : "Aggiungi i documenti della pratica"}</h2><p>Puoi aggiungere foto o documenti dal dispositivo. Massimo 10 file, 15 MB ciascuno.</p></div>
+          <div className="pro-step-heading"><span className="pro-step-number">{isDocuments ? "1" : "2"}</span><div><h2>{isDocuments ? "Che cosa devi fare?" : "Quale controllo vuoi eseguire?"}</h2><p>Queste sono le sole attività disponibili in questa sezione.</p></div></div>
+          <div className="pro-task-grid">
+            {(isDocuments ? documentTasks : practiceTasks).map((item, index) => (
+              <button key={item.id} type="button" className={(isDocuments ? documentTask === item.id : practiceTask === item.id) ? "pro-task selected" : "pro-task"} aria-pressed={isDocuments ? documentTask === item.id : practiceTask === item.id} onClick={() => { if (isDocuments) setDocumentTask(item.id as DocumentTask); else { setPracticeTask(item.id as PracticeTask); setChecked({}); } }}>
+                <span className="pro-task-index">0{index + 1}</span><b>{item.title}</b><small>{item.description}</small>
+              </button>
+            ))}
           </div>
-          <div className="pro-privacy-notice" role="note"><b>Protezione dei documenti</b><p>I file selezionati vengono inviati solo se il servizio antivirus privato è configurato e disponibile. Prima di usare dati reali, lo studio deve completare verifiche privacy, autorizzazioni e sicurezza. Il controllo antivirus non equivale a una verifica clinica o legale e l'analisi AI resta separata.</p></div>
-          <input ref={photoInputRef} className="hidden-input" type="file" multiple accept="image/*" capture="environment" onChange={(event) => addFiles(event.target.files)} />
-          <input ref={fileInputRef} className="hidden-input" type="file" multiple accept=".pdf,.rtf,.txt" onChange={(event) => addFiles(event.target.files)} />
-          <div className="pro-upload-choices">
-            <button type="button" className="pro-upload-choice" onClick={() => photoInputRef.current?.click()}>
-              <span className="pro-upload-icon">▧</span><b>Carica una foto</b><small>Scatta una foto o scegline una</small>
-            </button>
-            <button type="button" className="pro-upload-choice" onClick={() => fileInputRef.current?.click()}>
-              <span className="pro-upload-icon">↑</span><b>Inserisci un file</b><small>Scegli PDF, TXT o RTF</small>
-            </button>
-          </div>
-          {error && <p className="pro-error" role="alert">{error}</p>}
-          {files.length > 0 && <div className="pro-file-list" aria-live="polite">
-            {files.map((file, index) => <div className="pro-file" key={`${file.name}-${file.lastModified}-${index}`}>
-              <span className="pro-file-icon">FILE</span><span className="pro-file-name"><b>{file.name}</b><small>{formatSize(file.size)}</small></span>
-              <button type="button" onClick={() => removeFile(index)} aria-label={`Rimuovi ${file.name}`} disabled={uploading}>Rimuovi</button>
-            </div>)}
-          </div>}
-          <button type="button" className="pro-upload-submit" onClick={uploadSelectedFiles} disabled={!organizationId || !uploadAvailable || files.length === 0 || uploading}>
-            {uploading ? "Caricamento e scansione in corso…" : "Carica e verifica i file"}
-          </button>
-          {!organizationId && <p className="pro-upload-hint">Seleziona prima uno studio per caricare i documenti.</p>}
-          {organizationId && !uploadAvailable && <p className="pro-upload-hint" role="status">Caricamento non ancora attivo: lo studio deve collegare il servizio antivirus privato e completare le verifiche di sicurezza.</p>}
-          {uploadStatus && <p className="pro-upload-success" role="status">{uploadStatus}</p>}
         </div>
 
         {!isDocuments && (
           <div className="pro-step">
-            <div className="pro-step-heading">
-              <span className="pro-step-number">4</span>
-              <div><h2>Controlla un punto alla volta</h2><p>Spunta solo ciò che hai verificato direttamente. Puoi lasciare vuoti i punti non applicabili.</p></div>
-            </div>
-            <div className="pro-checklist-summary"><b>{checkedCount} di {checklist.length} controlli segnati</b><span>{Math.round((checkedCount / checklist.length) * 100)}%</span></div>
-            <div className="pro-progress"><span style={{ width: `${(checkedCount / checklist.length) * 100}%` }} /></div>
-            <div className="pro-checklist">
-              {checklist.map((item, index) => {
-                const key = `${profession}-${practiceType}-${index}`;
-                return <label className="pro-check-item" key={key}><input type="checkbox" checked={!!checked[key]} onChange={() => toggleChecklist(index)} /><span>{item}</span></label>;
-              })}
-            </div>
-            <p className="pro-checklist-footnote">Questa checklist è un supporto organizzativo generico. Adatta i controlli alle regole applicabili, al tipo di prestazione, alla compagnia o all'ente richiedente. Non certifica la completezza legale o clinica della pratica.</p>
+            <div className="pro-step-heading"><span className="pro-step-number">3</span><div><h2>{practiceLabels[practiceTask]}</h2><p>Spunta i punti verificati direttamente. I risultati automatici restano da confermare.</p></div></div>
+            {practiceTask === "practice_reimbursement_check" && <label className="agenda-field">Fondo o assicurazione
+              <select value={fund} onChange={(event) => setFund(event.target.value)}><option>Fondo Est</option><option>Altro fondo o assicurazione</option></select>
+            </label>}
+            {practiceTask === "practice_fse_readiness" && <label className="agenda-field">Data della prestazione
+              <input type="date" value={serviceDate} onChange={(event) => setServiceDate(event.target.value)} />
+              <small>Il DM 7 settembre 2023 prevede un termine generale di cinque giorni per i soggetti e i documenti ricompresi nel decreto. Verifica l'applicabilità al tuo studio e le regole regionali.</small>
+              {fseDueDate && <span className="pro-status-note"><b>Scadenza teorica: {fseDueDate}</b><small>Calcolo a cinque giorni di calendario. Non viene effettuato alcun invio.</small></span>}
+            </label>}
+            {practiceTask === "practice_studio_status" && <div className="pro-studio-status-inputs">
+              <div className="agenda-field-row">
+                <label className="agenda-field">Crediti ECM acquisiti<input type="number" min="0" value={ecmEarned} onChange={(event) => setEcmEarned(event.target.value)} placeholder="Es. 90" /></label>
+                <label className="agenda-field">Fabbisogno individuale<input type="number" min="1" value={ecmRequired} onChange={(event) => setEcmRequired(event.target.value)} placeholder="Es. 150" /></label>
+              </div>
+              <label className="agenda-field">Scadenza polizza<input type="date" value={insuranceExpiry} onChange={(event) => setInsuranceExpiry(event.target.value)} /></label>
+              <label className="agenda-field">Prossima scadenza dello studio<input type="text" value={nextDeadline} onChange={(event) => setNextDeadline(event.target.value)} placeholder="Es. rinnovo autorizzazione, formazione…" /></label>
+              <div className="pro-checklist">
+                <div className="pro-check-item"><b>ECM: {ecmPercentage === null ? "Da completare" : ecmPercentage + "%"}</b><span>{ecmPercentage === null ? "Inserisci i crediti per calcolare l'indicatore." : ecmPercentage < 70 ? "Sotto il 70%: verifica la posizione individuale e le condizioni della polizza." : "Soglia indicativa del 70% raggiunta: verifica comunque triennio e polizza."}</span></div>
+                <div className="pro-check-item"><b>Polizza</b><span>{insuranceStatus}</span></div>
+              </div>
+              <p className="pro-checklist-footnote">Il 70% è un indicatore da verificare in relazione al triennio e alla posizione individuale: non certifica l'efficacia della polizza. Controlla Co.Ge.A.P.S., condizioni contrattuali e assicuratore.</p>
+            </div>}
+            <div className="pro-checklist-summary"><b>{checkedCount} di {checklist.length} verifiche segnate</b><span>{Math.round((checkedCount / checklist.length) * 100)}%</span></div>
+            <div className="pro-progress"><span style={{ width: (checkedCount / checklist.length) * 100 + "%" }} /></div>
+            <div className="pro-checklist">{checklist.map((item, index) => {
+              const key = practiceTask + "-" + profession + "-" + index;
+              return <label className="pro-check-item" key={key}><input type="checkbox" checked={!!checked[key]} onChange={() => toggleChecklist(index)} /><span>{item}</span></label>;
+            })}</div>
+            <p className="pro-checklist-footnote">I requisiti effettivi dipendono da prestazione, fondo, Regione, ruolo del professionista e regole aggiornate. Le caselle spuntate non certificano la conformità.</p>
           </div>
         )}
 
+        <div className="pro-step">
+          <div className="pro-step-heading"><span className="pro-step-number">{isDocuments ? "2" : "4"}</span><div><h2>{isDocuments ? "Aggiungi il materiale" : "Aggiungi i documenti o il testo da verificare"}</h2><p>{isDocuments ? currentDocumentTask.inputHint : currentPracticeTask.inputHint}. Puoi selezionare foto o file per l'archiviazione privata; l'OCR dei file non è ancora attivo.</p></div></div>
+          <div className="pro-privacy-notice" role="note"><b>Protezione dei documenti</b><p>I file selezionati vengono inviati solo se il servizio antivirus privato è configurato e disponibile. Il caricamento antivirus non estrae ancora il testo e non lo passa all'AI. Prima di usare dati reali, lo studio deve completare verifiche privacy, autorizzazioni e sicurezza.</p></div>
+          <input ref={photoInputRef} className="hidden-input" type="file" multiple accept="image/*" capture="environment" onChange={(event) => addFiles(event.target.files)} />
+          <input ref={fileInputRef} className="hidden-input" type="file" multiple accept=".pdf,.rtf,.txt" onChange={(event) => addFiles(event.target.files)} />
+          <div className="pro-upload-choices">
+            <button type="button" className="pro-upload-choice" onClick={() => photoInputRef.current?.click()}><span className="pro-upload-icon">▧</span><b>Carica una foto</b><small>Scatta una foto o scegline una</small></button>
+            <button type="button" className="pro-upload-choice" onClick={() => fileInputRef.current?.click()}><span className="pro-upload-icon">↑</span><b>Inserisci un file</b><small>PDF, TXT o RTF · massimo 15 MB</small></button>
+          </div>
+          {error && <p className="pro-error" role="alert">{error}</p>}
+          {files.length > 0 && <div className="pro-file-list" aria-live="polite">{files.map((file, index) => <div className="pro-file" key={file.name + "-" + file.lastModified + "-" + index}><span className="pro-file-icon">FILE</span><span className="pro-file-name"><b>{file.name}</b><small>{formatSize(file.size)}</small></span><button type="button" onClick={() => removeFile(index)} aria-label={"Rimuovi " + file.name} disabled={uploading}>Rimuovi</button></div>)}</div>}
+          <button type="button" className="pro-upload-submit" onClick={uploadSelectedFiles} disabled={!organizationId || !uploadAvailable || files.length === 0 || uploading}>{uploading ? "Caricamento e scansione in corso…" : "Carica e verifica i file"}</button>
+          {!organizationId && <p className="pro-upload-hint">Accedi e seleziona uno studio per caricare i documenti.</p>}
+          {organizationId && !uploadAvailable && <p className="pro-upload-hint" role="status">Caricamento non attivo: lo studio deve collegare il servizio antivirus privato e completare le verifiche di sicurezza.</p>}
+          {uploadStatus && <p className="pro-upload-success" role="status">{uploadStatus}</p>}
+        </div>
+
+        {isDocuments && documentTask === "patient_instruction_sheet" && <label className="agenda-field">Lingua del foglio (scelta dal professionista)
+          <select value={patientLanguage} onChange={(event) => setPatientLanguage(event.target.value)}>{languages.map((language) => <option key={language}>{language}</option>)}</select>
+        </label>}
+
         <MedoraAiPanel
           organizationId={organizationId}
-          task={isDocuments
-            ? ({
-                understand: "administrative_document_summary",
-                find: "administrative_document_extraction",
-                compare: "administrative_document_comparison",
-                draft: "administrative_document_draft",
-              } satisfies Record<DocumentTask, MedoraAiTask>)[task]
-            : "practice_completeness_check"}
-          title={isDocuments ? "Elabora il testo del documento" : "Verifica il testo della pratica"}
+          task={selectedAiTask}
+          targetLanguage={isDocuments && documentTask === "patient_instruction_sheet" ? patientLanguage : undefined}
+          contextPrefix={contextPrefix}
+          voiceInput={isDocuments && documentTask === "voice_report_from_transcript"}
+          title={isDocuments ? currentDocumentTask.title : currentPracticeTask.title}
         />
 
         <div className="pro-status-note">
-          <b>{isDocuments ? "Lettura automatica e analisi AI non ancora attive" : "Controllo automatico dei file non ancora attivo"}</b>
+          <b>{isDocuments ? "Revisione del professionista obbligatoria" : "Verifica umana e fonti aggiornate obbligatorie"}</b>
           <p>{isDocuments
-            ? `Hai selezionato: ${documentTasks.find((item) => item.id === task)?.title.toLowerCase()}. Il caricamento viene accettato solo dopo un esito ClamAV pulito. L'estrazione del testo, l'OCR con riferimenti alle pagine, il confronto e la preparazione delle bozze saranno attivati solo dopo l'integrazione di un ambiente di elaborazione isolato.`
-            : "Questa versione permette di organizzare manualmente i controlli nel browser. Non legge i file, non rileva automaticamente firme o incongruenze e non stabilisce se una pratica sia legalmente completa."}</p>
+            ? "L'assistente prepara bozze e riepiloghi dal testo che incolli o detti. I file caricati sono solo sottoposti al controllo antivirus: OCR, estrazione automatica dai PDF e riferimenti automatici alle pagine non sono ancora attivi. Correggi ogni risultato e firma solo dopo averlo verificato."
+            : "L'assistente confronta il testo inserito con i controlli indicati. Non certifica la completezza legale o clinica, non determina l'appropriatezza prescrittiva, non garantisce il rimborso e non invia documenti al Fascicolo sanitario. Per requisiti e scadenze fa fede la fonte ufficiale aggiornata."}
+          </p>
         </div>
       </section>
     </div>
