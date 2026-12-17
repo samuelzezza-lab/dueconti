@@ -56,7 +56,7 @@ DECLARE
   selected_role text;
   saved medora.organization_patient_notices%ROWTYPE;
 BEGIN
-  IF p_version IS NULL OR NOT (p_version ~ '^[a-f0-9]{64}
+  IF p_version IS NULL OR NOT (p_version ~ '^[a-f0-9]{64}$')
      OR p_controller_name IS NULL OR length(btrim(p_controller_name)) NOT BETWEEN 2 AND 200
      OR p_contact IS NULL OR length(btrim(p_contact)) NOT BETWEEN 5 AND 300
      OR p_notice_text IS NULL OR length(btrim(p_notice_text)) NOT BETWEEN 100 AND 12000
@@ -121,7 +121,7 @@ ALTER TABLE medora.qr_shares
     (consumed_at IS NOT NULL AND patient_recipient_confirmed_at = consumed_at
       AND patient_privacy_notice_acknowledged_at = consumed_at
       AND patient_privacy_notice_version IS NOT NULL
-      AND patient_privacy_notice_version ~ '^[a-f0-9]{64}      AND patient_message_version_id IS NOT NULL)
+      AND patient_privacy_notice_version ~ '^[a-f0-9]{64}$'
   );
 
 -- Replace the resolver so the claimed QR, approved language and notice version
@@ -143,7 +143,7 @@ DECLARE
 BEGIN
   IF p_recipient_confirmed IS DISTINCT FROM true
      OR p_privacy_notice_acknowledged IS DISTINCT FROM true
-     OR p_privacy_notice_version IS NULL OR NOT (p_privacy_notice_version ~ '^[a-f0-9]{64}
+     OR p_privacy_notice_version IS NULL OR NOT (p_privacy_notice_version ~ '^[a-f0-9]{64}$')
      OR length(p_qr_token_sha256) <> 64 OR p_qr_token_sha256 ~ '[^a-f0-9]'
      OR length(p_patient_session_token_sha256) <> 64 OR p_patient_session_token_sha256 ~ '[^a-f0-9]' THEN
     RETURN;
