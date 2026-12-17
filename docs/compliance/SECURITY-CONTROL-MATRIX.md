@@ -19,7 +19,7 @@
 | AI-02 | Prompt injection | contenuti documentali non sono istruzioni | red-team prompt injection | non implementato |
 | AI-03 | Grounding | citazioni pagina, astensione e schema validato | benchmark documentale | solo schema preparato |
 | AI-04 | Supervisione | approvazione umana prima di export/share | test flusso end-to-end | non implementato |
-| QR-01 | Condivisione | token 256-bit, hash-only DB, claim atomico monouso, scadenza 10 minuti, sessione 30 minuti, revoca e rate limit HMAC | test replay, concorrenza, scadenza, sessione revocata, rate limit e cleanup | endpoint e RPC attivi in codice; test PostgreSQL CI e test rollback su primary/staging; smoke test mobile live ancora aperto |
+| QR-01 | Condivisione | token 256-bit, hash-only DB, claim atomico monouso, scadenza 10 minuti, sessione 30 minuti, revoca e rate limit HMAC | test replay, concorrenza, scadenza, sessione revocata, rate limit e cleanup | endpoint e RPC attivi in codice; revoca + audit atomici; professionista limitato ai propri QR; test PostgreSQL CI e test rollback su primary/staging; smoke test mobile live ancora aperto |
 | QR-02 | Privacy | nessun dato paziente nel token/URL; token nel frammento, cookie HttpOnly/SameSite Strict e Secure in produzione; informativa specifica versionata e presa visione distinta dal consenso | test URL/log/cache/referrer, cookie, versione informativa, destinatario e accessibilità | flusso server e pagina paziente implementati; informativa configurabile per studio; OTP/SSO e test indipendenti destinatario non implementati |
 | CAL-01 | Agenda | permessi e audit per appuntamento | test accesso per ruolo | non implementato |
 | CAL-02 | Esterni | OAuth ufficiale e scope minimi | verifica scope/token/revoca | non collegato |
