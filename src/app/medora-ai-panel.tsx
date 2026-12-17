@@ -297,7 +297,7 @@ export default function MedoraAiPanel({
         <b>Ambiente da configurare e verificare</b>
         <p>Il testo viene inviato solo al modello privato configurato dallo studio. Fino alla verifica dei contratti, delle misure privacy e della configurazione del servizio, usa esclusivamente contenuti fittizi e senza dati personali o sanitari reali.</p>
       </div>
-      <label className="medora-ai-input-label" htmlFor="medora-ai-source">{voiceInput ? "Trascrizione del vocale o testo della relazione" : "Testo da elaborare"}</label>
+      <label className="medora-ai-input-label" htmlFor="medora-ai-source">{voiceInput ? "Trascrizione del vocale o testo della relazione" : selectedDocumentId ? "Note aggiuntive (facoltative)" : "Testo da elaborare"}</label>
       {voiceInput && (voiceAvailable ? <div className="medora-ai-actions">
         <p className="medora-ai-hint">Registra fino a 5 minuti. L'audio (massimo 25 MB) viene inviato solo al trascrittore privato configurato dallo studio e cancellato al termine; la trascrizione resta modificabile prima dell'uso.</p>
         <button type="button" className="account-live-primary" onClick={isRecording ? stopRecording : startRecording} disabled={transcribing || loadingSession || !organizationId || !sessionToken}>
@@ -315,7 +315,7 @@ export default function MedoraAiPanel({
         onChange={(event) => setText(event.target.value)}
         maxLength={30_000}
         rows={7}
-        placeholder={voiceInput ? "Incolla o correggi qui la trascrizione. Verifica nomi, date e termini prima di elaborare…" : "Incolla qui il testo da controllare o rielaborare…"}
+        placeholder={voiceInput ? "Incolla o correggi qui la trascrizione. Verifica nomi, date e termini prima di elaborare…" : selectedDocumentId ? "Aggiungi eventuali note o istruzioni per l'elaborazione…" : "Incolla qui il testo da controllare o rielaborare…"}
         disabled={busy}
       />
       <div className="medora-ai-actions">
