@@ -129,6 +129,12 @@ await writeFile(
     exportedAt: new Date().toISOString(),
     objectCount: manifest.length,
     totalBytes,
+    buckets: buckets.map((bucket) => ({
+      name: bucket.name,
+      public: bucket.public === true,
+      fileSizeLimit: bucket.file_size_limit ?? null,
+      allowedMimeTypes: bucket.allowed_mime_types ?? null,
+    })),
     objects: manifest,
   }, null, 2),
   { mode: 0o600, flag: "wx" },
