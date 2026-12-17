@@ -258,7 +258,7 @@ export default function MedoraAiPanel({
         onChange={(event) => setText(event.target.value)}
         maxLength={30_000}
         rows={7}
-        placeholder={voiceInput ? "Parla o incolla la trascrizione. Verifica nomi, date e termini prima di elaborare…" : "Incolla qui il testo da controllare o rielaborare…"}
+        placeholder={voiceInput ? "Incolla o correggi qui la trascrizione. Verifica nomi, date e termini prima di elaborare…" : "Incolla qui il testo da controllare o rielaborare…"}
         disabled={busy}
       />
       <div className="medora-ai-actions">
