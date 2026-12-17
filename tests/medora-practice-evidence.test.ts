@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildTaskPrompt } from "../src/server/medora/ai-gateway";
+import { formatOfficialPracticeSources, getOfficialPracticeSources } from "../src/server/medora/official-practice-sources";
 
 describe("Sanità360 evidence-based practice checks", () => {
   it("requires source transparency and forbids claims of live verification", () => {
@@ -20,6 +21,23 @@ describe("Sanità360 evidence-based practice checks", () => {
     expect(prompt).toContain("Non affermare che un soggetto o documento sia obbligato all'invio");
     expect(prompt).toContain("Non calcolare scadenze");
     expect(prompt).toContain("Non dichiarare che il documento sia pronto per l'invio");
+  });
+
+  it("attaches institutional FSE navigation sources without presenting them as verified rules", () => {
+    const sources = getOfficialPracticeSources("practice_fse_readiness");
+    expect(sources.length).toBeGreaterThanOrEqual(3);
+    expect(sources.every((source) => source.url.startsWith("https://"))).toBe(true);
+    expect(sources.every((source) => source.checkedAt === "2026-12-17")).toBe(true);
+    expect(formatOfficialPracticeSources("practice_fse_readiness")).toContain("non sono stati scaricati né verificati i testi integrali");
+    expect(formatOfficialPracticeSources("practice_reimbursement_check")).toBe("");
+  });
+
+  it("adds the source index to FSE prompts but forbids deriving requirements from it", () => {
+    const prompt = buildTaskPrompt("practice_fse_readiness", "Documento: referto.");
+    expect(prompt).toContain("Ministero della Salute");
+    expect(prompt).toContain("Agenzia per l'Italia Digitale");
+    expect(prompt).toContain("Non dedurre da questi soli titoli requisiti, scadenze, obblighi o conformità");
+    expect(prompt).toContain("allegare il testo ufficiale applicabile");
   });
 
   it("keeps prescription checks administrative and non-clinical", () => {
