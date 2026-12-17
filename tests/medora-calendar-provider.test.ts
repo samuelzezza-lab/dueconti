@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   calendarAuthorizationUrl,
+  calendarOwnerSubject,
   calendarRedirectUri,
   hashCalendarState,
   newCalendarState,
@@ -42,6 +43,13 @@ describe("Sanità360 calendar OAuth configuration", () => {
     vi.stubEnv("NODE_ENV", "development");
     vi.stubEnv("GOOGLE_CALENDAR_REDIRECT_URI", "http://localhost:3000/api/medora/calendar/callback");
     expect(calendarRedirectUri("google")).toContain("provider=google");
+  });
+
+  it("only lets the authenticated professional authorize their own external calendar", () => {
+    expect(calendarOwnerSubject("user-a")).toBe("user-a");
+    expect(calendarOwnerSubject("user-a", "user-a")).toBe("user-a");
+    expect(() => calendarOwnerSubject("user-a", "user-b")).toThrow(/personalmente/);
+    expect(() => calendarOwnerSubject("", undefined)).toThrow();
   });
 
   it("creates unpredictable one-time states and hashes them deterministically", () => {
