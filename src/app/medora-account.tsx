@@ -357,9 +357,18 @@ export default function MedoraAccount({
   async function signOut() {
     setBusy(true);
     setError("");
-    const { error: signOutError } = await medoraSupabase.auth.signOut();
+    const { error: signOutError } = await medoraSupabase.auth.signOut({ scope: "local" });
     if (signOutError) setError("Non è stato possibile uscire. Riprova.");
     setMessage("");
+    setBusy(false);
+  }
+
+  async function revokeAllSessions() {
+    setBusy(true);
+    setError("");
+    const { error: signOutError } = await medoraSupabase.auth.signOut({ scope: "global" });
+    if (signOutError) setError("Non è stato possibile revocare tutte le sessioni. Riprova.");
+    else setMessage("Tutte le sessioni di questo account sono state revocate.");
     setBusy(false);
   }
 
@@ -417,7 +426,8 @@ export default function MedoraAccount({
             <div className="account-live-heading">
               <span className="account-live-icon">✓</span>
               <div><h2>Account collegato</h2><p>{session.user.email}</p></div>
-              <button type="button" className="account-live-signout" onClick={signOut} disabled={busy}>Esci</button>
+              <button type="button" className="account-live-signout" onClick={signOut} disabled={busy}>Esci da questo dispositivo</button>
+              <button type="button" className="account-live-signout" onClick={revokeAllSessions} disabled={busy}>Disconnetti tutti i dispositivi</button>
             </div>
             {studios.length > 1 && (
               <label className="account-live-studio-select">Studio attivo
