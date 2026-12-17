@@ -5,7 +5,7 @@
 | ID | Dominio | Controllo richiesto | Test/evidenza obbligatoria | Stato iniziale |
 |---|---|---|---|---|
 | IAM-01 | Identità | Supabase Auth email/password, email verificata, recovery e password minima 12 caratteri | test login, conferma email, reset e session revocation; MFA admin da attivare e verificare | auth e recovery nel codice; MFA non verificata |
-| IAM-02 | Ciclo utenti | inviti email-bound monouso, scadenza 7 giorni, revoca, rate limit 10/ora per creatore e 25 pending per studio; revoca sessioni | test SQL email mismatch, replay, scadenza, creator revocato, sessione revocata; smoke test live ancora necessario | codice e migrazioni 0026/0029 presenti; test PostgreSQL CI da verificare sullo SHA corrente |
+| IAM-02 | Ciclo utenti | inviti email-bound monouso, scadenza 7 giorni, revoca, rate limit 10/ora per creatore e 25 pending per studio; revoca sessioni | test SQL email mismatch, replay, scadenza, creator revocato, sessione revocata; smoke test live ancora necessario | migrazioni 0026/0032/0038 presenti; creazione/revoca e audit atomici testati in CI e rollback su primary/staging; smoke test live ancora necessario |
 | IAM-03 | Privilegi | RBAC owner/admin/professional/assistant/read_only e assegnazione admin riservata all’owner | test permessi positivi/negativi e access review | policy server-side e test unitari presenti; access review operativa da definire |
 | TEN-01 | Tenant | tenant da sessione server, non da client | test cross-tenant per ogni endpoint | non implementato |
 | TEN-02 | Database | RLS + FORCE RLS per tabelle tenant; deny-all esplicito su tabelle calendar/inviti service-only; service_role solo lato server | test PostgreSQL migrazioni, ruoli e policy deny-all | migrazione 0031 applicata a primary e staging; advisor non rileva più tabelle medora RLS senza policy |
@@ -25,7 +25,7 @@
 | CAL-02 | Esterni | OAuth ufficiale e scope minimi | verifica scope/token/revoca | non collegato |
 | LOG-01 | Audit | append-only, accessi/azioni, niente testo clinico | test integrità e redaction | non implementato |
 | LOG-02 | Telemetria | no PII/PHI in analytics e crash reports | scansione log/telemetria | non verificato |
-| BAK-01 | Backup | backup DB e Storage cifrati, copia separata e manifest checksum | backup reale e restore drill DB+Storage | runbook presente; backup e restore end-to-end non eseguiti |
+| BAK-01 | Backup | backup DB e Storage cifrati con age, export/restore con checksum e controllo source-target; copia separata | backup reale e restore drill DB+Storage | script export e restore presenti; backup reale, copia off-site e restore end-to-end non eseguiti |
 | BAK-02 | Continuità | RTO/RPO concordati e testati | report BCP/DR | non implementato |
 | NET-01 | Rete | segmentazione, egress allowlist, no SSRF | test DAST/SSRF | non implementato |
 | SEC-01 | SDLC | review, SAST, SCA, secret scan, SBOM | report CI e SBOM sullo SHA rilasciato | CI include CodeQL, npm audit, Gitleaks e SBOM; esito da verificare per ogni SHA |
