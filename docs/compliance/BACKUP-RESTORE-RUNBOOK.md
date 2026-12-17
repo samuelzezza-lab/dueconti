@@ -23,9 +23,24 @@
 - Non ripristinare sessioni utente o token OAuth; richiedere nuova autenticazione.
 - Definire retention dei backup coerente con quella del Titolare e con i contratti.
 
-## 3. Procedura backup database
+## 3. Procedura backup database e Storage
 
-Eseguire da un ambiente amministrativo controllato, con una connessione dedicata e senza stampare la connection string:
+È disponibile lo script operativo `infra/medora/backup/create-encrypted-backup.sh`. Richiede Supabase CLI, Node.js 22+, `age`, `tar` e `sha256sum`. Configurare le variabili nell'ambiente amministrativo protetto, senza inserirle in Git, chat o log:
+
+```bash
+export SUPABASE_DB_URL='[connection string percent-encoded]'
+export SUPABASE_URL='https://[project-ref].supabase.co'
+export SUPABASE_SERVICE_ROLE_KEY='[service role key]'
+export AGE_RECIPIENT='age1...'
+export BACKUP_DIR='/percorso/off-site-temporaneo'
+bash infra/medora/backup/create-encrypted-backup.sh
+```
+
+La chiave pubblica `AGE_RECIPIENT` cifra il backup; la corrispondente identity privata deve restare separata, protetta e accessibile solo agli addetti al ripristino. Il workspace temporaneo contiene dati in chiaro durante l'esportazione: eseguire solo su host con disco cifrato, accesso ristretto e pulizia sicura; lo script elimina la directory temporanea all'uscita ma non può garantire la sanitizzazione fisica del disco.
+
+Il dump usa `supabase db dump --remote` per ruoli, schema e dati. La CLI esclude gli schemi gestiti Supabase (inclusi `auth` e `storage`); lo script esporta separatamente tutti gli oggetti Storage e ne registra dimensione e SHA-256. La documentazione ufficiale descrive i flag e i limiti del dump: <https://supabase.com/docs/reference/cli/supabase-db-dump> e <https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore>.
+
+
 
 \`\`\`bash
 umask 077
@@ -54,6 +69,20 @@ Per ciascun bucket:
 Non copiare direttamente le righe di \`storage.objects\` aspettandosi di recuperare i binari.
 
 ## 5. Restore di prova
+
+È disponibile `infra/medora/backup/restore-encrypted-backup.sh`. Richiede il file cifrato, il relativo checksum, l'identity privata age, una connessione DB e una service role key del progetto di destinazione. Il progetto target deve essere diverso da quello sorgente. Usare un progetto EU isolato e appena creato; il ripristino database non è una procedura da eseguire su produzione.
+
+```bash
+export BACKUP_ARCHIVE='/percorso/sanita360-[timestamp].tar.gz.age'
+export AGE_IDENTITY_FILE='/percorso-protetto/age-identity.txt'
+export SUPABASE_DB_URL='[connection string del progetto target]'
+export SUPABASE_URL='https://[project-ref-target].supabase.co'
+export SUPABASE_SERVICE_ROLE_KEY='[service role key target]'
+export RESTORE_CONFIRM='YES'
+bash infra/medora/backup/restore-encrypted-backup.sh
+```
+
+Lo script verifica il checksum, decripta in workspace temporaneo, rifiuta il ripristino sul progetto sorgente, ripristina ruoli/schema/dati e poi ricrea bucket e oggetti Storage verificando SHA-256. Non ripristina utenti Auth, password hash, sessioni o token OAuth: gli utenti devono essere reinvitati e reimpostare la password. Un'esecuzione dello script non equivale a un restore riuscito: registrare output, tempi e verifiche funzionali.
 
 Il restore deve essere effettuato prima su un ambiente isolato, mai direttamente su produzione.
 
@@ -88,7 +117,7 @@ Non dichiarare RPO/RTO o disponibilità prima di un test cronometrato. La pulizi
 - Migrazioni e schema sono versionati nel repository.
 - Sono presenti due progetti Supabase EU (primary e staging), entrambi nell'organizzazione Supabase Free.
 - Il piano Free non include backup automatici giornalieri gestiti da Supabase; l'export manuale/off-site è quindi un gate obbligatorio prima di dati reali.
-- Script di export DB + Storage cifrato con age presente in `infra/medora/backup/`; sintassi aggiunta alla CI, ma nessun backup è stato creato o trasferito off-site.
+- Script di export DB + Storage cifrato con age e script di restore protetto presenti in `infra/medora/backup/`; sintassi aggiunta alla CI, ma nessun backup è stato creato o trasferito off-site.
 - Non è stato eseguito in questa sessione un backup completo di database e Storage.
 - Non è stato eseguito un restore end-to-end.
 - La presenza di due progetti nella stessa organizzazione non equivale a una copia di disaster recovery indipendente.
