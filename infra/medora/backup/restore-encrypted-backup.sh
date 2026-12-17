@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-required=(BACKUP_ARCHIVE AGE_IDENTITY_FILE SUPABASE_DB_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY RESTORE_CONFIRM)
+required=(BACKUP_ARCHIVE AGE_IDENTITY_FILE SUPABASE_DB_URL SUPABASE_DB_PROJECT_REF SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY RESTORE_CONFIRM)
 for name in "\${required[@]}"; do
   if [[ -z "\${!name:-}" ]]; then
     printf 'Missing required environment variable: %s\n' "$name" >&2
@@ -21,6 +21,10 @@ done
 target_url="$(node -e 'const u=new URL(process.env.SUPABASE_URL); if (u.protocol !== "https:" && !["localhost","127.0.0.1"].includes(u.hostname)) process.exit(2); process.stdout.write(u.hostname.split(".")[0])')"
 if [[ ! "$target_url" =~ ^[a-z0-9]{20}$ && "$target_url" != "localhost" && "$target_url" != "127.0.0.1" ]]; then
   printf 'Invalid destination Supabase project reference.\n' >&2
+  exit 2
+fi
+if [[ "$target_url" != "$SUPABASE_DB_PROJECT_REF" ]]; then
+  printf 'SUPABASE_URL and SUPABASE_DB_PROJECT_REF do not identify the same destination project.\n' >&2
   exit 2
 fi
 if [[ -f "\${BACKUP_ARCHIVE}.sha256" ]]; then
