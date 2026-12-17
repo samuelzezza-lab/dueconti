@@ -19,23 +19,23 @@ describe("Sanità360 pseudonymous rate limits", () => {
   it("fails closed on database errors or invalid secrets", async () => {
     const rpc = vi.fn().mockResolvedValue({ data: true, error: null });
     const admin = { rpc } as never;
-    await expect(consumeMedoraRateLimit(admin, "short", "patient_qr_claim", "client", 600, 10)).resolves.toBe(false);
+    await expect(consumeMedoraRateLimit(admin, "short", "patient_qr_claim", "client", 600, 10)).resolves.toBe("unavailable");
     expect(rpc).not.toHaveBeenCalled();
 
     rpc.mockResolvedValue({ data: true, error: new Error("database unavailable") });
-    await expect(consumeMedoraRateLimit(admin, secret, "patient_qr_claim", "client", 600, 10)).resolves.toBe(false);
+    await expect(consumeMedoraRateLimit(admin, secret, "patient_qr_claim", "client", 600, 10)).resolves.toBe("unavailable");
   });
 
   it("accepts only the positive result of the server-side atomic RPC", async () => {
     const rpc = vi.fn().mockResolvedValue({ data: true, error: null });
     const admin = { rpc } as never;
-    await expect(consumeMedoraRateLimit(admin, secret, "patient_qr_claim", "client", 600, 10)).resolves.toBe(true);
+    await expect(consumeMedoraRateLimit(admin, secret, "patient_qr_claim", "client", 600, 10)).resolves.toBe("allowed");
     expect(rpc).toHaveBeenCalledWith("consume_request_rate_limit", expect.objectContaining({
       p_scope: "patient_qr_claim",
       p_window_seconds: 600,
       p_limit: 10,
     }));
     rpc.mockResolvedValueOnce({ data: false, error: null });
-    await expect(consumeMedoraRateLimit(admin, secret, "patient_qr_claim", "client", 600, 10)).resolves.toBe(false);
+    await expect(consumeMedoraRateLimit(admin, secret, "patient_qr_claim", "client", 600, 10)).resolves.toBe("limited");
   });
 });
