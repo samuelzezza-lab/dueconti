@@ -1,5 +1,5 @@
 const publicPaths = new Set([
-  "/", "/privacy", "/termini", "/paziente",
+  "/", "/privacy", "/termini", "/paziente", "/patient/qr",
   "/favicon.ico", "/icon.svg", "/manifest.webmanifest", "/sw.js",
   "/robots.txt", "/sitemap.xml", "/opengraph-image",
 ]);
