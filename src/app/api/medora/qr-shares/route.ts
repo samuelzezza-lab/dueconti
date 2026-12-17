@@ -68,9 +68,13 @@ export async function GET(request: NextRequest) {
       versions = data;
     }
 
-    const { data: shares, error: sharesError } = await admin.from("qr_shares")
+    let shareQuery = admin.from("qr_shares")
       .select("id,document_id,expires_at,consumed_at,revoked_at,patient_session_revoked_at,created_at")
-      .eq("organization_id", context.principal.organizationId)
+      .eq("organization_id", context.principal.organizationId);
+    if (context.principal.role === "professional") {
+      shareQuery = shareQuery.eq("created_by", userData.user.id);
+    }
+    const { data: shares, error: sharesError } = await shareQuery
       .order("created_at", { ascending: false })
       .limit(10);
     if (sharesError || !shares) return fail("Impossibile verificare le condivisioni recenti.", 503);
