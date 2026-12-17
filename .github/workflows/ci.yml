@@ -115,5 +115,9 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Check Sanità360 production-build smoke test syntax
+        run: node --check infra/medora/runtime/app-smoke-test.mjs
+      - name: Smoke-test the built Sanità360 app and protected APIs
+        run: node infra/medora/runtime/app-smoke-test.mjs
       - name: Build OpenNext artifact for Cloudflare Workers
         run: npm run cf:build
