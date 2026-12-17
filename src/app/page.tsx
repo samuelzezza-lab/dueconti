@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import "./clinic-demo.css";
 import ProfessionalTools from "./professional-tools";
 import MedoraAccount from "./medora-account";
@@ -166,7 +166,7 @@ export default function HomePage() {
     }
   }
 
-  function submitChat(event: React.FormEvent<HTMLFormElement>) { event.preventDefault(); const value = chatInput.trim().toLocaleLowerCase("it"); if (!value) return; if (/agenda|appuntament|calendario/.test(value)) navigateSection("agenda"); else if (/pratiche|controll|modul|richiest/.test(value)) navigateSection("practices"); else if (/trad|lingua|paziente/.test(value)) navigateSection("translate"); else navigateSection("documents"); setChatInput(""); }
+  function submitChat(event: FormEvent<HTMLFormElement>) { event.preventDefault(); const value = chatInput.trim().toLocaleLowerCase("it"); if (!value) return; if (/agenda|appuntament|calendario/.test(value)) navigateSection("agenda"); else if (/pratiche|controll|modul|richiest/.test(value)) navigateSection("practices"); else if (/trad|lingua|paziente/.test(value)) navigateSection("translate"); else navigateSection("documents"); setChatInput(""); }
   function chooseFile(file: File | undefined, target: "document" | "practice") {
     if (!file) return;
     if (target === "document") setDocument(file);
@@ -190,7 +190,7 @@ export default function HomePage() {
         <div className="s360-sidebar-footer"><span>♡</span><div><b>Sanità360</b><small>Innovazione. Accessibilità. Cura.</small></div></div>
       </aside>
 
-      <section className="medora-main">
+      <section className="s360-main">
         <header className="s360-topbar"><div></div><button className="s360-profile" onClick={() => navigateSection("account")}><span>D</span><b>Dott. Rossi</b><i>⌄</i></button></header>
         {section === "home" && <div className="s360-chat-home">
           <div className="s360-welcome"><div className="s360-app-mark">✚<i>⌁</i></div><h1>Ciao <em>Dott. Rossi</em> 👋</h1><h2>Come posso aiutarti oggi?</h2><p>Il tuo assistente AI per semplificare il lavoro, migliorare la comunicazione<br className="desktop-break" /> e offrire un’assistenza sanitaria più accessibile.</p></div>
