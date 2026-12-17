@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { medoraSupabase } from "@/lib/medora-client";
 import MedoraPrivacySettings from "./medora-privacy-settings";
+import { buildTeamInviteRedirect } from "@/lib/medora-team-invite-url";
 
 type Studio = {
   organization_id: string;
@@ -181,12 +182,9 @@ export default function MedoraAccount({
         setSelectedStudioId(available[0].organization_id);
         onStudioSelected(available[0].organization_id);
       } else if (available.length > 1) {
-        setSelectedStudioId((current) =>
-          available.some((item) => item.organization_id === current)
-            ? current
-            : available[0].organization_id
-        );
-        onStudioSelected(available[0].organization_id);
+        const selected = available.find((item) => item.organization_id === selectedStudioId) ?? available[0];
+        setSelectedStudioId(selected.organization_id);
+        onStudioSelected(selected.organization_id);
       } else {
         setSelectedStudioId("");
         onStudioSelected(null);
@@ -194,7 +192,7 @@ export default function MedoraAccount({
     }
     void loadStudios();
     return () => { active = false; };
-  }, [session?.access_token, onStudioSelected, pendingInviteToken]);
+  }, [session?.access_token, onStudioSelected, pendingInviteToken, selectedStudioId]);
 
   useEffect(() => {
     let active = true;
@@ -274,15 +272,13 @@ export default function MedoraAccount({
           email: email.trim().toLowerCase(),
           password,
           options: {
-            emailRedirectTo: (() => {
-              const redirect = new URL("/?account=confirm", window.location.origin);
-              const invite = pendingInviteToken
-                || readStoredInviteToken()
-                || new URLSearchParams(window.location.search).get("teamInvite")
-                || new URLSearchParams(window.location.hash.replace(/^#/, "")).get("teamInvite");
-              if (invite) redirect.searchParams.set("teamInvite", invite);
-              return redirect.toString();
-            })(),
+            emailRedirectTo: buildTeamInviteRedirect(
+            new URL("/?account=confirm", window.location.origin).toString(),
+            pendingInviteToken
+              || readStoredInviteToken()
+              || new URLSearchParams(window.location.search).get("teamInvite")
+              || new URLSearchParams(window.location.hash.replace(/^#/, "")).get("teamInvite"),
+          ),
           },
         });
         if (authError) throw authError;
@@ -551,9 +547,14 @@ export default function MedoraAccount({
                     return <li key={invitation.id}>
                       <strong>{invitation.email}</strong> · {roleLabel(invitation.role)} · {status}
                       <small>Scadenza: {new Date(invitation.expires_at).toLocaleString("it-IT")}</small>
-                      {!invitation.accepted_at && !invitation.revoked_at && status === "In attesa" && (
-                        <button type="button" disabled={busy} onClick={() => void revokeInvitation(invitation.id)}>Revoca invito</button>
-                      )}
+                      {!invitation.accepted_at && !invitation.revoked_at && status === "In attesa" &&
+                        (activeStudio.role === "owner" || invitation.role !== "admin") && (
+                          <button type="button" disabled={busy} onClick={() => void revokeInvitation(invitation.id)}>Revoca invito</button>
+                        )}
+                      {!invitation.accepted_at && !invitation.revoked_at && status === "In attesa" &&
+                        activeStudio.role !== "owner" && invitation.role === "admin" && (
+                          <small>Solo il proprietario può revocare un invito amministratore.</small>
+                        )}
                     </li>;
                   })}
                 </ul>
