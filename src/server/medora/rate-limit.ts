@@ -7,7 +7,8 @@ export type MedoraRateLimitScope =
   | "patient_qr_notice"
   | "patient_qr_claim"
   | "patient_qr_message"
-  | "professional_qr_create";
+  | "professional_qr_create"
+  | "professional_ai_task";
 
 /**
  * Store only an HMAC of the client identifier. The raw IP/session/user identifier
