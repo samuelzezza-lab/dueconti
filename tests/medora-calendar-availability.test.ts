@@ -45,4 +45,15 @@ describe("Sanità360 external calendar availability", () => {
       scheduleItems: [{ start: { dateTime: "bad" }, end: { dateTime: "bad" }, status: "busy" }],
     }] })).toThrow(/fascia oraria non valida/);
   });
+
+  it("treats unknown Outlook schedule statuses as unavailable rather than free", () => {
+    expect(parseMicrosoftSchedule({ value: [{
+      scheduleItems: [{
+        start: { dateTime: "2026-12-18T11:00:00" },
+        end: { dateTime: "2026-12-18T11:30:00" },
+        status: "tentative-or-unknown",
+      }],
+    }] })).toEqual([{ start: "2026-12-18T11:00:00", end: "2026-12-18T11:30:00" }]);
+  });
+
 });
