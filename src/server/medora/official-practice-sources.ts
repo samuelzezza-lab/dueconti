@@ -14,7 +14,6 @@ export type OfficialPracticeSource = {
   documentType: "normative_act" | "institutional_index" | "technical_reference";
   officialIdentifier?: string;
   publishedAt?: string;
-  effectiveFrom?: string;
   amends?: readonly string[];
   url: string;
   checkedAt: "2026-12-17";
@@ -59,7 +58,6 @@ export const officialPracticeSources: readonly OfficialPracticeSource[] = [
     documentType: "normative_act",
     officialIdentifier: "23A05829 – GU Serie Generale n. 249 del 24-10-2023",
     publishedAt: "2023-10-24",
-    effectiveFrom: "2023-10-24",
     url: "https://www.gazzettaufficiale.it/atto/vediMenuHTML?atto.codiceRedazionale=23A05829&atto.dataPubblicazioneGazzetta=2023-10-24&tipoSerie=serie_generale&tipoVigenza=originario",
     checkedAt: "2026-12-17",
     useFor: "Testo originario del decreto FSE 2.0 e allegati.",
