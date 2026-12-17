@@ -63,6 +63,9 @@ export async function POST(request: NextRequest) {
     if (context.principal.role === "professional") query = query.eq("professional_subject", userData.user.id);
     const { data: connection, error: connectionError } = await query.maybeSingle();
     if (connectionError || !connection) return fail("Calendario non trovato o non autorizzato.", 404);
+    if (connection.provider !== "google" && connection.provider !== "microsoft") {
+      return fail("Questo fornitore non supporta ancora la sincronizzazione automatica.", 501);
+    }
 
     const from = new Date();
     const to = new Date(from.getTime() + 60 * 24 * 60 * 60 * 1000);
