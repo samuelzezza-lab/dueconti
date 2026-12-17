@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
-import { calendarAuthorizationUrl, hashCalendarState, newCalendarState, type CalendarProvider } from "@/server/medora/calendar-provider";
+import { calendarAuthorizationUrl, calendarOwnerSubject, hashCalendarState, newCalendarState, type CalendarProvider } from "@/server/medora/calendar-provider";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -54,9 +54,11 @@ export async function POST(request: NextRequest) {
     const context = await resolveMedoraRequestContext({ subject: userData.user.id }, organizationId, "appointments:write", { listForSubject: async () => records });
     if (!context.ok || !["owner", "admin", "professional"].includes(context.principal.role)) return fail("Solo un professionista o un amministratore può collegare un calendario.", 403);
 
-    const target = professionalSubject || userData.user.id;
-    if (target !== userData.user.id && !["owner", "admin"].includes(context.principal.role)) {
-      return fail("Solo il proprietario o l'amministratore può collegare il calendario di un altro professionista.", 403);
+    let target: string;
+    try {
+      target = calendarOwnerSubject(userData.user.id, professionalSubject || undefined);
+    } catch {
+      return fail("Per sicurezza, ogni professionista deve collegare personalmente il proprio account Google o Microsoft.", 403);
     }
     const { data: targetMembership, error: targetError } = await admin.from("memberships")
       .select("user_subject").eq("organization_id", organizationId).eq("user_subject", target).eq("status", "active").maybeSingle();
