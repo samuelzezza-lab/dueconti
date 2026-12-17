@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 
@@ -16,14 +17,9 @@ export async function POST(request: NextRequest) {
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
   if (!token || token.length > 8192) return fail("Accesso richiesto.", 401);
 
-  let body: unknown;
-  try {
-    const raw = await request.text();
-    if (raw.length > 4096) return fail("Richiesta troppo grande.", 413);
-    body = JSON.parse(raw);
-  } catch { return fail("Richiesta non valida.", 400); }
-  if (!body || typeof body !== "object" || Array.isArray(body)) return fail("Richiesta non valida.", 400);
-  const input = body as Record<string, unknown>;
+  const parsed = await readBoundedJson(request, 4096);
+  if (!parsed.ok) return fail(parsed.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", parsed.tooLarge ? 413 : 400);
+  const input = parsed.value;
   if (typeof input.organizationId !== "string" || typeof input.shareId !== "string" ||
       !/^[0-9a-f-]{36}$/i.test(input.organizationId) || !/^[0-9a-f-]{36}$/i.test(input.shareId)) {
     return fail("Condivisione non valida.", 400);
