@@ -37,7 +37,7 @@ export function parseGoogleFreeBusy(
     if (!validInterval(slot.start, slot.end)) {
       throw new Error("Google Calendar ha restituito una fascia oraria non valida.");
     }
-    return { start: slot.start, end: slot.end };
+    return { start: slot.start, end: slot.end! };
   });
 }
 
