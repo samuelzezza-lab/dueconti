@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
+import { readBoundedJson } from "@/server/medora/bounded-json";
 import { createPatientNoticeVersion, normalizePatientNotice } from "@/server/medora/patient-notice";
 
 export const runtime = "nodejs";
@@ -94,11 +95,9 @@ export async function PUT(request: NextRequest) {
     const context = await getAuthorizedContext(request, "settings:manage");
     if ("response" in context) return context.response;
 
-    const raw = await request.text();
-    if (raw.length > 16_384) return fail("Richiesta troppo grande.", 413);
-    let input: unknown;
-    try { input = JSON.parse(raw); } catch { return fail("Richiesta non valida.", 400); }
-    if (!input || typeof input !== "object" || Array.isArray(input)) return fail("Richiesta non valida.", 400);
+    const parsed = await readBoundedJson(request, 16_384);
+    if (!parsed.ok) return fail(parsed.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", parsed.tooLarge ? 413 : 400);
+    const input = parsed.value;
     const body = input as Record<string, unknown>;
     if (body.organizationId !== context.organizationId ||
         typeof body.controllerName !== "string" ||
