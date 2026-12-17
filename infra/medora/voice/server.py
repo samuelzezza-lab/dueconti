@@ -1,4 +1,5 @@
 import hashlib
+import hmac
 import json
 import os
 import tempfile
@@ -38,6 +39,10 @@ slot = threading.BoundedSemaphore(1)
 class Handler(BaseHTTPRequestHandler):
     server_version = "Sanita360Voice/1.0"
 
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(60)
+
     def log_message(self, _format, *_args):
         return
 
@@ -59,7 +64,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path != "/transcribe":
             return self.send_json(404, {"error": "not_found"})
-        if not TOKEN or self.headers.get("Authorization", "") != "Bearer " + TOKEN:
+        if not TOKEN or not hmac.compare_digest(self.headers.get("Authorization", ""), "Bearer " + TOKEN):
             return self.send_json(401, {"error": "unauthorized"})
         media_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
         if media_type not in ALLOWED_TYPES:
@@ -104,12 +109,15 @@ class Handler(BaseHTTPRequestHandler):
                 if float(info.duration) > MAX_DURATION_SECONDS:
                     return self.send_json(413, {"error": "audio_duration_limit"})
                 pieces = []
+                total_chars = 0
                 for segment in segments:
                     if segment.end > MAX_DURATION_SECONDS:
                         return self.send_json(413, {"error": "audio_duration_limit"})
                     if segment.text:
-                        pieces.append(segment.text.strip())
-                    if sum(len(piece) for piece in pieces) > MAX_TEXT_CHARS:
+                        piece = segment.text.strip()
+                        pieces.append(piece)
+                        total_chars += len(piece)
+                    if total_chars > MAX_TEXT_CHARS:
                         return self.send_json(413, {"error": "transcript_too_long"})
                 transcript = " ".join(piece for piece in pieces if piece).strip()
                 if not transcript:
