@@ -16,7 +16,8 @@ Per l'applicazione in produzione il servizio deve essere raggiungibile soltanto 
 ## Contratto HTTP
 
 - `GET /healthz`: stato del demone e freschezza dei database firme. Ritorna 503 se firme mancanti o più vecchie di 48 ore.
-- `POST /scan`: riceve il file binario (massimo 15 MB), con `Authorization: Bearer <token>`, `X-Content-SHA256` e `X-Detected-Media-Type`.
+- `POST /scan`: riceve il file binario (massimo 15 MB), con `Authorization: Bearer <token>`, `X-Content-SHA256` e `X-Detected-Media-Type`; verifica il checksum e restituisce il verdetto ClamAV.
+- `POST /extract`: riceve lo stesso file, verifica il checksum e restituisce testo con riferimenti pagina. Per PDF digitali usa Poppler; per PDF scansionati e immagini usa Tesseract italiano/inglese. HEIC/HEIF/AVIF vengono convertiti in PNG in area temporanea isolata prima dell’OCR. Massimo 30 pagine e 120.000 caratteri estratti.
 - Verifica il checksum prima della scansione, usa un file temporaneo con permessi 0600 e lo elimina sempre dopo il controllo.
 - Risposta `clean` o `infected` soltanto dopo ClamAV. Timeout, firme non aggiornate, errori del demone e risultati incoerenti producono un errore, mai un esito pulito.
 - Non restituisce contenuti del file né il nome del file e non scrive contenuti, token o risultati dettagliati nei log HTTP.
@@ -24,7 +25,7 @@ Per l'applicazione in produzione il servizio deve essere raggiungibile soltanto 
 ## Configurazione Cloudflare/Sanità360
 
 Impostare esclusivamente lato server:
-- `MEDORA_AV_SCANNER_URL=https://<hostname-privato>/scan`
+- `MEDORA_AV_SCANNER_URL=https://<hostname-privato>/scan` (l’applicazione usa lo stesso host per `/extract`)
 - `MEDORA_AV_SCANNER_TOKEN=<segreto casuale di almeno 32 caratteri>`
 - `MEDORA_AV_SCANNER_ALLOWED_HOSTS=<hostname esatto>`
 - `MEDORA_DOCUMENT_UPLOAD_ENABLED=true` solo dopo distribuzione, TLS, firewall e test del servizio.
@@ -33,4 +34,4 @@ L'endpoint applicativo rifiuta il caricamento se il servizio non è configurato,
 
 ## Limiti
 
-ClamAV è una difesa antimalware, non una garanzia che il documento sia innocuo, corretto, autentico o privo di contenuti malevoli per parser/AI. L'OCR e l'estrazione richiedono un secondo ambiente isolato, limiti CPU/memoria/tempo, parser aggiornati e protezione da prompt injection. Non abilitare l'analisi AI né il QR solo sulla base dell'esito antivirus. La distribuzione richiede un host sempre acceso e adeguato; non è inclusa in Cloudflare Workers e può avere costi. Prima di usarlo con dati reali servono DPA, DPIA, retention, backup, accessi e verifica indipendente.
+ClamAV è una difesa antimalware, non una garanzia che il documento sia innocuo, corretto, autentico o privo di contenuti malevoli per parser/AI. L’OCR gira nello stesso container isolato e usa limiti CPU/memoria/tempo, parser aggiornati e protezione da prompt injection. Non abilitare l'analisi AI né il QR solo sulla base dell'esito antivirus. La distribuzione richiede un host sempre acceso e adeguato; non è inclusa in Cloudflare Workers e può avere costi. Prima di usarlo con dati reali servono DPA, DPIA, retention, backup, accessi e verifica indipendente.
