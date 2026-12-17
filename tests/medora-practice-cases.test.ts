@@ -23,6 +23,19 @@ describe("Sanità360 persistent practice checklist validation", () => {
     });
   });
 
+  it("accepts doctor, physiotherapist and nurse practice profiles", () => {
+    const base = {
+      organizationId,
+      task: "practice_record_audit",
+      status: "in_progress",
+      checkedItems: [],
+      documentId: null,
+    };
+    expect(parsePracticeCaseInput({ ...base, profession: "doctor" }, organizationId)?.profession).toBe("doctor");
+    expect(parsePracticeCaseInput({ ...base, profession: "physio" }, organizationId)?.profession).toBe("physio");
+    expect(parsePracticeCaseInput({ ...base, profession: "nurse" }, organizationId)?.profession).toBe("nurse");
+  });
+
   it("rejects cross-tenant or unsupported task/profession/status values", () => {
     const base = {
       organizationId,
