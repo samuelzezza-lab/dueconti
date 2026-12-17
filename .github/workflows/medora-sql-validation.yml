@@ -49,6 +49,11 @@ jobs:
             email text NOT NULL,
             email_confirmed_at timestamptz
           );
+          CREATE TABLE auth.sessions (
+            id uuid PRIMARY KEY,
+            user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+            not_after timestamptz
+          );
           CREATE FUNCTION auth.uid() RETURNS uuid
             LANGUAGE sql STABLE
             AS 'SELECT current_setting(''request.jwt.claim.sub'', true)::uuid';
@@ -73,6 +78,11 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/team-invitations.sql
+      - name: Verify active Supabase session validation and revocation
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/active-session-validation.sql
       - name: Verify concurrent QR claims are atomic
         env:
           PGPASSWORD: postgres
