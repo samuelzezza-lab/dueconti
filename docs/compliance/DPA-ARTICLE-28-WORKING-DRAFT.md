@@ -23,6 +23,7 @@ Il Titolare determina finalità e mezzi essenziali del trattamento dei dati dei 
 - Interessati: pazienti, utenti, collaboratori, professionisti, referenti.
 - Dati: identificativi, contatti, documenti e dati sanitari eventualmente presenti, informazioni amministrative e dati tecnici di accesso.
 - Dati particolari: dati relativi alla salute e altre categorie ex art. 9, solo se strettamente necessari e autorizzati dal Titolare.
+- Dati tecnici di sicurezza/anti-abuso: identificativi HMAC pseudonimizzati derivati da IP client, sessione paziente o account professionale per applicare limiti di richiesta; non viene conservato il valore grezzo dell'identificativo nei record di rate limit. Soglia di cancellazione 48 ore con job giornaliero (retention effettiva massima indicativa circa 72 ore). Questi valori restano dati pseudonimizzati e non vanno trattati come anonimi.
 
 ## 4. Istruzioni del Titolare
 Il Responsabile:
