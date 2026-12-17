@@ -107,6 +107,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   const checkedCount = checklist.filter((_, index) => checked[practiceTask + "-" + profession + "-" + index]).length;
   const ecmPercentage = ecmRequired && Number(ecmRequired) > 0 && ecmEarned !== "" ? Math.round((Number(ecmEarned) / Number(ecmRequired)) * 100) : null;
   const insuranceDays = daysUntil(insuranceExpiry);
+  const nextDeadlineDays = daysUntil(nextDeadline);
   const insuranceStatus = insuranceDays === null ? "Inserisci la scadenza della polizza." : insuranceDays < 0 ? "Data di scadenza trascorsa: contatta subito l'assicuratore." : insuranceDays <= 30 ? "Polizza in scadenza tra " + insuranceDays + " giorni." : "Polizza con " + insuranceDays + " giorni alla scadenza.";
   const fseDueDate = serviceDate ? new Date(new Date(serviceDate + "T12:00:00").getTime() + 5 * 86400000).toLocaleDateString("it-IT") : "";
 
@@ -250,14 +251,14 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
             </label>}
             {practiceTask === "practice_studio_status" && <div className="pro-studio-status-inputs">
               <div className="agenda-field-row">
-                <label className="agenda-field">Crediti ECM acquisiti<input type="number" min="0" value={ecmEarned} onChange={(event) => setEcmEarned(event.target.value)} placeholder="Es. 90" /></label>
-                <label className="agenda-field">Fabbisogno individuale<input type="number" min="1" value={ecmRequired} onChange={(event) => setEcmRequired(event.target.value)} placeholder="Es. 150" /></label>
+                <label className="agenda-field">Crediti ECM acquisiti nel triennio precedente<input type="number" min="0" value={ecmEarned} onChange={(event) => setEcmEarned(event.target.value)} placeholder="Es. 90" /></label>
+                <label className="agenda-field">Fabbisogno individuale del triennio precedente<input type="number" min="1" value={ecmRequired} onChange={(event) => setEcmRequired(event.target.value)} placeholder="Es. 150" /></label>
               </div>
               <label className="agenda-field">Scadenza polizza<input type="date" value={insuranceExpiry} onChange={(event) => setInsuranceExpiry(event.target.value)} /></label>
-              <label className="agenda-field">Prossima scadenza dello studio<input type="text" value={nextDeadline} onChange={(event) => setNextDeadline(event.target.value)} placeholder="Es. rinnovo autorizzazione, formazione…" /></label>
+              <label className="agenda-field">Prossima scadenza dello studio<input type="date" value={nextDeadline} onChange={(event) => setNextDeadline(event.target.value)} /></label>
               <div className="pro-checklist">
                 <div className="pro-check-item"><b>ECM: {ecmPercentage === null ? "Da completare" : ecmPercentage + "%"}</b><span>{ecmPercentage === null ? "Inserisci i crediti per calcolare l'indicatore." : ecmPercentage < 70 ? "Sotto il 70%: verifica la posizione individuale e le condizioni della polizza." : "Soglia indicativa del 70% raggiunta: verifica comunque triennio e polizza."}</span></div>
-                <div className="pro-check-item"><b>Polizza</b><span>{insuranceStatus}</span></div>
+                <div className="pro-check-item"><b>Polizza</b><span className={insuranceDays === null ? "" : insuranceDays < 0 ? "risk-red" : insuranceDays <= 30 ? "risk-yellow" : "risk-green"}>{insuranceStatus}</span></div><div className="pro-check-item"><b>Prossima scadenza</b><span className={nextDeadlineDays === null ? "" : nextDeadlineDays < 0 ? "risk-red" : nextDeadlineDays <= 30 ? "risk-yellow" : "risk-green"}>{nextDeadlineDays === null ? "Inserisci una data per ricevere un promemoria." : nextDeadlineDays < 0 ? "Scadenza trascorsa da " + Math.abs(nextDeadlineDays) + " giorni." : "Scade tra " + nextDeadlineDays + " giorni."}</span></div>
               </div>
               <p className="pro-checklist-footnote">Il 70% è un indicatore da verificare in relazione al triennio e alla posizione individuale: non certifica l'efficacia della polizza. Controlla Co.Ge.A.P.S., condizioni contrattuali e assicuratore.</p>
             </div>}
