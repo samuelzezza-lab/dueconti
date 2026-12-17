@@ -37,9 +37,9 @@ trap 'rm -rf "$temporary_root"' EXIT
 # Keep the plaintext workspace on an encrypted/ephemeral host disk.
 # Supabase CLI excludes managed auth/storage schemas; user accounts must be
 # re-provisioned/reset after restore, and Storage objects are exported separately.
-supabase db dump --remote "$SUPABASE_DB_URL" -f "$temporary_root/roles.sql" --role-only
-supabase db dump --remote "$SUPABASE_DB_URL" -f "$temporary_root/schema.sql"
-supabase db dump --remote "$SUPABASE_DB_URL" -f "$temporary_root/data.sql" \
+supabase db dump --db-url "$SUPABASE_DB_URL" -f "$temporary_root/roles.sql" --role-only
+supabase db dump --db-url "$SUPABASE_DB_URL" -f "$temporary_root/schema.sql"
+supabase db dump --db-url "$SUPABASE_DB_URL" -f "$temporary_root/data.sql" \
   --use-copy --data-only \
   -x "storage.buckets_vectors" \
   -x "storage.vector_indexes"
