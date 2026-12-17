@@ -31,7 +31,6 @@ export const officialPracticeSources: readonly OfficialPracticeSource[] = [
     documentType: "normative_act",
     officialIdentifier: "25A06570 – GU Serie Generale n. 286 del 10-12-2025",
     publishedAt: "2025-12-10",
-    effectiveFrom: "2025-12-10",
     amends: ["fse-decree-2023-09-07", "fse-amendment-2024-12-30"],
     url: "https://www.gazzettaufficiale.it/atto/vediMenuHTML?atto.codiceRedazionale=25A06570&atto.dataPubblicazioneGazzetta=2025-12-10&tipoSerie=serie_generale&tipoVigenza=originario",
     checkedAt: "2026-12-17",
@@ -46,7 +45,6 @@ export const officialPracticeSources: readonly OfficialPracticeSource[] = [
     documentType: "normative_act",
     officialIdentifier: "25A00808 – GU Serie Generale n. 33 del 10-02-2025",
     publishedAt: "2025-02-10",
-    effectiveFrom: "2025-02-25",
     amends: ["fse-decree-2023-09-07"],
     url: "https://www.gazzettaufficiale.it/atto/vediMenuHTML?atto.codiceRedazionale=25A00808&atto.dataPubblicazioneGazzetta=2025-02-10&tipoSerie=serie_generale&tipoVigenza=originario",
     checkedAt: "2026-12-17",
@@ -114,7 +112,7 @@ export function formatOfficialPracticeSources(task: string): string {
   return [
     "CATALOGO CURATO DI FONTI ISTITUZIONALI (non è un feed automatico; i testi integrali non vengono scaricati né verificati in tempo reale):",
     ...sources.map((source) =>
-      `- [${source.documentType}] ${source.issuer}: ${source.title} | identificativo: ${source.officialIdentifier ?? "non applicabile"} | pubblicazione: ${source.publishedAt ?? "non indicata"} | decorrenza catalogata: ${source.effectiveFrom ?? "da verificare sul testo"} | URL: ${source.url} | revisione catalogo: ${source.checkedAt} | uso: ${source.useFor} | limite: ${source.limitations}`,
+      `- [${source.documentType}] ${source.issuer}: ${source.title} | identificativo: ${source.officialIdentifier ?? "non applicabile"} | pubblicazione: ${source.publishedAt ?? "non indicata"} | decorrenza: verificare sul testo ufficiale | URL: ${source.url} | revisione catalogo: ${source.checkedAt} | uso: ${source.useFor} | limite: ${source.limitations}`,
     ),
     "ATTENZIONE: la data di revisione del catalogo non certifica vigenza né applicabilità. Non ricostruire il testo coordinato per supposizione. Non dedurre requisiti, scadenze, obblighi o conformità dai metadati. Chiedi all'operatore di allegare il testo ufficiale vigente e gli eventuali allegati/regole regionali pertinenti.",
   ].join("\n");
