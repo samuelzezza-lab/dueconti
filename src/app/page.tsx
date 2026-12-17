@@ -155,7 +155,7 @@ export default function HomePage() {
             <button className={section === "agenda" ? "selected" : ""} onClick={() => navigateSection("agenda")}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h3"/></svg><span className="nav-full">Agenda</span><span className="nav-short">Agenda</span></button>
             <button className={section === "account" ? "selected" : ""} onClick={() => navigateSection("account")}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span className="nav-full">Area personale</span><span className="nav-short">Profilo</span></button>
           </nav>
-          <span className="header-demo-pill">Versione demo</span>
+          <span className="header-demo-pill">Area professionisti</span>
         </header>
         {section === "home" && <div className="medora-content home-content">
           <div className="medora-hero">
@@ -174,7 +174,7 @@ export default function HomePage() {
             
             <button className="medora-tool-card" onClick={() => navigateSection("account")}><span className="tool-symbol"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span className="tool-card-copy"><h3>La tua area personale</h3><p>Il tuo profilo e le impostazioni dello studio.</p></span><span className="tool-arrow">›</span></button>
           </div>
-          <div className="medora-note"><b>Prima di iniziare</b><span>Questa è una versione di presentazione. Non inserire nomi, documenti o informazioni sanitarie reali.</span></div>
+          <div className="medora-note"><b>Prima di iniziare</b><span>Ambiente in verifica: usa solo contenuti sintetici finché i servizi privati dello studio e le misure privacy non sono stati configurati e collaudati.</span></div>
         </div>}
 
         {(section === "documents" || section === "practices") && <ProfessionalTools mode={section} onBack={() => navigateSection("home")} organizationId={activeOrganizationId} />}
@@ -184,7 +184,7 @@ export default function HomePage() {
           <div className="tool-intro"><span className="eyebrow-small">STRUMENTO 3 DI 3</span><h1>Traduttore sanitario</h1><p>Prepara un testo che il paziente possa capire nella propria lingua.</p></div>
           <div className="work-panel translate-panel">
             <div className="panel-title"><div><h2>1. Come vuoi caricare il contenuto?</h2><p>Scegli una sola opzione: una foto del documento oppure un file dal computer.</p></div><span className="panel-icon">文</span></div>
-            <div className="pro-privacy-notice" role="note"><b>Il file selezionato non viene ancora letto</b><p>Per provare la traduzione, incolla il testo nel riquadro sottostante. Fino alla verifica dei contratti e delle misure privacy, usa soltanto contenuti fittizi senza dati personali o sanitari reali.</p></div>
+            <div className="pro-privacy-notice" role="note"><b>{translateUploadAvailable ? "Caricamento protetto del documento" : "Caricamento documenti non ancora attivo"}</b><p>{translateUploadAvailable ? "Il file viene controllato dall’antivirus e il testo viene estratto in area privata. Dopo il caricamento puoi tradurlo senza copiare manualmente il contenuto." : "Il servizio privato di controllo ed estrazione non è ancora collegato a questo ambiente. Puoi incollare testo sintetico; non caricare dati sanitari reali finché la verifica non è completata."}</p></div>
             <div className="translate-input-choices translate-upload-choices" role="group" aria-label="Scegli cosa caricare">
               <button type="button" className={translateInputMode === "photo" ? "active" : ""} onClick={() => setTranslateInputMode("photo")}><span className="choice-symbol">▧</span><span><b>Carica una foto</b><small>Fotografa o scegli un'immagine</small></span></button>
               <button type="button" className={translateInputMode === "file" ? "active" : ""} onClick={() => setTranslateInputMode("file")}><span className="choice-symbol">▤</span><span><b>Inserisci un file</b><small>Scegli un PDF o un documento</small></span></button>
@@ -199,19 +199,24 @@ export default function HomePage() {
                 </>
               ) : (
                 <>
-                  <input ref={translateFileRef} className="hidden-input" type="file" accept=".pdf,.doc,.docx,.txt,.rtf,.odt,.xls,.xlsx,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.tif,.tiff" onChange={(event) => chooseTranslateFile(event.target.files?.[0])} />
+                  <input ref={translateFileRef} className="hidden-input" type="file" accept=".pdf,.txt,.rtf,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.tif,.tiff" onChange={(event) => chooseTranslateFile(event.target.files?.[0])} />
                   <button type="button" className="translate-file-picker" onClick={() => translateFileRef.current?.click()}>
-                    <span className="upload-icon">↑</span><b>Scegli un file dal computer</b><span>Apri il documento che vuoi tradurre</span><small>PDF, Word, Excel o TXT</small>
+                    <span className="upload-icon">↑</span><b>Scegli un file dal computer</b><span>Apri il documento che vuoi tradurre</span><small>PDF, TXT, RTF o immagini</small>
                   </button>
                 </>
               )}
               {translateFileError && <p className="pro-error" role="alert">{translateFileError}</p>}
               {translateFile && (
-                <div className="selected-file"><span className="file-type">{translateInputMode === "photo" ? "FOTO" : "FILE"}</span><div><b>{translateFile.name}</b><small>Selezionato · {(translateFile.size / 1024 / 1024).toFixed(2)} MB</small></div><button type="button" onClick={() => {setTranslateFile(null); if (translateFileRef.current) translateFileRef.current.value = ""; if (translatePhotoRef.current) translatePhotoRef.current.value = "";}} aria-label="Rimuovi contenuto">×</button></div>
+                <div className="selected-file"><span className="file-type">{translateInputMode === "photo" ? "FOTO" : "FILE"}</span><div><b>{translateFile.name}</b><small>{translateDocumentId ? "Caricato e verificato · " : "Selezionato · "}{(translateFile.size / 1024 / 1024).toFixed(2)} MB</small></div><button type="button" onClick={() => {setTranslateFile(null); setTranslateDocumentId(null); setTranslateUploadStatus(""); if (translateFileRef.current) translateFileRef.current.value = ""; if (translatePhotoRef.current) translatePhotoRef.current.value = "";}} aria-label="Rimuovi contenuto">×</button></div>
               )}
+              {translateFile && !translateDocumentId && <button type="button" className="account-live-primary" onClick={uploadTranslateFile} disabled={translateUploading || !translateUploadAvailable || !activeOrganizationId}>
+                {translateUploading ? "Controllo ed estrazione…" : "Carica e prepara il testo"}
+              </button>}
+              {!activeOrganizationId && translateFile && <p className="medora-ai-hint">Accedi all’Area personale e seleziona lo studio per caricare il documento.</p>}
+              {translateUploadStatus && <p className="medora-ai-hint" role="status">{translateUploadStatus}</p>}
             </div>
             <div className="translate-controls"><label>2. Scegli la lingua<select value={language} onChange={(event) => setLanguage(event.target.value)}>{["Italiano","Inglese","Francese","Spagnolo","Tedesco","Portoghese","Rumeno","Albanese","Arabo","Cinese (semplificato)","Russo","Ucraino","Polacco","Bengalese","Hindi","Urdu","Punjabi","Turco","Olandese","Greco","Serbo","Croato","Bulgaro","Ungherese","Ceco","Slovacco","Svedese","Giapponese","Filippino","Persiano"].map((item) => <option key={item}>{item}</option>)}</select></label><label className="simple-language"><input type="checkbox" checked={simple} onChange={(event) => setSimple(event.target.checked)} /> Usa parole più semplici</label></div>
-            <MedoraAiPanel organizationId={activeOrganizationId} task="patient_communication_translation" targetLanguage={language} title="Traduci il testo nella lingua scelta" />
+            <MedoraAiPanel organizationId={activeOrganizationId} task="patient_communication_translation" targetLanguage={language} selectedDocumentId={translateDocumentId ?? undefined} contextPrefix={simple ? "Traduci in " + language + " usando parole semplici, frasi brevi e un linguaggio accessibile. Non modificare dosaggi, date o indicazioni; segnala ogni passaggio ambiguo." : undefined} title="Traduci il testo nella lingua scelta" />
             <div className="coming-note"><b>3. Rivedi prima di condividere</b><p>La traduzione generata dal modello privato deve essere sempre controllata e approvata dal medico. Il testo tradotto non viene inviato automaticamente al paziente.</p></div>
             <section className="qr-delivery-explainer" aria-labelledby="qr-delivery-title">
               <div className="qr-delivery-heading">
@@ -224,7 +229,7 @@ export default function HomePage() {
                 <li><b>Il codice si disattiva</b><span>Dopo il primo accesso valido non può essere riutilizzato. Il messaggio resta disponibile per massimo 30 minuti e lo studio può interrompere l’accesso prima.</span></li>
               </ol>
               <p className="qr-delivery-privacy">Il QR contiene solo un codice casuale e non mostra nome, codice fiscale o diagnosi. Prima della lettura, il flusso deve mostrare o rendere disponibile l'informativa approvata dall'ente e registrare la presa visione dichiarata. La dichiarazione non verifica l'identità. Gli eventuali consensi specifici devono essere raccolti separatamente, solo quando richiesti.</p>
-              <p className="qr-delivery-demo">Il codice viene creato soltanto per documenti già verificati e per una versione nella lingua scelta e approvata dal professionista. Se non trovi documenti nell'elenco, la pipeline documentale non è ancora pronta: il QR resta correttamente bloccato.</p>
+              <p className="qr-delivery-demo">Il QR viene creato soltanto dopo il controllo del documento e l’approvazione esplicita della versione nella lingua scelta dal professionista.</p>
               <MedoraQrDelivery organizationId={activeOrganizationId} />
             </section>
           </div>
