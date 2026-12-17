@@ -1,6 +1,8 @@
 import { createHmac } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+export type MedoraRateLimitResult = "allowed" | "limited" | "unavailable";
+
 export type MedoraRateLimitScope =
   | "patient_qr_notice"
   | "patient_qr_claim"
@@ -24,14 +26,15 @@ export async function consumeMedoraRateLimit(
   identifier: string,
   windowSeconds: number,
   limit: number,
-): Promise<boolean> {
+): Promise<MedoraRateLimitResult> {
   const keyHash = hashMedoraRateLimitIdentifier(secret, identifier);
-  if (!keyHash) return false;
+  if (!keyHash) return "unavailable";
   const { data, error } = await admin.rpc("consume_request_rate_limit", {
     p_scope: scope,
     p_key_sha256: keyHash,
     p_window_seconds: windowSeconds,
     p_limit: limit,
   });
-  return !error && data === true;
+  if (error || typeof data !== "boolean") return "unavailable";
+  return data ? "allowed" : "limited";
 }
