@@ -55,6 +55,18 @@ describe("Sanità360 private OCR gateway", () => {
       .resolves.toEqual({ ok: false, reason: "invalid_response" });
   });
 
+  it("rejects duplicated, missing or out-of-order OCR page numbers", async () => {
+    for (const pages of [
+      [{ page: 1, text: "Pagina uno." }, { page: 1, text: "Duplicata." }],
+      [{ page: 1, text: "Pagina uno." }, { page: 3, text: "Pagina tre." }],
+      [{ page: 2, text: "Pagina due." }, { page: 1, text: "Pagina uno." }],
+    ]) {
+      const fetcher = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({ ...extraction, pages }), { status: 200 }));
+      await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, fetcher))
+        .resolves.toEqual({ ok: false, reason: "invalid_response" });
+    }
+  });
+
   it("does not accept public, redirected or failed extraction services", async () => {
     await expect(extractMedoraDocument(bytes, "application/pdf", sha256, {
       ...env, MEDORA_AV_SCANNER_URL: "https://untrusted.example/extract",
