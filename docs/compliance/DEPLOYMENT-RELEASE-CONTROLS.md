@@ -14,6 +14,23 @@
 
 È stata documentata in precedenza una possibile integrazione Cloudflare Workers Builds collegata a GitHub, ma la sua configurazione e l'ultimo deploy non sono verificabili dal repository. Non considerare un commit, una build OpenNext o una CI verde come prova di pubblicazione.
 
+## Configurazione obbligatoria di Workers Builds per OpenNext
+
+Questi valori si configurano in Cloudflare Dashboard → Workers & Pages → `fudget` → Settings → Build. **Non sono letti da `wrangler.toml` e non possono essere corretti con un commit al repository.**
+
+Impostare:
+- Root directory: `/` (root del repository).
+- Build command: `npx opennextjs-cloudflare build`.
+- Deploy command (production): `npx opennextjs-cloudflare deploy`.
+- Preview command (pull request): `npx opennextjs-cloudflare preview`.
+
+Il build command genera `.open-next/worker.js` e `.open-next/assets`; deploy e preview devono usare l'adapter OpenNext, non i default generici Wrangler. I build settings sono la fonte di verità della CI Cloudflare. Dopo aver salvato, avviare un nuovo build su ciascuna PR e controllare il log completo. Il solo esito GitHub CI verde non dimostra che Workers Builds sia configurato correttamente.
+
+Script locali in `package.json`:
+- `npm run cf:build`: build OpenNext.
+- `npm run preview`: build e preview locale tramite OpenNext.
+- `npm run deploy`: build e deploy tramite OpenNext.
+
 ## Requisiti per pubblicare
 
 Una pipeline di deploy verificabile deve avere accesso a:
