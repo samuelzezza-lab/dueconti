@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
+import { extractVerifiedMedoraSessionId, isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { calendarAuthorizationUrl, calendarOwnerSubject, hashCalendarState, newCalendarState, type CalendarProvider } from "@/server/medora/calendar-provider";
 
@@ -70,6 +70,8 @@ export async function POST(request: NextRequest) {
     try { authUrl = calendarAuthorizationUrl(provider as CalendarProvider, "state-placeholder"); }
     catch { return fail("Il collegamento a questo calendario non è ancora configurato dal gestore di Sanità360.", 503); }
 
+    const authSessionId = extractVerifiedMedoraSessionId(token, userData.user.id);
+    if (!authSessionId) return fail("Sessione non valida per collegare il calendario.", 401);
     const state = newCalendarState();
     authUrl = calendarAuthorizationUrl(provider as CalendarProvider, state);
     await admin.from("calendar_oauth_states").delete().lt("expires_at", new Date().toISOString());
@@ -78,6 +80,7 @@ export async function POST(request: NextRequest) {
       organization_id: organizationId,
       professional_subject: target,
       initiated_by: userData.user.id,
+      auth_session_id: authSessionId,
       provider,
       expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
     });
