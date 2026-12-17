@@ -13,14 +13,51 @@ function fail(message: string, status: number, extraHeaders: Record<string, stri
   return NextResponse.json({ error: message }, { status, headers: { ...noStore, ...extraHeaders } });
 }
 
-export async function POST(request: NextRequest) {
-  let body: unknown;
+async function readBoundedJson(request: NextRequest): Promise<unknown | null> {
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/json" || !request.body) return null;
+  const declaredLength = Number(request.headers.get("content-length") ?? "0");
+  if (declaredLength > 4096) return null;
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
   try {
-    const raw = await request.text();
-    if (raw.length > 4096) return fail("Richiesta troppo grande.", 413);
-    body = JSON.parse(raw);
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 4096) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch {
-    return fail("Richiesta non valida.", 400);
+    return null;
+  }
+}
+
+export async function POST(request: NextRequest) {
+  const body = await readBoundedJson(request);
+  if (!body) {
+    const declaredLength = Number(request.headers.get("content-length") ?? "0");
+    return fail(
+      declaredLength > 4096 ? "Richiesta troppo grande." : "Richiesta non valida.",
+      declaredLength > 4096 ? 413 : 400,
+    );
   }
   if (!body || typeof body !== "object" || Array.isArray(body)) return fail("Richiesta non valida.", 400);
   const input = body as Record<string, unknown>;
