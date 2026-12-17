@@ -20,7 +20,6 @@ async function authorize(request: NextRequest) {
   if (userError || !userData.user) return { error: "Sessione non valida.", status: 401 as const };
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false }, db: { schema: "medora" } });
   if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return { error: "Sessione revocata o non più attiva.", status: 401 as const };
-  if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return { error: "Sessione revocata o non più attiva.", status: 401 as const };
   return { admin, user: userData.user, url, anonKey, serviceKey };
 }
 
