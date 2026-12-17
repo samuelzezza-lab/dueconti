@@ -831,3 +831,11 @@
   .medora-nav .nav-full{display:none!important}
   .medora-nav .nav-short{display:inline!important}
 }
+
+/* Le etichette del menu superiore sono testo, non icone: niente larghezza fissa. */
+.medora-top-nav button>span{
+  width:auto!important;
+  text-align:left!important;
+  font-size:inherit!important;
+  color:inherit!important;
+}
