@@ -51,10 +51,73 @@ async function readBoundedBody(request: NextRequest): Promise<Uint8Array | null>
   return bytes;
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const available = process.env.MEDORA_DOCUMENT_UPLOAD_ENABLED === "true" &&
     isMedoraScannerConfigured(process.env) && isMedoraOcrConfigured(process.env);
-  return NextResponse.json({ available }, { headers: noStore });
+  const authorization = request.headers.get("authorization") ?? "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
+  const organizationId = request.nextUrl.searchParams.get("organizationId") ?? "";
+  if (!token || !organizationId) {
+    return NextResponse.json({ available, documents: [] }, { headers: noStore });
+  }
+  if (token.length > 8_192 || organizationId.length > 128) return jsonError("Richiesta non valida.", 400);
+
+  const url = process.env.MEDORA_SUPABASE_URL;
+  const anonKey = process.env.MEDORA_SUPABASE_ANON_KEY;
+  const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !anonKey || !serviceKey) return jsonError("Account Sanità360 non ancora configurato.", 503);
+
+  try {
+    const userClient = createClient(url, anonKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+    const { data: userData, error: userError } = await userClient.auth.getUser(token);
+    if (userError || !userData.user) return jsonError("Sessione non valida.", 401);
+
+    const admin = createClient(url, serviceKey, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      db: { schema: "medora" },
+    });
+    const { data: memberships, error: membershipError } = await admin.from("memberships")
+      .select("organization_id,user_subject,role,status").eq("user_subject", userData.user.id);
+    if (membershipError || !memberships) return jsonError("Impossibile verificare lo studio.", 503);
+    const records: MembershipRecord[] = memberships.map((item) => ({
+      organizationId: item.organization_id,
+      role: item.role,
+      status: item.status === "active" ? "active" : item.status === "suspended" ? "suspended" : "invited",
+    }));
+    const context = await resolveMedoraRequestContext(
+      { subject: userData.user.id },
+      organizationId,
+      "documents:read",
+      { listForSubject: async () => records },
+    );
+    if (!context.ok) return jsonError("Studio non accessibile.", 403);
+
+    const { data: documents, error: documentsError } = await admin.from("documents")
+      .select("id,detected_media_type,byte_size,extraction_status,extracted_page_count,extraction_method,created_at")
+      .eq("organization_id", context.principal.organizationId)
+      .eq("scan_status", "clean")
+      .eq("extraction_status", "completed")
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (documentsError || !documents) return jsonError("Impossibile leggere l'elenco dei documenti.", 503);
+
+    return NextResponse.json({
+      available,
+      documents: documents.map((document) => ({
+        id: document.id,
+        mediaType: document.detected_media_type,
+        byteSize: document.byte_size,
+        pageCount: document.extracted_page_count,
+        extractionMethod: document.extraction_method,
+        createdAt: document.created_at,
+      })),
+    }, { headers: noStore });
+  } catch {
+    return jsonError("Servizio documenti temporaneamente non disponibile.", 503);
+  }
 }
 
 export async function POST(request: NextRequest) {
