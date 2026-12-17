@@ -1,0 +1,114 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { resolve, sep } from "node:path";
+
+const baseUrl = process.env.SUPABASE_URL;
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const storageBackupDir = resolve(process.env.STORAGE_BACKUP_DIR ?? "");
+const manifestPath = resolve(process.env.STORAGE_BACKUP_MANIFEST ?? storageBackupDir + "/storage-manifest.json");
+
+if (!baseUrl || !serviceKey || !process.env.STORAGE_BACKUP_DIR || process.env.RESTORE_CONFIRM !== "YES") {
+  throw new Error("Set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, STORAGE_BACKUP_DIR and RESTORE_CONFIRM=YES");
+}
+const origin = new URL(baseUrl);
+if (origin.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(origin.hostname)) {
+  throw new Error("Supabase endpoint must use HTTPS");
+}
+
+const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+const targetProjectRef = origin.hostname.split(".")[0];
+if (!manifest || !/^[a-z0-9]{20}$/.test(manifest.projectRef ?? "") ||
+    targetProjectRef === manifest.projectRef ||
+    !Array.isArray(manifest.buckets) || !Array.isArray(manifest.objects)) {
+  throw new Error("Invalid manifest or restore target matches the source project");
+}
+
+async function request(url, init = {}) {
+  const response = await fetch(url, {
+    ...init,
+    redirect: "error",
+    signal: AbortSignal.timeout(60_000),
+    headers: {
+      apikey: serviceKey,
+      Authorization: "Bearer " + serviceKey,
+      ...(init.headers ?? {}),
+    },
+  });
+  return response;
+}
+
+const existingResponse = await request(new URL("/storage/v1/bucket", origin));
+if (!existingResponse.ok) throw new Error("Unable to inspect destination Storage buckets");
+const existingBuckets = await existingResponse.json();
+if (!Array.isArray(existingBuckets)) throw new Error("Invalid destination bucket listing");
+const bucketMap = new Map(existingBuckets.map((bucket) => [bucket.name, bucket]));
+
+for (const bucket of manifest.buckets) {
+  if (!bucket || typeof bucket.name !== "string" || typeof bucket.public !== "boolean") {
+    throw new Error("Invalid bucket metadata in backup manifest");
+  }
+  const existing = bucketMap.get(bucket.name);
+  if (!existing) {
+    const createResponse = await request(new URL("/storage/v1/bucket", origin), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: bucket.name,
+        name: bucket.name,
+        public: bucket.public,
+        file_size_limit: bucket.fileSizeLimit,
+        allowed_mime_types: bucket.allowedMimeTypes,
+      }),
+    });
+    if (!createResponse.ok) throw new Error("Unable to create destination Storage bucket");
+  } else if (existing.public !== bucket.public) {
+    throw new Error("Destination bucket privacy does not match the backup manifest");
+  }
+}
+
+function safeObjectPath(bucket, key) {
+  const parts = [bucket, ...key.split("/")];
+  if (parts.some((part) => !part || part === "." || part === ".." || part.includes("\\") || part.includes("\0"))) {
+    throw new Error("Unsafe Storage object key rejected");
+  }
+  const target = resolve(storageBackupDir, ...parts);
+  if (!target.startsWith(storageBackupDir + sep)) throw new Error("Storage object path escaped backup directory");
+  return target;
+}
+
+let restoredObjects = 0;
+let restoredBytes = 0;
+for (const object of manifest.objects) {
+  if (!object || typeof object.bucket !== "string" || typeof object.key !== "string" ||
+      !Number.isInteger(object.sizeBytes) || object.sizeBytes < 0 ||
+      !/^[a-f0-9]{64}$/.test(object.sha256)) {
+    throw new Error("Invalid Storage object entry in backup manifest");
+  }
+  const filePath = safeObjectPath(object.bucket, object.key);
+  const bytes = await readFile(filePath);
+  if (bytes.byteLength !== object.sizeBytes ||
+      createHash("sha256").update(bytes).digest("hex") !== object.sha256) {
+    throw new Error("Storage backup checksum mismatch");
+  }
+
+  const encodedPath = [object.bucket, ...object.key.split("/")].map(encodeURIComponent).join("/");
+  const uploadUrl = new URL("/storage/v1/object/" + encodedPath, origin);
+  const response = await request(uploadUrl, {
+    method: "POST",
+    headers: {
+      "Content-Type": object.contentType || "application/octet-stream",
+      "Cache-Control": "0",
+      "x-upsert": "true",
+    },
+    body: bytes,
+  });
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error("Storage object restore failed with HTTP " + response.status);
+  }
+  await response.body?.cancel();
+  restoredObjects += 1;
+  restoredBytes += bytes.byteLength;
+}
+
+process.stdout.write("Storage restore completed: " + restoredObjects + " objects, " + restoredBytes + " bytes.\n");
