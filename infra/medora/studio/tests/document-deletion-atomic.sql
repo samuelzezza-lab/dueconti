@@ -55,6 +55,11 @@ DECLARE
   remaining integer;
   audit_count integer;
 BEGIN
+  IF NOT has_function_privilege('service_role', 'medora.complete_document_deletion(uuid,uuid,text,integer,integer)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'medora.complete_document_deletion(uuid,uuid,text,integer,integer)', 'EXECUTE')
+     OR has_function_privilege('anon', 'medora.complete_document_deletion(uuid,uuid,text,integer,integer)', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Document deletion RPC must be callable only by the server service_role';
+  END IF;
   BEGIN
     PERFORM medora.complete_document_deletion(
       '66666666-6666-4666-8666-666666666666',
