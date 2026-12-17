@@ -15,7 +15,7 @@ WORKDIR /opt/sanita360-voice
 COPY server.py ./server.py
 RUN mkdir -p /models/cache && chown -R sanita360:sanita360 /models /opt/sanita360-voice
 
-USER voice
+USER sanita360
 ENV PORT=8090
 EXPOSE 8090
 HEALTHCHECK --interval=60s --timeout=5s --start-period=10m --retries=3 CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/healthz', timeout=3)"
