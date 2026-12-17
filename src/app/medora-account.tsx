@@ -102,7 +102,8 @@ export default function MedoraAccount({
         onStudioSelected(null);
         return;
       }
-      const pendingInvite = new URLSearchParams(window.location.search).get("teamInvite");
+      const pendingInvite = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("teamInvite")
+        || new URLSearchParams(window.location.search).get("teamInvite");
       if (pendingInvite) {
         if (!/^[A-Za-z0-9_-]{40,64}$/.test(pendingInvite)) {
           setError("Il link di invito non è valido.");
@@ -227,7 +228,8 @@ export default function MedoraAccount({
           options: {
             emailRedirectTo: (() => {
               const redirect = new URL("/?account=confirm", window.location.origin);
-              const invite = new URLSearchParams(window.location.search).get("teamInvite");
+              const invite = new URLSearchParams(window.location.search).get("teamInvite")
+                || new URLSearchParams(window.location.hash.replace(/^#/, "")).get("teamInvite");
               if (invite) redirect.searchParams.set("teamInvite", invite);
               return redirect.toString();
             })(),
