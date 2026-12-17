@@ -64,27 +64,18 @@ export async function GET(request: NextRequest) {
       token_type: tokens.token_type ?? "Bearer",
     });
     const encrypted = encryptCalendarSecret(payload);
-    const { data: savedConnection, error: insertError } = await admin.from("calendar_connections").upsert({
-      organization_id: oauthState.organization_id,
-      professional_subject: oauthState.professional_subject,
-      connected_by: oauthState.initiated_by,
-      provider,
-      external_account_label: accountLabel,
-      external_calendar_id: provider === "google" ? "primary" : "calendar",
-      credential_ciphertext: encrypted,
-      status: "connected",
-      updated_at: new Date().toISOString(),
-    }, { onConflict: "organization_id,professional_subject,provider,external_calendar_id" }).select("id").single();
-    if (insertError || !savedConnection) return returnToApp(request, "error");
-    const { error: auditError } = await admin.from("audit_events").insert({
-      organization_id: oauthState.organization_id,
-      actor_subject: oauthState.initiated_by,
-      action: "calendar_connected",
-      resource_type: "calendar_connection",
-      resource_id: savedConnection.id,
-      metadata: { provider, professional_subject: oauthState.professional_subject },
+    const { data: savedConnection, error: saveError } = await admin.rpc("save_calendar_connection", {
+      p_organization_id: oauthState.organization_id,
+      p_professional_subject: oauthState.professional_subject,
+      p_connected_by: oauthState.initiated_by,
+      p_provider: provider,
+      p_external_account_label: accountLabel,
+      p_external_calendar_id: provider === "google" ? "primary" : "calendar",
+      p_credential_ciphertext: encrypted,
     });
-    if (auditError) return returnToApp(request, "error");
+    if (saveError || !Array.isArray(savedConnection) || savedConnection.length !== 1) {
+      return returnToApp(request, "error");
+    }
     return returnToApp(request, "connected");
   } catch {
     return returnToApp(request, "error");

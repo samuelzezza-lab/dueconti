@@ -150,6 +150,12 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/document-deletion-atomic.sql
 
+      - name: Verify calendar connection save and audit are atomic
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/calendar-connection-save-atomic.sql
+
       - name: Verify calendar disconnection and audit are atomic
         env:
           PGPASSWORD: postgres
