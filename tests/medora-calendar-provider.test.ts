@@ -1,0 +1,55 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  calendarAuthorizationUrl,
+  calendarRedirectUri,
+  hashCalendarState,
+  newCalendarState,
+} from "../src/server/medora/calendar-provider";
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe("Sanità360 calendar OAuth configuration", () => {
+  it("builds a Google authorization URL with the least required calendar scopes", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("GOOGLE_CALENDAR_REDIRECT_URI", "https://sanita.example/api/medora/calendar/callback");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "google-client");
+    const url = new URL(calendarAuthorizationUrl("google", "random-state"));
+    expect(url.origin).toBe("https://accounts.google.com");
+    expect(url.searchParams.get("client_id")).toBe("google-client");
+    expect(url.searchParams.get("state")).toBe("random-state");
+    expect(url.searchParams.get("access_type")).toBe("offline");
+    expect(url.searchParams.get("redirect_uri")).toContain("provider=google");
+    expect(url.searchParams.get("scope")).toContain("calendar.events.freebusy");
+    expect(url.searchParams.get("scope")).toContain("calendar.events.owned");
+  });
+
+  it("builds a Microsoft authorization URL without using personal-calendar assumptions", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("MICROSOFT_CALENDAR_REDIRECT_URI", "https://sanita.example/api/medora/calendar/callback");
+    vi.stubEnv("MICROSOFT_CALENDAR_CLIENT_ID", "microsoft-client");
+    const url = new URL(calendarAuthorizationUrl("microsoft", "state-2"));
+    expect(url.hostname).toBe("login.microsoftonline.com");
+    expect(url.searchParams.get("client_id")).toBe("microsoft-client");
+    expect(url.searchParams.get("scope")).toContain("Calendars.ReadWrite");
+    expect(url.searchParams.get("scope")).toContain("offline_access");
+    expect(url.searchParams.get("redirect_uri")).toContain("provider=microsoft");
+  });
+
+  it("rejects insecure production redirect URIs and allows localhost only in development", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("GOOGLE_CALENDAR_REDIRECT_URI", "http://example.test/callback");
+    expect(() => calendarRedirectUri("google")).toThrow(/HTTPS/);
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("GOOGLE_CALENDAR_REDIRECT_URI", "http://localhost:3000/api/medora/calendar/callback");
+    expect(calendarRedirectUri("google")).toContain("provider=google");
+  });
+
+  it("creates unpredictable one-time states and hashes them deterministically", () => {
+    const first = newCalendarState();
+    const second = newCalendarState();
+    expect(first).not.toBe(second);
+    expect(hashCalendarState(first)).toHaveLength(64);
+    expect(hashCalendarState(first)).toBe(hashCalendarState(first));
+    expect(hashCalendarState(first)).not.toBe(hashCalendarState(second));
+  });
+});
