@@ -18,7 +18,7 @@ const taskRequestSchema = z.object({
     "appointment_administrative_message",
   ]),
   organizationId: z.string().trim().min(1).max(200),
-  content: z.string().trim().min(1).max(360_000),
+  content: z.string().trim().min(1).max(120_000),
   targetLanguage: z.string().trim().min(2).max(80).optional(),
 }).strict().superRefine((value, context) => {
   if ((value.task === "patient_communication_translation" || value.task === "patient_instruction_sheet") && !value.targetLanguage) {
