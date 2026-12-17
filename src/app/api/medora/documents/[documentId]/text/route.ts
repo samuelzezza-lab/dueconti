@@ -103,6 +103,20 @@ export async function GET(
       return jsonError("Il testo estratto non è valido.", 422);
     }
 
+    const { error: auditError } = await admin.from("audit_events").insert({
+      organization_id: context.principal.organizationId,
+      actor_subject: userData.user.id,
+      action: "document_text_read",
+      resource_type: "document",
+      resource_id: document.id,
+      metadata: {
+        extraction_method: document.extraction_method,
+        page_count: document.extracted_page_count,
+        text_bytes: new TextEncoder().encode(extractedText).byteLength,
+      },
+    });
+    if (auditError) return jsonError("Registro di sicurezza non disponibile. Il testo non è stato consegnato.", 503);
+
     return NextResponse.json({
       documentId: document.id,
       text: extractedText,
