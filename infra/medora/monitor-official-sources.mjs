@@ -39,18 +39,46 @@ const errors = [];
 
 for (const source of sources) {
   try {
-    const response = await fetch(source.url, {
-      redirect: "follow",
-      headers: { "user-agent": "Sanita360-Official-Source-Monitor/1.0", "accept": "text/html,application/pdf,*/*" },
-      signal: AbortSignal.timeout(25000),
-    });
-    const finalUrl = new URL(response.url);
-    if (!allowedHosts.has(finalUrl.hostname) || finalUrl.protocol !== "https:") {
-      throw new Error("Redirect verso host non autorizzato");
+    let requestUrl = new URL(source.url);
+    let response;
+    for (let redirectCount = 0; redirectCount <= 3; redirectCount += 1) {
+      if (requestUrl.protocol !== "https:" || !allowedHosts.has(requestUrl.hostname)) {
+        throw new Error("URL o redirect verso host non autorizzato");
+      }
+      response = await fetch(requestUrl, {
+        redirect: "manual",
+        headers: { "user-agent": "Sanita360-Official-Source-Monitor/1.0", "accept": "text/html,application/pdf,*/*" },
+        signal: AbortSignal.timeout(25000),
+      });
+      if (![301, 302, 303, 307, 308].includes(response.status)) break;
+      const location = response.headers.get("location");
+      if (!location || redirectCount === 3) throw new Error("Redirect non valido o troppi redirect");
+      requestUrl = new URL(location, requestUrl);
     }
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.length === 0 || bytes.length > 8 * 1024 * 1024) throw new Error("Dimensione risposta non valida (limite 8 MB)");
+    if (!response || !response.ok) throw new Error(`HTTP ${response?.status ?? "nessuna risposta"}`);
+    const declaredBytes = Number(response.headers.get("content-length") ?? "0");
+    if (declaredBytes > 8 * 1024 * 1024) throw new Error("Dimensione risposta dichiarata oltre 8 MB");
+    if (!response.body) throw new Error("Risposta senza contenuto");
+    const reader = response.body.getReader();
+    const chunks = [];
+    let totalBytes = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > 8 * 1024 * 1024) {
+        await reader.cancel();
+        throw new Error("Dimensione risposta oltre 8 MB");
+      }
+      chunks.push(value);
+    }
+    if (totalBytes === 0) throw new Error("Risposta vuota");
+    const bytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
     const sha256 = createHash("sha256").update(bytes).digest("hex");
     const old = previous.sources?.[source.id];
     const record = {
