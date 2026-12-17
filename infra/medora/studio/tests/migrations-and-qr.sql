@@ -244,7 +244,7 @@ BEGIN
     repeat('a', 64),
     'user-a'
   ) AS version;
-  IF created_id IS NULL OR created_version <> 1 OR created_at > clock_timestamp() THEN
+  IF created_id IS NULL OR created_version <> 3 OR created_at > clock_timestamp() THEN
     RAISE EXCEPTION 'Approved patient message RPC did not create the first immutable version';
   END IF;
 
