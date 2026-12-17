@@ -81,10 +81,11 @@ export SUPABASE_DB_PROJECT_REF='[project-ref target]'
 export SUPABASE_URL='https://[project-ref-target].supabase.co'
 export SUPABASE_SERVICE_ROLE_KEY='[service role key target]'
 export RESTORE_CONFIRM='YES'
+export RESTORE_TARGET_ENV='isolated'
 bash infra/medora/backup/restore-encrypted-backup.sh
 ```
 
-Lo script verifica il checksum, decripta in workspace temporaneo, rifiuta il ripristino sul progetto sorgente, ripristina ruoli/schema/dati e poi ricrea bucket e oggetti Storage verificando SHA-256. Non ripristina utenti Auth, password hash, sessioni o token OAuth: gli utenti devono essere reinvitati e reimpostare la password. Un'esecuzione dello script non equivale a un restore riuscito: registrare output, tempi e verifiche funzionali.
+Lo script richiede esplicitamente `RESTORE_TARGET_ENV=isolated`, verifica il checksum, decripta in workspace temporaneo, rifiuta il ripristino sul progetto sorgente, ripristina ruoli/schema/dati e poi ricrea bucket e oggetti Storage verificando SHA-256. Non ripristina utenti Auth, password hash, sessioni o token OAuth: gli utenti devono essere reinvitati e reimpostare la password. Un'esecuzione dello script non equivale a un restore riuscito: registrare output, tempi e verifiche funzionali.
 
 Il restore deve essere effettuato prima su un ambiente isolato, mai direttamente su produzione.
 
