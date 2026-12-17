@@ -21,27 +21,21 @@ if (origin.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(origin.
 await mkdir(outputRoot, { recursive: true });
 
 async function request(url, init = {}) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 60_000);
-  try {
-    const response = await fetch(url, {
-      ...init,
-      redirect: "error",
-      signal: controller.signal,
-      headers: {
-        apikey: serviceKey,
-        Authorization: "Bearer " + serviceKey,
-        ...(init.headers ?? {}),
-      },
-    });
-    if (!response.ok) {
-      await response.body?.cancel();
-      throw new Error("Supabase Storage API returned HTTP " + response.status);
-    }
-    return response;
-  } finally {
-    clearTimeout(timeout);
+  const response = await fetch(url, {
+    ...init,
+    redirect: "error",
+    signal: AbortSignal.timeout(60_000),
+    headers: {
+      apikey: serviceKey,
+      Authorization: "Bearer " + serviceKey,
+      ...(init.headers ?? {}),
+    },
+  });
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error("Supabase Storage API returned HTTP " + response.status);
   }
+  return response;
 }
 
 function safeObjectPath(bucket, key) {
