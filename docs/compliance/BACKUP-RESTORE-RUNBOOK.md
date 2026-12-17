@@ -29,6 +29,7 @@
 
 ```bash
 export SUPABASE_DB_URL='[connection string percent-encoded]'
+export SUPABASE_DB_PROJECT_REF='[project-ref sorgente]'
 export SUPABASE_URL='https://[project-ref].supabase.co'
 export SUPABASE_SERVICE_ROLE_KEY='[service role key]'
 export AGE_RECIPIENT='age1...'
@@ -76,6 +77,7 @@ Non copiare direttamente le righe di \`storage.objects\` aspettandosi di recuper
 export BACKUP_ARCHIVE='/percorso/sanita360-[timestamp].tar.gz.age'
 export AGE_IDENTITY_FILE='/percorso-protetto/age-identity.txt'
 export SUPABASE_DB_URL='[connection string del progetto target]'
+export SUPABASE_DB_PROJECT_REF='[project-ref target]'
 export SUPABASE_URL='https://[project-ref-target].supabase.co'
 export SUPABASE_SERVICE_ROLE_KEY='[service role key target]'
 export RESTORE_CONFIRM='YES'
