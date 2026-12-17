@@ -187,13 +187,13 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
 
   useEffect(() => {
     let active = true;
-    const activeOrganizationId = organizationId;
-    if (mode !== "practices" || !activeOrganizationId) {
+    if (mode !== "practices" || !organizationId) {
       setPracticeCases([]);
       setActivePracticeCaseId(null);
       setPracticeCasesLoading(false);
       return () => { active = false; };
     }
+    const activeOrganizationId = organizationId;
 
     async function loadPracticeCases() {
       setPracticeCasesLoading(true);
