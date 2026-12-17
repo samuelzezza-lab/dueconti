@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { lstat, readFile, realpath } from "node:fs/promises";
 import { resolve, sep } from "node:path";
 
 export async function validateStorageRestoreManifest(
@@ -15,6 +15,11 @@ export async function validateStorageRestoreManifest(
   }
 
   const root = resolve(storageBackupDir);
+  const realRoot = await realpath(root);
+  const rootInfo = await lstat(root);
+  if (!rootInfo.isDirectory() || rootInfo.isSymbolicLink()) {
+    throw new Error("Storage backup root must be a real directory");
+  }
   const bucketNames = new Set();
   for (const bucket of manifest.buckets) {
     const validMimeTypes = bucket?.allowedMimeTypes === null || bucket?.allowedMimeTypes === undefined ||
@@ -54,6 +59,24 @@ export async function validateStorageRestoreManifest(
 
     const localPath = resolve(root, object.bucket, ...object.key.split("/"));
     if (!localPath.startsWith(root + sep)) throw new Error("Storage object path escaped backup directory");
+
+    // Reject symlinks in every path component; a lexically safe path can still
+    // escape the backup root through a symlink.
+    let cursor = root;
+    const parts = [object.bucket, ...object.key.split("/")];
+    for (let index = 0; index < parts.length; index += 1) {
+      cursor = resolve(cursor, parts[index]);
+      const info = await lstat(cursor);
+      if (info.isSymbolicLink() ||
+          (index < parts.length - 1 && !info.isDirectory()) ||
+          (index === parts.length - 1 && !info.isFile())) {
+        throw new Error("Storage backup object path contains a symlink or non-file entry");
+      }
+    }
+    const realFile = await realpath(localPath);
+    if (!realFile.startsWith(realRoot + sep)) {
+      throw new Error("Storage backup object resolved outside backup directory");
+    }
     const bytes = await readFile(localPath);
     if (bytes.byteLength !== object.sizeBytes ||
         createHash("sha256").update(bytes).digest("hex") !== object.sha256) {
