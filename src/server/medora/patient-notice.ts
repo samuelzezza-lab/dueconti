@@ -18,7 +18,12 @@ export function normalizePatientNotice(input: {
   const updatedAtValid = input.updatedAt === undefined || (
     typeof input.updatedAt === "string" &&
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(input.updatedAt) &&
-    Number.isFinite(Date.parse(input.updatedAt))
+    Number.isFinite(Date.parse(input.updatedAt)) &&
+    (() => {
+      const normalized = input.updatedAt!.replace(/\.(\d{1,3})Z$/, (_, fraction: string) => `.${fraction.padEnd(3, "0")}Z`);
+      const canonical = new Date(input.updatedAt!).toISOString();
+      return canonical === normalized || (canonical.endsWith(".000Z") && canonical.slice(0, -5) + "Z" === input.updatedAt);
+    })()
   );
 
   if (
