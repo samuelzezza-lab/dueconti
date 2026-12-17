@@ -146,13 +146,13 @@ export async function POST(request: NextRequest) {
         return jsonError("Il documento supera il limite di elaborazione.", 413);
       }
       const extractedText = await extractedFile.text();
-      if (!extractedText.trim() || extractedText.length > 360_000) {
+      if (!extractedText.trim() || extractedText.length > 120_000) {
         return jsonError("Il testo estratto non è valido o supera il limite AI.", 413);
       }
       const additionalContext = typeof input.content === "string" ? input.content.trim() : "";
       if (additionalContext.length > 30_000) return jsonError("Il testo aggiuntivo supera 30.000 caratteri.", 413);
       const combinedContent = [extractedText, additionalContext].filter(Boolean).join("\n\n");
-      if (combinedContent.length > 360_000) return jsonError("Il contenuto supera il limite di elaborazione.", 413);
+      if (combinedContent.length > 120_000) return jsonError("Il contenuto supera il limite di elaborazione.", 413);
 
       const { error: auditError } = await admin.from("audit_events").insert({
         organization_id: context.principal.organizationId,
