@@ -37,7 +37,7 @@ export default function MedoraAiPanel({
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
-  const [listening, setListening] = useState(false);\n  const speechRecognitionRef = useRef<{ stop: () => void } | null>(null);
+
 
   useEffect(() => {
     let active = true;
@@ -127,7 +127,7 @@ export default function MedoraAiPanel({
         <b>Ambiente da configurare e verificare</b>
         <p>Il testo viene inviato solo al modello privato configurato dallo studio. Fino alla verifica dei contratti, delle misure privacy e della configurazione del servizio, usa esclusivamente contenuti fittizi e senza dati personali o sanitari reali.</p>
       </div>
-      <label className="medora-ai-input-label" htmlFor="medora-ai-source">{voiceInput ? "Detta o incolla la relazione" : "Testo da elaborare"}</label>
+      <label className="medora-ai-input-label" htmlFor="medora-ai-source">{voiceInput ? "Trascrizione del vocale o testo della relazione" : "Testo da elaborare"}</label>
       {voiceInput && <p className="medora-ai-hint">La trascrizione vocale privata non è ancora attiva. Per proteggere i dati sanitari non usiamo la dettatura del browser, che potrebbe inviare l'audio a servizi esterni. Per ora incolla una trascrizione di prova.</p>}
       <textarea
         id="medora-ai-source"
