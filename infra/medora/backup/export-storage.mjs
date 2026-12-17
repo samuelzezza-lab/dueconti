@@ -105,6 +105,7 @@ async function exportFolder(bucket, prefix = "") {
         bucket,
         key,
         sizeBytes: objectBytes,
+        contentType: entry.metadata?.mimetype ?? "application/octet-stream",
         sha256: digest.digest("hex"),
       });
     }
