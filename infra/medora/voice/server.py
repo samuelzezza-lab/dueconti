@@ -101,6 +101,8 @@ class Handler(BaseHTTPRequestHandler):
                     condition_on_previous_text=False,
                     word_timestamps=False,
                 )
+                if float(info.duration) > MAX_DURATION_SECONDS:
+                    return self.send_json(413, {"error": "audio_duration_limit"})
                 pieces = []
                 for segment in segments:
                     if segment.end > MAX_DURATION_SECONDS:
