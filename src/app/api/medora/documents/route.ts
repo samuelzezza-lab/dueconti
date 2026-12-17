@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { detectMedoraUploadType } from "@/server/medora/file-validation";
 import { isMedoraScannerConfigured, scanMedoraDocument } from "@/server/medora/document-scanner";
-import { extractMedoraDocument } from "@/server/medora/document-ocr";
+import { extractMedoraDocument, isMedoraOcrConfigured } from "@/server/medora/document-ocr";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -53,7 +53,7 @@ async function readBoundedBody(request: NextRequest): Promise<Uint8Array | null>
 
 export async function GET() {
   const available = process.env.MEDORA_DOCUMENT_UPLOAD_ENABLED === "true" &&
-    isMedoraScannerConfigured(process.env);
+    isMedoraScannerConfigured(process.env) && isMedoraOcrConfigured(process.env);
   return NextResponse.json({ available }, { headers: noStore });
 }
 
