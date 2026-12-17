@@ -13,6 +13,13 @@ INSERT INTO medora.organizations (id, display_name)
 VALUES ('33333333-3333-4333-8333-333333333333', 'QR race test');
 INSERT INTO medora.memberships (organization_id, user_subject, role, status)
 VALUES ('33333333-3333-4333-8333-333333333333', 'qr-race-user', 'owner', 'active');
+INSERT INTO medora.organization_patient_notices (
+  organization_id, version, controller_name, contact, notice_text, updated_by
+) VALUES (
+  '33333333-3333-4333-8333-333333333333',
+  repeat('1', 64), 'Studio QR race', 'privacy@example.invalid',
+  repeat('Informativa QR race. ', 8), 'qr-race-user'
+);
 INSERT INTO medora.documents (
   id, organization_id, uploaded_by, object_key, detected_media_type,
   byte_size, content_sha256, scan_status
@@ -49,7 +56,7 @@ claim() {
     SET ROLE medora_app;
     SET medora.user_subject = 'qr-race-user';
     SELECT count(*)
-    FROM medora.claim_patient_qr(repeat('a', 64), '$session_hash', true, true, 'sanita360-patient-notice-v1');
+    FROM medora.claim_patient_qr(repeat('a', 64), '$session_hash', true, true, repeat('1', 64));
   "
 }
 
