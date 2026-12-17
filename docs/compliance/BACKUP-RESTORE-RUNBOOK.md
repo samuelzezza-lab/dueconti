@@ -95,7 +95,7 @@ Il restore deve essere effettuato prima su un ambiente isolato, mai direttamente
 2. installare le estensioni e i ruoli richiesti;
 3. ripristinare il dump database secondo le istruzioni Supabase/PostgreSQL;
 4. applicare le migrazioni mancanti e confrontare lo SHA del repository;
-5. verificare che il preflight locale abbia validato l'intero manifest Storage, tutti i percorsi (rifiutando symlink e file non regolari), le dimensioni, i checksum e il totale byte prima di qualsiasi scrittura sul target; interrompere il restore al primo errore;
+5. verificare che l'export Storage abbia rifiutato directory di destinazione con symlink; il preflight locale abbia validato l'intero manifest, tutti i percorsi (rifiutando symlink e file non regolari), le dimensioni, i checksum e il totale byte prima di qualsiasi scrittura sul target; interrompere il restore al primo errore;
 6. ripristinare gli oggetti Storage e confrontare i checksum;
 7. verificare RLS, FORCE RLS, grants, funzioni SECURITY DEFINER e bucket privati;
 8. verificare account, membership, agenda, documenti, QR, inviti, sessioni e audit con dati sintetici;
