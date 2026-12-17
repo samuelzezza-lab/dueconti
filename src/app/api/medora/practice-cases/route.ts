@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
+import { readBoundedJson } from "@/server/medora/bounded-json";
 import { parsePracticeCaseInput } from "@/server/medora/practice-cases";
 
 export const runtime = "nodejs";
@@ -92,10 +93,9 @@ export async function POST(request: NextRequest) {
   try {
     const context = await resolveContext(request, "documents:upload");
     if ("response" in context) return context.response;
-    const raw = await request.text();
-    if (raw.length > 4_096) return fail("Richiesta troppo grande.", 413);
-    let input: unknown;
-    try { input = JSON.parse(raw); } catch { return fail("Richiesta non valida.", 400); }
+    const parsed = await readBoundedJson(request, 4_096);
+    if (!parsed.ok) return fail(parsed.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", parsed.tooLarge ? 413 : 400);
+    const input = parsed.value;
     const parsed = parsePracticeCaseInput(input, context.organizationId);
     if (!parsed) return fail("Controlla attività, professione e stato della checklist.", 400);
 
