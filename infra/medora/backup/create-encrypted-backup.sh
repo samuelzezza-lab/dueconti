@@ -17,6 +17,12 @@ for command_name in supabase age node tar sha256sum; do
   fi
 done
 
+project_ref="$(node -e 'const u=new URL(process.env.SUPABASE_URL); if (u.protocol !== "https:") process.exit(2); process.stdout.write(u.hostname.split(".")[0])')"
+if [[ ! "$project_ref" =~ ^[a-z0-9]{20}$ || "$project_ref" != "$SUPABASE_DB_PROJECT_REF" ]]; then
+  printf 'SUPABASE_URL and SUPABASE_DB_PROJECT_REF do not identify the same source project.\n' >&2
+  exit 2
+fi
+
 mkdir -p "$BACKUP_DIR"
 timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
 temporary_root="$(mktemp -d "${TMPDIR:-/tmp}/sanita360-backup.XXXXXX")"
@@ -38,11 +44,6 @@ STORAGE_BACKUP_DIR="$temporary_root/storage" \
   SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY" \
   node "$(dirname "$0")/export-storage.mjs"
 
-project_ref="$(node -e 'const u=new URL(process.env.SUPABASE_URL); process.stdout.write(u.hostname.split(".")[0])')"
-if [[ "$project_ref" != "$SUPABASE_DB_PROJECT_REF" ]]; then
-  printf 'SUPABASE_URL and SUPABASE_DB_PROJECT_REF do not identify the same source project.\n' >&2
-  exit 2
-fi
 cat > "$temporary_root/backup-manifest.json" <<EOF
 {
   "product": "Sanità360",
