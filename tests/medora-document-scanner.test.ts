@@ -73,4 +73,13 @@ describe("Sanità360 malware scanner gate", () => {
       .resolves.toEqual({ ok: false, reason: "invalid_response" });
   });
 
+
+  it("rejects antivirus signatures dated too far in the future", async () => {
+    const future = vi.fn(async () => new Response(JSON.stringify({
+      ...clean, signatureUpdatedAt: new Date(Date.now() + 10 * 60_000).toISOString(),
+    }), { status: 200 }));
+    await expect(scanMedoraDocument(bytes, "application/pdf", sha256, env, future as typeof fetch))
+      .resolves.toEqual({ ok: false, reason: "unavailable" });
+  });
+
 });
