@@ -19,7 +19,7 @@
 Questi valori si configurano in Cloudflare Dashboard → Workers & Pages → `fudget` → Settings → Build. **Non sono letti da `wrangler.toml` e non possono essere corretti con un commit al repository.**
 
 Impostare:
-- Root directory: `/` (root del repository).
+- Root directory: lasciare vuoto (il repository root è la directory predefinita).
 - Build command: `npx opennextjs-cloudflare build`.
 - Deploy command (production): `npx opennextjs-cloudflare deploy`.
 - Preview command (pull request): `npx opennextjs-cloudflare preview`.
