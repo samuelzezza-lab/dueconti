@@ -168,7 +168,7 @@ export default function HomePage() {
         </header>
         {section === "home" && <div className="medora-content home-content">
           <div className="medora-hero">
-            <div className="hero-copy"><h1>Benvenuto in Sanità360</h1><p>Tutti gli strumenti per organizzare il lavoro del tuo studio: agenda, documenti, controlli delle pratiche e traduzioni sanitarie.</p></div>
+            <div className="hero-copy"><h1>Buongiorno</h1><p>Benvenuto in Sanità360. Qui trovi agenda, Documenti AI, Controllo pratiche e Traduttore sanitario, in un unico spazio.</p></div>
             <div className="patient-preview"><div className="patient-preview-heading"><b>Un percorso semplice, in un unico posto</b><span>Panoramica delle funzioni · nessun dato di paziente</span></div>
               <div className="patient-flow-step"><span>01</span><div><b>Carica</b><p>Inserisci una foto o un documento dal tuo dispositivo.</p></div></div>
               <div className="patient-flow-step"><span>02</span><div><b>Controlla</b><p>Esamina il contenuto e verifica ogni informazione.</p></div></div>
