@@ -7,6 +7,7 @@ import MedoraAccount from "./medora-account";
 import MedoraAgenda from "./medora-agenda";
 import MedoraAiPanel from "./medora-ai-panel";
 import MedoraQrDelivery from "./medora-qr-delivery";
+import { medoraSupabase } from "@/lib/medora-client";
 
 type Section = "home" | "documents" | "practices" | "translate" | "agenda" | "account";
 type TranslateInputMode = "photo" | "file";
@@ -23,6 +24,10 @@ export default function HomePage() {
   const [translateInputMode, setTranslateInputMode] = useState<TranslateInputMode>("photo");
   const [translateFile, setTranslateFile] = useState<File | null>(null);
   const [translateFileError, setTranslateFileError] = useState("");
+  const [translateDocumentId, setTranslateDocumentId] = useState<string | null>(null);
+  const [translateUploadAvailable, setTranslateUploadAvailable] = useState(false);
+  const [translateUploading, setTranslateUploading] = useState(false);
+  const [translateUploadStatus, setTranslateUploadStatus] = useState("");
   const translateFileRef = useRef<HTMLInputElement>(null);
   const translatePhotoRef = useRef<HTMLInputElement>(null);
   const [language, setLanguage] = useState("Inglese");
@@ -45,6 +50,22 @@ export default function HomePage() {
     const query = params.toString();
     window.history.replaceState(null, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
   }, []);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/medora/documents", { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json().catch(() => null) as { available?: boolean } | null;
+        if (active && response.ok) setTranslateUploadAvailable(payload?.available === true);
+      })
+      .catch(() => { if (active) setTranslateUploadAvailable(false); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    setTranslateDocumentId(null);
+    setTranslateUploadStatus("");
+  }, [activeOrganizationId]);
+
   const fileRef = useRef<HTMLInputElement>(null);
   const practiceRef = useRef<HTMLInputElement>(null);
   const activeTool = tools.find((tool) => tool.id === section);
@@ -58,12 +79,14 @@ export default function HomePage() {
 
   function chooseTranslateFile(file: File | undefined) {
     setTranslateFileError("");
+    setTranslateDocumentId(null);
+    setTranslateUploadStatus("");
     if (!file) return;
-    const allowed = [".pdf", ".doc", ".docx", ".txt", ".rtf", ".odt", ".xls", ".xlsx", ".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".avif", ".tif", ".tiff"];
+    const allowed = [".pdf", ".txt", ".rtf", ".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".avif", ".tif", ".tiff"];
     const lowerName = file.name.toLowerCase();
     if (!allowed.some((extension) => lowerName.endsWith(extension))) {
       setTranslateFile(null);
-      setTranslateFileError("Questo formato non è supportato. Scegli un PDF, un documento o una foto comune del telefono.");
+      setTranslateFileError("Formato non supportato. Scegli PDF, TXT, RTF o una foto JPG, PNG, HEIC/HEIF, WebP, AVIF o TIFF.");
       return;
     }
     if (file.size > 15 * 1024 * 1024) {
@@ -72,6 +95,45 @@ export default function HomePage() {
       return;
     }
     setTranslateFile(file);
+  }
+
+  async function uploadTranslateFile() {
+    if (!translateFile || !activeOrganizationId || !translateUploadAvailable || translateUploading) return;
+    setTranslateUploading(true);
+    setTranslateFileError("");
+    setTranslateUploadStatus("");
+    try {
+      const { data: sessionData, error: sessionError } = await medoraSupabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (sessionError || !accessToken) throw new Error("Accedi al tuo account e seleziona lo studio prima di caricare il documento.");
+      const form = new FormData();
+      form.set("organizationId", activeOrganizationId);
+      form.set("file", translateFile, "document-upload");
+      const response = await fetch("/api/medora/documents", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + accessToken },
+        body: form,
+        cache: "no-store",
+      });
+      const payload = await response.json().catch(() => null) as {
+        error?: string;
+        documentId?: string;
+        extraction?: { pageCount?: number; method?: string };
+      } | null;
+      if (!response.ok || !payload?.documentId) {
+        if (response.status === 401) throw new Error("La sessione è scaduta. Accedi di nuovo.");
+        if (response.status === 403) throw new Error("Non hai i permessi per caricare documenti in questo studio.");
+        if (response.status === 503) throw new Error("Il controllo privato dei documenti non è disponibile in questo momento.");
+        throw new Error(payload?.error ?? "Caricamento o estrazione non riusciti. Verifica il file e riprova.");
+      }
+      setTranslateDocumentId(payload.documentId);
+      const pages = payload.extraction?.pageCount ?? 1;
+      setTranslateUploadStatus("Documento verificato ed estratto in area privata: " + pages + (pages === 1 ? " pagina." : " pagine.") + " Ora puoi avviare la traduzione.");
+    } catch (caught) {
+      setTranslateFileError(caught instanceof Error ? caught.message : "Caricamento non riuscito.");
+    } finally {
+      setTranslateUploading(false);
+    }
   }
 
   function chooseFile(file: File | undefined, target: "document" | "practice") {
