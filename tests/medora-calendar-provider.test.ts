@@ -119,4 +119,77 @@ describe("Sanità360 calendar OAuth configuration", () => {
     expect(hashCalendarState(first)).toBe(hashCalendarState(first));
     expect(hashCalendarState(first)).not.toBe(hashCalendarState(second));
   });
+
+  it("rejects a Google authorization that omits one of the minimum scopes", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("GOOGLE_CALENDAR_REDIRECT_URI", "https://sanita.example/api/medora/calendar/callback");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "google-client");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_SECRET", "google-secret");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      access_token: "access-token",
+      refresh_token: "refresh-token",
+      scope: "https://www.googleapis.com/auth/calendar.events.freebusy",
+    }), { status: 200 })));
+    await expect(exchangeCalendarCode("google", "oauth-code")).rejects.toThrow(/permessi necessari/);
+  });
+
+  it("rejects malformed token payloads and non-object JSON", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("GOOGLE_CALENDAR_REDIRECT_URI", "https://sanita.example/api/medora/calendar/callback");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "google-client");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_SECRET", "google-secret");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      access_token: "access-token",
+      refresh_token: 7,
+      expires_in: 3600,
+      scope: "https://www.googleapis.com/auth/calendar.events.freebusy https://www.googleapis.com/auth/calendar.events.owned",
+    }), { status: 200 })));
+    await expect(exchangeCalendarCode("google", "oauth-code")).rejects.toThrow(/invalid token data/i);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("[]", { status: 200 })));
+    await expect(exchangeCalendarCode("google", "oauth-code")).rejects.toThrow(/invalid/i);
+  });
+
+  it("rejects token endpoints that return an expired or unreasonable lifetime", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("GOOGLE_CALENDAR_REDIRECT_URI", "https://sanita.example/api/medora/calendar/callback");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "google-client");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_SECRET", "google-secret");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      access_token: "access-token",
+      refresh_token: "refresh-token",
+      expires_in: 0,
+      scope: "https://www.googleapis.com/auth/calendar.events.freebusy https://www.googleapis.com/auth/calendar.events.owned",
+    }), { status: 200 })));
+    await expect(exchangeCalendarCode("google", "oauth-code")).rejects.toThrow(/invalid token data/i);
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      access_token: "access-token",
+      expires_in: 90_000,
+    }), { status: 200 })));
+    await expect(refreshCalendarAccessToken("google", "refresh-token")).rejects.toThrow(/invalid refresh-token data/i);
+  });
+
+  it("rejects OAuth redirect URIs with embedded credentials or fragments", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("GOOGLE_CALENDAR_REDIRECT_URI", "https://user:password@sanita.example/callback");
+    expect(() => calendarRedirectUri("google")).toThrow(/HTTPS/);
+    vi.stubEnv("GOOGLE_CALENDAR_REDIRECT_URI", "https://sanita.example/callback#fragment");
+    expect(() => calendarRedirectUri("google")).toThrow(/HTTPS/);
+  });
+
+  it("does not accept a missing response body from an OAuth provider", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("GOOGLE_CALENDAR_REDIRECT_URI", "https://sanita.example/api/medora/calendar/callback");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "google-client");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_SECRET", "google-secret");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 200 })));
+    await expect(exchangeCalendarCode("google", "oauth-code")).rejects.toThrow(/invalid/i);
+  });
+
+  it("rejects oversized or malformed account identity responses", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("not-json", { status: 200 })));
+    await expect(getCalendarAccountLabel("google", "access-token")).rejects.toThrow();
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("x".repeat(20 * 1024), { status: 200 })));
+    await expect(getCalendarAccountLabel("google", "access-token")).rejects.toThrow(/size|invalid/i);
+  });
+
 });
