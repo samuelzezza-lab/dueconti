@@ -1,6 +1,20 @@
 -- Verify revoked or expired Supabase Auth sessions cannot pass the server guard.
 BEGIN;
 
+DO $oauth_state_binding_column$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_schema = 'medora'
+      AND table_name = 'calendar_oauth_states'
+      AND column_name = 'auth_session_id'
+      AND data_type = 'uuid'
+  ) THEN
+    RAISE EXCEPTION 'Calendar OAuth state is not bound to a Supabase Auth session';
+  END IF;
+END
+$oauth_state_binding_column$;
+
 INSERT INTO auth.users(id, email, email_confirmed_at) VALUES
   ('12121212-1212-4212-8212-121212121212', 'session-active@example.invalid', now()),
   ('13131313-1313-4313-8313-131313131313', 'session-expired@example.invalid', now());
