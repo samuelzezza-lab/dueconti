@@ -115,6 +115,12 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/patient-qr-revocation.sql
+
+      - name: Verify document deletion and audit are atomic
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/document-deletion-atomic.sql
       - name: Verify concurrent QR claims are atomic
         env:
           PGPASSWORD: postgres
