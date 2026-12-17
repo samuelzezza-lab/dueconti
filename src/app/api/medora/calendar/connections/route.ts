@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 
 export const runtime = "nodejs";
@@ -18,6 +19,7 @@ async function authorize(request: NextRequest) {
   const { data: userData, error: userError } = await userClient.auth.getUser(token);
   if (userError || !userData.user) return { error: "Sessione non valida.", status: 401 as const };
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false }, db: { schema: "medora" } });
+  if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return { error: "Sessione revocata o non più attiva.", status: 401 as const };
   return { admin, user: userData.user, url, anonKey, serviceKey };
 }
 
