@@ -26,6 +26,20 @@ BEGIN
      NOT has_table_privilege('service_role', 'medora.organization_patient_notices', 'UPDATE') THEN
     RAISE EXCEPTION 'service_role cannot manage per-studio patient notices';
   END IF;
+  IF NOT has_table_privilege('medora_qr_resolver', 'medora.organization_patient_notices', 'SELECT') THEN
+    RAISE EXCEPTION 'QR resolver cannot verify the current studio notice version';
+  END IF;
+  IF has_function_privilege(
+    'anon',
+    'medora.save_organization_patient_notice(uuid,text,text,text,text,text)',
+    'EXECUTE'
+  ) OR has_function_privilege(
+    'authenticated',
+    'medora.save_organization_patient_notice(uuid,text,text,text,text,text)',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'Only the trusted server may save a patient notice';
+  END IF;
   IF NOT has_function_privilege(
     'service_role',
     'medora.save_organization_patient_notice(uuid,text,text,text,text,text)',
@@ -495,3 +509,42 @@ BEGIN
   END IF;
 END
 $account_agenda_privileges$;
+
+
+-- The privacy notice save operation is atomic and restricted to active owners/admins.
+BEGIN;
+SET LOCAL ROLE service_role;
+DO $patient_notice_save$
+DECLARE
+  saved_version text;
+  saved_controller text;
+BEGIN
+  SELECT version, controller_name INTO saved_version, saved_controller
+  FROM medora.save_organization_patient_notice(
+    '11111111-1111-4111-8111-111111111111',
+    'user-a',
+    repeat('3', 64),
+    'Studio A aggiornato',
+    'privacy-updated@example.invalid',
+    repeat('Informativa aggiornata Studio A. ', 8)
+  );
+  IF saved_version <> repeat('3', 64) OR saved_controller <> 'Studio A aggiornato' THEN
+    RAISE EXCEPTION 'Owner could not update the studio privacy notice';
+  END IF;
+
+  BEGIN
+    PERFORM * FROM medora.save_organization_patient_notice(
+      '11111111-1111-4111-8111-111111111111',
+      'user-b',
+      repeat('4', 64),
+      'Tentativo non autorizzato',
+      'privacy-b@example.invalid',
+      repeat('Informativa non autorizzata. ', 8)
+    );
+    RAISE EXCEPTION 'A different studio owner modified this studio privacy notice';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+END
+$patient_notice_save$;
+ROLLBACK;
