@@ -39,12 +39,12 @@ describe("Sanità360 document deletion object safety", () => {
   it("accepts the maximum bounded deletion batch and rejects the next object", () => {
     const atLimit = collectSafeDocumentObjectKeys({
       ...base,
-      versionObjectKeys: Array.from({ length: 499 }, (_, i) => `org-1/doc-1/version-${i}`),
+      versionObjectKeys: Array.from({ length: 500 }, (_, i) => `org-1/doc-1/version-${i}`),
     });
     expect(atLimit).toHaveLength(502);
     expect(collectSafeDocumentObjectKeys({
       ...base,
-      versionObjectKeys: Array.from({ length: 500 }, (_, i) => `org-1/doc-1/version-${i}`),
+      versionObjectKeys: Array.from({ length: 501 }, (_, i) => `org-1/doc-1/version-${i}`),
     })).toBeNull();
   });
 
