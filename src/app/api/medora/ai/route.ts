@@ -186,6 +186,26 @@ export async function POST(request: NextRequest) {
         result.reason === "unauthenticated_or_unauthorized" ? 403 : 502;
       return jsonError(result.reason, status);
     }
+
+    // Record successful AI use without storing patient text, prompts or outputs.
+    // The audit entry is required before the result is released to the browser.
+    const { error: completionAuditError } = await admin.from("audit_events").insert({
+      organization_id: context.principal.organizationId,
+      actor_subject: userData.user.id,
+      action: "ai_task_completed",
+      resource_type: "ai_task",
+      metadata: {
+        task: input.task,
+        model: result.model,
+        output_characters: result.text.length,
+        human_review_required: true,
+        source: input.documentId === undefined ? "manual_text" : "private_document",
+      },
+    });
+    if (completionAuditError) {
+      return jsonError("Registro di sicurezza non disponibile. Il risultato non è stato consegnato.", 503);
+    }
+
     return NextResponse.json({
       text: result.text,
       model: result.model,
