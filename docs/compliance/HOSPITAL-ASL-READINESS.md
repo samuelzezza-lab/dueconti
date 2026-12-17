@@ -1,18 +1,18 @@
-# Medora — percorso di preparazione per ospedali, cliniche e ASL
+# Sanità360 — percorso di preparazione per ospedali, cliniche e ASL
 
 **Data di riesame normativo: 16 dicembre 2026. Stato: piano di adeguamento, non attestazione di idoneità o approvazione.**
 
 ## 1. Obiettivo e limite
 
-Questo documento definisce il percorso per sottoporre Medora a valutazione da parte di strutture sanitarie pubbliche e private. Non esiste un'approvazione unica e automatica valida per tutte le ASL o tutti gli ospedali: ciascun ente può avere classificazione dei dati, policy, capitolati, requisiti tecnici, procedure di acquisto e verifiche proprie.
+Questo documento definisce il percorso per sottoporre Sanità360 a valutazione da parte di strutture sanitarie pubbliche e private. Non esiste un'approvazione unica e automatica valida per tutte le ASL o tutti gli ospedali: ciascun ente può avere classificazione dei dati, policy, capitolati, requisiti tecnici, procedure di acquisto e verifiche proprie.
 
-Medora non può essere dichiarato pronto per un ospedale sulla sola base del GDPR o della collocazione dei server nel SEE. Occorrono evidenze tecniche, contrattuali, organizzative e regolatorie relative alla versione e al servizio effettivamente offerti.
+Sanità360 non può essere dichiarato pronto per un ospedale sulla sola base del GDPR o della collocazione dei server nel SEE. Occorrono evidenze tecniche, contrattuali, organizzative e regolatorie relative alla versione e al servizio effettivamente offerti.
 
 ## 2. Regole di progettazione per uso sanitario
 
 1. **Nessun dato reale nella demo.** Bloccare tecnicamente ogni percorso di produzione che non abbia superato i gate del documento GO-LIVE.
 2. **Minimizzazione.** Raccogliere solo dati necessari alla funzione; non usare cartelle cliniche complete quando basta un documento specifico.
-3. **Separazione.** Medora Studio e Medora Public devono essere ambienti distinti, non semplici etichette o tenant dello stesso database.
+3. **Separazione.** Sanità360 Studio e Sanità360 Public devono essere ambienti distinti, non semplici etichette o tenant dello stesso database.
 4. **Identità forte.** OIDC/SSO, MFA, ciclo di vita utenti, provisioning/deprovisioning, ruoli e revoca immediata; valutare federazione con identity provider dell'ente.
 5. **Autorizzazione server-side.** Ogni API verifica identità, organizzazione, ruolo, risorsa e azione; test automatici cross-tenant e cross-ruolo.
 6. **Tracciabilità.** Audit di accessi, consultazioni, modifiche, esportazioni, condivisioni QR e operazioni amministrative; niente contenuto clinico nei log.
@@ -25,13 +25,13 @@ Medora non può essere dichiarato pronto per un ospedale sulla sola base del GDP
 
 ### 3.1 Classificazione del servizio e del cloud
 
-La PA cliente deve classificare dati e servizi secondo il modello e le regole ACN applicabili. Medora deve fornire le informazioni tecniche necessarie: tipologie di dati, impatti su riservatezza/integrità/disponibilità, dipendenze, localizzazione, subfornitori, continuità, accessi amministrativi e modalità di trattamento.
+La PA cliente deve classificare dati e servizi secondo il modello e le regole ACN applicabili. Sanità360 deve fornire le informazioni tecniche necessarie: tipologie di dati, impatti su riservatezza/integrità/disponibilità, dipendenze, localizzazione, subfornitori, continuità, accessi amministrativi e modalità di trattamento.
 
 Prima di proporre il servizio:
 - identificare il servizio IaaS/PaaS sottostante e verificare la sua scheda esatta nel catalogo ACN;
 - verificare livello e perimetro di qualificazione, regioni, servizi inclusi, subfornitori e SLI;
-- stabilire se Medora, offerto come SaaS alla PA, deve ottenere una propria qualificazione ACN e avviare il relativo percorso;
-- non confondere la qualifica del data center o dell'IaaS con quella del SaaS Medora;
+- stabilire se Sanità360, offerto come SaaS alla PA, deve ottenere una propria qualificazione ACN e avviare il relativo percorso;
+- non confondere la qualifica del data center o dell'IaaS con quella del SaaS Sanità360;
 - verificare il regolamento ACN e le determinazioni vigenti alla data della gara/contratto;
 - contrattualizzare gli SLI/SLA richiesti e i livelli di servizio del catalogo.
 
@@ -50,11 +50,11 @@ Per ogni ente verificare con ufficio acquisti, ICT, DPO e sicurezza:
 - responsabilità, assicurazione, proprietà intellettuale e gestione dei fornitori;
 - requisiti specifici della Regione, Azienda sanitaria e infrastruttura informatica.
 
-Non promettere che un contratto standard Medora sostituisca il capitolato dell'ente.
+Non promettere che un contratto standard Sanità360 sostituisca il capitolato dell'ente.
 
 ### 3.3 Interoperabilità
 
-Prima di collegare Medora a sistemi ospedalieri o regionali:
+Prima di collegare Sanità360 a sistemi ospedalieri o regionali:
 - ottenere specifiche e autorizzazioni formali del titolare/ente;
 - adottare API documentate, autenticazione forte, autorizzazione, integrità e tracciabilità coerenti con le Linee guida AgID applicabili;
 - definire accordi di interoperabilità, responsabilità e modello dati;
@@ -64,9 +64,9 @@ Prima di collegare Medora a sistemi ospedalieri o regionali:
 
 Le quattro integrazioni di agenda già individuate (Google Calendar, Outlook, GipoNext, AlfaDocs) non costituiscono integrazione con i sistemi regionali o ospedalieri.
 
-## 4. Medora Public — architettura minima separata
+## 4. Sanità360 Public — architettura minima separata
 
-Medora Public deve avere:
+Sanità360 Public deve avere:
 - account e directory identità separati;
 - progetto cloud, rete e account di fatturazione dedicati;
 - database e storage dedicati;
@@ -138,10 +138,10 @@ Preparare un pacchetto aggiornato e versionato:
 
 ## 8. Gate ospedale/ASL
 
-Non presentare Medora come pronto per uso operativo finché:
+Non presentare Sanità360 come pronto per uso operativo finché:
 - l'ente non ha classificato il caso d'uso e i dati;
 - il servizio cloud esatto non è verificato nel percorso ACN applicabile;
-- la qualifica SaaS Medora, se necessaria, non è ottenuta;
+- la qualifica SaaS Sanità360, se necessaria, non è ottenuta;
 - contratti, DPA, sub-responsabili e DPIA del titolare non sono approvati;
 - architettura separata Public non è implementata e testata;
 - integrazioni non sono autorizzate e collaudate;
