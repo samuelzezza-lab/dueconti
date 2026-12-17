@@ -1,4 +1,4 @@
-# Medora — architettura di sicurezza e threat model
+# Sanità360 — architettura di sicurezza e threat model
 
 **Stato: target architecture; non descrive capacità già in produzione.**
 
