@@ -86,6 +86,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   const [practiceTask, setPracticeTask] = useState<PracticeTask>("practice_reimbursement_check");
   const [fund, setFund] = useState("Fondo Est");
   const [patientLanguage, setPatientLanguage] = useState("Italiano");
+  const [colleagueRole, setColleagueRole] = useState("Medico specialista");
   const [serviceDate, setServiceDate] = useState("");
   const [ecmEarned, setEcmEarned] = useState("");
   const [ecmRequired, setEcmRequired] = useState("");
@@ -110,6 +111,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   const nextDeadlineDays = daysUntil(nextDeadline);
   const insuranceStatus = insuranceDays === null ? "Inserisci la scadenza della polizza." : insuranceDays < 0 ? "Data di scadenza trascorsa: contatta subito l'assicuratore." : insuranceDays <= 30 ? "Polizza in scadenza tra " + insuranceDays + " giorni." : "Polizza con " + insuranceDays + " giorni alla scadenza.";
   const fseDueDate = serviceDate ? new Date(new Date(serviceDate + "T12:00:00").getTime() + 5 * 86400000).toLocaleDateString("it-IT") : "";
+  const fseDaysRemaining = serviceDate ? Math.ceil((new Date(serviceDate + "T12:00:00").getTime() + 5 * 86400000 - Date.now()) / 86400000) : null;
 
   useEffect(() => {
     let active = true;
@@ -247,7 +249,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
             {practiceTask === "practice_fse_readiness" && <label className="agenda-field">Data della prestazione
               <input type="date" value={serviceDate} onChange={(event) => setServiceDate(event.target.value)} />
               <small>Il DM 7 settembre 2023 prevede un termine generale di cinque giorni per i soggetti e i documenti ricompresi nel decreto. Verifica l'applicabilità al tuo studio e le regole regionali.</small>
-              {fseDueDate && <span className="pro-status-note"><b>Scadenza teorica: {fseDueDate}</b><small>Calcolo a cinque giorni di calendario. Non viene effettuato alcun invio.</small></span>}
+              {fseDueDate && <span className="pro-status-note"><b>Scadenza teorica: {fseDueDate}</b><small>Restano {fseDaysRemaining} giorni secondo il calcolo teorico a cinque giorni di calendario. Non viene effettuato alcun invio.</small></span>}
             </label>}
             {practiceTask === "practice_studio_status" && <div className="pro-studio-status-inputs">
               <div className="agenda-field-row">
@@ -289,6 +291,8 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           {uploadStatus && <p className="pro-upload-success" role="status">{uploadStatus}</p>}
         </div>
 
+        {isDocuments && documentTask === "colleague_letter_draft" && <label className="agenda-field">Destinatario della lettera (scelto dal professionista)<select value={colleagueRole} onChange={(event) => setColleagueRole(event.target.value)}><option>Medico di medicina generale</option><option>Medico specialista</option><option>Fisioterapista</option><option>Altro professionista sanitario</option></select></label>}
+
         {isDocuments && documentTask === "patient_instruction_sheet" && <label className="agenda-field">Lingua del foglio (scelta dal professionista)
           <select value={patientLanguage} onChange={(event) => setPatientLanguage(event.target.value)}>{languages.map((language) => <option key={language}>{language}</option>)}</select>
         </label>}
@@ -297,7 +301,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           organizationId={organizationId}
           task={selectedAiTask}
           targetLanguage={isDocuments && documentTask === "patient_instruction_sheet" ? patientLanguage : undefined}
-          contextPrefix={contextPrefix}
+          contextPrefix={contextPrefix + (isDocuments && documentTask === "colleague_letter_draft" ? " Destinatario della lettera: " + colleagueRole + "." : "")}
           voiceInput={isDocuments && documentTask === "voice_report_from_transcript"}
           title={isDocuments ? currentDocumentTask.title : currentPracticeTask.title}
         />
