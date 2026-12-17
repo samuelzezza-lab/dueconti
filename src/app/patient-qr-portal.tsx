@@ -105,9 +105,9 @@ export default function PatientQrPortal({ token }: { token: string | null }) {
             <h1>Il tuo messaggio</h1>
             <p className="patient-qr-language">Lingua: {message.language}</p>
             <article>{message.message}</article>
-            <p className="patient-qr-expiry">Questo messaggio è disponibile fino a {new Date(message.expiresAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}. La sessione può essere interrotta dallo studio in qualsiasi momento.</p>
+            <p className="patient-qr-expiry">L'accesso online a questo messaggio termina alle {new Date(message.expiresAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })} e può essere interrotto dallo studio. Puoi stampare o salvare una copia da conservare nel tempo: una copia salvata sul tuo dispositivo non può essere cancellata o revocata dallo studio.</p>
             <button type="button" className="patient-qr-primary" onClick={() => window.print()}>Stampa o salva una copia</button>
-            <p className="patient-qr-footnote">Il testo è stato predisposto e approvato dallo studio. Per chiarimenti, contatta direttamente il personale sanitario.</p>
+            <p className="patient-qr-footnote">Il testo è stato predisposto e approvato dallo studio. Per chiarimenti, contatta direttamente il personale sanitario. La copia che salvi resta sotto il tuo controllo.</p>
           </div>
         ) : activeToken ? (
           <>
