@@ -150,18 +150,18 @@ export default function MedoraAgenda({
 
   useEffect(() => { void loadCalendarConnections(); }, [loadCalendarConnections]);
 
-  async function connectExternalCalendar(provider: "google" | "microsoft", professionalSubject?: string) {
+  async function connectExternalCalendar(provider: "google" | "microsoft") {
     if (!activeOrganizationId || calendarBusy) return;
     setCalendarBusy(true);
     setCalendarError("");
     try {
       const { data } = await medoraSupabase.auth.getSession();
       const accessToken = data.session?.access_token;
-      if (!accessToken) throw new Error("Accedi dall'Area personale prima di collegare un calendario.");
+      if (!accessToken || !currentUserSubject) throw new Error("Accedi con il tuo profilo professionale prima di collegare il calendario.");
       const response = await fetch("/api/medora/calendar/connect", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + accessToken },
-        body: JSON.stringify({ provider, organizationId: activeOrganizationId, professionalSubject: professionalSubject || selectedAssignee || currentUserSubject }),
+        body: JSON.stringify({ provider, organizationId: activeOrganizationId }),
       });
       const payload = await response.json() as { authorizationUrl?: string; error?: string };
       if (!response.ok || !payload.authorizationUrl) throw new Error(payload.error ?? "Collegamento non disponibile.");
@@ -446,7 +446,9 @@ export default function MedoraAgenda({
         {connection.status === "connected"
           ? <button type="button" className="agenda-edit-button" disabled={calendarBusy} onClick={() => void syncExternalCalendar(connection.id)}>Aggiorna</button>
           : connection.provider === "google" || connection.provider === "microsoft"
-            ? <button type="button" className="agenda-edit-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar(connection.provider as "google" | "microsoft", connection.professional_subject)}>Ricollega</button>
+            ? connection.professional_subject === currentUserSubject
+              ? <button type="button" className="agenda-edit-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar(connection.provider as "google" | "microsoft")}>Ricollega</button>
+              : <span>Ricollegamento riservato al professionista titolare</span>
             : <span>Integrazione non attiva</span>}
         <button type="button" className="agenda-cancel-appointment" disabled={calendarBusy} onClick={() => void disconnectExternalCalendar(connection.id)}>Scollega</button>
       </div>
