@@ -151,7 +151,7 @@ export async function POST(request: NextRequest) {
       }
       const additionalContext = typeof input.content === "string" ? input.content.trim() : "";
       if (additionalContext.length > 30_000) return jsonError("Il testo aggiuntivo supera 30.000 caratteri.", 413);
-      const combinedContent = [extractedText, additionalContext].filter(Boolean).join("\\n\\n");
+      const combinedContent = [extractedText, additionalContext].filter(Boolean).join("\n\n");
       if (combinedContent.length > 360_000) return jsonError("Il contenuto supera il limite di elaborazione.", 413);
 
       const { error: auditError } = await admin.from("audit_events").insert({
@@ -168,7 +168,7 @@ export async function POST(request: NextRequest) {
         },
       });
       if (auditError) return jsonError("Registro di sicurezza non disponibile. Il documento non è stato elaborato.", 503);
-      aiBody = { ...input, content: combinedContent };
+      aiBody = { task: input.task, organizationId: input.organizationId, content: combinedContent, ...(typeof input.targetLanguage === "string" ? { targetLanguage: input.targetLanguage } : {}) };
     }
 
     const result = await runMedoraAiTask(context.principal, aiBody, {
