@@ -63,12 +63,39 @@ export default function MedoraAccount({
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<"admin" | "professional" | "assistant" | "read_only">("professional");
   const [inviteLink, setInviteLink] = useState("");
+  const [pendingInviteToken, setPendingInviteToken] = useState<string | null>(null);
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [studios, setStudios] = useState<Studio[]>([]);
   const [selectedStudioId, setSelectedStudioId] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const currentUrl = new URL(window.location.href);
+    const queryToken = currentUrl.searchParams.get("teamInvite");
+    const hashParams = new URLSearchParams(currentUrl.hash.replace(/^#/, ""));
+    const hashToken = hashParams.get("teamInvite");
+    const storedToken = sessionStorage.getItem("sanita360.teamInviteToken");
+    const token = queryToken || hashToken || storedToken;
+
+    if (queryToken) currentUrl.searchParams.delete("teamInvite");
+    if (hashToken) {
+      hashParams.delete("teamInvite");
+      currentUrl.hash = hashParams.toString();
+    }
+    if (queryToken || hashToken) {
+      window.history.replaceState({}, "", currentUrl.pathname + currentUrl.search + currentUrl.hash);
+    }
+
+    if (token && /^[A-Za-z0-9_-]{40,64}$/.test(token)) {
+      sessionStorage.setItem("sanita360.teamInviteToken", token);
+      setPendingInviteToken(token);
+    } else if (token) {
+      sessionStorage.removeItem("sanita360.teamInviteToken");
+      setError("Il link di invito non è valido.");
+    }
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -102,21 +129,18 @@ export default function MedoraAccount({
         onStudioSelected(null);
         return;
       }
-      const pendingInvite = new URLSearchParams(window.location.hash.replace(/^#/, "")).get("teamInvite")
-        || new URLSearchParams(window.location.search).get("teamInvite");
-      if (pendingInvite) {
-        if (!/^[A-Za-z0-9_-]{40,64}$/.test(pendingInvite)) {
-          setError("Il link di invito non è valido.");
-          window.history.replaceState({}, "", window.location.pathname);
+      if (pendingInviteToken) {
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pendingInviteToken));
+        const tokenHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+        const { error: inviteError } = await medoraSupabase.schema("medora").rpc("accept_team_invitation", {
+          p_token_sha256: tokenHash,
+        });
+        if (inviteError) {
+          setError("Invito non valido, scaduto o associato a un'altra email. Accedi con l'indirizzo invitato.");
         } else {
-          const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pendingInvite));
-          const tokenHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-          const { error: inviteError } = await medoraSupabase.schema("medora").rpc("accept_team_invitation", {
-            p_token_sha256: tokenHash,
-          });
-          window.history.replaceState({}, "", window.location.pathname);
-          if (inviteError) setError("Invito non valido, scaduto o associato a un'altra email. Accedi con l'indirizzo invitato.");
-          else setMessage("Invito accettato. Ora fai parte dello studio.");
+          sessionStorage.removeItem("sanita360.teamInviteToken");
+          setPendingInviteToken(null);
+          setMessage("Invito accettato. Ora fai parte dello studio.");
         }
       }
       const { data, error: loadError } = await medoraSupabase
@@ -146,7 +170,7 @@ export default function MedoraAccount({
     }
     void loadStudios();
     return () => { active = false; };
-  }, [session?.access_token, onStudioSelected]);
+  }, [session?.access_token, onStudioSelected, pendingInviteToken]);
 
   useEffect(() => {
     let active = true;
@@ -228,7 +252,9 @@ export default function MedoraAccount({
           options: {
             emailRedirectTo: (() => {
               const redirect = new URL("/?account=confirm", window.location.origin);
-              const invite = new URLSearchParams(window.location.search).get("teamInvite")
+              const invite = pendingInviteToken
+                || sessionStorage.getItem("sanita360.teamInviteToken")
+                || new URLSearchParams(window.location.search).get("teamInvite")
                 || new URLSearchParams(window.location.hash.replace(/^#/, "")).get("teamInvite");
               if (invite) redirect.searchParams.set("teamInvite", invite);
               return redirect.toString();
