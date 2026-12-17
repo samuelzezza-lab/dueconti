@@ -1,6 +1,6 @@
 # Sanità360 — trascrizione vocale privata
 
-Il servizio esegue Whisper localmente in un container CPU. L'audio viene scritto in una directory temporanea con permessi restrittivi e cancellato alla fine della richiesta. Non viene usata la dettatura del browser né un'API di trascrizione pubblica.
+Il servizio esegue Whisper localmente in un container CPU senza accesso Internet. Un container separato scarica una sola volta il modello con revisione fissata; il trascrittore usa poi la cache offline. L'audio viene scritto in una directory temporanea con permessi restrittivi e cancellato alla fine della richiesta. Non viene usata la dettatura del browser né un'API di trascrizione pubblica.
 
 ## Requisiti di distribuzione
 
@@ -27,4 +27,4 @@ L'applicazione Sanità360 deve chiamare il servizio solo dal server tramite MEDO
 - Audio temporaneo non archiviato. Il testo viene restituito al professionista e non salvato automaticamente.
 - Il risultato deve essere corretto dal professionista; nomi, date, numeri e termini medici possono essere trascritti male.
 
-Il container non è distribuito automaticamente da Cloudflare. Prima di dati reali servono verifica del modello/licenza, DPA/DPIA, retention, test su accenti e terminologia italiana, sicurezza, logging senza audio/testo e approvazione del titolare. L'esecuzione locale non costituisce da sola conformità GDPR o idoneità ASL.
+Il container non è distribuito automaticamente da Cloudflare. Il container di download deve poter raggiungere Hugging Face soltanto per recuperare il modello fissato; il container che riceve audio è sulla rete interna e non ha egress. Prima di dati reali servono verifica del modello/licenza, DPA/DPIA, retention, test su accenti e terminologia italiana, sicurezza, logging senza audio/testo e approvazione del titolare. L'esecuzione locale non costituisce da sola conformità GDPR o idoneità ASL.
