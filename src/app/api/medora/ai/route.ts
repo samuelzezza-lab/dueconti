@@ -4,6 +4,7 @@ import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { decideMedoraAiTask } from "@/server/medora/ai-policy";
 import { runMedoraAiTask } from "@/server/medora/ai-gateway";
+import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -118,6 +119,19 @@ export async function POST(request: NextRequest) {
       { listForSubject: async () => membershipRecords },
     );
     if (!context.ok) return jsonError("Non hai i permessi per questo studio.", 403);
+
+    const aiRateLimit = await consumeMedoraRateLimit(
+      admin, serviceKey, "professional_ai_task", userData.user.id, 3600, 10,
+    );
+    if (aiRateLimit === "unavailable") {
+      return jsonError("Protezione delle richieste AI temporaneamente non disponibile. Riprova.", 503);
+    }
+    if (aiRateLimit === "limited") {
+      return NextResponse.json(
+        { error: "Hai raggiunto il limite di 10 elaborazioni AI per ora. Riprova più tardi." },
+        { status: 429, headers: { ...noStore, "Retry-After": "3600" } },
+      );
+    }
 
     let aiBody: Record<string, unknown> = input;
     if (input.documentId !== undefined) {
