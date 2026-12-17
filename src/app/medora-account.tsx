@@ -150,7 +150,14 @@ export default function MedoraAccount({
         const { data, error: authError } = await medoraSupabase.auth.signUp({
           email: email.trim().toLowerCase(),
           password,
-          options: { emailRedirectTo: window.location.origin + "/?account=confirm" },
+          options: {
+            emailRedirectTo: (() => {
+              const redirect = new URL("/?account=confirm", window.location.origin);
+              const invite = new URLSearchParams(window.location.search).get("teamInvite");
+              if (invite) redirect.searchParams.set("teamInvite", invite);
+              return redirect.toString();
+            })(),
+          },
         });
         if (authError) throw authError;
         if (data.session) {
