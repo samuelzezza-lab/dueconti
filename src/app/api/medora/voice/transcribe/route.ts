@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { isMedoraVoiceTranscriberConfigured, transcribeMedoraAudio } from "@/server/medora/voice-transcription";
+import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -67,8 +68,6 @@ export async function POST(request: NextRequest) {
 
   const contentLength = Number(request.headers.get("content-length") ?? "0");
   if (contentLength > MAX_REQUEST_BYTES) return jsonError("L'audio supera il limite di 25 MB.", 413);
-  const bytes = await readBoundedBody(request);
-  if (!bytes || bytes.byteLength < 1) return jsonError("Registrazione vuota o troppo grande.", 413);
 
   const url = process.env.MEDORA_SUPABASE_URL;
   const anonKey = process.env.MEDORA_SUPABASE_ANON_KEY;
@@ -106,6 +105,20 @@ export async function POST(request: NextRequest) {
       { listForSubject: async () => records },
     );
     if (!context.ok) return jsonError("Non hai i permessi per questo studio.", 403);
+
+    const voiceRateLimit = await consumeMedoraRateLimit(
+      admin, serviceKey, "professional_voice_transcribe", userData.user.id, 3600, 5,
+    );
+    if (voiceRateLimit === "unavailable") return jsonError("Protezione trascrizioni temporaneamente non disponibile. Riprova.", 503);
+    if (voiceRateLimit === "limited") {
+      return NextResponse.json(
+        { error: "Hai raggiunto il limite di 5 trascrizioni vocali per ora. Riprova più tardi." },
+        { status: 429, headers: { ...noStore, "Retry-After": "3600" } },
+      );
+    }
+
+    const bytes = await readBoundedBody(request);
+    if (!bytes || bytes.byteLength < 1) return jsonError("Registrazione vuota o troppo grande.", 413);
 
     const transcription = await transcribeMedoraAudio(bytes, mediaType, process.env);
     if (!transcription.ok) {
