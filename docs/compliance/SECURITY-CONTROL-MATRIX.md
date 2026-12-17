@@ -1,4 +1,4 @@
-# Medora — matrice dei controlli di sicurezza verificabili
+# Sanità360 — matrice dei controlli di sicurezza verificabili
 
 **Stato: requisiti target. Nessun controllo è considerato operativo finché non è implementato e testato.**
 
