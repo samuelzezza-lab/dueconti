@@ -1,24 +1,38 @@
-export const PATIENT_NOTICE_VERSION = "sanita360-patient-notice-v1";
+import { createHash } from "node:crypto";
 
 export type PatientNotice = {
   version: string;
   controllerName: string;
   contact: string;
   text: string;
+  updatedAt?: string;
 };
 
-export function getConfiguredPatientNotice(
-  env: Record<string, string | undefined>,
-): PatientNotice | null {
-  const controllerName = env.MEDORA_PATIENT_CONTROLLER_NAME?.trim() ?? "";
-  const contact = env.MEDORA_PATIENT_CONTACT?.trim() ?? "";
-  const text = env.MEDORA_PATIENT_NOTICE_TEXT?.trim() ?? "";
-  const version = env.MEDORA_PATIENT_NOTICE_VERSION?.trim() ?? "";
+export function normalizePatientNotice(input: {
+  version: unknown;
+  controllerName: unknown;
+  contact: unknown;
+  text: unknown;
+  updatedAt?: unknown;
+}): PatientNotice | null {
   if (
-    version !== PATIENT_NOTICE_VERSION ||
-    controllerName.length < 2 || controllerName.length > 200 ||
-    contact.length < 5 || contact.length > 300 ||
-    text.length < 100 || text.length > 12_000
+    typeof input.version !== "string" || !/^[a-f0-9]{64}$/.test(input.version) ||
+    typeof input.controllerName !== "string" || input.controllerName.trim().length < 2 || input.controllerName.trim().length > 200 ||
+    typeof input.contact !== "string" || input.contact.trim().length < 5 || input.contact.trim().length > 300 ||
+    typeof input.text !== "string" || input.text.trim().length < 100 || input.text.trim().length > 12_000
   ) return null;
-  return { version, controllerName, contact, text };
+
+  return {
+    version: input.version,
+    controllerName: input.controllerName.trim(),
+    contact: input.contact.trim(),
+    text: input.text.trim(),
+    ...(typeof input.updatedAt === "string" ? { updatedAt: input.updatedAt } : {}),
+  };
+}
+
+export function createPatientNoticeVersion(controllerName: string, contact: string, text: string): string {
+  return createHash("sha256")
+    .update(JSON.stringify([controllerName.trim(), contact.trim(), text.trim()]), "utf8")
+    .digest("hex");
 }
