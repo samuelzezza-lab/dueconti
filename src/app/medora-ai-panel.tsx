@@ -240,8 +240,8 @@ export default function MedoraAiPanel({
       return;
     }
     const content = [contextPrefix?.trim(), text.trim()].filter(Boolean).join("\n\n");
-    if (!content && !selectedDocumentId) {
-      setError("Inserisci il testo oppure seleziona un documento caricato.");
+    if (!text.trim() && !selectedDocumentId && task !== "practice_studio_status") {
+      setError("Carica un documento oppure inserisci il testo da elaborare.");
       return;
     }
     if (content.length > 30_000) {
