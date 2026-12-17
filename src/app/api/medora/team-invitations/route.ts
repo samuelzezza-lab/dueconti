@@ -129,7 +129,7 @@ export async function POST(request: NextRequest) {
       action: "team_invitation_created",
       resource_type: "team_invitation",
       resource_id: invitation.id,
-      metadata: { role, email_domain: email.split("@")[1], expires_at: expiresAt },
+      metadata: { role, expires_at: expiresAt },
     });
     if (auditError) {
       await admin.from("team_invitations").delete().eq("id", invitation.id);
