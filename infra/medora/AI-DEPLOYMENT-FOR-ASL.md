@@ -1,6 +1,6 @@
-# Medora — distribuzione AI per studi privati e sanità pubblica
+# Sanità360 — distribuzione AI per studi privati e sanità pubblica
 
-Aggiornato: 16 dicembre 2026.
+Aggiornato: 17 dicembre 2026.
 
 ## Decisione tecnica
 
@@ -14,7 +14,7 @@ Il protocollo è OpenAI-compatible per poter sostituire il runtime senza modific
 - `src/server/medora/ai-gateway.ts`: gateway server-side, autorizzazione tenant, endpoint privato allowlisted, timeout, nessun log di prompt/risposte e revisione umana obbligatoria.
 - Test di policy, identità, separazione organizzazioni, allowlist e risposta del provider.
 
-Il gateway non è ancora collegato a una Route Handler o alla UI. Non esiste un identity provider Medora operativo e non va invocato da un client browser.
+Il gateway è collegato alla Route Handler `/api/medora/ai` e alla UI per il testo inserito manualmente. La Route Handler verifica il token Supabase e la membership attiva nello studio prima di autorizzare il task. Il modello non è operativo finché l'endpoint privato non viene configurato e validato; non va mai invocato direttamente dal browser.
 
 ## Attività abilitate
 
