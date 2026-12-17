@@ -1,0 +1,90 @@
+import { createHash } from "node:crypto";
+import { z } from "zod";
+
+type OcrEnvironment = Record<string, string | undefined>;
+
+const responseSchema = z.object({
+  status: z.literal("extracted"),
+  engine: z.literal("tesseract"),
+  method: z.enum(["testo_digitale", "testo_rtf", "testo_pdf", "ocr_pdf_ita_eng", "ocr_immagine_ita_eng"]),
+  pages: z.array(z.object({
+    page: z.number().int().min(1).max(30),
+    text: z.string().max(12_000),
+  }).strict()).min(1).max(30),
+  pageCount: z.number().int().min(1).max(30),
+  sha256: z.string().regex(/^[a-f0-9]{64}$/),
+}).strict();
+
+export type MedoraOcrResult =
+  | { ok: true; text: string; pageCount: number; method: string; sha256: string }
+  | { ok: false; reason: "not_configured" | "invalid_response" | "unavailable" | "no_text" };
+
+function scannerConfig(env: OcrEnvironment) {
+  const rawUrl = env.MEDORA_AV_SCANNER_URL?.trim();
+  const token = env.MEDORA_AV_SCANNER_TOKEN;
+  const hosts = (env.MEDORA_AV_SCANNER_ALLOWED_HOSTS ?? "").split(",").map((host) => host.trim().toLowerCase()).filter(Boolean);
+  if (!rawUrl || !token || token.length < 32 || hosts.length === 0) return null;
+  try {
+    const url = new URL(rawUrl);
+    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || !hosts.includes(url.hostname.toLowerCase())) return null;
+    return { url: url.toString().replace(/\/$/, ""), token };
+  } catch {
+    return null;
+  }
+}
+
+export async function extractMedoraDocument(
+  bytes: Uint8Array,
+  mediaType: string,
+  expectedSha256: string,
+  env: OcrEnvironment,
+  fetcher: typeof fetch = fetch,
+): Promise<MedoraOcrResult> {
+  const config = scannerConfig(env);
+  if (!config) return { ok: false, reason: "not_configured" };
+  if (bytes.byteLength < 1 || bytes.byteLength > 15 * 1024 * 1024 ||
+      !/^[a-f0-9]{64}$/.test(expectedSha256) ||
+      createHash("sha256").update(bytes).digest("hex") !== expectedSha256) {
+    return { ok: false, reason: "invalid_response" };
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 120_000);
+  try {
+    const response = await fetcher(`${config.url}/extract`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${config.token}`,
+        "Content-Type": "application/octet-stream",
+        "X-Content-SHA256": expectedSha256,
+        "X-Detected-Media-Type": mediaType,
+      },
+      body: bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
+      cache: "no-store",
+      redirect: "error",
+      signal: controller.signal,
+    });
+    if (!response.ok) return { ok: false, reason: "unavailable" };
+    const raw = await response.text();
+    if (raw.length > 400_000) return { ok: false, reason: "invalid_response" };
+    let parsed: unknown;
+    try { parsed = JSON.parse(raw); } catch { return { ok: false, reason: "invalid_response" }; }
+    const result = responseSchema.safeParse(parsed);
+    if (!result.success || result.data.sha256 !== expectedSha256 || result.data.pageCount !== result.data.pages.length) {
+      return { ok: false, reason: "invalid_response" };
+    }
+    const text = result.data.pages.map((page) => `[Pagina ${page.page}]\n${page.text}`).join("\n\n").trim();
+    if (!text) return { ok: false, reason: "no_text" };
+    return {
+      ok: true,
+      text: text.slice(0, 360_000),
+      pageCount: result.data.pageCount,
+      method: result.data.method,
+      sha256: result.data.sha256,
+    };
+  } catch {
+    return { ok: false, reason: "unavailable" };
+  } finally {
+    clearTimeout(timeout);
+  }
+}
