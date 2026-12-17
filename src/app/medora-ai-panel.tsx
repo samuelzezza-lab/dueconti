@@ -326,7 +326,7 @@ export default function MedoraAiPanel({
       {result && (
         <div className="medora-ai-result" aria-live="polite">
           <div className="medora-ai-result-heading"><b>Risultato da verificare</b><span>Revisione umana obbligatoria</span></div>
-          {task === "patient_instruction_sheet" ? (
+          {["patient_instruction_sheet", "patient_communication_translation"].includes(task) ? (
             <textarea
               className="medora-ai-textarea"
               value={result}
@@ -340,9 +340,9 @@ export default function MedoraAiPanel({
               aria-label="Testo per il paziente da verificare e approvare"
             />
           ) : <pre>{result}</pre>}
-          {task === "patient_instruction_sheet" && <p className="medora-ai-hint">{result.length.toLocaleString("it-IT")} / 20.000 caratteri</p>}
+          {["patient_instruction_sheet", "patient_communication_translation"].includes(task) && <p className="medora-ai-hint">{result.length.toLocaleString("it-IT")} / 20.000 caratteri</p>}
           <button type="button" className="back-link" onClick={() => navigator.clipboard.writeText(result).catch(() => setError("Non è stato possibile copiare il risultato."))}>Copia risultato</button>
-          {task === "patient_instruction_sheet" && (
+          {["patient_instruction_sheet", "patient_communication_translation"].includes(task) && (
             selectedDocumentId && targetLanguageCode ? <div className="medora-ai-actions">
               <label className="medora-ai-hint">
                 <input
