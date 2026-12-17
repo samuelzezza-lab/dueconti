@@ -6,10 +6,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { validateStorageRestoreManifest } from "../infra/medora/backup/restore-manifest.mjs";
 
 describe("Sanità360 Storage restore preflight", () => {
-  let root: string | undefined;
+  const roots: string[] = [];
 
   async function fixture() {
-    root = await mkdtemp(join(tmpdir(), "sanita360-restore-test-"));
+    const root = await mkdtemp(join(tmpdir(), "sanita360-restore-test-"));
+    roots.push(root);
     const bytes = Buffer.from("synthetic document content");
     await mkdir(join(root, "patient-documents"), { recursive: true });
     await writeFile(join(root, "patient-documents", "sample.pdf"), bytes);
@@ -29,8 +30,7 @@ describe("Sanità360 Storage restore preflight", () => {
   }
 
   afterEach(async () => {
-    if (root) await rm(root, { recursive: true, force: true });
-    root = undefined;
+    await Promise.all(roots.splice(0).map((path) => rm(path, { recursive: true, force: true })));
   });
 
   it("accepts a complete manifest with matching local checksums", async () => {
@@ -41,6 +41,7 @@ describe("Sanità360 Storage restore preflight", () => {
 
   it("rejects a late corrupt object before any destination operation", async () => {
     const { root, manifest } = await fixture();
+    await writeFile(join(root, "patient-documents", "later.pdf"), Buffer.from("synthetic document content"));
     manifest.objects.push({
       ...manifest.objects[0],
       key: "later.pdf",
