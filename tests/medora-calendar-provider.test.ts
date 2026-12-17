@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   calendarAuthorizationUrl,
+  readCalendarProviderJson,
   calendarEventTransactionId,
   exchangeCalendarCode,
   getCalendarAccountLabel,
@@ -190,6 +191,23 @@ describe("Sanità360 calendar OAuth configuration", () => {
     await expect(getCalendarAccountLabel("google", "access-token")).rejects.toThrow();
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("x".repeat(20 * 1024), { status: 200 })));
     await expect(getCalendarAccountLabel("google", "access-token")).rejects.toThrow(/size|invalid/i);
+  });
+
+
+  it("bounds and validates JSON returned by calendar providers", async () => {
+    await expect(readCalendarProviderJson(new Response(JSON.stringify({ id: "event-1" })), 1024))
+      .resolves.toEqual({ id: "event-1" });
+    await expect(readCalendarProviderJson(new Response("x".repeat(2048)), 1024))
+      .rejects.toThrow(/size|invalid/i);
+    await expect(readCalendarProviderJson(new Response("[]"), 1024))
+      .rejects.toThrow(/invalid/i);
+    await expect(readCalendarProviderJson(new Response("not-json"), 1024))
+      .rejects.toThrow();
+  });
+
+  it("rejects provider responses without a body", async () => {
+    await expect(readCalendarProviderJson(new Response(null), 1024))
+      .rejects.toThrow(/invalid/i);
   });
 
 });
