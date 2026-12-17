@@ -8,8 +8,8 @@ services:
     environment:
       PORT: "8090"
       MEDORA_WHISPER_TOKEN: ${MEDORA_WHISPER_TOKEN:?Set a dedicated private voice token}
-      MEDORA_WHISPER_MODEL: ${MEDORA_WHISPER_MODEL:?Set an approved Whisper model repository}
-      MEDORA_WHISPER_REVISION: ${MEDORA_WHISPER_REVISION:?Set an immutable approved model revision}
+      MEDORA_WHISPER_MODEL: ${MEDORA_WHISPER_MODEL:-Systran/faster-whisper-small}
+      MEDORA_WHISPER_REVISION: ${MEDORA_WHISPER_REVISION:-536b0662742c02347bc0e980a01041f333bce120}
       HF_HOME: /models/cache
       HF_HUB_DISABLE_TELEMETRY: "1"
       DO_NOT_TRACK: "1"
