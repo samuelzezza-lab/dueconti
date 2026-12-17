@@ -37,7 +37,7 @@ export default function MedoraAiPanel({
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
-  const [listening, setListening] = useState(false);
+  const [listening, setListening] = useState(false);\n  const speechRecognitionRef = useRef<{ stop: () => void } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -134,7 +134,7 @@ export default function MedoraAiPanel({
         const speechWindow = window as SpeechWindow;
         const Speech = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
         if (!Speech) { setError("La dettatura non è supportata da questo browser. Usa la dettatura della tastiera o incolla la trascrizione."); return; }
-        if (listening) { setListening(false); return; }
+        if (listening) { speechRecognitionRef.current?.stop(); setListening(false); return; }
         const recognition = new Speech();
         recognition.lang = "it-IT";
         recognition.continuous = true;
