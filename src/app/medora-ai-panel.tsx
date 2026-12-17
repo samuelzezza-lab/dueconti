@@ -226,8 +226,8 @@ export default function MedoraAiPanel({
       </div>
       <label className="medora-ai-input-label" htmlFor="medora-ai-source">{voiceInput ? "Trascrizione del vocale o testo della relazione" : "Testo da elaborare"}</label>
       {voiceInput && <div className="medora-ai-actions">
-        <p className="medora-ai-hint">Registra fino a 5 minuti. L'audio viene inviato solo al trascrittore privato configurato dallo studio e cancellato al termine; la trascrizione resta modificabile prima dell'uso.</p>
-        <button type="button" className="account-live-primary" onClick={isRecording ? stopRecording : startRecording} disabled={transcribing || loadingSession}>
+        <p className="medora-ai-hint">Registra fino a 5 minuti. L'audio (massimo 25 MB) viene inviato solo al trascrittore privato configurato dallo studio e cancellato al termine; la trascrizione resta modificabile prima dell'uso.</p>
+        <button type="button" className="account-live-primary" onClick={isRecording ? stopRecording : startRecording} disabled={transcribing || loadingSession || !organizationId}>
           {isRecording ? "Interrompi registrazione" : "Registra voce"}
         </button>
         {audioBlob && <button type="button" className="back-link" onClick={transcribeAudio} disabled={transcribing || !organizationId}>
