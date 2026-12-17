@@ -66,4 +66,11 @@ describe("Sanità360 malware scanner gate", () => {
     await expect(scanMedoraDocument(bytes, "application/pdf", sha256, env, timeout as typeof fetch))
       .resolves.toEqual({ ok: false, reason: "unavailable" });
   });
+
+  it("rejects scanner responses larger than the 4 KB verdict limit", async () => {
+    const oversized = vi.fn(async () => new Response("x".repeat(4097), { status: 200 }));
+    await expect(scanMedoraDocument(bytes, "application/pdf", sha256, env, oversized as typeof fetch))
+      .resolves.toEqual({ ok: false, reason: "invalid_response" });
+  });
+
 });
