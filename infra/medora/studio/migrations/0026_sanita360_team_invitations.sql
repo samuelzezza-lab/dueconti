@@ -75,7 +75,7 @@ BEGIN
       AND inviter_membership.role IN ('owner','admin')
       AND (v_invite.role <> 'admin' OR inviter_membership.role = 'owner')
   ) THEN
-    RAISE EXCEPTION 'L'invito non è più autorizzato dal gestore dello studio.' USING ERRCODE = '42501';
+    RAISE EXCEPTION 'L''invito non è più autorizzato dal gestore dello studio.' USING ERRCODE = '42501';
   END IF;
 
   IF EXISTS (
