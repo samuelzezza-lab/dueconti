@@ -15,7 +15,7 @@ Sanità360 è una piattaforma in sviluppo per semplificare il lavoro amministrat
 
 - Le schermate Documenti AI e Controllo pratiche contengono cinque flussi ciascuna.
 - Le bozze AI accettano testo inserito manualmente e passano dal gateway server-side. Il gateway accetta esclusivamente un endpoint privato OpenAI-compatible configurato e allowlisted; senza configurazione resta disattivato.
-- I file possono essere caricati soltanto quando il flag di attivazione, le credenziali Supabase e il servizio ClamAV privato sono configurati. Il flusso attuale verifica il file e lo archivia in area privata; **non esegue ancora OCR né passa automaticamente il contenuto del file all'AI**.
+- Il flusso documentale ora prevede controllo ClamAV privato seguito da estrazione testo/OCR con Tesseract italiano+inglese e Poppler, massimo 30 pagine. Il testo estratto viene salvato come oggetto separato nel bucket privato, con riferimenti pagina e metadati per studio. L'endpoint di estrazione è integrato nel codice, ma richiede la ricostruzione e pubblicazione del container scanner aggiornato e test end-to-end prima dell'attivazione.
 - Il dettato vocale non è ancora trascritto automaticamente: il flusso usa una trascrizione inserita dal professionista.
 - I controlli delle pratiche includono checklist e indicatori organizzativi; non certificano conformità, appropriatezza clinica, validità assicurativa o diritto al rimborso.
 - Il controllo FSE è orientativo: non invia documenti e l'applicabilità del termine va verificata per soggetto, documento e regole regionali.
@@ -50,7 +50,7 @@ La CI GitHub verifica scanner, dipendenze, segreti nel repository, TypeScript, t
 
 ## Criteri prima del lancio
 
-1. Completare ed esercitare il flusso OCR/estrazione testo per PDF e immagini, con riferimenti di pagina e limiti di sicurezza.
+1. Pubblicare il container scanner aggiornato con Tesseract/Poppler e completare test end-to-end OCR su PDF digitali, scansioni e immagini (inclusi errori, pagine limite e isolamento tra studi).
 2. Configurare e validare il runtime AI privato e la traduzione, inclusi DPA, localizzazione, retention e test su dati sintetici.
 3. Completare il flusso QR end-to-end, consenso/informativa, accesso paziente, scadenza, monouso e revoca.
 4. Completare inviti e ruoli multi-utente, integrazioni agenda previste e test di isolamento tra studi.
