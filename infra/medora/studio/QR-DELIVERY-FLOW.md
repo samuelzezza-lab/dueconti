@@ -35,7 +35,9 @@ La soluzione più equilibrata è: QR monouso, pagina temporanea e download volon
 ## Implementazione presente nel repository
 
 - `GET /api/medora/qr-shares`: elenca solo documenti con `scan_status=clean`, versioni linguistiche approvate e stato minimale delle ultime condivisioni; richiede sessione Supabase, membership attiva e permesso `qr:create`.
-- `POST /api/medora/qr-shares`: crea un token casuale monouso, conserva solo l'hash e associa il QR a una versione immutabile.
+- `POST /api/medora/qr-shares/versions`: riceve solo testo esplicitamente approvato dal professionista, lo salva nel bucket privato, calcola SHA-256 e chiama il RPC `medora.create_patient_message_version`; l'approvazione è immutabile e genera audit.
+- `POST /api/medora/qr-shares`: crea un token casuale monouso, conserva solo l'hash e associa il QR all'ultima versione immutabile approvata.
+- Migrazione `0023_sanita360_patient_message_approval_rpc.sql`: crea la versione solo per un membro attivo con ruolo owner/admin/professional, blocca il documento sorgente durante l'incremento versione e scrive l'evento audit nella stessa transazione.
 - `POST /api/medora/qr-shares/revoke`: revoca il QR non utilizzato o la sessione del paziente già aperta.
 - `POST /api/patient/qr/claim`: consuma il codice tramite funzione SQL atomica, registra le dichiarazioni e rilascia un cookie HttpOnly/SameSite Strict.
 - `GET /api/patient/qr/message`: restituisce soltanto la versione approvata legata alla sessione e ne verifica checksum e scadenza.
