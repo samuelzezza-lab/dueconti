@@ -817,3 +817,10 @@
  .pro-studio-status-inputs .agenda-field-row{grid-template-columns:1fr}
  .pro-studio-status-inputs .agenda-field input{font-size:16px}
 }
+
+
+.pro-studio-status-inputs .risk-red{color:#a52a2a!important;font-weight:750}
+.pro-studio-status-inputs .risk-yellow{color:#8a5a08!important;font-weight:750}
+.pro-studio-status-inputs .risk-green{color:#176b45!important;font-weight:750}
+.pro-studio-status-inputs .pro-check-item{padding:14px 15px}
+.pro-studio-status-inputs .pro-check-item b{font-size:14px}
