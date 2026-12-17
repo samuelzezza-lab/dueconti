@@ -50,6 +50,9 @@ export default function MedoraAccount({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [studioName, setStudioName] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<"admin" | "professional" | "assistant" | "read_only">("professional");
+  const [inviteLink, setInviteLink] = useState("");
   const [studios, setStudios] = useState<Studio[]>([]);
   const [selectedStudioId, setSelectedStudioId] = useState("");
   const [busy, setBusy] = useState(false);
@@ -87,6 +90,22 @@ export default function MedoraAccount({
         setSelectedStudioId("");
         onStudioSelected(null);
         return;
+      }
+      const pendingInvite = new URLSearchParams(window.location.search).get("teamInvite");
+      if (pendingInvite) {
+        if (!/^[A-Za-z0-9_-]{40,64}$/.test(pendingInvite)) {
+          setError("Il link di invito non è valido.");
+          window.history.replaceState({}, "", window.location.pathname);
+        } else {
+          const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pendingInvite));
+          const tokenHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+          const { error: inviteError } = await medoraSupabase.schema("medora").rpc("accept_team_invitation", {
+            p_token_sha256: tokenHash,
+          });
+          window.history.replaceState({}, "", window.location.pathname);
+          if (inviteError) setError("Invito non valido, scaduto o associato a un'altra email. Accedi con l'indirizzo invitato.");
+          else setMessage("Invito accettato. Ora fai parte dello studio.");
+        }
       }
       const { data, error: loadError } = await medoraSupabase
         .schema("medora")
@@ -181,6 +200,38 @@ export default function MedoraAccount({
       } else {
         setError(readableError(text));
       }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createTeamInvitation(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!session || !selectedStudioId) return;
+    setBusy(true);
+    setError("");
+    setMessage("");
+    setInviteLink("");
+    try {
+      const response = await fetch("/api/medora/team-invitations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + session.access_token,
+        },
+        body: JSON.stringify({
+          organizationId: selectedStudioId,
+          email: inviteEmail.trim().toLowerCase(),
+          role: inviteRole,
+        }),
+      });
+      const result = await response.json() as { invitationUrl?: string; message?: string; error?: string };
+      if (!response.ok || !result.invitationUrl) throw new Error(result.error || "Invito non creato.");
+      setInviteLink(result.invitationUrl);
+      setInviteEmail("");
+      setMessage(result.message || "Invito creato.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Non è stato possibile creare l'invito.");
     } finally {
       setBusy(false);
     }
@@ -297,7 +348,7 @@ export default function MedoraAccount({
             {studios.length === 0 && (
               <form className="account-live-form" onSubmit={createStudio}>
                 <h3>Crea lo spazio del tuo studio</h3>
-                <p>Il primo account diventa proprietario. Potrai gestire gli accessi dei collaboratori in una fase successiva.</p>
+                <p>Il primo account diventa proprietario dello studio.</p>
                 <label>Nome dello studio
                   <input value={studioName} onChange={(event) => setStudioName(event.target.value)} required minLength={2} maxLength={120} placeholder="Es. Studio medico Rossi" />
                 </label>
@@ -313,10 +364,32 @@ export default function MedoraAccount({
             organizationId={selectedStudioId}
             canEdit={activeStudio?.role === "owner" || activeStudio?.role === "admin"}
           />}
-          <section className="account-live-card account-live-secondary">
-            <h2>Collaboratori e collegamenti</h2>
-            <p>Il database è già predisposto per ruoli e accessi separati. Gli inviti ai collaboratori e i collegamenti esterni non sono ancora attivi: non mostro pulsanti che non funzionano.</p>
-          </section>
+          {selectedStudioId && (activeStudio?.role === "owner" || activeStudio?.role === "admin") && (
+            <section className="account-live-card account-live-secondary">
+              <h2>Invita un collaboratore</h2>
+              <p>Il link è personale, valido 7 giorni e utilizzabile una sola volta. La persona deve registrarsi o accedere con la stessa email a cui è stato destinato l'invito.</p>
+              <form className="account-live-form" onSubmit={createTeamInvitation}>
+                <label>Email del collaboratore
+                  <input type="email" autoComplete="email" required maxLength={254} value={inviteEmail} onChange={(event) => setInviteEmail(event.target.value)} placeholder="collaboratore@studio.it" />
+                </label>
+                <label>Ruolo
+                  <select value={inviteRole} onChange={(event) => setInviteRole(event.target.value as typeof inviteRole)}>
+                    {activeStudio.role === "owner" && <option value="admin">Amministratore</option>}
+                    <option value="professional">Professionista</option>
+                    <option value="assistant">Assistente</option>
+                    <option value="read_only">Sola lettura</option>
+                  </select>
+                </label>
+                {inviteLink && <label>Link personale da condividere
+                  <input readOnly value={inviteLink} onFocus={(event) => event.currentTarget.select()} />
+                </label>}
+                {inviteLink && <button type="button" className="account-live-primary" onClick={() => void navigator.clipboard.writeText(inviteLink)}>Copia link invito</button>}
+                {error && <p className="account-live-error" role="alert">{error}</p>}
+                {message && <p className="account-live-success" role="status">{message}</p>}
+                <button className="account-live-primary" type="submit" disabled={busy || !inviteEmail.trim()}>{busy ? "Creazione invito…" : "Crea link invito"}</button>
+              </form>
+            </section>
+          )}
         </>
       )}
     </div>
