@@ -14,7 +14,8 @@ BEGIN
     'calendar_connections',
     'calendar_event_links',
     'calendar_oauth_states',
-    'team_invitations'
+    'team_invitations',
+    'request_rate_limits'
   ] LOOP
     policy_name := table_name || '_deny_client_access';
     SELECT qual, with_check INTO policy_qual, policy_check
