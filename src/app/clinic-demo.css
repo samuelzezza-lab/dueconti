@@ -824,3 +824,10 @@
 .pro-studio-status-inputs .risk-green{color:#176b45!important;font-weight:750}
 .pro-studio-status-inputs .pro-check-item{padding:14px 15px}
 .pro-studio-status-inputs .pro-check-item b{font-size:14px}
+
+/* Mostra una sola etichetta per voce: completa su desktop, breve su mobile. */
+.medora-nav .nav-short{display:none!important}
+@media(max-width:720px){
+  .medora-nav .nav-full{display:none!important}
+  .medora-nav .nav-short{display:inline!important}
+}
