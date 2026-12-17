@@ -133,36 +133,15 @@ export async function DELETE(
       if (storageError) return jsonError("Cancellazione dei file privati non completata. I QR sono stati revocati; riprova la cancellazione.", 503);
     }
 
-    const { error: sharesError } = await admin.from("qr_shares")
-      .delete()
-      .eq("organization_id", context.principal.organizationId)
-      .eq("document_id", documentId);
-    if (sharesError) return jsonError("File rimossi e QR revocati, ma non è stato possibile completare la pulizia dei riferimenti. Riprova.", 503);
-
-    const { error: versionsDeleteError } = await admin.from("patient_message_versions")
-      .delete()
-      .eq("organization_id", context.principal.organizationId)
-      .eq("document_id", documentId);
-    if (versionsDeleteError) return jsonError("File rimossi e QR revocati, ma non è stato possibile completare la pulizia delle versioni. Riprova.", 503);
-
-    const { data: deletedDocument, error: deleteError } = await admin.from("documents")
-      .delete()
-      .eq("organization_id", context.principal.organizationId)
-      .eq("id", documentId)
-      .select("id")
-      .maybeSingle();
-    if (deleteError || !deletedDocument) return jsonError("File rimossi e QR revocati, ma non è stato possibile eliminare il riferimento al documento. Riprova.", 503);
-
-    const { error: completionAuditError } = await admin.from("audit_events").insert({
-      organization_id: context.principal.organizationId,
-      actor_subject: userData.user.id,
-      action: "document_deleted",
-      resource_type: "document",
-      resource_id: documentId,
-      metadata: { linked_versions: versions.length, private_objects: objectKeys.length },
+    const { data: deletionCompleted, error: deletionError } = await admin.rpc("complete_document_deletion", {
+      p_organization_id: context.principal.organizationId,
+      p_document_id: documentId,
+      p_actor_subject: userData.user.id,
+      p_linked_versions: versions.length,
+      p_private_objects: objectKeys.length,
     });
-    if (completionAuditError) {
-      return jsonError("Documento eliminato e QR revocati, ma il registro finale non è disponibile. Contatta l'amministratore.", 503);
+    if (deletionError || deletionCompleted !== true) {
+      return jsonError("File privati rimossi e QR revocati, ma la finalizzazione atomica del registro non è riuscita. Riprova o contatta l'amministratore.", 503);
     }
 
     return NextResponse.json({ ok: true, deleted: true, revokedShares: true }, { headers: noStore });
