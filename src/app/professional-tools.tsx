@@ -39,7 +39,7 @@ const languages = ["Italiano","Inglese","Francese","Spagnolo","Tedesco","Portogh
 const practiceChecklists: Record<PracticeTask, { doctor: string[]; physio: string[] }> = {
   practice_reimbursement_check: {
     doctor: ["Fondo o assicurazione e piano sanitario identificati", "Prescrizione o certificazione richiesta presente", "Prestazione e date corrispondono alla richiesta", "Fattura o documento di spesa leggibile", "Firme e allegati richiesti dal fondo verificati"],
-    physio: ["Fondo e specifica garanzia identificati", "Certificazione medica della patologia presente, se richiesta", "Prescrizione dettagliata con numero di sedute presente, se richiesta", "Documento di spesa con trattamento, numero sedute e costo unitario", "Per infortunio: certificazione di Pronto Soccorso entro 48 ore, se richiesta dalla garanzia", "Titolo professionale del prestatore documentato, se richiesto"],
+    physio: ["Fondo e specifica garanzia identificati", "Certificazione medica della patologia presente, se richiesta", "Prescrizione dettagliata con numero di sedute presente, se richiesta", "Documento di spesa con trattamento, numero sedute e costo unitario", "Per infortunio: certificazione di Pronto Soccorso entro 48 ore, se richiesta dalla garanzia", "Richiesta di rimborso entro il termine previsto dal fondo (per Fondo Est: un anno dal documento di spesa)", "Titolo professionale del prestatore documentato, se richiesto"],
   },
   practice_record_audit: {
     doctor: ["Consenso e informativa applicabili presenti", "Firme richieste presenti", "Date e cronologia coerenti", "Referti e allegati richiamati presenti", "Modifiche e integrazioni tracciate secondo procedura"],
