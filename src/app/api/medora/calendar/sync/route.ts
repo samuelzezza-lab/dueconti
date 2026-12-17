@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { decryptCalendarSecret, encryptCalendarSecret } from "@/server/medora/calendar-crypto";
+import { readCalendarProviderJson } from "@/server/medora/calendar-provider";
 import { refreshCalendarAccessToken, type CalendarProvider } from "@/server/medora/calendar-provider";
 import { parseGoogleFreeBusy, parseMicrosoftSchedule } from "@/server/medora/calendar-availability";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
@@ -140,7 +141,7 @@ export async function POST(request: NextRequest) {
         cache: "no-store", signal: AbortSignal.timeout(15000),
       });
       if (!response.ok) return fail("Google Calendar non ha restituito le disponibilità. Riprova o ricollega l'account.", 502);
-      const data = await response.json() as { calendars?: Record<string, { errors?: Array<{ domain?: string; reason?: string }>; busy?: Array<{ start?: string; end?: string }> }> };
+      const data = await readCalendarProviderJson(response, 256 * 1024) as { calendars?: Record<string, { errors?: Array<{ domain?: string; reason?: string }>; busy?: Array<{ start?: string; end?: string }> }> };
       try {
         busy = parseGoogleFreeBusy(data, connection.external_calendar_id || "primary");
       } catch {
@@ -160,7 +161,7 @@ export async function POST(request: NextRequest) {
         cache: "no-store", signal: AbortSignal.timeout(15000),
       });
       if (!response.ok) return fail("Outlook non ha restituito le disponibilità. Verifica che l'account sia Microsoft 365 aziendale o scolastico.", 502);
-      const data = await response.json() as { value?: Array<{ error?: { code?: string; message?: string }; scheduleItems?: Array<{ start?: { dateTime?: string }; end?: { dateTime?: string }; status?: string }> }> };
+      const data = await readCalendarProviderJson(response, 256 * 1024) as { value?: Array<{ error?: { code?: string; message?: string }; scheduleItems?: Array<{ start?: { dateTime?: string }; end?: { dateTime?: string }; status?: string }> }> };
       try {
         busy = parseMicrosoftSchedule(data).map((slot) => ({ start: toIso(slot.start), end: toIso(slot.end) }));
       } catch {
