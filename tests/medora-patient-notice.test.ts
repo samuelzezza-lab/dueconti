@@ -1,27 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { getConfiguredPatientNotice, PATIENT_NOTICE_VERSION } from "../src/server/medora/patient-notice";
+import { createPatientNoticeVersion, normalizePatientNotice } from "../src/server/medora/patient-notice";
 
 const valid = {
-  MEDORA_PATIENT_NOTICE_VERSION: PATIENT_NOTICE_VERSION,
-  MEDORA_PATIENT_CONTROLLER_NAME: "Studio Medico di prova",
-  MEDORA_PATIENT_CONTACT: "privacy@example.invalid",
-  MEDORA_PATIENT_NOTICE_TEXT: "Informativa di prova sufficientemente lunga. " + "Testo informativo. ".repeat(8),
+  version: "a".repeat(64),
+  controllerName: "Studio Medico di prova",
+  contact: "privacy@example.invalid",
+  text: "Informativa di prova sufficientemente lunga. " + "Testo informativo. ".repeat(8),
 };
 
-describe("Sanità360 patient privacy notice gate", () => {
-  it("returns a notice only when version, controller, contact and text are configured", () => {
-    expect(getConfiguredPatientNotice(valid)).toMatchObject({
-      version: PATIENT_NOTICE_VERSION,
-      controllerName: "Studio Medico di prova",
-      contact: "privacy@example.invalid",
+describe("Sanità360 per-studio patient privacy notice", () => {
+  it("accepts a complete notice with a content-derived version", () => {
+    expect(normalizePatientNotice(valid)).toMatchObject({
+      version: valid.version,
+      controllerName: valid.controllerName,
+      contact: valid.contact,
     });
   });
 
-  it("fails closed when the notice is missing or uses an unknown version", () => {
-    expect(getConfiguredPatientNotice({})).toBeNull();
-    expect(getConfiguredPatientNotice({ ...valid, MEDORA_PATIENT_NOTICE_VERSION: "draft-v2" })).toBeNull();
-    expect(getConfiguredPatientNotice({ ...valid, MEDORA_PATIENT_NOTICE_TEXT: "Short" })).toBeNull();
-    expect(getConfiguredPatientNotice({ ...valid, MEDORA_PATIENT_CONTROLLER_NAME: "" })).toBeNull();
-    expect(getConfiguredPatientNotice({ ...valid, MEDORA_PATIENT_CONTACT: "" })).toBeNull();
+  it("rejects malformed or incomplete notices", () => {
+    expect(normalizePatientNotice({ ...valid, version: "draft-v2" })).toBeNull();
+    expect(normalizePatientNotice({ ...valid, text: "Short" })).toBeNull();
+    expect(normalizePatientNotice({ ...valid, controllerName: "" })).toBeNull();
+    expect(normalizePatientNotice({ ...valid, contact: "" })).toBeNull();
+    expect(normalizePatientNotice({ ...valid, text: "x".repeat(12_001) })).toBeNull();
+  });
+
+  it("creates a stable SHA-256 version and changes it when the notice changes", () => {
+    const first = createPatientNoticeVersion(valid.controllerName, valid.contact, valid.text);
+    expect(first).toMatch(/^[a-f0-9]{64}$/);
+    expect(createPatientNoticeVersion(valid.controllerName, valid.contact, valid.text)).toBe(first);
+    expect(createPatientNoticeVersion(valid.controllerName, valid.contact, valid.text + " Aggiornamento.")).not.toBe(first);
   });
 });
