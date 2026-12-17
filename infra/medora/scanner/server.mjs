@@ -38,6 +38,9 @@ async function scannerMetadata() {
   }
   const { stdout } = await execFileAsync("clamdscan", ["--version"], { timeout: 5000, maxBuffer: 1024 });
   await execFileAsync("clamdscan", ["--no-summary", "/etc/hostname"], { timeout: 5000, maxBuffer: 1024 });
+  const { stdout: languages } = await execFileAsync("tesseract", ["--list-langs"], { timeout: 5000, maxBuffer: 4096 });
+  if (!/^ita$/m.test(languages) || !/^eng$/m.test(languages)) throw new Error("ocr_languages_missing");
+  await execFileAsync("pdfinfo", ["-v"], { timeout: 5000, maxBuffer: 1024 });
   return { engineVersion: stdout.trim().slice(0, 100), signatureUpdatedAt: new Date(latest).toISOString() };
 }
 
@@ -164,7 +167,7 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.requestTimeout = 60_000;
+server.requestTimeout = 140_000;
 server.headersTimeout = 65_000;
 server.maxHeadersCount = 32;
 server.listen(port, "0.0.0.0");
