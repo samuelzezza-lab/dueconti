@@ -187,7 +187,8 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
 
   useEffect(() => {
     let active = true;
-    if (mode !== "practices" || !organizationId) {
+    const activeOrganizationId = organizationId;
+    if (mode !== "practices" || !activeOrganizationId) {
       setPracticeCases([]);
       setActivePracticeCaseId(null);
       setPracticeCasesLoading(false);
@@ -202,7 +203,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
         const accessToken = sessionData.session?.access_token;
         if (sessionError || !accessToken) throw new Error("Accedi nuovamente per caricare le pratiche salvate.");
         const response = await fetch(
-          "/api/medora/practice-cases?organizationId=" + encodeURIComponent(organizationId),
+          "/api/medora/practice-cases?organizationId=" + encodeURIComponent(activeOrganizationId),
           { headers: { Authorization: "Bearer " + accessToken }, cache: "no-store" },
         );
         const payload = await response.json().catch(() => null) as { cases?: SavedPracticeCase[]; error?: string } | null;
