@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { createWriteStream } from "node:fs";
-import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, resolve, sep } from "node:path";
+import { lstat, mkdir, writeFile } from "node:fs/promises";
+import { resolve, sep } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
@@ -21,6 +21,27 @@ if (origin.protocol !== "https:" && !["localhost", "127.0.0.1"].includes(origin.
   throw new Error("Supabase endpoint must use HTTPS");
 }
 await mkdir(outputRoot, { recursive: true });
+const outputRootInfo = await lstat(outputRoot);
+if (!outputRootInfo.isDirectory() || outputRootInfo.isSymbolicLink()) {
+  throw new Error("Storage backup root must be a real directory");
+}
+
+async function ensureSafeExportParent(target) {
+  let current = outputRoot;
+  const parentParts = target.slice(outputRoot.length + 1).split(sep).slice(0, -1);
+  for (const part of parentParts) {
+    current = resolve(current, part);
+    try {
+      await mkdir(current, { mode: 0o700 });
+    } catch (error) {
+      if (error?.code !== "EEXIST") throw error;
+    }
+    const info = await lstat(current);
+    if (info.isSymbolicLink() || !info.isDirectory()) {
+      throw new Error("Storage export path contains a symlink or non-directory entry");
+    }
+  }
+}
 
 async function request(url, init = {}) {
   const response = await fetch(url, {
@@ -81,8 +102,9 @@ async function exportFolder(bucket, prefix = "") {
         continue;
       }
 
+      if (manifest.length >= maxObjects) throw new Error("Storage export exceeds 10,000 object limit");
       const target = safeObjectPath(bucket, key);
-      await mkdir(dirname(target), { recursive: true });
+      await ensureSafeExportParent(target);
       const objectPath = [bucket, ...key.split("/")].map(encodeURIComponent).join("/");
       const downloadUrl = new URL("/storage/v1/object/authenticated/" + objectPath, origin);
       const response = await request(downloadUrl);
@@ -107,7 +129,6 @@ async function exportFolder(bucket, prefix = "") {
       });
       await pipeline(Readable.fromWeb(response.body), meter, createWriteStream(target, { flags: "wx", mode: 0o600 }));
       totalBytes += objectBytes;
-      if (manifest.length >= maxObjects) throw new Error("Storage export exceeds 10,000 object limit");
       manifest.push({
         bucket,
         key,

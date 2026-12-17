@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { resolve, sep } from "node:path";
+import { validateStorageRestoreManifest } from "./restore-manifest.mjs";
 
 const baseUrl = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -31,6 +32,13 @@ if (!manifest || !/^[a-z0-9]{20}$/.test(manifest.projectRef ?? "") ||
   throw new Error("Invalid manifest or restore target matches the source project");
 }
 
+// Verify all local objects before making any change to the destination project.
+const manifestBucketNames = await validateStorageRestoreManifest(manifest, storageBackupDir, {
+  maxObjects,
+  maxObjectBytes,
+  maxTotalBytes,
+});
+
 async function request(url, init = {}) {
   const response = await fetch(url, {
     ...init,
@@ -49,10 +57,6 @@ const existingResponse = await request(new URL("/storage/v1/bucket", origin));
 if (!existingResponse.ok) throw new Error("Unable to inspect destination Storage buckets");
 const existingBuckets = await existingResponse.json();
 if (!Array.isArray(existingBuckets)) throw new Error("Invalid destination bucket listing");
-const manifestBucketNames = new Set(manifest.buckets.map((bucket) => bucket?.name).filter((name) => typeof name === "string"));
-if (manifestBucketNames.size !== manifest.buckets.length) {
-  throw new Error("Backup manifest contains duplicate or invalid bucket names");
-}
 const bucketMap = new Map(existingBuckets.map((bucket) => [bucket.name, bucket]));
 for (const existingBucket of existingBuckets) {
   if (!manifestBucketNames.has(existingBucket.name)) {
@@ -74,12 +78,7 @@ for (const existingBucket of existingBuckets) {
   }
 }
 
-const expectedBucketNames = new Set(
-  manifest.buckets.map((bucket) => bucket?.name).filter((name) => typeof name === "string"),
-);
-if (expectedBucketNames.size !== manifest.buckets.length) {
-  throw new Error("Duplicate or invalid bucket names in backup manifest");
-}
+const expectedBucketNames = manifestBucketNames;
 
 for (const bucket of manifest.buckets) {
   if (!bucket || typeof bucket.name !== "string" || typeof bucket.public !== "boolean") {
