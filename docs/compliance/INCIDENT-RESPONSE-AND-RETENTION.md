@@ -1,4 +1,4 @@
-# Medora — incident response, retention e continuità
+# Sanità360 — incident response, retention e continuità
 
 **Stato: procedura progettuale da approvare e testare prima del go-live.**
 
@@ -34,7 +34,7 @@ In caso di dubbio su dati sanitari o cross-tenant, trattare inizialmente come P0
 11. Verificare che gli interessati e i clienti ricevano comunicazioni coerenti con ruoli e obblighi.
 
 ## 4. Retention — regola
-Non esiste un periodo universale da inventare per tutti i documenti sanitari. Il Titolare stabilisce tempi per categoria in base a finalità, normativa sanitaria, obblighi professionali, prescrizione e policy documentate. Medora applica solo i tempi istruiti e contrattualizzati.
+Non esiste un periodo universale da inventare per tutti i documenti sanitari. Il Titolare stabilisce tempi per categoria in base a finalità, normativa sanitaria, obblighi professionali, prescrizione e policy documentate. Sanità360 applica solo i tempi istruiti e contrattualizzati.
 
 | Categoria | Regola da definire prima dell'attivazione |
 |---|---|
