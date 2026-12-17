@@ -20,8 +20,8 @@ CREATE TABLE medora.team_invitations (
 
 CREATE INDEX team_invitations_org_created_idx
   ON medora.team_invitations(organization_id, created_at DESC);
-CREATE INDEX team_invitations_pending_email_idx
-  ON medora.team_invitations(lower(email), expires_at)
+CREATE UNIQUE INDEX team_invitations_one_pending_per_email_idx
+  ON medora.team_invitations(organization_id, lower(email))
   WHERE accepted_at IS NULL AND revoked_at IS NULL;
 
 ALTER TABLE medora.team_invitations ENABLE ROW LEVEL SECURITY;
