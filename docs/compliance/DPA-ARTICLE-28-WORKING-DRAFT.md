@@ -1,13 +1,13 @@
-# Medora — bozza di accordo sul trattamento ex art. 28 GDPR
+# Sanità360 — bozza di accordo sul trattamento ex art. 28 GDPR
 
 **BOZZA DI LAVORO — NON FIRMARE E NON UTILIZZARE CON CLIENTI SENZA REVISIONE LEGALE.**  
 Le parti, i servizi, le istruzioni, i tempi di conservazione, i sub-responsabili, i trasferimenti e le misure devono essere completati e verificati. Non costituisce un contratto pronto all'uso.
 
 ## 1. Parti e ruoli
 - Titolare: [ragione sociale, sede, CF/P.IVA, referente]
-- Responsabile: [ragione sociale del soggetto che gestisce Medora, sede, CF/P.IVA]
+- Responsabile: [ragione sociale del soggetto che gestisce Sanità360, sede, CF/P.IVA]
 - Contatto privacy/DPO: [dati]
-- Servizio: [Medora Studio / ambiente dedicato]
+- Servizio: [Sanità360 Studio / ambiente dedicato]
 - Decorrenza e durata: [da definire]
 
 Il Titolare determina finalità e mezzi essenziali del trattamento dei dati dei pazienti. Il Responsabile tratta i dati esclusivamente per conto del Titolare e secondo istruzioni documentate. I ruoli devono essere verificati per ogni finalità; questo accordo non disciplina i trattamenti per i quali il fornitore agisce da titolare autonomo.
