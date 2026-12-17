@@ -86,7 +86,9 @@ Non dichiarare RPO/RTO o disponibilità prima di un test cronometrato. La pulizi
 ## 7. Stato attuale
 
 - Migrazioni e schema sono versionati nel repository.
-- Sono presenti due progetti Supabase EU (primary e staging).
+- Sono presenti due progetti Supabase EU (primary e staging), entrambi nell'organizzazione Supabase Free.
+- Il piano Free non include backup automatici giornalieri gestiti da Supabase; l'export manuale/off-site è quindi un gate obbligatorio prima di dati reali.
+- Script di export DB + Storage cifrato con age presente in `infra/medora/backup/`; sintassi aggiunta alla CI, ma nessun backup è stato creato o trasferito off-site.
 - Non è stato eseguito in questa sessione un backup completo di database e Storage.
 - Non è stato eseguito un restore end-to-end.
 - La presenza di due progetti nella stessa organizzazione non equivale a una copia di disaster recovery indipendente.
