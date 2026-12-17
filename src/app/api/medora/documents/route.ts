@@ -6,6 +6,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { detectMedoraUploadType } from "@/server/medora/file-validation";
 import { isMedoraScannerConfigured, scanMedoraDocument } from "@/server/medora/document-scanner";
 import { extractMedoraDocument, isMedoraOcrConfigured } from "@/server/medora/document-ocr";
+import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -145,6 +146,19 @@ export async function POST(request: NextRequest) {
     return jsonError("Account Sanità360 non ancora configurato.", 503);
   }
 
+  const userClient = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+  const { data: userData, error: userError } = await userClient.auth.getUser(token);
+  if (userError || !userData.user) return jsonError("Sessione non valida.", 401);
+
+  const admin = createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    db: { schema: "medora" },
+  });
+  if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return jsonError("Sessione revocata o non più attiva.", 401);
+
   const boundedBody = await readBoundedBody(request);
   if (!boundedBody) return jsonError("Il caricamento supera il limite consentito.", 413);
 
@@ -174,18 +188,6 @@ export async function POST(request: NextRequest) {
     return jsonError("Il file deve avere una dimensione massima di 15 MB.", 413);
   }
 
-  const userClient = createClient(url, anonKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    global: { headers: { Authorization: `Bearer ${token}` } },
-  });
-  const { data: userData, error: userError } = await userClient.auth.getUser(token);
-  if (userError || !userData.user) return jsonError("Sessione non valida.", 401);
-
-  const admin = createClient(url, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-    db: { schema: "medora" },
-  });
-  if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return jsonError("Sessione revocata o non più attiva.", 401);
   const { data: memberships, error: membershipError } = await admin
     .from("memberships")
     .select("organization_id,user_subject,role,status")
@@ -207,6 +209,17 @@ export async function POST(request: NextRequest) {
     { listForSubject: async () => membershipRecords },
   );
   if (!context.ok) return jsonError("Non hai i permessi per caricare documenti in questo studio.", 403);
+
+  const uploadRateLimit = await consumeMedoraRateLimit(
+    admin, serviceKey, "professional_document_upload", userData.user.id, 3600, 10,
+  );
+  if (uploadRateLimit === "unavailable") return jsonError("Protezione caricamenti temporaneamente non disponibile. Riprova.", 503);
+  if (uploadRateLimit === "limited") {
+    return NextResponse.json(
+      { error: "Hai raggiunto il limite di 10 caricamenti documenti per ora. Riprova più tardi." },
+      { status: 429, headers: { ...noStore, "Retry-After": "3600" } },
+    );
+  }
 
   let bytes: Uint8Array;
   try {
