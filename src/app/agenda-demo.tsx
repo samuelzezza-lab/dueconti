@@ -203,7 +203,8 @@ export default function AgendaDemo({ onBack }: { onBack: () => void }) {
             <button type="button" onClick={() => movePeriod(-1)} aria-label="Periodo precedente">←</button>
             <button type="button" onClick={() => { setSelectedDate(today); setDate(today); }} className="agenda-today-button">Oggi</button>
             <button type="button" onClick={() => movePeriod(1)} aria-label="Periodo successivo">→</button>
-            <label className="agenda-jump-date">Vai al giorno <input type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} /></label>\n            <button type="button" className="agenda-export-button" disabled={appointments.length === 0} onClick={exportCalendar}>Scarica .ics</button>
+            <label className="agenda-jump-date">Vai al giorno <input type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} /></label>
+            <button type="button" className="agenda-export-button" disabled={appointments.length === 0} onClick={exportCalendar}>Scarica .ics</button>
           </div>
           {view === "week" && <div className="agenda-week-strip">
             {weekDays.map((day) => {
