@@ -164,8 +164,11 @@ export async function POST(request: NextRequest) {
       const { error: clearError } = await admin.from("calendar_busy_slots").delete().eq("connection_id", connection.id);
       if (clearError) return fail("Non è stato possibile aggiornare le fasce occupate.", 503);
     }
-    await admin.from("calendar_connections").update({ last_synced_at: new Date().toISOString(), last_error_code: null }).eq("id", connection.id);
-    await admin.from("audit_events").insert({
+    const { error: syncStateError } = await admin.from("calendar_connections")
+      .update({ last_synced_at: new Date().toISOString(), last_error_code: null })
+      .eq("id", connection.id);
+    if (syncStateError) return fail("Disponibilità aggiornate, ma lo stato della sincronizzazione non è stato registrato.", 503);
+    const { error: auditError } = await admin.from("audit_events").insert({
       organization_id: organizationId,
       actor_subject: userData.user.id,
       action: "calendar_availability_synced",
@@ -173,6 +176,7 @@ export async function POST(request: NextRequest) {
       resource_id: connection.id,
       metadata: { provider: connection.provider, busy_slots: unique.length, range_days: 60 },
     });
+    if (auditError) return fail("Disponibilità aggiornate, ma il registro di sicurezza non è stato aggiornato. Avvisa il gestore.", 503);
     return NextResponse.json({ ok: true, busySlots: unique.length, syncedAt: new Date().toISOString() }, { headers: noStore });
   } catch {
     return fail("Non è stato possibile sincronizzare le disponibilità. Riprova.", 503);
