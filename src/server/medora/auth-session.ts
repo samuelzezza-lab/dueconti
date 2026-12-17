@@ -26,7 +26,7 @@ export function extractVerifiedMedoraSessionId(token: string, expectedUserId: st
  * invalidate an access token after sign-out; the session row check closes that gap.
  */
 export async function isActiveMedoraAuthSession(
-  admin: SupabaseClient,
+  admin: SupabaseClient<any, any>,
   userId: string,
   verifiedAccessToken: string,
 ): Promise<boolean> {
