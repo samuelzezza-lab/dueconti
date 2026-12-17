@@ -30,7 +30,9 @@ describe("Sanità360 evidence-based practice checks", () => {
     expect(sources.some((source) => source.id === "fse-amendment-2024-12-30" && source.amends?.includes("fse-decree-2023-09-07"))).toBe(true);
     expect(sources.every((source) => source.url.startsWith("https://"))).toBe(true);
     expect(sources.every((source) => source.checkedAt === "2026-12-17")).toBe(true);
-    expect(formatOfficialPracticeSources("practice_fse_readiness")).toContain("non sono stati scaricati né verificati i testi integrali");
+    expect(formatOfficialPracticeSources("practice_fse_readiness")).toContain("non è un feed automatico");
+    expect(formatOfficialPracticeSources("practice_fse_readiness")).toContain("decorrenza: verificare sul testo ufficiale");
+    expect(formatOfficialPracticeSources("practice_fse_readiness")).not.toContain("decorrenza: 2023-10-24");
     expect(formatOfficialPracticeSources("practice_reimbursement_check")).toBe("");
   });
 
@@ -41,8 +43,8 @@ describe("Sanità360 evidence-based practice checks", () => {
     expect(prompt).toContain("25A06570");
     expect(prompt).toContain("25A00808");
     expect(prompt).toContain("Non ricostruire il testo coordinato per supposizione");
-    expect(prompt).toContain("Non dedurre da questi soli titoli requisiti, scadenze, obblighi o conformità");
-    expect(prompt).toContain("allegare il testo ufficiale applicabile");
+    expect(prompt).toContain("Non dedurre requisiti, scadenze, obblighi o conformità dai metadati");
+    expect(prompt).toContain("allegare il testo ufficiale vigente e gli eventuali allegati/regole regionali pertinenti");
   });
 
   it("keeps prescription checks administrative and non-clinical", () => {
