@@ -20,6 +20,8 @@ INSERT INTO medora.documents(
   'application/pdf', 100, repeat('a',64), 'clean'
 );
 
+SELECT set_config('medora.user_subject', 'qr-owner', true);
+
 INSERT INTO medora.patient_message_versions(
   id, organization_id, document_id, language, content_object_key,
   content_sha256, approved_by, approved_at, version_number
