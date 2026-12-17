@@ -25,8 +25,8 @@ describe("Sanità360 private OCR gateway", () => {
   });
 
   it("posts document bytes only to the allowlisted private scanner", async () => {
-    const fetcher = vi.fn(async () => new Response(JSON.stringify(extraction), { status: 200 }));
-    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, fetcher as typeof fetch))
+    const fetcher = vi.fn<typeof fetch>(async (_input, _init) => new Response(JSON.stringify(extraction), { status: 200 }));
+    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, fetcher))
       .resolves.toMatchObject({
         ok: true,
         pageCount: 2,
@@ -39,14 +39,14 @@ describe("Sanità360 private OCR gateway", () => {
   });
 
   it("rejects mismatched hashes, malformed pages and oversized responses", async () => {
-    const mismatch = vi.fn(async () => new Response(JSON.stringify({ ...extraction, sha256: "0".repeat(64) }), { status: 200 }));
-    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, mismatch as typeof fetch))
+    const mismatch = vi.fn<typeof fetch>(async (_input, _init) => new Response(JSON.stringify({ ...extraction, sha256: "0".repeat(64) }), { status: 200 }));
+    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, mismatch))
       .resolves.toEqual({ ok: false, reason: "invalid_response" });
-    const malformed = vi.fn(async () => new Response(JSON.stringify({ ...extraction, pageCount: 40 }), { status: 200 }));
-    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, malformed as typeof fetch))
+    const malformed = vi.fn<typeof fetch>(async (_input, _init) => new Response(JSON.stringify({ ...extraction, pageCount: 40 }), { status: 200 }));
+    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, malformed))
       .resolves.toEqual({ ok: false, reason: "invalid_response" });
-    const oversized = vi.fn(async () => new Response("x".repeat(400_001), { status: 200 }));
-    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, oversized as typeof fetch))
+    const oversized = vi.fn<typeof fetch>(async (_input, _init) => new Response("x".repeat(400_001), { status: 200 }));
+    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, oversized))
       .resolves.toEqual({ ok: false, reason: "invalid_response" });
   });
 
@@ -54,8 +54,8 @@ describe("Sanità360 private OCR gateway", () => {
     await expect(extractMedoraDocument(bytes, "application/pdf", sha256, {
       ...env, MEDORA_AV_SCANNER_URL: "https://untrusted.example/extract",
     })).resolves.toEqual({ ok: false, reason: "not_configured" });
-    const failed = vi.fn(async () => new Response(null, { status: 503 }));
-    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, failed as typeof fetch))
+    const failed = vi.fn<typeof fetch>(async (_input, _init) => new Response(null, { status: 503 }));
+    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, failed))
       .resolves.toEqual({ ok: false, reason: "unavailable" });
   });
 });
