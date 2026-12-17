@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { extractMedoraDocument } from "../src/server/medora/document-ocr";
+import { extractMedoraDocument, isMedoraOcrConfigured } from "../src/server/medora/document-ocr";
 
 const bytes = new TextEncoder().encode("%PDF-1.7 safe sample");
 const sha256 = createHash("sha256").update(bytes).digest("hex");
@@ -19,6 +19,11 @@ const extraction = {
 };
 
 describe("Sanità360 private OCR gateway", () => {
+  it("uses the same allowlisted scanner base for /scan and /extract", () => {
+    expect(isMedoraOcrConfigured(env)).toBe(true);
+    expect(isMedoraOcrConfigured({ ...env, MEDORA_AV_SCANNER_URL: "https://scanner.example.test/unexpected" })).toBe(false);
+  });
+
   it("fails closed when the private scanner is not configured", async () => {
     await expect(extractMedoraDocument(bytes, "application/pdf", sha256, {}))
       .resolves.toEqual({ ok: false, reason: "not_configured" });
