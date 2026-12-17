@@ -6,6 +6,7 @@ import { decryptCalendarSecret, encryptCalendarSecret } from "@/server/medora/ca
 import { refreshCalendarAccessToken, type CalendarProvider } from "@/server/medora/calendar-provider";
 import { parseGoogleFreeBusy, parseMicrosoftSchedule } from "@/server/medora/calendar-availability";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
+import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -68,6 +69,17 @@ export async function POST(request: NextRequest) {
     if (connectionError || !connection) return fail("Calendario non trovato o non autorizzato.", 404);
     if (connection.provider !== "google" && connection.provider !== "microsoft") {
       return fail("Questo fornitore non supporta ancora la sincronizzazione automatica.", 501);
+    }
+
+    const syncRateLimit = await consumeMedoraRateLimit(
+      admin, serviceKey, "professional_calendar_sync", connection.id, 3600, 20,
+    );
+    if (syncRateLimit === "unavailable") return fail("Protezione sincronizzazione temporaneamente non disponibile. Riprova.", 503);
+    if (syncRateLimit === "limited") {
+      return NextResponse.json(
+        { error: "Hai raggiunto il limite di 20 sincronizzazioni per questo calendario ogni ora." },
+        { status: 429, headers: { ...noStore, "Retry-After": "3600" } },
+      );
     }
 
     const from = new Date();
