@@ -839,3 +839,110 @@
   font-size:inherit!important;
   color:inherit!important;
 }
+
+
+/* Sanità360 reference layout: navy vertical navigation and spacious workspace */
+.medora-app{
+  --s360-navy:#0b1d3f;
+  --s360-blue:#2563eb;
+  --s360-bg:#f4f6fa;
+  min-height:100vh;
+  background:var(--s360-bg);
+  color:#0e1c36;
+}
+.medora-main{margin-left:240px;min-width:0}
+.medora-header.medora-topbar{
+  position:fixed;z-index:40;inset:0 auto 0 0;
+  width:240px;height:100vh;min-height:100vh;
+  padding:22px 14px 18px;
+  border:0;border-right:1px solid #20365c;
+  background:var(--s360-navy);
+  display:flex;flex-direction:column;align-items:stretch;
+  justify-content:flex-start;gap:22px;
+}
+.medora-header .medora-brand{padding:0 8px 18px;gap:10px}
+.medora-header .medora-logo{width:36px;height:36px;flex:0 0 36px;border-radius:10px;background:#2563eb;color:#fff;box-shadow:none;font-size:26px}
+.medora-header .medora-brand-name{color:#fff;font-size:22px;letter-spacing:-.6px}
+.medora-top-nav{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;overflow:visible}
+.medora-top-nav button{
+  position:relative;width:100%;min-height:46px;height:46px;flex:0 0 46px;
+  padding:0 13px;border:0;border-radius:10px;
+  display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;
+  background:transparent;color:#c7d4ee;font-size:14px;font-weight:600;
+  text-align:left;white-space:nowrap;overflow:hidden;
+}
+.medora-top-nav button svg{width:19px;height:19px;flex:0 0 19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;color:#c7d4ee}
+.medora-top-nav button>span{display:inline!important;width:auto!important;max-width:none!important;color:inherit!important;font-size:14px!important;text-align:left!important;white-space:nowrap!important}
+.medora-top-nav button .nav-short{display:none!important}
+.medora-top-nav button:hover{background:#ffffff14;color:#fff}
+.medora-top-nav button.selected{background:#2563eb;color:#fff}
+.medora-top-nav button.selected svg{color:#fff}
+.header-demo-pill{
+  display:block;margin-top:auto;padding:12px 10px;border:1px solid #31486f;
+  border-radius:10px;background:#10264d;color:#d6e2fa;
+  font-size:12px;text-align:center;white-space:normal;
+}
+.medora-content{width:min(100%,1320px);padding:36px 38px 48px}
+.home-content{padding-top:38px}
+.medora-hero{align-items:stretch;gap:26px}
+.hero-copy h1{font-size:clamp(34px,3.2vw,46px);letter-spacing:-1.6px;color:#0e1c36}
+.hero-copy>p{font-size:16px;line-height:1.7;color:#4f5e78}
+.patient-preview{border-radius:14px;background:#1746a2}
+.tools-heading{margin:34px 0 16px}
+.tools-heading h2{font-size:22px}
+.medora-tools-list{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:14px}
+.medora-tools-list .medora-tool-card,
+.medora-tools-list .medora-tool-card:first-child{
+  grid-column:auto;min-height:112px;padding:20px;
+  grid-template-columns:48px minmax(0,1fr) 16px;
+  border-right:0;border-bottom:1px solid #e1e7f0;
+}
+.medora-tools-list .medora-tool-card:nth-child(odd){border-right:1px solid #e1e7f0}
+.medora-tools-list .medora-tool-card:nth-last-child(-n+2){border-bottom:0}
+.medora-note{font-size:13px}
+.medora-content.tool-content{padding:34px 38px 52px;max-width:1180px}
+.tool-intro{margin:22px 0 24px}
+.tool-intro h1{font-size:38px}
+@media(max-width:1000px) and (min-width:861px){
+  .medora-main{margin-left:220px}
+  .medora-header.medora-topbar{width:220px}
+  .medora-content{padding-left:26px;padding-right:26px}
+}
+@media(max-width:860px){
+  .medora-main{margin-left:0}
+  .medora-header.medora-topbar{
+    position:relative;inset:auto;width:100%;height:auto;min-height:0;
+    padding:12px 14px 9px;border:0;border-bottom:1px solid #20365c;
+    display:flex;flex-direction:column;align-items:stretch;gap:10px;
+  }
+  .medora-header .medora-brand{padding:0 4px 2px}
+  .medora-header .medora-logo{width:32px;height:32px;flex-basis:32px}
+  .medora-header .medora-brand-name{font-size:21px}
+  .medora-top-nav{
+    position:static;width:100%;height:auto;padding:0;
+    display:flex;flex-direction:row;gap:5px;overflow-x:auto;
+    background:transparent;border:0;
+  }
+  .medora-top-nav button{
+    width:auto;min-width:max-content;min-height:42px;height:42px;flex:0 0 auto;
+    padding:0 11px;display:flex;flex-direction:row;gap:7px;
+    border-radius:9px;font-size:12px;white-space:nowrap;
+  }
+  .medora-top-nav button svg{width:17px;height:17px;flex-basis:17px}
+  .medora-top-nav button>span{display:inline!important;font-size:12px!important}
+  .medora-top-nav button .nav-full{display:inline!important}
+  .medora-top-nav button .nav-short{display:none!important}
+  .header-demo-pill{display:none}
+  .medora-app{padding-bottom:0}
+  .medora-content,.home-content{padding:25px 17px 32px}
+  .medora-content.tool-content{padding:24px 17px 34px}
+  .medora-tools-list{grid-template-columns:minmax(0,1fr)}
+  .medora-tools-list .medora-tool-card,
+  .medora-tools-list .medora-tool-card:first-child{
+    min-height:90px;padding:15px 14px;
+    grid-template-columns:44px minmax(0,1fr) 14px;
+    border-right:0;border-bottom:1px solid #e1e7f0;
+  }
+  .medora-tools-list .medora-tool-card:nth-child(odd){border-right:0}
+  .medora-tools-list .medora-tool-card:last-child{border-bottom:0}
+}
