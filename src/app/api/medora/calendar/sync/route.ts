@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { decryptCalendarSecret, encryptCalendarSecret } from "@/server/medora/calendar-crypto";
 import { refreshCalendarAccessToken, type CalendarProvider } from "@/server/medora/calendar-provider";
+import { parseGoogleFreeBusy, parseMicrosoftSchedule } from "@/server/medora/calendar-availability";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 
 export const runtime = "nodejs";
@@ -104,8 +105,12 @@ export async function POST(request: NextRequest) {
         cache: "no-store", signal: AbortSignal.timeout(15000),
       });
       if (!response.ok) return fail("Google Calendar non ha restituito le disponibilità. Riprova o ricollega l'account.", 502);
-      const data = await response.json() as { calendars?: Record<string, { busy?: Array<{ start: string; end: string }> }> };
-      busy = data.calendars?.[connection.external_calendar_id || "primary"]?.busy ?? [];
+      const data = await response.json() as { calendars?: Record<string, { errors?: Array<{ domain?: string; reason?: string }>; busy?: Array<{ start?: string; end?: string }> }> };
+      try {
+        busy = parseGoogleFreeBusy(data, connection.external_calendar_id || "primary");
+      } catch {
+        return fail("Google Calendar non ha confermato le disponibilità. Le fasce già note sono state mantenute; riprova o ricollega l'account.", 502);
+      }
     } else if (connection.provider === "microsoft") {
       if (!connection.external_account_label) return fail("L'account Outlook non ha un indirizzo utilizzabile per verificare la disponibilità.", 409);
       const response = await fetch("https://graph.microsoft.com/v1.0/me/calendar/getSchedule", {
@@ -120,10 +125,12 @@ export async function POST(request: NextRequest) {
         cache: "no-store", signal: AbortSignal.timeout(15000),
       });
       if (!response.ok) return fail("Outlook non ha restituito le disponibilità. Verifica che l'account sia Microsoft 365 aziendale o scolastico.", 502);
-      const data = await response.json() as { value?: Array<{ scheduleItems?: Array<{ start: { dateTime: string }; end: { dateTime: string }; status: string }> }> };
-      busy = (data.value?.[0]?.scheduleItems ?? [])
-        .filter((slot) => slot.status !== "free")
-        .map((slot) => ({ start: toIso(slot.start.dateTime), end: toIso(slot.end.dateTime) }));
+      const data = await response.json() as { value?: Array<{ error?: { code?: string; message?: string }; scheduleItems?: Array<{ start?: { dateTime?: string }; end?: { dateTime?: string }; status?: string }> }> };
+      try {
+        busy = parseMicrosoftSchedule(data).map((slot) => ({ start: toIso(slot.start), end: toIso(slot.end) }));
+      } catch {
+        return fail("Outlook non ha confermato le disponibilità. Le fasce già note sono state mantenute; verifica l'account e riprova.", 502);
+      }
     } else {
       return fail("Questo fornitore non supporta ancora la sincronizzazione automatica.", 501);
     }
