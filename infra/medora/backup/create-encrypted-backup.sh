@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+required=(SUPABASE_DB_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY AGE_RECIPIENT BACKUP_DIR)
+for name in "\${required[@]}"; do
+  if [[ -z "\${!name:-}" ]]; then
+    printf 'Missing required environment variable: %s\n' "$name" >&2
+    exit 2
+  fi
+done
+
+for command_name in supabase age node tar sha256sum; do
+  if ! command -v "$command_name" >/dev/null 2>&1; then
+    printf 'Required command not found: %s\n' "$command_name" >&2
+    exit 2
+  fi
+done
+
+mkdir -p "$BACKUP_DIR"
+timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
+temporary_root="$(mktemp -d "\${TMPDIR:-/tmp}/sanita360-backup.XXXXXX")"
+output_file="$BACKUP_DIR/sanita360-\${timestamp}.tar.gz.age"
+trap 'rm -rf "$temporary_root"' EXIT
+
+# Keep the plaintext workspace on an encrypted/ephemeral host disk.
+# Supabase CLI excludes managed auth/storage schemas; user accounts must be
+# re-provisioned/reset after restore, and Storage objects are exported separately.
+supabase db dump --db-url "$SUPABASE_DB_URL" -f "$temporary_root/roles.sql" --role-only
+supabase db dump --db-url "$SUPABASE_DB_URL" -f "$temporary_root/schema.sql"
+supabase db dump --db-url "$SUPABASE_DB_URL" -f "$temporary_root/data.sql" \
+  --use-copy --data-only \
+  -x "storage.buckets_vectors" \
+  -x "storage.vector_indexes"
+
+STORAGE_BACKUP_DIR="$temporary_root/storage" \
+  SUPABASE_URL="$SUPABASE_URL" \
+  SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY" \
+  node "$(dirname "$0")/export-storage.mjs"
+
+project_ref="$(node -e 'const u=new URL(process.env.SUPABASE_URL); process.stdout.write(u.hostname.split(".")[0])')"
+cat > "$temporary_root/backup-manifest.json" <<EOF
+{
+  "product": "Sanità360",
+  "createdAt": "\${timestamp}",
+  "projectRef": "\${project_ref}",
+  "gitCommit": "$(git rev-parse HEAD 2>/dev/null || printf 'unknown')",
+  "databaseDumps": ["roles.sql", "schema.sql", "data.sql"],
+  "storageManifest": "storage/storage-manifest.json",
+  "encryption": "age",
+  "notes": [
+    "Supabase managed auth and storage schemas are excluded from CLI database dumps.",
+    "Storage objects are exported separately through the authenticated Storage API.",
+    "Auth users and password hashes are not included; plan user re-invitation or password reset.",
+    "The resulting archive must be transferred to approved off-site storage and restore-tested."
+  ]
+}
+EOF
+
+tar -czf - -C "$temporary_root" . | age -r "$AGE_RECIPIENT" -o "$output_file"
+sha256sum "$output_file" > "\${output_file}.sha256"
+printf 'Encrypted backup created: %s\n' "$output_file"
+printf 'Checksum file: %s.sha256\n' "$output_file"
