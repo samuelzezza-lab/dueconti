@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import { createPatientNoticeVersion, normalizePatientNotice } from "../src/server/medora/patient-notice";
 
 const valid = {
-  version: "a".repeat(64),
   controllerName: "Studio Medico di prova",
   contact: "privacy@example.invalid",
   text: "Informativa di prova sufficientemente lunga. " + "Testo informativo. ".repeat(8),
 };
+valid.version = createPatientNoticeVersion(valid.controllerName, valid.contact, valid.text);
 
 describe("Sanità360 per-studio patient privacy notice", () => {
   it("accepts a complete notice with a content-derived version", () => {
