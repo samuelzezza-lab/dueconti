@@ -53,9 +53,12 @@ export default function MedoraQrDelivery({ organizationId, refreshKey = 0 }: { o
       throw new Error(payload && "error" in payload && payload.error ? payload.error : "Non è stato possibile caricare i documenti approvati.");
     }
     setSnapshot(payload);
-    if (!documentId && payload.documents[0]) {
-      setDocumentId(payload.documents[0].id);
-      setLanguage(payload.documents[0].versions[0]?.language ?? "");
+    const selected = payload.documents.find((item) => item.id === documentId) ?? payload.documents[0];
+    if (selected) {
+      if (!documentId) setDocumentId(selected.id);
+      if (!language || !selected.versions.some((version) => version.language === language)) {
+        setLanguage(selected.versions[0]?.language ?? "");
+      }
     }
   }
 
