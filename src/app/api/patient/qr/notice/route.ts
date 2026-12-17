@@ -18,15 +18,45 @@ function fail(message: string, status: number, extraHeaders: Record<string, stri
 }
 
 /** Resolve only the notice belonging to the unclaimed QR token in the request body. */
-export async function POST(request: NextRequest) {
-  let input: unknown;
+async function readBoundedJson(request: NextRequest): Promise<{ ok: true; value: unknown } | { ok: false; tooLarge: boolean }> {
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/json" || !request.body) return { ok: false, tooLarge: false };
+  const declaredLength = Number(request.headers.get("content-length") ?? "0");
+  if (declaredLength > 2_048) return { ok: false, tooLarge: true };
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
   try {
-    const raw = await request.text();
-    if (raw.length > 2_048) return fail("Richiesta troppo grande.", 413);
-    input = JSON.parse(raw);
-  } catch {
-    return fail("Richiesta non valida.", 400);
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > 2_048) {
+        await reader.cancel();
+        return { ok: false, tooLarge: true };
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
   }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return { ok: true, value: JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) };
+  } catch {
+    return { ok: false, tooLarge: false };
+  }
+}
+
+export async function POST(request: NextRequest) {
+  const parsed = await readBoundedJson(request);
+  if (!parsed.ok) return fail(parsed.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", parsed.tooLarge ? 413 : 400);
+  const input = parsed.value;
   if (!input || typeof input !== "object" || Array.isArray(input) ||
       typeof (input as Record<string, unknown>).token !== "string" ||
       !/^[A-Za-z0-9_-]{43}$/.test((input as Record<string, unknown>).token as string)) {
