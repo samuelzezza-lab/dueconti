@@ -9,7 +9,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin voice
 
-RUN pip install --no-cache-dir faster-whisper==1.1.1
+RUN pip install --no-cache-dir faster-whisper==1.2.1
 
 WORKDIR /opt/sanita360-voice
 COPY server.py ./server.py
