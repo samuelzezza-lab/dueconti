@@ -37,9 +37,9 @@ export BACKUP_DIR='/percorso/off-site-temporaneo'
 bash infra/medora/backup/create-encrypted-backup.sh
 ```
 
-La chiave pubblica `AGE_RECIPIENT` cifra il backup; la corrispondente identity privata deve restare separata, protetta e accessibile solo agli addetti al ripristino. Il workspace temporaneo contiene dati in chiaro durante l'esportazione: eseguire solo su host con disco cifrato, accesso ristretto e pulizia sicura; lo script elimina la directory temporanea all'uscita ma non può garantire la sanitizzazione fisica del disco.
+La chiave pubblica `AGE_RECIPIENT` cifra il backup; la corrispondente identity privata deve restare separata, protetta e accessibile solo agli addetti al ripristino. Il workspace temporaneo contiene dati in chiaro durante l'esportazione: eseguire solo su host con disco cifrato, accesso ristretto e pulizia sicura; lo script elimina la directory temporanea all'uscita ma non può garantire la sanitizzazione fisica del disco. Il file archive viene creato con `umask 077`; conservare archivio, checksum e identity age in domini di accesso separati.
 
-Il dump usa `supabase db dump --remote` per ruoli, schema e dati. La CLI esclude gli schemi gestiti Supabase (inclusi `auth` e `storage`); lo script esporta separatamente tutti gli oggetti Storage e ne registra dimensione e SHA-256. La documentazione ufficiale descrive i flag e i limiti del dump: <https://supabase.com/docs/reference/cli/supabase-db-dump> e <https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore>.
+Il dump usa `supabase db dump --db-url "$SUPABASE_DB_URL"` per ruoli, schema e dati; la CLI richiede `--db-url` quando si passa una connection string esplicita. La CLI esclude gli schemi gestiti Supabase (inclusi `auth` e `storage`); lo script esporta separatamente tutti gli oggetti Storage e ne registra dimensione e SHA-256. La documentazione ufficiale descrive i flag e i limiti del dump: <https://supabase.com/docs/reference/cli/supabase-db-dump> e <https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore>.
 
 
 
@@ -80,12 +80,12 @@ export SUPABASE_DB_URL='[connection string del progetto target]'
 export SUPABASE_DB_PROJECT_REF='[project-ref target]'
 export SUPABASE_URL='https://[project-ref-target].supabase.co'
 export SUPABASE_SERVICE_ROLE_KEY='[service role key target]'
-export RESTORE_CONFIRM='YES'
+export RESTORE_CONFIRM='RESTORE_TO_[project-ref-target]'
 export RESTORE_TARGET_ENV='isolated'
 bash infra/medora/backup/restore-encrypted-backup.sh
 ```
 
-Lo script richiede esplicitamente `RESTORE_TARGET_ENV=isolated`, verifica il checksum, decripta in workspace temporaneo, rifiuta il ripristino sul progetto sorgente, ripristina ruoli/schema/dati e poi ricrea bucket e oggetti Storage verificando SHA-256. Non ripristina utenti Auth, password hash, sessioni o token OAuth: gli utenti devono essere reinvitati e reimpostare la password. Un'esecuzione dello script non equivale a un restore riuscito: registrare output, tempi e verifiche funzionali.
+Lo script richiede `RESTORE_TARGET_ENV=isolated` e una conferma legata all'identificativo esatto del target (`RESTORE_CONFIRM=RESTORE_TO_[project-ref-target]`), verifica il checksum, decripta in workspace temporaneo, rifiuta il ripristino sul progetto sorgente, rifiuta link e archivi oltre 6 GiB espansi, ripristina ruoli/schema/dati e poi ricrea bucket e oggetti Storage verificando SHA-256. Non ripristina utenti Auth, password hash, sessioni o token OAuth: gli utenti devono essere reinvitati e reimpostare la password. Un'esecuzione dello script non equivale a un restore riuscito: registrare output, tempi e verifiche funzionali.
 
 Il restore deve essere effettuato prima su un ambiente isolato, mai direttamente su produzione.
 
