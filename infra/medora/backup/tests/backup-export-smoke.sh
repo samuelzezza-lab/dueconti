@@ -4,7 +4,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "$0")/../../../.." && pwd)"
 backup_script="$repo_root/infra/medora/backup/create-encrypted-backup.sh"
 restore_script="$repo_root/infra/medora/backup/restore-encrypted-backup.sh"
-temporary_root="$(mktemp -d "\${TMPDIR:-/tmp}/sanita360-backup-test.XXXXXX")"
+temporary_root="$(mktemp -d "${TMPDIR:-/tmp}/sanita360-backup-test.XXXXXX")"
 trap 'rm -rf "$temporary_root"' EXIT
 
 fake_bin="$temporary_root/bin"
@@ -17,7 +17,7 @@ export PATH="$fake_bin:$PATH"
 cat > "$fake_bin/supabase" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
-[[ "\${1:-}" == "db" && "\${2:-}" == "dump" ]] || exit 20
+[[ "${1:-}" == "db" && "${2:-}" == "dump" ]] || exit 20
 shift 2
 database_url=""
 output_file=""
@@ -38,10 +38,10 @@ STUB
 cat > "$fake_bin/node" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
-if [[ "\${1:-}" == "-e" ]]; then
+if [[ "${1:-}" == "-e" ]]; then
   exec "$REAL_NODE" "$@"
 fi
-if [[ "\${1:-}" == *"/export-storage.mjs" ]]; then
+if [[ "${1:-}" == *"/export-storage.mjs" ]]; then
   mkdir -p "$STORAGE_BACKUP_DIR"
   source_ref="$("$REAL_NODE" -e 'const u=new URL(process.env.SUPABASE_URL); process.stdout.write(u.hostname.split(".")[0])')"
   printf '{"projectRef":"%s","objectCount":0,"totalBytes":0,"buckets":[],"objects":[]}\n' "$source_ref" > "$STORAGE_BACKUP_DIR/storage-manifest.json"
@@ -75,8 +75,8 @@ STUB
 
 chmod 700 "$fake_bin/"*
 export SUPABASE_DB_PROJECT_REF="abcdefghijklmnopqrst"
-export SUPABASE_URL="https://\${SUPABASE_DB_PROJECT_REF}.supabase.co"
-export SUPABASE_DB_URL="postgresql://postgres.\${SUPABASE_DB_PROJECT_REF}:synthetic-password@db.\${SUPABASE_DB_PROJECT_REF}.supabase.co:5432/postgres"
+export SUPABASE_URL="https://${SUPABASE_DB_PROJECT_REF}.supabase.co"
+export SUPABASE_DB_URL="postgresql://postgres.${SUPABASE_DB_PROJECT_REF}:synthetic-password@db.${SUPABASE_DB_PROJECT_REF}.supabase.co:5432/postgres"
 export SUPABASE_SERVICE_ROLE_KEY="synthetic-service-role-key"
 export AGE_RECIPIENT="age1synthetic-recipient"
 export BACKUP_DIR="$backup_dir"
@@ -95,18 +95,18 @@ BACKUP_QUIESCED="YES" "$backup_script"
 
 shopt -s nullglob
 archives=("$backup_dir"/sanita360-*.tar.gz.age)
-[[ "\${#archives[@]}" -eq 1 && -s "\${archives[0]}" && -s "\${archives[0]}.sha256" ]]
-sha256sum --check "\${archives[0]}.sha256" >/dev/null
-[[ "$(stat -c '%a' "\${archives[0]}")" == "600" ]]
-[[ "$(stat -c '%a' "\${archives[0]}.sha256")" == "600" ]]
+[[ "${#archives[@]}" -eq 1 && -s "${archives[0]}" && -s "${archives[0]}.sha256" ]]
+sha256sum --check "${archives[0]}.sha256" >/dev/null
+[[ "$(stat -c '%a' "${archives[0]}")" == "600" ]]
+[[ "$(stat -c '%a' "${archives[0]}.sha256")" == "600" ]]
 [[ "$(wc -l < "$FAKE_SUPABASE_LOG")" -eq 3 ]]
 [[ "$(find "$backup_dir" -maxdepth 1 -type f | wc -l)" -eq 2 ]]
 
 # A generic YES must never authorize a restore into a destination project.
 target_ref="zyxwvutsrqponmlkjihg"
 export SUPABASE_DB_PROJECT_REF="$target_ref"
-export SUPABASE_URL="https://\${target_ref}.supabase.co"
-export SUPABASE_DB_URL="postgresql://postgres.\${target_ref}:synthetic-password@db.\${target_ref}.supabase.co:5432/postgres"
+export SUPABASE_URL="https://${target_ref}.supabase.co"
+export SUPABASE_DB_URL="postgresql://postgres.${target_ref}:synthetic-password@db.${target_ref}.supabase.co:5432/postgres"
 export BACKUP_ARCHIVE="$temporary_root/not-created.age"
 export AGE_IDENTITY_FILE="$temporary_root/synthetic-age-identity"
 export RESTORE_TARGET_ENV="isolated"
