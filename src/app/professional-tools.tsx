@@ -98,7 +98,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   const [uploading, setUploading] = useState(false);
   const [uploadAvailable, setUploadAvailable] = useState(false);
   const [uploadStatus, setUploadStatus] = useState("");
-  const [uploadedDocuments, setUploadedDocuments] = useState<{ id: string; name: string }[]>([]);
+  const [uploadedDocuments, setUploadedDocuments] = useState<{ id: string; name: string; pageCount: number }[]>([]);
   const [selectedDocumentId, setSelectedDocumentId] = useState("");
   const photoInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -180,11 +180,11 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           body: form,
           cache: "no-store",
         });
-        const payload = await response.json().catch(() => null) as { error?: string; documentId?: string } | null;
+        const payload = await response.json().catch(() => null) as { error?: string; documentId?: string; extraction?: { pageCount?: number } } | null;
         if (!response.ok) throw new Error(payload?.error ?? "Caricamento non riuscito.");
         if (!payload?.documentId) throw new Error("Il server non ha restituito l'identificativo del documento.");
         completed += 1;
-        setUploadedDocuments((current) => [...current, { id: payload.documentId!, name: file.name }]);
+        setUploadedDocuments((current) => [...current, { id: payload.documentId!, name: file.name, pageCount: payload.extraction?.pageCount ?? 1 }]);
         setSelectedDocumentId(payload.documentId);
         setFiles((current) => current.filter((item) => item !== file));
         setUploadStatus(completed + " di " + files.length + " file: antivirus superato e testo estratto in area privata.");
@@ -297,7 +297,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           {uploadedDocuments.length > 0 && <label className="agenda-field">Documento da usare nell’attività AI
             <select value={selectedDocumentId} onChange={(event) => setSelectedDocumentId(event.target.value)}>
               <option value="">Nessun documento selezionato</option>
-              {uploadedDocuments.map((document) => <option key={document.id} value={document.id}>{document.name}</option>)}
+              {uploadedDocuments.map((document) => <option key={document.id} value={document.id}>{document.name} · {document.pageCount} {document.pageCount === 1 ? "pagina" : "pagine"}</option>)}
             </select>
             <small>Il testo viene recuperato dal server solo dopo una nuova verifica dei permessi sullo studio.</small>
           </label>}
