@@ -13,7 +13,17 @@ const responseSchema = z.object({
   }).strict()).min(1).max(30),
   pageCount: z.number().int().min(1).max(30),
   sha256: z.string().regex(/^[a-f0-9]{64}$/),
-}).strict();
+}).strict().superRefine((value, context) => {
+  value.pages.forEach((page, index) => {
+    if (page.page !== index + 1) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["pages", index, "page"],
+        message: "OCR pages must be unique, ordered, and contiguous from page one.",
+      });
+    }
+  });
+});
 
 export type MedoraOcrResult =
   | { ok: true; text: string; pageCount: number; method: string; sha256: string }
