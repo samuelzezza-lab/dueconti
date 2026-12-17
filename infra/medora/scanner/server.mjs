@@ -1,6 +1,6 @@
 import { createHash, timingSafeEqual, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
-import { mkdtemp, readdir, stat, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, stat, writeFile, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -10,13 +10,15 @@ const execFileAsync = promisify(execFile);
 const token = process.env.MEDORA_SCANNER_TOKEN ?? "";
 const port = Number(process.env.PORT ?? "8080");
 const maxBytes = 15 * 1024 * 1024;
+const maxPages = 30;
+const maxExtractedChars = 120_000;
 let activeScans = 0;
 const allowedTypes = new Set([
   "application/pdf", "text/plain", "application/rtf", "image/jpeg",
-  "image/png", "image/webp", "image/heic", "image/heif", "image/avif", "image/tiff",
+  "image/png", "image/webp", "image/tiff",
 ]);
 const json = (res, status, value) => {
-  res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store", "x-content-type-options": "nosniff" });
+  res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" });
   res.end(JSON.stringify(value));
 };
 const safeEqual = (a, b) => {
@@ -35,24 +37,74 @@ async function scannerMetadata() {
     throw new Error("signatures_stale");
   }
   const { stdout } = await execFileAsync("clamdscan", ["--version"], { timeout: 5000, maxBuffer: 1024 });
-  // Probe the local daemon as well as the signature files; a socket alone does
-  // not prove that clamd has finished loading its database.
   await execFileAsync("clamdscan", ["--no-summary", "/etc/hostname"], { timeout: 5000, maxBuffer: 1024 });
   return { engineVersion: stdout.trim().slice(0, 100), signatureUpdatedAt: new Date(latest).toISOString() };
+}
+
+async function extractDocument(bytes, mediaType, directory) {
+  const file = join(directory, randomUUID());
+  await writeFile(file, bytes, { flag: "wx", mode: 0o600 });
+
+  if (mediaType === "text/plain") {
+    const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return { pages: [{ page: 1, text: text.slice(0, maxExtractedChars) }], method: "testo_digitale" };
+  }
+
+  if (mediaType === "application/rtf") {
+    const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    const text = raw.replace(/\\par\b/g, "\n").replace(/\\'[0-9a-f]{2}/gi, " ").replace(/\\[a-z]+-?\d* ?/gi, " ").replace(/[{}]/g, " ").replace(/\s+/g, " ").trim();
+    return { pages: [{ page: 1, text: text.slice(0, maxExtractedChars) }], method: "testo_rtf" };
+  }
+
+  if (mediaType === "application/pdf") {
+    const { stdout: info } = await execFileAsync("pdfinfo", [file], { timeout: 10_000, maxBuffer: 16_384 });
+    const pageMatch = info.match(/^Pages:\s+(\d+)\s*$/m);
+    const pageCount = Number(pageMatch?.[1] ?? 0);
+    if (!Number.isInteger(pageCount) || pageCount < 1 || pageCount > maxPages) throw new Error("page_limit");
+
+    const pages = [];
+    let nativeText = "";
+    try {
+      const result = await execFileAsync("pdftotext", ["-layout", "-enc", "UTF-8", file, "-"], { timeout: 20_000, maxBuffer: 2 * 1024 * 1024 });
+      nativeText = result.stdout;
+    } catch {
+      nativeText = "";
+    }
+    const nativePages = nativeText.split("\f").slice(0, pageCount);
+    const hasUsefulText = nativePages.some((page) => page.replace(/\s/g, "").length >= 25);
+    if (hasUsefulText) {
+      for (let i = 0; i < pageCount; i += 1) pages.push({ page: i + 1, text: (nativePages[i] ?? "").trim().slice(0, 12_000) });
+      return { pages, method: "testo_pdf" };
+    }
+
+    for (let page = 1; page <= pageCount; page += 1) {
+      const imageBase = join(directory, "page-" + page);
+      await execFileAsync("pdftoppm", ["-f", String(page), "-l", String(page), "-r", "180", "-png", "-singlefile", file, imageBase], { timeout: 20_000, maxBuffer: 4096 });
+      const { stdout } = await execFileAsync("tesseract", [imageBase + ".png", "stdout", "-l", "ita+eng", "--oem", "1", "--psm", "3"], { timeout: 30_000, maxBuffer: 64 * 1024 });
+      pages.push({ page, text: stdout.trim().slice(0, 12_000) });
+      if (pages.reduce((total, item) => total + item.text.length, 0) > maxExtractedChars) throw new Error("text_limit");
+    }
+    return { pages, method: "ocr_pdf_ita_eng" };
+  }
+
+  const { stdout } = await execFileAsync("tesseract", [file, "stdout", "-l", "ita+eng", "--oem", "1", "--psm", "3"], { timeout: 30_000, maxBuffer: 64 * 1024 });
+  return { pages: [{ page: 1, text: stdout.trim().slice(0, maxExtractedChars) }], method: "ocr_immagine_ita_eng" };
 }
 
 const server = http.createServer(async (req, res) => {
   if (req.method === "GET" && req.url === "/healthz") {
     try {
       const metadata = await scannerMetadata();
-      return json(res, 200, { ok: true, engine: "clamav", ...metadata });
+      return json(res, 200, { ok: true, engine: "clamav", ...metadata, ocr: true, ocrLanguages: ["ita", "eng"] });
     } catch {
       return json(res, 503, { ok: false });
     }
   }
-  if (req.method !== "POST" || req.url !== "/scan") return json(res, 404, { error: "not_found" });
+
+  if (req.method !== "POST" || !["/scan", "/extract"].includes(req.url ?? "")) return json(res, 404, { error: "not_found" });
   const authorization = req.headers.authorization;
   if (!token || typeof authorization !== "string" || !safeEqual(authorization, `Bearer ${token}`)) return json(res, 401, { error: "unauthorized" });
+  const isExtract = req.url === "/extract";
   const mediaType = req.headers["x-detected-media-type"];
   const expectedSha = req.headers["x-content-sha256"];
   if (typeof mediaType !== "string" || !allowedTypes.has(mediaType) ||
@@ -83,23 +135,30 @@ const server = http.createServer(async (req, res) => {
     const file = join(directory, randomUUID());
     try {
       await writeFile(file, bytes, { flag: "wx", mode: 0o600 });
-      try {
-        await execFileAsync("clamdscan", ["--fdpass", "--no-summary", file], {
-          timeout: 45_000, maxBuffer: 4096,
-        });
-      } catch (error) {
-        const code = error?.code;
-        if (code === 1) return json(res, 200, {
-          status: "infected", engine: "clamav", ...metadata, sha256,
-        });
-        return json(res, 503, { status: "error" });
+      if (!isExtract) {
+        try {
+          await execFileAsync("clamdscan", ["--fdpass", "--no-summary", file], { timeout: 45_000, maxBuffer: 4096 });
+        } catch (error) {
+          if (error?.code === 1) return json(res, 200, { status: "infected", engine: "clamav", ...metadata, sha256 });
+          return json(res, 503, { status: "error" });
+        }
+        return json(res, 200, { status: "clean", engine: "clamav", ...metadata, sha256 });
       }
-      return json(res, 200, { status: "clean", engine: "clamav", ...metadata, sha256 });
+      const extraction = await extractDocument(bytes, mediaType, directory);
+      return json(res, 200, {
+        status: "extracted",
+        engine: "tesseract",
+        method: extraction.method,
+        pages: extraction.pages,
+        pageCount: extraction.pages.length,
+        sha256,
+      });
     } finally {
       await rm(directory, { recursive: true, force: true });
     }
-  } catch {
-    return json(res, 503, { status: "error" });
+  } catch (error) {
+    const reason = error?.message === "page_limit" ? "page_limit" : error?.message === "text_limit" ? "text_limit" : "extraction_failed";
+    return json(res, isExtract ? 422 : 503, { status: "error", reason });
   } finally {
     activeScans -= 1;
   }
