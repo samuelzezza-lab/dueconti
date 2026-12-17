@@ -194,6 +194,12 @@ BEGIN
 
   
   SELECT count(*) INTO claim_count
+    FROM medora.claim_patient_qr(repeat('a', 64), repeat('c', 64), true, true, repeat('2', 64));
+  IF claim_count <> 0 THEN
+    RAISE EXCEPTION 'A notice version belonging to another studio must not claim this QR';
+  END IF;
+
+  SELECT count(*) INTO claim_count
     FROM medora.claim_patient_qr(repeat('a', 64), repeat('b', 64), true, true, repeat('1', 64));
   IF claim_count <> 1 THEN
     RAISE EXCEPTION 'First QR claim must succeed exactly once; got %', claim_count;
@@ -215,12 +221,6 @@ BEGIN
     FROM medora.claim_patient_qr(repeat('a', 64), repeat('f', 64), true, true, repeat('1', 64));
   IF claim_count <> 0 THEN
     RAISE EXCEPTION 'QR replay must fail; got % successful claims', claim_count;
-  END IF;
-
-  SELECT count(*) INTO claim_count
-    FROM medora.claim_patient_qr(repeat('a', 64), repeat('c', 64), true, true, repeat('2', 64));
-  IF claim_count <> 0 THEN
-    RAISE EXCEPTION 'A notice version belonging to another studio must not claim this QR';
   END IF;
 
   UPDATE medora.qr_shares
