@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
-import { isTeamInvitationRateLimited, TEAM_INVITATION_MAX_PENDING, teamInvitationExpiry } from "@/server/medora/invitation-policy";
+import { teamInvitationExpiry } from "@/server/medora/invitation-policy";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -164,80 +164,29 @@ export async function POST(request: NextRequest) {
       return fail("Solo il proprietario può invitare un amministratore.", 403);
     }
 
-    // Limit invitation creation per actor to reduce accidental or abusive bulk sends.
-    const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const { count: actorInvites, error: actorLimitError } = await admin.from("team_invitations")
-      .select("id", { count: "exact", head: true })
-      .eq("organization_id", organizationId)
-      .eq("created_by", userData.user.id)
-      .gte("created_at", hourAgo);
-    if (actorLimitError) return fail("Impossibile verificare il limite di inviti. Riprova.", 503);
-    if (isTeamInvitationRateLimited(actorInvites)) {
-      return fail("Hai raggiunto il limite di 10 inviti per ora. Riprova più tardi.", 429);
-    }
-
-    // Expired pending rows are closed before enforcing the one-open-invite rule.
-    const { error: expireError } = await admin.from("team_invitations")
-      .update({ revoked_at: new Date().toISOString() })
-      .eq("organization_id", organizationId)
-      .eq("email", email)
-      .is("accepted_at", null)
-      .is("revoked_at", null)
-      .lte("expires_at", new Date().toISOString());
-    if (expireError) return fail("Impossibile aggiornare lo stato degli inviti scaduti.", 503);
-
-    const { data: existing } = await admin.from("team_invitations")
-      .select("id")
-      .eq("organization_id", organizationId)
-      .eq("email", email)
-      .is("accepted_at", null)
-      .is("revoked_at", null)
-      .gt("expires_at", new Date().toISOString())
-      .limit(1);
-    if (existing?.length) return fail("Esiste già un invito valido per questo indirizzo.", 409);
-
-    const { count: pendingCount, error: countError } = await admin.from("team_invitations")
-      .select("id", { count: "exact", head: true })
-      .eq("organization_id", organizationId)
-      .is("accepted_at", null)
-      .is("revoked_at", null)
-      .gt("expires_at", new Date().toISOString());
-    if (countError) return fail("Impossibile verificare il numero di inviti attivi.", 503);
-    if ((pendingCount ?? 0) >= TEAM_INVITATION_MAX_PENDING) return fail("Questo studio ha raggiunto il limite di 25 inviti in attesa. Attendi l'accettazione o la scadenza degli inviti esistenti.", 429);
-
     const rawToken = randomBytes(32).toString("base64url");
     const tokenHash = createHash("sha256").update(rawToken).digest("hex");
     const expiresAt = teamInvitationExpiry();
-    const { data: invitation, error: insertError } = await admin.from("team_invitations")
-      .insert({
-        organization_id: organizationId,
-        email,
-        role,
-        token_sha256: tokenHash,
-        created_by: userData.user.id,
-        expires_at: expiresAt,
-      })
-      .select("id")
-      .single();
-    if (insertError || !invitation) return fail("Non è stato possibile creare l'invito. Verifica che la migrazione collaboratori sia applicata.", 503);
+    const { data: created, error: createError } = await admin.rpc("create_team_invitation", {
+      p_organization_id: organizationId,
+      p_email: email,
+      p_role: role,
+      p_token_sha256: tokenHash,
+      p_actor_subject: userData.user.id,
+      p_expires_at: expiresAt,
+    });
+    if (createError || !Array.isArray(created) || !created[0]?.invitation_id) {
+      if (createError?.code === "23505") return fail("Esiste già un invito valido per questo indirizzo.", 409);
+      if (createError?.code === "54000") return fail("Hai raggiunto il limite di inviti attivi o orari. Riprova più tardi.", 429);
+      if (createError?.code === "42501") return fail("Non hai i permessi per creare questo invito.", 403);
+      if (createError?.code === "22023") return fail("I dati dell'invito non sono validi.", 400);
+      return fail("Non è stato possibile creare e registrare l'invito. Riprova.", 503);
+    }
 
     const appUrl = (process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin).replace(/\/$/, "");
     const inviteUrl = new URL("/", appUrl);
     // Keep the bearer token in the URL fragment: fragments are not sent in HTTP requests or Referer headers.
     inviteUrl.hash = new URLSearchParams({ teamInvite: rawToken }).toString();
-
-    const { error: auditError } = await admin.from("audit_events").insert({
-      organization_id: organizationId,
-      actor_subject: userData.user.id,
-      action: "team_invitation_created",
-      resource_type: "team_invitation",
-      resource_id: invitation.id,
-      metadata: { role, expires_at: expiresAt },
-    });
-    if (auditError) {
-      await admin.from("team_invitations").delete().eq("id", invitation.id);
-      return fail("Registro di sicurezza non disponibile: invito annullato.", 503);
-    }
 
     return NextResponse.json({
       invitationUrl: inviteUrl.toString(),
