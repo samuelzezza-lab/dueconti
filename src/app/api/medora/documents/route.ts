@@ -212,6 +212,7 @@ export async function POST(request: NextRequest) {
     });
   if (storageError) {
     await admin.storage.from(QUARANTINE_BUCKET).remove([quarantineKey]);
+    await admin.storage.from(BUCKET).remove([extractedTextKey]);
     return jsonError("Archiviazione privata non disponibile. Riprova più tardi.", 503);
   }
 
@@ -241,8 +242,8 @@ export async function POST(request: NextRequest) {
     });
 
   if (metadataError) {
-    await admin.storage.from(BUCKET).remove([objectKey]);
-    return jsonError("Non è stato possibile registrare il documento. Il file temporaneo è stato eliminato.", 503);
+    await admin.storage.from(BUCKET).remove([objectKey, extractedTextKey]);
+    return jsonError("Non è stato possibile registrare il documento. I file temporanei sono stati eliminati.", 503);
   }
 
   const { error: auditError } = await admin.from("audit_events").insert({
@@ -262,7 +263,7 @@ export async function POST(request: NextRequest) {
   });
   if (auditError) {
     await admin.from("documents").update({ scan_status: "error" }).eq("organization_id", context.principal.organizationId).eq("id", documentId);
-    await admin.storage.from(BUCKET).remove([objectKey]);
+    await admin.storage.from(BUCKET).remove([objectKey, extractedTextKey]);
     return jsonError("Il registro di sicurezza non è disponibile. Il documento è stato bloccato e non può essere elaborato.", 503);
   }
 
@@ -275,7 +276,7 @@ export async function POST(request: NextRequest) {
     .single();
   if (cleanError || !cleanDocument) {
     await admin.from("documents").update({ scan_status: "error" }).eq("organization_id", context.principal.organizationId).eq("id", documentId);
-    await admin.storage.from(BUCKET).remove([objectKey]);
+    await admin.storage.from(BUCKET).remove([objectKey, extractedTextKey]);
     return jsonError("Non è stato possibile completare la registrazione del controllo antivirus. Documento bloccato.", 503);
   }
 
