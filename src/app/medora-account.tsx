@@ -371,6 +371,17 @@ export default function MedoraAccount({
     }
   }
 
+  async function copyInvitationLink() {
+    if (!inviteLink) return;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("clipboard unavailable");
+      await navigator.clipboard.writeText(inviteLink);
+      setMessage("Link copiato. Condividilo solo con la persona invitata.");
+    } catch {
+      setMessage("Copia non disponibile: seleziona il link nel campo e copialo manualmente.");
+    }
+  }
+
   async function requestPasswordReset() {
     setBusy(true);
     setError("");
@@ -527,7 +538,7 @@ export default function MedoraAccount({
                 {inviteLink && <label>Link personale da condividere
                   <input readOnly value={inviteLink} onFocus={(event) => event.currentTarget.select()} />
                 </label>}
-                {inviteLink && <button type="button" className="account-live-primary" onClick={() => void navigator.clipboard.writeText(inviteLink)}>Copia link invito</button>}
+                {inviteLink && <button type="button" className="account-live-primary" onClick={() => void copyInvitationLink()}>Copia link invito</button>}
                 {error && <p className="account-live-error" role="alert">{error}</p>}
                 {message && <p className="account-live-success" role="status">{message}</p>}
                 <button className="account-live-primary" type="submit" disabled={busy || !inviteEmail.trim()}>{busy ? "Creazione invito…" : "Crea link invito"}</button>
