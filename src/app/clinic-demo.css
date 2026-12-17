@@ -801,3 +801,19 @@
 @media(prefers-reduced-motion:reduce){
   .medora-app *{scroll-behavior:auto!important;transition:none!important}
 }
+
+
+/* Task-specific status inputs and clearer risk indicators */
+.pro-studio-status-inputs{display:grid;gap:14px;margin:14px 0}
+.pro-studio-status-inputs .pro-check-item{display:grid;gap:5px}
+.pro-studio-status-inputs .pro-check-item b{color:#0e1c36;font-size:14px}
+.pro-studio-status-inputs .pro-check-item span{color:#4f5e78;font-size:13px;line-height:1.5}
+.pro-studio-status-inputs .agenda-field{font-size:14px}
+.pro-studio-status-inputs .agenda-field input{min-height:46px;font-size:16px}
+.pro-step .agenda-field small{color:#4f5e78;font-size:12px;line-height:1.55;font-weight:450}
+.pro-step .pro-status-note{display:grid;gap:5px;margin-top:8px}
+.pro-step .pro-status-note small{font-size:12px;color:#4f5e78;line-height:1.5}
+@media(max-width:720px){
+ .pro-studio-status-inputs .agenda-field-row{grid-template-columns:1fr}
+ .pro-studio-status-inputs .agenda-field input{font-size:16px}
+}
