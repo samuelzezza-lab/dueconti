@@ -386,12 +386,17 @@ export default function MedoraAccount({
     setBusy(true);
     setError("");
     setMessage("");
-    const { error: resetError } = await medoraSupabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
-      redirectTo: window.location.origin + "/?account=recovery",
-    });
-    if (resetError) setError(readableError(resetError.message));
-    else setMessage("Se l'indirizzo è registrato, riceverai un'email con il link per scegliere una nuova password.");
-    setBusy(false);
+    try {
+      const { error: resetError } = await medoraSupabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+        redirectTo: window.location.origin + "/?account=recovery",
+      });
+      if (resetError) throw resetError;
+      setMessage("Se l'indirizzo è registrato, riceverai un'email con il link per scegliere una nuova password.");
+    } catch (caught) {
+      setError(readableError(caught instanceof Error ? caught.message : ""));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function saveNewPassword(event: React.FormEvent<HTMLFormElement>) {
@@ -402,37 +407,52 @@ export default function MedoraAccount({
     }
     setBusy(true);
     setError("");
-    const { error: updateError } = await medoraSupabase.auth.updateUser({ password: newPassword });
-    if (updateError) {
-      setError(readableError(updateError.message));
-    } else {
-      await medoraSupabase.auth.signOut();
+    setMessage("");
+    try {
+      const { error: updateError } = await medoraSupabase.auth.updateUser({ password: newPassword });
+      if (updateError) throw updateError;
+      const { error: signOutError } = await medoraSupabase.auth.signOut({ scope: "global" });
+      if (signOutError) throw signOutError;
       setRecoveryMode(false);
       onPasswordRecoveryComplete();
       setMode("login");
       setNewPassword("");
       setPassword("");
-      setMessage("Password aggiornata. Accedi con la nuova password.");
+      setMessage("Password aggiornata. Tutte le sessioni precedenti sono state revocate. Accedi di nuovo.");
+    } catch (caught) {
+      setError(readableError(caught instanceof Error ? caught.message : ""));
+    } finally {
+      setBusy(false);
     }
-    setBusy(false);
   }
 
   async function signOut() {
     setBusy(true);
     setError("");
-    const { error: signOutError } = await medoraSupabase.auth.signOut({ scope: "local" });
-    if (signOutError) setError("Non è stato possibile uscire. Riprova.");
     setMessage("");
-    setBusy(false);
+    try {
+      const { error: signOutError } = await medoraSupabase.auth.signOut({ scope: "local" });
+      if (signOutError) throw signOutError;
+    } catch {
+      setError("Non è stato possibile uscire. Riprova.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function revokeAllSessions() {
     setBusy(true);
     setError("");
-    const { error: signOutError } = await medoraSupabase.auth.signOut({ scope: "global" });
-    if (signOutError) setError("Non è stato possibile revocare tutte le sessioni. Riprova.");
-    else setMessage("Tutte le sessioni di questo account sono state revocate.");
-    setBusy(false);
+    setMessage("");
+    try {
+      const { error: signOutError } = await medoraSupabase.auth.signOut({ scope: "global" });
+      if (signOutError) throw signOutError;
+      setMessage("Tutte le sessioni di questo account sono state revocate.");
+    } catch {
+      setError("Non è stato possibile revocare tutte le sessioni. Riprova.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   function selectStudio(value: string) {
