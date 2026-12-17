@@ -101,7 +101,7 @@ export default function MedoraPrivacySettings({
       }
       setNoticeVersion(payload.notice.version);
       setUpdatedAt(payload.notice.updatedAt ?? "");
-      setStatus("Informativa salvata. I nuovi QR useranno questa versione; i QR precedenti non potranno essere aperti con una versione diversa.");
+      setStatus("Informativa salvata. I QR non ancora utilizzati mostreranno questa versione aggiornata; le sessioni già aperte restano soggette alla propria scadenza o revoca.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Salvataggio non riuscito.");
     } finally {
