@@ -15,7 +15,7 @@ const maxExtractedChars = 120_000;
 let activeScans = 0;
 const allowedTypes = new Set([
   "application/pdf", "text/plain", "application/rtf", "image/jpeg",
-  "image/png", "image/webp", "image/tiff",
+  "image/png", "image/webp", "image/tiff", "image/heic", "image/heif", "image/avif",
 ]);
 const json = (res, status, value) => {
   res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" });
@@ -90,7 +90,12 @@ async function extractDocument(bytes, mediaType, directory) {
     return { pages, method: "ocr_pdf_ita_eng" };
   }
 
-  const { stdout } = await execFileAsync("tesseract", [file, "stdout", "-l", "ita+eng", "--oem", "1", "--psm", "3"], { timeout: 30_000, maxBuffer: 64 * 1024 });
+  let imageFile = file;
+  if (["image/heic", "image/heif", "image/avif"].includes(mediaType)) {
+    imageFile = join(directory, randomUUID() + ".png");
+    await execFileAsync("heif-convert", [file, imageFile], { timeout: 20_000, maxBuffer: 4096 });
+  }
+  const { stdout } = await execFileAsync("tesseract", [imageFile, "stdout", "-l", "ita+eng", "--oem", "1", "--psm", "3"], { timeout: 30_000, maxBuffer: 64 * 1024 });
   return { pages: [{ page: 1, text: stdout.trim().slice(0, maxExtractedChars) }], method: "ocr_immagine_ita_eng" };
 }
 
