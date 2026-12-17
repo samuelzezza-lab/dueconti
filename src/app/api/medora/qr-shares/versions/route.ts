@@ -132,7 +132,7 @@ export async function POST(request: NextRequest) {
     contentObjectKey = `${context.principal.organizationId}/${document.id}/patient-messages/${input.language}/${randomUUID()}.txt`;
     const { error: uploadError } = await admin.storage.from(BUCKET).upload(
       contentObjectKey,
-      new Blob([bytes], { type: "text/plain; charset=utf-8" }),
+      bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer,
       { contentType: "text/plain; charset=utf-8", cacheControl: "0", upsert: false },
     );
     if (uploadError) return jsonError("Non è stato possibile archiviare la versione approvata in area privata.", 503);
