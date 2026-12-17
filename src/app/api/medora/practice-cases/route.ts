@@ -44,7 +44,6 @@ async function resolveContext(request: NextRequest, permission: "documents:read"
     db: { schema: "medora" },
   });
   if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return { response: fail("Sessione revocata o non più attiva.", 401) } as const;
-  if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return { response: fail("Sessione revocata o non più attiva.", 401) } as const;
   const { data: memberships, error: membershipError } = await admin.from("memberships")
     .select("organization_id,user_subject,role,status")
     .eq("user_subject", userData.user.id);
