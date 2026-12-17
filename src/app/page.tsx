@@ -170,7 +170,7 @@ export default function HomePage() {
           <span className="s360-logo">✚<i>⌁</i></span><span><b>Sanità<span>360</span></b><small>Il tuo assistente sanitario</small></span>
         </button>
         <nav className="s360-nav" aria-label="Strumenti Sanità360">
-          <button className={section === "home" ? "active" : ""} onClick={() => navigateSection("home")}><span>⌂</span> Nuova chat</button>
+          <button className={section === "home" ? "active" : ""} onClick={() => navigateSection("home")}><span>⌂</span> Home</button>
           <button className={section === "documents" ? "active" : ""} onClick={() => navigateSection("documents")}><span>▤</span> Documenti AI</button>
           <button className={section === "practices" ? "active" : ""} onClick={() => navigateSection("practices")}><span>✓</span> Controllo pratiche</button>
           <button className={section === "translate" ? "active" : ""} onClick={() => navigateSection("translate")}><span>文</span> Traduttore sanitario</button>
