@@ -2,13 +2,17 @@
 set -euo pipefail
 umask 077
 
-required=(SUPABASE_DB_URL SUPABASE_DB_PROJECT_REF SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY AGE_RECIPIENT BACKUP_DIR)
+required=(SUPABASE_DB_URL SUPABASE_DB_PROJECT_REF SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY AGE_RECIPIENT BACKUP_DIR BACKUP_QUIESCED)
 for name in "${required[@]}"; do
   if [[ -z "${!name:-}" ]]; then
     printf 'Missing required environment variable: %s\n' "$name" >&2
     exit 2
   fi
 done
+if [[ "$BACKUP_QUIESCED" != "YES" ]]; then
+  printf 'Set BACKUP_QUIESCED=YES only after pausing document and agenda writes for a consistent backup.\n' >&2
+  exit 2
+fi
 
 for command_name in supabase age node tar sha256sum; do
   if ! command -v "$command_name" >/dev/null 2>&1; then
