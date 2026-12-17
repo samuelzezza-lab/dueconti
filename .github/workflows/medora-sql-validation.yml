@@ -120,6 +120,12 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/patient-qr-rate-limits.sql
 
+      - name: Verify per-professional AI task rate limit
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/ai-rate-limit.sql
+
       - name: Verify patient QR revocation is atomic with audit
         env:
           PGPASSWORD: postgres
