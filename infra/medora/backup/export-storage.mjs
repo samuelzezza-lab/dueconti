@@ -9,6 +9,8 @@ const baseUrl = process.env.SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 const outputRoot = resolve(process.env.STORAGE_BACKUP_DIR ?? "");
 const maxObjectBytes = 100 * 1024 * 1024;
+const maxTotalBytes = 5 * 1024 * 1024 * 1024;
+const maxObjects = 10_000;
 const pageSize = 100;
 
 if (!baseUrl || !serviceKey || !process.env.STORAGE_BACKUP_DIR) {
@@ -95,12 +97,17 @@ async function exportFolder(bucket, prefix = "") {
             callback(new Error("Storage object exceeds 100 MB export limit"));
             return;
           }
+          if (totalBytes + objectBytes > maxTotalBytes) {
+            callback(new Error("Storage export exceeds 5 GB total limit"));
+            return;
+          }
           digest.update(chunk);
           callback(null, chunk);
         },
       });
       await pipeline(Readable.fromWeb(response.body), meter, createWriteStream(target, { flags: "wx", mode: 0o600 }));
       totalBytes += objectBytes;
+      if (manifest.length >= maxObjects) throw new Error("Storage export exceeds 10,000 object limit");
       manifest.push({
         bucket,
         key,
