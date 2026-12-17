@@ -122,7 +122,9 @@ export async function extractMedoraDocument(
     if (!result.success || result.data.sha256 !== expectedSha256 || result.data.pageCount !== result.data.pages.length) {
       return { ok: false, reason: "invalid_response" };
     }
-    const text = result.data.pages.map((page) => `[Pagina ${page.page}]\n${page.text}`).join("\n\n").trim();
+    const readablePages = result.data.pages.filter((page) => page.text.trim().length > 0);
+    if (readablePages.length === 0) return { ok: false, reason: "no_text" };
+    const text = readablePages.map((page) => `[Pagina ${page.page}]\n${page.text.trim()}`).join("\n\n");
     if (!text) return { ok: false, reason: "no_text" };
     return {
       ok: true,
