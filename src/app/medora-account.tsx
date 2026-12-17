@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { medoraSupabase } from "@/lib/medora-client";
 import MedoraPrivacySettings from "./medora-privacy-settings";
+import { buildTeamInviteRedirect } from "@/lib/medora-team-invite-url";
 
 type Studio = {
   organization_id: string;
@@ -274,15 +275,13 @@ export default function MedoraAccount({
           email: email.trim().toLowerCase(),
           password,
           options: {
-            emailRedirectTo: (() => {
-              const redirect = new URL("/?account=confirm", window.location.origin);
-              const invite = pendingInviteToken
-                || readStoredInviteToken()
-                || new URLSearchParams(window.location.search).get("teamInvite")
-                || new URLSearchParams(window.location.hash.replace(/^#/, "")).get("teamInvite");
-              if (invite) redirect.searchParams.set("teamInvite", invite);
-              return redirect.toString();
-            })(),
+            emailRedirectTo: buildTeamInviteRedirect(
+            new URL("/?account=confirm", window.location.origin).toString(),
+            pendingInviteToken
+              || readStoredInviteToken()
+              || new URLSearchParams(window.location.search).get("teamInvite")
+              || new URLSearchParams(window.location.hash.replace(/^#/, "")).get("teamInvite"),
+          ),
           },
         });
         if (authError) throw authError;
