@@ -1,6 +1,6 @@
 # Sanità360 — stato reale delle integrazioni
 
-Aggiornato: 16 dicembre 2026.
+Aggiornato: 17 dicembre 2026.
 
 ## Stato verificato
 
@@ -11,9 +11,9 @@ Aggiornato: 16 dicembre 2026.
 | Isolamento studi | Membership attive verificate dentro RPC SQL; funzioni con SECURITY DEFINER e auth.uid(); privilegi ristretti; RLS come difesa aggiuntiva | Servono test indipendenti di sicurezza e verifica dei ruoli multi-utente prima dell'uso professionale |
 | Database | Schema medora presente in eivmktaoxyynjhhwmeri e cetoufgylarhsvjbmbxb; migrazioni account/agenda e QR applicate; tabelle applicative senza dati di prova permanenti | Configurazione e monitoraggio di backup/ripristino, retention e gestione account da completare |
 | QR paziente | Token casuale monouso, hash, scadenza, revoca, lingua scelta dal medico, presa visione e dichiarazione del destinatario; endpoint di claim/read e pagina paziente raggiungibile | La creazione richiede un documento con scansione clean e una versione tradotta approvata. Upload, scansione, approvazione e consegna end-to-end non sono ancora disponibili nell'interfaccia |
-| Documenti | Endpoint server con controllo sessione, appartenenza allo studio, limite dimensione e verifica magic bytes; Document AI OCR UE valutato come candidato non generativo | Upload disattivato; manca antivirus isolato, OCR collegato, recupero file, cancellazione e retention verificata |
+| Documenti | Endpoint server con controllo sessione, appartenenza allo studio, limite dimensione e verifica magic bytes; Document AI OCR UE valutato come candidato non generativo | Endpoint di upload presente e protetto da flag di attivazione; richiede bucket privato, credenziali server e servizio ClamAV privato. Il codice salva i file puliti in area privata e registra l'audit; OCR, estrazione testo, recupero/cancellazione da interfaccia e retention operativa restano da completare e testare |
 | Controllo pratiche | Schermata e logica di presentazione nel client | Nessun controllo documentale automatico operativo; niente esiti simulati o dichiarati reali |
-| Traduttore sanitario | Selezione lingua e flusso di revisione umana nel client; Cloud Translation Advanced UE valutato come candidato non generativo | Nessun provider configurato; non inviare documenti reali; traduzione non attiva; il medico deve approvare ogni risultato |
+| Traduttore sanitario | Selezione lingua e flusso di revisione umana nel client; Cloud Translation Advanced UE valutato come candidato non generativo | La UI consente di inserire testo e selezionare la lingua; l'elaborazione passa dal gateway AI privato e richiede il runtime configurato. La lettura automatica dei file non è attiva; non inviare documenti reali; il medico deve approvare ogni risultato |
 | Agenda esterna | Struttura per adapter presente | Nessuna integrazione OAuth/API attiva |
 | AI e dati sanitari | Gemini/Vertex AI solo candidati per attività amministrative non cliniche; OCR e traduzione non generativi UE sono candidati preferiti | DPA, regione, retention, trasferimenti, limiti di costo, valutazione MDR e approvazione privacy/legale da completare |
 | ASL/ospedali | Documentazione di readiness e controlli tecnici in repository | Nessuna qualifica ACN, certificazione, gara, approvazione ASL o autorizzazione all'uso clinico dichiarata |
