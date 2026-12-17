@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 
 export type CalendarProvider = "google" | "microsoft";
 
-async function readBoundedJson(response: Response, maxBytes: number): Promise<Record<string, unknown>> {
+export async function readCalendarProviderJson(response: Response, maxBytes = 64 * 1024): Promise<Record<string, unknown>> {
   const declaredLength = Number(response.headers.get("content-length") ?? "0");
   if (declaredLength > maxBytes || !response.body) {
     throw new Error("Calendar provider response is invalid.");
@@ -113,7 +113,7 @@ export async function exchangeCalendarCode(provider: CalendarProvider, code: str
     { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) },
   );
   if (!response.ok) throw new Error("Calendar authorization could not be completed.");
-  const tokens = await readBoundedJson(response, 64 * 1024);
+  const tokens = await readCalendarProviderJson(response, 64 * 1024);
   if (typeof tokens.access_token !== "string" || tokens.access_token.length < 1 || tokens.access_token.length > 8192 ||
       (tokens.refresh_token !== undefined && (typeof tokens.refresh_token !== "string" || tokens.refresh_token.length > 8192)) ||
       (tokens.expires_in !== undefined && (typeof tokens.expires_in !== "number" || !Number.isFinite(tokens.expires_in) || tokens.expires_in < 1 || tokens.expires_in > 86_400)) ||
@@ -145,7 +145,7 @@ export async function getCalendarAccountLabel(provider: CalendarProvider, access
     signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) return null;
-  const data = await readBoundedJson(response, 16 * 1024);
+  const data = await readCalendarProviderJson(response, 16 * 1024);
   const label = [data.email, data.mail, data.userPrincipalName]
     .find((value) => typeof value === "string" && value.length > 0 && value.length <= 320);
   return typeof label === "string" ? label : null;
@@ -167,7 +167,7 @@ export async function refreshCalendarAccessToken(provider: CalendarProvider, ref
     { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) },
   );
   if (!response.ok) throw new Error("Calendar authorization must be renewed.");
-  const tokens = await readBoundedJson(response, 64 * 1024);
+  const tokens = await readCalendarProviderJson(response, 64 * 1024);
   if (typeof tokens.access_token !== "string" || tokens.access_token.length < 1 || tokens.access_token.length > 8192 ||
       (tokens.refresh_token !== undefined && (typeof tokens.refresh_token !== "string" || tokens.refresh_token.length > 8192)) ||
       (tokens.expires_in !== undefined && (typeof tokens.expires_in !== "number" || !Number.isFinite(tokens.expires_in) || tokens.expires_in < 1 || tokens.expires_in > 86_400)) ||
