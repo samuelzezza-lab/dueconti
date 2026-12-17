@@ -284,6 +284,7 @@ export async function POST(request: NextRequest) {
     documentId,
     status: "verificato_antivirus_e_testo_estratto",
     scan: { engine: scan.engine, engineVersion: scan.engineVersion, signatureUpdatedAt: scan.signatureUpdatedAt },
-    message: "Controllo antivirus superato. Il documento è archiviato in area privata; l'estrazione e l'analisi AI richiedono ancora ulteriori controlli.",
+    extraction: { pageCount: extraction.pageCount, method: extraction.method },
+    message: "Controllo antivirus superato e testo estratto in area privata. Seleziona il documento nell'attività AI; ogni risultato richiede revisione del professionista.",
   }, { status: 201, headers: noStore });
 }
