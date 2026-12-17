@@ -40,17 +40,17 @@ function readableError(message: string) {
 }
 
 function readStoredInviteToken() {
-  try { return window.readStoredInviteToken(); }
+  try { return window.sessionStorage.getItem("sanita360.teamInviteToken"); }
   catch { return null; }
 }
 
 function storeInviteToken(token: string) {
-  try { window.storeInviteToken(token); }
+  try { window.sessionStorage.setItem("sanita360.teamInviteToken", token); }
   catch { /* The in-memory state still preserves the token until navigation. */ }
 }
 
 function clearStoredInviteToken() {
-  try { window.clearStoredInviteToken(); }
+  try { window.sessionStorage.removeItem("sanita360.teamInviteToken"); }
   catch { /* A revoked one-time token remains unusable even if local cleanup fails. */ }
 }
 
