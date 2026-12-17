@@ -1,16 +1,16 @@
 # Medora — consegna al paziente tramite QR monouso
 
-**Stato: endpoint di creazione/revoca, risoluzione atomica, pagina paziente e interfaccia professionista presenti nel codice. Non attivare con dati reali: documenti e versioni approvate non sono ancora alimentati da una pipeline documentale sicura e l'informativa del titolare deve essere configurata e verificata.**
+**Stato: upload/OCR privato, bozza AI, approvazione esplicita del professionista, versione immutabile, QR monouso e pagina paziente presenti nel codice. Non attivare con dati reali finché scanner e AI privati non sono distribuiti e verificati e l'informativa del titolare/DPO non è approvata.**
 
 ## Esperienza prevista
 
-1. Il professionista prepara il messaggio e seleziona la lingua del paziente (o le lingue necessarie se deve predisporre più versioni).
-2. Medora prepara la versione nella lingua scelta; una persona qualificata rivede e approva il testo prima della condivisione. La lingua è già impostata dal professionista: il paziente non deve scegliere tra lingue diverse.
+1. Il professionista carica il documento: antivirus privato e OCR estraggono il testo e i riferimenti pagina.
+2. Il professionista seleziona la lingua del paziente e genera una bozza con Documenti AI. Può correggerla; deve poi spuntare la conferma di revisione e premere **«Approva e salva versione per QR»**. Il server conserva la versione immutabile nel bucket privato, registra l'approvatore e scrive l'audit. La lingua è già impostata dal professionista: il paziente non deve scegliere tra lingue diverse.
 3. Il professionista genera un QR casuale monouso, valido per 10 minuti (massimo consentito: 30 minuti). Il QR contiene solo un URL con token casuale nel frammento `#` (non viene inviato nella richiesta HTTP); non contiene testo, nome, diagnosi o documento.
 4. Il paziente inquadra il QR e apre una pagina web senza installare un'app. Vede direttamente il messaggio nella lingua predisposta.
 5. Il paziente preme **«Ho ricevuto il messaggio»**. Il server consuma il QR con un aggiornamento atomico: revoca il QR, registra l'evento di consegna e rilascia una sessione di lettura separata, valida al massimo 30 minuti.
 6. Quando il server conferma la consegna, Medora rimuove il QR dallo schermo del professionista. Se nessuno lo usa, il QR scade e viene rimosso automaticamente.
-7. Il paziente legge il testo e può premere **«Scarica una copia»** per conservarlo sul proprio telefono (preferibilmente come PDF). Il pulsante di download è disponibile durante la sessione temporanea; il file scaricato resta sul dispositivo del paziente finché non lo elimina.
+7. Il paziente legge il testo e può premere **«Stampa o salva una copia»**. Dal dialogo di stampa può salvarlo come PDF sul telefono; la copia locale resta sul dispositivo finché il paziente non la elimina. Il pulsante è disponibile durante la sessione temporanea.
 8. Il link temporaneo e la sessione online scadono. Il documento originale e le traduzioni approvate restano nell'archivio dello studio solo secondo la retention configurata e gli obblighi applicabili: non vengono conservati online per sempre per impostazione predefinita.
 
 ## Regole di sicurezza
@@ -45,7 +45,7 @@ La soluzione più equilibrata è: QR monouso, pagina temporanea e download volon
 
 ## Gate ancora necessari
 
-- Il caricamento dei documenti resta disattivato; senza antivirus/quarantena e pipeline di estrazione, l'elenco dei documenti idonei rimane vuoto.
+- La pipeline upload/OCR e l'approvazione versione sono nel codice, ma il caricamento resta disattivato finché il container scanner aggiornato non è distribuito e la verifica end-to-end con file sintetici non è superata.
 - Il testo informativo deve essere fornito e approvato dal titolare/DPO. Configurare server-side `MEDORA_PATIENT_NOTICE_VERSION=sanita360-patient-notice-v1`, `MEDORA_PATIENT_CONTROLLER_NAME`, `MEDORA_PATIENT_CONTACT` e `MEDORA_PATIENT_NOTICE_TEXT`. Il codice verifica presenza e lunghezza, non certifica la completezza legale dell'informativa.
 - Il token QR viene trasportato nel frammento URL `#`, non nel path o nella query, quindi non viene trasmesso nelle richieste HTTP e non compare nei log HTTP standard. Verificare comunque eventuali log client-side e strumenti di osservabilità.
 - Configurare e testare rate limiting, monitoraggio, alert e retention.
