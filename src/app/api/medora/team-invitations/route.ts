@@ -183,8 +183,19 @@ export async function POST(request: NextRequest) {
       return fail("Non è stato possibile creare e registrare l'invito. Riprova.", 503);
     }
 
-    const appUrl = (process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin).replace(/\/$/, "");
-    const inviteUrl = new URL("/", appUrl);
+    const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
+    let appOrigin: URL;
+    try {
+      appOrigin = new URL(configuredAppUrl);
+    } catch {
+      return fail("Dominio applicazione non configurato correttamente.", 503);
+    }
+    if (appOrigin.origin !== request.nextUrl.origin ||
+        appOrigin.username || appOrigin.password ||
+        (process.env.NODE_ENV === "production" && appOrigin.protocol !== "https:")) {
+      return fail("Dominio applicazione non autorizzato per gli inviti.", 503);
+    }
+    const inviteUrl = new URL("/", appOrigin);
     // Keep the bearer token in the URL fragment: fragments are not sent in HTTP requests or Referer headers.
     inviteUrl.hash = new URLSearchParams({ teamInvite: rawToken }).toString();
 
