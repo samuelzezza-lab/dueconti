@@ -25,10 +25,10 @@ BEGIN
   IF p_email IS NULL OR p_email <> lower(btrim(p_email))
      OR length(p_email) NOT BETWEEN 5 AND 254
      OR p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
-     OR p_role NOT IN ('admin','professional','assistant','read_only')
+     OR p_role IS NULL OR p_role NOT IN ('admin','professional','assistant','read_only')
      OR p_token_sha256 IS NULL OR p_token_sha256 !~ '^[a-f0-9]{64}$'
      OR p_actor_subject IS NULL OR length(p_actor_subject) NOT BETWEEN 1 AND 255
-     OR p_expires_at <= v_now OR p_expires_at > v_now + interval '7 days' THEN
+     OR p_expires_at IS NULL OR p_expires_at <= v_now OR p_expires_at > v_now + interval '7 days' THEN
     RAISE EXCEPTION 'Parametri invito non validi.' USING ERRCODE = '22023';
   END IF;
 
