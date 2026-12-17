@@ -15,7 +15,14 @@ export function normalizePatientNotice(input: {
   text: unknown;
   updatedAt?: unknown;
 }): PatientNotice | null {
+  const updatedAtValid = input.updatedAt === undefined || (
+    typeof input.updatedAt === "string" &&
+    /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/.test(input.updatedAt) &&
+    Number.isFinite(Date.parse(input.updatedAt))
+  );
+
   if (
+    !updatedAtValid ||
     typeof input.version !== "string" || !/^[a-f0-9]{64}$/.test(input.version) ||
     typeof input.controllerName !== "string" || input.controllerName.trim().length < 2 || input.controllerName.trim().length > 200 ||
     typeof input.contact !== "string" || input.contact.trim().length < 5 || input.contact.trim().length > 300 ||
