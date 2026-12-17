@@ -34,6 +34,39 @@ function voiceConfig(env: VoiceEnvironment) {
   }
 }
 
+async function readBoundedResponse(response: Response, maxBytes: number): Promise<string | null> {
+  const declaredLength = Number(response.headers.get("content-length") ?? "0");
+  if (declaredLength > maxBytes || !response.body) return null;
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
 export function isMedoraVoiceTranscriberConfigured(env: VoiceEnvironment): boolean {
   return voiceConfig(env) !== null;
 }
@@ -70,10 +103,8 @@ export async function transcribeMedoraAudio(
       signal: controller.signal,
     });
     if (!response.ok) return { ok: false, reason: "unavailable" };
-    const declaredLength = Number(response.headers.get("content-length") ?? "0");
-    if (declaredLength > 40_000) return { ok: false, reason: "invalid_response" };
-    const raw = await response.text();
-    if (raw.length > 40_000) return { ok: false, reason: "invalid_response" };
+    const raw = await readBoundedResponse(response, 40_000);
+    if (raw === null) return { ok: false, reason: "invalid_response" };
     let parsed: unknown;
     try { parsed = JSON.parse(raw); } catch { return { ok: false, reason: "invalid_response" }; }
     const result = responseSchema.safeParse(parsed);
