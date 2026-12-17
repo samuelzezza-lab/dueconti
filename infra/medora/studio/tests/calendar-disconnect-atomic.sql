@@ -60,7 +60,7 @@ BEGIN
   FROM medora.disconnect_calendar_connection(
     '88888888-8888-4888-8888-888888888881',
     '88888888-8888-4888-8888-888888888882',
-    'calendar-professional-a'
+    'calendar-owner'
   );
   IF changed IS DISTINCT FROM true THEN RAISE EXCEPTION 'Owner calendar disconnection failed'; END IF;
 
