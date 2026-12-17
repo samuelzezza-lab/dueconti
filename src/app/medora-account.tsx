@@ -182,12 +182,9 @@ export default function MedoraAccount({
         setSelectedStudioId(available[0].organization_id);
         onStudioSelected(available[0].organization_id);
       } else if (available.length > 1) {
-        setSelectedStudioId((current) =>
-          available.some((item) => item.organization_id === current)
-            ? current
-            : available[0].organization_id
-        );
-        onStudioSelected(available[0].organization_id);
+        const selected = available.find((item) => item.organization_id === selectedStudioId) ?? available[0];
+        setSelectedStudioId(selected.organization_id);
+        onStudioSelected(selected.organization_id);
       } else {
         setSelectedStudioId("");
         onStudioSelected(null);
@@ -195,7 +192,7 @@ export default function MedoraAccount({
     }
     void loadStudios();
     return () => { active = false; };
-  }, [session?.access_token, onStudioSelected, pendingInviteToken]);
+  }, [session?.access_token, onStudioSelected, pendingInviteToken, selectedStudioId]);
 
   useEffect(() => {
     let active = true;
@@ -550,9 +547,14 @@ export default function MedoraAccount({
                     return <li key={invitation.id}>
                       <strong>{invitation.email}</strong> · {roleLabel(invitation.role)} · {status}
                       <small>Scadenza: {new Date(invitation.expires_at).toLocaleString("it-IT")}</small>
-                      {!invitation.accepted_at && !invitation.revoked_at && status === "In attesa" && (
-                        <button type="button" disabled={busy} onClick={() => void revokeInvitation(invitation.id)}>Revoca invito</button>
-                      )}
+                      {!invitation.accepted_at && !invitation.revoked_at && status === "In attesa" &&
+                        (activeStudio.role === "owner" || invitation.role !== "admin") && (
+                          <button type="button" disabled={busy} onClick={() => void revokeInvitation(invitation.id)}>Revoca invito</button>
+                        )}
+                      {!invitation.accepted_at && !invitation.revoked_at && status === "In attesa" &&
+                        activeStudio.role !== "owner" && invitation.role === "admin" && (
+                          <small>Solo il proprietario può revocare un invito amministratore.</small>
+                        )}
                     </li>;
                   })}
                 </ul>
