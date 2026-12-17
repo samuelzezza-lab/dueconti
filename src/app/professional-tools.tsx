@@ -414,7 +414,10 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
       const remaining = uploadedDocuments.filter((item) => item.id !== selectedDocumentId);
       setUploadedDocuments(remaining);
       setSelectedDocumentId(remaining[0]?.id ?? "");
-      setUploadStatus("Documento eliminato. I QR collegati e le sessioni paziente sono stati revocati.");
+      const linkedCases = practiceCases.filter((item) => item.document_id === selectedDocumentId);
+      setPracticeCases((current) => current.filter((item) => item.document_id !== selectedDocumentId));
+      if (linkedCases.some((item) => item.id === activePracticeCaseId)) startNewPracticeCase();
+      setUploadStatus("Documento eliminato. I QR, le sessioni paziente e le pratiche collegate sono stati revocati o rimossi.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Eliminazione non riuscita. Riprova.");
     } finally {
