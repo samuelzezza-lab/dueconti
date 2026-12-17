@@ -1078,3 +1078,72 @@
 .s360-chat-home{flex:1}
 .s360-main>.medora-footer{display:none!important}
 @media(max-width:700px){.medora-app{display:block!important}}
+
+
+/* SANITÀ360 — tema unico per TUTTE le aree operative */
+.s360-main{
+  --s360-bg:#0b0e17;--s360-panel:#171d2b;--s360-panel-soft:#1d2434;
+  --s360-border:#30394e;--s360-text:#f5f7ff;--s360-muted:#bdc6da;
+  --s360-blue:#3b82f6;--s360-blue-strong:#1746a2;
+  color:var(--s360-text)!important;background:radial-gradient(ellipse at 50% 34%,#111827 0,#0b0e17 58%)!important;
+}
+.s360-main :where(.medora-content,.tool-content,.professional-tool-content){background:transparent!important;color:var(--s360-text)!important}
+.s360-main :where(h1,h2,h3,h4,b,strong,legend){color:var(--s360-text)}
+.s360-main :where(p,small,label,li,span,.eyebrow-small){color:var(--s360-muted)}
+.s360-main :where(.tool-intro h1,.tool-intro h2){color:#f7f8ff!important}
+.s360-main :where(.back-link,.account-link){color:#75aaff!important}
+.s360-main :where(.work-panel,.pro-step,.pro-saved-case,.agenda-create-card,.agenda-calendar-card,.agenda-demo-card,.account-live-card,.account-live-secondary,.medora-ai-panel,.medora-qr-workspace,.privacy-card,.privacy-legal-panel,.privacy-sources,.agenda-core,.coming-note,.account-preview-note,.agenda-next){
+  background:var(--s360-panel)!important;border:1px solid var(--s360-border)!important;color:var(--s360-text)!important;box-shadow:none!important;
+}
+.s360-main :where(.panel-title,.pro-step-heading,.medora-ai-panel-heading,.medora-qr-workspace-heading,.agenda-demo-card-heading,.agenda-calendar-top,.account-live-heading){color:var(--s360-text)!important}
+.s360-main :where(.panel-icon,.account-card-icon,.agenda-demo-icon,.pro-step-number,.pro-choice-icon,.pro-task-index,.file-type,.upload-icon,.translate-file-picker .upload-icon,.medora-qr-select-grid>button>span:first-child){
+  background:#202d49!important;color:#83baff!important;border-color:#354b70!important;
+}
+.s360-main :where(.upload-area,.translate-file-picker,.pro-upload-choice,.pro-choice-grid button,.pro-task,.agenda-demo-appointment,.agenda-live-empty,.agenda-demo-empty,.agenda-live-privacy,.pro-privacy-notice,.privacy-strip,.privacy-status-banner,.pro-status-note,.pro-checklist,.pro-file,.selected-file,.agenda-field-row,.account-live-studio,.agenda-week-strip){
+  background:#1d2434!important;border:1px solid #354057!important;color:var(--s360-text)!important;
+}
+.s360-main :where(.upload-area:hover,.translate-file-picker:hover,.pro-upload-choice:hover,.pro-choice-grid button:hover,.pro-upload-choice.active,.pro-choice-grid button.selected,.agenda-view-switch button.active){
+  background:#202f4d!important;border-color:#4778c8!important;
+}
+.s360-main :where(input:not([type=checkbox]):not([type=radio]),textarea,select){
+  background:#101725!important;color:#f5f7ff!important;border:1px solid #46536b!important;
+  color-scheme:dark;
+}
+.s360-main :where(input,textarea,select)::placeholder{color:#9ba8c0!important;opacity:1}
+.s360-main :where(input[type=checkbox],input[type=radio]){accent-color:#438cff}
+.s360-main :where(button){
+  color:#eaf1ff;
+}
+.s360-main :where(.account-live-primary,.pro-upload-submit,.agenda-add-button,.agenda-export-button,.agenda-calendar-actions button,.pro-practice-save,.pro-document-delete,.agenda-cancel-edit,.agenda-edit-button,.agenda-cancel-appointment,.medora-qr-revoke){
+  background:#1746a2!important;border-color:#3269c4!important;color:#fff!important;
+}
+.s360-main :where(.account-live-primary:hover,.pro-upload-submit:hover,.agenda-add-button:hover,.agenda-export-button:hover,.pro-practice-save:hover){background:#2059c4!important}
+.s360-main :where(.account-live-switch,.agenda-view-switch button,.agenda-calendar-nav button,.agenda-today-button,.agenda-jump-date){
+  background:#202a3d!important;border:1px solid #3b4962!important;color:#dce7ff!important;
+}
+.s360-main :where(.pro-check-item,.pro-checklist-summary,.pro-checklist-footnote,.agenda-appointment-details,.agenda-appointment-time,.agenda-demo-count,.agenda-live-privacy,.account-live-hint,.medora-ai-hint,.qr-delivery-privacy,.qr-delivery-demo,.qr-delivery-steps span){
+  color:#bdc6da!important;
+}
+.s360-main :where(.pro-error,.account-live-error,.agenda-demo-error){background:#351f2a!important;border:1px solid #744052!important;color:#ffc6d1!important}
+.s360-main :where(.pro-upload-success,.account-live-success,.medora-qr-active,.medora-qr-consumed){background:#12352f!important;border:1px solid #236b5b!important;color:#a9f3d9!important}
+.s360-main :where(.pro-progress){background:#273248!important}
+.s360-main :where(.pro-progress>span){background:#3988ff!important}
+.s360-main :where(.pro-file-name,.pro-saved-case b,.agenda-appointment-details b,.agenda-demo-appointment b){color:#f5f7ff!important}
+.s360-main :where(.pro-file small,.pro-upload-hint,.pro-checklist-footnote,.agenda-demo-appointment small,.agenda-live-empty small,.agenda-demo-empty small){color:#aab6cd!important}
+.s360-main :where(.privacy-card h2,.privacy-legal-panel h2,.privacy-sources b,.agenda-core b,.coming-note b,.account-preview-note b){color:#f5f7ff!important}
+.s360-main :where(.privacy-card p,.privacy-legal-panel p,.privacy-legal-panel li,.privacy-sources a,.agenda-core p,.coming-note p,.account-preview-note p){color:#bdc6da!important}
+.s360-main :where(.translate-input-choices button,.agenda-option,.agenda-field,.pro-choice-grid button){background:#1d2434!important;color:#eaf1ff!important;border-color:#354057!important}
+.s360-main :where(.translate-input-choices button.active,.agenda-option.chosen){background:#202f4d!important;border-color:#4778c8!important;color:#fff!important}
+.s360-main :where(.qr-delivery-explainer,.qr-delivery-heading,.qr-delivery-steps li){color:#f5f7ff!important}
+.s360-main :where(.qr-delivery-explainer){background:#171d2b!important;border:1px solid #30394e!important;border-radius:16px;padding:20px}
+.s360-main :where(.qr-delivery-explainer h3,.qr-delivery-heading h3){color:#f5f7ff!important}
+.s360-main :where(.qr-delivery-explainer p,.qr-delivery-explainer span){color:#bdc6da!important}
+.s360-main :where(.qr-delivery-symbol){background:#202d49!important;color:#83baff!important}
+.s360-main :where(.account-live-studio-select){background:#101725!important;color:#f5f7ff!important;border-color:#46536b!important}
+.s360-main :where(a){color:#83baff}
+.s360-main :where(button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible){outline:3px solid #6ca8ff!important;outline-offset:3px}
+.s360-main :where(button:disabled){opacity:.55}
+@media(max-width:700px){
+  .s360-main :where(.medora-content,.tool-content,.professional-tool-content){padding-left:14px!important;padding-right:14px!important}
+  .s360-main :where(.work-panel,.pro-step,.medora-ai-panel,.account-live-card,.agenda-create-card,.agenda-calendar-card){border-radius:15px!important}
+}
