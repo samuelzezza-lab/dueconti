@@ -106,6 +106,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   const [uploading, setUploading] = useState(false);
   const [uploadAvailable, setUploadAvailable] = useState(false);
   const [uploadStatus, setUploadStatus] = useState("");
+  const [deletingDocument, setDeletingDocument] = useState(false);
   const [uploadedDocuments, setUploadedDocuments] = useState<{ id: string; name: string; pageCount: number }[]>([]);
   const [selectedDocumentId, setSelectedDocumentId] = useState("");
   const photoInputRef = useRef<HTMLInputElement>(null);
@@ -237,6 +238,39 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
     setChecked((current) => ({ ...current, [key]: !current[key] }));
   }
 
+  async function deleteSelectedDocument() {
+    if (!organizationId || !selectedDocumentId || deletingDocument) return;
+    const selected = uploadedDocuments.find((item) => item.id === selectedDocumentId);
+    if (!selected) return;
+    const confirmed = window.confirm(
+      "Eliminare definitivamente questo documento, le versioni paziente e i file privati? Tutti i QR e le sessioni paziente collegati verranno revocati."
+    );
+    if (!confirmed) return;
+
+    setDeletingDocument(true);
+    setError("");
+    setUploadStatus("");
+    try {
+      const { data: sessionData, error: sessionError } = await medoraSupabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (sessionError || !accessToken) throw new Error("Accedi nuovamente al tuo account per eliminare il documento.");
+      const response = await fetch(
+        "/api/medora/documents/" + encodeURIComponent(selectedDocumentId) + "?organizationId=" + encodeURIComponent(organizationId),
+        { method: "DELETE", headers: { Authorization: "Bearer " + accessToken }, cache: "no-store" },
+      );
+      const payload = await response.json().catch(() => null) as { error?: string; deleted?: boolean } | null;
+      if (!response.ok || payload?.deleted !== true) throw new Error(payload?.error ?? "Non è stato possibile eliminare il documento.");
+      const remaining = uploadedDocuments.filter((item) => item.id !== selectedDocumentId);
+      setUploadedDocuments(remaining);
+      setSelectedDocumentId(remaining[0]?.id ?? "");
+      setUploadStatus("Documento eliminato. I QR collegati e le sessioni paziente sono stati revocati.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Eliminazione non riuscita. Riprova.");
+    } finally {
+      setDeletingDocument(false);
+    }
+  }
+
   const contextPrefix = isDocuments
     ? documentTask === "patient_instruction_sheet" ? "Lingua scelta dal professionista: " + patientLanguage + ". Prepara una bozza in questa lingua." : ""
     : practiceTask === "practice_reimbursement_check" ? "Fondo o assicurazione selezionata: " + fund + ". Verifica esclusivamente i requisiti di questa opzione e segnala quando serve la guida aggiornata."
@@ -335,6 +369,14 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
             </select>
             <small>Il testo viene recuperato dal server solo dopo una nuova verifica dei permessi sullo studio.</small>
           </label>}
+          {uploadedDocuments.length > 0 && selectedDocumentId && (
+            <div className="pro-document-delete">
+              <button type="button" className="back-link" onClick={deleteSelectedDocument} disabled={deletingDocument || uploading}>
+                {deletingDocument ? "Eliminazione in corso…" : "Elimina documento selezionato"}
+              </button>
+              <small>L'eliminazione rimuove i file privati e revoca i QR e le sessioni paziente collegati.</small>
+            </div>
+          )}
         </div>
 
         {isDocuments && documentTask === "colleague_letter_draft" && <label className="agenda-field">Destinatario della lettera (scelto dal professionista)<select value={colleagueRole} onChange={(event) => setColleagueRole(event.target.value)}><option>Medico di medicina generale</option><option>Medico specialista</option><option>Fisioterapista</option><option>Altro professionista sanitario</option></select></label>}
