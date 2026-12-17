@@ -24,4 +24,13 @@ describe("Medora QR bearer tokens", () => {
     expect(() => hashQrToken("guessable-token")).toThrow();
     expect(verifyQrToken("guessable-token", "bad-hash")).toBe(false);
   });
+
+  it("rejects a one-character token mutation without revealing comparison details", () => {
+    const token = createQrToken();
+    const hash = hashQrToken(token);
+    const mutated = (token[0] === "A" ? "B" : "A") + token.slice(1);
+    expect(verifyQrToken(mutated, hash)).toBe(false);
+    expect(verifyQrToken(token, hash.toUpperCase())).toBe(true);
+  });
+
 });
