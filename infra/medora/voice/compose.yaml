@@ -1,0 +1,35 @@
+services:
+  medora-voice:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sanita360-voice
+    restart: unless-stopped
+    environment:
+      PORT: "8090"
+      MEDORA_WHISPER_TOKEN: ${MEDORA_WHISPER_TOKEN:?Set a dedicated private voice token}
+      MEDORA_WHISPER_MODEL: ${MEDORA_WHISPER_MODEL:?Set an approved Whisper model repository}
+      MEDORA_WHISPER_REVISION: ${MEDORA_WHISPER_REVISION:?Set an immutable approved model revision}
+      HF_HOME: /models/cache
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      DO_NOT_TRACK: "1"
+    volumes:
+      - sanita360-voice-models:/models/cache
+    ports:
+      - "127.0.0.1:8090:8090"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+    networks:
+      - voice-private
+
+volumes:
+  sanita360-voice-models:
+
+networks:
+  voice-private:
+    internal: true
