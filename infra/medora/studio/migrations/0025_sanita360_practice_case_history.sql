@@ -107,7 +107,7 @@ BEGIN
        'practice_reimbursement_check','practice_record_audit',
        'practice_prescription_check','practice_fse_readiness','practice_studio_status'
      )
-     OR p_profession IS NULL OR p_profession NOT IN ('doctor','physiotherapist','nurse')
+     OR p_profession IS NULL OR p_profession NOT IN ('doctor','physio','nurse')
      OR p_status IS NULL OR p_status NOT IN ('in_progress','completed')
      OR p_checked_items IS NULL OR jsonb_typeof(p_checked_items) IS DISTINCT FROM 'array'
      OR jsonb_array_length(p_checked_items) > 30 THEN
