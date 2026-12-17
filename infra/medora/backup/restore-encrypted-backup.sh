@@ -8,10 +8,6 @@ for name in "${required[@]}"; do
     exit 2
   fi
 done
-if [[ "$RESTORE_CONFIRM" != "YES" ]]; then
-  printf 'Set RESTORE_CONFIRM=YES only after verifying the isolated destination project.\n' >&2
-  exit 2
-fi
 if [[ "$RESTORE_TARGET_ENV" != "isolated" ]]; then
   printf 'Restore is allowed only when RESTORE_TARGET_ENV=isolated.\n' >&2
   exit 2
@@ -29,6 +25,10 @@ if [[ ! "$target_url" =~ ^[a-z0-9]{20}$ && "$target_url" != "localhost" && "$tar
 fi
 if [[ "$target_url" != "$SUPABASE_DB_PROJECT_REF" ]]; then
   printf 'SUPABASE_URL and SUPABASE_DB_PROJECT_REF do not identify the same destination project.\n' >&2
+  exit 2
+fi
+if [[ "$RESTORE_CONFIRM" != "RESTORE_TO_${target_url}" ]]; then
+  printf 'Set RESTORE_CONFIRM=RESTORE_TO_<destination-project-ref> after verifying the isolated target.\n' >&2
   exit 2
 fi
 database_project="$(node -e 'const db=new URL(process.env.SUPABASE_DB_URL); if (!["postgres:","postgresql:"].includes(db.protocol)) process.exit(2); const direct=db.hostname.match(/^db\.([a-z0-9]{20})\.supabase\.co$/); const pooler=decodeURIComponent(db.username).match(/^postgres\.([a-z0-9]{20})$/); const ref=direct?.[1] ?? pooler?.[1]; if (!ref) process.exit(3); process.stdout.write(ref)')"
@@ -55,8 +55,16 @@ while IFS= read -r entry; do
     /*|../*|*/../*|*/..) printf 'Unsafe path in backup archive.\n' >&2; exit 2 ;;
   esac
 done < <(tar -tzf "$temporary_root/backup.tar.gz")
+if ! tar -tvzf "$temporary_root/backup.tar.gz" | awk '$1 !~ /^[-d]/ { bad=1 } END { exit bad }'; then
+  printf 'Backup archive contains a link or unsupported filesystem entry.\n' >&2
+  exit 2
+fi
+if ! tar -tvzf "$temporary_root/backup.tar.gz" | awk '$1 ~ /^-/ { total += $3; if (total > 6442450944) exit 1 } END { if (total > 6442450944) exit 1 }'; then
+  printf 'Expanded backup archive exceeds the 6 GiB safety limit.\n' >&2
+  exit 2
+fi
 mkdir "$temporary_root/unpacked"
-tar -xzf "$temporary_root/backup.tar.gz" -C "$temporary_root/unpacked"
+tar --no-same-owner --no-same-permissions -xzf "$temporary_root/backup.tar.gz" -C "$temporary_root/unpacked"
 manifest="$temporary_root/unpacked/backup-manifest.json"
 if [[ ! -f "$manifest" ]]; then
   printf 'Backup manifest is missing.\n' >&2
