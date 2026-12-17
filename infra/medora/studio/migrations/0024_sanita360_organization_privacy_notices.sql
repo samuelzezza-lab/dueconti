@@ -34,6 +34,7 @@ CREATE POLICY organization_patient_notice_admin_update
   WITH CHECK (medora.has_org_role(organization_id, ARRAY['owner','admin']::text[]));
 
 GRANT SELECT, INSERT, UPDATE ON medora.organization_patient_notices TO service_role;
+GRANT SELECT ON medora.organization_patient_notices TO medora_app;
 GRANT SELECT ON medora.organization_patient_notices TO medora_qr_resolver;
 
 -- Atomically save the notice and append an audit event. The API separately
