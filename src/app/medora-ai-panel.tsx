@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { medoraSupabase } from "@/lib/medora-client";
 
 export type MedoraAiTask =
@@ -128,25 +128,7 @@ export default function MedoraAiPanel({
         <p>Il testo viene inviato solo al modello privato configurato dallo studio. Fino alla verifica dei contratti, delle misure privacy e della configurazione del servizio, usa esclusivamente contenuti fittizi e senza dati personali o sanitari reali.</p>
       </div>
       <label className="medora-ai-input-label" htmlFor="medora-ai-source">{voiceInput ? "Detta o incolla la relazione" : "Testo da elaborare"}</label>
-      {voiceInput && <button type="button" className="agenda-edit-button" onClick={() => {
-        type Recognition = { lang: string; continuous: boolean; interimResults: boolean; stop: () => void; onresult: ((event: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void };
-        type SpeechWindow = Window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
-        const speechWindow = window as SpeechWindow;
-        const Speech = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
-        if (!Speech) { setError("La dettatura non è supportata da questo browser. Usa la dettatura della tastiera o incolla la trascrizione."); return; }
-        if (listening) { speechRecognitionRef.current?.stop(); setListening(false); return; }
-        const recognition = new Speech();
-        recognition.lang = "it-IT";
-        recognition.continuous = true;
-        recognition.interimResults = false;
-        recognition.onresult = (event) => {
-          const spoken = Array.from(event.results).slice(event.resultIndex).map((result) => result[0]?.transcript ?? "").join(" ").trim();
-          if (spoken) setText((current) => [current.trim(), spoken].filter(Boolean).join(" "));
-        };
-        recognition.onerror = () => { setListening(false); setError("Dettatura interrotta. Verifica i permessi del microfono."); };
-        recognition.onend = () => setListening(false);
-        try { recognition.start(); setListening(true); } catch { setError("Non è stato possibile avviare il microfono."); }
-      }} disabled={busy}>{listening ? "Dettatura avviata…" : "🎙️ Detta"}</button>
+      {voiceInput && <p className="medora-ai-hint">La trascrizione vocale privata non è ancora attiva. Per proteggere i dati sanitari non usiamo la dettatura del browser, che potrebbe inviare l'audio a servizi esterni. Per ora incolla una trascrizione di prova.</p>}
       <textarea
         id="medora-ai-source"
         className="medora-ai-textarea"
