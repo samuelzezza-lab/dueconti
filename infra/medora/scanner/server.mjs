@@ -76,7 +76,13 @@ async function extractDocument(bytes, mediaType, directory) {
     const nativePages = nativeText.split("\f").slice(0, pageCount);
     const hasUsefulText = nativePages.some((page) => page.replace(/\s/g, "").length >= 25);
     if (hasUsefulText) {
-      for (let i = 0; i < pageCount; i += 1) pages.push({ page: i + 1, text: (nativePages[i] ?? "").trim().slice(0, 12_000) });
+      let extractedChars = 0;
+      for (let i = 0; i < pageCount; i += 1) {
+        const pageText = (nativePages[i] ?? "").trim().slice(0, 12_000);
+        extractedChars += pageText.length;
+        if (extractedChars > maxExtractedChars) throw new Error("text_limit");
+        pages.push({ page: i + 1, text: pageText });
+      }
       return { pages, method: "testo_pdf" };
     }
 
