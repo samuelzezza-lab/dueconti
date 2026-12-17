@@ -17,7 +17,12 @@ CREATE TABLE medora.practice_cases (
   )),
   profession text NOT NULL CHECK (profession IN ('doctor','physiotherapist','nurse')),
   checked_items jsonb NOT NULL DEFAULT '[]'::jsonb
-    CHECK (jsonb_typeof(checked_items) = 'array' AND jsonb_array_length(checked_items) <= 30),
+    CHECK (
+      CASE
+        WHEN jsonb_typeof(checked_items) = 'array' THEN jsonb_array_length(checked_items) <= 30
+        ELSE false
+      END
+    ),
   status text NOT NULL DEFAULT 'in_progress'
     CHECK (status IN ('in_progress','completed')),
   created_at timestamptz NOT NULL DEFAULT now(),
@@ -96,14 +101,15 @@ DECLARE
   saved medora.practice_cases%ROWTYPE;
   action_name text;
 BEGIN
-  IF p_actor_subject IS NULL OR length(p_actor_subject) NOT BETWEEN 1 AND 255
-     OR p_task NOT IN (
+  IF p_organization_id IS NULL
+     OR p_actor_subject IS NULL OR length(p_actor_subject) NOT BETWEEN 1 AND 255
+     OR p_task IS NULL OR p_task NOT IN (
        'practice_reimbursement_check','practice_record_audit',
        'practice_prescription_check','practice_fse_readiness','practice_studio_status'
      )
-     OR p_profession NOT IN ('doctor','physiotherapist','nurse')
-     OR p_status NOT IN ('in_progress','completed')
-     OR p_checked_items IS NULL OR jsonb_typeof(p_checked_items) <> 'array'
+     OR p_profession IS NULL OR p_profession NOT IN ('doctor','physiotherapist','nurse')
+     OR p_status IS NULL OR p_status NOT IN ('in_progress','completed')
+     OR p_checked_items IS NULL OR jsonb_typeof(p_checked_items) IS DISTINCT FROM 'array'
      OR jsonb_array_length(p_checked_items) > 30 THEN
     RAISE EXCEPTION 'Dati della pratica non validi' USING ERRCODE = '22023';
   END IF;
@@ -111,9 +117,9 @@ BEGIN
   IF EXISTS (
     SELECT 1
     FROM jsonb_array_elements(p_checked_items) AS item(value)
-    WHERE jsonb_typeof(item.value) <> 'number'
-       OR (item.value #>> '{}') !~ '^[0-9]{1,2}$'
-       OR (item.value #>> '{}')::integer < 0
+    WHERE jsonb_typeof(item.value) IS DISTINCT FROM 'number'
+       OR (item.value #>> '{}') IS NULL
+       OR NOT ((item.value #>> '{}') ~ '^[0-9]{1,2}$')
        OR (item.value #>> '{}')::integer > 29
   ) THEN
     RAISE EXCEPTION 'Checklist non valida' USING ERRCODE = '22023';
