@@ -15,7 +15,7 @@ CREATE TABLE medora.practice_cases (
     'practice_fse_readiness',
     'practice_studio_status'
   )),
-  profession text NOT NULL CHECK (profession IN ('doctor','physiotherapist','nurse')),
+  profession text NOT NULL CHECK (profession IN ('doctor','physio','nurse')),
   checked_items jsonb NOT NULL DEFAULT '[]'::jsonb
     CHECK (
       CASE
