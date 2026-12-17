@@ -2,8 +2,8 @@
 set -euo pipefail
 umask 077
 required=(BACKUP_ARCHIVE AGE_IDENTITY_FILE SUPABASE_DB_URL SUPABASE_DB_PROJECT_REF SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY RESTORE_CONFIRM)
-for name in "\${required[@]}"; do
-  if [[ -z "\${!name:-}" ]]; then
+for name in "${required[@]}"; do
+  if [[ -z "${!name:-}" ]]; then
     printf 'Missing required environment variable: %s\n' "$name" >&2
     exit 2
   fi
@@ -27,8 +27,8 @@ if [[ "$target_url" != "$SUPABASE_DB_PROJECT_REF" ]]; then
   printf 'SUPABASE_URL and SUPABASE_DB_PROJECT_REF do not identify the same destination project.\n' >&2
   exit 2
 fi
-if [[ -f "\${BACKUP_ARCHIVE}.sha256" ]]; then
-  expected="$(awk 'NR==1 {print $1}' "\${BACKUP_ARCHIVE}.sha256")"
+if [[ -f "${BACKUP_ARCHIVE}.sha256" ]]; then
+  expected="$(awk 'NR==1 {print $1}' "${BACKUP_ARCHIVE}.sha256")"
   actual="$(sha256sum "$BACKUP_ARCHIVE" | awk '{print $1}')"
   if [[ ! "$expected" =~ ^[a-f0-9]{64}$ || "$expected" != "$actual" ]]; then
     printf 'Encrypted backup checksum verification failed.\n' >&2
@@ -38,7 +38,7 @@ else
   printf 'Backup checksum sidecar is missing.\n' >&2
   exit 2
 fi
-temporary_root="$(mktemp -d "\${TMPDIR:-/tmp}/sanita360-restore.XXXXXX")"
+temporary_root="$(mktemp -d "${TMPDIR:-/tmp}/sanita360-restore.XXXXXX")"
 trap 'rm -rf "$temporary_root"' EXIT
 age --decrypt --identity "$AGE_IDENTITY_FILE" --output "$temporary_root/backup.tar.gz" "$BACKUP_ARCHIVE"
 while IFS= read -r entry; do
