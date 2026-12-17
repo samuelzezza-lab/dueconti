@@ -60,8 +60,9 @@ export async function GET(request: NextRequest) {
       .download(record.content_object_key);
     if (storageError || !file) return fail("Messaggio temporaneamente non disponibile.", 503);
 
+    if (file.size < 1 || file.size > 1024 * 1024) return fail("Messaggio non valido.", 413);
     const bytes = new Uint8Array(await file.arrayBuffer());
-    if (bytes.byteLength > 1024 * 1024) return fail("Messaggio non valido.", 413);
+    if (bytes.byteLength !== file.size) return fail("Messaggio non valido.", 503);
     const digest = createHash("sha256").update(bytes).digest("hex");
     if (digest !== record.content_sha256) return fail("Verifica del messaggio non riuscita.", 503);
 
