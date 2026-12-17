@@ -21,14 +21,9 @@ export const createAppointmentSchema = z.object({
 export const createDocumentUploadIntentSchema = z.object({
   mediaType: z.enum([
     "application/pdf",
-    "application/msword",
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    "application/vnd.ms-excel",
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "text/plain",
     "text/rtf",
     "application/rtf",
-    "application/vnd.oasis.opendocument.text",
     "image/jpeg",
     "image/png",
     "image/webp",
