@@ -172,12 +172,17 @@ export default function MedoraAccount({
 
   async function refreshInvitations() {
     if (!session || !selectedStudioId) return;
-    const response = await fetch("/api/medora/team-invitations?organizationId=" + encodeURIComponent(selectedStudioId), {
-      headers: { Authorization: "Bearer " + session.access_token },
-      cache: "no-store",
-    });
-    const result = await response.json() as { invitations?: Invitation[] };
-    if (response.ok) setInvitations(result.invitations ?? []);
+    try {
+      const response = await fetch("/api/medora/team-invitations?organizationId=" + encodeURIComponent(selectedStudioId), {
+        headers: { Authorization: "Bearer " + session.access_token },
+        cache: "no-store",
+      });
+      const result = await response.json() as { invitations?: Invitation[] };
+      if (response.ok) setInvitations(result.invitations ?? []);
+      else setError("Invito creato, ma non è stato possibile aggiornare l'elenco.");
+    } catch {
+      setError("Invito creato, ma non è stato possibile aggiornare l'elenco.");
+    }
   }
 
   async function revokeInvitation(invitationId: string) {
