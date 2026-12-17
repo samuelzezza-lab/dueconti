@@ -81,7 +81,6 @@ export async function GET(request: NextRequest) {
       db: { schema: "medora" },
     });
     if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return jsonError("Sessione revocata o non più attiva.", 401);
-    if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return jsonError("Sessione revocata o non più attiva.", 401);
     const { data: memberships, error: membershipError } = await admin.from("memberships")
       .select("organization_id,user_subject,role,status").eq("user_subject", userData.user.id);
     if (membershipError || !memberships) return jsonError("Impossibile verificare lo studio.", 503);
