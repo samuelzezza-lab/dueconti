@@ -47,11 +47,12 @@ INSERT INTO medora.qr_shares(
    '55555555-5555-4555-8555-555555555555',
    '55555555-5555-4555-8555-555555555551',
    '55555555-5555-4555-8555-555555555552',
-   'qr-owner', repeat('d',64), now() + interval '10 minutes', 1, 1);
+   'qr-owner', repeat('d',64), now() + interval '10 minutes', 1, 0);
 
 UPDATE medora.qr_shares
 SET consumed_at = now(),
     revoked_at = now(),
+    view_count = 1,
     patient_session_token_sha256 = repeat('e',64),
     patient_session_expires_at = now() + interval '30 minutes'
 WHERE id = '55555555-5555-4555-8555-555555555554';
