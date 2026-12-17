@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { medoraSupabase } from "@/lib/medora-client";
 
 export type MedoraAiTask =
@@ -129,7 +129,7 @@ export default function MedoraAiPanel({
       </div>
       <label className="medora-ai-input-label" htmlFor="medora-ai-source">{voiceInput ? "Detta o incolla la relazione" : "Testo da elaborare"}</label>
       {voiceInput && <button type="button" className="agenda-edit-button" onClick={() => {
-        type Recognition = { lang: string; continuous: boolean; interimResults: boolean; onresult: ((event: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void };
+        type Recognition = { lang: string; continuous: boolean; interimResults: boolean; stop: () => void; onresult: ((event: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void };
         type SpeechWindow = Window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
         const speechWindow = window as SpeechWindow;
         const Speech = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
