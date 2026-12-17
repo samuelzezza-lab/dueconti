@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { medoraSupabase } from "@/lib/medora-client";
 import MedoraPrivacySettings from "./medora-privacy-settings";
@@ -79,6 +79,7 @@ export default function MedoraAccount({
   const [inviteRole, setInviteRole] = useState<"admin" | "professional" | "assistant" | "read_only">("professional");
   const [inviteLink, setInviteLink] = useState("");
   const [pendingInviteToken, setPendingInviteToken] = useState<string | null>(null);
+  const acceptingInviteToken = useRef<string | null>(null);
   const [invitations, setInvitations] = useState<Invitation[]>([]);
   const [studios, setStudios] = useState<Studio[]>([]);
   const [selectedStudioId, setSelectedStudioId] = useState("");
@@ -144,18 +145,26 @@ export default function MedoraAccount({
         onStudioSelected(null);
         return;
       }
-      if (pendingInviteToken) {
-        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pendingInviteToken));
-        const tokenHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-        const { error: inviteError } = await medoraSupabase.schema("medora").rpc("accept_team_invitation", {
-          p_token_sha256: tokenHash,
-        });
-        if (inviteError) {
-          setError("Invito non valido, scaduto o associato a un'altra email. Accedi con l'indirizzo invitato.");
-        } else {
-          clearStoredInviteToken();
-          setPendingInviteToken(null);
-          setMessage("Invito accettato. Ora fai parte dello studio.");
+      if (pendingInviteToken && acceptingInviteToken.current !== pendingInviteToken) {
+        acceptingInviteToken.current = pendingInviteToken;
+        try {
+          const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pendingInviteToken));
+          const tokenHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+          const { error: inviteError } = await medoraSupabase.schema("medora").rpc("accept_team_invitation", {
+            p_token_sha256: tokenHash,
+          });
+          if (!active) return;
+          if (inviteError) {
+            setError("Invito non valido, scaduto o associato a un'altra email. Accedi con l'indirizzo invitato.");
+          } else {
+            clearStoredInviteToken();
+            setPendingInviteToken(null);
+            setMessage("Invito accettato. Ora fai parte dello studio.");
+          }
+        } catch {
+          if (active) setError("Non è stato possibile verificare l'invito. Controlla la connessione e riprova.");
+        } finally {
+          acceptingInviteToken.current = null;
         }
       }
       const { data, error: loadError } = await medoraSupabase
