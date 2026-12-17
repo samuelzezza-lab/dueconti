@@ -21,6 +21,7 @@ describe("Sanità360 per-studio patient privacy notice", () => {
   it("rejects malformed or incomplete notices", () => {
     expect(normalizePatientNotice({ ...valid, version: "draft-v2" })).toBeNull();
     expect(normalizePatientNotice({ ...valid, text: "Short" })).toBeNull();
+    expect(normalizePatientNotice({ ...valid, text: valid.text + "Alterato." })).toBeNull();
     expect(normalizePatientNotice({ ...valid, controllerName: "" })).toBeNull();
     expect(normalizePatientNotice({ ...valid, contact: "" })).toBeNull();
     expect(normalizePatientNotice({ ...valid, text: "x".repeat(12_001) })).toBeNull();
