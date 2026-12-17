@@ -58,6 +58,41 @@ const modelResponseSchema = z.object({
   })).min(1),
 }).passthrough();
 
+const MAX_AI_RESPONSE_BYTES = 1_048_576;
+
+async function readBoundedAiResponse(response: Response): Promise<string | null> {
+  const declaredLength = Number(response.headers.get("content-length") ?? "0");
+  if (declaredLength > MAX_AI_RESPONSE_BYTES || !response.body) return null;
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_AI_RESPONSE_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
 function getMedoraAiConfig(env: MedoraAiEnvironment): MedoraAiConfig | null {
   if (env.MEDORA_AI_MODE !== "private") return null;
 
@@ -222,11 +257,20 @@ export async function runMedoraAiTask(
       }),
       signal: AbortSignal.timeout(config.timeoutMs),
       cache: "no-store",
+      redirect: "error",
     });
 
     if (!response.ok) return { ok: false, reason: "ai_provider_error" };
+    const responseText = await readBoundedAiResponse(response);
+    if (responseText === null) return { ok: false, reason: "ai_provider_error" };
 
-    const payload = modelResponseSchema.safeParse(await response.json());
+    let responseJson: unknown;
+    try {
+      responseJson = JSON.parse(responseText);
+    } catch {
+      return { ok: false, reason: "ai_provider_error" };
+    }
+    const payload = modelResponseSchema.safeParse(responseJson);
     const text = payload.success
       ? payload.data.choices[0]?.message.content.trim()
       : "";
