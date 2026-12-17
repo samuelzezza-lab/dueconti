@@ -98,6 +98,8 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   const [uploading, setUploading] = useState(false);
   const [uploadAvailable, setUploadAvailable] = useState(false);
   const [uploadStatus, setUploadStatus] = useState("");
+  const [uploadedDocuments, setUploadedDocuments] = useState<{ id: string; name: string }[]>([]);
+  const [selectedDocumentId, setSelectedDocumentId] = useState("");
   const photoInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -178,13 +180,16 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           body: form,
           cache: "no-store",
         });
-        const payload = await response.json().catch(() => null) as { error?: string } | null;
+        const payload = await response.json().catch(() => null) as { error?: string; documentId?: string } | null;
         if (!response.ok) throw new Error(payload?.error ?? "Caricamento non riuscito.");
+        if (!payload?.documentId) throw new Error("Il server non ha restituito l'identificativo del documento.");
         completed += 1;
+        setUploadedDocuments((current) => [...current, { id: payload.documentId!, name: file.name }]);
+        setSelectedDocumentId(payload.documentId);
         setFiles((current) => current.filter((item) => item !== file));
-        setUploadStatus(completed + " di " + files.length + " file hanno superato il controllo antivirus.");
+        setUploadStatus(completed + " di " + files.length + " file: antivirus superato e testo estratto in area privata.");
       }
-      setUploadStatus("Caricamento completato: " + completed + " file hanno superato il controllo antivirus. OCR e analisi AI dei file non sono ancora attivi.");
+      setUploadStatus("Completato: " + completed + " file controllati e testo estratto. Seleziona un documento qui sotto per inviarlo all’attività AI.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Caricamento non riuscito. Riprova più tardi.");
     } finally {
@@ -275,8 +280,8 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
         )}
 
         <div className="pro-step">
-          <div className="pro-step-heading"><span className="pro-step-number">{isDocuments ? "2" : "4"}</span><div><h2>{isDocuments ? "Aggiungi il materiale" : "Aggiungi i documenti o il testo da verificare"}</h2><p>{isDocuments ? currentDocumentTask.inputHint : currentPracticeTask.inputHint}. Puoi selezionare foto o file per l'archiviazione privata; l'OCR dei file non è ancora attivo.</p></div></div>
-          <div className="pro-privacy-notice" role="note"><b>Protezione dei documenti</b><p>I file selezionati vengono inviati solo se il servizio antivirus privato è configurato e disponibile. Il caricamento antivirus non estrae ancora il testo e non lo passa all'AI. Prima di usare dati reali, lo studio deve completare verifiche privacy, autorizzazioni e sicurezza.</p></div>
+          <div className="pro-step-heading"><span className="pro-step-number">{isDocuments ? "2" : "4"}</span><div><h2>{isDocuments ? "Aggiungi il materiale" : "Aggiungi i documenti o il testo da verificare"}</h2><p>{isDocuments ? currentDocumentTask.inputHint : currentPracticeTask.inputHint}. Puoi selezionare foto o file: dopo il controllo antivirus il testo viene estratto e conservato in area privata.</p></div></div>
+          <div className="pro-privacy-notice" role="note"><b>Protezione dei documenti</b><p>Il file passa prima dal controllo antivirus e poi dall’estrazione privata del testo. Il contenuto resta nello spazio riservato allo studio e viene letto dal server solo quando selezioni il documento per l’elaborazione AI. Usa dati reali soltanto dopo le verifiche privacy, contrattuali e di sicurezza dello studio.</p></div>
           <input ref={photoInputRef} className="hidden-input" type="file" multiple accept="image/*" capture="environment" onChange={(event) => addFiles(event.target.files)} />
           <input ref={fileInputRef} className="hidden-input" type="file" multiple accept=".pdf,.rtf,.txt" onChange={(event) => addFiles(event.target.files)} />
           <div className="pro-upload-choices">
@@ -289,6 +294,13 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           {!organizationId && <p className="pro-upload-hint">Accedi e seleziona uno studio per caricare i documenti.</p>}
           {organizationId && !uploadAvailable && <p className="pro-upload-hint" role="status">Caricamento non attivo: lo studio deve collegare il servizio antivirus privato e completare le verifiche di sicurezza.</p>}
           {uploadStatus && <p className="pro-upload-success" role="status">{uploadStatus}</p>}
+          {uploadedDocuments.length > 0 && <label className="agenda-field">Documento da usare nell’attività AI
+            <select value={selectedDocumentId} onChange={(event) => setSelectedDocumentId(event.target.value)}>
+              <option value="">Nessun documento selezionato</option>
+              {uploadedDocuments.map((document) => <option key={document.id} value={document.id}>{document.name}</option>)}
+            </select>
+            <small>Il testo viene recuperato dal server solo dopo una nuova verifica dei permessi sullo studio.</small>
+          </label>}
         </div>
 
         {isDocuments && documentTask === "colleague_letter_draft" && <label className="agenda-field">Destinatario della lettera (scelto dal professionista)<select value={colleagueRole} onChange={(event) => setColleagueRole(event.target.value)}><option>Medico di medicina generale</option><option>Medico specialista</option><option>Fisioterapista</option><option>Altro professionista sanitario</option></select></label>}
@@ -302,6 +314,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
           task={selectedAiTask}
           targetLanguage={isDocuments && documentTask === "patient_instruction_sheet" ? patientLanguage : undefined}
           contextPrefix={contextPrefix + (isDocuments && documentTask === "colleague_letter_draft" ? " Destinatario della lettera: " + colleagueRole + "." : "")}
+          selectedDocumentId={selectedDocumentId || undefined}
           voiceInput={isDocuments && documentTask === "voice_report_from_transcript"}
           title={isDocuments ? currentDocumentTask.title : currentPracticeTask.title}
         />
@@ -309,7 +322,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
         <div className="pro-status-note">
           <b>{isDocuments ? "Revisione del professionista obbligatoria" : "Verifica umana e fonti aggiornate obbligatorie"}</b>
           <p>{isDocuments
-            ? "L'assistente prepara bozze e riepiloghi dal testo che incolli o detti. I file caricati sono solo sottoposti al controllo antivirus: OCR, estrazione automatica dai PDF e riferimenti automatici alle pagine non sono ancora attivi. Correggi ogni risultato e firma solo dopo averlo verificato."
+            ? "L'assistente prepara bozze e riepiloghi dal testo inserito o dal documento privato selezionato. Per i PDF e le immagini il testo estratto mantiene i riferimenti alle pagine originali. Correggi ogni risultato e firma solo dopo averlo verificato."
             : "L'assistente confronta il testo inserito con i controlli indicati. Non certifica la completezza legale o clinica, non determina l'appropriatezza prescrittiva, non garantisce il rimborso e non invia documenti al Fascicolo sanitario. Per requisiti e scadenze fa fede la fonte ufficiale aggiornata."}
           </p>
         </div>
