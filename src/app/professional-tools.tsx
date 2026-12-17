@@ -294,6 +294,101 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
     setChecked((current) => ({ ...current, [key]: !current[key] }));
   }
 
+  function startNewPracticeCase() {
+    setActivePracticeCaseId(null);
+    setChecked({});
+    setPracticeCaseError("");
+    setPracticeCaseStatus("Nuova pratica: seleziona le verifiche da completare e salva.");
+  }
+
+  function openPracticeCase(item: SavedPracticeCase) {
+    setPracticeTask(item.task);
+    setProfession(item.profession);
+    setSelectedDocumentId(item.document_id ?? "");
+    setChecked(Object.fromEntries(item.checked_items.map((index) => [
+      item.task + "-" + item.profession + "-" + index,
+      true,
+    ])));
+    setActivePracticeCaseId(item.id);
+    setPracticeCaseError("");
+    setPracticeCaseStatus("Pratica caricata. Puoi aggiornare le verifiche e salvare le modifiche.");
+  }
+
+  async function savePracticeCase() {
+    if (!organizationId || isDocuments || practiceCaseSaving) return;
+    setPracticeCaseSaving(true);
+    setPracticeCaseError("");
+    setPracticeCaseStatus("");
+    try {
+      const { data: sessionData, error: sessionError } = await medoraSupabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (sessionError || !accessToken) throw new Error("Accedi nuovamente per salvare la pratica.");
+      const checkedItems = checklist
+        .map((_, index) => checked[practiceTask + "-" + profession + "-" + index] ? index : null)
+        .filter((index): index is number => index !== null);
+      const body = {
+        organizationId,
+        task: practiceTask,
+        profession,
+        status: checkedItems.length === checklist.length ? "completed" : "in_progress",
+        checkedItems,
+        documentId: selectedDocumentId || null,
+      };
+      const path = activePracticeCaseId
+        ? "/api/medora/practice-cases/" + encodeURIComponent(activePracticeCaseId) + "?organizationId=" + encodeURIComponent(organizationId)
+        : "/api/medora/practice-cases?organizationId=" + encodeURIComponent(organizationId);
+      const response = await fetch(path, {
+        method: activePracticeCaseId ? "PATCH" : "POST",
+        headers: { Authorization: "Bearer " + accessToken, "content-type": "application/json" },
+        body: JSON.stringify(body),
+        cache: "no-store",
+      });
+      const payload = await response.json().catch(() => null) as { case?: SavedPracticeCase; error?: string } | null;
+      if (!response.ok || !payload?.case) {
+        if (response.status === 403) throw new Error("Il tuo ruolo non consente di salvare o modificare pratiche in questo studio.");
+        throw new Error(payload?.error ?? "Salvataggio della pratica non riuscito.");
+      }
+      const saved = payload.case;
+      setPracticeCases((current) => [saved, ...current.filter((item) => item.id !== saved.id)].slice(0, 100));
+      setActivePracticeCaseId(saved.id);
+      setPracticeCaseStatus(saved.status === "completed" ? "Pratica salvata come completata." : "Pratica salvata. Puoi riprendere il lavoro in seguito.");
+    } catch (caught) {
+      setPracticeCaseError(caught instanceof Error ? caught.message : "Salvataggio della pratica non riuscito.");
+    } finally {
+      setPracticeCaseSaving(false);
+    }
+  }
+
+  async function deletePracticeCase(item: SavedPracticeCase) {
+    if (!organizationId || practiceCaseDeleting) return;
+    const confirmed = window.confirm("Eliminare questa pratica e la relativa checklist salvata? Il documento collegato non verrà eliminato.");
+    if (!confirmed) return;
+    setPracticeCaseDeleting(item.id);
+    setPracticeCaseError("");
+    setPracticeCaseStatus("");
+    try {
+      const { data: sessionData, error: sessionError } = await medoraSupabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (sessionError || !accessToken) throw new Error("Accedi nuovamente per eliminare la pratica.");
+      const response = await fetch(
+        "/api/medora/practice-cases/" + encodeURIComponent(item.id) + "?organizationId=" + encodeURIComponent(organizationId),
+        { method: "DELETE", headers: { Authorization: "Bearer " + accessToken }, cache: "no-store" },
+      );
+      const payload = await response.json().catch(() => null) as { error?: string; deleted?: boolean } | null;
+      if (!response.ok || payload?.deleted !== true) {
+        if (response.status === 403) throw new Error("Il tuo ruolo non consente di eliminare pratiche.");
+        throw new Error(payload?.error ?? "Eliminazione della pratica non riuscita.");
+      }
+      setPracticeCases((current) => current.filter((entry) => entry.id !== item.id));
+      if (activePracticeCaseId === item.id) startNewPracticeCase();
+      setPracticeCaseStatus("Pratica eliminata.");
+    } catch (caught) {
+      setPracticeCaseError(caught instanceof Error ? caught.message : "Eliminazione della pratica non riuscita.");
+    } finally {
+      setPracticeCaseDeleting("");
+    }
+  }
+
   async function deleteSelectedDocument() {
     if (!organizationId || !selectedDocumentId || deletingDocument) return;
     const selected = uploadedDocuments.find((item) => item.id === selectedDocumentId);
