@@ -36,6 +36,9 @@ if [[ "$database_project" != "${target_url}" ]]; then
   printf 'Database connection string does not match the declared destination project reference.\n' >&2
   exit 2
 fi
+
+# Do not overwrite any user-owned database or Auth identity data on the destination.
+psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f "$(dirname "$0")/restore-target-empty.sql"
 if [[ -f "${BACKUP_ARCHIVE}.sha256" ]]; then
   expected="$(awk 'NR==1 {print $1}' "${BACKUP_ARCHIVE}.sha256")"
   actual="$(sha256sum "$BACKUP_ARCHIVE" | awk '{print $1}')"

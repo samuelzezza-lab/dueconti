@@ -75,6 +75,19 @@ jobs:
             echo "Applying $migration"
             psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f "$migration"
           done
+
+      - name: Verify restore target guard accepts empty database and rejects existing data
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/backup/restore-target-empty.sql
+          psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -c "INSERT INTO medora.organizations(id, display_name) VALUES ('88888888-8888-4888-8888-888888888888', 'Restore guard test')"
+          if psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/backup/restore-target-empty.sql > restore-target-guard.log 2>&1; then
+            echo "Restore target guard accepted a database containing application data"
+            exit 1
+          fi
+          grep -F "Restore target contains rows in medora.organizations" restore-target-guard.log
+          psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -c "DELETE FROM medora.organizations WHERE id = '88888888-8888-4888-8888-888888888888'"
       - name: Test RLS, QR lifecycle, studio bootstrap, persistent agenda and practice cases
         env:
           PGPASSWORD: postgres

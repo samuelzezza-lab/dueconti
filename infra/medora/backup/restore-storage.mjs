@@ -49,7 +49,30 @@ const existingResponse = await request(new URL("/storage/v1/bucket", origin));
 if (!existingResponse.ok) throw new Error("Unable to inspect destination Storage buckets");
 const existingBuckets = await existingResponse.json();
 if (!Array.isArray(existingBuckets)) throw new Error("Invalid destination bucket listing");
+const manifestBucketNames = new Set(manifest.buckets.map((bucket) => bucket?.name).filter((name) => typeof name === "string"));
+if (manifestBucketNames.size !== manifest.buckets.length) {
+  throw new Error("Backup manifest contains duplicate or invalid bucket names");
+}
 const bucketMap = new Map(existingBuckets.map((bucket) => [bucket.name, bucket]));
+for (const existingBucket of existingBuckets) {
+  if (!manifestBucketNames.has(existingBucket.name)) {
+    throw new Error("Destination contains a Storage bucket not present in the backup manifest");
+  }
+  const listUrl = new URL("/storage/v1/object/list/" + encodeURIComponent(existingBucket.name), origin);
+  const listResponse = await request(listUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ prefix: "", limit: 1, offset: 0 }),
+  });
+  if (!listResponse.ok) {
+    await listResponse.body?.cancel();
+    throw new Error("Unable to verify that destination Storage buckets are empty");
+  }
+  const existingObjects = await listResponse.json();
+  if (!Array.isArray(existingObjects) || existingObjects.length > 0) {
+    throw new Error("Destination Storage bucket is not empty: " + existingBucket.name);
+  }
+}
 
 const expectedBucketNames = new Set(
   manifest.buckets.map((bucket) => bucket?.name).filter((name) => typeof name === "string"),
