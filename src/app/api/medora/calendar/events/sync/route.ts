@@ -90,7 +90,7 @@ async function upsertExternalEvent(provider: CalendarProvider, calendarId: strin
   }
   const created = await providerRequest(base, token, "POST", eventBody(appointment, true));
   if (!created.ok) throw new Error("Outlook non ha salvato un appuntamento.");
-  const data = await created.json() as { id?: string };
+  const data = await readCalendarProviderJson(created, 32 * 1024) as { id?: string };
   if (!data.id) throw new Error("Outlook non ha restituito l'identificativo dell'evento.");
   return data.id;
 }
