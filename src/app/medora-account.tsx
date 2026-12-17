@@ -177,16 +177,10 @@ export default function MedoraAccount({
       }
       const available = (data ?? []) as Studio[];
       setStudios(available);
-      if (available.length === 1) {
-        setSelectedStudioId(available[0].organization_id);
-        onStudioSelected(available[0].organization_id);
-      } else if (available.length > 1) {
-        setSelectedStudioId((current) =>
-          available.some((item) => item.organization_id === current)
-            ? current
-            : available[0].organization_id
-        );
-        onStudioSelected(available[0].organization_id);
+      if (available.length > 0) {
+        const selected = available.find((item) => item.organization_id === selectedStudioId) ?? available[0];
+        setSelectedStudioId(selected.organization_id);
+        onStudioSelected(selected.organization_id);
       } else {
         setSelectedStudioId("");
         onStudioSelected(null);
@@ -194,7 +188,7 @@ export default function MedoraAccount({
     }
     void loadStudios();
     return () => { active = false; };
-  }, [session?.access_token, onStudioSelected, pendingInviteToken]);
+  }, [session?.access_token, onStudioSelected, pendingInviteToken, selectedStudioId]);
 
   useEffect(() => {
     let active = true;
