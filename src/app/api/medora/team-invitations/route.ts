@@ -120,12 +120,9 @@ export async function POST(request: NextRequest) {
     const { data: userData, error: userError } = await userClient.auth.getUser(token);
     if (userError || !userData.user || !userData.user.email_confirmed_at) return fail("Accedi con un account email verificato.", 401);
 
-    const raw = await request.text();
-    if (raw.length > 4_096) return fail("Richiesta troppo grande.", 413);
-    let input: unknown;
-    try { input = JSON.parse(raw); } catch { return fail("Richiesta non valida.", 400); }
-    if (!input || typeof input !== "object" || Array.isArray(input)) return fail("Richiesta non valida.", 400);
-    const body = input as Record<string, unknown>;
+    const parsed = await readBoundedJson(request, 4_096);
+    if (!parsed.ok) return fail(parsed.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", parsed.tooLarge ? 413 : 400);
+    const body = parsed.value;
     const organizationId = typeof body.organizationId === "string" ? body.organizationId : "";
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const role = typeof body.role === "string" ? body.role : "";
