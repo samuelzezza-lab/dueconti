@@ -278,7 +278,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
 
   const contextPrefix = isDocuments
     ? documentTask === "patient_instruction_sheet" ? "Lingua scelta dal professionista: " + patientLanguage + ". Prepara una bozza in questa lingua." : ""
-    : practiceTask === "practice_reimbursement_check" ? "Fondo o assicurazione selezionata: " + fund + ". Verifica esclusivamente i requisiti di questa opzione e segnala quando serve la guida aggiornata."
+    : practiceTask === "practice_reimbursement_check" ? "Professione selezionata: " + (profession === "nurse" ? "infermiere" : profession === "physio" ? "fisioterapista" : "medico") + ". Fondo o assicurazione selezionata: " + fund + ". Verifica esclusivamente i requisiti di questa opzione e segnala quando serve la guida aggiornata."
       : practiceTask === "practice_fse_readiness" ? "Data della prestazione: " + (serviceDate || "non indicata") + ". Non applicare termini generali: verifica il testo ufficiale vigente, il tipo di documento, il soggetto responsabile e le regole regionali pertinenti."
         : practiceTask === "practice_studio_status" ? "Crediti ECM acquisiti: " + (ecmEarned || "non indicati") + "; fabbisogno individuale: " + (ecmRequired || "non indicato") + "; data scadenza polizza: " + (insuranceExpiry || "non indicata") + "; prossima scadenza: " + (nextDeadline || "non indicata") + "; percentuale calcolata: " + (ecmPercentage === null ? "non disponibile" : ecmPercentage + "%") + ". Indicatore orientativo, non certificazione assicurativa."
           : "";
@@ -340,10 +340,10 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
               <label className="agenda-field">Scadenza polizza<input type="date" value={insuranceExpiry} onChange={(event) => setInsuranceExpiry(event.target.value)} /></label>
               <label className="agenda-field">Prossima scadenza dello studio<input type="date" value={nextDeadline} onChange={(event) => setNextDeadline(event.target.value)} /></label>
               <div className="pro-checklist">
-                <div className="pro-check-item"><b>ECM: {ecmPercentage === null ? "Da completare" : ecmPercentage + "%"}</b><span>{ecmPercentage === null ? "Inserisci i crediti per calcolare l'indicatore." : ecmPercentage < 70 ? "Sotto il 70%: verifica la posizione individuale e le condizioni della polizza." : "Soglia indicativa del 70% raggiunta: verifica comunque triennio e polizza."}</span></div>
+                <div className="pro-check-item"><b>ECM: {ecmPercentage === null ? "Da completare" : ecmPercentage + "%"}</b><span>{ecmPercentage === null ? "Inserisci i crediti acquisiti e il fabbisogno individuale." : "Percentuale calcolata sui valori inseriti. Verifica obbligo, esoneri, triennio e soglia prevista dalla tua polizza."}</span></div>
                 <div className="pro-check-item"><b>Polizza</b><span className={insuranceDays === null ? "" : insuranceDays < 0 ? "risk-red" : insuranceDays <= 30 ? "risk-yellow" : "risk-green"}>{insuranceStatus}</span></div><div className="pro-check-item"><b>Prossima scadenza</b><span className={nextDeadlineDays === null ? "" : nextDeadlineDays < 0 ? "risk-red" : nextDeadlineDays <= 30 ? "risk-yellow" : "risk-green"}>{nextDeadlineDays === null ? "Inserisci una data per ricevere un promemoria." : nextDeadlineDays < 0 ? "Scadenza trascorsa da " + Math.abs(nextDeadlineDays) + " giorni." : "Scade tra " + nextDeadlineDays + " giorni."}</span></div>
               </div>
-              <p className="pro-checklist-footnote">Il 70% è un indicatore da verificare in relazione al triennio e alla posizione individuale: non certifica l'efficacia della polizza. Controlla Co.Ge.A.P.S., condizioni contrattuali e assicuratore.</p>
+              <p className="pro-checklist-footnote">La percentuale è un calcolo sui dati inseriti, non certifica l'assolvimento dell'obbligo ECM. Verifica Co.Ge.A.P.S., esoneri, triennio e condizioni contrattuali della polizza.</p>
             </div>}
             <div className="pro-checklist-summary"><b>{checkedCount} di {checklist.length} verifiche segnate</b><span>{Math.round((checkedCount / checklist.length) * 100)}%</span></div>
             <div className="pro-progress"><span style={{ width: (checkedCount / checklist.length) * 100 + "%" }} /></div>
