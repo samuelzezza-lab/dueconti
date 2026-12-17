@@ -57,6 +57,8 @@ jobs:
         run: node --check infra/medora/backup/export-storage.mjs
       - name: Check Supabase Storage restore syntax
         run: node --check infra/medora/backup/restore-storage.mjs
+      - name: Check Storage restore manifest preflight syntax
+        run: node --check infra/medora/backup/restore-manifest.mjs
       - name: Check encrypted backup shell script syntax
         run: bash -n infra/medora/backup/create-encrypted-backup.sh
       - name: Check encrypted restore shell script syntax
