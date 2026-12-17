@@ -126,7 +126,7 @@ BEGIN
   BEGIN
     PERFORM * FROM medora.accept_team_invitation(repeat('d', 64));
     RAISE EXCEPTION 'An invitation was accepted using a revoked Auth session';
-  EXCEPTION WHEN insufficient_privilege THEN
+  EXCEPTION WHEN SQLSTATE '28000' THEN
     NULL;
   END;
 END
