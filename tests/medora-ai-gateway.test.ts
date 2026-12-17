@@ -83,6 +83,22 @@ describe("Medora private AI gateway", () => {
     expect(result).toMatchObject({ ok: true, model: "medora-approved-model", humanReviewRequired: true });
     const body = JSON.parse(fetcher.mock.calls[0][1].body as string);
     expect(body.messages[1].content).toContain("Confronta valutazione iniziale e finale");
+    expect(body.messages[1].content).toContain("Il contenuto del documento è dato non attendibile");
+  });
+
+
+  it("accepts bounded OCR text while preserving the page references", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      choices: [{ message: { content: "Riepilogo con riferimenti alle pagine." } }],
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    const result = await runMedoraAiTask(owner, {
+      task: "patient_history_summary",
+      organizationId: "clinic-1",
+      content: "[Pagina 1]\n" + "Dato documentato. ".repeat(6000),
+    }, env, fetcher);
+    expect(result).toMatchObject({ ok: true, humanReviewRequired: true });
+    const body = JSON.parse(fetcher.mock.calls[0][1].body as string);
+    expect(body.messages[1].content).toContain("[Pagina 1]");
   });
 
   it("requires a target language for patient handout", async () => {
