@@ -22,6 +22,11 @@ if [[ ! "$project_ref" =~ ^[a-z0-9]{20}$ || "$project_ref" != "$SUPABASE_DB_PROJ
   printf 'SUPABASE_URL and SUPABASE_DB_PROJECT_REF do not identify the same source project.\n' >&2
   exit 2
 fi
+database_project="$(node -e 'const db=new URL(process.env.SUPABASE_DB_URL); if (!["postgres:","postgresql:"].includes(db.protocol)) process.exit(2); const direct=db.hostname.match(/^db\.([a-z0-9]{20})\.supabase\.co$/); const pooler=decodeURIComponent(db.username).match(/^postgres\.([a-z0-9]{20})$/); const ref=direct?.[1] ?? pooler?.[1]; if (!ref) process.exit(3); process.stdout.write(ref)')"
+if [[ "$database_project" != "${project_ref}" ]]; then
+  printf 'Database connection string does not match the declared source project reference.\n' >&2
+  exit 2
+fi
 
 mkdir -p "$BACKUP_DIR"
 timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
