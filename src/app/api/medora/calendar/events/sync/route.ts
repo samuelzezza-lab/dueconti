@@ -28,7 +28,7 @@ function externalEventKey(appointmentId: string) {
 }
 function eventBody(appointment: Appointment, forCreate = false) {
   return {
-    subject: "Appuntamento · " + appointment.appointment_type,
+    subject: "Appuntamento",
     start: { dateTime: new Date(appointment.starts_at).toISOString().replace("Z", ""), timeZone: "UTC" },
     end: { dateTime: new Date(appointment.ends_at).toISOString().replace("Z", ""), timeZone: "UTC" },
     sensitivity: "private",
@@ -53,7 +53,7 @@ async function upsertExternalEvent(provider: CalendarProvider, calendarId: strin
   if (provider === "google") {
     const base = "https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calendarId || "primary") + "/events";
     const googleBody = {
-      summary: "Appuntamento · " + appointment.appointment_type,
+      summary: "Appuntamento",
       start: { dateTime: new Date(appointment.starts_at).toISOString() },
       end: { dateTime: new Date(appointment.ends_at).toISOString() },
       visibility: "private",
