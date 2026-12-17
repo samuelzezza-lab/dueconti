@@ -1,0 +1,61 @@
+import { createHash } from "node:crypto";
+import { describe, expect, it, vi } from "vitest";
+import { extractMedoraDocument } from "../src/server/medora/document-ocr";
+
+const bytes = new TextEncoder().encode("%PDF-1.7 safe sample");
+const sha256 = createHash("sha256").update(bytes).digest("hex");
+const env = {
+  MEDORA_AV_SCANNER_URL: "https://scanner.example.test/scan",
+  MEDORA_AV_SCANNER_TOKEN: "x".repeat(40),
+  MEDORA_AV_SCANNER_ALLOWED_HOSTS: "scanner.example.test",
+};
+const extraction = {
+  status: "extracted",
+  engine: "tesseract",
+  method: "ocr_pdf_ita_eng",
+  pages: [{ page: 1, text: "Referto sintetico di prova." }, { page: 2, text: "Seconda pagina." }],
+  pageCount: 2,
+  sha256,
+};
+
+describe("Sanità360 private OCR gateway", () => {
+  it("fails closed when the private scanner is not configured", async () => {
+    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, {}))
+      .resolves.toEqual({ ok: false, reason: "not_configured" });
+  });
+
+  it("posts document bytes only to the allowlisted private scanner", async () => {
+    const fetcher = vi.fn(async () => new Response(JSON.stringify(extraction), { status: 200 }));
+    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, fetcher as typeof fetch))
+      .resolves.toMatchObject({
+        ok: true,
+        pageCount: 2,
+        method: "ocr_pdf_ita_eng",
+        text: "[Pagina 1]\nReferto sintetico di prova.\n\n[Pagina 2]\nSeconda pagina.",
+      });
+    expect(fetcher).toHaveBeenCalledOnce();
+    expect(String(fetcher.mock.calls[0][0])).toBe("https://scanner.example.test/extract");
+    expect((fetcher.mock.calls[0][1]?.headers as Record<string, string>)["X-Content-SHA256"]).toBe(sha256);
+  });
+
+  it("rejects mismatched hashes, malformed pages and oversized responses", async () => {
+    const mismatch = vi.fn(async () => new Response(JSON.stringify({ ...extraction, sha256: "0".repeat(64) }), { status: 200 }));
+    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, mismatch as typeof fetch))
+      .resolves.toEqual({ ok: false, reason: "invalid_response" });
+    const malformed = vi.fn(async () => new Response(JSON.stringify({ ...extraction, pageCount: 40 }), { status: 200 }));
+    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, malformed as typeof fetch))
+      .resolves.toEqual({ ok: false, reason: "invalid_response" });
+    const oversized = vi.fn(async () => new Response("x".repeat(400_001), { status: 200 }));
+    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, oversized as typeof fetch))
+      .resolves.toEqual({ ok: false, reason: "invalid_response" });
+  });
+
+  it("does not accept public, redirected or failed extraction services", async () => {
+    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, {
+      ...env, MEDORA_AV_SCANNER_URL: "https://untrusted.example/extract",
+    })).resolves.toEqual({ ok: false, reason: "not_configured" });
+    const failed = vi.fn(async () => new Response(null, { status: 503 }));
+    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, failed as typeof fetch))
+      .resolves.toEqual({ ok: false, reason: "unavailable" });
+  });
+});
