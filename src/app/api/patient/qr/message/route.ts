@@ -9,8 +9,20 @@ export const dynamic = "force-dynamic";
 
 const noStore = { "Cache-Control": "no-store, max-age=0", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" };
 
-function fail(message: string, status: number, extraHeaders: Record<string, string> = {}) {
-  return NextResponse.json({ error: message }, { status, headers: { ...noStore, ...extraHeaders } });
+function fail(message: string, status: number, extraHeaders: Record<string, string> = {}, clearPatientSession = false) {
+  const response = NextResponse.json({ error: message }, { status, headers: { ...noStore, ...extraHeaders } });
+  if (clearPatientSession) {
+    response.cookies.set({
+      name: process.env.NODE_ENV === "production" ? "__Host-sanita360_patient" : "sanita360_patient",
+      value: "",
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/",
+      maxAge: 0,
+    });
+  }
+  return response;
 }
 
 export async function GET(request: NextRequest) {
@@ -18,6 +30,9 @@ export async function GET(request: NextRequest) {
     process.env.NODE_ENV === "production" ? "__Host-sanita360_patient" : "sanita360_patient"
   )?.value;
   if (!sessionToken) return fail("Sessione paziente non valida o scaduta.", 401);
+  if (!/^[A-Za-z0-9_-]{43}$/.test(sessionToken)) {
+    return fail("Sessione paziente non valida o scaduta.", 401, {}, true);
+  }
 
   const url = process.env.MEDORA_SUPABASE_URL;
   const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
@@ -34,8 +49,9 @@ export async function GET(request: NextRequest) {
     const { data, error } = await admin.rpc("read_patient_qr_message", {
       p_patient_session_token_sha256: hashQrToken(sessionToken),
     });
-    if (error || !Array.isArray(data) || data.length !== 1) {
-      return fail("La condivisione è scaduta o è stata revocata dallo studio.", 410);
+    if (error) return fail("Verifica della sessione temporaneamente non disponibile. Riprova.", 503);
+    if (!Array.isArray(data) || data.length !== 1) {
+      return fail("La condivisione è scaduta o è stata revocata dallo studio.", 410, {}, true);
     }
 
     const record = data[0];
