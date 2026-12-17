@@ -67,7 +67,7 @@ Controlli minimi:
 - rate limiting, monitoraggio abuso, protezione da replay e test concorrenza;
 - audit di creazione, claim, lettura e revoca.
 
-**Stato software:** token hash, QR monouso, sessione a tempo, versione approvata vincolata al QR, verifica checksum, revoca server-side, pagina paziente e gestione professionista presenti nel progetto. Il token è trasportato nel frammento URL `#`, che non viene inviato nelle richieste HTTP standard. L'upload è stato collegato a un gate ClamAV separato: il QR può selezionare soltanto documenti marcati `clean`, dopo esito positivo e audit. Il container antivirus non è ancora distribuito/configurato; upload disattivato finché non viene completato il deployment. L'antivirus non sostituisce parser/OCR isolati, test end-to-end, rate limit/abuse controls, verifica dei log client-side e test mobile/accessibilità.
+**Stato software:** token hash, QR monouso, sessione a tempo, versione approvata vincolata al QR, verifica checksum, revoca server-side, pagina paziente e gestione professionista presenti nel progetto. Il token è trasportato nel frammento URL `#`, che non viene inviato nelle richieste HTTP standard. L'upload è collegato a un gate ClamAV separato: il QR può selezionare soltanto documenti marcati `clean`, dopo esito positivo e audit. Il container antivirus non è ancora distribuito/configurato; upload disattivato finché non viene completato il deployment. **Rate limiting implementato:** consultazione informativa 30 richieste/10 minuti per IP client; claim QR 10/10 minuti per IP; lettura messaggio 60/10 minuti per sessione paziente; emissione QR 10/ora per professionista. Le chiavi rate-limit sono HMAC con segreto server-side, non memorizzano IP/session token/account in chiaro; le righe vengono eliminate dal job giornaliero quando superano 48 ore (retention effettiva massima circa 72 ore). Gli identificativi HMAC restano dati pseudonimizzati, non anonimi, da includere nel registro del Titolare. L'antivirus non sostituisce parser/OCR isolati, test end-to-end, verifica dei log client-side e test mobile/accessibilità.
 
 ## 6. Contratti, governance e valutazioni dell'ente
 
@@ -97,6 +97,6 @@ La pagina deve:
 
 ## Blocco di rilascio
 
-**Non attivare il QR con dati reali** finché non sono completati almeno: informativa specifica dell'ente e sua versione registrata; base giuridica/consensi per finalità; livello di verifica destinatario approvato; OTP o alternativa equivalente quando richiesta; rate limiting e test end-to-end; retention e audit approvati; accessibilità testata; DPA/DPIA e autorizzazione del titolare.
+**Non attivare il QR con dati reali** finché non sono completati almeno: informativa specifica dell'ente e sua versione registrata; base giuridica/consensi per finalità; livello di verifica destinatario approvato; OTP o alternativa equivalente quando richiesta; rate limiting implementato e testato in CI/DB; retention dei log pseudonimi e audit approvati; accessibilità testata; DPA/DPIA e autorizzazione del titolare.
 
 La presa visione dell'informativa e la dichiarazione di destinatario non equivalgono a consenso privacy né provano da sole l'identità della persona.
