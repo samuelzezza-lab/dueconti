@@ -128,6 +128,7 @@ await writeFile(
   resolve(outputRoot, "storage-manifest.json"),
   JSON.stringify({
     exportedAt: new Date().toISOString(),
+    projectRef: origin.hostname.split(".")[0],
     objectCount: manifest.length,
     totalBytes,
     buckets: buckets.map((bucket) => ({
