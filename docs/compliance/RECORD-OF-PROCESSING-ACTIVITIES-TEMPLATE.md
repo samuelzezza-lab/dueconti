@@ -1,9 +1,9 @@
-# Medora — registro dei trattamenti (modello di lavoro)
+# Sanità360 — registro dei trattamenti (modello di lavoro)
 
 **Stato: modello vuoto. Non compilare con supposizioni.**  
-Ogni titolare mantiene il proprio registro ex art. 30 GDPR quando dovuto. Questo file aiuta Medora a documentare i trattamenti svolti come titolare autonomo e quelli effettuati per conto dei clienti. I registri devono essere separati per ruolo e finalità.
+Ogni titolare mantiene il proprio registro ex art. 30 GDPR quando dovuto. Questo file aiuta Sanità360 a documentare i trattamenti svolti come titolare autonomo e quelli effettuati per conto dei clienti. I registri devono essere separati per ruolo e finalità.
 
-## A. Registro Medora come titolare autonomo
+## A. Registro Sanità360 come titolare autonomo
 | Campo | Da completare |
 |---|---|
 | Ragione sociale e contatti | [dato societario reale] |
@@ -17,7 +17,7 @@ Ogni titolare mantiene il proprio registro ex art. 30 GDPR quando dovuto. Questo
 | Retention | [periodo e motivazione per categoria] |
 | Misure | [controlli implementati e prove] |
 
-## B. Registro Medora come responsabile
+## B. Registro Sanità360 come responsabile
 Per ogni cliente/studio, mantenere una scheda con:
 - identificativo cliente e contatto titolare;
 - oggetto, durata, natura e finalità del trattamento;
@@ -37,7 +37,7 @@ Per ogni cliente/studio, mantenere una scheda con:
 - Ambiente: Studio / Public
 - Versione prodotto:
 - Finalità specifica:
-- Ruolo Medora:
+- Ruolo Sanità360:
 - Titolare:
 - Base art. 6 (decisione del titolare):
 - Condizione art. 9 (decisione del titolare):
@@ -57,4 +57,4 @@ Per ogni cliente/studio, mantenere una scheda con:
 - Ultima revisione:
 
 ## D. Regola di accuratezza
-Non inserire nel registro basi giuridiche, tempi di conservazione, destinatari, regioni, certificazioni o misure che non siano stati verificati. La base giuridica per i dati sanitari del paziente è determinata dal titolare per la specifica finalità; Medora non deve sostituirsi allo studio in tale valutazione.
+Non inserire nel registro basi giuridiche, tempi di conservazione, destinatari, regioni, certificazioni o misure che non siano stati verificati. La base giuridica per i dati sanitari del paziente è determinata dal titolare per la specifica finalità; Sanità360 non deve sostituirsi allo studio in tale valutazione.
