@@ -24,7 +24,7 @@ BEGIN
   IF p_organization_id IS NULL
      OR p_professional_subject IS NULL OR length(p_professional_subject) NOT BETWEEN 1 AND 256
      OR p_connected_by IS NULL OR length(p_connected_by) NOT BETWEEN 1 AND 256
-     OR p_provider NOT IN ('google','microsoft')
+     OR p_provider IS NULL OR p_provider NOT IN ('google','microsoft')
      OR p_external_calendar_id IS NULL OR length(p_external_calendar_id) NOT BETWEEN 1 AND 1024
      OR (p_external_account_label IS NOT NULL AND length(p_external_account_label) > 320)
      OR p_credential_ciphertext IS NULL
