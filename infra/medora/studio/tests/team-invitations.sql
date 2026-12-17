@@ -14,6 +14,12 @@ INSERT INTO auth.users(id, email, email_confirmed_at) VALUES
   ('99999999-9999-4999-8999-999999999999', 'scaduto@example.invalid', now()),
   ('88888888-8888-4888-8888-888888888888', 'invito-revocato@example.invalid', now());
 
+INSERT INTO auth.sessions(id, user_id, not_after) VALUES
+  ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeee01', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', NULL),
+  ('ffffffff-ffff-4fff-8fff-fffffffffff1', 'ffffffff-ffff-4fff-8fff-ffffffffffff', NULL),
+  ('99999999-9999-4999-8999-999999999991', '99999999-9999-4999-8999-999999999999', NULL),
+  ('88888888-8888-4888-8888-888888888881', '88888888-8888-4888-8888-888888888888', NULL);
+
 INSERT INTO medora.memberships(organization_id, user_subject, role, status)
 VALUES ('33333333-3333-4333-8333-333333333333', 'admin-revocato', 'admin', 'active');
 
@@ -33,6 +39,7 @@ WHERE organization_id = '33333333-3333-4333-8333-333333333333'
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'ffffffff-ffff-4fff-8fff-ffffffffffff', true);
+SELECT set_config('request.jwt.claims', '{"session_id":"ffffffff-ffff-4fff-8fff-fffffffffff1"}', true);
 
 DO $invitation_email_binding$
 BEGIN
@@ -46,6 +53,7 @@ END
 $invitation_email_binding$;
 
 SELECT set_config('request.jwt.claim.sub', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', true);
+SELECT set_config('request.jwt.claims', '{"session_id":"eeeeeeee-eeee-4eee-8eee-eeeeeeeeee01"}', true);
 
 DO $invitation_acceptance$
 DECLARE
@@ -79,6 +87,7 @@ END
 $invitation_acceptance$;
 
 SELECT set_config('request.jwt.claim.sub', '99999999-9999-4999-8999-999999999999', true);
+SELECT set_config('request.jwt.claims', '{"session_id":"99999999-9999-4999-8999-999999999991"}', true);
 
 DO $invitation_expiry$
 BEGIN
@@ -92,6 +101,7 @@ END
 $invitation_expiry$;
 
 SELECT set_config('request.jwt.claim.sub', '88888888-8888-4888-8888-888888888888', true);
+SELECT set_config('request.jwt.claims', '{"session_id":"88888888-8888-4888-8888-888888888881"}', true);
 
 DO $invitation_creator_revoked$
 BEGIN
