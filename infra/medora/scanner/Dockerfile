@@ -1,7 +1,7 @@
 FROM node:22-bookworm-slim
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends clamav clamav-daemon clamav-freshclam passwd supervisor util-linux poppler-utils tesseract-ocr tesseract-ocr-ita tesseract-ocr-eng \
+ && apt-get install -y --no-install-recommends clamav clamav-daemon clamav-freshclam passwd supervisor util-linux poppler-utils libheif-examples tesseract-ocr tesseract-ocr-ita tesseract-ocr-eng \
  && useradd --system --gid clamav --home-dir /nonexistent --shell /usr/sbin/nologin scanner \
  && rm -rf /var/lib/apt/lists/*
 
