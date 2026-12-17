@@ -1,5 +1,22 @@
+import { readdirSync } from "node:fs";
+import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { isPublicApiPath, isPublicRequestPath } from "./public-paths";
+
+function discoverApiRoutes(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const fullPath = join(directory, entry.name);
+    if (entry.isDirectory()) return discoverApiRoutes(fullPath);
+    if (entry.isFile() && entry.name === "route.ts") {
+      const route = relative(join(process.cwd(), "src/app"), fullPath)
+        .split(sep).join("/")
+        .replace(/\/route\.ts$/, "")
+        .replace(/\[(?:\.\.\.)?[^/]+\]/g, "route-param");
+      return ["/" + route];
+    }
+    return [];
+  });
+}
 
 describe("Sanità360 middleware route allowlist", () => {
   it("allows reviewed authenticated API handlers to reach their own authorization checks", () => {
@@ -24,6 +41,16 @@ describe("Sanità360 middleware route allowlist", () => {
     for (const path of paths) {
       expect(isPublicApiPath(path), path).toBe(true);
       expect(isPublicRequestPath(path), path).toBe(true);
+    }
+  });
+
+  it("keeps every discovered API route explicitly classified", () => {
+    const routes = discoverApiRoutes(join(process.cwd(), "src/app/api"));
+    expect(routes.length).toBeGreaterThan(0);
+
+    for (const route of routes) {
+      const isLegacyRoute = route === "/api/assist" || route === "/api/offers";
+      expect(isPublicApiPath(route), route).toBe(!isLegacyRoute);
     }
   });
 
