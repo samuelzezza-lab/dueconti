@@ -1,9 +1,32 @@
 services:
+  model-download:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    entrypoint: ["python", "-c"]
+    command:
+      - "import os; from faster_whisper import WhisperModel; WhisperModel(os.environ['MEDORA_WHISPER_MODEL'], device='cpu', compute_type='int8', download_root='/models/cache', revision=os.environ['MEDORA_WHISPER_REVISION'])"
+    restart: "no"
+    environment:
+      MEDORA_WHISPER_MODEL: ${MEDORA_WHISPER_MODEL:-Systran/faster-whisper-small}
+      MEDORA_WHISPER_REVISION: ${MEDORA_WHISPER_REVISION:-536b0662742c02347bc0e980a01041f333bce120}
+      HF_HOME: /models/cache
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      DO_NOT_TRACK: "1"
+    volumes:
+      - sanita360-voice-models:/models/cache
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+
   medora-voice:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: sanita360-voice
+    depends_on:
+      model-download:
+        condition: service_completed_successfully
     restart: unless-stopped
     environment:
       PORT: "8090"
@@ -11,6 +34,7 @@ services:
       MEDORA_WHISPER_MODEL: ${MEDORA_WHISPER_MODEL:-Systran/faster-whisper-small}
       MEDORA_WHISPER_REVISION: ${MEDORA_WHISPER_REVISION:-536b0662742c02347bc0e980a01041f333bce120}
       HF_HOME: /models/cache
+      HF_HUB_OFFLINE: "1"
       HF_HUB_DISABLE_TELEMETRY: "1"
       DO_NOT_TRACK: "1"
     volumes:
@@ -24,5 +48,12 @@ services:
     read_only: true
     tmpfs:
       - /tmp:size=512m,mode=1777
+    networks:
+      - voice-private
+
 volumes:
   sanita360-voice-models:
+
+networks:
+  voice-private:
+    internal: true
