@@ -6,7 +6,7 @@ export const practiceTaskIds = [
   "practice_studio_status",
 ] as const;
 
-export const practiceProfessionIds = ["doctor", "physiotherapist", "nurse"] as const;
+export const practiceProfessionIds = ["doctor", "physio", "nurse"] as const;
 export const practiceCaseStatuses = ["in_progress", "completed"] as const;
 
 export type PracticeCaseInput = {
