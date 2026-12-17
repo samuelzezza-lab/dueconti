@@ -42,6 +42,7 @@ export default function MedoraAiPanel({
   const [isRecording, setIsRecording] = useState(false);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [transcribing, setTranscribing] = useState(false);
+  const [voiceAvailable, setVoiceAvailable] = useState(false);
   const [transcriptionNote, setTranscriptionNote] = useState("");
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -73,6 +74,18 @@ export default function MedoraAiPanel({
       streamRef.current?.getTracks().forEach((track) => track.stop());
     };
   }, []);
+
+  useEffect(() => {
+    if (!voiceInput) return;
+    let active = true;
+    fetch("/api/medora/voice/transcribe", { cache: "no-store" })
+      .then(async (response) => {
+        const payload = await response.json().catch(() => null) as { available?: boolean } | null;
+        if (active && response.ok) setVoiceAvailable(payload?.available === true);
+      })
+      .catch(() => { if (active) setVoiceAvailable(false); });
+    return () => { active = false; };
+  }, [voiceInput]);
 
   async function startRecording() {
     setError("");
@@ -225,7 +238,7 @@ export default function MedoraAiPanel({
         <p>Il testo viene inviato solo al modello privato configurato dallo studio. Fino alla verifica dei contratti, delle misure privacy e della configurazione del servizio, usa esclusivamente contenuti fittizi e senza dati personali o sanitari reali.</p>
       </div>
       <label className="medora-ai-input-label" htmlFor="medora-ai-source">{voiceInput ? "Trascrizione del vocale o testo della relazione" : "Testo da elaborare"}</label>
-      {voiceInput && <div className="medora-ai-actions">
+      {voiceInput && (voiceAvailable ? <div className="medora-ai-actions">
         <p className="medora-ai-hint">Registra fino a 5 minuti. L'audio (massimo 25 MB) viene inviato solo al trascrittore privato configurato dallo studio e cancellato al termine; la trascrizione resta modificabile prima dell'uso.</p>
         <button type="button" className="account-live-primary" onClick={isRecording ? stopRecording : startRecording} disabled={transcribing || loadingSession || !organizationId}>
           {isRecording ? "Interrompi registrazione" : "Registra voce"}
@@ -233,7 +246,7 @@ export default function MedoraAiPanel({
         {audioBlob && <button type="button" className="back-link" onClick={transcribeAudio} disabled={transcribing || !organizationId}>
           {transcribing ? "Trascrizione privata in corso…" : "Trascrivi registrazione"}
         </button>}
-      </div>}
+      </div> : <p className="medora-ai-hint" role="status">Il trascrittore privato non è ancora collegato a questo ambiente. Puoi incollare una trascrizione qui sotto; la registrazione si attiverà quando il servizio sarà distribuito e verificato.</p>)}
       {transcriptionNote && <p className="medora-ai-hint" role="status">{transcriptionNote}</p>}
       <textarea
         id="medora-ai-source"
