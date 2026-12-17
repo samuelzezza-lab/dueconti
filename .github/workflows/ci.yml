@@ -61,6 +61,19 @@ jobs:
         run: bash -n infra/medora/backup/create-encrypted-backup.sh
       - name: Check encrypted restore shell script syntax
         run: bash -n infra/medora/backup/restore-encrypted-backup.sh
+      - name: Verify backup scripts fail closed when required configuration is missing
+        run: |
+          set -euo pipefail
+          if output="$(env -i PATH="$PATH" bash infra/medora/backup/create-encrypted-backup.sh 2>&1)"; then
+            echo "Backup script unexpectedly accepted an empty environment."
+            exit 1
+          fi
+          echo "$output" | grep -F "Missing required environment variable: SUPABASE_DB_URL"
+          if output="$(env -i PATH="$PATH" bash infra/medora/backup/restore-encrypted-backup.sh 2>&1)"; then
+            echo "Restore script unexpectedly accepted an empty environment."
+            exit 1
+          fi
+          echo "$output" | grep -F "Missing required environment variable: BACKUP_ARCHIVE"
       - name: Install pinned Gitleaks release and verify checksum
         run: |
           curl --fail --silent --show-error --location \
