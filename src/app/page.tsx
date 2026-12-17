@@ -16,6 +16,14 @@ const tools = [
   { id: "practices" as const, title: "Controllo pratiche", description: "5 controlli per rimborsi, cartelle, prescrizioni, FSE e scadenze.", icon: "✓", color: "blue" },
   { id: "translate" as const, title: "Traduttore sanitario", description: "Prepara un testo nella lingua del paziente.", icon: "文", color: "blue" },
 ];
+const translationLanguageCodes: Record<string, string> = {
+  Italiano: "it", Inglese: "en", Francese: "fr", Spagnolo: "es", Tedesco: "de",
+  Portoghese: "pt", Rumeno: "ro", Albanese: "sq", Arabo: "ar", "Cinese (semplificato)": "zh",
+  Russo: "ru", Ucraino: "uk", Polacco: "pl", Bengalese: "bn", Hindi: "hi", Urdu: "ur",
+  Punjabi: "pa", Turco: "tr", Olandese: "nl", Greco: "el", Serbo: "sr", Croato: "hr",
+  Bulgaro: "bg", Ungherese: "hu", Ceco: "cs", Slovacco: "sk", Svedese: "sv",
+  Giapponese: "ja", Filippino: "tl", Persiano: "fa",
+};
 
 export default function HomePage() {
   const [section, setSection] = useState<Section>("home");
@@ -216,7 +224,7 @@ export default function HomePage() {
               {translateUploadStatus && <p className="medora-ai-hint" role="status">{translateUploadStatus}</p>}
             </div>
             <div className="translate-controls"><label>2. Scegli la lingua<select value={language} onChange={(event) => setLanguage(event.target.value)}>{["Italiano","Inglese","Francese","Spagnolo","Tedesco","Portoghese","Rumeno","Albanese","Arabo","Cinese (semplificato)","Russo","Ucraino","Polacco","Bengalese","Hindi","Urdu","Punjabi","Turco","Olandese","Greco","Serbo","Croato","Bulgaro","Ungherese","Ceco","Slovacco","Svedese","Giapponese","Filippino","Persiano"].map((item) => <option key={item}>{item}</option>)}</select></label><label className="simple-language"><input type="checkbox" checked={simple} onChange={(event) => setSimple(event.target.checked)} /> Usa parole più semplici</label></div>
-            <MedoraAiPanel organizationId={activeOrganizationId} task="patient_communication_translation" targetLanguage={language} selectedDocumentId={translateDocumentId ?? undefined} contextPrefix={simple ? "Traduci in " + language + " usando parole semplici, frasi brevi e un linguaggio accessibile. Non modificare dosaggi, date o indicazioni; segnala ogni passaggio ambiguo." : undefined} title="Traduci il testo nella lingua scelta" />
+            <MedoraAiPanel organizationId={activeOrganizationId} task="patient_communication_translation" targetLanguage={language} targetLanguageCode={translationLanguageCodes[language]} selectedDocumentId={translateDocumentId ?? undefined} contextPrefix={simple ? "Traduci in " + language + " usando parole semplici, frasi brevi e un linguaggio accessibile. Non modificare dosaggi, date o indicazioni; segnala ogni passaggio ambiguo." : undefined} title="Traduci il testo nella lingua scelta" />
             <div className="coming-note"><b>3. Rivedi prima di condividere</b><p>La traduzione generata dal modello privato deve essere sempre controllata e approvata dal medico. Il testo tradotto non viene inviato automaticamente al paziente.</p></div>
             <section className="qr-delivery-explainer" aria-labelledby="qr-delivery-title">
               <div className="qr-delivery-heading">
