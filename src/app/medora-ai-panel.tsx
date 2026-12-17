@@ -4,22 +4,31 @@ import { useEffect, useState } from "react";
 import { medoraSupabase } from "@/lib/medora-client";
 
 export type MedoraAiTask =
-  | "administrative_document_extraction"
-  | "administrative_document_summary"
-  | "administrative_document_comparison"
-  | "administrative_document_draft"
-  | "practice_completeness_check"
+  | "voice_report_from_transcript"
+  | "patient_history_summary"
+  | "physio_cycle_report"
+  | "colleague_letter_draft"
+  | "patient_instruction_sheet"
+  | "practice_reimbursement_check"
+  | "practice_record_audit"
+  | "practice_prescription_check"
+  | "practice_fse_readiness"
+  | "practice_studio_status"
   | "patient_communication_translation";
 
 export default function MedoraAiPanel({
   organizationId,
   task,
   targetLanguage,
+  contextPrefix,
+  voiceInput = false,
   title = "Elabora il testo con l'assistente",
 }: {
   organizationId: string | null;
   task: MedoraAiTask;
   targetLanguage?: string;
+  contextPrefix?: string;
+  voiceInput?: boolean;
   title?: string;
 }) {
   const [text, setText] = useState("");
@@ -28,6 +37,7 @@ export default function MedoraAiPanel({
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
   const [error, setError] = useState("");
+  const [listening, setListening] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -62,7 +72,7 @@ export default function MedoraAiPanel({
       setError("Per usare questo strumento devi accedere al tuo account.");
       return;
     }
-    const content = text.trim();
+    const content = [contextPrefix?.trim(), text.trim()].filter(Boolean).join("\n\n");
     if (!content) {
       setError("Inserisci il testo da elaborare.");
       return;
@@ -83,7 +93,7 @@ export default function MedoraAiPanel({
           task,
           organizationId,
           content,
-          ...(task === "patient_communication_translation" ? { targetLanguage } : {}),
+          ...(["patient_communication_translation", "patient_instruction_sheet"].includes(task) && targetLanguage ? { targetLanguage } : {}),
         }),
         cache: "no-store",
       });
@@ -117,7 +127,26 @@ export default function MedoraAiPanel({
         <b>Ambiente da configurare e verificare</b>
         <p>Il testo viene inviato solo al modello privato configurato dallo studio. Fino alla verifica dei contratti, delle misure privacy e della configurazione del servizio, usa esclusivamente contenuti fittizi e senza dati personali o sanitari reali.</p>
       </div>
-      <label className="medora-ai-input-label" htmlFor="medora-ai-source">Testo da elaborare</label>
+      <label className="medora-ai-input-label" htmlFor="medora-ai-source">{voiceInput ? "Detta o incolla la relazione" : "Testo da elaborare"}</label>
+      {voiceInput && <button type="button" className="agenda-edit-button" onClick={() => {
+        type Recognition = { lang: string; continuous: boolean; interimResults: boolean; onresult: ((event: { resultIndex: number; results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onerror: (() => void) | null; onend: (() => void) | null; start: () => void };
+        type SpeechWindow = Window & { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
+        const speechWindow = window as SpeechWindow;
+        const Speech = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
+        if (!Speech) { setError("La dettatura non è supportata da questo browser. Usa la dettatura della tastiera o incolla la trascrizione."); return; }
+        if (listening) { setListening(false); return; }
+        const recognition = new Speech();
+        recognition.lang = "it-IT";
+        recognition.continuous = true;
+        recognition.interimResults = false;
+        recognition.onresult = (event) => {
+          const spoken = Array.from(event.results).slice(event.resultIndex).map((result) => result[0]?.transcript ?? "").join(" ").trim();
+          if (spoken) setText((current) => [current.trim(), spoken].filter(Boolean).join(" "));
+        };
+        recognition.onerror = () => { setListening(false); setError("Dettatura interrotta. Verifica i permessi del microfono."); };
+        recognition.onend = () => setListening(false);
+        try { recognition.start(); setListening(true); } catch { setError("Non è stato possibile avviare il microfono."); }
+      }} disabled={busy}>{listening ? "Dettatura avviata…" : "🎙️ Detta"}</button>
       <textarea
         id="medora-ai-source"
         className="medora-ai-textarea"
@@ -125,7 +154,7 @@ export default function MedoraAiPanel({
         onChange={(event) => setText(event.target.value)}
         maxLength={30_000}
         rows={7}
-        placeholder="Incolla qui il testo di prova…"
+        placeholder={voiceInput ? "Parla o incolla la trascrizione. Verifica nomi, date e termini prima di elaborare…" : "Incolla qui il testo da controllare o rielaborare…"}
         disabled={busy}
       />
       <div className="medora-ai-actions">
