@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
+import { readBoundedJson } from "@/server/medora/bounded-json";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -67,14 +68,12 @@ export async function GET(request: NextRequest) {
 export async function DELETE(request: NextRequest) {
   const auth = await authorize(request);
   if ("error" in auth) return NextResponse.json({ error: auth.error }, { status: auth.status, headers: noStore });
-  let input: Record<string, unknown>;
-  try {
-    const raw = await request.text();
-    if (raw.length > 2048) return NextResponse.json({ error: "Richiesta troppo grande." }, { status: 413, headers: noStore });
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return NextResponse.json({ error: "Richiesta non valida." }, { status: 400, headers: noStore });
-    input = parsed as Record<string, unknown>;
-  } catch { return NextResponse.json({ error: "Richiesta non valida." }, { status: 400, headers: noStore }); }
+  const parsed = await readBoundedJson(request, 2_048);
+  if (!parsed.ok) return NextResponse.json(
+    { error: parsed.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida." },
+    { status: parsed.tooLarge ? 413 : 400, headers: noStore },
+  );
+  const input = parsed.value;
   if (typeof input.organizationId !== "string" || typeof input.connectionId !== "string" ||
       !/^[0-9a-f-]{36}$/i.test(input.organizationId) || !/^[0-9a-f-]{36}$/i.test(input.connectionId)) {
     return NextResponse.json({ error: "Seleziona un collegamento valido." }, { status: 400, headers: noStore });
