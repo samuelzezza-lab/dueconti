@@ -8,6 +8,15 @@ export type PatientNotice = {
   updatedAt?: string;
 };
 
+function isValidIsoUtcTimestamp(value: unknown): value is string {
+  if (typeof value !== "string" ||
+      !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/.test(value) ||
+      !Number.isFinite(Date.parse(value))) return false;
+  const normalized = value.replace(/\\.(\\d{1,3})Z$/, (_, fraction: string) => `.${fraction.padEnd(3, "0")}Z`);
+  const canonical = new Date(value).toISOString();
+  return canonical === normalized || (canonical.endsWith(".000Z") && canonical.slice(0, -5) + "Z" === value);
+}
+
 export function normalizePatientNotice(input: {
   version: unknown;
   controllerName: unknown;
@@ -15,16 +24,7 @@ export function normalizePatientNotice(input: {
   text: unknown;
   updatedAt?: unknown;
 }): PatientNotice | null {
-  const updatedAtValid = input.updatedAt === undefined || (
-    typeof input.updatedAt === "string" &&
-    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(input.updatedAt) &&
-    Number.isFinite(Date.parse(input.updatedAt)) &&
-    (() => {
-      const normalized = input.updatedAt!.replace(/\.(\d{1,3})Z$/, (_, fraction: string) => `.${fraction.padEnd(3, "0")}Z`);
-      const canonical = new Date(input.updatedAt!).toISOString();
-      return canonical === normalized || (canonical.endsWith(".000Z") && canonical.slice(0, -5) + "Z" === input.updatedAt);
-    })()
-  );
+  const updatedAtValid = input.updatedAt === undefined || isValidIsoUtcTimestamp(input.updatedAt);
 
   if (
     !updatedAtValid ||
