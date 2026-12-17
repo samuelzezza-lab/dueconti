@@ -19,7 +19,7 @@ Aggiornato: 17 dicembre 2026.
 | ASL/ospedali | Documentazione di readiness e controlli tecnici in repository | Nessuna qualifica ACN, certificazione, gara, approvazione ASL o autorizzazione all'uso clinico dichiarata |
 | Pubblicazione | Build Next.js/OpenNext verificata nella CI sui commit che hanno superato i job | La pubblicazione Cloudflare del commit corrente va confermata con build Ready e smoke test live; non basta il push GitHub |
 
-## Funzioni database aggiunte
+- `medora.create_team_invitation(...)`: crea l'invito, applica i limiti e scrive l'evento audit nella stessa transazione; eseguibile solo da `service_role` lato server.\n\n## Funzioni database aggiunte
 
 - medora.current_user_subject(): helper SQL STABLE per leggere il soggetto autenticato dal contesto applicativo; le policy INSERT lo richiamano tramite SELECT per evitare rivalutazioni per riga.\n- medora.list_my_studios(): restituisce soltanto gli studi con membership attiva dell'utente autenticato.
 - medora.bootstrap_my_studio(text): crea in modo atomico il primo studio e assegna il ruolo owner; non crea un secondo studio se l'account ha già inviti o membership.
@@ -41,7 +41,7 @@ Aggiornato: 17 dicembre 2026.
 ## Bloccanti prima di dati sanitari reali
 
 1. Verificare sul dominio definitivo registrazione, conferma email, login, recupero password e redirect URL Supabase Auth.
-2. Completare inviti, ruoli e gestione collaboratori con test di isolamento multi-studio.
+2. Completare smoke test live inviti, ruoli e gestione collaboratori con due account reali e test di isolamento multi-studio; la creazione e la revoca atomiche sono già testate in SQL.
 3. Attivare upload solo dopo antivirus, parser isolato, scansione, retention e cancellazione.
 4. Attivare AI/traduzione solo dopo verifica contrattuale e tecnica del fornitore, DPA, localizzazione, conservazione e trasferimenti.
 5. Distribuire scanner e runtime AI privati; poi completare QR end-to-end con file sintetici, traduzione approvata, informativa dell'ente, stampa/salvataggio e revoca testati.
