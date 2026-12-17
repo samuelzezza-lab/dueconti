@@ -94,6 +94,7 @@ export async function POST(request: NextRequest) {
       db: { schema: "medora" },
     });
     if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return jsonError("Sessione revocata o non più attiva.", 401);
+    if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return jsonError("Sessione revocata o non più attiva.", 401);
     const { data: memberships, error: membershipError } = await admin
       .from("memberships")
       .select("organization_id,user_subject,role,status")
