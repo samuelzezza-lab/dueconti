@@ -10,6 +10,11 @@ export function calendarRedirectUri(provider: CalendarProvider) {
     : process.env.MICROSOFT_CALENDAR_REDIRECT_URI;
   if (!configured) throw new Error("Calendar OAuth redirect URI is not configured.");
   const redirect = new URL(configured);
+  const localDevelopment = process.env.NODE_ENV !== "production" &&
+    redirect.protocol === "http:" && ["localhost", "127.0.0.1"].includes(redirect.hostname);
+  if ((redirect.protocol !== "https:" && !localDevelopment) || redirect.username || redirect.password || redirect.hash) {
+    throw new Error("Calendar OAuth redirect URI must use HTTPS and cannot contain credentials or fragments.");
+  }
   redirect.searchParams.set("provider", provider);
   return redirect.toString();
 }
@@ -60,7 +65,7 @@ export async function exchangeCalendarCode(provider: CalendarProvider, code: str
   });
   const response = await fetch(
     google ? "https://oauth2.googleapis.com/token" : "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-    { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store", signal: AbortSignal.timeout(15000) },
+    { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) },
   );
   if (!response.ok) throw new Error("Calendar authorization could not be completed.");
   const tokens = await response.json() as { access_token?: string; refresh_token?: string; expires_in?: number; token_type?: string; scope?: string };
