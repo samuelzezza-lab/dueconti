@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
+import { parsePracticeCaseInput } from "@/server/medora/practice-cases";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -10,16 +11,6 @@ const noStore = {
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
 };
-
-const tasks = new Set([
-  "practice_reimbursement_check",
-  "practice_record_audit",
-  "practice_prescription_check",
-  "practice_fse_readiness",
-  "practice_studio_status",
-]);
-const professions = new Set(["doctor", "physiotherapist", "nurse"]);
-const statuses = new Set(["in_progress", "completed"]);
 
 function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: noStore });
@@ -72,36 +63,6 @@ async function resolveContext(request: NextRequest, permission: "documents:read"
   return { admin, subject: userData.user.id, organizationId: context.principal.organizationId } as const;
 }
 
-function parseCaseInput(input: unknown, organizationId: string) {
-  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
-  const body = input as Record<string, unknown>;
-  if (
-    body.organizationId !== organizationId ||
-    typeof body.task !== "string" || !tasks.has(body.task) ||
-    typeof body.profession !== "string" || !professions.has(body.profession) ||
-    typeof body.status !== "string" || !statuses.has(body.status) ||
-    !Array.isArray(body.checkedItems) || body.checkedItems.length > 30 ||
-    !body.checkedItems.every((item) => Number.isInteger(item) && (item as number) >= 0 && (item as number) <= 29) ||
-    new Set(body.checkedItems).size !== body.checkedItems.length
-  ) return null;
-
-  const documentId = body.documentId === null || body.documentId === undefined || body.documentId === ""
-    ? null
-    : typeof body.documentId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.documentId)
-      ? body.documentId
-      : undefined;
-  if (documentId === undefined) return null;
-
-  return {
-    organizationId,
-    task: body.task,
-    profession: body.profession,
-    status: body.status,
-    checkedItems: body.checkedItems as number[],
-    documentId,
-  };
-}
-
 function rpcError(error: { code?: string } | null) {
   if (error?.code === "42501") return fail("Non hai i permessi per questa pratica.", 403);
   if (error?.code === "22023") return fail("I dati della checklist o del documento collegato non sono validi.", 400);
@@ -133,7 +94,7 @@ export async function POST(request: NextRequest) {
     if (raw.length > 4_096) return fail("Richiesta troppo grande.", 413);
     let input: unknown;
     try { input = JSON.parse(raw); } catch { return fail("Richiesta non valida.", 400); }
-    const parsed = parseCaseInput(input, context.organizationId);
+    const parsed = parsePracticeCaseInput(input, context.organizationId);
     if (!parsed) return fail("Controlla attività, professione e stato della checklist.", 400);
 
     const { data, error } = await context.admin.rpc("save_practice_case", {
