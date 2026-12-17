@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-required=(BACKUP_ARCHIVE AGE_IDENTITY_FILE SUPABASE_DB_URL SUPABASE_DB_PROJECT_REF SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY RESTORE_CONFIRM)
+required=(BACKUP_ARCHIVE AGE_IDENTITY_FILE SUPABASE_DB_URL SUPABASE_DB_PROJECT_REF SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY RESTORE_CONFIRM RESTORE_TARGET_ENV)
 for name in "${required[@]}"; do
   if [[ -z "${!name:-}" ]]; then
     printf 'Missing required environment variable: %s\n' "$name" >&2
@@ -10,6 +10,10 @@ for name in "${required[@]}"; do
 done
 if [[ "$RESTORE_CONFIRM" != "YES" ]]; then
   printf 'Set RESTORE_CONFIRM=YES only after verifying the isolated destination project.\n' >&2
+  exit 2
+fi
+if [[ "$RESTORE_TARGET_ENV" != "isolated" ]]; then
+  printf 'Restore is allowed only when RESTORE_TARGET_ENV=isolated.\n' >&2
   exit 2
 fi
 for command_name in age tar sha256sum awk psql node; do
