@@ -26,11 +26,17 @@ function scannerConfig(env: OcrEnvironment) {
   if (!rawUrl || !token || token.length < 32 || hosts.length === 0) return null;
   try {
     const url = new URL(rawUrl);
-    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash || !hosts.includes(url.hostname.toLowerCase())) return null;
-    return { url: url.toString().replace(/\/$/, ""), token };
+    if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash ||
+        !["", "/", "/scan"].includes(url.pathname.replace(/\/$/, "")) ||
+        !hosts.includes(url.hostname.toLowerCase())) return null;
+    return { url: url.origin, token };
   } catch {
     return null;
   }
+}
+
+export function isMedoraOcrConfigured(env: OcrEnvironment): boolean {
+  return scannerConfig(env) !== null;
 }
 
 export async function extractMedoraDocument(
@@ -77,7 +83,7 @@ export async function extractMedoraDocument(
     if (!text) return { ok: false, reason: "no_text" };
     return {
       ok: true,
-      text: text.slice(0, 360_000),
+      text: text.slice(0, 120_000),
       pageCount: result.data.pageCount,
       method: result.data.method,
       sha256: result.data.sha256,
