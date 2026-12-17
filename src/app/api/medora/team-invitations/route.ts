@@ -74,6 +74,16 @@ export async function POST(request: NextRequest) {
       return fail("Solo il proprietario può invitare un amministratore.", 403);
     }
 
+    // Expired pending rows are closed before enforcing the one-open-invite rule.
+    const { error: expireError } = await admin.from("team_invitations")
+      .update({ revoked_at: new Date().toISOString() })
+      .eq("organization_id", organizationId)
+      .eq("email", email)
+      .is("accepted_at", null)
+      .is("revoked_at", null)
+      .lte("expires_at", new Date().toISOString());
+    if (expireError) return fail("Impossibile aggiornare lo stato degli inviti scaduti.", 503);
+
     const { data: existing } = await admin.from("team_invitations")
       .select("id")
       .eq("organization_id", organizationId)
