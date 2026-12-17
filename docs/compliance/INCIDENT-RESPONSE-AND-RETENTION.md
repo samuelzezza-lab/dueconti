@@ -46,6 +46,14 @@ Non esiste un periodo universale da inventare per tutti i documenti sanitari. Il
 | Backup | Rotazione e cancellazione a scadenza documentata; restore testato |
 | Account/fatturazione | Periodi previsti da obblighi contrattuali/fiscali separati |
 
+### Controlli tecnici già implementati (17 dicembre 2026)
+- QR: token monouso, scadenza breve, revoca; i record scaduti vengono eliminati 30 giorni dopo la loro scadenza, quando anche l'eventuale sessione paziente è terminata.
+- OAuth Google/Microsoft: stati di autorizzazione monouso con scadenza; eliminazione automatica 24 ore dopo la scadenza.
+- Pulizia: job Supabase Cron giornaliero alle 03:30 UTC, attivo su primary e staging. La funzione elimina solo gli stati OAuth e i record QR effimeri scaduti.
+- Documenti e contenuti paziente: non esiste ancora una retention automatica; l'eliminazione documento è manuale e revoca i QR, rimuove gli oggetti privati e i metadati collegati.
+- Nessun periodo di conservazione dei documenti clinici o degli audit log è stato inventato o preimpostato. Va deciso dal Titolare dopo analisi normativa, professionale e contrattuale.
+- Backup e restore: non ancora provati; RPO/RTO non definiti. Il job di pulizia non costituisce un backup.
+
 ## 5. Continuità
 - Obiettivi RPO/RTO: da concordare e testare con il provider.
 - Backup cifrati, separati dall'ambiente primario e con protezione contro cancellazione malevola.
