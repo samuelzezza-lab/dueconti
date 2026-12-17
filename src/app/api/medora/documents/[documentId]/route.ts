@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { collectSafeDocumentObjectKeys } from "@/server/medora/document-deletion";
 
@@ -51,6 +52,7 @@ export async function DELETE(
       auth: { persistSession: false, autoRefreshToken: false },
       db: { schema: "medora" },
     });
+    if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return jsonError("Sessione revocata o non più attiva.", 401);
     const { data: memberships, error: membershipError } = await admin.from("memberships")
       .select("organization_id,user_subject,role,status")
       .eq("user_subject", userData.user.id);
