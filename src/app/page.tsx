@@ -41,6 +41,7 @@ export default function HomePage() {
   const [language, setLanguage] = useState("Inglese");
   const [simple, setSimple] = useState(false);
   const [activeOrganizationId, setActiveOrganizationId] = useState<string | null>(null);
+  const [qrRefreshKey, setQrRefreshKey] = useState(0);
   const [passwordRecoveryRequested, setPasswordRecoveryRequested] = useState(false);
 
   useEffect(() => {
@@ -224,7 +225,7 @@ export default function HomePage() {
               {translateUploadStatus && <p className="medora-ai-hint" role="status">{translateUploadStatus}</p>}
             </div>
             <div className="translate-controls"><label>2. Scegli la lingua<select value={language} onChange={(event) => setLanguage(event.target.value)}>{["Italiano","Inglese","Francese","Spagnolo","Tedesco","Portoghese","Rumeno","Albanese","Arabo","Cinese (semplificato)","Russo","Ucraino","Polacco","Bengalese","Hindi","Urdu","Punjabi","Turco","Olandese","Greco","Serbo","Croato","Bulgaro","Ungherese","Ceco","Slovacco","Svedese","Giapponese","Filippino","Persiano"].map((item) => <option key={item}>{item}</option>)}</select></label><label className="simple-language"><input type="checkbox" checked={simple} onChange={(event) => setSimple(event.target.checked)} /> Usa parole più semplici</label></div>
-            <MedoraAiPanel organizationId={activeOrganizationId} task="patient_communication_translation" targetLanguage={language} targetLanguageCode={translationLanguageCodes[language]} selectedDocumentId={translateDocumentId ?? undefined} contextPrefix={simple ? "Traduci in " + language + " usando parole semplici, frasi brevi e un linguaggio accessibile. Non modificare dosaggi, date o indicazioni; segnala ogni passaggio ambiguo." : undefined} title="Traduci il testo nella lingua scelta" />
+            <MedoraAiPanel organizationId={activeOrganizationId} task="patient_communication_translation" targetLanguage={language} targetLanguageCode={translationLanguageCodes[language]} selectedDocumentId={translateDocumentId ?? undefined} contextPrefix={simple ? "Traduci in " + language + " usando parole semplici, frasi brevi e un linguaggio accessibile. Non modificare dosaggi, date o indicazioni; segnala ogni passaggio ambiguo." : undefined} onPatientVersionSaved={() => setQrRefreshKey((current) => current + 1)} title="Traduci il testo nella lingua scelta" />
             <div className="coming-note"><b>3. Rivedi prima di condividere</b><p>La traduzione generata dal modello privato deve essere sempre controllata e approvata dal medico. Il testo tradotto non viene inviato automaticamente al paziente.</p></div>
             <section className="qr-delivery-explainer" aria-labelledby="qr-delivery-title">
               <div className="qr-delivery-heading">
@@ -238,7 +239,7 @@ export default function HomePage() {
               </ol>
               <p className="qr-delivery-privacy">Il QR contiene solo un codice casuale e non mostra nome, codice fiscale o diagnosi. Prima della lettura, il flusso deve mostrare o rendere disponibile l'informativa approvata dall'ente e registrare la presa visione dichiarata. La dichiarazione non verifica l'identità. Gli eventuali consensi specifici devono essere raccolti separatamente, solo quando richiesti.</p>
               <p className="qr-delivery-demo">Il QR viene creato soltanto dopo il controllo del documento e l’approvazione esplicita della versione nella lingua scelta dal professionista.</p>
-              <MedoraQrDelivery organizationId={activeOrganizationId} />
+              <MedoraQrDelivery organizationId={activeOrganizationId} refreshKey={qrRefreshKey} />
             </section>
           </div>
         </div>}
