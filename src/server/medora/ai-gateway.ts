@@ -3,6 +3,14 @@ import { authorizeMedora, type MedoraPrincipal } from "./authorization";
 import { decideMedoraAiTask, type MedoraAiTask } from "./ai-policy";
 import { formatOfficialPracticeSources } from "./official-practice-sources";
 
+const supportedPatientLanguages = [
+  "Italiano", "Inglese", "Francese", "Spagnolo", "Tedesco", "Portoghese",
+  "Rumeno", "Albanese", "Arabo", "Cinese (semplificato)", "Russo", "Ucraino",
+  "Polacco", "Bengalese", "Hindi", "Urdu", "Punjabi", "Turco", "Olandese",
+  "Greco", "Serbo", "Croato", "Bulgaro", "Ungherese", "Ceco", "Slovacco",
+  "Svedese", "Giapponese", "Filippino", "Persiano",
+] as const;
+
 const taskRequestSchema = z.object({
   task: z.enum([
     "voice_report_from_transcript",
@@ -20,7 +28,7 @@ const taskRequestSchema = z.object({
   ]),
   organizationId: z.string().trim().min(1).max(200),
   content: z.string().trim().min(1).max(120_000),
-  targetLanguage: z.string().trim().min(2).max(80).optional(),
+  targetLanguage: z.enum(supportedPatientLanguages).optional(),
 }).strict().superRefine((value, context) => {
   if ((value.task === "patient_communication_translation" || value.task === "patient_instruction_sheet") && !value.targetLanguage) {
     context.addIssue({
