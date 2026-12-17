@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -58,6 +58,17 @@ describe("Sanità360 Storage restore preflight", () => {
     valid.manifest.objectCount = 2;
     valid.manifest.totalBytes *= 2;
     await expect(validateStorageRestoreManifest(valid.manifest, valid.root)).rejects.toThrow(/Duplicate Storage object/);
+  });
+
+  it("rejects symlinked backup objects that escape the backup directory", async () => {
+    const { root, manifest } = await fixture();
+    const outside = await mkdtemp(join(tmpdir(), "sanita360-restore-outside-"));
+    roots.push(outside);
+    const outsideFile = join(outside, "outside.pdf");
+    await writeFile(outsideFile, Buffer.from("synthetic document content"));
+    await symlink(outsideFile, join(root, "patient-documents", "linked.pdf"));
+    manifest.objects[0].key = "linked.pdf";
+    await expect(validateStorageRestoreManifest(manifest, root)).rejects.toThrow(/symlink/);
   });
 
   it("rejects inconsistent manifest byte totals", async () => {
