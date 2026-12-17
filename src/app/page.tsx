@@ -11,8 +11,8 @@ import MedoraQrDelivery from "./medora-qr-delivery";
 type Section = "home" | "documents" | "practices" | "translate" | "agenda" | "account";
 type TranslateInputMode = "photo" | "file";
 const tools = [
-  { id: "documents" as const, title: "Documenti AI", description: "Carica un documento e scegli cosa vuoi fare.", icon: "▤", color: "blue" },
-  { id: "practices" as const, title: "Controllo pratiche", description: "Controlla i documenti con una lista semplice.", icon: "✓", color: "blue" },
+  { id: "documents" as const, title: "Documenti AI", description: "5 strumenti per relazioni, riepiloghi, lettere e fogli per i pazienti.", icon: "▤", color: "blue" },
+  { id: "practices" as const, title: "Controllo pratiche", description: "5 controlli per rimborsi, cartelle, prescrizioni, FSE e scadenze.", icon: "✓", color: "blue" },
   { id: "translate" as const, title: "Traduttore sanitario", description: "Prepara un testo nella lingua del paziente.", icon: "文", color: "blue" },
 ];
 
