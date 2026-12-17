@@ -5,12 +5,12 @@ Stato: **NON AUTORIZZATO PER DATI SANITARI REALI**. Questo registro separa codic
 
 ## Evidenze tecniche verificate
 
-- Commit esaminato: `fb064199563f9230e97772f72e29f00855e6a1b1`.
+- Commit documentale precedente: `fb064199563f9230e97772f72e29f00855e6a1b1`. Le modifiche successive devono essere valutate sul rispettivo SHA e non ereditano automaticamente l'esito CI precedente.
 - GitHub Actions sul commit: Portale Italia CI **success**, CodeQL **success**, Sanità360 PostgreSQL Migration Tests **success**.
 - La CI include typecheck, test, build Next.js e build OpenNext/Cloudflare; costruisce inoltre i container ClamAV e voice.
-- Le migrazioni Supabase di account, agenda, QR, archivio documentale e checklist pratiche risultano applicate nei due ambienti EU secondo la documentazione tecnica.
+- Le migrazioni Supabase di account, agenda, QR, archivio documentale e checklist pratiche fino alla 0025 risultano applicate nei due ambienti EU secondo la documentazione tecnica. La nuova migrazione 0026 per gli inviti collaboratori è soltanto nel repository e non va considerata applicata.
 - Le tabelle Sanità360 risultano vuote; i test SQL di mutazione sono stati eseguiti con rollback.
-- Il codice per Agenda interna, OAuth Google/Outlook, documenti, OCR, QR e checklist pratiche è presente nel repository. La presenza del codice non equivale a servizio live.
+- Il codice per Agenda interna, OAuth Google/Outlook, documenti, OCR, QR, checklist pratiche e inviti collaboratori è presente nel repository. La presenza del codice non equivale a servizio live.
 - CodeQL verde non equivale a penetration test o certificazione.
 - Non è stata acquisita evidenza verificabile del deploy Cloudflare sullo SHA corrente, dello smoke test autenticato o della prima esecuzione del monitoraggio fonti.
 
@@ -25,7 +25,7 @@ Stato: **NON AUTORIZZATO PER DATI SANITARI REALI**. Questo registro separa codic
 | 5 | Controllo pratiche | PARZIALE — checklist persistenti e prompt con limiti probatori | Test con fonti regionali/istituzionali reali fornite dall'operatore, evidenze mancanti, casi ambigui e storico; nessuna attestazione automatica di conformità o rimborso. |
 | 6 | Traduttore sanitario | PARZIALE — flusso di revisione/approvazione nel codice | Runtime e OCR operativi; test linguistici e terminologici, confronto originale/traduzione, approvazione umana e gestione errori. Valutare separatamente il trattamento di contenuti clinici. |
 | 7 | Agenda interna ed esterna | PARZIALE — agenda e flussi OAuth Google/Outlook nel codice | Test reale per account autorizzati, redirect, token cifrati/rotazione/revoca, conflitti, retry/idempotenza e audit. GipoNext/AlfaDocs non sono implementati e non sono gate del primo MVP. |
-| 8 | Account, ruoli e isolamento | PARZIALE — Auth email/password, membership e RPC protette | Verifica live conferma email/recupero password/redirect; inviti collaboratori, revoca sessioni e test cross-tenant indipendenti. |
+| 8 | Account, ruoli e isolamento | PARZIALE — Auth email/password, membership e RPC protette; flusso invito collaboratori aggiunto al codice con token hash, scadenza, email verificata, ruolo limitato e audit | Applicare migrazione 0026 su primary e staging; CI SQL e test con due account; verifica live conferma email/redirect; aggiungere lista/revoca inviti e revoca sessioni; test cross-tenant indipendenti. |
 | 9 | Privacy, sicurezza e continuità | BLOCCATA — baseline e template presenti | Titolare/responsabile e DPO se applicabile; DPA e sub-responsabili; DPIA quando richiesta; retention/cancellazione; backup e restore drill; incident response; test indipendenti e remediation. |
 | 10 | Documentazione commerciale e supporto | PARZIALE — documenti di lavoro presenti | Contratti finali, informative approvate, manuale/onboarding, canale assistenza, SLA realistici, condizioni di servizio e descrizione trasparente dei limiti AI. |
 | 11 | Valutazioni normative e percorso ASL | BLOCCATA per ASL/ospedali | Intended purpose, valutazione MDR/AI Act/EHDS/NIS2 quando applicabili, revisione legale/regolatoria, requisiti PA/ACN e procurement per il servizio concreto. Non dichiarare certificazioni o approvazioni non ottenute. |
