@@ -82,41 +82,36 @@ export default function HomePage() {
 
   return (
     <main className="medora-app">
-      <aside className="medora-sidebar">
-        <button className="medora-brand" onClick={() => navigateSection("home")} aria-label="Vai alla pagina iniziale">
-          <span className="medora-logo">+</span><span className="medora-brand-name">Sanità360</span>
-        </button>
-        <div className="sidebar-label">MENU</div>
-        <nav className="medora-nav" aria-label="Menu principale">
-          <button className={section === "home" ? "selected" : ""} onClick={() => navigateSection("home")}><span>⌂</span> Inizio</button>
-          <div className="nav-separator">STRUMENTI</div>
-          {tools.map((tool) => <button key={tool.id} className={section === tool.id ? "selected" : ""} onClick={() => navigateSection(tool.id)}><span>{tool.icon}</span>{tool.title}</button>)}
-          <div className="nav-separator">IL TUO STUDIO</div>
-          <button className={section === "agenda" ? "selected" : ""} onClick={() => navigateSection("agenda")}><span>▦</span> La mia agenda</button>
-          <button className={section === "account" ? "selected" : ""} onClick={() => navigateSection("account")}><span>○</span> Area personale</button>
-        </nav>
-        <div className="sidebar-bottom"><div className="sidebar-help-icon">?</div><p>Non sei pratico con il computer? Sanità360 è pensato per essere semplice, passo dopo passo.</p></div>
-      </aside>
-
       <section className="medora-main">
-        <header className="medora-header">
-          <div className="header-breadcrumb"><span>Sanità360</span>{activeTool && <><i>/</i><b>{activeTool.title}</b></>}{section === "agenda" && <><i>/</i><b>La mia agenda</b></>}{section === "account" && <><i>/</i><b>Area personale</b></>}</div>
-          <div className="header-status"><span className={"status-dot " + (section === "agenda" && activeOrganizationId ? "status-dot-live" : "status-dot-demo")} /> {section === "agenda" ? activeOrganizationId ? "Agenda collegata" : "Accesso richiesto" : section === "account" ? "Area personale" : "Modalità dimostrativa"}</div>
+        <header className="medora-header medora-topbar">
+          <button className="medora-brand" onClick={() => navigateSection("home")} aria-label="Vai alla pagina iniziale"><span className="medora-logo">+</span><span className="medora-brand-name">medora</span></button>
+          <nav className="medora-nav medora-top-nav" aria-label="Menu principale">
+            <button className={section === "home" ? "selected" : ""} onClick={() => navigateSection("home")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span className="nav-full">Inizio</span><span className="nav-short">Inizio</span></button>
+            <button className={section === "documents" ? "selected" : ""} onClick={() => navigateSection("documents")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/></svg><span className="nav-full">Documenti AI</span><span className="nav-short">Documenti</span></button>
+            <button className={section === "practices" ? "selected" : ""} onClick={() => navigateSection("practices")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8M9 3h6v3H9zM6 5H4v16h16V5h-2"/><path d="m8 13 2.5 2.5L16 10"/></svg><span className="nav-full">Controllo pratiche</span><span className="nav-short">Pratiche</span></button>
+            <button className={section === "translate" ? "selected" : ""} onClick={() => navigateSection("translate")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h11M8.5 3v2M5 8c1.5 3 4 5 7 6M12 8c-1.5 3-4 5-7 6M15 20l4-10 4 10M16.5 16h5"/></svg><span className="nav-full">Traduttore sanitario</span><span className="nav-short">Traduttore</span></button>
+            <button className={section === "agenda" ? "selected" : ""} onClick={() => navigateSection("agenda")}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3M8 17h3"/></svg><span className="nav-full">La mia agenda</span><span className="nav-short">Agenda</span></button>
+            <button className={section === "account" ? "selected" : ""} onClick={() => navigateSection("account")}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span className="nav-full">Area personale</span><span className="nav-short">Profilo</span></button>
+          </nav>
+          <span className="header-demo-pill">Versione demo</span>
         </header>
-
         {section === "home" && <div className="medora-content home-content">
-          <div className="hero-copy">
-            <div className="eyebrow"><span /> BENVENUTO IN SANITÀ360</div>
-            <h1>Il lavoro dello studio, più semplice.</h1>
-            <p>Tre strumenti per lavorare con documenti, pratiche e comunicazioni. Scegli da dove iniziare.</p>
+          <div className="medora-hero">
+            <div className="hero-copy"><h1>Meno burocrazia, più tempo per i tuoi pazienti.</h1><p>Documenti, pratiche, traduzioni e agenda in un unico posto. Pensato per studi medici e di fisioterapia.</p></div>
+            <div className="patient-preview"><div className="patient-preview-heading"><b>Cosa riceverà il tuo paziente</b><span>Esempio, funzione in arrivo</span></div>
+              <div className="patient-message patient-message-original"><b>Tu scrivi</b><p>Ghiaccio sul ginocchio per 15 minuti, 3 volte al giorno. Ci rivediamo martedì alle 10.</p></div>
+              <div className="patient-message patient-message-translated"><b>Il paziente legge, in inglese</b><p>Put ice on your knee for 15 minutes, 3 times a day. See you on Tuesday at 10 am.</p></div>
+            </div>
           </div>
-          <div className="tools-heading"><div><h2>Di cosa hai bisogno?</h2><p className="home-section-hint">Apri uno strumento: ti spiegheremo cosa fare, un passaggio alla volta.</p></div></div>
-          <div className="medora-tools">{tools.map((tool) => <button className="medora-tool-card" key={tool.id} onClick={() => navigateSection(tool.id)}><div className="tool-card-top"><span className={"tool-symbol symbol-" + tool.color}>{tool.icon}</span><span className="tool-arrow">↗</span></div><div className="tool-card-copy"><h3>{tool.title}</h3><p>{tool.description}</p></div><span className="tool-open">Apri <b>→</b></span></button>)}</div>
-          <div className="home-bottom-grid">
-            <button className="home-shortcut" onClick={() => navigateSection("agenda")}><span className="shortcut-icon">▦</span><span><b>Apri la tua agenda</b><small>Consulta e organizza gli appuntamenti in un unico calendario.</small></span><strong>→</strong></button>
-            <button className="home-shortcut" onClick={() => navigateSection("account")}><span className="shortcut-icon account-shortcut">○</span><span><b>La tua area personale</b><small>Accedi al tuo profilo e gestisci lo spazio dello studio.</small></span><strong>→</strong></button>
+          <div className="tools-heading"><h2>Cosa vuoi fare oggi?</h2></div>
+          <div className="medora-tools medora-tools-list">
+            <button className="medora-tool-card" onClick={() => navigateSection("documents")}><span className="tool-symbol"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/></svg></span><span className="tool-card-copy"><h3>Documenti AI</h3><p>Carica un documento e scegli cosa vuoi fare.</p></span><span className="tool-arrow">›</span></button>
+            <button className="medora-tool-card" onClick={() => navigateSection("practices")}><span className="tool-symbol"><svg viewBox="0 0 24 24"><path d="M8 4h8M9 3h6v3H9zM6 5H4v16h16V5h-2M8 13l2.5 2.5L16 10"/></svg></span><span className="tool-card-copy"><h3>Controllo pratiche</h3><p>Controlla i documenti con una lista semplice.</p></span><span className="tool-arrow">›</span></button>
+            <button className="medora-tool-card" onClick={() => navigateSection("translate")}><span className="tool-symbol"><svg viewBox="0 0 24 24"><path d="M3 5h11M8.5 3v2M5 8c1.5 3 4 5 7 6M12 8c-1.5 3-4 5-7 6M15 20l4-10 4 10M16.5 16h5"/></svg></span><span className="tool-card-copy"><h3>Traduttore sanitario</h3><p>Prepara un testo nella lingua del paziente.</p></span><span className="tool-arrow">›</span></button>
+            <button className="medora-tool-card" onClick={() => navigateSection("agenda")}><span className="tool-symbol"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h3"/></svg></span><span className="tool-card-copy"><h3>Apri la tua agenda</h3><p>Gestisci gli appuntamenti dello studio.</p></span><span className="tool-arrow">›</span></button>
+            <button className="medora-tool-card" onClick={() => navigateSection("account")}><span className="tool-symbol"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span className="tool-card-copy"><h3>La tua area personale</h3><p>Il tuo profilo e le impostazioni dello studio.</p></span><span className="tool-arrow">›</span></button>
           </div>
-          <div className="medora-note"><span>i</span><p><b>Account e agenda</b><br />Puoi creare un account e gestire l’agenda dello studio. Documenti AI, Controllo pratiche e Traduttore possono elaborare testo solo quando il modello privato è configurato. La lettura diretta dei file e il QR restano disattivati finché non sono completati scansione, OCR e controlli di sicurezza. Non inserire dati reali di pazienti in questa fase.</p></div>
+          <div className="medora-note"><b>Prima di iniziare</b><span>Questa è una versione di presentazione. Non inserire nomi, documenti o informazioni sanitarie reali.</span></div>
         </div>}
 
         {(section === "documents" || section === "practices") && <ProfessionalTools mode={section} onBack={() => navigateSection("home")} organizationId={activeOrganizationId} />}
