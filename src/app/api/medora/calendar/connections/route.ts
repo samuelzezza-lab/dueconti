@@ -88,25 +88,16 @@ export async function DELETE(request: NextRequest) {
   }));
   const context = await resolveMedoraRequestContext({ subject: auth.user.id }, input.organizationId, "appointments:write", { listForSubject: async () => records });
   if (!context.ok || !["owner", "admin", "professional"].includes(context.principal.role)) return NextResponse.json({ error: "Non hai i permessi per modificare i collegamenti." }, { status: 403, headers: noStore });
-  let query = auth.admin.from("calendar_connections").delete()
-    .eq("id", input.connectionId).eq("organization_id", input.organizationId);
-  if (context.principal.role === "professional") query = query.eq("professional_subject", auth.user.id);
-  const { data: connection, error: lookupError } = await auth.admin.from("calendar_connections")
-    .select("id,provider,professional_subject")
-    .eq("id", input.connectionId).eq("organization_id", input.organizationId).maybeSingle();
-  if (lookupError || !connection || (context.principal.role === "professional" && connection.professional_subject !== auth.user.id)) {
+  const { data: disconnected, error: disconnectError } = await auth.admin.rpc("disconnect_calendar_connection", {
+    p_organization_id: input.organizationId,
+    p_connection_id: input.connectionId,
+    p_actor_subject: auth.user.id,
+  });
+  if (disconnectError?.code === "42501") {
+    return NextResponse.json({ error: "Non hai i permessi per scollegare questo calendario." }, { status: 403, headers: noStore });
+  }
+  if (disconnectError || !Array.isArray(disconnected) || disconnected[0]?.disconnected !== true) {
     return NextResponse.json({ error: "Collegamento non trovato o non autorizzato." }, { status: 404, headers: noStore });
   }
-  const { data, error } = await query.select("id");
-  if (error || !data?.length) return NextResponse.json({ error: "Collegamento non trovato o non autorizzato." }, { status: 404, headers: noStore });
-  const { error: auditError } = await auth.admin.from("audit_events").insert({
-    organization_id: input.organizationId,
-    actor_subject: auth.user.id,
-    action: "calendar_disconnected",
-    resource_type: "calendar_connection",
-    resource_id: connection.id,
-    metadata: { provider: connection.provider, professional_subject: connection.professional_subject },
-  });
-  if (auditError) return NextResponse.json({ error: "Calendario scollegato, ma non è stato possibile completare il registro di sicurezza. Avvisa il gestore." }, { status: 503, headers: noStore });
   return NextResponse.json({ ok: true }, { headers: noStore });
 }
