@@ -122,6 +122,7 @@ ALTER TABLE medora.qr_shares
       AND patient_privacy_notice_acknowledged_at = consumed_at
       AND patient_privacy_notice_version IS NOT NULL
       AND patient_privacy_notice_version ~ '^[a-f0-9]{64}$'
+      AND patient_message_version_id IS NOT NULL)
   );
 
 -- Replace the resolver so the claimed QR, approved language and notice version
