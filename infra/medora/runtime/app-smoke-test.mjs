@@ -42,9 +42,10 @@ async function checkPage(path, expectedText) {
   process.stdout.write("PASS page " + path + "\n");
 }
 
-async function checkJson(path, expectedStatus, validate) {
+async function checkJson(path, expectedStatus, validate, requestOptions = {}) {
   const response = await fetch(origin + path, {
-    redirect: "manual",
+    ...requestOptions,
+    redirect: "follow",
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),
   });
@@ -72,7 +73,7 @@ try {
 
   await checkJson("/api/medora/ai", 401, (body) => {
     assert(body && typeof body.error === "string", "AI API must reject unauthenticated requests");
-  });
+  }, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
 
   await checkJson("/api/medora/qr-shares", 401, (body) => {
     assert(body && typeof body.error === "string", "QR management API must reject unauthenticated requests");
