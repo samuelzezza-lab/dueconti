@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
+import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { decryptCalendarSecret, encryptCalendarSecret } from "@/server/medora/calendar-crypto";
 import { calendarEventTransactionId, refreshCalendarAccessToken, type CalendarProvider } from "@/server/medora/calendar-provider";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
@@ -132,6 +133,7 @@ export async function POST(request: NextRequest) {
     const { data: userData, error: userError } = await userClient.auth.getUser(token);
     if (userError || !userData.user) return fail("Sessione non valida.", 401);
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false }, db: { schema: "medora" } });
+    if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return fail("Sessione revocata o non più attiva.", 401);
     const { data: memberships, error: membershipError } = await admin.from("memberships")
       .select("organization_id,user_subject,role,status").eq("user_subject", userData.user.id);
     if (membershipError || !memberships) return fail("Impossibile verificare lo studio.", 503);
