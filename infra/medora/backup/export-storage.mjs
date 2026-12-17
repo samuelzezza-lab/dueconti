@@ -81,6 +81,7 @@ async function exportFolder(bucket, prefix = "") {
         continue;
       }
 
+      if (manifest.length >= maxObjects) throw new Error("Storage export exceeds 10,000 object limit");
       const target = safeObjectPath(bucket, key);
       await mkdir(dirname(target), { recursive: true });
       const objectPath = [bucket, ...key.split("/")].map(encodeURIComponent).join("/");
@@ -107,7 +108,6 @@ async function exportFolder(bucket, prefix = "") {
       });
       await pipeline(Readable.fromWeb(response.body), meter, createWriteStream(target, { flags: "wx", mode: 0o600 }));
       totalBytes += objectBytes;
-      if (manifest.length >= maxObjects) throw new Error("Storage export exceeds 10,000 object limit");
       manifest.push({
         bucket,
         key,
