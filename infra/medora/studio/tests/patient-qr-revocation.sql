@@ -51,6 +51,11 @@ INSERT INTO medora.qr_shares(
 
 UPDATE medora.qr_shares
 SET consumed_at = now(),
+    patient_acknowledged_at = now(),
+    consumed_language = 'it',
+    patient_recipient_confirmed_at = now(),
+    patient_privacy_notice_acknowledged_at = now(),
+    patient_privacy_notice_version = repeat('f',64),
     revoked_at = now(),
     view_count = 1,
     patient_session_token_sha256 = repeat('e',64),
