@@ -1,44 +1,50 @@
-# Medora — controlli di rilascio Cloudflare
+# Sanità360 — controlli di rilascio Cloudflare
 
-## Percorso di rilascio
+## Percorso verificato nel repository
 
 1. Un push su `main` avvia `Portale Italia CI`.
-2. La CI esegue installazione dipendenze, controllo runtime, sintassi service worker, TypeScript, test, Next build e build OpenNext.
-3. Solo dopo un esito CI positivo il workflow `Deploy Medora to Cloudflare` prova a distribuire lo stesso commit sul Worker `fudget`.
-4. Il deploy usa `npm run deploy`, che ricostruisce l'artefatto OpenNext e invoca il deploy Cloudflare.
-5. Il workflow è anche avviabile manualmente per recuperare un rilascio.
+2. La CI esegue installazione dipendenze, controllo runtime, sintassi service worker, scansione Gitleaks, audit dipendenze, SBOM, TypeScript, test, Next build e build OpenNext.
+3. Il workflow `Sanità360 PostgreSQL Migration Tests` applica tutte le migrazioni in ordine su PostgreSQL isolato e verifica RLS, QR, account, agenda, pratiche, inviti, sessioni e retention effimera.
+4. Il file `wrangler.toml` identifica il Worker `fudget`, l'entrypoint OpenNext e il binding AI remoto.
+5. Il comando `npm run deploy` è definito in `package.json`, ma richiede un'autenticazione Cloudflare valida nell'ambiente che esegue Wrangler.
 
-## Secrets richiesti
+## Stato della pipeline di deploy
 
-Configurare in GitHub → Settings → Secrets and variables → Actions:
+**Nel repository non esiste attualmente un workflow GitHub Actions di deploy Cloudflare.** La cartella `.github/workflows` contiene CI, CodeQL, test PostgreSQL, aggiornamento lockfile e monitor fonti; nessun job pubblica il Worker.
 
-- `CLOUDFLARE_API_TOKEN`
-- `CLOUDFLARE_ACCOUNT_ID`
+È stata documentata in precedenza una possibile integrazione Cloudflare Workers Builds collegata a GitHub, ma la sua configurazione e l'ultimo deploy non sono verificabili dal repository. Non considerare un commit, una build OpenNext o una CI verde come prova di pubblicazione.
 
-Il token deve avere i permessi minimi necessari a distribuire Workers nell'account corretto. Non inserirlo mai nel repository, nei file `.env`, nelle issue o in chat. Il workflow controlla solo se i valori sono presenti e non li stampa.
+## Requisiti per pubblicare
 
-Se mancano i secrets, il job di deploy viene saltato con un avviso: la CI verde significa che il codice è compilabile, non che sia stato pubblicato.
+Una pipeline di deploy verificabile deve avere accesso a:
+- account Cloudflare corretto;
+- token API con permessi minimi Workers Deploy;
+- configurazione del Worker `fudget`;
+- variabili e secrets runtime necessari;
+- dominio/DNS definitivo e binding corretti.
 
-## Cloudflare Workers Builds
-
-Il progetto ha anche una configurazione Cloudflare Workers Builds collegata a GitHub. Se resta attiva insieme al deploy GitHub, due pipeline possono tentare di pubblicare lo stesso commit. Va scelta una sola pipeline di produzione come autorità. La configurazione dell'integrazione Cloudflare richiede accesso alla dashboard dell'account e non può essere modificata dal repository.
-
-Gli stati Cloudflare **Skipped** non sono un errore di compilazione: indicano che quella build non è stata eseguita. Per diagnosticare il motivo specifico serve il dettaglio della build nella dashboard Cloudflare.
+I valori segreti devono essere configurati direttamente nell'ambiente Cloudflare o nel secret store GitHub appropriato. Non inserirli nel repository, nei file di esempio, nelle issue o in chat.
 
 ## Criterio di completamento
 
-Un rilascio è considerato completato solo quando:
+Un rilascio è completato solo quando:
 - CI verde sul commit esatto;
-- workflow Deploy completato con successo sullo stesso SHA;
-- Worker aggiornato;
-- smoke test HTTP sul dominio di produzione e controllo della home Medora completati.
+- deploy del medesimo SHA confermato dalla dashboard o dal workflow;
+- versione Worker verificata;
+- smoke test HTTP sul dominio di produzione;
+- test anonimo e autenticato;
+- test delle funzioni principali e dei collegamenti esterni;
+- monitoraggio errori e rollback verificati.
 
-Il successo del comando di deploy, da solo, non certifica la corretta configurazione DNS, il dominio personalizzato o il funzionamento di tutte le pagine.
+Un deploy riuscito non certifica da solo DNS, dominio personalizzato, configurazione dei secrets o corretto funzionamento di tutte le route.
 
+## Stato verificato al 17 dicembre 2026
 
-## Stato delle credenziali di produzione
-
-L'ultimo controllo dei log GitHub Actions ha mostrato che entrambi i secrets Cloudflare erano assenti: `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`. Il workflow ora deve fallire esplicitamente in questo caso, invece di apparire verde con il job deploy saltato. Aggiungere i due valori in GitHub → Settings → Secrets and variables → Actions. Non inviarli in chat e non committarli. Dopo averli configurati, rilanciare il workflow e verificare lo smoke test sul dominio.
+- `Portale Italia CI` sul commit `3d2ab95fe25bb0f8cb0acbbb1283f4b02f36c732`: successo; typecheck, test, build Next, build OpenNext, build scanner e build servizio voce completati.
+- `Sanità360 PostgreSQL Migration Tests` sullo stesso commit: successo, incluse prove inviti, sessioni e retention effimera.
+- CodeQL sul commit successivo: ancora in esecuzione al momento dell'ultimo controllo.
+- Deploy Cloudflare: non verificato; nessun workflow GitHub di deploy presente nel repository.
+- Smoke test del dominio `prezzospesa.it`: non completato in questa verifica.
 
 ## Gitleaks — eccezioni storiche
 
