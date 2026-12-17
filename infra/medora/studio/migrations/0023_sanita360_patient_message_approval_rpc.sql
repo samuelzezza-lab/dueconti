@@ -32,7 +32,7 @@ DECLARE
   next_version integer;
   approval_time timestamptz := clock_timestamp();
 BEGIN
-  IF p_language NOT IN (
+  IF p_language IS NULL OR p_content_sha256 IS NULL OR p_language NOT IN (
     'it','en','fr','es','de','pt','ro','sq','ar','zh','ru','uk','pl','bn',
     'hi','ur','pa','tr','nl','el','sr','hr','bg','hu','cs','sk','sv','ja','tl','fa'
   ) OR p_content_sha256 !~ '^[a-f0-9]{64}$'
