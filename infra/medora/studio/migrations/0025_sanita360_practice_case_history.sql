@@ -118,9 +118,11 @@ BEGIN
     SELECT 1
     FROM jsonb_array_elements(p_checked_items) AS item(value)
     WHERE jsonb_typeof(item.value) IS DISTINCT FROM 'number'
-       OR (item.value #>> '{}') IS NULL
-       OR NOT ((item.value #>> '{}') ~ '^[0-9]{1,2}$')
-       OR (item.value #>> '{}')::integer > 29
+       OR CASE
+            WHEN (item.value #>> '{}') ~ '^[0-9]{1,2}$'
+              THEN (item.value #>> '{}')::integer > 29
+            ELSE true
+          END
   ) THEN
     RAISE EXCEPTION 'Checklist non valida' USING ERRCODE = '22023';
   END IF;
