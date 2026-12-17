@@ -97,8 +97,9 @@ BEGIN
     RAISE EXCEPTION 'Invito già utilizzato.' USING ERRCODE = '23505';
   END IF;
 
-  SELECT display_name INTO v_name
-  FROM medora.organizations WHERE id = v_invite.organization_id;
+  SELECT organization.display_name INTO v_name
+  FROM medora.organizations AS organization
+  WHERE organization.id = v_invite.organization_id;
 
   INSERT INTO medora.audit_events(
     organization_id, actor_subject, action, resource_type, resource_id, metadata
