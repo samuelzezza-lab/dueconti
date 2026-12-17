@@ -625,3 +625,179 @@
 @media(max-width:430px){
  .medora-top-nav button>span{font-size:9px}
 }
+
+
+/* Final visual system: consistent brand, accessible controls and responsive layouts */
+.medora-app{
+  --blue:#1746a2;
+  --ink:#0e1c36;
+  --muted:#4f5e78;
+  --line:#e1e7f0;
+  background:#f5f7fb;
+  color:var(--ink);
+}
+.medora-header.medora-topbar{grid-template-columns:minmax(150px,1fr) auto minmax(100px,1fr)}
+.medora-brand-name{font-size:21px;letter-spacing:-.55px;white-space:nowrap}
+.medora-logo{background:#1746a2}
+.medora-top-nav button{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.medora-top-nav button:focus-visible,
+.medora-tool-card:focus-visible,
+.pro-workspace button:focus-visible,
+.translate-panel button:focus-visible,
+.agenda-demo-layout button:focus-visible,
+.account-live-card button:focus-visible{
+  outline:3px solid #6b9bf2;
+  outline-offset:2px;
+}
+.patient-preview{background:#1746a2;box-shadow:none}
+.patient-flow-step{display:flex;align-items:flex-start;gap:12px;padding:13px 14px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(255,255,255,.1);color:#fff}
+.patient-flow-step>span{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:#fff;color:#1746a2;font-size:12px;font-weight:800}
+.patient-flow-step>div{min-width:0}
+.patient-flow-step b{display:block;margin:1px 0 4px;color:#fff;font-size:14px}
+.patient-flow-step p{margin:0;color:#e3ecff;font-size:13px;line-height:1.5}
+.patient-preview-heading{margin-bottom:3px}
+.medora-tools-list .medora-tool-card{min-width:0}
+.medora-tools-list .tool-card-copy p{overflow-wrap:anywhere}
+.medora-note{align-items:flex-start}
+.medora-note b{white-space:nowrap}
+.tool-intro{max-width:820px}
+.pro-workspace{max-width:100%;gap:16px}
+.pro-step,.work-panel,.agenda-create-card,.agenda-calendar-card,.agenda-integrations-card,.account-live-card,.medora-ai-panel,.medora-qr-workspace{
+  box-shadow:none;
+  border-color:#e1e7f0;
+  border-radius:16px;
+}
+.pro-choice.selected,.pro-task.selected,.pro-type.selected{border-color:#1746a2;background:#eaf0fb}
+.pro-choice.selected .pro-choice-check{border-color:#1746a2;background:#1746a2}
+.pro-choice-icon,.pro-step-number,.pro-upload-icon,.pro-file-icon{background:#eaf0fb;color:#1746a2}
+.pro-task-index,.pro-checklist-summary span{color:#1746a2}
+.pro-progress span{background:#1746a2}
+.pro-upload-choice{border-color:#c5d0df;border-radius:12px}
+.pro-upload-choice:hover,.pro-upload-choice:focus-visible{border-color:#1746a2;background:#f3f7fe}
+.pro-upload-submit,.agenda-add-button,.account-live-primary,.agenda-live-empty button{background:#1746a2}
+.pro-upload-submit:hover,.agenda-add-button:hover,.account-live-primary:hover,.agenda-live-empty button:hover{background:#123b89}
+.translate-upload-choices button.active{border-color:#1746a2;background:#eaf0fb;color:#1746a2;box-shadow:none}
+.translate-upload-choices .choice-symbol{background:#eaf0fb;color:#1746a2}
+.translate-file-picker{border-color:#aabbd4;background:#f8faff;color:#0e1c36}
+.translate-file-picker:hover{border-color:#1746a2;background:#f1f5fd}
+.translate-controls select,.medora-qr-select-grid select,.agenda-field input,.agenda-field select,.agenda-jump-date input{
+  border-color:#c5d0df;
+  color:#0e1c36;
+  background:#fff;
+}
+.translate-controls select:focus,.medora-qr-select-grid select:focus,.agenda-field input:focus,.agenda-field select:focus,.agenda-jump-date input:focus{
+  outline:3px solid #6b9bf2;
+  outline-offset:2px;
+  border-color:#1746a2;
+}
+.medora-ai-panel-heading h2,.medora-qr-workspace-heading h3,.account-live-heading h2,.account-live-secondary h2{color:#0e1c36}
+.medora-ai-textarea{border-color:#c5d0df;background:#fff;color:#0e1c36}
+.medora-ai-textarea:focus{outline:3px solid #6b9bf2;border-color:#1746a2}
+.medora-ai-result,.medora-qr-active{border-color:#d5e0ef;background:#f5f8fe}
+.agenda-demo-icon,.account-live-icon,.agenda-live-empty>span{background:#eaf0fb;color:#1746a2}
+.agenda-demo-card-heading h2,.agenda-integrations-card h2,.agenda-calendar-top h2{color:#0e1c36}
+.agenda-demo-card-heading p,.agenda-integrations-card p{color:#4f5e78}
+.agenda-field{color:#263a58;font-size:14px}
+.agenda-field input,.agenda-field select{height:46px;padding:0 12px;font:500 15px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.agenda-view-switch{background:#edf1f7}
+.agenda-view-switch button.active{color:#1746a2;box-shadow:none}
+.agenda-calendar-nav>button,.agenda-today-button{color:#1746a2}
+.agenda-week-strip button{background:#f5f7fb;color:#4f5e78}
+.agenda-week-strip button.selected{border-color:#1746a2;background:#eaf0fb;color:#1746a2}
+.agenda-week-strip small{font-size:11px}
+.agenda-week-strip i{font-size:10px}
+.agenda-appointment-time b{color:#1746a2}
+.agenda-add-button{min-height:48px;font-size:14px}
+.agenda-export-button,.agenda-edit-button{border-color:#c5d0df;background:#f5f8fe;color:#1746a2}
+.agenda-calendar-actions{min-width:0}
+.agenda-calendar-filter label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:#344967;font-size:13px}
+.agenda-calendar-filter select{min-width:180px;max-width:100%;min-height:42px;padding:8px 10px;border:1px solid #c5d0df;border-radius:9px;background:#fff;color:#0e1c36;font:inherit}
+.agenda-demo-appointment{min-width:0;flex-wrap:wrap;border-color:#e1e7f0}
+.agenda-appointment-details{min-width:0}
+.agenda-appointment-details b{color:#0e1c36}
+.agenda-appointment-actions{margin-left:auto}
+.account-live-card{padding:24px}
+.account-live-form label,.account-live-studio-select{color:#263a58}
+.account-live-form input,.account-live-studio-select select{border-color:#c5d0df;color:#0e1c36}
+.account-live-form input:focus,.account-live-studio-select select:focus{outline:3px solid #6b9bf2;outline-offset:2px;border-color:#1746a2;box-shadow:none}
+.account-live-switch button.active{color:#1746a2;box-shadow:none}
+.account-live-reset{color:#1746a2}
+.account-live-signout{border-color:#c5d0df;color:#344967}
+.medora-footer{padding:20px 28px;color:#4f5e78;font-size:13px}
+.medora-footer span{color:#4f5e78}
+.medora-footer a,.privacy-sources a{color:#1746a2;text-decoration:underline;text-underline-offset:3px}
+.medora-content :is(h1,h2,h3,p,small,label,span){overflow-wrap:anywhere}
+.medora-content :is(button,input,select,textarea){max-width:100%;min-width:0}
+.agenda-calendar-nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.agenda-calendar-nav .agenda-jump-date{flex:1 1 190px;min-width:170px;margin-left:4px}
+.agenda-calendar-nav>button.agenda-export-button{flex:0 0 auto;margin-left:0;min-height:42px;font-size:12px}
+@media(min-width:861px) and (max-width:1200px){
+  .medora-header.medora-topbar{grid-template-columns:minmax(140px,.8fr) auto minmax(0,.1fr);padding-inline:16px}
+  .medora-brand-name{font-size:19px}
+  .medora-top-nav{gap:clamp(8px,1vw,12px)}
+  .medora-top-nav button{font-size:13px}
+}
+@media(max-width:860px){
+  .medora-app{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  .medora-header.medora-topbar{height:58px;padding-inline:16px}
+  .medora-brand-name{font-size:20px}
+  .medora-top-nav{height:calc(68px + env(safe-area-inset-bottom));padding:0 3px env(safe-area-inset-bottom)}
+  .medora-top-nav button{height:68px;min-height:0;padding:7px 1px 6px;gap:4px}
+  .medora-top-nav button svg{width:22px;height:22px}
+  .medora-top-nav button .nav-short{font-size:10px;line-height:1.1}
+  .medora-content,.home-content{padding:26px 16px 34px}
+  .medora-content.tool-content{padding:23px 16px 36px}
+  .medora-hero{gap:20px}
+  .hero-copy h1{font-size:31px;line-height:1.12;letter-spacing:-.03em}
+  .hero-copy>p{font-size:17px;line-height:1.55}
+  .patient-preview{padding:16px;border-radius:16px}
+  .tools-heading{margin:32px 0 14px}
+  .medora-tools-list .medora-tool-card,.medora-tools-list .medora-tool-card:first-child{min-height:88px;padding:15px 13px;grid-template-columns:44px minmax(0,1fr) 14px;gap:11px}
+  .medora-tools-list .tool-symbol{width:44px;height:44px}
+  .medora-tools-list .tool-card-copy h3{font-size:16px}
+  .medora-tools-list .tool-card-copy p{font-size:14px}
+  .medora-note{display:grid;gap:4px;font-size:13px}
+  .medora-note b{white-space:normal}
+  .pro-step{padding:17px}
+  .pro-choice-grid,.pro-task-grid,.pro-practice-types{grid-template-columns:1fr}
+  .pro-upload-choices,.translate-upload-choices{grid-template-columns:1fr}
+  .pro-upload-choice{min-height:82px;flex-direction:row;justify-content:flex-start;text-align:left;padding:14px}
+  .pro-upload-choice small{text-align:left}
+  .qr-delivery-steps{grid-template-columns:1fr}
+  .qr-delivery-steps li{display:grid;grid-template-columns:25px minmax(0,1fr);column-gap:10px;align-items:start}
+  .qr-delivery-steps li:before{grid-row:span 2}
+  .qr-delivery-steps b{align-self:end}
+  .qr-delivery-steps span{grid-column:2}
+  .agenda-demo-layout,.agenda-live-layout{grid-template-columns:minmax(0,1fr)!important}
+  .agenda-create-card,.agenda-calendar-card,.agenda-integrations-card{padding:17px}
+  .agenda-integrations-card{grid-template-columns:minmax(0,1fr)}
+  .agenda-calendar-nav{align-items:center}
+  .agenda-calendar-nav .agenda-jump-date{flex:1 1 100%;min-width:0;margin:3px 0}
+  .agenda-calendar-nav>button.agenda-export-button{margin-left:0}
+  .agenda-week-strip{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+  .agenda-week-strip button{padding:8px 1px}
+  .agenda-week-strip small{font-size:10px}
+  .agenda-week-strip b{font-size:15px}
+  .agenda-week-strip i{font-size:9px}
+  .agenda-field-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .agenda-appointment-actions{width:100%;margin:7px 0 0}
+  .account-live-card{padding:19px}
+  .account-live-form input,.account-live-studio-select select{min-height:50px;font-size:16px}
+  .account-live-primary,.agenda-live-empty button{min-height:48px}
+  .medora-ai-panel,.medora-qr-workspace{padding:17px}
+  .medora-footer{padding:18px 16px 22px}
+}
+@media(max-width:430px){
+  .medora-top-nav button .nav-short{font-size:9px;letter-spacing:-.1px}
+  .agenda-field-row{grid-template-columns:minmax(0,1fr)}
+  .agenda-calendar-top{display:grid}
+  .agenda-view-switch{justify-self:start}
+  .agenda-week-strip small{font-size:9px}
+  .agenda-week-strip i{font-size:8px}
+  .agenda-demo-appointment{gap:8px;padding:10px}
+  .agenda-calendar-nav>button.agenda-export-button{width:100%}
+  .agenda-integration-list{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  .medora-app *{scroll-behavior:auto!important;transition:none!important}
+}
