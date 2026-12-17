@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { hashQrToken } from "@/server/medora/qr-token";
 import { normalizePatientNotice } from "@/server/medora/patient-notice";
+import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -12,8 +13,8 @@ const noStore = {
   "X-Content-Type-Options": "nosniff",
 };
 
-function fail(message: string, status: number) {
-  return NextResponse.json({ error: message }, { status, headers: noStore });
+function fail(message: string, status: number, extraHeaders: Record<string, string> = {}) {
+  return NextResponse.json({ error: message }, { status, headers: { ...noStore, ...extraHeaders } });
 }
 
 /** Resolve only the notice belonging to the unclaimed QR token in the request body. */
@@ -42,6 +43,10 @@ export async function POST(request: NextRequest) {
       auth: { persistSession: false, autoRefreshToken: false },
       db: { schema: "medora" },
     });
+    const clientIp = request.headers.get("cf-connecting-ip")?.trim() || "unavailable";
+    if (!(await consumeMedoraRateLimit(admin, serviceKey, "patient_qr_notice", clientIp, 600, 30))) {
+      return fail("Hai effettuato troppe richieste. Attendi un minuto e riprova.", 429, { "Retry-After": "60" });
+    }
 
     const { data: share, error: shareError } = await admin.from("qr_shares")
       .select("organization_id,expires_at,revoked_at,consumed_at")
