@@ -90,25 +90,15 @@ export async function DELETE(request: NextRequest) {
     }
     const context = await authorizeTeamManager(request, organizationId);
     if ("response" in context) return context.response;
-    const { data: invitation, error: revokeError } = await context.admin.from("team_invitations")
-      .update({ revoked_at: new Date().toISOString() })
-      .eq("id", invitationId)
-      .eq("organization_id", organizationId)
-      .is("accepted_at", null)
-      .is("revoked_at", null)
-      .select("id,role")
-      .maybeSingle();
-    if (revokeError) return fail("Non è stato possibile revocare l'invito.", 503);
-    if (!invitation) return fail("Invito non trovato, già utilizzato o già revocato.", 404);
-    const { error: auditError } = await context.admin.from("audit_events").insert({
-      organization_id: organizationId,
-      actor_subject: context.subject,
-      action: "team_invitation_revoked",
-      resource_type: "team_invitation",
-      resource_id: invitation.id,
-      metadata: { role: invitation.role },
+    const { data: revoked, error: revokeError } = await context.admin.rpc("revoke_team_invitation", {
+      p_organization_id: organizationId,
+      p_invitation_id: invitationId,
+      p_actor_subject: context.subject,
     });
-    if (auditError) return fail("Invito revocato, ma registro di sicurezza non disponibile. Avvisa il gestore.", 503);
+    if (revokeError) return fail("Non è stato possibile revocare l'invito.", 503);
+    if (!Array.isArray(revoked) || !revoked[0]?.invitation_id) {
+      return fail("Invito non trovato, già utilizzato o già revocato.", 404);
+    }
     return NextResponse.json({ ok: true }, { headers: noStore });
   } catch {
     return fail("Servizio inviti temporaneamente non disponibile.", 503);
