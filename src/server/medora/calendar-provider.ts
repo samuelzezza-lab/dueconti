@@ -1,6 +1,42 @@
 import { createHash, randomBytes } from "node:crypto";
 
 export type CalendarProvider = "google" | "microsoft";
+
+async function readBoundedJson(response: Response, maxBytes: number): Promise<Record<string, unknown>> {
+  const declaredLength = Number(response.headers.get("content-length") ?? "0");
+  if (declaredLength > maxBytes || !response.body) {
+    throw new Error("Calendar provider response is invalid.");
+  }
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("Calendar provider response exceeds the allowed size.");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  const parsed: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("Calendar provider response is invalid.");
+  }
+  return parsed as Record<string, unknown>;
+}
+
 export function calendarOwnerSubject(actorSubject: string, requestedSubject?: string) {
   if (!actorSubject || (requestedSubject && requestedSubject !== actorSubject)) {
     throw new Error("Ogni professionista deve autorizzare personalmente il proprio calendario.");
@@ -77,24 +113,42 @@ export async function exchangeCalendarCode(provider: CalendarProvider, code: str
     { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) },
   );
   if (!response.ok) throw new Error("Calendar authorization could not be completed.");
-  const tokens = await response.json() as { access_token?: string; refresh_token?: string; expires_in?: number; token_type?: string; scope?: string };
-  if (!tokens.access_token) throw new Error("Calendar provider returned no access token.");
-  const grantedScopes = new Set((tokens.scope ?? "").split(/\s+/).filter(Boolean));
+  const tokens = await readBoundedJson(response, 64 * 1024);
+  if (typeof tokens.access_token !== "string" || tokens.access_token.length < 1 || tokens.access_token.length > 8192 ||
+      (tokens.refresh_token !== undefined && (typeof tokens.refresh_token !== "string" || tokens.refresh_token.length > 8192)) ||
+      (tokens.expires_in !== undefined && (typeof tokens.expires_in !== "number" || !Number.isFinite(tokens.expires_in) || tokens.expires_in < 1 || tokens.expires_in > 86_400)) ||
+      (tokens.scope !== undefined && typeof tokens.scope !== "string")) {
+    throw new Error("Calendar provider returned invalid token data.");
+  }
+  const grantedScopes = new Set((typeof tokens.scope === "string" ? tokens.scope : "").split(/\s+/).filter(Boolean));
   const requiredScopes = google
     ? ["https://www.googleapis.com/auth/calendar.events.freebusy", "https://www.googleapis.com/auth/calendar.events.owned"]
     : ["Calendars.ReadWrite"];
   if (!requiredScopes.every((scope) => grantedScopes.has(scope))) {
     throw new Error("Il provider non ha concesso tutti i permessi necessari per sincronizzare il calendario.");
   }
-  return tokens;
+  return tokens as {
+    access_token: string;
+    refresh_token?: string;
+    expires_in?: number;
+    token_type?: string;
+    scope?: string;
+  };
 }
 
 export async function getCalendarAccountLabel(provider: CalendarProvider, accessToken: string) {
   const url = provider === "google" ? "https://www.googleapis.com/oauth2/v2/userinfo" : "https://graph.microsoft.com/v1.0/me?$select=mail,userPrincipalName";
-  const response = await fetch(url, { headers: { Authorization: "Bearer " + accessToken }, cache: "no-store", signal: AbortSignal.timeout(10000) });
+  const response = await fetch(url, {
+    headers: { Authorization: "Bearer " + accessToken },
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(10000),
+  });
   if (!response.ok) return null;
-  const data = await response.json() as { email?: string; mail?: string; userPrincipalName?: string };
-  return data.email ?? data.mail ?? data.userPrincipalName ?? null;
+  const data = await readBoundedJson(response, 16 * 1024);
+  const label = [data.email, data.mail, data.userPrincipalName]
+    .find((value) => typeof value === "string" && value.length > 0 && value.length <= 320);
+  return typeof label === "string" ? label : null;
 }
 
 export async function refreshCalendarAccessToken(provider: CalendarProvider, refreshToken: string) {
@@ -110,10 +164,21 @@ export async function refreshCalendarAccessToken(provider: CalendarProvider, ref
   });
   const response = await fetch(
     google ? "https://oauth2.googleapis.com/token" : "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-    { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store", signal: AbortSignal.timeout(15000) },
+    { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000) },
   );
   if (!response.ok) throw new Error("Calendar authorization must be renewed.");
-  const tokens = await response.json() as { access_token?: string; refresh_token?: string; expires_in?: number; scope?: string; token_type?: string };
-  if (!tokens.access_token) throw new Error("Calendar provider returned no access token.");
-  return tokens;
+  const tokens = await readBoundedJson(response, 64 * 1024);
+  if (typeof tokens.access_token !== "string" || tokens.access_token.length < 1 || tokens.access_token.length > 8192 ||
+      (tokens.refresh_token !== undefined && (typeof tokens.refresh_token !== "string" || tokens.refresh_token.length > 8192)) ||
+      (tokens.expires_in !== undefined && (typeof tokens.expires_in !== "number" || !Number.isFinite(tokens.expires_in) || tokens.expires_in < 1 || tokens.expires_in > 86_400)) ||
+      (tokens.scope !== undefined && typeof tokens.scope !== "string")) {
+    throw new Error("Calendar provider returned invalid refresh-token data.");
+  }
+  return tokens as {
+    access_token: string;
+    refresh_token?: string;
+    expires_in?: number;
+    scope?: string;
+    token_type?: string;
+  };
 }

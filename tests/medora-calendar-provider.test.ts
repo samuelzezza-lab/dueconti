@@ -2,13 +2,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   calendarAuthorizationUrl,
   calendarEventTransactionId,
+  exchangeCalendarCode,
+  getCalendarAccountLabel,
+  refreshCalendarAccessToken,
   calendarOwnerSubject,
   calendarRedirectUri,
   hashCalendarState,
   newCalendarState,
 } from "../src/server/medora/calendar-provider";
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
 describe("Sanità360 calendar OAuth configuration", () => {
   it("builds a Google authorization URL with the least required calendar scopes", () => {
@@ -59,6 +62,53 @@ describe("Sanità360 calendar OAuth configuration", () => {
     expect(calendarOwnerSubject("user-a", "user-a")).toBe("user-a");
     expect(() => calendarOwnerSubject("user-a", "user-b")).toThrow(/personalmente/);
     expect(() => calendarOwnerSubject("", undefined)).toThrow();
+  });
+
+  it("uses redirect rejection and bounded responses for every credential-bearing provider call", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("GOOGLE_CALENDAR_REDIRECT_URI", "https://sanita.example/api/medora/calendar/callback");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "google-client");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_SECRET", "google-secret");
+
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.includes("/userinfo")) {
+        return new Response(JSON.stringify({ email: "doctor@example.it" }), { status: 200 });
+      }
+      if (String(init?.body ?? "").includes("grant_type=refresh_token")) {
+        return new Response(JSON.stringify({ access_token: "refreshed-access", expires_in: 3600 }), { status: 200 });
+      }
+      return new Response(JSON.stringify({
+        access_token: "access-token",
+        refresh_token: "refresh-token",
+        expires_in: 3600,
+        scope: "https://www.googleapis.com/auth/calendar.events.freebusy https://www.googleapis.com/auth/calendar.events.owned",
+      }), { status: 200 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const exchanged = await exchangeCalendarCode("google", "oauth-code");
+    const refreshed = await refreshCalendarAccessToken("google", "refresh-token");
+    const account = await getCalendarAccountLabel("google", "access-token");
+
+    expect(exchanged.access_token).toBe("access-token");
+    expect(refreshed.access_token).toBe("refreshed-access");
+    expect(account).toBe("doctor@example.it");
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    for (const [, init] of fetchMock.mock.calls) {
+      expect(init?.redirect).toBe("error");
+    }
+  });
+
+  it("rejects oversized OAuth token responses before parsing", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("GOOGLE_CALENDAR_REDIRECT_URI", "https://sanita.example/api/medora/calendar/callback");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "google-client");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_SECRET", "google-secret");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
+      new Response("{" + " ".repeat(70 * 1024) + "}", { status: 200 }),
+    ));
+    await expect(exchangeCalendarCode("google", "oauth-code")).rejects.toThrow(/size|invalid/i);
   });
 
   it("creates unpredictable one-time states and hashes them deterministically", () => {

@@ -47,6 +47,7 @@ async function providerRequest(url: string, token: string, method: string, body?
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     cache: "no-store",
+    redirect: "error",
     signal: AbortSignal.timeout(15000),
   });
 }

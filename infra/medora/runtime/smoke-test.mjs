@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 const required = [
   "MEDORA_AI_BASE_URL",
   "MEDORA_AI_ALLOWED_HOSTS",
@@ -103,6 +104,43 @@ await check("ClamAV and OCR", async () => {
     throw new Error("Scanner health, signature freshness or OCR languages failed validation");
   }
   return { engine: health.engine, engineVersion: health.engineVersion, signatures: "fresh", ocr: "ita+eng" };
+});
+
+const syntheticText = "Sanita360 test sintetico per verifica OCR.";
+const syntheticBytes = new TextEncoder().encode(syntheticText);
+const syntheticSha256 = createHash("sha256").update(syntheticBytes).digest("hex");
+const scannerHeaders = {
+  Authorization: "Bearer " + process.env.MEDORA_AV_SCANNER_TOKEN,
+  "Content-Type": "application/octet-stream",
+  "X-Content-SHA256": syntheticSha256,
+  "X-Detected-Media-Type": "text/plain",
+};
+
+await check("ClamAV synthetic file scan", async () => {
+  const result = await request(scannerOrigin + "/scan", {
+    method: "POST",
+    headers: scannerHeaders,
+    body: syntheticBytes,
+  });
+  if (result.status !== "clean" || result.engine !== "clamav" || result.sha256 !== syntheticSha256) {
+    throw new Error("Synthetic clean-file scan did not pass validation");
+  }
+  return { verdict: "clean", engine: result.engine };
+});
+
+await check("OCR synthetic Italian text", async () => {
+  const result = await request(scannerOrigin + "/extract", {
+    method: "POST",
+    headers: scannerHeaders,
+    body: syntheticBytes,
+  });
+  if (result.status !== "extracted" || result.engine !== "tesseract" ||
+      result.sha256 !== syntheticSha256 || result.pageCount !== 1 ||
+      !Array.isArray(result.pages) || typeof result.pages[0]?.text !== "string" ||
+      !result.pages[0].text.includes("Sanita360")) {
+    throw new Error("Synthetic OCR extraction did not pass validation");
+  }
+  return { method: result.method, pages: result.pageCount, text: "validated" };
 });
 
 await check("Private voice transcription", async () => {

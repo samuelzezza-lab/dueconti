@@ -36,7 +36,7 @@ Dopo aver distribuito i tre servizi privati e configurato gli endpoint lato serv
 node infra/medora/runtime/smoke-test.mjs
 ```
 
-Lo smoke test verifica HTTPS e hostname allowlistati, ClamAV con firme aggiornate e OCR italiano/inglese, health del trascrittore Whisper e una richiesta AI sintetica senza dati sanitari. Non stampa token, prompt o risposta del modello. Un esito positivo è un controllo tecnico iniziale, non sostituisce test di carico, qualità linguistica, penetration test, DPA/DPIA o approvazione del titolare. Lo script non viene eseguito dalla CI perché richiede i runtime e i segreti privati reali.
+Lo smoke test verifica HTTPS e hostname allowlistati, ClamAV con firme aggiornate, scansione di un file di testo sintetico, OCR italiano su testo sintetico, health del trascrittore Whisper e una richiesta AI sintetica senza dati sanitari. Non stampa token, prompt o risposta del modello. Un esito positivo è un controllo tecnico iniziale, non sostituisce test di carico, qualità linguistica, penetration test, DPA/DPIA o approvazione del titolare. Lo script non viene eseguito dalla CI perché richiede i runtime e i segreti privati reali.
 
 ## Configurazione
 
