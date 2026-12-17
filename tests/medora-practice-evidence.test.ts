@@ -19,7 +19,7 @@ describe("Sanità360 evidence-based practice checks", () => {
   it("does not claim a universal FSE deadline or obligation", () => {
     const prompt = buildTaskPrompt("practice_fse_readiness", "Documento: referto.");
     expect(prompt).toContain("Non affermare che un soggetto o documento sia obbligato all'invio");
-    expect(prompt).toContain("Non calcolare scadenze");
+    expect(prompt).toContain("non calcolare scadenze");
     expect(prompt).toContain("Non dichiarare che il documento sia pronto per l'invio");
   });
 
