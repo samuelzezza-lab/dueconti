@@ -32,3 +32,73 @@ Il bucket privato accetta PDF, testo e immagini comuni, con limite di 15 MB. L'e
 7. Per ASL: valutare separatamente requisiti ACN, contratti, procurement, sicurezza e infrastruttura. La configurazione attuale non è una qualifica o approvazione per la sanità pubblica.
 
 Non inserire dati reali di pazienti finché questi controlli non sono completati.
+
+
+## Runtime secrets e variabili — inventario del codice
+
+Questa sezione descrive i nomi letti dal codice attuale. Inserire i valori esclusivamente nei secrets del runtime di produzione; non committare valori reali.
+
+### Supabase (server)
+
+- `MEDORA_SUPABASE_URL`: URL del progetto di produzione scelto.
+- `MEDORA_SUPABASE_ANON_KEY`: chiave anon/public del medesimo progetto.
+- `MEDORA_SUPABASE_SERVICE_ROLE_KEY`: chiave service-role dello stesso progetto, solo server-side.
+
+Non mescolare URL o chiavi dei due progetti. La verifica di produzione deve dimostrare che tutte e tre le variabili puntino allo stesso progetto.
+
+### AI privata
+
+- `MEDORA_AI_MODE=private`
+- `MEDORA_AI_BASE_URL`: endpoint HTTPS OpenAI-compatible del gateway privato.
+- `MEDORA_AI_MODEL`: identificativo esatto del modello disponibile.
+- `MEDORA_AI_API_KEY`: token del gateway.
+- `MEDORA_AI_ALLOWED_HOSTS`: hostname esatto del gateway, senza schema o path; più host separati da virgola solo se realmente necessari.
+- `MEDORA_AI_TIMEOUT_MS`: intero tra 1000 e 60000; default applicativo 25000.
+
+Il codice rifiuta endpoint non HTTPS in produzione, URL con credenziali/query/fragment e host non presenti nell'allowlist. Il gateway deve essere sotto controllo contrattuale del titolare/responsabile, con logging minimizzato, retention definita, nessun training sui dati e localizzazione/trasferimenti verificati. Non usare dati sanitari reali prima di questi controlli.
+
+### Documenti: antivirus e OCR
+
+- `MEDORA_DOCUMENT_UPLOAD_ENABLED=true` abilita l'upload solo dopo il completamento dei controlli di sicurezza e privacy.
+- `MEDORA_AV_SCANNER_URL`: endpoint HTTPS del servizio scanner ClamAV.
+- `MEDORA_AV_SCANNER_TOKEN`: token dedicato di almeno 32 caratteri.
+- `MEDORA_AV_SCANNER_ALLOWED_HOSTS`: hostname esatto consentito.
+
+Il servizio scanner espone il controllo malware su `POST /scan` e l'estrazione OCR su `POST /extract`, protetti dal token. Entrambe le risposte devono rispettare gli schemi JSON validati dal server e riportare lo SHA-256 del file ricevuto. Il verdetto antivirus deve essere `clean` e le firme ClamAV aggiornate entro 48 ore. L'OCR accetta massimo 30 pagine; il server verifica numero e contenuto delle pagine. Un errore o una risposta non valida deve bloccare il caricamento (fail closed).
+
+### Trascrizione vocale
+
+- `MEDORA_VOICE_TRANSCRIBER_URL`: origine HTTPS del servizio faster-whisper.
+- `MEDORA_VOICE_TRANSCRIBER_TOKEN`: token dedicato di almeno 32 caratteri.
+- `MEDORA_VOICE_TRANSCRIBER_ALLOWED_HOSTS`: hostname esatto consentito.
+
+Il servizio espone `POST /transcribe`, riceve il file audio come byte grezzi e gli header `X-Content-SHA256` e `X-Detected-Media-Type`. Deve restituire JSON con `status=transcribed`, `engine=faster-whisper`, lingua, durata (massimo 300 secondi), SHA-256 corrispondente e testo (massimo 30000 caratteri). Il server non conserva l'audio e richiede revisione professionale della trascrizione.
+
+### Agenda: OAuth e cifratura
+
+Google:
+- `GOOGLE_CALENDAR_CLIENT_ID`
+- `GOOGLE_CALENDAR_CLIENT_SECRET`
+- `GOOGLE_CALENDAR_REDIRECT_URI`
+
+Microsoft:
+- `MICROSOFT_CALENDAR_CLIENT_ID`
+- `MICROSOFT_CALENDAR_CLIENT_SECRET`
+- `MICROSOFT_CALENDAR_REDIRECT_URI`
+
+Entrambi i redirect devono puntare all'endpoint callback pubblico HTTPS del dominio Sanità360, con path `/api/medora/calendar/callback`. L'applicazione aggiunge il parametro `provider` al redirect. Registrare esattamente il medesimo URL nei pannelli OAuth dei provider. Il codice richiede permessi limitati agli eventi/calendari e rifiuta scope mancanti.
+
+- `MEDORA_CALENDAR_TOKEN_ENCRYPTION_KEY`: 32 byte casuali codificati in Base64 canonico. È usata per AES-256-GCM delle credenziali OAuth salvate. Conservare una copia di ripristino in un secret manager distinto e predisporre una procedura di rotazione; la perdita della chiave rende illeggibili i token già salvati.
+
+### Verifica prima di abilitare l'upload
+
+1. Eseguire i container scanner/OCR e voice in un ambiente isolato, senza rete in uscita non necessaria.
+2. Verificare autenticazione del servizio, TLS, limiti di memoria/CPU, timeout e limiti di dimensione.
+3. Eseguire test con file benigni, file infetti di test standard (EICAR solo in ambiente isolato), PDF corrotti, immagini grandi e risposte malformate.
+4. Verificare che file in quarantena non siano mai scaricabili o accessibili da URL pubblici.
+5. Verificare cancellazione, retention, backup cifrati, log senza contenuto clinico e audit degli accessi.
+6. Solo dopo esito positivo, impostare `MEDORA_DOCUMENT_UPLOAD_ENABLED=true` nel runtime e ripetere i test end-to-end con account professionali autorizzati.
+
+### Stato e criterio di attivazione
+
+La presenza di bucket privati o il successo della build dei container non prova che i servizi siano online o sicuri in produzione. Non abilitare documenti, AI, voce o calendario finché ogni servizio non è raggiungibile, autenticato, contrattualizzato e verificato sul progetto Supabase e sul dominio di produzione corretti.
