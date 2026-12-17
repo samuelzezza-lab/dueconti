@@ -1,0 +1,67 @@
+# Sanità360 — readiness delle quattro integrazioni Agenda
+
+Stato verificato il 18 dicembre 2026. Questo documento distingue il supporto previsto dal prodotto dalle connessioni realmente attive.
+
+## Perimetro deciso per il prodotto
+
+Le quattro integrazioni esterne previste sono:
+
+1. Google Calendar
+2. Microsoft Outlook Calendar
+3. GipoNext
+4. AlfaDocs
+
+Non dichiarare un provider "collegato" o "disponibile" finché OAuth/API, autorizzazioni, test con un account reale e gestione delle revoche non sono completati.
+
+## Stato nel repository
+
+| Provider | Codice presente | Credenziali/abilitazione | Stato operativo |
+|---|---|---|---|
+| Google Calendar | OAuth, refresh token, disponibilità e sincronizzazione eventi | Client OAuth, redirect URI e chiave cifratura | Non verificato in produzione |
+| Microsoft Outlook | OAuth, refresh token, disponibilità e sincronizzazione eventi | App registration, redirect URI e chiave cifratura | Non verificato in produzione |
+| GipoNext | Provider elencato nel contratto adapter; adapter OAuth/API non implementato | App integratore, approvazione/attivazione GipoNext e consenso utente | Non implementato |
+| AlfaDocs | Provider elencato nel contratto adapter; adapter OAuth/API non implementato | Credenziali OAuth oppure API key autorizzata per archivio | Non implementato |
+
+## GipoNext — requisiti ufficiali
+
+- API REST v2 su HTTPS; documentazione OpenAPI ufficiale: https://api.giponext.it/swagger/docs/v2
+- Autenticazione OAuth 2.0 / OpenID Connect con utente autenticato. Il flusso Client Credentials machine-to-machine non è supportato.
+- Per le agende, richiedere soltanto gli scope strettamente necessari, in particolare `openid`, `offline_access` e `giponext.agenda`.
+- Recuperare il tenant dell'utente da `GET /v2/userinfo`; ogni chiamata successiva deve essere limitata al tenant autorizzato.
+- L'attivazione del servizio e le credenziali dell'applicazione richiedono il processo di onboarding/Account Manager GipoNext.
+- Le API sono REST sincrone: non sono documentati webhook o WebSocket; l'eventuale aggiornamento deve usare polling conforme ai limiti del fornitore.
+
+Fonti ufficiali:
+- https://integrations.giponext.it/
+- https://integrations.giponext.it/onboarding/getting-started
+- https://integrations.giponext.it/specs/auth.html
+- https://integrations.giponext.it/specs/faq
+
+## AlfaDocs — requisiti ufficiali
+
+- API HTTPS su https://app.alfadocs.com/api/; specifica OpenAPI: https://app.alfadocs.com/api.html
+- La documentazione descrive sia API key per archivio (header `X-Api-Key`) sia OAuth 2.0.
+- Per un prodotto multi-studio, preferire credenziali OAuth per studio/utente e non una chiave condivisa tra organizzazioni.
+- La documentazione del portale sviluppatori indica che le credenziali OAuth per le applicazioni sono da richiedere ad AlfaDocs (`apps@alfadocs.com`) e sono legate al piano Elite.
+- Gli endpoint appuntamenti espongono dati paziente e dettagli dell'evento: Sanità360 deve estrarre e conservare soltanto le fasce orarie necessarie alla disponibilità, senza memorizzare ID paziente, descrizioni cliniche o titoli originali.
+- Non presumere che l'uso API sia gratuito: la documentazione riserva al fornitore la possibilità di applicare limiti o costi.
+
+Fonti ufficiali:
+- https://app.alfadocs.com/api.html
+- https://developers.alfadocs.cloud/
+- https://tutorial.alfadocs.com/gestione-delle-chiavi-api
+
+## Requisiti di implementazione prima del go-live
+
+1. Implementare adapter separati per GipoNext e AlfaDocs, con test unitari su OAuth/API, refresh, scadenza, errori, timeout, limiti e revoca.
+2. Associare ogni credenziale al singolo studio e al professionista che ha autorizzato il collegamento; nessun token globale multi-tenant.
+3. Cifrare i token a riposo con chiave dedicata e non restituirli mai al client.
+4. Richiedere scope minimi e consenso esplicito; non chiedere accesso a pazienti, referti, fatture o episodi clinici per una semplice sincronizzazione agenda.
+5. Trasferire solo tipo generico e orari degli appuntamenti. Non inviare nomi, contatti, diagnosi, note o identificativi paziente.
+6. Persistire solo gli intervalli occupati indispensabili; gestire disconnessione, revoca, cancellazione e sincronizzazione incrementale.
+7. Testare con account e studi di prova autorizzati dal fornitore. Nessun test con dati reali di pazienti.
+8. Attivare il provider nell'interfaccia soltanto dopo esito positivo dei test end-to-end e verifica contrattuale/privacy.
+
+## Regola di sicurezza
+
+Se le credenziali mancano, il consenso non è valido, il token è scaduto o il provider non conferma la disponibilità, Sanità360 deve fallire in modo chiuso: non mostrare la fascia come libera e non dichiarare completata la sincronizzazione.
