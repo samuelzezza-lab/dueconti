@@ -256,7 +256,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
         <p>{isDocuments ? "Scegli il lavoro da svolgere: prepara relazioni, riepiloga referti, confronta percorsi e comunica in modo più chiaro." : "Individua i documenti mancanti, controlla i requisiti e tieni sotto controllo le scadenze dello studio."}</p>
       </div>
 
-      <section className="pro-workspace" aria-label={isDocuments ? "I cinque strumenti Documenti AI" : "I cinque controlli pratiche"}>
+      <section className={"pro-workspace " + (isDocuments ? "documents-workspace" : "practices-workspace")} aria-label={isDocuments ? "I cinque strumenti Documenti AI" : "I cinque controlli pratiche"}>
         {!isDocuments && (
           <div className="pro-step">
             <div className="pro-step-heading"><span className="pro-step-number">1</span><div><h2>Tipo di studio</h2><p>Adattiamo le verifiche al lavoro del medico o del fisioterapista.</p></div></div>
