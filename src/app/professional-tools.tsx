@@ -422,12 +422,15 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
     }
   }
 
+  const selectedProfessionLabel = profession === "nurse" ? "infermiere" : profession === "physio" ? "fisioterapista" : "medico";
   const contextPrefix = isDocuments
     ? documentTask === "patient_instruction_sheet" ? "Lingua scelta dal professionista: " + patientLanguage + ". Prepara una bozza in questa lingua." : ""
-    : practiceTask === "practice_reimbursement_check" ? "Professione selezionata: " + (profession === "nurse" ? "infermiere" : profession === "physio" ? "fisioterapista" : "medico") + ". Fondo o assicurazione selezionata: " + fund + ". Verifica esclusivamente i requisiti di questa opzione e segnala quando serve la guida aggiornata."
-      : practiceTask === "practice_fse_readiness" ? "Data della prestazione: " + (serviceDate || "non indicata") + ". Non applicare termini generali: verifica il testo ufficiale vigente, il tipo di documento, il soggetto responsabile e le regole regionali pertinenti."
-        : practiceTask === "practice_studio_status" ? "Crediti ECM acquisiti: " + (ecmEarned || "non indicati") + "; fabbisogno individuale: " + (ecmRequired || "non indicato") + "; data scadenza polizza: " + (insuranceExpiry || "non indicata") + "; prossima scadenza: " + (nextDeadline || "non indicata") + "; percentuale calcolata: " + (ecmPercentage === null ? "non disponibile" : ecmPercentage + "%") + ". Indicatore orientativo, non certificazione assicurativa."
-          : "";
+    : "Professione selezionata: " + selectedProfessionLabel + ". " + (
+        practiceTask === "practice_reimbursement_check" ? "Fondo o assicurazione selezionata: " + fund + ". Verifica esclusivamente i requisiti di questa opzione e segnala quando serve la guida aggiornata."
+          : practiceTask === "practice_fse_readiness" ? "Data della prestazione: " + (serviceDate || "non indicata") + ". Non applicare termini generali: verifica il testo ufficiale vigente, il tipo di documento, il soggetto responsabile e le regole regionali pertinenti."
+            : practiceTask === "practice_studio_status" ? "Crediti ECM acquisiti: " + (ecmEarned || "non indicati") + "; fabbisogno individuale: " + (ecmRequired || "non indicato") + "; data scadenza polizza: " + (insuranceExpiry || "non indicata") + "; prossima scadenza: " + (nextDeadline || "non indicata") + "; percentuale calcolata: " + (ecmPercentage === null ? "non disponibile" : ecmPercentage + "%") + ". Indicatore orientativo, non certificazione assicurativa."
+              : ""
+      );
   const selectedAiTask: MedoraAiTask = isDocuments ? documentTask : practiceTask;
 
   return (
