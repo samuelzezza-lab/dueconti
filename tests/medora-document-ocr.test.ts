@@ -79,7 +79,7 @@ describe("Sanità360 private OCR gateway", () => {
   it("rejects OCR pages that contain only whitespace instead of treating page labels as extracted text", async () => {
     const blank = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
       ...extraction,
-      pages: [{ page: 1, text: "  " }, { page: 2, text: "\\n\\t" }],
+      pages: [{ page: 1, text: "  " }, { page: 2, text: "\n\t" }],
       pageCount: 2,
     }), { status: 200 }));
     await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, blank))
