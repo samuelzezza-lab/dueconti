@@ -1010,3 +1010,32 @@
   .home-content .medora-note{margin:18px 16px 0;padding:13px 15px;border-radius:13px}
   .medora-content.tool-content{padding:22px 16px 30px}
 }
+
+
+/* Desktop work areas mirror the supplied two-panel reference */
+@media(min-width:861px){
+  .professional-tool-content{max-width:1320px}
+  .professional-tool-content .tool-intro{margin:8px 0 24px}
+  .professional-tool-content .tool-intro h1{font-size:38px;letter-spacing:-1px}
+  .professional-tool-content .pro-workspace{
+    max-width:none;display:grid;grid-template-columns:minmax(330px,.92fr) minmax(420px,1fr);
+    align-items:start;gap:22px;
+  }
+  .professional-tool-content .pro-workspace>.pro-step:nth-child(1):has(.pro-profession-grid){grid-column:1 / -1}
+  .professional-tool-content .pro-workspace>.pro-step:nth-child(2){grid-column:1;grid-row:2 / span 3}
+  .professional-tool-content .pro-workspace>.pro-step:nth-child(3){grid-column:2;grid-row:2}
+  .professional-tool-content .pro-workspace>.pro-step:nth-child(4){grid-column:2;grid-row:3}
+  .professional-tool-content .pro-workspace>.medora-ai-panel{grid-column:2}
+  .professional-tool-content .pro-workspace>.pro-status-note{grid-column:1 / -1}
+  .professional-tool-content .pro-task-grid{grid-template-columns:minmax(0,1fr);gap:7px}
+  .professional-tool-content .pro-task{min-height:0;padding:13px 15px;display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:9px;row-gap:3px}
+  .professional-tool-content .pro-task-index{grid-row:span 2;align-self:center}
+  .professional-tool-content .pro-task b{font-size:15px}
+  .professional-tool-content .pro-task small{font-size:12px}
+  .professional-tool-content .pro-step{padding:21px;border-color:#dfe6f0;border-radius:17px;box-shadow:none}
+}
+@media(max-width:860px){
+  .professional-tool-content .pro-workspace{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+  .professional-tool-content .pro-workspace>*{grid-column:1!important;grid-row:auto!important}
+  .professional-tool-content .pro-task-grid{grid-template-columns:minmax(0,1fr)}
+}
