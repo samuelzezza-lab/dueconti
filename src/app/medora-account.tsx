@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { medoraSupabase } from "@/lib/medora-client";
+import MedoraPrivacySettings from "./medora-privacy-settings";
 
 type Studio = {
   organization_id: string;
@@ -234,6 +235,8 @@ export default function MedoraAccount({
     onStudioSelected(value || null);
   }
 
+  const activeStudio = studios.find((studio) => studio.organization_id === selectedStudioId) ?? null;
+
   if (loadingSession) {
     return <section className="account-live-card"><p>Controllo dell'accesso in corso…</p></section>;
   }
@@ -306,6 +309,10 @@ export default function MedoraAccount({
             {studios.length > 0 && message && <p className="account-live-success" role="status">{message}</p>}
             {studios.length > 0 && error && <p className="account-live-error" role="alert">{error}</p>}
           </section>
+          {selectedStudioId && <MedoraPrivacySettings
+            organizationId={selectedStudioId}
+            canEdit={activeStudio?.role === "owner" || activeStudio?.role === "admin"}
+          />}
           <section className="account-live-card account-live-secondary">
             <h2>Collaboratori e collegamenti</h2>
             <p>Il database è già predisposto per ruoli e accessi separati. Gli inviti ai collaboratori e i collegamenti esterni non sono ancora attivi: non mostro pulsanti che non funzionano.</p>
