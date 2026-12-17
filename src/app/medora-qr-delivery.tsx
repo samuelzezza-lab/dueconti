@@ -9,7 +9,7 @@ type EligibleDocument = { id: string; versions: ApprovedVersion[] };
 type Share = { id: string; document_id: string; expires_at: string; consumed_at: string | null; revoked_at: string | null; patient_session_revoked_at: string | null; created_at: string };
 type Snapshot = { documents: EligibleDocument[]; shares: Share[] };
 
-export default function MedoraQrDelivery({ organizationId }: { organizationId: string | null }) {
+export default function MedoraQrDelivery({ organizationId, refreshKey = 0 }: { organizationId: string | null; refreshKey?: number }) {
   const [sessionToken, setSessionToken] = useState("");
   const [loadingSession, setLoadingSession] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -67,7 +67,7 @@ export default function MedoraQrDelivery({ organizationId }: { organizationId: s
       if (active) setError(caught instanceof Error ? caught.message : "Servizio temporaneamente non disponibile.");
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [organizationId, sessionToken]);
+  }, [organizationId, sessionToken, refreshKey]);
 
   const selectedDocument = useMemo(
     () => snapshot.documents.find((document) => document.id === documentId) ?? null,
