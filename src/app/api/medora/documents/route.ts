@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { detectMedoraUploadType } from "@/server/medora/file-validation";
 import { isMedoraScannerConfigured, scanMedoraDocument } from "@/server/medora/document-scanner";
+import { extractMedoraDocument } from "@/server/medora/document-ocr";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -185,6 +186,23 @@ export async function POST(request: NextRequest) {
     return jsonError("Controllo antivirus non disponibile o non aggiornato. Il file non è stato accettato: riprova più tardi.", 503);
   }
 
+  const extraction = await extractMedoraDocument(bytes, mediaType, checksum, process.env);
+  if (!extraction.ok) {
+    await admin.storage.from(QUARANTINE_BUCKET).remove([quarantineKey]);
+    const reason = extraction.reason === "no_text" ? "Nel file non è stato trovato testo leggibile." : "Estrazione del testo non disponibile o non riuscita. Il file non è stato archiviato: riprova più tardi.";
+    return jsonError(reason, 503);
+  }
+
+  const extractedTextKey = context.principal.organizationId + "/" + documentId + "/" + randomUUID() + ".txt";
+  const extractedTextBytes = new TextEncoder().encode(extraction.text);
+  const { error: extractedTextError } = await admin.storage.from(BUCKET).upload(extractedTextKey, extractedTextBytes, {
+    contentType: "text/plain; charset=utf-8", cacheControl: "0", upsert: false,
+  });
+  if (extractedTextError) {
+    await admin.storage.from(QUARANTINE_BUCKET).remove([quarantineKey]);
+    return jsonError("Non è stato possibile salvare in area privata il testo estratto. Il file non è stato attivato.", 503);
+  }
+
   const { error: storageError } = await admin.storage
     .from(BUCKET)
     .upload(objectKey, fileBody, {
@@ -201,7 +219,7 @@ export async function POST(request: NextRequest) {
     .from(QUARANTINE_BUCKET)
     .remove([quarantineKey]);
   if (quarantineRemovalError) {
-    await admin.storage.from(BUCKET).remove([objectKey]);
+    await admin.storage.from(BUCKET).remove([objectKey, extractedTextKey]);
     return jsonError("Non è stato possibile svuotare la quarantena. Il documento non è stato attivato.", 503);
   }
 
@@ -216,6 +234,10 @@ export async function POST(request: NextRequest) {
       byte_size: bytes.byteLength,
       content_sha256: checksum,
       scan_status: "pending",
+      extraction_status: "completed",
+      extracted_text_key: extractedTextKey,
+      extracted_page_count: extraction.pageCount,
+      extraction_method: extraction.method,
     });
 
   if (metadataError) {
@@ -259,7 +281,7 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json({
     documentId,
-    status: "verificato_antivirus",
+    status: "verificato_antivirus_e_testo_estratto",
     scan: { engine: scan.engine, engineVersion: scan.engineVersion, signatureUpdatedAt: scan.signatureUpdatedAt },
     message: "Controllo antivirus superato. Il documento è archiviato in area privata; l'estrazione e l'analisi AI richiedono ancora ulteriori controlli.",
   }, { status: 201, headers: noStore });
