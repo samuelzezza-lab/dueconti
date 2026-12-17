@@ -17,7 +17,7 @@ export function normalizePatientNotice(input: {
 }): PatientNotice | null {
   const updatedAtValid = input.updatedAt === undefined || (
     typeof input.updatedAt === "string" &&
-    /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?Z$/.test(input.updatedAt) &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(input.updatedAt) &&
     Number.isFinite(Date.parse(input.updatedAt))
   );
 
