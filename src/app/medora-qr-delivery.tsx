@@ -93,7 +93,7 @@ export default function MedoraQrDelivery({ organizationId, refreshKey = 0 }: { o
         if (current.consumed_at) {
           setQrImage("");
           setQrConsumed(true);
-          setStatus("Codice utilizzato. Il paziente ha aperto il messaggio; puoi interrompere subito la sessione da qui.");
+          setStatus("QR utilizzato. La sessione paziente è stata attivata; puoi interromperla subito da qui.");
           setSnapshot(payload);
         } else if (current.revoked_at || Date.parse(current.expires_at) <= Date.now()) {
           setQrImage("");
@@ -215,8 +215,8 @@ export default function MedoraQrDelivery({ organizationId, refreshKey = 0 }: { o
           )}
           {qrConsumed && shareId && (
             <div className="medora-qr-consumed">
-              <b>Messaggio aperto dal paziente</b>
-              <p>La sessione resta attiva fino alla scadenza, a meno che tu non la interrompa.</p>
+              <b>QR utilizzato · sessione attiva</b>
+              <p>Il paziente ha attivato l'accesso. Il messaggio potrebbe non essere ancora stato caricato; puoi interrompere subito la sessione.</p>
               <button type="button" className="medora-qr-revoke" onClick={revokeShare} disabled={loading}>Interrompi subito la sessione</button>
             </div>
           )}
