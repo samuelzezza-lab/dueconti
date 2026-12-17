@@ -39,6 +39,21 @@ function readableError(message: string) {
   return "Non è stato possibile completare l'operazione. Controlla i dati e riprova.";
 }
 
+function readStoredInviteToken() {
+  try { return window.readStoredInviteToken(); }
+  catch { return null; }
+}
+
+function storeInviteToken(token: string) {
+  try { window.storeInviteToken(token); }
+  catch { /* The in-memory state still preserves the token until navigation. */ }
+}
+
+function clearStoredInviteToken() {
+  try { window.clearStoredInviteToken(); }
+  catch { /* A revoked one-time token remains unusable even if local cleanup fails. */ }
+}
+
 export default function MedoraAccount({
   onStudioSelected,
   passwordRecoveryRequested = false,
@@ -76,7 +91,7 @@ export default function MedoraAccount({
     const queryToken = currentUrl.searchParams.get("teamInvite");
     const hashParams = new URLSearchParams(currentUrl.hash.replace(/^#/, ""));
     const hashToken = hashParams.get("teamInvite");
-    const storedToken = sessionStorage.getItem("sanita360.teamInviteToken");
+    const storedToken = readStoredInviteToken();
     const token = queryToken || hashToken || storedToken;
 
     if (queryToken) currentUrl.searchParams.delete("teamInvite");
