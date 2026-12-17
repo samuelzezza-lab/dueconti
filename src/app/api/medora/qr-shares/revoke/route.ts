@@ -52,33 +52,19 @@ export async function POST(request: NextRequest) {
     const context = await resolveMedoraRequestContext({ subject: userData.user.id }, input.organizationId, "qr:create", { listForSubject: async () => records });
     if (!context.ok) return fail("Non hai i permessi per revocare questa condivisione.", 403);
 
-    const { data: share, error: readError } = await admin.from("qr_shares")
-      .select("id,consumed_at,revoked_at,patient_session_revoked_at")
-      .eq("organization_id", context.principal.organizationId).eq("id", input.shareId).maybeSingle();
-    if (readError) return fail("Impossibile verificare la condivisione.", 503);
-    if (!share) return fail("Condivisione non trovata.", 404);
-
-    if (share.consumed_at && !share.patient_session_revoked_at) {
-      const { error } = await admin.from("qr_shares").update({ patient_session_revoked_at: new Date().toISOString() })
-        .eq("organization_id", context.principal.organizationId).eq("id", share.id).is("patient_session_revoked_at", null);
-      if (error) return fail("Non è stato possibile revocare la sessione.", 503);
-    } else if (!share.consumed_at && !share.revoked_at) {
-      const { error } = await admin.from("qr_shares").update({ revoked_at: new Date().toISOString() })
-        .eq("organization_id", context.principal.organizationId).eq("id", share.id).is("revoked_at", null);
-      if (error) return fail("Non è stato possibile revocare il codice.", 503);
-    }
-
-    const { error: auditError } = await admin.from("audit_events").insert({
-      organization_id: context.principal.organizationId,
-      actor_subject: userData.user.id,
-      action: "patient_qr_revoked",
-      resource_type: "qr_share",
-      resource_id: share.id,
-      metadata: { had_patient_session: Boolean(share.consumed_at) },
+    const { data: result, error: revokeError } = await admin.rpc("revoke_patient_qr_share", {
+      p_organization_id: context.principal.organizationId,
+      p_share_id: input.shareId,
+      p_actor_subject: userData.user.id,
     });
-    if (auditError) return fail("La revoca è stata applicata, ma il registro di sicurezza non è disponibile. Contatta l'amministratore.", 503);
+    if (revokeError) return fail("Non è stato possibile completare la revoca della condivisione.", 503);
+    if (!Array.isArray(result) || result.length !== 1) return fail("Condivisione non trovata.", 404);
 
-    return NextResponse.json({ ok: true, revoked: true }, { headers: noStore });
+    return NextResponse.json({
+      ok: true,
+      revoked: result[0].revoked === true,
+      hadPatientSession: result[0].had_patient_session === true,
+    }, { headers: noStore });
   } catch {
     return fail("Servizio temporaneamente non disponibile.", 503);
   }
