@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
+import { readBoundedJson } from "@/server/medora/bounded-json";
 import { teamInvitationExpiry } from "@/server/medora/invitation-policy";
 
 export const runtime = "nodejs";
@@ -76,12 +77,9 @@ export async function GET(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
-    const raw = await request.text();
-    if (raw.length > 2_048) return fail("Richiesta troppo grande.", 413);
-    let input: unknown;
-    try { input = JSON.parse(raw); } catch { return fail("Richiesta non valida.", 400); }
-    if (!input || typeof input !== "object" || Array.isArray(input)) return fail("Richiesta non valida.", 400);
-    const body = input as Record<string, unknown>;
+    const parsed = await readBoundedJson(request, 2_048);
+    if (!parsed.ok) return fail(parsed.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", parsed.tooLarge ? 413 : 400);
+    const body = parsed.value;
     const organizationId = typeof body.organizationId === "string" ? body.organizationId : "";
     const invitationId = typeof body.invitationId === "string" ? body.invitationId : "";
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(organizationId) ||
