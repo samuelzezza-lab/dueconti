@@ -30,7 +30,7 @@ const practiceTasks: { id: PracticeTask; title: string; description: string; inp
   { id: "practice_reimbursement_check", title: "Pronta per il rimborso?", description: "Confronta i documenti con i requisiti del fondo o dell'assicurazione scelti.", inputHint: "Fondo, prestazione e documenti della richiesta" },
   { id: "practice_record_audit", title: "Cartella completa?", description: "Controlla consensi, firme, date, note delle sedute e allegati mancanti.", inputHint: "Cartella e documenti collegati" },
   { id: "practice_prescription_check", title: "Controllo della prescrizione", description: "Verifica i campi formali, il quesito diagnostico, la quantità e le note da controllare.", inputHint: "Testo della prescrizione e riferimenti ufficiali disponibili" },
-  { id: "practice_fse_readiness", title: "Pronto per il Fascicolo sanitario?", description: "Lista dei documenti, requisiti e scadenza, se il caso rientra nell'obbligo.", inputHint: "Tipo di documento, data prestazione, formato e regole applicabili" },
+  { id: "practice_fse_readiness", title: "Pronto per il Fascicolo sanitario?", description: "Lista preliminare dei documenti e delle verifiche, con fonti e applicabilità da confermare.", inputHint: "Tipo di documento, data prestazione, formato e regole applicabili" },
   { id: "practice_studio_status", title: "Semaforo dello studio", description: "Tieni sotto controllo ECM, polizza e prossime scadenze.", inputHint: "Crediti ECM, fabbisogno individuale, polizza e scadenze" },
 ];
 
@@ -47,7 +47,7 @@ const languageCodes: Record<string, string> = {
 const practiceChecklists: Record<PracticeTask, { doctor: string[]; physio: string[] }> = {
   practice_reimbursement_check: {
     doctor: ["Fondo o assicurazione e piano sanitario identificati", "Prescrizione o certificazione richiesta presente", "Prestazione e date corrispondono alla richiesta", "Fattura o documento di spesa leggibile", "Firme e allegati richiesti dal fondo verificati"],
-    physio: ["Fondo e specifica garanzia identificati", "Certificazione medica della patologia presente, se richiesta", "Prescrizione dettagliata con numero di sedute presente, se richiesta", "Documento di spesa con trattamento, numero sedute e costo unitario", "Per infortunio: certificazione di Pronto Soccorso entro 48 ore, se richiesta dalla garanzia", "Richiesta di rimborso entro il termine previsto dal fondo (per Fondo Est: un anno dal documento di spesa)", "Titolo professionale del prestatore documentato, se richiesto"],
+    physio: ["Fondo e specifica garanzia identificati", "Certificazione medica della patologia presente, se richiesta", "Prescrizione dettagliata con numero di sedute presente, se richiesta", "Documento di spesa con trattamento, numero sedute e costo unitario", "Per infortunio: certificazione e tempistiche da verificare sulla specifica garanzia aggiornata", "Termine di presentazione della richiesta verificato sulla guida aggiornata del fondo", "Titolo professionale del prestatore documentato, se richiesto"],
   },
   practice_record_audit: {
     doctor: ["Consenso e informativa applicabili presenti", "Firme richieste presenti", "Date e cronologia coerenti", "Referti e allegati richiamati presenti", "Modifiche e integrazioni tracciate secondo procedura"],
@@ -92,7 +92,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   const [profession, setProfession] = useState<Profession>("doctor");
   const [documentTask, setDocumentTask] = useState<DocumentTask>("voice_report_from_transcript");
   const [practiceTask, setPracticeTask] = useState<PracticeTask>("practice_reimbursement_check");
-  const [fund, setFund] = useState("Fondo Est");
+  const [fund, setFund] = useState("Altro fondo o assicurazione");
   const [patientLanguage, setPatientLanguage] = useState("Italiano");
   const [colleagueRole, setColleagueRole] = useState("Medico specialista");
   const [serviceDate, setServiceDate] = useState("");
@@ -120,9 +120,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   const insuranceDays = daysUntil(insuranceExpiry);
   const nextDeadlineDays = daysUntil(nextDeadline);
   const insuranceStatus = insuranceDays === null ? "Inserisci la scadenza della polizza." : insuranceDays < 0 ? "Data di scadenza trascorsa: contatta subito l'assicuratore." : insuranceDays <= 30 ? "Polizza in scadenza tra " + insuranceDays + " giorni." : "Polizza con " + insuranceDays + " giorni alla scadenza.";
-  const fseDueDate = serviceDate ? new Date(new Date(serviceDate + "T12:00:00").getTime() + 5 * 86400000).toLocaleDateString("it-IT") : "";
-  const fseDaysRemaining = serviceDate ? Math.ceil((new Date(serviceDate + "T12:00:00").getTime() + 5 * 86400000 - Date.now()) / 86400000) : null;
-
+ 
   useEffect(() => {
     let active = true;
     setSelectedDocumentId("");
@@ -242,7 +240,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
   const contextPrefix = isDocuments
     ? documentTask === "patient_instruction_sheet" ? "Lingua scelta dal professionista: " + patientLanguage + ". Prepara una bozza in questa lingua." : ""
     : practiceTask === "practice_reimbursement_check" ? "Fondo o assicurazione selezionata: " + fund + ". Verifica esclusivamente i requisiti di questa opzione e segnala quando serve la guida aggiornata."
-      : practiceTask === "practice_fse_readiness" ? "Data della prestazione: " + (serviceDate || "non indicata") + ". Termine generale di cinque giorni solo se il soggetto e il documento rientrano nel DM 7/9/2023; chiedi verifica delle regole regionali e dell'applicabilità."
+      : practiceTask === "practice_fse_readiness" ? "Data della prestazione: " + (serviceDate || "non indicata") + ". Non applicare termini generali: verifica il testo ufficiale vigente, il tipo di documento, il soggetto responsabile e le regole regionali pertinenti."
         : practiceTask === "practice_studio_status" ? "Crediti ECM acquisiti: " + (ecmEarned || "non indicati") + "; fabbisogno individuale: " + (ecmRequired || "non indicato") + "; data scadenza polizza: " + (insuranceExpiry || "non indicata") + "; prossima scadenza: " + (nextDeadline || "non indicata") + "; percentuale calcolata: " + (ecmPercentage === null ? "non disponibile" : ecmPercentage + "%") + ". Indicatore orientativo, non certificazione assicurativa."
           : "";
   const selectedAiTask: MedoraAiTask = isDocuments ? documentTask : practiceTask;
@@ -290,8 +288,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
             </label>}
             {practiceTask === "practice_fse_readiness" && <label className="agenda-field">Data della prestazione
               <input type="date" value={serviceDate} onChange={(event) => setServiceDate(event.target.value)} />
-              <small>Il DM 7 settembre 2023 prevede un termine generale di cinque giorni per i soggetti e i documenti ricompresi nel decreto. Verifica l'applicabilità al tuo studio e le regole regionali.</small>
-              {fseDueDate && <span className="pro-status-note"><b>Scadenza teorica: {fseDueDate}</b><small>Restano {fseDaysRemaining} giorni secondo il calcolo teorico a cinque giorni di calendario. Non viene effettuato alcun invio.</small></span>}
+              <small>Non applichiamo scadenze generiche. Verifica il testo ufficiale vigente, l'applicabilità al soggetto e al documento e le eventuali regole regionali; allega la fonte per il controllo AI.</small>
             </label>}
             {practiceTask === "practice_studio_status" && <div className="pro-studio-status-inputs">
               <div className="agenda-field-row">
