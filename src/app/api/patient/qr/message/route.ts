@@ -2,14 +2,15 @@ import { createHash } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { hashQrToken } from "@/server/medora/qr-token";
+import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const noStore = { "Cache-Control": "no-store, max-age=0", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" };
 
-function fail(message: string, status: number) {
-  return NextResponse.json({ error: message }, { status, headers: noStore });
+function fail(message: string, status: number, extraHeaders: Record<string, string> = {}) {
+  return NextResponse.json({ error: message }, { status, headers: { ...noStore, ...extraHeaders } });
 }
 
 export async function GET(request: NextRequest) {
@@ -27,6 +28,9 @@ export async function GET(request: NextRequest) {
       auth: { persistSession: false, autoRefreshToken: false },
       db: { schema: "medora" },
     });
+    if (!(await consumeMedoraRateLimit(admin, serviceKey, "patient_qr_message", sessionToken, 600, 60))) {
+      return fail("Hai effettuato troppe richieste. Attendi un minuto e riprova.", 429, { "Retry-After": "60" });
+    }
     const { data, error } = await admin.rpc("read_patient_qr_message", {
       p_patient_session_token_sha256: hashQrToken(sessionToken),
     });
