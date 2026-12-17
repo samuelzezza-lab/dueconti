@@ -1,4 +1,4 @@
--- PostgreSQL integration test for Sanità360 migrations 0000–0022.
+-- PostgreSQL integration test for Sanità360 migrations 0000–0023.
 -- Run only against the disposable CI database after applying every migration.
 -- The API uses the Supabase service_role only after validating the user JWT.
 -- Ensure the updated function signature retained its narrow server-side grant.
@@ -20,6 +20,24 @@ BEGIN
   END IF;
   IF NOT has_table_privilege('service_role', 'medora.patient_message_versions', 'SELECT') THEN
     RAISE EXCEPTION 'service_role cannot read the approved patient message version';
+  END IF;
+  IF NOT has_function_privilege(
+    'service_role',
+    'medora.create_patient_message_version(uuid,uuid,text,text,text,text)',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'service_role cannot create a clinician-approved patient message version';
+  END IF;
+  IF has_function_privilege(
+    'authenticated',
+    'medora.create_patient_message_version(uuid,uuid,text,text,text,text)',
+    'EXECUTE'
+  ) OR has_function_privilege(
+    'anon',
+    'medora.create_patient_message_version(uuid,uuid,text,text,text,text)',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'Only the trusted server service_role may create approved patient message versions';
   END IF;
   IF NOT has_table_privilege('service_role', 'medora.qr_shares', 'SELECT') OR
      NOT has_table_privilege('service_role', 'medora.qr_shares', 'INSERT') THEN
@@ -208,6 +226,53 @@ EXCEPTION WHEN check_violation THEN
 END
 $immutable$;
 
+SET LOCAL ROLE service_role;
+DO $approved_patient_version_rpc$
+DECLARE
+  created_id uuid;
+  created_version integer;
+  created_at timestamptz;
+  audit_count integer;
+BEGIN
+  SELECT version.id, version.version_number, version.approved_at
+    INTO created_id, created_version, created_at
+  FROM medora.create_patient_message_version(
+    '11111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'it',
+    '11111111-1111-4111-8111-111111111111/aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa/patient-messages/it/12345678-1234-4234-8234-123456789012.txt',
+    repeat('a', 64),
+    'user-a'
+  ) AS version;
+  IF created_id IS NULL OR created_version <> 1 OR created_at > clock_timestamp() THEN
+    RAISE EXCEPTION 'Approved patient message RPC did not create the first immutable version';
+  END IF;
+
+  SELECT count(*) INTO audit_count
+  FROM medora.audit_events
+  WHERE action = 'patient_message_version_approved'
+    AND resource_id = created_id;
+  IF audit_count <> 1 THEN
+    RAISE EXCEPTION 'Patient message approval must create exactly one audit event';
+  END IF;
+
+  BEGIN
+    PERFORM * FROM medora.create_patient_message_version(
+      '22222222-2222-4222-8222-222222222222',
+      'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+      'it',
+      '22222222-2222-4222-8222-222222222222/bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb/patient-messages/it/22345678-1234-4234-8234-123456789012.txt',
+      repeat('b', 64),
+      'user-a'
+    );
+    RAISE EXCEPTION 'A professional from another studio approved a patient message';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+END
+$approved_patient_version_rpc$;
+
+RESET ROLE;
 ROLLBACK;
 
 
