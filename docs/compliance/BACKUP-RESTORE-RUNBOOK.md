@@ -34,10 +34,12 @@ export SUPABASE_URL='https://[project-ref].supabase.co'
 export SUPABASE_SERVICE_ROLE_KEY='[service role key]'
 export AGE_RECIPIENT='age1...'
 export BACKUP_DIR='/percorso/off-site-temporaneo'
+# Solo dopo aver sospeso scritture su documenti e agenda durante l'intera esportazione:
+export BACKUP_QUIESCED='YES'
 bash infra/medora/backup/create-encrypted-backup.sh
 ```
 
-La chiave pubblica `AGE_RECIPIENT` cifra il backup; la corrispondente identity privata deve restare separata, protetta e accessibile solo agli addetti al ripristino. Il workspace temporaneo contiene dati in chiaro durante l'esportazione: eseguire solo su host con disco cifrato, accesso ristretto e pulizia sicura; lo script elimina la directory temporanea all'uscita ma non può garantire la sanitizzazione fisica del disco. Il file archive viene creato con `umask 077`; conservare archivio, checksum e identity age in domini di accesso separati.
+Il processo richiede `BACKUP_QUIESCED=YES`: prima dell'avvio l'operatore deve mettere in sola lettura/sospendere le scritture su documenti e agenda e mantenerle sospese fino al completamento del dump DB e dell'export Storage. Senza questa conferma lo script si arresta. La procedura non crea da sola una modalità manutenzione applicativa. La chiave pubblica `AGE_RECIPIENT` cifra il backup; la corrispondente identity privata deve restare separata, protetta e accessibile solo agli addetti al ripristino. Il workspace temporaneo contiene dati in chiaro durante l'esportazione: eseguire solo su host con disco cifrato, accesso ristretto e pulizia sicura; lo script elimina la directory temporanea all'uscita ma non può garantire la sanitizzazione fisica del disco. Il file archive viene creato con `umask 077`; conservare archivio, checksum e identity age in domini di accesso separati.
 
 Il dump usa `supabase db dump --db-url "$SUPABASE_DB_URL"` per ruoli, schema e dati; la CLI richiede `--db-url` quando si passa una connection string esplicita. La CLI esclude gli schemi gestiti Supabase (inclusi `auth` e `storage`); lo script esporta separatamente tutti gli oggetti Storage e ne registra dimensione e SHA-256. La documentazione ufficiale descrive i flag e i limiti del dump: <https://supabase.com/docs/reference/cli/supabase-db-dump> e <https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore>.
 
