@@ -1,0 +1,90 @@
+/* Sanità360: aspetto scuro, testo grande, pensato per essere letto facilmente anche da chi non è esperto di tecnologia.
+   Caricato dopo clinic-demo.css: sovrascrive la shell e la Home. */
+.medora-app{
+  --bg:#070e1d;--panel:#0d1830;--panel2:#111f3d;--line:#233559;--fg:#f1f5fd;--muted:#b4c2dc;--accent:#2f7bff;
+  --display:'Space Grotesk',Inter,system-ui,sans-serif;
+  background:var(--bg)!important;color:var(--fg)!important;font-size:18px!important;line-height:1.55;
+}
+.medora-app :focus-visible{outline:3px solid #9cc1ff!important;outline-offset:2px}
+/* barra laterale */
+.medora-app .s360-sidebar{width:292px!important;padding:22px 16px!important;gap:6px;background:linear-gradient(180deg,#0b1730,#08111f)!important;border-right:1px solid var(--line)!important;overflow-y:auto}
+.medora-app .s360-main{width:calc(100% - 292px)!important;margin-left:292px!important;background:var(--bg)!important}
+.medora-app .s360-brand{display:flex;align-items:center;gap:12px;padding:0 8px 4px;border:0;background:none;text-align:left;color:var(--fg)}
+.medora-app .s360-logo{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:linear-gradient(145deg,#3a86ff,#1b52c9)!important;box-shadow:none!important;font-size:0}
+.medora-app .s360-brand b{display:block;font:700 24px/1.1 var(--display)!important;color:var(--fg)!important}
+.medora-app .s360-brand b span{color:inherit!important}
+.medora-app .s360-brand small{display:block;color:var(--muted)!important;font-size:14px!important}
+.medora-app .s360-nav{display:flex;flex-direction:column;gap:4px;margin-top:18px}
+.medora-app .s360-nav>button,.medora-app .s360-nav>a{display:flex;align-items:center;gap:14px;min-height:54px;padding:0 14px;border:0;border-radius:13px;background:none!important;color:#d3deef!important;font-size:18px;font-weight:500;text-align:left;text-decoration:none;cursor:pointer;width:100%}
+.medora-app .s360-nav>button:hover,.medora-app .s360-nav>a:hover{background:#13234a!important}
+.medora-app .s360-nav>button.active{background:var(--accent)!important;color:#fff!important;font-weight:700;box-shadow:none!important}
+.medora-app .s360-nav svg{width:24px;height:24px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.medora-app .s360-nav em{font-style:normal}
+.medora-app .s360-privacy{margin-top:auto;display:block;padding:14px;border:1px solid var(--line);border-radius:14px;background:#0c1730!important;font-size:15px}
+.medora-app .s360-privacy b{display:block;font-size:16px;color:var(--fg)}
+.medora-app .s360-privacy small{color:var(--muted);font-size:14px}
+.medora-app .s360-topbar{display:none!important}
+/* Home */
+.medora-app .cl-home{width:100%;max-width:1080px;margin:0 auto;padding:34px 32px 60px;display:flex;flex-direction:column;gap:22px;height:auto!important;max-height:none!important;overflow:visible!important}
+.medora-app .cl-home h1{margin:0;font:700 36px/1.15 var(--display);letter-spacing:-.01em;text-wrap:balance;color:var(--fg)}
+.medora-app .cl-home h2{margin:0 0 6px;font:700 24px/1.25 var(--display);color:var(--fg)}
+.medora-app .cl-home h3{margin:0;font-size:19px;line-height:1.3;color:var(--fg)}
+.medora-app .cl-home p{margin:0;color:var(--muted)}
+.medora-app .cl-hero{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:28px 30px;border:1px solid #28427a;border-radius:22px;background:radial-gradient(120% 140% at 0% 0%,#14357a 0%,#0c1b3f 55%,#0a1530 100%);overflow:hidden}
+.medora-app .cl-hero h2{font-size:28px}
+.medora-app .cl-hero p{margin-top:8px;color:#d2def5;max-width:36em}
+.medora-app .cl-pulse{flex:0 0 auto;width:190px;height:70px;opacity:.9}
+.medora-app .cl-box{border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:24px}
+.medora-app .cl-steps{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.medora-app .cl-steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.medora-app .cl-steps li>span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700}
+.medora-app .cl-steps b{display:block;font-size:18px;color:var(--fg);line-height:1.35}
+.medora-app .cl-steps p{margin-top:4px;font-size:16px}
+.medora-app .cl-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.medora-app .cl-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:150px;padding:20px;border:1px solid var(--c);border-radius:18px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,#0b1530),#0b1530 85%);text-align:left;color:var(--fg);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.medora-app .cl-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px #0006}
+.medora-app .cl-card>span:last-child{font-size:16px;color:#d1ddf2;line-height:1.4}
+.medora-app .cl-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:13px;background:color-mix(in srgb,var(--c) 35%,transparent);color:#fff}
+.medora-app .cl-ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.medora-app .cl-assist{padding:0;overflow:hidden}
+.medora-app .cl-assist-head{padding:18px 22px 4px}
+.medora-app .cl-assist-head span{color:var(--muted);font-size:15px}
+.medora-app .cl-chips{display:flex;flex-wrap:wrap;gap:10px;padding:12px 22px 16px}
+.medora-app .cl-chips button{min-height:46px;padding:0 18px;border:1px solid #3b5fa8;border-radius:99px;background:#10224a;color:var(--fg);font-size:16px;font-weight:500;cursor:pointer}
+.medora-app .cl-chips button:hover{background:#1a3470}
+.medora-app .cl-send{display:flex;gap:10px;padding:16px 22px;border-top:1px solid var(--line);background:#0a1429}
+.medora-app .cl-send input{flex:1;min-width:0;min-height:56px;padding:0 18px;border:2px solid #38538f;border-radius:14px;background:#0a1226;color:var(--fg);font:inherit}
+.medora-app .cl-send input::placeholder{color:#8fa1c3}
+.medora-app .cl-send button{min-height:56px;padding:0 24px;border:0;border-radius:14px;background:var(--accent);color:#fff;font:700 18px var(--display);cursor:pointer}
+.medora-app .cl-send button:hover{background:#4a8cff}
+.medora-app .cl-sr{position:absolute;left:-9999px}
+.medora-app .cl-note{padding:14px 18px;border-left:5px solid #ffc857;border-radius:10px;background:#1d1b10;color:#f4e6b5!important;font-size:16px}
+.medora-app .cl-note a{color:#ffe29a;font-weight:600}
+/* aree di lavoro: testo più grande */
+.medora-app .s360-main :where(.medora-content,.tool-content){font-size:18px}
+.medora-app .s360-main :where(.work-panel p,.work-panel label,.work-panel small){font-size:16px}
+@media(max-width:1100px){.medora-app .cl-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* telefono: barra in basso, due versioni davvero diverse */
+@media(max-width:900px){
+  .medora-app .s360-sidebar{position:sticky!important;top:0;z-index:20;width:100%!important;height:auto!important;padding:12px 16px!important;border-right:0!important;border-bottom:1px solid var(--line)!important;background:#08111f!important;flex-direction:row;overflow:visible}
+  .medora-app .s360-brand{padding:0}.medora-app .s360-logo{width:38px;height:38px}.medora-app .s360-brand b{font-size:21px!important}.medora-app .s360-brand small,.medora-app .s360-privacy{display:none!important}
+  .medora-app .s360-main{width:100%!important;margin-left:0!important;padding-bottom:96px}
+  .medora-app .s360-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding:4px 2px calc(6px + env(safe-area-inset-bottom,0px));background:#09132a;border-top:1px solid var(--line)}
+  .medora-app .s360-nav>a{display:none}
+  .medora-app .s360-nav>button{flex-direction:column;justify-content:center;gap:3px;min-height:62px;padding:0 2px;font-size:11px;font-weight:600;border-radius:12px;text-align:center;line-height:1.15}
+  .medora-app .s360-nav>button.active{background:#173a86!important}
+  .medora-app .cl-home{padding:22px 16px 40px;gap:18px}
+  .medora-app .cl-home h1{font-size:28px}.medora-app .cl-hero{padding:22px 20px}.medora-app .cl-hero h2{font-size:22px}.medora-app .cl-pulse{display:none}
+  .medora-app .cl-steps{grid-template-columns:1fr}
+  .medora-app .cl-cards{gap:12px}.medora-app .cl-card{min-height:140px;padding:16px}
+  .medora-app .cl-box{padding:18px}.medora-app .cl-assist{padding:0}
+  .medora-app .cl-send{flex-wrap:wrap}.medora-app .cl-send input,.medora-app .cl-send button{flex:1 1 100%}
+}
+@media(prefers-reduced-motion:reduce){.medora-app *{transition:none!important}}
+/* correzioni: nessun contenuto tagliato, etichette mobile a capo */
+.medora-app .s360-main{height:auto!important;min-height:100vh;overflow:visible!important}
+.medora-app .cl-home>*{flex-shrink:0}
+@media(max-width:900px){
+  .medora-app .s360-nav>button em{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:10px;line-height:1.1}
+  .medora-app .s360-nav>button{overflow:hidden}
+}

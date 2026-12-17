@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import "./clinic-demo.css";
+import "./sanita360-skin.css";
 import ProfessionalTools from "./professional-tools";
 import MedoraAccount from "./medora-account";
 import MedoraAgenda from "./medora-agenda";
@@ -16,6 +17,18 @@ const tools = [
   { id: "practices" as const, title: "Controllo pratiche", description: "5 controlli per rimborsi, cartelle, prescrizioni, FSE e scadenze.", icon: "✓", color: "blue" },
   { id: "translate" as const, title: "Traduttore sanitario", description: "Prepara un testo nella lingua del paziente.", icon: "文", color: "blue" },
 ];
+const ICONS: Record<string, string> = {
+  home: "M3 11 12 3l9 8M5.5 9.5V20h13V9.5M10 20v-6h4v6",
+  docs: "M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h6",
+  prat: "M6 4h12v17H6zM9 2.5h6V6H9zM9 13.5l2.2 2.2 4.3-4.7",
+  trad: "M4 5h10M9 3v2M6 5c1 4 3.5 7 7 8M12 5c-1 4-3.5 7-8 8M13 21l4-10 4 10M14.5 17.5h5",
+  agen: "M4 5h16v16H4zM4 10h16M8 3v4M16 3v4M8 14h2M14 14h2M8 17.5h2",
+  priv: "M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM9 12l2.2 2.2L15.5 10",
+  acc: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21c1-4 4-6 7.5-6s6.5 2 7.5 6",
+};
+function Icon({ name }: { name: string }) {
+  return <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[name]} /></svg>;
+}
 const translationLanguageCodes: Record<string, string> = {
   Italiano: "it", Inglese: "en", Francese: "fr", Spagnolo: "es", Tedesco: "de",
   Portoghese: "pt", Rumeno: "ro", Albanese: "sq", Arabo: "ar", "Cinese (semplificato)": "zh",
@@ -167,40 +180,49 @@ export default function HomePage() {
     <main className="medora-app">
       <aside className="s360-sidebar">
         <button className="s360-brand" onClick={() => navigateSection("home")} aria-label="Sanità360, pagina iniziale">
-          <span className="s360-logo">✚<i>⌁</i></span><span><b>Sanità<span>360</span></b><small>Il tuo assistente sanitario</small></span>
+          <span className="s360-logo" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round"><path d="M12 4v16M4 12h16" /></svg></span><span><b>Sanità360</b><small>Spazio di lavoro sanitario</small></span>
         </button>
         <nav className="s360-nav" aria-label="Strumenti Sanità360">
-          <button className={section === "home" ? "active" : ""} onClick={() => navigateSection("home")}><span>⌂</span> Home</button>
-          <button className={section === "documents" ? "active" : ""} onClick={() => navigateSection("documents")}><span>▤</span> Documenti AI</button>
-          <button className={section === "practices" ? "active" : ""} onClick={() => navigateSection("practices")}><span>✓</span> Controllo pratiche</button>
-          <button className={section === "translate" ? "active" : ""} onClick={() => navigateSection("translate")}><span>文</span> Traduttore sanitario</button>
-          <button className={section === "agenda" ? "active" : ""} onClick={() => navigateSection("agenda")}><span>▦</span> Agenda</button>
-          <div className="s360-nav-divider" />
-          <button className={section === "account" ? "active" : "muted"} onClick={() => navigateSection("account")}><span>◉</span> Il mio studio</button>
+          <button className={section === "home" ? "active" : ""} aria-current={section === "home" ? "page" : undefined} onClick={() => navigateSection("home")}><Icon name="home" /><em>Home</em></button>
+          <button className={section === "documents" ? "active" : ""} aria-current={section === "documents" ? "page" : undefined} onClick={() => navigateSection("documents")}><Icon name="docs" /><em>Documenti AI</em></button>
+          <button className={section === "practices" ? "active" : ""} aria-current={section === "practices" ? "page" : undefined} onClick={() => navigateSection("practices")}><Icon name="prat" /><em>Controllo pratiche</em></button>
+          <button className={section === "translate" ? "active" : ""} aria-current={section === "translate" ? "page" : undefined} onClick={() => navigateSection("translate")}><Icon name="trad" /><em>Traduttore sanitario</em></button>
+          <button className={section === "agenda" ? "active" : ""} aria-current={section === "agenda" ? "page" : undefined} onClick={() => navigateSection("agenda")}><Icon name="agen" /><em>Agenda</em></button>
+          <a className="s360-nav-link" href="/privacy"><Icon name="priv" /><em>Privacy e sicurezza</em></a>
+          <button className={section === "account" ? "active" : ""} aria-current={section === "account" ? "page" : undefined} onClick={() => navigateSection("account")}><Icon name="acc" /><em>Il mio studio</em></button>
         </nav>
-        <div className="s360-privacy"><span>♧</span><div><b>Spazio protetto</b><small>Controlla sempre i contenuti prima di condividerli.</small></div></div>
-        <div className="s360-sidebar-footer"><span>✚</span><div><b>Sanità360</b><small>Strumenti per i professionisti sanitari</small></div></div>
+        <div className="s360-privacy"><b>Spazio protetto</b><small>Controlla sempre i contenuti prima di condividerli.</small></div>
       </aside>
       <section className="s360-main">
         <header className="s360-topbar">
           <span />
           <button className="s360-profile" onClick={() => navigateSection("account")}><span>●</span> Area professionisti <i>⌄</i></button>
         </header>
-        {section === "home" && <div className="s360-chat-home">
-          <div className="s360-welcome">
-            <div className="s360-app-mark">✚<i>⌁</i></div>
-            <h1>Benvenuto in <em>Sanità360</em></h1>
-            <h2>Il tuo assistente sanitario, in un unico spazio.</h2>
-            <p>Come posso aiutarti oggi? Scegli uno strumento oppure scrivi la tua richiesta.</p>
+        {section === "home" && <div className="s360-chat-home cl-home">
+          <div className="cl-titlerow"><h1>Benvenuto in Sanità360</h1></div>
+          <section className="cl-hero"><div><h2>Il tuo spazio di lavoro sanitario, semplice e intelligente.</h2><p>Documenti, pratiche, traduzioni per i pazienti e agenda: tutto in un unico posto, con te sempre al controllo.</p></div>
+            <svg className="cl-pulse" viewBox="0 0 190 70" fill="none" stroke="#5b9dff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 38h46l10-26 14 50 12-36 8 12h96" /></svg>
+          </section>
+          <section className="cl-box" aria-labelledby="cl-how-title"><h2 id="cl-how-title">Come funziona</h2>
+            <ol className="cl-steps">
+              <li><span>1</span><div><b>Accedi e scegli il tuo studio</b><p>Entra dall’Area personale: ogni studio lavora nel proprio spazio.</p></div></li>
+              <li><span>2</span><div><b>Apri uno strumento</b><p>Documenti AI, Controllo pratiche, Traduttore sanitario o Agenda.</p></div></li>
+              <li><span>3</span><div><b>Carica una foto o un file, oppure scrivi il testo</b><p>L’assistente prepara una bozza e ti mostra cosa manca.</p></div></li>
+              <li><span>4</span><div><b>Controlla e approva</b><p>Niente arriva al paziente senza la tua approvazione. Ogni decisione resta a te.</p></div></li>
+            </ol>
+          </section>
+          <div className="cl-cards">
+            <button className="cl-card" style={{ "--c": "#3b82f6" } as React.CSSProperties} onClick={() => navigateSection("documents")}><span className="cl-ic"><Icon name="docs" /></span><h3>Documenti AI</h3><span>Analizza e riassumi i tuoi documenti</span></button>
+            <button className="cl-card" style={{ "--c": "#22c58b" } as React.CSSProperties} onClick={() => navigateSection("practices")}><span className="cl-ic"><Icon name="prat" /></span><h3>Controllo pratiche</h3><span>Verifica cosa manca nelle tue pratiche</span></button>
+            <button className="cl-card" style={{ "--c": "#9b6bff" } as React.CSSProperties} onClick={() => navigateSection("translate")}><span className="cl-ic"><Icon name="trad" /></span><h3>Traduttore sanitario</h3><span>Comunica in 30 lingue</span></button>
+            <button className="cl-card" style={{ "--c": "#ff9a3d" } as React.CSSProperties} onClick={() => navigateSection("agenda")}><span className="cl-ic"><Icon name="agen" /></span><h3>Agenda</h3><span>Gestisci i tuoi appuntamenti</span></button>
           </div>
-          <div className="s360-tool-grid">
-            <button className="s360-tool-card blue" onClick={() => navigateSection("documents")}><span className="s360-tool-icon">▤</span><b>Documenti AI</b><p>Leggi, organizza e prepara documenti sanitari.</p><i>›</i></button>
-            <button className="s360-tool-card green" onClick={() => navigateSection("practices")}><span className="s360-tool-icon">✓</span><b>Controllo pratiche</b><p>Verifica documenti, pratiche e scadenze.</p><i>›</i></button>
-            <button className="s360-tool-card purple" onClick={() => navigateSection("translate")}><span className="s360-tool-icon">文</span><b>Traduttore sanitario</b><p>Prepara istruzioni comprensibili in 30 lingue.</p><i>›</i></button>
-            <button className="s360-tool-card orange" onClick={() => navigateSection("agenda")}><span className="s360-tool-icon">▦</span><b>Agenda</b><p>Gestisci gli appuntamenti del tuo studio.</p><i>›</i></button>
-          </div>
-          <div className="s360-assistant-row"><div className="s360-assistant-avatar">✚<i>⌁</i></div><div className="s360-assistant-message s360-how"><p><b>Ecco come funziona Sanità360</b></p><ul><li>Accedi dall’Area personale e scegli il tuo studio.</li><li>Apri uno strumento: Documenti AI, Controllo pratiche, Traduttore o Agenda.</li><li>Carica una foto o un file, oppure scrivi il testo.</li><li>Controlla e correggi il risultato. Niente arriva al paziente senza la tua approvazione.</li></ul><p>Scegli una scheda qui sopra oppure scrivimi cosa ti serve.</p></div></div>
-          <form className="s360-composer" onSubmit={submitChat}><button type="button" aria-label="Apri caricamento documenti" onClick={() => navigateSection("documents")}>⌁</button><input value={chatInput} onChange={(event) => setChatInput(event.target.value)} placeholder="Scrivi qui la tua richiesta..." aria-label="Scrivi qui la tua richiesta" /><button type="submit" aria-label="Invia richiesta">➤</button></form>
+          <section className="cl-box cl-assist" aria-label="Assistente">
+            <div className="cl-assist-head"><h2>Assistente Sanità360</h2><span>Scrivi cosa ti serve: ti apro lo strumento giusto. Le risposte AI si trovano dentro gli strumenti.</span></div>
+            <div className="cl-chips">{[["documents", "Riassumi un documento"], ["practices", "Controlla una pratica"], ["translate", "Traduci un referto"], ["agenda", "Apri l’agenda"]].map(([id, label]) => <button key={id} type="button" onClick={() => navigateSection(id as Section)}>{label}</button>)}</div>
+            <form className="cl-send" onSubmit={submitChat}><label htmlFor="cl-q" className="cl-sr">Scrivi la tua richiesta</label><input id="cl-q" value={chatInput} onChange={(event) => setChatInput(event.target.value)} placeholder="Scrivi qui la tua richiesta…" autoComplete="off" /><button type="submit">Invia</button></form>
+          </section>
+          <p className="cl-note"><b>Prima di iniziare.</b> Sanità360 non è ancora pronta per trattare dati sanitari reali: finché non sono verificati tutti i requisiti tecnici e normativi, usa solo testi inventati. <a href="/privacy">Leggi privacy e sicurezza</a></p>
         </div>}
         {(section === "documents" || section === "practices") && <ProfessionalTools mode={section} onBack={() => navigateSection("home")} organizationId={activeOrganizationId} />}
 
