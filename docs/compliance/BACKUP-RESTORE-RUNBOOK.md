@@ -82,7 +82,7 @@ export SUPABASE_DB_URL='[connection string del progetto target]'
 export SUPABASE_DB_PROJECT_REF='[project-ref target]'
 export SUPABASE_URL='https://[project-ref-target].supabase.co'
 export SUPABASE_SERVICE_ROLE_KEY='[service role key target]'
-export RESTORE_CONFIRM='RESTORE_TO_[project-ref-target]'
+export RESTORE_CONFIRM="RESTORE_TO_${SUPABASE_DB_PROJECT_REF}"
 export RESTORE_TARGET_ENV='isolated'
 bash infra/medora/backup/restore-encrypted-backup.sh
 ```
