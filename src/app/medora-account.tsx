@@ -104,10 +104,10 @@ export default function MedoraAccount({
     }
 
     if (token && /^[A-Za-z0-9_-]{40,64}$/.test(token)) {
-      sessionStorage.setItem("sanita360.teamInviteToken", token);
+      storeInviteToken(token);
       setPendingInviteToken(token);
     } else if (token) {
-      sessionStorage.removeItem("sanita360.teamInviteToken");
+      clearStoredInviteToken();
       setError("Il link di invito non è valido.");
     }
   }, []);
@@ -153,7 +153,7 @@ export default function MedoraAccount({
         if (inviteError) {
           setError("Invito non valido, scaduto o associato a un'altra email. Accedi con l'indirizzo invitato.");
         } else {
-          sessionStorage.removeItem("sanita360.teamInviteToken");
+          clearStoredInviteToken();
           setPendingInviteToken(null);
           setMessage("Invito accettato. Ora fai parte dello studio.");
         }
@@ -268,7 +268,7 @@ export default function MedoraAccount({
             emailRedirectTo: (() => {
               const redirect = new URL("/?account=confirm", window.location.origin);
               const invite = pendingInviteToken
-                || sessionStorage.getItem("sanita360.teamInviteToken")
+                || readStoredInviteToken()
                 || new URLSearchParams(window.location.search).get("teamInvite")
                 || new URLSearchParams(window.location.hash.replace(/^#/, "")).get("teamInvite");
               if (invite) redirect.searchParams.set("teamInvite", invite);
