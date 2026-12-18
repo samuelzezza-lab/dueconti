@@ -86,12 +86,28 @@ export async function GET(request: NextRequest) {
     if ("response" in context) return context.response;
     const sector = request.nextUrl.searchParams.get("sector") ?? "";
     if (!sectors.includes(sector as Sector)) return fail("Settore non valido.", 400);
-    const { data, error } = await context.admin.from("professional_quotes")
-      .select("id,contact_id,sector,title,lines,vat_rate,subtotal,vat,total,currency,status,created_at,updated_at")
-      .eq("organization_id", context.organizationId).eq("sector", sector)
-      .order("updated_at", { ascending: false }).limit(300);
-    if (error) return fail("Archivio preventivi non disponibile: verifica la migrazione 0048.", 503);
-    return NextResponse.json({ quotes: data ?? [] }, { headers: noStore });
+    const [quotesResult, versionsResult] = await Promise.all([
+      context.admin.from("professional_quotes")
+        .select("id,contact_id,sector,title,lines,vat_rate,subtotal,vat,total,currency,status,created_at,updated_at")
+        .eq("organization_id", context.organizationId).eq("sector", sector)
+        .order("updated_at", { ascending: false }).limit(300),
+      context.admin.from("professional_quote_versions")
+        .select("quote_id,version_number,snapshot,created_at")
+        .eq("organization_id", context.organizationId).eq("sector", sector)
+        .order("version_number", { ascending: false }).limit(1500),
+    ]);
+    if (quotesResult.error || versionsResult.error) return fail("Archivio preventivi non disponibile: verifica le migrazioni 0048–0049.", 503);
+    const versionsByQuote = new Map<string, Array<{ version_number: number; snapshot: unknown; created_at: string }>>();
+    for (const version of versionsResult.data ?? []) {
+      const current = versionsByQuote.get(version.quote_id) ?? [];
+      current.push({ version_number: version.version_number, snapshot: version.snapshot, created_at: version.created_at });
+      versionsByQuote.set(version.quote_id, current);
+    }
+    const quotes = (quotesResult.data ?? []).map(quote => ({
+      ...quote,
+      versions: versionsByQuote.get(quote.id) ?? [],
+    }));
+    return NextResponse.json({ quotes }, { headers: noStore });
   } catch { return fail("Servizio temporaneamente non disponibile.", 503); }
 }
 export async function POST(request: NextRequest) {
