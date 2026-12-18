@@ -241,8 +241,9 @@ export function buildTaskPrompt(task: MedoraAiTask, content: string, targetLangu
 }
 
 /**
- * Calls only a self-hosted OpenAI-compatible model endpoint explicitly
- * allowlisted by the deployment. No public model vendor is selected here.
+ * Calls either the explicitly allowlisted private endpoint or the configured
+ * Google Cloud Gemini platform EU multi-region endpoint. Google credentials
+ * are used only server-side and are never accepted from request JSON.
  *
  * The caller must pass a principal created from a verified login and a
  * server-side membership lookup. Never construct it from request JSON.
