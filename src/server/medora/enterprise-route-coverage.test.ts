@@ -26,6 +26,12 @@ describe("enterprise API security coverage", () => {
     }
   });
 
+  it("returns an HTTP response rather than an internal context wrapper from invitation POST", () => {
+    const source = readFileSync(join(apiRoot, "team-invitations/route.ts"), "utf8");
+    const postHandler = source.slice(source.indexOf("export async function POST"));
+    expect(postHandler).not.toMatch(/return\\s+\\{\\s*response\\s*:/);
+  });
+
   it("keeps the OAuth callback bound to a one-time state and the initiating live session", () => {
     const callback = readFileSync(join(apiRoot, "calendar/callback/route.ts"), "utf8");
     expect(callback).toContain("calendar_oauth_states");
