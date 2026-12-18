@@ -340,12 +340,33 @@ BEGIN
 
   BEGIN
     PERFORM * FROM medora.list_latest_patient_message_versions(
-      '11111111-1111-4111-8111-111111111111',
-      ARRAY[]::uuid[]
+      '11111111-1111-4111-8111-111111111111', ARRAY[]::uuid[]
     );
     RAISE EXCEPTION 'Empty patient message catalogue request was unexpectedly accepted';
-  EXCEPTION WHEN SQLSTATE '22023' THEN
-    NULL;
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM * FROM medora.list_latest_patient_message_versions(
+      '11111111-1111-4111-8111-111111111111', ARRAY[NULL::uuid]
+    );
+    RAISE EXCEPTION 'Null document ID was unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM * FROM medora.list_latest_patient_message_versions(
+      '11111111-1111-4111-8111-111111111111',
+      array_fill('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid, ARRAY[101])
+    );
+    RAISE EXCEPTION 'Oversized document catalogue request was unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
+  END;
+
+  BEGIN
+    PERFORM * FROM medora.list_latest_patient_message_versions(NULL, ARRAY['aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid]);
+    RAISE EXCEPTION 'Null organization was unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN NULL;
   END;
 END
 $latest_patient_versions$;
