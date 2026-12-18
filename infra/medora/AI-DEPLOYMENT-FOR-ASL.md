@@ -33,6 +33,10 @@ Il gateway non espone diagnosi, triage, prescrizioni, prognosi, raccomandazioni 
 Dopo aver distribuito i tre servizi privati e configurato gli endpoint lato server, eseguire dal nodo applicativo:
 
 ```sh
+# Verifica isolata del runtime AI (usa solo dati sintetici)
+node infra/medora/ai-runtime/smoke-test.mjs
+
+# Verifica integrata AI + antivirus/OCR + voce, quando anche quei servizi sono attivi
 node infra/medora/runtime/smoke-test.mjs
 ```
 
