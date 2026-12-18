@@ -183,3 +183,11 @@ Fonte ufficiale: [Cloudflare Customer DPA, versione 6.4](https://www.cloudflare.
 **NO-GO invariato per dati sanitari reali, attivazione AI e consegna QR al paziente.** Il codice continua a bloccare l'elaborazione AI finché il gate server-side non viene approvato; il QR resta bloccato per la mancanza di verifica indipendente del destinatario. Nessuna variabile di autorizzazione è stata attivata durante questa verifica.
 
 Per chiudere la parte che richiede l'accesso del titolare agli account, servono prove non segrete e datate (screenshot o esportazioni dei pannelli privacy/contratti, senza token o chiavi): DPA e sub-responsabili Mistral/Supabase/Cloudflare; stato opt-out API Mistral; stato ZDR approvato; piano e impostazioni Cloudflare; retention e località dei log. Dopo la raccolta, legale/privacy del titolare deve approvare ruoli, finalità, basi giuridiche, informative, DPA cliente, DPIA e rischio residuo.
+
+## 11. Procedura per la prova reale di ripristino
+
+È stata aggiunta la guida operativa `docs/compliance/HEALTHCARE-RESTORE-ISOLATED-RUNBOOK.md`, che descrive in modo ripetibile la creazione del backup, la preparazione di un progetto separato e il ripristino controllato.
+
+La CI ora include anche una prova sintetica dell'intera sequenza di ripristino: archivio di prova, verifica checksum, controllo del target vuoto, decifratura simulata, ripristino DB, Storage e replay del registro cancellazioni. Questa prova verifica l'orchestrazione degli script con servizi simulati; **non equivale a una prova crittografica AGE né a un ripristino reale su Supabase**.
+
+La prova reale resta aperta fino a quando un amministratore non mette a disposizione, in ambiente sicuro, un backup cifrato autentico, la relativa identità AGE, le credenziali del progetto sorgente e quelle di un nuovo progetto di destinazione isolato. Non usare il progetto staging esistente come destinazione senza approvazione esplicita.
