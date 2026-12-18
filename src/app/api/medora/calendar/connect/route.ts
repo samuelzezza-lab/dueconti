@@ -5,6 +5,7 @@ import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { calendarAuthorizationUrl, calendarOwnerSubject, hashCalendarState, newCalendarState, type CalendarProvider } from "@/server/medora/calendar-provider";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
+import { readBoundedJson } from "@/server/medora/bounded-json";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,50 +15,13 @@ function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: noStore });
 }
 
-async function readBoundedJson(request: NextRequest): Promise<{ ok: true; value: Record<string, unknown> } | { ok: false; tooLarge: boolean }> {
-  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json" || !request.body) {
-    return { ok: false, tooLarge: false };
-  }
-  const declaredLength = Number(request.headers.get("content-length") ?? "0");
-  if (declaredLength > 2_048) return { ok: false, tooLarge: true };
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > 2_048) {
-        await reader.cancel();
-        return { ok: false, tooLarge: true };
-      }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-  const bytes = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  try {
-    const parsed: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { ok: false, tooLarge: false };
-    return { ok: true, value: parsed as Record<string, unknown> };
-  } catch {
-    return { ok: false, tooLarge: false };
-  }
-}
 
 export async function POST(request: NextRequest) {
   const authorization = request.headers.get("authorization") ?? "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
   if (!token || token.length > 8192) return fail("Accesso richiesto.", 401);
 
-  const parsed = await readBoundedJson(request);
+  const parsed = await readBoundedJson(request, 2_048);
   if (!parsed.ok) return fail(parsed.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", parsed.tooLarge ? 413 : 400);
   const input = parsed.value;
 
