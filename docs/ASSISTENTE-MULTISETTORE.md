@@ -93,3 +93,7 @@ L'export `.ics` è un'importazione file, non una sincronizzazione continua. Le s
 
 
 La migrazione `0053_calendar_oauth_return_context.sql` conserva nel record OAuth l'origine della richiesta: dopo il collegamento avviato dal gestionale multi-settore si riapre il CRM, mentre il flusso agenda sanitario continua a tornare alla propria schermata senza aprire il gestionale.
+
+
+## Scheda cliente unificata
+Nel CRM multi-settore la rubrica contatti include una scheda cliente espandibile che riunisce, senza duplicare i dati, i lavori e gli appuntamenti collegati tramite `contact_id`, i preventivi collegati e le relative versioni. La vista è in sola lettura per lo storico operativo; le modifiche a lavori e preventivi continuano a usare i flussi già esistenti. La scheda eredita l'isolamento organizzazione/settore delle API CRM e preventivi. Non usare il CRM non sanitario per dati sanitari o categorie particolari di dati personali.
