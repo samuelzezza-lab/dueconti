@@ -72,3 +72,21 @@ La migrazione `0049_professional_quote_versions.sql` aggiunge uno storico immuta
 
 
 La migrazione `0050_professional_quote_version_trigger_grant.sql` abilita esplicitamente l'esecuzione del trigger al solo ruolo server `service_role`; i ruoli pubblici e gli utenti autenticati non possono invocare direttamente la funzione.
+
+
+## Agenda professionale e calendari esterni
+
+Il gestionale non sanitario include ora:
+- appuntamenti con data e orario di inizio/fine associati ai lavori e ai contatti;
+- collegamento OAuth individuale a Google Calendar e Microsoft Outlook;
+- creazione/aggiornamento dell'evento esterno quando si registra un lavoro scegliendo un calendario collegato;
+- sincronizzazione delle fasce occupate per i successivi 60 giorni;
+- disconnessione dell'account e gestione della richiesta di nuova autorizzazione;
+- esportazione dell'agenda in formato `.ics`, importabile in Apple Calendar e in altri calendari compatibili.
+
+Le credenziali OAuth sono cifrate lato server con AES-256-GCM. Il collegamento richiede le credenziali OAuth del gestore, i redirect URI corretti e la chiave `MEDORA_CALENDAR_TOKEN_ENCRYPTION_KEY`. Variabili richieste:
+`GOOGLE_CALENDAR_CLIENT_ID`, `GOOGLE_CALENDAR_CLIENT_SECRET`, `GOOGLE_CALENDAR_REDIRECT_URI`,
+`MICROSOFT_CALENDAR_CLIENT_ID`, `MICROSOFT_CALENDAR_CLIENT_SECRET`, `MICROSOFT_CALENDAR_REDIRECT_URI`,
+`MEDORA_CALENDAR_TOKEN_ENCRYPTION_KEY`.
+
+L'export `.ics` è un'importazione file, non una sincronizzazione continua. Le sincronizzazioni OAuth sono attualmente Google Calendar e Microsoft Outlook; Apple Calendar e gli altri client compatibili possono importare il file `.ics`. Non dichiarare attivi i collegamenti OAuth finché le credenziali non sono state configurate nel runtime Cloudflare e provate con account autorizzati.
