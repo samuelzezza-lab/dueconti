@@ -91,6 +91,23 @@ describe("Sanità360 persistent practice checklist validation", () => {
     expect(parsePracticeCaseInput({ ...base, checkedItems: [0, 1, 2, 3, 4, 5] }, organizationId)?.status).toBe("completed");
   });
 
+  it("rejects UUID-shaped but non-canonical linked document identifiers", () => {
+    const base = {
+      organizationId,
+      task: "practice_prescription_check",
+      profession: "doctor",
+      status: "in_progress",
+      checkedItems: [0],
+    };
+    for (const documentId of [
+      "aaaaaaaa-aaaa-0aaa-8aaa-aaaaaaaaaaaa",
+      "aaaaaaaa-aaaa-4aaa-7aaa-aaaaaaaaaaaa",
+      "aaaaaaaa_aaaa_4aaa_8aaa_aaaaaaaaaaaa",
+    ]) {
+      expect(parsePracticeCaseInput({ ...base, documentId }, organizationId)).toBeNull();
+    }
+  });
+
   it("rejects invalid linked document IDs and accepts an omitted document", () => {
     const base = {
       organizationId,
