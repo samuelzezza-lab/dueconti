@@ -43,7 +43,11 @@ async function readBoundedResponse(response: Response, maxBytes: number): Promis
     bytes.set(chunk, offset);
     offset += chunk.byteLength;
   }
-  return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
 }
 
 export function isMedoraScannerConfigured(env: ScannerEnvironment): boolean {
