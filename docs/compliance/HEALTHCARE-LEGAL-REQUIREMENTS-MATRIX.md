@@ -233,3 +233,8 @@ Per offrire un servizio SaaS alla PA, la verifica non si esaurisce nella qualifi
 ### Cookie e tracciamento
 
 Le Linee guida del Garante del 10 giugno 2021 si applicano anche a strumenti di tracciamento diversi dai cookie, incluso fingerprinting. Gli strumenti non tecnici richiedono consenso preventivo quando previsto; il rifiuto deve essere effettivo e non devono partire prima del consenso. L'audit tecnico di Sanità360 non è ancora stato eseguito: non pubblicare una dichiarazione sui soli cookie tecnici fino a verifica browser. Fonti: [Garante — Linee guida cookie](https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/9677876); [FAQ cookie](https://www.garanteprivacy.it/faq/Cookie).
+
+
+## 12. Registro ufficiale di verifica e correzioni
+
+Per la versione aggiornata delle fonti normative, delle date AI Act/EHDS e delle precisazioni su consenso, DPIA, DPO, MDR e clausole negoziali, consultare obbligatoriamente `LEGAL-SOURCE-VERIFICATION-REGISTER.md`. In caso di differenza tra una sintesi storica di questa matrice e il registro fonti, la matrice deve essere aggiornata prima di ogni pubblicazione; non considerare automaticamente superate le sezioni storiche senza revisione legale.
