@@ -46,8 +46,8 @@ Questa è la matrice normativa pertinente ai servizi attualmente descritti, non 
 | Audit | Eventi di sicurezza senza prompt e output AI nei log di consumo | Verificare accesso, integrità, retention ed esportazione |
 | QR | Token hashato, monouso, scadenza/revoca; conferma destinatario non indipendente | Bloccato lato server; non riattivare |
 | AI | Gateway server-side, provider allowlist, rate limit, budget, revisione umana | Ora bloccato per default dal flag di rilascio; non impostare il flag prima delle approvazioni |
-| Mistral EU | Endpoint regionale predisposto | DPA, opt-out training, ZDR effettivo, sub-responsabili e trasferimenti devono essere provati per iscritto nel tenant |
-| Supabase | Progetti principali/staging indicati in regione UE; RLS attiva | Verificare separatamente Auth, Storage, backup, log, supporto, telemetria, sub-responsabili e restore |
+| Mistral EU | Gateway server-side con doppio controllo separato per opt-out training e ZDR | DPA, opt-out training effettivo, ZDR approvato e attivo, sub-responsabili e trasferimenti devono essere provati per iscritto nel tenant; le due attestazioni runtime non costituiscono prova del provider |
+| Supabase | Database/Auth/Storage e backup core nella regione selezionata; RLS attiva | La FAQ ufficiale chiarisce che account/billing, supporto globale, telemetria/log e CDN possono comportare trattamenti fuori regione; mappare i flussi, DPA, sub-responsabili, retention e trasferimenti. Regione UE non significa che ogni metadato resta nell'UE |
 | Cloudflare | Worker previsto per runtime | DPA, piano, log, retention, località e sub-responsabili effettivi da verificare |
 | Backup e continuità | Documentazione e procedure previste | Restore testato, RPO/RTO, segregazione e cancellazione da backup ancora da provare |
 | MFA e identità | Sessioni, ruoli, membership e revoca presenti | MFA obbligatoria per owner/admin e revisione di sessioni e recupero account da dimostrare |
