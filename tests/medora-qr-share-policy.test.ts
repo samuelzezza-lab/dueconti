@@ -33,4 +33,10 @@ describe("Medora QR share access policy", () => {
     expect(checkQrShareAccess(token, { ...share(token), maxViews: 101 }, now)).toEqual({ allowed: false, reason: "invalid_share" });
     expect(checkQrShareAccess(token, { ...share(token), viewCount: 2 }, now)).toEqual({ allowed: false, reason: "invalid_share" });
   });
+
+  it("rejects non-canonical expiry timestamps and an invalid clock", () => {
+    const token = createQrToken();
+    expect(checkQrShareAccess(token, { ...share(token), expiresAt: "2026-12-17" }, now)).toEqual({ allowed: false, reason: "invalid_share" });
+    expect(checkQrShareAccess(token, share(token), new Date(Number.NaN))).toEqual({ allowed: false, reason: "invalid_share" });
+  });
 });
