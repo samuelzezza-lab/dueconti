@@ -1,5 +1,7 @@
 "use client";
 
+import WorkWorkspace from "./workspace";
+
 import { useEffect, useRef, useState } from "react";
 import "./clinic-demo.css";
 import "./sanita360-skin.css";
@@ -39,7 +41,7 @@ const translationLanguageCodes: Record<string, string> = {
   Giapponese: "ja", Filippino: "tl", Persiano: "fa",
 };
 
-export default function HomePage() {
+export function Sanita360HomePage() {
   const [section, setSection] = useState<Section>("home");
   const [chatInput, setChatInput] = useState("");
   const [document, setDocument] = useState<File | null>(null);
@@ -270,3 +272,6 @@ export default function HomePage() {
     </main>
   );
 }
+
+
+export default function HomePage() { return <WorkWorkspace legacy={<Sanita360HomePage />} />; }
