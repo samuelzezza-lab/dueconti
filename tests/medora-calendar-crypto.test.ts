@@ -47,6 +47,16 @@ describe("Sanità360 calendar credential encryption", () => {
     }
   });
 
+  it("rejects oversized stored access and refresh tokens", () => {
+    for (const credentials of [
+      { access_token: "a".repeat(8_193), refresh_token: null, expires_at: 1 },
+      { access_token: "a", refresh_token: "r".repeat(8_193), expires_at: 1 },
+    ]) {
+      expect(() => parseCalendarCredentials(JSON.stringify(credentials)))
+        .toThrow(/credentials are invalid/i);
+    }
+  });
+
   it("rejects tampered authentication tags and malformed ciphertexts", () => {
     vi.stubEnv("MEDORA_CALENDAR_TOKEN_ENCRYPTION_KEY", Buffer.alloc(32, 7).toString("base64"));
     const encrypted = encryptCalendarSecret("refresh-secret");
