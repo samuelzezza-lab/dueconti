@@ -1,4 +1,4 @@
--- PostgreSQL integration test for Sanità360 migrations 0000–0046.
+-- PostgreSQL integration test for Sanità360 migrations 0000–0047.
 -- Run only against the disposable CI database after applying every migration.
 -- The API uses the Supabase service_role only after validating the user JWT.
 -- Ensure the updated function signature retained its narrow server-side grant.
@@ -950,3 +950,34 @@ BEGIN
   END IF;
 END
 $professional_crm_security$;
+
+BEGIN;
+DO $professional_crm_contact_delete$
+DECLARE
+  selected_contact uuid;
+  selected_job uuid;
+  remaining_contact uuid;
+BEGIN
+  INSERT INTO medora.professional_contacts (
+    organization_id, sector, display_name, created_by
+  ) VALUES (
+    '11111111-1111-4111-8111-111111111111', 'electric', 'CRM test contact', 'user-a'
+  ) RETURNING id INTO selected_contact;
+
+  INSERT INTO medora.professional_jobs (
+    organization_id, contact_id, sector, title, created_by, updated_by
+  ) VALUES (
+    '11111111-1111-4111-8111-111111111111', selected_contact,
+    'electric', 'CRM test work', 'user-a', 'user-a'
+  ) RETURNING id INTO selected_job;
+
+  DELETE FROM medora.professional_contacts WHERE id = selected_contact;
+  SELECT contact_id INTO remaining_contact
+  FROM medora.professional_jobs WHERE id = selected_job;
+
+  IF remaining_contact IS NOT NULL THEN
+    RAISE EXCEPTION 'Deleting a contact must preserve its work item without the contact link';
+  END IF;
+END
+$professional_crm_contact_delete$;
+ROLLBACK;
