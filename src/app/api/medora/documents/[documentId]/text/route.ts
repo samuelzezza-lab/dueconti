@@ -4,6 +4,7 @@ import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { decodeStrictUtf8 } from "@/server/medora/strict-utf8";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -77,12 +78,16 @@ export async function GET(
 
     const { data: document, error: documentError } = await admin
       .from("documents")
-      .select("id,organization_id,scan_status,extraction_status,extracted_text_key,extracted_page_count,extraction_method")
+      .select("id,organization_id,department_id,scan_status,extraction_status,extracted_text_key,extracted_page_count,extraction_method")
       .eq("id", documentId)
       .eq("organization_id", context.principal.organizationId)
       .maybeSingle();
     if (documentError) return jsonError("Impossibile verificare il documento.", 503);
     if (!document) return jsonError("Documento non trovato.", 404);
+    const departmentAccess = await requireMedoraResourceDepartmentAccess(
+      admin, context.principal.organizationId, document.department_id ?? null, userData.user.id,
+    );
+    if (!departmentAccess.allowed) return jsonError("Documento non accessibile: reparto non autorizzato o controllo non disponibile.", 403);
     if (document.scan_status !== "clean" || document.extraction_status !== "completed" ||
         typeof document.extracted_text_key !== "string") {
       return jsonError("Il documento non è disponibile per l'elaborazione.", 409);
