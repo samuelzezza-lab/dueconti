@@ -50,6 +50,26 @@ const templates: Record<string, ProfessionalTemplate[]> = {
     { id: "vehicle-sheet", label: "Scheda veicolo", description: "Dati veicolo e storico dichiarato", fields: [sharedFields[0], sharedFields[1], sharedFields[2], sharedFields[3], sharedFields[4], sharedFields[5]] },
     { id: "customer-acceptance", label: "Scheda accettazione", description: "Richiesta cliente e stato iniziale riferito", fields: [sharedFields[0], sharedFields[1], sharedFields[2], sharedFields[3], sharedFields[5]] },
   ],
+  real_estate: [
+    { id: "property-sheet", label: "Scheda immobile", description: "Caratteristiche e documenti dichiarati, con verifiche ancora da fare", fields: [sharedFields[0], sharedFields[1], sharedFields[2], sharedFields[3], sharedFields[4], sharedFields[5]] },
+    { id: "property-listing", label: "Bozza annuncio immobiliare", description: "Descrizione basata solo su caratteristiche fornite e verificate", fields: [sharedFields[0], sharedFields[2], sharedFields[3], sharedFields[4], sharedFields[5]] },
+    { id: "viewing-follow-up", label: "Riepilogo visita", description: "Richieste, osservazioni e prossimi passi senza attestazioni tecniche", fields: [sharedFields[0], sharedFields[1], sharedFields[2], sharedFields[3], sharedFields[5]] },
+  ],
+  logistics: [
+    { id: "shipment-report", label: "Rapporto spedizione", description: "Dati di spedizione, stato dichiarato e anomalie da verificare", fields: sharedFields },
+    { id: "loading-checklist", label: "Checklist carico", description: "Controlli operativi da completare e documentare", fields: [sharedFields[0], sharedFields[2], sharedFields[3], sharedFields[4], sharedFields[5]] },
+    { id: "delivery-report", label: "Rapporto consegna", description: "Esito dichiarato, riserve e documentazione allegata", fields: [sharedFields[0], sharedFields[1], sharedFields[2], sharedFields[3], sharedFields[4], sharedFields[5]] },
+  ],
+  hospitality: [
+    { id: "booking-summary", label: "Riepilogo prenotazione", description: "Riepilogo di richiesta e dettagli da confermare, non una conferma automatica", fields: [sharedFields[0], sharedFields[1], sharedFields[2], sharedFields[3], sharedFields[5]] },
+    { id: "guest-message", label: "Comunicazione ospite", description: "Bozza di messaggio con informazioni e condizioni verificate", fields: [sharedFields[0], sharedFields[1], sharedFields[2], { id: "message", label: "Informazioni approvate", placeholder: "Inserisci solo disponibilità, orari e condizioni già confermati..." }, sharedFields[5]] },
+    { id: "menu-review", label: "Scheda menu e ingredienti", description: "Organizza ingredienti dichiarati; allergeni solo da schede approvate", fields: [sharedFields[0], sharedFields[2], sharedFields[3], sharedFields[4], sharedFields[5]] },
+  ],
+  hr: [
+    { id: "job-posting", label: "Bozza annuncio di lavoro", description: "Descrizione del ruolo e requisiti definiti dall'organizzazione", fields: [sharedFields[0], sharedFields[2], sharedFields[3], sharedFields[5]] },
+    { id: "onboarding-plan", label: "Piano di onboarding", description: "Attività, referenti e scadenze per l'inserimento", fields: sharedFields },
+    { id: "training-plan", label: "Piano formazione e scadenze", description: "Organizzazione della formazione e delle attività richieste", fields: [sharedFields[0], sharedFields[1], sharedFields[2], sharedFields[3], sharedFields[5]] },
+  ],
   other: [
     { id: "client-letter", label: "Comunicazione cliente", description: "Email o lettera professionale", fields: [sharedFields[0], sharedFields[1], sharedFields[2], { id: "message", label: "Messaggio", placeholder: "Inserisci i punti da comunicare..." }, sharedFields[5]] },
     { id: "project-report", label: "Rapporto attività", description: "Attività svolte, stato e prossimi passi", fields: sharedFields },
