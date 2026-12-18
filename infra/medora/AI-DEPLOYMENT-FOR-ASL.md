@@ -33,7 +33,7 @@ Il gateway non espone diagnosi, triage, prescrizioni, prognosi, raccomandazioni 
 Dopo aver distribuito i tre servizi privati e configurato gli endpoint lato server, eseguire dal nodo applicativo:
 
 ```sh
-node infra/medora/runtime/smoke-test.mjs
+node infra/medora/ai-runtime/smoke-test.mjs
 ```
 
 Lo smoke test verifica HTTPS e hostname allowlistati, ClamAV con firme aggiornate, scansione di un file di testo sintetico, OCR italiano su testo sintetico, health del trascrittore Whisper e una richiesta AI sintetica senza dati sanitari. Non stampa token, prompt o risposta del modello. Un esito positivo è un controllo tecnico iniziale, non sostituisce test di carico, qualità linguistica, penetration test, DPA/DPIA o approvazione del titolare. Lo script non viene eseguito dalla CI perché richiede i runtime e i segreti privati reali.
@@ -48,6 +48,7 @@ Variabili server-side, mai con prefisso `NEXT_PUBLIC_`:
 - `MEDORA_AI_MODEL=<id-modello-validato>`
 - `MEDORA_AI_API_KEY=<segreto-generato-per-il-runtime>`
 - `MEDORA_AI_TIMEOUT_MS=25000`
+- `MEDORA_AI_ACCESS_CLIENT_ID` e `MEDORA_AI_ACCESS_CLIENT_SECRET`: opzionali, ma da configurare entrambi quando si usa Cloudflare Access Service Token davanti al tunnel AI.
 
 Se la modalità, il segreto, il modello o la allowlist mancano, il gateway resta disattivato. In produzione è obbligatorio HTTPS. L'endpoint deve essere raggiungibile soltanto dalla rete applicativa autorizzata; la allowlist hostname non sostituisce firewall, autenticazione del runtime e segmentazione di rete.
 
