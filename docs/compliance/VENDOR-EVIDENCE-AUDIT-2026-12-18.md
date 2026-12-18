@@ -157,3 +157,34 @@ Until all critical blockers are closed:
 - Cloudflare dashboard inspection was attempted but did not start because the browser automation wallet was below zero. No setting was changed.
 - No Mistral tenant setting was inspected or changed.
 - No real personal or health data was accessed or transmitted.
+
+
+## 7. Follow-up verification — 18 December 2026
+
+### Cloudflare repository hardening
+
+A follow-up repository change now explicitly disables Workers Logs, invocation logs, and traces in `wrangler.toml`, and enables query-string redaction. See `docs/compliance/CLOUDFLARE-TELEMETRY-PRIVACY-HARDENING-2026-12-18.md`.
+
+This changes the deployment configuration only. It has not yet been deployed or verified in the Cloudflare dashboard. It does not disable every Cloudflare account/zone log, Logpush destination, security event, analytics product, or provider-side telemetry.
+
+### Supabase Security Advisor
+
+The connected Supabase security check completed for both projects:
+- Main project `eivmktaoxyynjhhwmeri`: one warning reports `pg_net` installed in the `public` schema. The same check reports 18 informational RLS-without-policy findings, all in the archived schema `legacy_archive_20261216`.
+- Staging project `cetoufgylarhsvjbmbxb`: no security findings returned by this check.
+
+The main database metadata shows `pg_net` version `0.20.0`, installed in `public`, marked non-relocatable, with dependent objects. It was deliberately not moved or reinstalled: doing so without a dependency-aware migration could break database functions. This warning requires a reviewed Supabase-specific remediation plan, not an unsafe quick change.
+
+The archived-schema informational findings do not establish that active application tables are unprotected; they refer to the named legacy archive. They should be assessed before removing or changing that archive.
+
+### CI state
+
+The GitHub Actions workflow `Portale Italia CI` for the latest commit was observed as `pending`; no job results were available at the time of this update. Do not treat the commit as CI-green until the run completes successfully.
+
+### Remaining account-level blockers
+
+No connected Cloudflare or Mistral tenant administration action was available in this session. Therefore:
+- Cloudflare dashboard configuration, deployed Worker state, Metadata Boundary, zone logging, account plan, DPA acceptance and retention remain unverified.
+- Mistral tenant training opt-out and ZDR activation remain unverified.
+- No vendor setting was changed.
+- Healthcare remains **NO-GO** for real patient data.
