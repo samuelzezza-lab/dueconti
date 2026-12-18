@@ -31,6 +31,10 @@ function jsonError(message: string, status: number) {
 
 
 export async function POST(request: NextRequest) {
+  // A reserved budget slot must be released if an unexpected exception occurs
+  // before settlement. Expired reservations are a backstop, not normal cleanup.
+  let budgetAdmin: ReturnType<typeof createClient> | null = null;
+  let reservationId: string | null = null;
   const authorization = request.headers.get("authorization") ?? "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
   if (!token || token.length > 8_192) return jsonError("Accesso richiesto.", 401);
@@ -62,6 +66,7 @@ export async function POST(request: NextRequest) {
       auth: { persistSession: false, autoRefreshToken: false },
       db: { schema: "medora" },
     });
+    budgetAdmin = admin;
     if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return jsonError("Sessione revocata o non più attiva.", 401);
     const { data: memberships, error: membershipError } = await admin
       .from("memberships")
@@ -235,7 +240,7 @@ export async function POST(request: NextRequest) {
       return jsonError("Contenuto troppo grande per il controllo del budget AI.", 413);
     }
 
-    const reservationId = crypto.randomUUID();
+    reservationId = crypto.randomUUID();
     const { data: budgetReserved, error: budgetReservationError } = await admin.rpc(
       "reserve_organization_ai_budget",
       {
@@ -340,6 +345,15 @@ export async function POST(request: NextRequest) {
       humanReviewRequired: true,
     }, { headers: noStore });
   } catch {
+    // If a request crashes after reserving but before settlement, release its
+    // slot immediately. The database expiry job remains a final safety net.
+    if (budgetAdmin && reservationId) {
+      try {
+        await budgetAdmin.rpc("release_organization_ai_budget", { p_reservation_id: reservationId });
+      } catch {
+        // Do not expose internal errors or patient content; expiry will recover it.
+      }
+    }
     // Never log prompts, patient content, credentials or provider responses.
     return jsonError("Servizio temporaneamente non disponibile.", 503);
   }
