@@ -97,6 +97,7 @@ describe("Medora private AI gateway", () => {
   it("allows an explicitly allowlisted private AI host and port", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       choices: [{ message: { content: "Risposta verificata." } }],
+      usage: { prompt_tokens: 120, completion_tokens: 24, total_tokens: 144 },
     }), { status: 200, headers: { "content-type": "application/json" } }));
     const result = await runMedoraAiTask(owner, {
       task: "patient_history_summary",
@@ -113,6 +114,7 @@ describe("Medora private AI gateway", () => {
   it("uses the private endpoint and marks the result for human review", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       choices: [{ message: { content: "Riepilogo amministrativo sintetico." } }],
+      usage: { prompt_tokens: 120, completion_tokens: 24, total_tokens: 144 },
     }), { status: 200, headers: { "content-type": "application/json" } }));
 
     const result = await runMedoraAiTask(owner, {
@@ -178,6 +180,7 @@ describe("Medora private AI gateway", () => {
   it("sends Cloudflare Access service-token headers when configured", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       choices: [{ message: { content: "Risposta protetta." } }],
+      usage: { prompt_tokens: 120, completion_tokens: 24, total_tokens: 144 },
     }), { status: 200 }));
     await runMedoraAiTask(owner, {
       task: "patient_history_summary",
@@ -208,6 +211,7 @@ describe("Medora private AI gateway", () => {
   it("supports administrative comparison and drafting with human review", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       choices: [{ message: { content: "Differenze testuali: nessuna." } }],
+      usage: { prompt_tokens: 120, completion_tokens: 24, total_tokens: 144 },
     }), { status: 200, headers: { "content-type": "application/json" } }));
     const result = await runMedoraAiTask(owner, {
       task: "physio_cycle_report",
@@ -227,6 +231,7 @@ describe("Medora private AI gateway", () => {
   it("accepts bounded OCR text while preserving the page references", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       choices: [{ message: { content: "Riepilogo con riferimenti alle pagine." } }],
+      usage: { prompt_tokens: 120, completion_tokens: 24, total_tokens: 144 },
     }), { status: 200, headers: { "content-type": "application/json" } }));
     const result = await runMedoraAiTask(owner, {
       task: "patient_history_summary",
@@ -243,6 +248,7 @@ describe("Medora private AI gateway", () => {
   it("uses a separate sector-aware system prompt for professional assistant chats", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       choices: [{ message: { content: "Bozza operativa da revisionare." } }],
+      usage: { prompt_tokens: 120, completion_tokens: 24, total_tokens: 144 },
     }), { status: 200, headers: { "content-type": "application/json" } }));
     const result = await runMedoraAiTask(owner, {
       task: "professional_assistant_chat",
@@ -263,6 +269,7 @@ describe("Medora private AI gateway", () => {
   it("keeps accounting safeguards in the multi-sector assistant context", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       choices: [{ message: { content: "Riepilogo contabile preliminare." } }],
+      usage: { prompt_tokens: 120, completion_tokens: 24, total_tokens: 144 },
     }), { status: 200, headers: { "content-type": "application/json" } }));
     const result = await runMedoraAiTask(owner, {
       task: "professional_assistant_chat",
@@ -279,6 +286,7 @@ describe("Medora private AI gateway", () => {
   it("keeps legal drafting clearly marked as a draft, not a legal opinion", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       choices: [{ message: { content: "Bozza di comunicazione legale." } }],
+      usage: { prompt_tokens: 120, completion_tokens: 24, total_tokens: 144 },
     }), { status: 200, headers: { "content-type": "application/json" } }));
     const result = await runMedoraAiTask(owner, {
       task: "professional_assistant_chat",
@@ -317,6 +325,7 @@ describe("Medora private AI gateway", () => {
   it("accepts one of the 30 configured patient languages", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       choices: [{ message: { content: "Translated test." } }],
+      usage: { prompt_tokens: 120, completion_tokens: 24, total_tokens: 144 },
     }), { status: 200, headers: { "content-type": "application/json" } }));
     const result = await runMedoraAiTask(owner, {
       task: "patient_communication_translation",
@@ -353,6 +362,7 @@ describe("Medora private AI gateway", () => {
       }), { status: 200, headers: { "content-type": "application/json" } }))
       .mockResolvedValueOnce(new Response(JSON.stringify({
         choices: [{ message: { content: "Bozza Gemini UE." } }],
+        usage: { prompt_tokens: 120, completion_tokens: 24, total_tokens: 144 },
       }), { status: 200, headers: { "content-type": "application/json" } }));
 
     const result = await runMedoraAiTask(owner, {
