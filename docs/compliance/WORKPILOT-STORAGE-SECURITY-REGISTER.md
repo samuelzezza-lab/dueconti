@@ -13,15 +13,20 @@
 - Il download applicativo è limitato in dimensione e decodificato come UTF-8 rigoroso.
 - Cancellazione documento: revoca QR, rimozione oggetti privati, tombstone e finalizzazione DB.
 
-## Controlli da verificare sul progetto Storage reale
+## Verifica effettiva dei progetti Storage — 18 dicembre 2026
 
-- confermare che entrambi i bucket siano privati;
-- verificare le policy storage.objects e i grant effettivi;
-- verificare che anon e authenticated non possano leggere gli oggetti;
-- verificare che soltanto il backend autorizzato possa usare service_role;
-- verificare cifratura a riposo, località, backup e accesso amministrativo;
-- verificare log e telemetria del provider senza contenuti documentali;
-- provare restore e cancellazione anche di oggetti orfani.
+Controllo eseguito sui due progetti Supabase collegati:
+- `eivmktaoxyynjhhwmeri`
+- `cetoufgylarhsvjbmbxb`
+
+Su entrambi:
+- i tre bucket `sanita360-private-documents`, `sanita360-document-quarantine` e `sanita360-deletion-ledger` esistono e risultano `public=false`;
+- documenti e quarantena hanno limite 15 MiB e allowlist MIME coerente con i formati gestiti; il ledger ha limite 1 MiB e accetta solo JSON;
+- `storage.objects` ha RLS attivo;
+- non esistono policy RLS che concedano accesso diretto agli oggetti;
+- le prove di lettura con ruolo `anon` e `authenticated` hanno restituito zero oggetti visibili.
+
+**Interpretazione:** il percorso client diretto è chiuso e i bucket sono privati. Il backend usa il ruolo privilegiato per le operazioni autorizzate: la protezione di quella chiave, la configurazione reale di cifratura/backup/località e i test di restore restano da verificare separatamente. La verifica non dimostra ancora un test completo di upload, quarantena, scansione, download e cancellazione con file sintetici.
 
 ## Controlli prima di abilitare upload
 

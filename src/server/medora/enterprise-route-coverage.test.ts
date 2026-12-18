@@ -40,4 +40,14 @@ describe("enterprise API security coverage", () => {
     expect(callback).toContain('rpc("is_active_auth_session"');
     expect(callback).toContain("requireMedoraResourceDepartmentAccess");
   });
+  it("requires a server-side sector boundary on every Medora API route", () => {
+    for (const path of routeFiles) {
+      const source = readFileSync(path, "utf8");
+      expect(
+        source,
+        `${path} must verify the organization's assigned sector or be restricted to healthcare organizations`,
+      ).toMatch(/getWorkPilotOrganizationSector|isHealthcareWorkPilotOrganization/);
+    }
+  });
+
 });

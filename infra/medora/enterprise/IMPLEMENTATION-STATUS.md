@@ -57,31 +57,26 @@ La MFA viene verificata nei percorsi API protetti aggiornati; l'enrollment effet
 Nessuna modifica di interfaccia, flag o commit può convertire automaticamente lo stato in autorizzato. Per dati sanitari reali lo stato resta NO-GO finché tutte le prove applicabili al caso d'uso e al singolo ente non sono documentate e approvate.
 
 
-## Aggiornamento WorkPilot multi-settore — 18 dicembre 2026
+## Stato WorkPilot multi-settore — verifica 18 dicembre 2026
 
-- Migrazione `0067_workpilot_organization_sector.sql` con `sector_id` server-side, assegnazione immutabile e blocco dei record CRM/preventivi incoerenti.
-- Migrazioni `0068` e `0069` ottimizzano e rendono riproducibile la policy RLS delle membership.
-- RPC account/workspace restituiscono e richiedono il settore dello spazio.
-- AI, upload documenti, CRM, preventivi e funzioni sanitarie dedicate confrontano il settore server-side o verificano che lo spazio appartenga al settore sanitario.
-- Migrazioni 0061–0069 applicate su entrambi i progetti Supabase collegati; test remoti transazionali di creazione spazio e rifiuto CRM cross-settore superati.
-- Pipeline CI, test PostgreSQL e CodeQL verdi sul commit `3315aa565f172cb31e72c8c814fe4137d1c64179` (run 50366636635, 50366636969, 50366639485).
-- Il mapping tra i due progetti Supabase e i secret degli ambienti Cloudflare/GitHub non è visibile dalla sessione: non è dimostrato quale progetto sia produzione e quale staging.
+- Migrazioni 0061–0069 applicate su entrambi i progetti Supabase collegati.
+- `sector_id` è registrato lato server; l'assegnazione è immutabile dopo il binding. Le organizzazioni legacy con dati di più settori restano senza settore e vengono bloccate.
+- Le 23 route API Medora verificano ora il settore dello spazio oppure sono limitate esplicitamente al settore sanitario. È stato aggiunto un test automatico che controlla questa copertura.
+- Le route generiche che prima non verificavano il settore assegnato (budget AI, audit, lettura/cancellazione documenti, testo estratto, agenda professionale e inviti) ora rifiutano gli spazi senza settore.
+- Le route delle pratiche sanitarie, comprese modifica e cancellazione, rifiutano gli spazi non sanitari.
+- Test transazionali remoti superati su entrambi i progetti: creazione di uno spazio finance; rifiuto di scrittura CRM con settore diverso; prova tra due account distinti con zero spazi esterni visibili. Tutte le transazioni di prova sono state annullate.
+- Verifica RLS: 11 tabelle critiche hanno RLS attivo e `FORCE ROW LEVEL SECURITY`; il ruolo anon non ha accesso allo schema `medora` e il ruolo authenticated non ha privilegi diretti di lettura sulle tabelle organizzative. Le policy RLS restano applicate alle query consentite.
+- Verifica storage: tre bucket privati su entrambi i progetti; RLS attivo su `storage.objects`, nessuna policy di accesso diretto e zero oggetti visibili ai ruoli anon/authenticated.
+- CI, test PostgreSQL e CodeQL verdi sul commit `9289b9d602f14c7a606ffc135aa97124278cf970`: run `50370693028`, `50370692985`, `50370693015`.
+- Gli advisor non rilevano problemi critici. Resta un warning sul solo progetto `eivmktaoxyynjhhwmeri`: estensione `pg_net` nello schema `public`, non rilocabile. Non è stata modificata.
 
+## Limiti ancora aperti
 
-## Stato Supabase verificato
+- Non è verificabile dalla sessione quale dei due progetti Supabase sia collegato a produzione e quale a staging: i secret Cloudflare/GitHub non sono leggibili.
+- Non è stato eseguito il deploy Cloudflare del commit corrente; la versione pubblica non è quindi certificata come corrispondente a questo commit.
+- Scanner antivirus e servizio voce superano la build dei container, ma non sono stati distribuiti su un server privato.
+- Provider AI non selezionato e gate di elaborazione AI chiuso; nessun invio di dati reali.
+- QR paziente disabilitato.
+- Restore, cifratura, backup, accessi amministrativi, penetration test indipendente e collaudo end-to-end restano da completare.
+- Nessuna idoneità o autorizzazione ospedaliera/ASL è stata ottenuta.
 
-I progetti Supabase `eivmktaoxyynjhhwmeri` e `cetoufgylarhsvjbmbxb` sono entrambi attivi in `eu-west-1` e avevano zero organizzazioni/membership al controllo. Le migrazioni 0061–0067 sono state applicate a entrambi; la colonna `sector_id`, i trigger di settore e le RPC sono presenti. Il mapping tra ref e ambiente di runtime resta da verificare perché i secret Cloudflare/GitHub non sono leggibili dalla sessione.
-
-
-## Stato Supabase aggiornato — 18 dicembre 2026
-
-- Migrazioni 0061–0069 applicate a `eivmktaoxyynjhhwmeri` e `cetoufgylarhsvjbmbxb`.
-- Test transazionale remoto della RPC di creazione spazio con settore `finance`: superato su entrambi i progetti e rollback verificato.
-- Test transazionale remoto di scrittura CRM con settore errato: rifiutato dal trigger su entrambi i progetti.
-- Nessun problema critico rilevato dagli advisor Supabase. Il warning RLS init-plan è stato rimosso; resta il warning `pg_net` in public sul solo progetto `eivmktaoxyynjhhwmeri`.
-- Entrambi i progetti avevano zero organizzazioni/membership al controllo; nessun dato esistente è stato modificato.
-
-
-## Verifica storage reale — 18 dicembre 2026
-
-Su entrambi i progetti Supabase collegati i tre bucket privati risultano presenti (`public=false`), RLS è attivo su `storage.objects` e non esistono policy che concedano accesso diretto ad anon/authenticated. Le prove con entrambi i ruoli hanno restituito zero oggetti visibili. Il backend privilegiato resta l'unico percorso applicativo previsto; protezione della service key, cifratura, backup e restore richiedono evidenze separate.

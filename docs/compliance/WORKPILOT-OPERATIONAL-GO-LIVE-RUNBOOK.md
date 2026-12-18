@@ -94,17 +94,31 @@ Il gateway AI, il caricamento documenti, il CRM e i preventivi confrontano il se
 
 Le organizzazioni legacy vengono classificate solo se i record esistenti indicano un unico settore; gli spazi con dati misti restano senza settore e vengono bloccati. L'RPC di assegnazione può completare solo uno spazio vuoto o con dati coerenti, non può correggere automaticamente uno spazio misto.
 
-**Stato del rilascio:** migrazioni 0061–0069 applicate e verificate su entrambi i progetti Supabase collegati. I test remoti transazionali della RPC di creazione spazio e del blocco CRM cross-settore sono superati. I tre workflow sono verdi sul commit `3315aa565f172cb31e72c8c814fe4137d1c64179`: CI run `50366636635`, PostgreSQL run `50366636969`, CodeQL run `50366639485`. Il mapping runtime main/staging non è confermato; il deploy Cloudflare del commit corrente non è stato eseguito.
+**Stato del rilascio:** migrazioni 0061–0069 applicate e verificate su entrambi i progetti Supabase collegati. I test transazionali remoti della RPC di creazione spazio, del blocco CRM cross-settore e della visibilità tra due account distinti sono superati; tutte le transazioni di prova sono state annullate.
 
-**Storage verificato:** entrambi i progetti hanno i tre bucket richiesti con `public=false`; RLS è attivo su `storage.objects` e non esistono policy che autorizzino accesso diretto ad anon/authenticated. Le letture di prova con entrambi i ruoli hanno restituito zero oggetti visibili. Non sono ancora verificati restore, cifratura, accesso amministrativo e flusso completo con file sintetici.
+Le 23 route API Medora hanno ora un controllo server-side del settore: ogni route verifica il settore assegnato oppure è limitata al settore sanitario. Le route generiche che prima non controllavano il settore ora rifiutano organizzazioni senza settore assegnato. Il test automatico di copertura è incluso nel repository.
+
+I tre workflow sono verdi sul commit `9289b9d602f14c7a606ffc135aa97124278cf970`: CI run `50370693028`, PostgreSQL run `50370692985`, CodeQL run `50370693015`.
+
+**Verifica database:** 11 tabelle critiche hanno RLS attivo e forzato. Il ruolo anon non può accedere allo schema `medora`; il ruolo authenticated non dispone di lettura diretta delle tabelle organizzative. Un test di isolamento tra due account ha restituito zero spazi esterni visibili.
+
+**Storage verificato:** entrambi i progetti hanno i tre bucket richiesti con `public=false`; RLS è attivo su `storage.objects` e non esistono policy che autorizzino accesso diretto ad anon/authenticated. Le letture di prova con entrambi i ruoli hanno restituito zero oggetti visibili. Restore, cifratura, accesso amministrativo e flusso completo con file sintetici restano da verificare.
 
 **Avviso Supabase:** il progetto `eivmktaoxyynjhhwmeri` mantiene il warning relativo a `pg_net` nello schema `public`. L'estensione risulta non rilocabile e non sono stati trovati job cron che la chiamino; non va rimossa/spostata senza verifica ulteriore delle funzioni e delle integrazioni.
 
-Restano da verificare separatamente tutte le route sanitarie non condivise, le route agenda/QR, storage, export, callback OAuth e processi in background. Per ora:
+Restano aperti:
+- mapping tra i due progetti Supabase e gli ambienti runtime main/staging;
+- deploy Cloudflare del commit corrente e verifica della versione effettivamente pubblicata;
+- distribuzione privata dello scanner antivirus e del servizio voce;
+- configurazione contrattuale del provider AI, con gate ancora chiuso;
+- QR paziente, ancora disabilitato;
+- test di restore, penetration test indipendente, verifiche ACN/PA e collaudo dell'ente.
+
+Per ora:
 - non riutilizzare uno spazio tra settori diversi;
 - usare uno spazio dedicato per ogni settore;
 - non usare dati sanitari reali;
-- non abilitare la modalità department finché tutte le API non rispettano i relativi confini.
+- non abilitare la modalità department finché non è completato il collaudo end-to-end.
 
 ## 8. Dominio pubblico e anteprime social
 
