@@ -428,7 +428,7 @@ export default function MedoraAgenda({
 
   return (
     <div className="medora-content tool-content">
-      <button className="back-link" type="button" onClick={onBack}>← Torna all'inizio</button>
+      <button className="back-link" type="button" onClick={onBack}>← Torna all'assistente</button>
       <div className="tool-intro">
         <span className="eyebrow-small">IL TUO STUDIO</span>
         <h1>La tua agenda</h1>
@@ -447,7 +447,7 @@ export default function MedoraAgenda({
 <div className="agenda-live-privacy"><b>Privacy dell'agenda</b><span>Inserisci solo il tipo di appuntamento. Non scrivere nomi, recapiti, diagnosi o altre informazioni sanitarie.</span></div>
 <section className="agenda-live-privacy" aria-label="Collega calendari esterni">
   <b>Collega un calendario esterno</b>
-  <span>Collega Google Calendar o Outlook. Puoi inviare e aggiornare gli appuntamenti di Sanità360 nel calendario esterno. Sanità360 resta l'agenda principale: le modifiche fatte direttamente su Google o Outlook non cambiano l'appuntamento interno e possono essere sovrascritte al prossimo aggiornamento. Condividiamo solo tipo e orario, mai nomi, recapiti o dati sanitari.</span>
+  <span>Collega Google Calendar o Outlook. Puoi inviare e aggiornare gli appuntamenti di Sanità360 nel calendario esterno. WorkPilot AI resta l'agenda principale: le modifiche fatte direttamente su Google o Outlook non cambiano l'appuntamento interno e possono essere sovrascritte al prossimo aggiornamento. Condividiamo solo tipo e orario, mai nomi, recapiti o dati sanitari.</span>
   {canManageCalendars && <div className="agenda-calendar-actions">
     <button type="button" className="agenda-export-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar("google")}>{calendarBusy ? "Attendi…" : "Collega Google Calendar"}</button>
     <button type="button" className="agenda-export-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar("microsoft")}>{calendarBusy ? "Attendi…" : "Collega Outlook"}</button>
@@ -469,7 +469,7 @@ export default function MedoraAgenda({
     </div>)}
   </div>}
   <span>{externalBusySlots.length} fasce occupate importate nei prossimi 60 giorni. Gli orari servono a bloccare sovrapposizioni; titoli e dettagli degli eventi esterni non vengono salvati.</span>
-  <span>GipoNext e AlfaDocs richiedono l'abilitazione delle rispettive API da parte dei fornitori. Google e Outlook richiedono la configurazione OAuth di Sanità360.</span>
+  <span>GipoNext e AlfaDocs richiedono l'abilitazione delle rispettive API da parte dei fornitori. Google e Outlook richiedono la configurazione OAuth di WorkPilot AI.</span>
 </section>
           <section className="agenda-demo-layout agenda-live-layout" aria-label="Agenda dello studio">
             <form className="agenda-create-card" onSubmit={addAppointment}>
