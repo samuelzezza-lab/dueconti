@@ -153,6 +153,7 @@ export async function POST(request: NextRequest) {
 
       const { error: auditError } = await admin.from("audit_events").insert({
         organization_id: context.principal.organizationId,
+        department_id: document.department_id ?? null,
         actor_subject: userData.user.id,
         action: "document_ai_processing",
         resource_type: "document",
