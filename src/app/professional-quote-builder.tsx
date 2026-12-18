@@ -99,7 +99,7 @@ export default function ProfessionalQuoteBuilder({
       const response = await fetch("/api/medora/professional-quotes?organizationId=" + encodeURIComponent(organizationId), {
         method: savedId ? "PATCH" : "POST",
         headers: { authorization: "Bearer " + token, "content-type": "application/json" },
-        body: JSON.stringify({ ...(savedId ? { id: savedId } : {}), title, sector: sectorId, contactId: contactId || null, lines, vatRate }),
+        body: JSON.stringify({ ...(savedId ? { id: savedId } : {}), title, sector, contactId: contactId || null, lines, vatRate }),
       });
       const result = await response.json().catch(() => null) as { quote?: ProfessionalQuoteRecord; error?: string } | null;
       if (!response.ok || !result?.quote) throw new Error(result?.error ?? "Salvataggio non riuscito.");
