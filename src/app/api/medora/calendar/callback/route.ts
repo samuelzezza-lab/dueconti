@@ -6,12 +6,12 @@ import { exchangeCalendarCode, getCalendarAccountLabel, hashCalendarState, type 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function returnToApp(request: NextRequest, status: "connected" | "error") {
+function returnToApp(request: NextRequest, status: "connected" | "error", returnToCrm = false) {
   // Always return to the same origin that received the signed OAuth callback.
   const url = new URL("/", request.nextUrl.origin);
   url.searchParams.set("calendar", status);
   url.searchParams.set("section", "agenda");
-  url.searchParams.set("crm", "1");
+  if (returnToCrm) url.searchParams.set("crm", "1");
   return NextResponse.redirect(url, { headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
 }
 
@@ -20,12 +20,13 @@ export async function GET(request: NextRequest) {
   const provider = providerValue === "google" || providerValue === "microsoft" ? providerValue as CalendarProvider : null;
   const code = request.nextUrl.searchParams.get("code");
   const state = request.nextUrl.searchParams.get("state");
-  if (!provider || !code || !state || code.length > 4096 || state.length > 256) return returnToApp(request, "error");
+  if (!provider || !code || !state || code.length > 4096 || state.length > 256) return returnToApp(request, "error", returnToCrm);
 
   const url = process.env.MEDORA_SUPABASE_URL;
   const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !serviceKey) return returnToApp(request, "error");
 
+  let returnToCrm = false;
   try {
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false }, db: { schema: "medora" } });
     const { data: oauthState, error: stateError } = await admin.from("calendar_oauth_states")
@@ -34,9 +35,10 @@ export async function GET(request: NextRequest) {
       .eq("provider", provider)
       .is("consumed_at", null)
       .gt("expires_at", new Date().toISOString())
-      .select("organization_id,professional_subject,initiated_by,auth_session_id")
+      .select("organization_id,professional_subject,initiated_by,auth_session_id,return_to_crm")
       .maybeSingle();
     if (stateError || !oauthState || !oauthState.auth_session_id) return returnToApp(request, "error");
+    returnToCrm = oauthState.return_to_crm === true;
     const { data: sessionActive, error: sessionError } = await admin.rpc("is_active_auth_session", {
       p_user_id: oauthState.initiated_by,
       p_session_id: oauthState.auth_session_id,
@@ -77,8 +79,8 @@ export async function GET(request: NextRequest) {
     if (saveError || !Array.isArray(savedConnection) || savedConnection.length !== 1) {
       return returnToApp(request, "error");
     }
-    return returnToApp(request, "connected");
+    return returnToApp(request, "connected", returnToCrm);
   } catch {
-    return returnToApp(request, "error");
+    return returnToApp(request, "error", returnToCrm);
   }
 }
