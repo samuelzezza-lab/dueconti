@@ -26,4 +26,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("preparare bozze da testi o documenti sanitari forniti");
   });
 
+  it("limits practice checks to administrative evidence", () => {
+    expect(prompt).toContain("controllare cosa manca in una pratica");
+  });
+
 });
