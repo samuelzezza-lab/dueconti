@@ -61,4 +61,9 @@ describe("buildProfessionalCalendarIcs", () => {
     expect(result).toContain("SUMMARY:Lavoro sicuro");
     expect(result).not.toContain("\u0001");
   });
+  it("converts offset timestamps to UTC before export", () => {
+    const result = buildProfessionalCalendarIcs([{ ...base, startsAt: "2026-12-19T10:00:00+01:00", endsAt: "2026-12-19T11:00:00+01:00" }], fixedNow);
+    expect(result).toContain("DTSTART:20261219T090000Z");
+    expect(result).toContain("DTEND:20261219T100000Z");
+  });
 });
