@@ -20,11 +20,12 @@ function mockFetch({ failInventory = false } = {}) {
     }
     if (url.pathname.includes("/storage/v1/object/list/")) {
       const bucket = decodeURIComponent(url.pathname.split("/").pop());
-      if (bucket === "sanita360-private-documents") return Response.json([
+      const prefix = JSON.parse(init.body ?? "{}").prefix ?? "";
+      if (bucket === "sanita360-private-documents" && prefix === "") return Response.json([
         { name: org, id: null, metadata: null },
       ]);
-      if (url.searchParams.get("prefix") === org) return Response.json([{ name: doc, id: null, metadata: null }]);
-      if (url.searchParams.get("prefix") === org + "/" + doc) return Response.json([
+      if (bucket === "sanita360-private-documents" && prefix === org) return Response.json([{ name: doc, id: null, metadata: null }]);
+      if (bucket === "sanita360-private-documents" && prefix === org + "/" + doc) return Response.json([
         { name: "original.pdf", id: "1", created_at: old, metadata: { mimetype: "application/pdf" } },
         { name: "text.txt", id: "2", created_at: old, metadata: { mimetype: "text/plain" } },
         { name: "orphan.pdf", id: "3", created_at: old, metadata: { mimetype: "application/pdf" } },
