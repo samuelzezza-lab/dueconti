@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
  * or mutation. Database errors fail closed.
  */
 export async function canAccessMedoraResourceDepartment(
-  admin: SupabaseClient,
+  admin: SupabaseClient<any, any, any>,
   organizationId: string,
   departmentId: string | null,
   userSubject: string,
@@ -21,7 +21,7 @@ export async function canAccessMedoraResourceDepartment(
 }
 
 export async function requireMedoraResourceDepartmentAccess(
-  admin: SupabaseClient,
+  admin: SupabaseClient<any, any, any>,
   organizationId: string,
   departmentId: string | null,
   userSubject: string,
