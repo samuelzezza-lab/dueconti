@@ -13,7 +13,7 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
 }) {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
-  const [tab, setTab] = useState<"jobs" | "contacts">("jobs");
+  const [tab, setTab] = useState<"jobs" | "contacts" | "agenda">("jobs");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -101,6 +101,17 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
   }
 
   const contactName = (id: string | null) => contacts.find(contact => contact.id === id)?.display_name ?? "Senza contatto";
+  const dateKey = (date: Date) => [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+  const todayKey = dateKey(new Date());
+  const weekDate = new Date(); weekDate.setDate(weekDate.getDate() + 7);
+  const weekKey = dateKey(weekDate);
+  const openJobs = jobs.filter(job => job.status !== "completed" && job.status !== "cancelled");
+  const overdueJobs = openJobs.filter(job => job.due_on && job.due_on < todayKey);
+  const dueTodayJobs = openJobs.filter(job => job.due_on === todayKey);
+  const upcomingJobs = openJobs.filter(job => job.due_on && job.due_on >= todayKey && job.due_on <= weekKey)
+    .sort((a, b) => (a.due_on ?? "").localeCompare(b.due_on ?? ""));
+  const dueJobs = openJobs.filter(job => job.due_on).sort((a, b) => (a.due_on ?? "").localeCompare(b.due_on ?? ""));
+  const dueLabel = (date: string) => date < todayKey ? "Scaduto" : date === todayKey ? "Oggi" : "In programma";
 
   return (
     <section className="work-crm-panel" aria-label="Gestionale clienti e lavori">
@@ -111,12 +122,14 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
       {!organizationId || !token ? <p className="work-crm-empty">Accedi e seleziona uno studio per usare il gestionale.</p> : <>
         <div className="work-crm-stats">
           <div><b>{contacts.length}</b><span>Contatti</span></div>
-          <div><b>{jobs.filter(job => job.status !== "completed" && job.status !== "cancelled").length}</b><span>Lavori aperti</span></div>
+          <div><b>{openJobs.length}</b><span>Lavori aperti</span></div>
+          <div><b>{overdueJobs.length}</b><span>Scaduti</span></div>
           <div><b>{jobs.filter(job => job.status === "completed").length}</b><span>Completati</span></div>
         </div>
         <nav className="work-crm-tabs" aria-label="Sezioni gestionale">
           <button type="button" className={tab === "jobs" ? "active" : ""} onClick={() => setTab("jobs")}>Lavori ({jobs.length})</button>
           <button type="button" className={tab === "contacts" ? "active" : ""} onClick={() => setTab("contacts")}>Contatti ({contacts.length})</button>
+          <button type="button" className={tab === "agenda" ? "active" : ""} onClick={() => setTab("agenda")}>Scadenze ({dueJobs.length})</button>
         </nav>
         {error && <p className="work-crm-error" role="alert">{error}</p>}
         {notice && <p className="work-crm-notice" role="status">{notice}</p>}
@@ -137,7 +150,7 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
               <div className="work-crm-item-bottom"><select aria-label={"Stato di " + job.title} value={job.status} onChange={e => void updateStatus(job, e.target.value as Job["status"])}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>{job.amount !== null && <b>{Number(job.amount).toLocaleString("it-IT", { style: "currency", currency: job.currency })}</b>}</div>
             </article>)}
           </div>
-        </> : <>
+        </> : tab === "contacts" ? <>
           <form className="work-crm-form" onSubmit={submitContact}>
             <h3>Aggiungi un contatto</h3>
             <label>Nome / referente<input value={contactForm.displayName} maxLength={160} onChange={e => setContactForm(v => ({ ...v, displayName: e.target.value }))} placeholder="Nome del cliente o referente" required /></label>
@@ -150,6 +163,20 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
               <div className="work-crm-item-top"><div><b>{contact.display_name}</b><small>{contact.company ?? "Cliente"}{contact.email ? " · " + contact.email : ""}{contact.phone ? " · " + contact.phone : ""}</small></div><button type="button" className="work-crm-delete" onClick={() => void remove("contact", contact.id)}>Elimina</button></div>
             </article>)}
           </div>
+        </> : <>
+          <div className="work-crm-agenda-summary">
+            <div><b>{overdueJobs.length}</b><span>Da recuperare</span></div>
+            <div><b>{dueTodayJobs.length}</b><span>Da fare oggi</span></div>
+            <div><b>{upcomingJobs.length}</b><span>Entro 7 giorni</span></div>
+          </div>
+          <div className="work-crm-list">
+            <h3>Scadenze e promemoria</h3>
+            {dueJobs.length === 0 ? <p className="work-crm-empty">Non ci sono scadenze registrate. Aggiungi una data a un lavoro per vederla qui.</p> : dueJobs.map(job => <article className="work-crm-item" key={job.id}>
+              <div className="work-crm-item-top"><div><b>{job.title}</b><small>{contactName(job.contact_id)} · {new Date((job.due_on ?? "") + "T12:00:00").toLocaleDateString("it-IT")}</small></div><span className={"work-crm-due " + (job.due_on && job.due_on < todayKey ? "overdue" : job.due_on === todayKey ? "today" : "upcoming")}>{dueLabel(job.due_on ?? "")}</span></div>
+              <div className="work-crm-item-bottom"><select aria-label={"Stato di " + job.title} value={job.status} onChange={e => void updateStatus(job, e.target.value as Job["status"])}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>{job.amount !== null && <b>{Number(job.amount).toLocaleString("it-IT", { style: "currency", currency: job.currency })}</b>}</div>
+            </article>)}
+          </div>
+          <p className="work-crm-agenda-note">I promemoria sono mostrati in questa schermata quando apri il gestionale. Non vengono ancora inviati via email o notifiche push.</p>
         </>}
         <p className="work-crm-privacy">Gestionale disponibile per i settori non sanitari. Inserisci solo dati necessari al rapporto professionale: non archiviare dati sanitari, credenziali o informazioni riservate non necessarie.</p>
       </>}
