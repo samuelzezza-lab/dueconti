@@ -30,7 +30,7 @@ describe("Sanità360 private document text extraction", () => {
   });
 
   it("extracts complete page-labelled text and binds the result to the file checksum", async () => {
-    const fetcher = vi.fn(async () => ocrResponse());
+    const fetcher = vi.fn<typeof fetch>(async () => ocrResponse());
     const result = await extractMedoraDocument(bytes, "application/pdf", sha256, env, fetcher);
     expect(result).toMatchObject({
       ok: true,
@@ -48,39 +48,39 @@ describe("Sanità360 private document text extraction", () => {
 
   it("rejects pages that are missing, duplicated, unordered or inconsistent", async () => {
     const missingPage = await extractMedoraDocument(bytes, "application/pdf", sha256, env,
-      vi.fn(async () => ocrResponse({ pages: [], pageCount: 0 })));
+      vi.fn<typeof fetch>(async () => ocrResponse({ pages: [], pageCount: 0 })));
     expect(missingPage).toEqual({ ok: false, reason: "invalid_response" });
 
     const unordered = await extractMedoraDocument(bytes, "application/pdf", sha256, env,
-      vi.fn(async () => ocrResponse({
+      vi.fn<typeof fetch>(async () => ocrResponse({
         pages: [{ page: 2, text: "seconda" }, { page: 1, text: "prima" }],
         pageCount: 2,
       })));
     expect(unordered).toEqual({ ok: false, reason: "invalid_response" });
 
     const wrongCount = await extractMedoraDocument(bytes, "application/pdf", sha256, env,
-      vi.fn(async () => ocrResponse({ pageCount: 2 })));
+      vi.fn<typeof fetch>(async () => ocrResponse({ pageCount: 2 })));
     expect(wrongCount).toEqual({ ok: false, reason: "invalid_response" });
   });
 
   it("rejects empty OCR text and checksum mismatches instead of sending partial content to AI", async () => {
     const empty = await extractMedoraDocument(bytes, "application/pdf", sha256, env,
-      vi.fn(async () => ocrResponse({ pages: [{ page: 1, text: "  " }] })));
+      vi.fn<typeof fetch>(async () => ocrResponse({ pages: [{ page: 1, text: "  " }] })));
     expect(empty).toEqual({ ok: false, reason: "no_text" });
 
     const mismatch = await extractMedoraDocument(bytes, "application/pdf", sha256, env,
-      vi.fn(async () => ocrResponse({ sha256: "0".repeat(64) })));
+      vi.fn<typeof fetch>(async () => ocrResponse({ sha256: "0".repeat(64) })));
     expect(mismatch).toEqual({ ok: false, reason: "invalid_response" });
   });
 
   it("does not call OCR when the checksum is invalid and fails closed on service errors", async () => {
-    const fetcher = vi.fn();
+    const fetcher = vi.fn<typeof fetch>();
     const invalid = await extractMedoraDocument(bytes, "application/pdf", "0".repeat(64), env, fetcher);
     expect(invalid).toEqual({ ok: false, reason: "invalid_response" });
     expect(fetcher).not.toHaveBeenCalled();
 
     const unavailable = await extractMedoraDocument(bytes, "application/pdf", sha256, env,
-      vi.fn(async () => new Response(null, { status: 503 })));
+      vi.fn<typeof fetch>(async () => new Response(null, { status: 503 })));
     expect(unavailable).toEqual({ ok: false, reason: "unavailable" });
   });
 });
