@@ -174,6 +174,8 @@ export default function WorkWorkspace() {
   const [accountOpen,setAccountOpen]=useState(false);
   const [organizationId,setOrganizationId]=useState<string|null>(null);
   const [token,setToken]=useState("");
+  const [departments,setDepartments]=useState<Array<{id:string;name:string}>>([]);
+  const [selectedDepartmentId,setSelectedDepartmentId]=useState("");
   const [input,setInput]=useState("");
   const [messages,setMessages]=useState<Message[]>([]);
   const [quoteBuilderOpen,setQuoteBuilderOpen]=useState(false);
@@ -227,6 +229,35 @@ export default function WorkWorkspace() {
     });
     return ()=>{active=false;listener.subscription.unsubscribe();};
   },[]);
+  useEffect(()=>{
+    let active=true;
+    if(!token||!organizationId||sectorId!=="health"){
+      setDepartments([]);
+      setSelectedDepartmentId("");
+      return ()=>{active=false;};
+    }
+    async function loadDepartments(){
+      try{
+        const response=await fetch("/api/medora/departments?organizationId="+encodeURIComponent(organizationId),{
+          headers:{authorization:"Bearer "+token},cache:"no-store",
+        });
+        const payload=await response.json().catch(()=>null) as {departments?:Array<{id:string;name:string}>;error?:string}|null;
+        if(!active)return;
+        if(!response.ok||!Array.isArray(payload?.departments)){
+          setDepartments([]);
+          setSelectedDepartmentId("");
+          return;
+        }
+        const available=payload.departments.filter(item=>typeof item.id==="string"&&typeof item.name==="string");
+        setDepartments(available);
+        setSelectedDepartmentId(current=>available.some(item=>item.id===current)?current:available[0]?.id??"");
+      }catch{
+        if(active){setDepartments([]);setSelectedDepartmentId("");}
+      }
+    }
+    void loadDepartments();
+    return ()=>{active=false;};
+  },[token,organizationId,sectorId]);
   useEffect(()=>{
     let active=true;
     if(!token||!sectorId){setOrganizationId(null);return ()=>{active=false;};}
@@ -287,7 +318,7 @@ export default function WorkWorkspace() {
     setUploading(true);setBusy(true);
     setMessages(m=>[...m,{role:"user",text:"Ho caricato un documento da analizzare."}]);
     try{
-      const form=new FormData();form.append("organizationId",organizationId);form.append("sectorId",sectorId);form.append("file",file);
+      const form=new FormData();form.append("organizationId",organizationId);form.append("sectorId",sectorId);if(sectorId==="health"&&selectedDepartmentId)form.append("departmentId",selectedDepartmentId);form.append("file",file);
       const upload=await fetch("/api/medora/documents",{method:"POST",headers:{authorization:"Bearer "+token},body:form,cache:"no-store"});
       const uploaded=await upload.json().catch(()=>null) as {documentId?:string;error?:string}|null;
       if(!upload.ok||!uploaded?.documentId){
@@ -310,7 +341,7 @@ export default function WorkWorkspace() {
     const history=[...messages.filter(m=>m.role!=="notice").slice(-8),{role:"user" as const,text:content}];
     const contextual="SETTORE PROFESSIONALE: "+sector?.title+"\nPROFESSIONE: "+role+"\n\nSei un assistente operativo per questo professionista. Aiuta a organizzare informazioni, preparare bozze e checklist. Non inventare dati, prezzi, requisiti normativi o certificazioni. Distingui sempre fatti forniti, ipotesi e verifiche necessarie. Non sostituire professionisti abilitati né dichiarare conformità, sicurezza o risultati garantiti. Richiedi i dati mancanti. Tutti gli output sono bozze da revisionare.\n\nCONVERSAZIONE:\n"+history.map(m=>(m.role==="user"?"Professionista: ":"Assistente: ")+m.text.slice(0,4000)).join("\n\n");
     try{
-      const response=await fetch("/api/medora/ai",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+token},body:JSON.stringify({task:"professional_assistant_chat",organizationId,sectorId,content:contextual}),cache:"no-store"});
+      const response=await fetch("/api/medora/ai",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+token},body:JSON.stringify({task:"professional_assistant_chat",organizationId,sectorId,content:contextual,...(sectorId==="health"&&selectedDepartmentId?{departmentId:selectedDepartmentId}:{})}),cache:"no-store"});
       const result=await response.json().catch(()=>null) as {text?:string;error?:string}|null;
       if(response.ok&&result?.text)setMessages(m=>[...m,{role:"assistant",text:result.text!}]);
       else setMessages(m=>[...m,{role:"notice",text:response.status===503?"Il servizio AI non è ancora configurato. La selezione del settore e gli strumenti restano disponibili.":result?.error??"Non è stato possibile ottenere una risposta. Riprova."}]);
@@ -387,6 +418,11 @@ export default function WorkWorkspace() {
           {busy&&<div className="wp-msg assistant"><b>Assistente</b><p>{uploading?"Sto leggendo il documento…":"Sto scrivendo la risposta…"}</p></div>}
         </div>
         <form className="wp-composer" onSubmit={e=>{e.preventDefault();void send();}}>
+          {sectorId==="health"&&departments.length>0&&<label className="wp-department-select">Reparto di lavoro
+            <select value={selectedDepartmentId} onChange={e=>setSelectedDepartmentId(e.target.value)} disabled={busy}>
+              {departments.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+          </label>}
           <div className="wp-attach">
             <label className="wp-btn" title="Carica un PDF, un’immagine o un testo"><Ico name="plus" size={20}/>Carica file<input type="file" accept=".pdf,.txt,.rtf,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.tif,.tiff,application/pdf,text/plain,application/rtf,image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{const file=e.target.files?.[0];if(file)void analyzeFile(file);e.currentTarget.value="";}}/></label>
             <label className="wp-btn" title="Scatta una foto"><Ico name="camera" size={20}/>Fai una foto<input type="file" accept="image/*" capture="environment" disabled={busy} onChange={e=>{const file=e.target.files?.[0];if(file)void analyzeFile(file);e.currentTarget.value="";}}/></label>
