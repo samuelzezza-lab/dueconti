@@ -1,3 +1,5 @@
+import { pathToFileURL } from "node:url";
+
 const LEDGER_BUCKET = "sanita360-deletion-ledger";
 const DATA_BUCKET = "sanita360-private-documents";
 const PAGE_SIZE = 100;
@@ -130,7 +132,7 @@ export async function reconcileDeletionLedger({
   return { sourceProjectRef: sourceRef, targetProjectRef: targetRef, tombstonesRead: keys.length, tombstonesApplied: reconciled };
 }
 
-if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const result = await reconcileDeletionLedger({
     sourceUrl: process.env.SOURCE_LEDGER_SUPABASE_URL,
     sourceKey: process.env.SOURCE_LEDGER_SERVICE_ROLE_KEY,
