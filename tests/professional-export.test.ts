@@ -17,6 +17,9 @@ describe("professional document export", () => {
     expect(professionalDocumentTitle("# Rapporto d'intervento\nDettagli")).toBe("Rapporto d'intervento");
     expect(professionalDocumentFilename("Rapporto d'intervento — dicembre")).toBe("rapporto-d-intervento-dicembre");
     expect(professionalDocumentFilename("###")).toBe("documento-professionale");
+    const longName = professionalDocumentFilename("A".repeat(62) + " — dettagli");
+    expect(longName).toHaveLength(62);
+    expect(longName.endsWith("-")).toBe(false);
   });
 
   it("includes sector, profession, date and review notice in text export", () => {
