@@ -16,6 +16,7 @@ Fonti ufficiali:
 Configurazione nel runtime server (mai nel browser e mai nei file pubblici):
 
 - `MEDORA_AI_MODE=private`
+- `MEDORA_AI_PROCESSING_APPROVED=true` — **rilascio legale esplicito**, non impostare finché non sono chiusi i gate in `docs/compliance/HEALTHCARE-GO-LIVE-REGISTER.md`
 - `MEDORA_AI_PROVIDER=mistral_eu`
 - `MEDORA_AI_MODEL=mistral-small-2603`
 - `MEDORA_MISTRAL_API_KEY=<secret>`
@@ -50,7 +51,7 @@ Fonti ufficiali:
 - Il gateway mantiene autenticazione, membership dello studio, policy per task, rate limit, timeout, limite dimensione risposta e audit senza registrare prompt o output.
 - Le risposte richiedono revisione umana.
 - Non è previsto fallback automatico verso endpoint globali o provider non autorizzati.
-- Se il segreto manca o la configurazione non corrisponde al modello previsto, il gateway resta chiuso e restituisce servizio AI non configurato.
+- Se il segreto manca, la configurazione non corrisponde al modello previsto o `MEDORA_AI_PROCESSING_APPROVED` non è esattamente `true`, il gateway resta chiuso e non invia dati al provider.
 - I test automatici verificano chiave mancante, modello non autorizzato, endpoint EU, autenticazione, isolamento organizzativo e gestione degli errori.
 
 ## Costi di riferimento e limiti
@@ -69,7 +70,7 @@ Non sono preventivi né costi complessivi del prodotto: documenti lunghi, cronol
 
 ## Attivazione operativa — ultima fase
 
-1. Completare le verifiche legali, privacy e di sicurezza di tutti i fornitori.
+1. Completare tutti i gate di `docs/compliance/HEALTHCARE-GO-LIVE-REGISTER.md` e ottenere approvazione documentata del titolare e dei consulenti competenti.
 2. Confermare in modo documentato opt-out training e ZDR attivo per l'organizzazione e per gli endpoint effettivamente usati.
 3. Definire limiti di spesa e quote per piano.
 4. Inserire i valori sopra come secrets del runtime Cloudflare, senza inviarli in chat o inserirli nel repository.
