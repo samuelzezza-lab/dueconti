@@ -121,7 +121,7 @@ export async function POST(request: NextRequest) {
         method: "POST",
         headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
         body: JSON.stringify({ timeMin: from.toISOString(), timeMax: to.toISOString(), timeZone: "UTC", items: [{ id: connection.external_calendar_id || "primary" }] }),
-        cache: "no-store", signal: AbortSignal.timeout(15000),
+        cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15000),
       });
       if (!response.ok) return fail("Google Calendar non ha restituito le disponibilità. Riprova o ricollega l'account.", 502);
       const data = await readCalendarProviderJson(response, 256 * 1024) as { calendars?: Record<string, { errors?: Array<{ domain?: string; reason?: string }>; busy?: Array<{ start?: string; end?: string }> }> };

@@ -32,6 +32,7 @@ describe("enterprise calendar security contract", () => {
     expect(source).toContain("consumeMedoraRateLimit");
     expect(source).toContain('"professional_calendar_sync"');
     expect(source).toContain("AbortSignal.timeout(15000)");
+    expect(source.match(/redirect: "error"/g)).toHaveLength(2);
     expect(source).toContain("readCalendarProviderJson(response, 256 * 1024)");
     expect(source).toContain("requireMedoraResourceDepartmentAccess");
   });
