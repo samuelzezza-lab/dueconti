@@ -86,6 +86,8 @@ for dump in roles.sql schema.sql data.sql; do
 done
 psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c 'ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;' -c 'ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated;' -c 'ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated;'
 psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f "$temporary_root/unpacked/roles.sql" -f "$temporary_root/unpacked/schema.sql" -f "$temporary_root/unpacked/data.sql"
+# Ensure even older backups receive the current deletion-ledger RPC before replay.
+psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f "$(dirname "$0")/../../../supabase/migrations/20261218160000_sanita360_deletion_ledger.sql"
 STORAGE_BACKUP_DIR="$temporary_root/unpacked/storage" SUPABASE_URL="$SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY" RESTORE_CONFIRM=YES EXPECTED_SOURCE_PROJECT_REF="$source_project" node "$(dirname "$0")/restore-storage.mjs"
 printf 'Database and Storage restore completed on destination project %s.\n' "$target_url"
 printf 'Auth users and password hashes are not included; invite users and require password reset.\n'
