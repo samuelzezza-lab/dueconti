@@ -1096,6 +1096,9 @@ BEGIN
      OR has_table_privilege('authenticated', 'medora.professional_quote_versions', 'SELECT') THEN
     RAISE EXCEPTION 'Direct public quote revision access is forbidden';
   END IF;
+  IF NOT has_function_privilege('service_role', 'medora.capture_professional_quote_version()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Trusted service role must execute quote revision trigger';
+  END IF;
   IF has_function_privilege('anon', 'medora.capture_professional_quote_version()', 'EXECUTE')
      OR has_function_privilege('authenticated', 'medora.capture_professional_quote_version()', 'EXECUTE') THEN
     RAISE EXCEPTION 'Quote revision trigger function must remain private';
