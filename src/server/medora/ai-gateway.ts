@@ -44,7 +44,7 @@ const taskRequestSchema = z.object({
 export type MedoraAiTaskRequest = z.infer<typeof taskRequestSchema>;
 export type MedoraAiEnvironment = Record<string, string | undefined>;
 export type MedoraAiConfig = {
-  provider: "private_openai_compatible" | "google_vertex_eu";
+  provider: "private_openai_compatible" | "google_vertex_eu" | "mistral_eu";
   baseUrl: string;
   model: string;
   apiKey?: string;
@@ -119,6 +119,12 @@ function getMedoraAiConfig(env: MedoraAiEnvironment): MedoraAiConfig | null {
   const model = env.MEDORA_AI_MODEL?.trim();
   const timeoutMs = Number(env.MEDORA_AI_TIMEOUT_MS ?? "25000");
   if (!model || model.length > 128 || !Number.isInteger(timeoutMs) || timeoutMs < 1_000 || timeoutMs > 60_000) return null;
+
+  if (provider === "mistral_eu") {
+    const apiKey = env.MEDORA_MISTRAL_API_KEY;
+    if (!apiKey || !apiKey.trim() || apiKey.length > 4_096 || model !== "mistral-small-2603") return null;
+    return { provider: "mistral_eu", baseUrl: "https://api.eu.mistral.ai", model, apiKey, timeoutMs };
+  }
 
   if (provider === "google_vertex_eu") {
     const projectId = env.MEDORA_GOOGLE_CLOUD_PROJECT?.trim();
@@ -251,7 +257,7 @@ export function buildTaskPrompt(task: MedoraAiTask, content: string, targetLangu
 
 /**
  * Calls either the explicitly allowlisted private endpoint or the configured
- * Google Cloud Gemini platform EU multi-region endpoint. Google credentials
+ * Google Cloud Gemini platform EU multi-region endpoint or Mistral EU inference endpoint. Provider credentials
  * are used only server-side and are never accepted from request JSON.
  *
  * The caller must pass a principal created from a verified login and a
