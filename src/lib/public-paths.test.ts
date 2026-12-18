@@ -32,6 +32,8 @@ describe("Sanità360 middleware route allowlist", () => {
       "/api/medora/calendar/events/sync",
       "/api/medora/calendar/sync",
       "/api/medora/documents",
+      "/api/medora/professional-crm",
+      "/api/medora/professional-quotes",
       "/api/medora/documents/doc_123",
       "/api/medora/documents/doc_123/text",
       "/api/medora/practice-cases",
