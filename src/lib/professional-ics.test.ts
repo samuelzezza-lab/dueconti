@@ -76,4 +76,11 @@ describe("buildProfessionalCalendarIcs", () => {
     const result = buildProfessionalCalendarIcs([{ ...base, description: "" }], fixedNow);
     expect(result).not.toContain("DESCRIPTION:");
   });
+  it("folds long lines without splitting Unicode surrogate pairs", () => {
+    const result = buildProfessionalCalendarIcs([{ ...base, title: "😀".repeat(80) }], fixedNow);
+    for (const line of result.split("\r\n")) {
+      expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
+      expect(line.endsWith("\uD83D")).toBe(false);
+    }
+  });
 });
