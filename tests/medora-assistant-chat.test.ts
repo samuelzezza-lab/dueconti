@@ -78,4 +78,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("programmazione");
   });
 
+  it("refuses unrelated personal advice", () => {
+    expect(prompt).toContain("consigli personali");
+  });
+
 });
