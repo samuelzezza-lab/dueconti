@@ -26,7 +26,7 @@ describe("getProfessionalToolAction", () => {
     ["Documenti del personale", "document"],
     ["Magazzino e inventario", "document"],
     ["Gestione spedizioni", "agenda"],
-    ["Pianificazione viaggi", "agenda"],
+    ["Pianificazione viaggi", "document"],
     ["Check-in e check-out", "agenda"],
     ["Manutenzione flotta", "agenda"],
     ["Formazione e scadenze", "agenda"],
