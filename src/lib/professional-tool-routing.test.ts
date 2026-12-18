@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { getProfessionalToolAction } from "./professional-tool-routing";
+
+describe("getProfessionalToolAction", () => {
+  it.each([
+    ["Preventivi", "quote"],
+    ["Preventivi lavori", "quote"],
+    ["Agenda", "agenda"],
+    ["Scadenziario", "agenda"],
+    ["Manutenzioni", "agenda"],
+    ["Clienti", "contacts"],
+    ["Contatti", "contacts"],
+    ["Scheda cliente", "contacts"],
+    ["Documenti AI", "document"],
+    ["Rapporto intervento", "document"],
+    ["Checklist pratica", "document"],
+    ["Analisi foto", "chat"],
+    ["Lista materiali", "chat"],
+  ] as const)("routes %s to %s", (title, expected) => {
+    expect(getProfessionalToolAction(title)).toBe(expected);
+  });
+
+  it("trims and normalizes titles before routing", () => {
+    expect(getProfessionalToolAction("  AGENDA  ")).toBe("agenda");
+  });
+
+  it("does not mistake a customer document for the CRM contact list", () => {
+    expect(getProfessionalToolAction("Documenti clienti")).toBe("document");
+  });
+});
