@@ -4,14 +4,15 @@ import { useCallback, useEffect, useState } from "react";
 
 type Contact = { id: string; display_name: string; company: string | null; email: string | null; phone: string | null };
 type Job = { id: string; contact_id: string | null; title: string; description: string | null; status: "planned" | "in_progress" | "waiting" | "completed" | "cancelled"; due_on: string | null; amount: number | null; currency: string };
-type Quote = { id: string; contact_id: string | null; sector: string; title: string; lines: Array<{ description: string; quantity: number; unitPrice: number; total: number }>; vat_rate: number; subtotal: number; vat: number; total: number; currency: string; status: "draft" | "sent" | "accepted" | "rejected" };
+type QuoteSnapshot = { id: string; contact_id: string | null; sector: string; title: string; lines: Array<{ description: string; quantity: number; unitPrice: number; total: number }>; vat_rate: number; subtotal: number; vat: number; total: number; currency: string; status: "draft" | "sent" | "accepted" | "rejected" };
+type Quote = QuoteSnapshot & { versions: Array<{ version_number: number; snapshot: QuoteSnapshot; created_at: string }> };
 const quoteStatusLabels: Record<Quote["status"], string> = { draft: "Bozza", sent: "Inviato", accepted: "Accettato", rejected: "Rifiutato" };
 const statusLabels: Record<Job["status"], string> = {
   planned: "Da iniziare", in_progress: "In corso", waiting: "In attesa", completed: "Completato", cancelled: "Annullato",
 };
 
 export default function ProfessionalCrm({ sector, organizationId, token, onClose, onOpenQuote, onCreateQuote }: {
-  sector: string; organizationId: string | null; token: string; onClose: () => void; onOpenQuote: (quote: Quote) => void; onCreateQuote: () => void;
+  sector: string; organizationId: string | null; token: string; onClose: () => void; onOpenQuote: (quote: QuoteSnapshot) => void; onCreateQuote: () => void;
 }) {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -196,6 +197,7 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
               <div className="work-crm-quote-lines">{quote.lines.map((line, index) => <div key={index}><span>{line.description} · {line.quantity} × {Number(line.unitPrice).toLocaleString("it-IT", { style: "currency", currency: quote.currency })}</span><b>{Number(line.total).toLocaleString("it-IT", { style: "currency", currency: quote.currency })}</b></div>)}</div>
               <div className="work-crm-item-bottom"><select aria-label={"Stato di " + quote.title} value={quote.status} onChange={e => void updateQuoteStatus(quote, e.target.value as Quote["status"])}>{Object.entries(quoteStatusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><span className="work-crm-quote-totals">Imponibile {Number(quote.subtotal).toLocaleString("it-IT", { style: "currency", currency: quote.currency })} · IVA {Number(quote.vat).toLocaleString("it-IT", { style: "currency", currency: quote.currency })}</span></div>
               <div className="work-crm-quote-actions"><button type="button" onClick={() => onOpenQuote(quote)}>Apri e modifica →</button><button type="button" className="work-crm-delete" onClick={() => void remove("quote", quote.id)}>Elimina</button></div>
+              {quote.versions.length > 1 && <details className="work-crm-version-history"><summary>Storico versioni ({quote.versions.length})</summary><div>{quote.versions.map(version => <button type="button" key={version.version_number} onClick={() => onOpenQuote(version.snapshot)}><span>Versione {version.version_number} · {new Date(version.created_at).toLocaleString("it-IT")}</span><b>{Number(version.snapshot.total).toLocaleString("it-IT", { style: "currency", currency: version.snapshot.currency })}</b></button>)}</div></details>}
             </article>)}
             <p className="work-crm-agenda-note">Lo stato è gestito manualmente: il gestionale non invia preventivi al cliente.</p>
           </div>
