@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   estimateMistralEuCostUsdMicros,
+  estimateMistralEuReservationCostUsdMicros,
   MISTRAL_EU_PRICING_VERSION,
 } from "./ai-usage";
 
@@ -23,5 +24,21 @@ describe("Mistral EU usage cost estimation", () => {
 
   it("uses a versioned rate card for auditable historical estimates", () => {
     expect(MISTRAL_EU_PRICING_VERSION).toBe("mistral-small-2603-eu-2026-12");
+  });
+});
+
+describe("Mistral EU monthly budget reservation estimates", () => {
+  it("reserves input bytes plus system overhead and the full output ceiling", () => {
+    const estimate = estimateMistralEuReservationCostUsdMicros(1_000);
+    expect(estimate).not.toBeNull();
+    expect(estimate!).toBeGreaterThan(2_500_000);
+    expect(estimate!).toBeLessThan(3_000_000);
+  });
+
+  it("rejects empty, invalid and oversized request bodies", () => {
+    expect(estimateMistralEuReservationCostUsdMicros(0)).toBeNull();
+    expect(estimateMistralEuReservationCostUsdMicros(-1)).toBeNull();
+    expect(estimateMistralEuReservationCostUsdMicros(1.5)).toBeNull();
+    expect(estimateMistralEuReservationCostUsdMicros(512 * 1024 + 1)).toBeNull();
   });
 });
