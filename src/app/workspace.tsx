@@ -20,7 +20,7 @@ type Tool = { title: string; description: string; prompt: string; icon: string }
 type Sector = { id: string; title: string; icon: string; description: string; roles: string[]; tools: Tool[]; color: string };
 
 const sectors: Sector[] = [
-  { id:"health", title:"Sanitario", icon:"✚", description:"Medici, infermieri e professionisti della salute", color:"#1682c4", roles:["Medico","Fisioterapista","Infermiere","Odontoiatra","Psicologo","Direttore sanitario"], tools:[
+  { id:"health", title:"Sanitario", icon:"✚", description:"Medici, infermieri e professionisti della salute", color:"#176fb3", roles:["Medico","Fisioterapista","Infermiere","Odontoiatra","Psicologo","Direttore sanitario"], tools:[
     {title:"Documenti professionali",description:"Relazioni, riepiloghi e comunicazioni",icon:"▤",prompt:"Aiutami a preparare una bozza di documento sanitario. Chiedimi i dati mancanti e segnala ciò che deve essere verificato dal professionista."},
     {title:"Controllo pratiche",description:"Checklist e verifica documentale",icon:"✓",prompt:"Analizza questa pratica sanitaria e crea una checklist delle informazioni presenti, mancanti e da verificare. Non certificare conformità o appropriatezza."},
     {title:"Traduzione paziente",description:"Comunicazioni chiare in altre lingue",icon:"文",prompt:"Prepara una traduzione comprensibile per un paziente. Non modificare dosaggi, date o indicazioni; segnala le ambiguità."},
@@ -28,7 +28,7 @@ const sectors: Sector[] = [
     {title:"Istruzioni e QR",description:"Materiali da rivedere prima della condivisione",icon:"⌗",prompt:"Prepara una bozza di istruzioni semplici per il paziente da far controllare al professionista."},
     {title:"Sintesi documenti",description:"Estrai punti chiave e attività successive",icon:"≡",prompt:"Riassumi il documento che ti fornirò, separando fatti, punti poco chiari e attività da verificare."}
   ]},
-  { id:"finance", title:"Finanziario e contabile", icon:"€", description:"Commercialisti, consulenti e amministrazione", color:"#16866b", roles:["Commercialista","Consulente finanziario","Consulente del lavoro","Addetto amministrativo","Controller"], tools:[
+  { id:"finance", title:"Finanziario e contabile", icon:"€", description:"Commercialisti, consulenti e amministrazione", color:"#176fb3", roles:["Commercialista","Consulente finanziario","Consulente del lavoro","Addetto amministrativo","Controller"], tools:[
     {title:"Analisi fatture",description:"Estrai dati e segnala campi mancanti",icon:"▤",prompt:"Analizza la fattura che ti fornirò: estrai emittente, destinatario, date, imponibile, IVA, totale e anomalie visibili. Non attestare validità fiscale."},
     {title:"Riconciliazione",description:"Confronta movimenti e documenti",icon:"⇄",prompt:"Aiutami a confrontare un elenco di movimenti con fatture o ricevute. Evidenzia corrispondenze, differenze e righe non abbinate."},
     {title:"Scadenziario",description:"Organizza attività e scadenze inserite",icon:"▦",prompt:"Organizza le scadenze che ti fornirò in ordine cronologico, distinguendo scadenze certe e date da verificare su fonti ufficiali."},
@@ -36,7 +36,7 @@ const sectors: Sector[] = [
     {title:"Documenti clienti",description:"Bozze di email, lettere e richieste",icon:"✉",prompt:"Prepara una bozza professionale per un cliente usando solo le informazioni che ti fornirò."},
     {title:"Controllo documentale",description:"Checklist di completezza",icon:"✓",prompt:"Controlla la completezza formale dei documenti forniti e crea una lista di elementi presenti, mancanti e da verificare."}
   ]},
-  { id:"electric", title:"Elettricisti", icon:"ϟ", description:"Installatori, manutentori e tecnici", color:"#c58a16", roles:["Elettricista installatore","Manutentore elettrico","Tecnico industriale","Responsabile impianti"], tools:[
+  { id:"electric", title:"Elettricisti", icon:"ϟ", description:"Installatori, manutentori e tecnici", color:"#176fb3", roles:["Elettricista installatore","Manutentore elettrico","Tecnico industriale","Responsabile impianti"], tools:[
     {title:"Preventivi",description:"Prepara una bozza con voci e quantità",icon:"€",prompt:"Aiutami a preparare una bozza di preventivo elettrico. Chiedimi lavorazioni, quantità, materiali, manodopera e condizioni; separa i dati inseriti dalle stime."},
     {title:"Lista materiali",description:"Organizza componenti e quantità",icon:"▤",prompt:"Crea una lista materiali ordinata per l'intervento descritto. Non inventare codici o prezzi: segnala le specifiche da confermare."},
     {title:"Rapporto intervento",description:"Compila un verbale di lavoro",icon:"✓",prompt:"Prepara una bozza di rapporto d'intervento con problema segnalato, verifiche effettuate, attività, materiali e prossimi passi."},
@@ -44,7 +44,7 @@ const sectors: Sector[] = [
     {title:"Analisi foto",description:"Descrivi ciò che è visibile",icon:"▧",prompt:"Descrivi gli elementi visibili nella foto che caricherò e indicami quali informazioni tecniche mancano. Non dichiarare sicuro un impianto né sostituire verifiche sul posto."},
     {title:"Scheda cliente",description:"Raccogli dati del lavoro",icon:"♙",prompt:"Crea una scheda ordinata del cliente e dell'intervento usando i dati che ti fornirò."}
   ]},
-  { id:"plumbing", title:"Idraulici e termoidraulici", icon:"⌁", description:"Installatori, riparatori e manutentori", color:"#2385a0", roles:["Idraulico","Termoidraulico","Installatore climatizzazione","Manutentore"], tools:[
+  { id:"plumbing", title:"Idraulici e termoidraulici", icon:"⌁", description:"Installatori, riparatori e manutentori", color:"#176fb3", roles:["Idraulico","Termoidraulico","Installatore climatizzazione","Manutentore"], tools:[
     {title:"Preventivi",description:"Voci di lavoro, materiali e manodopera",icon:"€",prompt:"Prepara una bozza di preventivo idraulico. Raccogli lavorazioni, quantità, materiali, manodopera e condizioni; evidenzia ogni stima da confermare."},
     {title:"Lista materiali",description:"Componenti e quantità necessarie",icon:"▤",prompt:"Crea una distinta materiali per l'intervento descritto, separando quantità certe, ipotesi e specifiche da verificare."},
     {title:"Rapporto intervento",description:"Verbali e riepiloghi per il cliente",icon:"✓",prompt:"Prepara un rapporto d'intervento con segnalazione, controlli, lavoro eseguito, materiali e raccomandazioni."},
@@ -52,7 +52,7 @@ const sectors: Sector[] = [
     {title:"Analisi foto",description:"Prima lettura visiva del problema",icon:"▧",prompt:"Descrivi gli elementi visibili nella foto, proponi possibili verifiche da svolgere sul posto e non presentare una diagnosi certa."},
     {title:"Scheda impianto",description:"Storico e dati tecnici",icon:"≡",prompt:"Organizza le informazioni dell'impianto in una scheda tecnica, evidenziando i dati mancanti."}
   ]},
-  { id:"legal", title:"Legale e consulenza", icon:"§", description:"Avvocati, consulenti e studi professionali", color:"#7659a8", roles:["Avvocato","Consulente del lavoro","Mediatore","Paralegal"], tools:[
+  { id:"legal", title:"Legale e consulenza", icon:"§", description:"Avvocati, consulenti e studi professionali", color:"#176fb3", roles:["Avvocato","Consulente del lavoro","Mediatore","Paralegal"], tools:[
     {title:"Analisi documenti",description:"Sintesi e punti da approfondire",icon:"▤",prompt:"Riassumi il documento, distingui fatti e dichiarazioni, individua clausole o passaggi da approfondire. Non formulare pareri legali definitivi."},
     {title:"Bozze e comunicazioni",description:"Prepara testi da revisionare",icon:"✉",prompt:"Prepara una bozza professionale sulla base delle istruzioni e dei fatti forniti, segnalando le informazioni mancanti."},
     {title:"Scadenziario",description:"Organizza date e adempimenti",icon:"▦",prompt:"Organizza le date indicate e segnala termini o adempimenti da verificare sulle fonti normative e processuali aggiornate."},
@@ -60,7 +60,7 @@ const sectors: Sector[] = [
     {title:"Checklist pratica",description:"Controllo di completezza",icon:"✓",prompt:"Crea una checklist documentale basata esclusivamente sui requisiti che ti fornirò. Distingui requisiti certi da quelli da verificare."},
     {title:"Sintesi per cliente",description:"Spiega documenti in modo chiaro",icon:"≡",prompt:"Spiega il contenuto del documento in linguaggio semplice senza aggiungere interpretazioni non supportate."}
   ]},
-  { id:"construction", title:"Edilizia e progettazione", icon:"⌂", description:"Imprese, tecnici, geometri e architetti", color:"#b56b38", roles:["Impresa edile","Geometra","Architetto","Ingegnere","Capocantiere"], tools:[
+  { id:"construction", title:"Edilizia e progettazione", icon:"⌂", description:"Imprese, tecnici, geometri e architetti", color:"#176fb3", roles:["Impresa edile","Geometra","Architetto","Ingegnere","Capocantiere"], tools:[
     {title:"Preventivi lavori",description:"Computo preliminare e voci",icon:"€",prompt:"Prepara una bozza di preventivo lavori dalle informazioni fornite. Separa quantità rilevate, ipotesi e prezzi da inserire o verificare."},
     {title:"Computo materiali",description:"Elenco materiali e lavorazioni",icon:"▤",prompt:"Organizza le lavorazioni e i materiali indicati in un elenco strutturato, senza inventare misure o prezzi."},
     {title:"Rapporto cantiere",description:"Avanzamento e attività svolte",icon:"✓",prompt:"Prepara un rapporto di cantiere con data, attività, risorse, criticità, decisioni e attività successive."},
@@ -68,7 +68,7 @@ const sectors: Sector[] = [
     {title:"Pianificazione",description:"Sequenza attività e dipendenze",icon:"▦",prompt:"Organizza le attività del lavoro in una sequenza con dipendenze, responsabili e date da confermare."},
     {title:"Analisi foto",description:"Osservazioni visive preliminari",icon:"▧",prompt:"Descrivi gli elementi visibili nella foto e separa osservazioni da ipotesi. Non certificare conformità o sicurezza."}
   ]},
-  { id:"automotive", title:"Automotive e officine", icon:"⚙", description:"Meccanici, carrozzerie e centri assistenza", color:"#526f9b", roles:["Meccanico","Carrozziere","Gommista","Accettatore officina"], tools:[
+  { id:"automotive", title:"Automotive e officine", icon:"⚙", description:"Meccanici, carrozzerie e centri assistenza", color:"#176fb3", roles:["Meccanico","Carrozziere","Gommista","Accettatore officina"], tools:[
     {title:"Preventivi",description:"Prepara una stima delle lavorazioni",icon:"€",prompt:"Prepara una bozza di preventivo officina con ricambi, manodopera e lavorazioni, distinguendo stime e prezzi confermati."},
     {title:"Scheda veicolo",description:"Organizza dati e storico",icon:"▤",prompt:"Crea una scheda veicolo e uno storico interventi dai dati forniti, indicando ciò che manca."},
     {title:"Rapporto intervento",description:"Riepiloga controlli e lavori",icon:"✓",prompt:"Prepara un rapporto di lavoro con sintomo riferito, verifiche effettuate, interventi, ricambi e raccomandazioni."},
@@ -76,7 +76,7 @@ const sectors: Sector[] = [
     {title:"Manutenzioni",description:"Promemoria per controlli futuri",icon:"▦",prompt:"Organizza un promemoria manutentivo sulla base dei dati e delle indicazioni del costruttore forniti."},
     {title:"Comunicazioni",description:"Messaggi e aggiornamenti cliente",icon:"✉",prompt:"Prepara un messaggio chiaro al cliente sullo stato del lavoro, senza aggiungere informazioni non confermate."}
   ]},
-  { id:"other", title:"Altri professionisti", icon:"✳", description:"Freelance, agenzie, negozi e altre attività", color:"#64748b", roles:["Libero professionista","Agenzia","Commerciante","Responsabile operativo","Altro"], tools:[
+  { id:"other", title:"Altri professionisti", icon:"✳", description:"Freelance, agenzie, negozi e altre attività", color:"#176fb3", roles:["Libero professionista","Agenzia","Commerciante","Responsabile operativo","Altro"], tools:[
     {title:"Documenti",description:"Crea bozze e riepiloghi",icon:"▤",prompt:"Prepara una bozza di documento professionale sulla base delle informazioni che ti fornirò."},
     {title:"Preventivi",description:"Organizza servizi e costi",icon:"€",prompt:"Prepara una bozza di preventivo, separando voci, quantità, prezzi forniti e dati mancanti."},
     {title:"Clienti",description:"Schede e comunicazioni",icon:"♙",prompt:"Organizza le informazioni del cliente e prepara una comunicazione professionale."},
