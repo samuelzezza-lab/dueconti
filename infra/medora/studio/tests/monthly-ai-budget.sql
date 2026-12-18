@@ -1,0 +1,118 @@
+-- Verify monthly organization AI caps, atomic reservations, settlement and private access.
+BEGIN;
+
+CREATE TEMP TABLE ai_budget_test_org ON COMMIT DROP AS
+  WITH inserted AS (
+    INSERT INTO medora.organizations(display_name)
+    VALUES ('temporary-ai-budget-test')
+    RETURNING id
+  )
+  SELECT id FROM inserted;
+
+UPDATE medora.organization_ai_budgets
+SET plan_code = 'pilot', billing_status = 'trial', monthly_budget_usd_micros = 1000000
+WHERE organization_id = (SELECT id FROM ai_budget_test_org);
+
+CREATE TEMP TABLE ai_budget_test_results (
+  first_reservation boolean,
+  over_budget_reservation boolean,
+  released_reservation boolean,
+  settled_reservation boolean,
+  post_settlement_over_budget boolean,
+  suspended_plan_reservation boolean
+) ON COMMIT DROP;
+
+SET LOCAL ROLE service_role;
+INSERT INTO ai_budget_test_results(first_reservation)
+SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000001', 700000)
+FROM ai_budget_test_org;
+
+INSERT INTO ai_budget_test_results(over_budget_reservation)
+SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000002', 400000)
+FROM ai_budget_test_org;
+
+SELECT medora.release_organization_ai_budget('10000000-0000-4000-8000-000000000001');
+
+INSERT INTO ai_budget_test_results(released_reservation)
+SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000003', 700000)
+FROM ai_budget_test_org;
+
+INSERT INTO ai_budget_test_results(settled_reservation)
+SELECT medora.settle_organization_ai_budget(
+  '10000000-0000-4000-8000-000000000003',
+  'budget-test-operator',
+  'professional_assistant_chat',
+  'mistral_eu',
+  'mistral-small-2603',
+  1000, 100, 1100, 500000,
+  'test-rate-card'
+);
+
+INSERT INTO ai_budget_test_results(post_settlement_over_budget)
+SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000004', 600000)
+FROM ai_budget_test_org;
+RESET ROLE;
+
+UPDATE medora.organization_ai_budgets
+SET billing_status = 'suspended'
+WHERE organization_id = (SELECT id FROM ai_budget_test_org);
+
+SET LOCAL ROLE service_role;
+INSERT INTO ai_budget_test_results(suspended_plan_reservation)
+SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000005', 1000)
+FROM ai_budget_test_org;
+RESET ROLE;
+
+DO $verify$
+DECLARE
+  v_results ai_budget_test_results%ROWTYPE;
+BEGIN
+  SELECT * INTO v_results FROM ai_budget_test_results;
+  IF v_results.first_reservation IS DISTINCT FROM true
+     OR v_results.over_budget_reservation IS DISTINCT FROM false
+     OR v_results.released_reservation IS DISTINCT FROM true
+     OR v_results.settled_reservation IS DISTINCT FROM true
+     OR v_results.post_settlement_over_budget IS DISTINCT FROM false
+     OR v_results.suspended_plan_reservation IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'Monthly AI budget reservation/settlement behavior is incorrect: %', row_to_json(v_results);
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM medora.ai_usage_events u
+    JOIN ai_budget_test_org o ON o.id = u.organization_id
+    WHERE u.reservation_id = '10000000-0000-4000-8000-000000000003'
+      AND u.estimated_cost_usd_micros = 500000
+      AND u.input_tokens = 1000 AND u.output_tokens = 100
+  ) THEN
+    RAISE EXCEPTION 'Settled AI usage event was not written atomically';
+  END IF;
+
+  IF has_table_privilege('service_role','medora.organization_ai_budgets','SELECT')
+     OR has_table_privilege('service_role','medora.ai_usage_reservations','SELECT')
+     OR has_table_privilege('anon','medora.organization_ai_budgets','SELECT')
+     OR has_table_privilege('authenticated','medora.ai_usage_reservations','SELECT')
+     OR has_table_privilege('medora_app','medora.ai_usage_reservations','SELECT') THEN
+    RAISE EXCEPTION 'Budget tables are directly accessible to a client role';
+  END IF;
+
+  IF NOT has_function_privilege('service_role','medora.reserve_organization_ai_budget(uuid,uuid,bigint)','EXECUTE')
+     OR has_function_privilege('anon','medora.reserve_organization_ai_budget(uuid,uuid,bigint)','EXECUTE')
+     OR has_function_privilege('authenticated','medora.settle_organization_ai_budget(uuid,text,text,text,text,integer,integer,integer,bigint,text)','EXECUTE') THEN
+    RAISE EXCEPTION 'Budget RPC grants are not server-only';
+  END IF;
+
+  IF NOT (
+    SELECT c.relrowsecurity AND c.relforcerowsecurity
+    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='medora' AND c.relname='organization_ai_budgets'
+  ) OR NOT (
+    SELECT c.relrowsecurity AND c.relforcerowsecurity
+    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='medora' AND c.relname='ai_usage_reservations'
+  ) THEN
+    RAISE EXCEPTION 'Budget table RLS is not enabled and forced';
+  END IF;
+END
+$verify$;
+
+ROLLBACK;
