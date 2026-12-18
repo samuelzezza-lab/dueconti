@@ -1,7 +1,7 @@
 export const MISTRAL_EU_PRICING_VERSION = "mistral-small-2603-eu-2026-12";
 export const MEDORA_AI_MAX_OUTPUT_TOKENS = 2_000;
 const MAX_REQUEST_COST_USD_MICROS = 1_000_000_000;
-const MAX_RATE_USD_MICROS_PER_MILLION = 1_000_000_000;
+const MAX_RATE_USD_MICROS_PER_MILLION = 2_000_000_000;
 
 export type MedoraAiProvider = "mistral_eu" | "google_vertex_eu" | "private_openai_compatible";
 export type MedoraAiPricing = {
