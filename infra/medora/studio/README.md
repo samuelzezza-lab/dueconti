@@ -115,3 +115,12 @@ Non inviare chiavi o password in chat, non inserirle nel browser e non committar
 Le funzioni di account e agenda verificano auth.uid() e membership attiva nello stesso studio. Le funzioni SQL sono eseguibili solo dal ruolo authenticated e gli utenti non hanno accesso diretto alle tabelle dell'agenda. Il ruolo medora_qr_resolver è NOLOGIN BYPASSRLS ed è dedicato esclusivamente alle funzioni QR; non deve essere concesso a ruoli applicativi.
 
 **Regola:** non usare dati sanitari reali finché upload, AI, QR end-to-end, cancellazione, backup/ripristino, contratti, DPIA e verifiche indipendenti non sono completati.
+
+
+### Migrazione 0048 — archivio preventivi professionali
+
+La migrazione `0048_professional_quotes.sql` è stata applicata il 18 dicembre 2026 a:
+- database principale `eivmktaoxyynjhhwmeri`;
+- database staging `cetoufgylarhsvjbmbxb`.
+
+Verifica eseguita su entrambi: tabella presente, RLS e FORCE RLS attivi, privilegi CRUD del solo service role, SELECT di `medora_app` filtrato dalle policy tenant, nessun SELECT diretto per `anon` e `authenticated`. Entrambe le tabelle sono vuote. I preventivi conservano le voci e gli importi ricalcolati lato server; l'eliminazione del contatto scollega il riferimento senza cancellare il preventivo. Restano da completare i test CI end-to-end e la verifica su account applicativi reali.
