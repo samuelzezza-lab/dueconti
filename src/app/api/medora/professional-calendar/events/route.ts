@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireMedoraMfaForOrganization } from "@/server/medora/mfa-assurance";
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
@@ -60,6 +61,7 @@ export async function POST(request: NextRequest) {
     if (!context.ok || !["owner", "admin", "professional"].includes(context.principal.role)) {
       return fail("Non hai i permessi per sincronizzare il calendario.", 403);
     }
+    if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
 
     const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, organizationId, null, userData.user.id);
     if (!departmentAccess.allowed) return fail("La sincronizzazione esterna è sospesa per gli account con reparti: il lavoro non dispone ancora di un reparto verificabile.", 403);
