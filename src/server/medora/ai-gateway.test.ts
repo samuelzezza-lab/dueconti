@@ -26,7 +26,10 @@ const mistralEnv = {
 
 function successfulProviderResponse() {
   return new Response(
-    JSON.stringify({ choices: [{ message: { content: "Bozza da revisionare." } }] }),
+    JSON.stringify({
+      choices: [{ message: { content: "Bozza da revisionare." } }],
+      usage: { prompt_tokens: 1200, completion_tokens: 180, total_tokens: 1380 },
+    }),
     { status: 200, headers: { "content-type": "application/json" } },
   );
 }
@@ -66,6 +69,8 @@ describe("Mistral EU provider", () => {
       ok: true,
       text: "Bozza da revisionare.",
       model: "mistral-small-2603",
+      provider: "mistral_eu",
+      usage: { inputTokens: 1200, outputTokens: 180, totalTokens: 1380 },
       humanReviewRequired: true,
     });
     expect(fetcher).toHaveBeenCalledTimes(1);
