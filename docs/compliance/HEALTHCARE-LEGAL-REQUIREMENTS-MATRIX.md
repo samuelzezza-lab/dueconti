@@ -23,7 +23,7 @@ Il flusso QR di consegna al paziente è stato **bloccato lato server**: la confe
 | Art. 30 | Registro dei trattamenti | Registro del fornitore e supporto al registro del titolare; non presumere l'esenzione per professionisti sanitari |
 | Art. 32 | Misure commisurate al rischio | Cifratura, pseudonimizzazione, accessi, resilienza, ripristino, test e verifica periodica |
 | Artt. 33–34 | Gestione violazioni e comunicazioni | Procedura che consenta al responsabile di avvisare tempestivamente il titolare; supporto alla valutazione e alla notifica entro 72 ore ove dovuta |
-| Artt. 35–36 | DPIA preventiva per trattamenti probabilmente ad alto rischio; consultazione preventiva se rischio residuo elevato | DPIA specifica per piattaforma/contesto sanitario, prima dell'uso reale, con DPO e titolare |
+| Artt. 35–36 | DPIA preventiva per trattamenti probabilmente ad alto rischio; consultazione preventiva se rischio residuo elevato | DPIA preventiva a cura del titolare per il contesto sanitario effettivo, con consultazione del DPO se designato e assistenza documentata del fornitore |
 | Artt. 44–49 | Trasferimenti fuori SEE | Mappa completa di provider, account, log, telemetria, supporto e sub-responsabili; decisioni di adeguatezza/SCC e misure supplementari ove necessarie |
 
 La base giuridica deve essere individuata dal soggetto che decide finalità e mezzi. Per prestazioni sanitarie può rilevare l'art. 9(2)(h) e la normativa nazionale, ma non va generalizzata a qualunque uso del prodotto. I trattamenti di soggetti pubblici per compiti di interesse pubblico richiedono una base normativa appropriata e misure specifiche: il consenso non è una soluzione universale e può essere inappropriato nel rapporto con la PA.
@@ -70,7 +70,7 @@ Entrata in vigore il 10 ottobre 2025. Gli artt. 7 e seguenti introducono princip
 
 ### Spazio europeo dei dati sanitari (EHDS) — Regolamento (UE) 2025/327
 
-Il regolamento è entrato in vigore e si applica dal 26 marzo 2027, con obblighi scaglionati. Alcuni obblighi prioritari per categorie di dati e sistemi EHR decorrono dal 2029 e 2031. Non è corretto dichiarare che ogni SaaS sanitario è automaticamente un EHR o che tutte le sue disposizioni si applicano oggi. Prima di progettare integrazioni o funzioni da cartella clinica, effettuare una valutazione di perimetro EHDS e degli standard di interoperabilità/logging.
+Il regolamento è entrato in vigore il 26 marzo 2025 e si applica dal 26 marzo 2027, con obblighi scaglionati. Alcuni obblighi prioritari per categorie di dati e sistemi EHR decorrono dal 2029 e 2031. Non è corretto dichiarare che ogni SaaS sanitario è automaticamente un EHR o che tutte le sue disposizioni si applicano oggi. Prima di progettare integrazioni o funzioni da cartella clinica, effettuare una valutazione di perimetro EHDS e degli standard di interoperabilità/logging.
 
 ## 2. Ruoli privacy da definire per ogni cliente
 
@@ -238,3 +238,10 @@ Le Linee guida del Garante del 10 giugno 2021 si applicano anche a strumenti di 
 ## 12. Registro ufficiale di verifica e correzioni
 
 Per la versione aggiornata delle fonti normative, delle date AI Act/EHDS e delle precisazioni su consenso, DPIA, DPO, MDR e clausole negoziali, consultare obbligatoriamente `LEGAL-SOURCE-VERIFICATION-REGISTER.md`. In caso di differenza tra una sintesi storica di questa matrice e il registro fonti, la matrice deve essere aggiornata prima di ogni pubblicazione; non considerare automaticamente superate le sezioni storiche senza revisione legale.
+
+
+### Errata corrige — precisione DPIA ed EHDS (18 dicembre 2026)
+
+- La DPIA è responsabilità del titolare; il DPO è consultato **se designato**. Il fornitore supporta con informazioni e misure tecniche, ma non approva la DPIA al posto del titolare.
+- Il Regolamento EHDS (UE) 2025/327 è entrato in vigore nel marzo 2025; la data generale di applicazione è il 26 marzo 2027, con disposizioni differite e scaglionate. Non confondere entrata in vigore e applicazione.
+- Per date e fonti consolidate usare `LEGAL-SOURCE-VERIFICATION-REGISTER.md` come registro di controllo.
