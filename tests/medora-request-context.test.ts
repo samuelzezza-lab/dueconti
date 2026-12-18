@@ -110,4 +110,12 @@ describe("Sanità360 request tenant context", () => {
     await expect(resolveMedoraRequestContext(user, "studio-a", "documents:read", memberships))
       .rejects.toThrow("database unavailable");
   });
+  it("fails closed when the membership record contains an unknown runtime role", async () => {
+    const memberships = reader([
+      { organizationId: "studio-a", role: "superuser" as MembershipRecord["role"], status: "active" },
+    ]);
+    await expect(resolveMedoraRequestContext(user, "studio-a", "documents:read", memberships))
+      .resolves.toEqual({ ok: false, reason: "permission_denied" });
+  });
+
 });
