@@ -41,7 +41,7 @@ describe("enterprise calendar security contract", () => {
   it("bounds event synchronization and enforces department-scoped, privacy-safe event handling", () => {
     const source = readFileSync(join(root, "events/sync/route.ts"), "utf8");
     expect(source).toContain("requireMedoraResourceDepartmentAccess");
-    expect(source).toContain('"created_by,department_id"');
+    expect(source).toContain('assigned_to,created_by,department_id');
     expect(source).toContain(".limit(501)");
     expect(source).toContain(".limit(2001)");
     expect(source).toContain(".limit(5001)");

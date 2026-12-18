@@ -144,9 +144,10 @@ export async function DELETE(
     // If ledger persistence fails, retain DB metadata so this operation can be retried.
     const deletion = await completeDocumentDeletion({
       removeStorage: async () => {
-        if (objectKeys.length === 0) return true;
-        const { error } = await admin.storage.from(BUCKET).remove(objectKeys);
-        if (error) return false;
+        if (objectKeys.length > 0) {
+          const { error } = await admin.storage.from(BUCKET).remove(objectKeys);
+          if (error) return false;
+        }
 
         // A crash during upload/scan can leave a quarantine copy with no DB row.
         // Remove every direct object in this document's private quarantine folder too.
