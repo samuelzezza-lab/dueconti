@@ -16,15 +16,15 @@ describe("cleanupMedoraUploadArtifacts", () => {
     ]);
   });
 
-  it("stops and reports failure instead of claiming cleanup succeeded", async () => {
-    const remove = vi.fn(async () => false);
+  it("attempts every cleanup stage and reports partial failure", async () => {
+    const remove = vi.fn(async (bucket: string) => bucket !== "sanita360-document-quarantine");
     const result = await cleanupMedoraUploadArtifacts({
       quarantineKeys: ["org/doc/quarantine"],
       privateKeys: ["org/doc/original"],
       remove,
     });
     expect(result).toBe(false);
-    expect(remove).toHaveBeenCalledOnce();
+    expect(remove).toHaveBeenCalledTimes(2);
   });
 
   it("catches storage exceptions and allows idempotent empty cleanup", async () => {
