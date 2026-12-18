@@ -64,22 +64,60 @@ Il controllo in sola lettura del 18 dicembre 2026 ha confermato su entrambi i pr
 
 Questi conteggi sono una fotografia puntuale, non un test di cancellazione né una prova di assenza di copie nei sistemi esterni.
 
-## Lacune ancora aperte
+## I quattro interventi richiesti — stato al 18 dicembre 2026
 
-1. **Oggetti orfani e caricamenti interrotti.** L'upload passa dalla quarantena e poi archivia originale e testo estratto. Se il processo si interrompe dopo un upload e prima della registrazione/eliminazione, può rimanere un oggetto senza riga documento. La cancellazione ordinaria non può trovare un oggetto di quarantena non registrato. Serve un processo periodico server-side che confronti oggetti più vecchi di una soglia di sicurezza con i riferimenti DB, elimini soltanto orfani verificati e registri l'esito senza conservare nomi o contenuti clinici.
-2. **Ripristino dei backup.** Un ripristino DB precedente può riportare metadati di un documento che era stato cancellato dopo il backup. Serve una procedura post-restore che applichi un registro di cancellazioni indipendente dal database ripristinato, verifichi i riferimenti Storage e impedisca che un documento cancellato torni accessibile. Non dichiarare cancellazione immediata dai backup.
-3. **Test dei guasti.** Non è stato eseguito in questa verifica un test automatizzato con Storage failure, timeout, retry, revoca QR, accesso cross-tenant e finalizzazione DB fallita.
-4. **Retention definitiva.** Non risultano ancora approvati dal titolare tempi distinti per originali, OCR, output, QR, audit, log e backup.
-5. **Altri artefatti applicativi.** Questa verifica ha coperto documenti, OCR salvato, versioni paziente e QR. Non è ancora dimostrato che ogni output temporaneo di altre funzioni AI, cache, code, log applicativi e provider sia inventariato e governato dallo stesso ciclo di vita.
-6. **Quarantena.** Il codice rimuove il file di quarantena nei percorsi di errore ordinari, ma non è stata dimostrata la pulizia automatica di residui causati da crash, timeout o terminazione del processo.
+### 1. Pulizia automatica degli oggetti orfani
 
-## Prossimi interventi tecnici
+Aggiunto `infra/medora/cleanup-orphaned-storage.mjs` e il workflow programmato `.github/workflows/sanita360-storage-cleanup.yml`.
 
-- Aggiungere una pulizia programmata e sicura degli oggetti orfani in entrambi i bucket, con modalità dry-run, soglia minima di anzianità, confronto con documenti e versioni, limiti per esecuzione e log solo metadati.
-- Aggiungere un registro di cancellazione resistente ai restore, esterno al database ripristinabile, o una procedura equivalente controllata e documentata.
-- Automatizzare test con storage finto e database di test: successo, ripetizione idempotente, fallimento Storage, fallimento DB dopo Storage, QR non revocato, sessione paziente attiva, utente non autorizzato e tenant diverso.
-- Verificare che ogni funzione di generazione AI non persista output o cache fuori dalle tabelle e bucket inventariati.
-- Aggiornare DPA, policy di conservazione e playbook di ripristino con i tempi reali dei fornitori.
+- Ogni esecuzione confronta l'inventario completo dei documenti e delle versioni con entrambi i bucket privati.
+- Considera soltanto oggetti non referenziati e più vecchi di almeno 24 ore; gli oggetti recenti o privi di data verificabile vengono conservati.
+- Limite di 500 cancellazioni per esecuzione, inventario massimo di 100.000 oggetti, cancellazione tramite Storage API, nessuna chiave file nei log.
+- La modalità predefinita è dry-run; il workflow giornaliero esegue prima l'inventario e poi la pulizia. L'avvio effettivo è subordinato alla configurazione dei segreti GitHub `SANITA360_SUPABASE_URL` e `SANITA360_SUPABASE_SERVICE_ROLE_KEY`. Questi segreti non sono stati creati né letti da questa sessione: finché non vengono configurati il job programmato non può operare.
+- Nessuna pulizia è stata eseguita sui dati live in questa sessione.
+
+### 2. Registro di cancellazione resistente ai ripristini
+
+Aggiunto il bucket privato `sanita360-deletion-ledger`, escluso intenzionalmente dall'esportazione dei backup Storage. La route di cancellazione ora segue quest'ordine: elimina i file, scrive un tombstone minimo nel ledger, finalizza la cancellazione del database. Se il ledger non è scrivibile, il record DB resta disponibile per riprovare.
+
+La migrazione `sanita360_deletion_ledger_restore_reconciliation` è stata applicata con esito positivo sia al progetto principale sia allo staging. Il bucket è stato verificato privato. Il ledger contiene solo versione schema, UUID dello studio/documento e data di cancellazione; non contiene nomi, referti, testo OCR o output AI.
+
+Aggiunto `infra/medora/backup/reconcile-deletion-ledger.mjs`. La procedura di restore ora richiede le credenziali del progetto sorgente per leggere il ledger e, dopo il ripristino DB e Storage, elimina dal progetto isolato file originali/OCR/versioni e metadati corrispondenti. L'esecuzione richiede una conferma esatta del progetto di destinazione. Il ledger deve essere conservato almeno quanto il più vecchio backup che potrebbe essere ripristinato; la retention finale va approvata dal titolare.
+
+### 3. Test dei guasti e dei confini tra studi
+
+Aggiunti test automatici per:
+- ordine obbligatorio Storage → tombstone → database;
+- errore Storage senza passare alle fasi successive;
+- errore ledger senza cancellare i metadati;
+- errore DB con tombstone conservato e retry;
+- rifiuto di chiavi Storage appartenenti a un altro studio o contenenti traversal;
+- pulizia orfani in dry-run e apply, oggetti recenti conservati, inventario DB incompleto che blocca ogni cancellazione;
+- replay tombstone nel restore, cancellazione dei file prima del database e conferma esplicita della destinazione.
+
+La CI è stata aggiornata per eseguire questi test con Node.js. Fino a quando la run GitHub non risulta conclusa con successo, i test sono aggiunti ma non vanno dichiarati verdi.
+
+### 4. Inventario delle copie temporanee, OCR, AI, cache e log
+
+Verifiche sul codice:
+- Il servizio OCR/antivirus riceve il file in memoria, crea una cartella temporanea con permessi limitati e la elimina nel blocco `finally` al termine della richiesta.
+- Aggiunta pulizia periodica e all'avvio delle cartelle temporanee `sanita360-scan-*` più vecchie di un'ora, per recuperare residui lasciati da arresti anomali del processo.
+- Il servizio scanner restituisce `Cache-Control: no-store`; non scrive intenzionalmente il testo estratto o i byte del documento nei log applicativi.
+- Il gateway AI usa `cache: no-store`, non registra prompt, contenuti, risposte o credenziali; le tabelle di audit e consumo salvano solo metadati operativi (tipo attività, modello, conteggi, dimensioni), non il testo del paziente.
+- Le risposte AI sono consegnate al browser e non vengono persistite dal gateway in una tabella di output. Il testo OCR persistente resta nel bucket privato e viene rimosso dalla cancellazione documento.
+- I gate del provider AI restano disattivati: non è stata autorizzata alcuna elaborazione reale né verificata l'assenza di conservazione presso provider esterni.
+
+**Limiti ancora aperti:** non è stato eseguito un audit indipendente dei log del provider OCR/hosting, dei log Cloudflare, della telemetria Supabase, dei backup off-site e delle retention effettive dei provider. Il controllo del codice non dimostra l'assenza di copie presso fornitori o in backup. La documentazione contrattuale, le retention e i trasferimenti devono essere verificati con i fornitori e approvati dal titolare.
+
+## Lacune residue non risolte dai quattro interventi
+
+1. Il job automatico non può partire finché non sono configurati i due segreti GitHub richiesti.
+2. Non è stato eseguito un restore reale su ambiente isolato con dati sintetici e ledger; il codice e i test sono predisposti, ma manca una prova operativa end-to-end.
+3. Non è stata approvata dal titolare la retention distinta per originali, OCR, output, QR, audit, log e backup.
+4. I log esterni e la conservazione dei provider non sono verificati da un audit indipendente.
+5. La cancellazione da backup immutabili non è immediata: il tombstone impedisce la ricomparsa dopo restore, ma le copie archiviate scadono secondo la retention del backup e non sono cancellate retroattivamente.
+
+
 
 ## Fonti tecniche
 
