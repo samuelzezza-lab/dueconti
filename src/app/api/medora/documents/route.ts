@@ -81,7 +81,7 @@ export async function GET(request: NextRequest) {
     );
     if (!context.ok) return jsonError("Studio non accessibile.", 403);
     const organizationSector = await getWorkPilotOrganizationSector(admin, context.principal.organizationId);
-    if (!organizationSector.ok) return jsonError("Lo spazio non ha un settore assegnato. Completa la configurazione prima di accedere ai documenti.", 403);
+    if (!organizationSector.ok || organizationSector.sectorId !== "health") return jsonError("Documenti disponibili solo negli spazi sanitari Sanità360.", 403);
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
 
     const { data: documents, error: documentsError } = await admin.from("documents")
@@ -222,7 +222,7 @@ export async function POST(request: NextRequest) {
   );
   if (!context.ok) return jsonError("Non hai i permessi per caricare documenti in questo studio.", 403);
   const organizationSector = await getWorkPilotOrganizationSector(admin, context.principal.organizationId);
-  if (!organizationSector.ok || organizationSector.sectorId !== sectorId) return jsonError("Il settore selezionato non corrisponde allo spazio di lavoro.", 403);
+  if (!organizationSector.ok || organizationSector.sectorId !== "health" || sectorId !== "health") return jsonError("Caricamento documenti disponibile solo negli spazi sanitari Sanità360.", 403);
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
   const departmentAccess = await requireMedoraResourceDepartmentAccess(
     admin, context.principal.organizationId, departmentId, userData.user.id,
