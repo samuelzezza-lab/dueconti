@@ -37,7 +37,7 @@
 
 ## Stato noto nel repository
 
-La documentazione dello studio identifica due progetti Supabase distinti in eu-west-1: main e staging. Questo non prova che ogni secret, runtime Cloudflare, AI provider, storage, log, backup e OAuth credential sia separato. Il controllo dell'account e dei deploy effettivi resta necessario.
+Sono stati verificati due progetti Supabase distinti in `eu-west-1`: `eivmktaoxyynjhhwmeri` e `cetoufgylarhsvjbmbxb`. Non è stato possibile associare in modo attendibile i due ref agli ambienti runtime main e staging: non attribuire arbitrariamente un progetto alla produzione. Questo non prova che ogni secret, runtime Cloudflare, AI provider, storage, log, backup e credenziale OAuth sia separato. Il controllo dell'account e dei deploy effettivi resta necessario.
 
 ## Gate
 
@@ -50,9 +50,18 @@ L'account collegato espone due progetti attivi in regione `eu-west-1`:
 - `eivmktaoxyynjhhwmeri` — `samuelzezza2025@libero.it's Project`
 - `cetoufgylarhsvjbmbxb` — `samuelzezza2025@libero.it`
 
-Entrambi presentano lo schema `medora` e, al controllo, zero organizzazioni, membership e record CRM. Le migrazioni enterprise `0061`–`0067` sono state applicate a entrambi e verificate: colonna `organizations.sector_id`, cinque trigger di confine settore e quattro funzioni richieste presenti. La corrispondenza tra i due ref e gli ambienti runtime `main/staging` non è leggibile dalle credenziali disponibili: non attribuire arbitrariamente un ref a produzione o staging. Entrambi i progetti hanno ora lo stesso schema; il mapping runtime va verificato nell'ambiente di deploy prima della pubblicazione.
+Entrambi presentano lo schema `medora` e, al controllo, zero organizzazioni, membership e record CRM. Le migrazioni enterprise `0061`–`0069` sono state applicate a entrambi e verificate: colonna `organizations.sector_id`, trigger di confine settore, RPC e policy RLS aggiornate presenti. La corrispondenza tra i due ref e gli ambienti runtime `main/staging` non è leggibile dalle credenziali disponibili: non attribuire arbitrariamente un ref a produzione o staging. Entrambi i progetti hanno ora lo stesso schema; il mapping runtime va verificato nell'ambiente di deploy prima della pubblicazione.
 
 
 ### Verifica advisor dopo 0069
 
 La migrazione `0069_membership_units_rls_subject_initplan.sql` aggiorna la policy `membership_units_member_read` e rimuove l'avviso RLS init-plan in entrambi i progetti. Il controllo Supabase non segnala problemi critici in nessuno dei due. Rimane un solo warning sul progetto `eivmktaoxyynjhhwmeri`: estensione `pg_net` installata nello schema public. Non è stata spostata perché le funzioni `net.http_*` potrebbero essere usate da job esistenti; serve un audit separato prima di modificarla.
+
+
+### Verifiche aggiuntive 18 dicembre 2026
+
+- In entrambi i progetti, 11 tabelle critiche hanno RLS attivo e `FORCE ROW LEVEL SECURITY`.
+- Il ruolo `anon` non dispone di `USAGE` sullo schema `medora`; il ruolo `authenticated` non ha grant diretti su tabelle dello schema `medora`. Le API applicative usano il backend autorizzato.
+- I tre bucket Storage sono privati; `storage.objects` ha RLS attivo e nessuna policy di accesso diretto.
+- Test transazionale tra due identità: il secondo account non vede lo spazio creato dal primo; rollback verificato e database ancora senza organizzazioni/membership.
+- La CI, i test PostgreSQL e CodeQL sono verdi sul commit `d363189ed082cc54be023dfea0df3b3c248d4406`. Queste prove non identificano il mapping runtime main/staging e non sostituiscono il collaudo di deploy.

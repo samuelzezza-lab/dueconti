@@ -93,8 +93,12 @@ Un profilo “Ospedale pubblico”, “ASL” o “Azienda ospedaliero-universit
 - Il QR paziente resta bloccato: l'autodichiarazione del destinatario non equivale a verifica indipendente.
 - Le impostazioni Mistral tenant per opt-out training e ZDR non risultano verificate per iscritto; l'endpoint EU non basta.
 - La configurazione Cloudflare e i relativi flussi di log/telemetria devono essere verificati nell'account e nell'ambiente distribuito; una modifica nel repository non prova la configurazione effettiva.
-- Ultimo controllo Supabase sicurezza: progetto principale con un warning per estensione `pg_net` nello schema `public` e 18 finding informativi RLS riferiti esclusivamente allo schema archivio `legacy_archive_20261216`; staging senza finding. Il warning `pg_net` richiede revisione tecnica prima di una modifica. I finding dell'archivio non dimostrano da soli una vulnerabilità nelle tabelle attive.
-- Nessun esito CI verde è stato verificato per la modifica WorkPilot AI al momento della stesura.
+- Ultimo controllo Supabase: nessun finding critico su entrambi i progetti. Resta un warning sul solo progetto `eivmktaoxyynjhhwmeri` per l'estensione `pg_net` nello schema `public`, non rilocabile; non sono stati trovati job cron che la chiamino e non è stata modificata.
+- Migrazioni 0061–0069 applicate su entrambi i progetti collegati. I test transazionali remoti hanno verificato creazione spazio, rifiuto CRM cross-settore e invisibilità dello spazio di un account a un secondo account; tutte le transazioni sono state annullate.
+- Le 23 route API Medora verificano ora il settore server-side oppure sono limitate al settore sanitario. Il repository contiene un test automatico che impedisce di aggiungere una route senza tale controllo.
+- Undici tabelle critiche hanno RLS attivo e forzato. Il ruolo anon non ha accesso allo schema `medora`; il ruolo authenticated non ha grant diretti sulle tabelle dello schema. I bucket Storage sono privati e senza policy di accesso diretto.
+- CI, test PostgreSQL e CodeQL sono verdi sul commit `d363189ed082cc54be023dfea0df3b3c248d4406` (run `50371264662`, `50371264714`, `50371264723`).
+- I due progetti Supabase non sono ancora associati con certezza ai runtime main/staging. Il deploy Cloudflare del commit corrente non è stato eseguito.
 
 ## 7. Fonti ufficiali da usare nel controllo di rilascio
 
@@ -118,7 +122,7 @@ Ogni organizzazione WorkPilot deve avere un `sector_id` registrato nel database:
 
 Un'organizzazione non può essere riutilizzata per settori diversi. Il settore assegnato è immutabile; gli endpoint AI, CRM e preventivi confrontano il settore richiesto con quello registrato. I trigger PostgreSQL impediscono anche alle scritture con service role di inserire contatti, lavori o preventivi con un settore diverso da quello dell'organizzazione.
 
-Le organizzazioni legacy vengono classificate solo quando i record esistenti indicano un unico settore. Gli spazi con dati misti restano senza settore e sono bloccati fino alla separazione dei dati; non vengono assegnati automaticamente a un settore arbitrario. La migrazione non deve essere considerata applicata in produzione finché non è stata eseguita e verificata sul progetto corretto.
+Le organizzazioni legacy vengono classificate solo quando i record esistenti indicano un unico settore. Gli spazi con dati misti restano senza settore e sono bloccati fino alla separazione dei dati; non vengono assegnati automaticamente a un settore arbitrario. Le migrazioni sono state applicate e verificate su entrambi i progetti Supabase collegati; resta da confermare quale progetto sia collegato al runtime di produzione.
 
 
 Le funzioni esclusivamente sanitarie sono riservate a organizzazioni con `sector_id=health`: task AI clinico-amministrativi, QR paziente, trascrizione vocale sanitaria, agenda sanitaria, gestione reparti e informativa paziente. Le funzioni AI generiche e il CRM/preventivi non sanitari hanno controlli distinti e non possono dichiarare un settore diverso da quello registrato nell'organizzazione. Il registro audit resta accessibile secondo i ruoli dell'organizzazione e non è limitato al settore health.

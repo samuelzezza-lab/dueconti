@@ -8,7 +8,7 @@ Aggiornato: 18 dicembre 2026. Documento operativo interno. Non è una certificaz
 - Comando di rilascio già definito: `npm run deploy`.
 - Workflow GitHub manuale `.github/workflows/cloudflare-deploy.yml`: limitato al branch `main`, controlla i segreti richiesti, installa le dipendenze, esegue typecheck e test, pubblica il Worker e verifica HTTP e la presenza del marchio WorkPilot AI sulla homepage.
 - Il workflow manuale non è stato eseguito con credenziali reali. La homepage pubblica `https://prezzospesa.it` era raggiungibile alla verifica precedente, ma il commit corrente non è stato distribuito e non è stata verificata la versione Worker dalla dashboard.
-- Ultimo commit verificato `eeb56577ebbb814a0a42db99ef591477bd62beac`: CI run `50364146252`, PostgreSQL run `50364146292` e CodeQL run `50364146196` tutti verdi. Lo smoke test verifica anche le tre pagine legali, il manifest PWA, l'URL HTTPS dell'immagine Open Graph e il confine settore-organizzazione.
+- Ultimo commit verificato `d363189ed082cc54be023dfea0df3b3c248d4406`: CI run `50371264662`, PostgreSQL run `50371264714` e CodeQL run `50371264723` tutti verdi. Lo smoke test verifica anche le tre pagine legali, il manifest PWA, l'URL HTTPS dell'immagine Open Graph e il confine settore-organizzazione.
 - I servizi scanner/OCR e voce sono container separati, non processi eseguiti dentro Cloudflare Workers.
 
 ## 2. Attivazione pubblicazione Cloudflare
@@ -42,7 +42,7 @@ Il servizio Whisper è in `infra/medora/voice`. Richiede Docker/Compose su un ho
 
 ### AI e traduzione
 
-Il file `.env.example` indica un possibile percorso Vertex AI UE, ma il provider non è approvato per dati sanitari reali. Prima di abilitarlo servono progetto e account del soggetto corretto, IAM, endpoint regionale effettivamente supportato dal modello, configurazione dei segreti lato server, limiti di spesa, verifica log/retention e documentazione contrattuale. Non usare un provider o modello alternativo come fallback automatico. Le funzioni che possono costituire pratica clinica o consiglio medico restano fuori dal perimetro finché non è completata la valutazione legale/regolatoria.
+Il file `.env.example` non seleziona alcun provider AI. La route richiede una scelta esplicita e il gate di approvazione privacy/contrattuale resta chiuso. Mistral EU è l'unico provider con tariffa e prenotazione budget implementate; prima di abilitarlo servono conferme contrattuali, training opt-out/ZDR, log/retention, sub-responsabili e configurazione dei segreti. Vertex AI UE e gateway privato non sono attivabili dalla route finché non sono implementati e verificati tariffa, budget e contratti. Non usare un provider alternativo come fallback automatico. Le funzioni che possono costituire pratica clinica o consiglio medico restano fuori dal perimetro finché non è completata la valutazione legale/regolatoria.
 
 ### Database e agenda
 
@@ -98,7 +98,7 @@ Le organizzazioni legacy vengono classificate solo se i record esistenti indican
 
 Le 23 route API Medora hanno ora un controllo server-side del settore: ogni route verifica il settore assegnato oppure è limitata al settore sanitario. Le route generiche che prima non controllavano il settore ora rifiutano organizzazioni senza settore assegnato. Il test automatico di copertura è incluso nel repository.
 
-I tre workflow sono verdi sul commit `9289b9d602f14c7a606ffc135aa97124278cf970`: CI run `50370693028`, PostgreSQL run `50370692985`, CodeQL run `50370693015`.
+I tre workflow sono verdi sul commit `d363189ed082cc54be023dfea0df3b3c248d4406`: CI run `50371264662`, PostgreSQL run `50371264714`, CodeQL run `50371264723`.
 
 **Verifica database:** 11 tabelle critiche hanno RLS attivo e forzato. Il ruolo anon non può accedere allo schema `medora`; il ruolo authenticated non dispone di lettura diretta delle tabelle organizzative. Un test di isolamento tra due account ha restituito zero spazi esterni visibili.
 

@@ -44,14 +44,17 @@ Un deploy riuscito non certifica da solo DNS, dominio personalizzato, configuraz
 
 ## Stato verificato al 18 dicembre 2026
 
-- Commit verificato: `ae812f9c6a0c232e9ad97bbd3f96456bdc57f565`.
-- `Portale Italia CI` run `50366125235`: **success**. Typecheck, test, build Next, build OpenNext, container scanner/voce e smoke test completati.
-- `Sanità360 PostgreSQL Migration Tests` run `50366125156`: **success**, incluse migrazioni 0061–0069 e test PostgreSQL di isolamento settoriale.
-- CodeQL run `50366125170`: **success**.
+- Commit verificato: `d363189ed082cc54be023dfea0df3b3c248d4406`.
+- `Portale Italia CI` run `50371264662`: **success**. Typecheck, test, build Next, build OpenNext, container scanner/voce e smoke test completati.
+- `Sanità360 PostgreSQL Migration Tests` run `50371264714`: **success**, incluse migrazioni 0061–0069 e test PostgreSQL di isolamento settoriale.
+- CodeQL run `50371264723`: **success**.
+- Le 23 route API Medora hanno un controllo server-side del settore o sono limitate al settore sanitario; il test automatico di copertura è incluso nella suite.
 - Migrazioni 0061–0069 applicate e verificate su entrambi i progetti Supabase attivi `eivmktaoxyynjhhwmeri` e `cetoufgylarhsvjbmbxb`; entrambi avevano zero organizzazioni/membership.
-- Test transazionale remoto della RPC di creazione spazio e del blocco scritture CRM cross-settore superati su entrambi i progetti; le transazioni di prova sono state annullate.
+- Test transazionale remoto di creazione spazio, blocco CRM cross-settore e isolamento tra due account superati; tutte le transazioni di prova sono state annullate.
+- 11 tabelle critiche hanno RLS attivo e forzato. Il ruolo anon non ha accesso allo schema `medora`; authenticated non ha grant diretti alle tabelle dello schema.
+- Tre bucket Storage privati su entrambi i progetti; RLS attivo su `storage.objects` e nessuna policy di accesso diretto.
 - Advisor Supabase: nessun problema critico; rimane un warning `pg_net` in schema public sul solo progetto `eivmktaoxyynjhhwmeri`.
-- La homepage pubblica `https://prezzospesa.it` era stata verificata in precedenza; non è stato eseguito un nuovo deploy del commit corrente. Non dichiarare che la versione `ae812f9c` sia già attiva sul Worker.
+- La homepage pubblica `https://prezzospesa.it` era stata verificata in precedenza; non è stato eseguito un nuovo deploy del commit corrente. Non dichiarare che la versione `d363189e` sia già attiva sul Worker.
 - Il workflow manuale `.github/workflows/cloudflare-deploy.yml` non è stato eseguito. Richiede `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e `WORKPILOT_PRODUCTION_URL`; la loro presenza non è verificabile da questa sessione.
 - Il mapping tra i due ref Supabase e gli ambienti main/staging non è leggibile; entrambi hanno ora lo stesso schema.
 - Il dominio `prezzospesa.it` resta quello attualmente raggiungibile, non una conferma del dominio commerciale definitivo. La pagina mantiene `noindex, nofollow` finché il dominio definitivo non viene confermato.
