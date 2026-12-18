@@ -104,7 +104,7 @@ export default function WorkWorkspace() {
   const [targetLanguage,setTargetLanguage]=useState<(typeof PATIENT_LANGUAGE_OPTIONS)[number]>("Inglese");
   const [toolsOpen,setToolsOpen]=useState(false);
   const sector=sectors.find(s=>s.id===sectorId)??null;
-  const starters=useMemo(()=>sector?.tools.slice(0,4)??[],[sector]);
+  const starters=useMemo(()=>sector?.id==="health"&&sector.tools.length>=5?[sector.tools[0],sector.tools[1],sector.tools[4],sector.tools[3]]:sector?.tools.slice(0,4)??[],[sector]);
   useEffect(()=>{
     const params = new URLSearchParams(window.location.search);
     const calendarStatus = params.get("calendar");
@@ -337,8 +337,8 @@ export default function WorkWorkspace() {
         <div className="wp-chat-head"><div><h1>Assistente</h1><p>{sector.title} · {role}</p></div>{messages.length>0&&<button type="button" className="wp-btn" onClick={()=>{setMessages([]);setInput("");setSelectedAiTask("professional_assistant_chat");}}>Nuova chat</button>}</div>
         <div className="wp-thread" aria-live="polite">
           {messages.length===0&&<div className="wp-welcome">
-            <h2>Come posso aiutarti oggi?</h2>
-            <p>Scrivi con parole tue, oppure scegli una di queste attività.</p>
+            <h2>Di cosa hai bisogno oggi?</h2>
+            <p>Scegli un’attività oppure scrivi direttamente cosa ti serve.</p>
             <div className="wp-starters">{starters.map(t=><button key={t.title} type="button" onClick={()=>chooseTool(t)}><Ico name={GLYPH_ICON[t.icon]??"doc"} size={26}/><span><b>{t.title}</b><small>{t.description}</small></span></button>)}</div>
             <button type="button" className="wp-link" onClick={()=>go("tools")}>Vedi tutti gli strumenti</button>
           </div>}
