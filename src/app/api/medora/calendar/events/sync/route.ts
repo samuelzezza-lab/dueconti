@@ -198,7 +198,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { data: upcoming, error: appointmentsError } = await admin.from("appointments")
-      .select("id,appointment_type,starts_at,ends_at,status,assigned_to,created_by")
+      .select("id,appointment_type,starts_at,ends_at,status,assigned_to,created_by,department_id")
       .eq("organization_id", organizationId)
       .gte("ends_at", now.toISOString()).lt("starts_at", horizon.toISOString())
       .or("assigned_to.eq." + connection.professional_subject + ",and(assigned_to.is.null,created_by.eq." + connection.professional_subject + ")");

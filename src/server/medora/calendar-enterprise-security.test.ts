@@ -35,6 +35,7 @@ describe("enterprise calendar security contract", () => {
     expect(source.match(/redirect: "error"/g)).toHaveLength(2);
     expect(source).toContain("readCalendarProviderJson(response, 256 * 1024)");
     expect(source).toContain("requireMedoraResourceDepartmentAccess");
+    expect(source).toContain('"created_by,department_id"');
   });
 
   it("does not return calendar credentials and scopes professional availability to the signed-in professional", () => {
