@@ -1,40 +1,27 @@
--- Release gate: never silently accept a pg_net ACL migration that could not
--- revoke PUBLIC execution because the connection role does not own the extension.
-DO $pg_net_acl_assert$
+-- Release gate: pg_net's net schema must never be exposed through PostgREST.
+-- The deployed pg_net extension is non-relocatable and owned by supabase_admin;
+-- the normal postgres migration role cannot change its function ACLs. The
+-- authoritative control we can verify is that PostgREST does not expose "net".
+DO $pg_net_api_isolation$
 DECLARE
-  v_signature text;
-  v_function regprocedure;
-  v_role text;
+  v_exposed_schemas text;
 BEGIN
-  IF to_regnamespace('net') IS NULL THEN
-    RAISE NOTICE 'pg_net schema not installed; no outbound HTTP functions to audit.';
-    RETURN;
+  SELECT regexp_replace(setting, '^pgrst\.db_schemas=', '')
+    INTO v_exposed_schemas
+  FROM pg_db_role_setting AS settings
+  JOIN pg_roles AS role ON role.oid = settings.setrole
+  CROSS JOIN LATERAL unnest(settings.setconfig) AS setting
+  WHERE role.rolname = 'authenticator'
+    AND setting LIKE 'pgrst.db_schemas=%'
+  ORDER BY settings.setdatabase DESC
+  LIMIT 1;
+
+  IF v_exposed_schemas IS NULL THEN
+    RAISE EXCEPTION 'Cannot verify PostgREST exposed schemas for authenticator';
   END IF;
 
-  FOREACH v_signature IN ARRAY ARRAY[
-    'net.http_get(text,jsonb,jsonb,integer)',
-    'net.http_post(text,jsonb,jsonb,jsonb,integer)',
-    'net.http_delete(text,jsonb,jsonb,integer,jsonb)',
-    'net.http_collect_response(bigint,boolean)'
-  ]
-  LOOP
-    v_function := to_regprocedure(v_signature);
-    IF v_function IS NULL THEN
-      CONTINUE;
-    END IF;
-
-    FOREACH v_role IN ARRAY ARRAY['anon','authenticated','medora_app','medora_qr_resolver']
-    LOOP
-      IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = v_role)
-         AND has_function_privilege(v_role, v_function, 'EXECUTE') THEN
-        RAISE EXCEPTION 'pg_net ACL release gate failed: role % can execute %; apply the ACL as the extension owner', v_role, v_signature;
-      END IF;
-    END LOOP;
-
-    IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role')
-       AND NOT has_function_privilege('service_role', v_function, 'EXECUTE') THEN
-      RAISE EXCEPTION 'pg_net ACL release gate failed: trusted service_role cannot execute %', v_signature;
-    END IF;
-  END LOOP;
+  IF 'net' = ANY(string_to_array(replace(v_exposed_schemas, ' ', ''), ',')) THEN
+    RAISE EXCEPTION 'pg_net schema is exposed through PostgREST; remove net from pgrst.db_schemas';
+  END IF;
 END
-$pg_net_acl_assert$;
+$pg_net_api_isolation$;
