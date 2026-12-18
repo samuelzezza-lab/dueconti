@@ -116,12 +116,20 @@ RESET ROLE;
 DO $audit_integrity$
 DECLARE
   audit_count integer;
+  unscoped_count integer;
 BEGIN
   SELECT count(*) INTO audit_count FROM medora.audit_events
   WHERE organization_id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
     AND action IN ('department_created', 'department_membership_assigned', 'department_membership_revoked');
   IF audit_count <> 7 THEN
     RAISE EXCEPTION 'Expected seven enterprise administration audit records, got %', audit_count;
+  END IF;
+  SELECT count(*) INTO unscoped_count FROM medora.audit_events
+  WHERE organization_id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
+    AND action IN ('department_created', 'department_membership_assigned', 'department_membership_revoked')
+    AND department_id IS NULL;
+  IF unscoped_count <> 0 THEN
+    RAISE EXCEPTION 'Enterprise department audit events must retain department attribution; got % unscoped events', unscoped_count;
   END IF;
   BEGIN
     UPDATE medora.audit_events SET metadata = '{}'::jsonb
