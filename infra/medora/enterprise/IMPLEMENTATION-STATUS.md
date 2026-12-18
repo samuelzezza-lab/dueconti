@@ -64,3 +64,8 @@ Nessuna modifica di interfaccia, flag o commit può convertire automaticamente l
 - AI, caricamento documenti, CRM e preventivi confrontano il settore richiesto con il settore registrato.
 - Nuovi test unitari e PostgreSQL aggiunti; esito da confermare sulla pipeline del commit di rilascio.
 - La migrazione non è ancora dichiarata applicata a produzione.
+
+
+## Stato Supabase verificato
+
+I progetti Supabase `eivmktaoxyynjhhwmeri` e `cetoufgylarhsvjbmbxb` sono entrambi attivi in `eu-west-1` e avevano zero organizzazioni/membership al controllo. Le migrazioni 0061–0067 sono state applicate a entrambi; la colonna `sector_id`, i trigger di settore e le RPC sono presenti. Il mapping tra ref e ambiente di runtime resta da verificare perché i secret Cloudflare/GitHub non sono leggibili dalla sessione.

@@ -7,8 +7,8 @@ Aggiornato: 18 dicembre 2026. Documento operativo interno. Non è una certificaz
 - Worker Cloudflare configurato nel repository: `fudget`, entrypoint OpenNext `.open-next/worker.js`, binding AI remoto in `wrangler.toml`.
 - Comando di rilascio già definito: `npm run deploy`.
 - Workflow GitHub manuale `.github/workflows/cloudflare-deploy.yml`: limitato al branch `main`, controlla i segreti richiesti, installa le dipendenze, esegue typecheck e test, pubblica il Worker e verifica HTTP e la presenza del marchio WorkPilot AI sulla homepage.
-- Il workflow manuale non è stato eseguito con credenziali reali. Una verifica pubblica del 18 dicembre conferma però che `https://prezzospesa.it` serve la homepage aggiornata WorkPilot AI e le pagine Privacy/Condizioni/Cookie. Non è stato possibile leggere dalla dashboard l'esatto identificativo della versione Worker.
-- Ultimo commit verificato `7b5993151fdcb8a68feb69c13b39621ab04f8111`: CI, PostgreSQL migration tests e CodeQL tutti verdi. Lo smoke test verifica anche le tre pagine legali, il manifest PWA e l'URL HTTPS dell'immagine Open Graph.
+- Il workflow manuale non è stato eseguito con credenziali reali. La homepage pubblica `https://prezzospesa.it` era raggiungibile alla verifica precedente, ma il commit corrente non è stato distribuito e non è stata verificata la versione Worker dalla dashboard.
+- Ultimo commit verificato `eeb56577ebbb814a0a42db99ef591477bd62beac`: CI run `50364146252`, PostgreSQL run `50364146292` e CodeQL run `50364146196` tutti verdi. Lo smoke test verifica anche le tre pagine legali, il manifest PWA, l'URL HTTPS dell'immagine Open Graph e il confine settore-organizzazione.
 - I servizi scanner/OCR e voce sono container separati, non processi eseguiti dentro Cloudflare Workers.
 
 ## 2. Attivazione pubblicazione Cloudflare
@@ -94,7 +94,7 @@ Il gateway AI, il caricamento documenti, il CRM e i preventivi confrontano il se
 
 Le organizzazioni legacy vengono classificate solo se i record esistenti indicano un unico settore; gli spazi con dati misti restano senza settore e vengono bloccati. L'RPC di assegnazione può completare solo uno spazio vuoto o con dati coerenti, non può correggere automaticamente uno spazio misto.
 
-**Stato del rilascio:** implementazione aggiunta al repository, ma migrazione 0067 e nuovi test devono ancora risultare verdi nella pipeline e devono essere provati in staging. Non considerare ancora attiva la separazione settoriale in produzione.
+**Stato del rilascio:** migrazione 0067, test unitari, test PostgreSQL, CI e CodeQL sono verdi sul commit `eeb56577ebbb814a0a42db99ef591477bd62beac`. Le migrazioni 0061–0067 sono state applicate e verificate su entrambi i progetti Supabase attivi, che al controllo avevano zero organizzazioni/membership. Il mapping runtime main/staging non è confermato; il deploy Cloudflare del commit corrente non è stato eseguito.
 
 Restano da verificare separatamente tutte le route sanitarie non condivise, le route agenda/QR, storage, export, callback OAuth e processi in background. Per ora:
 - non riutilizzare uno spazio tra settori diversi;
@@ -104,6 +104,6 @@ Restano da verificare separatamente tutte le route sanitarie non condivise, le r
 
 ## 8. Dominio pubblico e anteprime social
 
-Una verifica pubblica del 18 dicembre 2026 ha confermato che `https://prezzospesa.it` risponde e mostra il titolo WorkPilot AI. La risposta pubblica, però, non prova quale commit sia distribuito. In quella verifica l'anteprima Open Graph/Twitter puntava ancora a `http://localhost:3000` e mostrava il vecchio marchio Portale Italia; il favicon e la PWA avevano ancora il vecchio logo. Sono state aggiornate le risorse nel repository, ma devono essere riverificate dopo il deploy effettivo.
+Una verifica pubblica precedente ha confermato che `https://prezzospesa.it` risponde. Il repository ha poi aggiornato anteprima Open Graph/Twitter, favicon e PWA; il commit corrente non è ancora stato distribuito, quindi tali risorse vanno riverificate dopo il deploy effettivo.
 
 La pagina mantiene `noindex, nofollow`: non rimuovere questa protezione finché il titolare non conferma il dominio definitivo e la versione pubblica da indicizzare. `NEXT_PUBLIC_APP_URL` è il valore di configurazione per il dominio definitivo; il fallback attuale è `https://prezzospesa.it` e va sostituito se il dominio cambia.

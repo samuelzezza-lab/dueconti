@@ -119,3 +119,6 @@ Ogni organizzazione WorkPilot deve avere un `sector_id` registrato nel database:
 Un'organizzazione non può essere riutilizzata per settori diversi. Il settore assegnato è immutabile; gli endpoint AI, CRM e preventivi confrontano il settore richiesto con quello registrato. I trigger PostgreSQL impediscono anche alle scritture con service role di inserire contatti, lavori o preventivi con un settore diverso da quello dell'organizzazione.
 
 Le organizzazioni legacy vengono classificate solo quando i record esistenti indicano un unico settore. Gli spazi con dati misti restano senza settore e sono bloccati fino alla separazione dei dati; non vengono assegnati automaticamente a un settore arbitrario. La migrazione non deve essere considerata applicata in produzione finché non è stata eseguita e verificata sul progetto corretto.
+
+
+Le funzioni esclusivamente sanitarie sono riservate a organizzazioni con `sector_id=health`: task AI clinico-amministrativi, QR paziente, trascrizione vocale sanitaria, agenda sanitaria, gestione reparti e informativa paziente. Le funzioni AI generiche e il CRM/preventivi non sanitari hanno controlli distinti e non possono dichiarare un settore diverso da quello registrato nell'organizzazione. Il registro audit resta accessibile secondo i ruoli dell'organizzazione e non è limitato al settore health.

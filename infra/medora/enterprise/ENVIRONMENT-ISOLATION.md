@@ -42,3 +42,12 @@ La documentazione dello studio identifica due progetti Supabase distinti in eu-w
 ## Gate
 
 Finché non esiste un inventario verificato di runtime, secrets, storage, AI provider, backup e log per ciascun ambiente, il prodotto non deve essere dichiarato isolato end-to-end. Nessun dato sanitario reale in sviluppo, CI o staging.
+
+
+## Verifica dei progetti Supabase — 18 dicembre 2026
+
+L'account collegato espone due progetti attivi in regione `eu-west-1`:
+- `eivmktaoxyynjhhwmeri` — `samuelzezza2025@libero.it's Project`
+- `cetoufgylarhsvjbmbxb` — `samuelzezza2025@libero.it`
+
+Entrambi presentano lo schema `medora` e, al controllo, zero organizzazioni, membership e record CRM. Le migrazioni enterprise `0061`–`0067` sono state applicate a entrambi e verificate: colonna `organizations.sector_id`, cinque trigger di confine settore e quattro funzioni richieste presenti. La corrispondenza tra i due ref e gli ambienti runtime `main/staging` non è leggibile dalle credenziali disponibili: non attribuire arbitrariamente un ref a produzione o staging. Entrambi i progetti hanno ora lo stesso schema; il mapping runtime va verificato nell'ambiente di deploy prima della pubblicazione.

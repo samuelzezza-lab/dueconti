@@ -44,14 +44,15 @@ Un deploy riuscito non certifica da solo DNS, dominio personalizzato, configuraz
 
 ## Stato verificato al 18 dicembre 2026
 
-- Commit verificato: `7b5993151fdcb8a68feb69c13b39621ab04f8111`.
-- `Portale Italia CI` run `50360060391`: **success**. Typecheck, test, build Next, build OpenNext, container scanner/voce e smoke test completati.
-- `Sanità360 PostgreSQL Migration Tests` run `50360060330`: **success**.
-- CodeQL run `50360060327`: **success**.
-- Smoke test applicativo sul commit: homepage WorkPilot AI, immagine Open Graph HTTPS, portale QR con gate chiuso, pagine Privacy/Condizioni/Cookie, manifest PWA WorkPilot AI e API protette. Tutti i controlli superati.
-- Verifica pubblica del dominio `https://prezzospesa.it`: homepage WorkPilot AI raggiungibile; footer con link Privacy, Condizioni e Cookie; le tre pagine legali rispondono; anteprima Open Graph usa HTTPS. La pagina mantiene `noindex, nofollow` finché il dominio definitivo non viene confermato.
-- La verifica pubblica conferma che il sito aggiornato è servito dal dominio, ma non espone l'identificativo esatto della versione Worker. Il workflow manuale `.github/workflows/cloudflare-deploy.yml` non è stato eseguito; la verifica pubblica non sostituisce la conferma della versione dalla dashboard Cloudflare.
-- Il dominio `prezzospesa.it` è quello attualmente raggiungibile, non una conferma che sia il dominio commerciale definitivo. `NEXT_PUBLIC_APP_URL` permette di impostare il dominio definitivo prima dell'indicizzazione.
+- Commit verificato: `eeb56577ebbb814a0a42db99ef591477bd62beac`.
+- `Portale Italia CI` run `50364146252`: **success**. Typecheck, test, build Next, build OpenNext, container scanner/voce e smoke test completati.
+- `Sanità360 PostgreSQL Migration Tests` run `50364146292`: **success**, inclusi migrazione 0067 e test PostgreSQL di isolamento settoriale.
+- CodeQL run `50364146196`: **success**.
+- Due progetti Supabase attivi in `eu-west-1` (`eivmktaoxyynjhhwmeri` e `cetoufgylarhsvjbmbxb`) avevano zero organizzazioni/membership; migrazioni 0061–0067 applicate a entrambi e verificate.
+- La homepage pubblica `https://prezzospesa.it` era stata verificata in precedenza; non è stato eseguito un nuovo deploy del commit corrente. Non dichiarare che la versione `eeb56577` sia già attiva sul Worker.
+- Il workflow manuale `.github/workflows/cloudflare-deploy.yml` non è stato eseguito. Richiede `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e `WORKPILOT_PRODUCTION_URL`; la loro presenza non è verificabile da questa sessione.
+- Il mapping tra i due ref Supabase e gli ambienti main/staging non è leggibile; entrambi hanno ora lo stesso schema.
+- Il dominio `prezzospesa.it` resta quello attualmente raggiungibile, non una conferma del dominio commerciale definitivo. La pagina mantiene `noindex, nofollow` finché il dominio definitivo non viene confermato.
 
 ## Gitleaks — eccezioni storiche
 

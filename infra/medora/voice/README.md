@@ -1,4 +1,4 @@
-# Sanità360 — trascrizione vocale privata
+# WorkPilot AI — trascrizione vocale privata
 
 Il servizio esegue Whisper localmente in un container CPU senza accesso Internet. Un container separato scarica una sola volta il modello con revisione fissata; il trascrittore usa poi la cache offline. L'audio viene scritto in una directory temporanea con permessi restrittivi e cancellato alla fine della richiesta. Non viene usata la dettatura del browser né un'API di trascrizione pubblica.
 
@@ -17,7 +17,7 @@ Da questa directory, impostare le tre variabili nel deployment e avviare:
 docker compose -f infra/medora/voice/compose.yaml up -d --build
 ```
 
-L'applicazione Sanità360 deve chiamare il servizio solo dal server tramite MEDORA_VOICE_TRANSCRIBER_URL, MEDORA_VOICE_TRANSCRIBER_TOKEN e MEDORA_VOICE_TRANSCRIBER_ALLOWED_HOSTS.
+L'applicazione WorkPilot AI deve chiamare il servizio solo dal server tramite MEDORA_VOICE_TRANSCRIBER_URL, MEDORA_VOICE_TRANSCRIBER_TOKEN e MEDORA_VOICE_TRANSCRIBER_ALLOWED_HOSTS.
 
 ## Limiti
 
