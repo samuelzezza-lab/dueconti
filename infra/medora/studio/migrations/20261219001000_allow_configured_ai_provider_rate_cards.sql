@@ -26,7 +26,7 @@ BEGIN
   IF p_reservation_id IS NULL
      OR p_actor_subject IS NULL OR length(p_actor_subject) NOT BETWEEN 1 AND 255
      OR p_task IS NULL OR length(p_task) NOT BETWEEN 1 AND 80
-     OR p_provider NOT IN ('mistral_eu','google_vertex_eu','private_openai_compatible')
+     OR p_provider IS NULL OR p_provider NOT IN ('mistral_eu','google_vertex_eu','private_openai_compatible')
      OR p_model IS NULL OR length(p_model) NOT BETWEEN 1 AND 128
      OR p_input_tokens NOT BETWEEN 0 AND 10000000
      OR p_output_tokens NOT BETWEEN 0 AND 10000000
