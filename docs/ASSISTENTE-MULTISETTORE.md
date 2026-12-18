@@ -97,3 +97,15 @@ La migrazione `0053_calendar_oauth_return_context.sql` conserva nel record OAuth
 
 ## Scheda cliente unificata
 Nel CRM multi-settore la rubrica contatti include una scheda cliente espandibile che riunisce, senza duplicare i dati, i lavori e gli appuntamenti collegati tramite `contact_id`, i preventivi collegati e le relative versioni. La vista è in sola lettura per lo storico operativo; le modifiche a lavori e preventivi continuano a usare i flussi già esistenti. La scheda eredita l'isolamento organizzazione/settore delle API CRM e preventivi. Non usare il CRM non sanitario per dati sanitari o categorie particolari di dati personali.
+
+
+## Apertura contestuale degli strumenti
+
+La selezione degli strumenti professionali apre direttamente la sezione operativa corrispondente:
+- **Agenda, scadenziario e manutenzioni** aprono il gestionale direttamente nella scheda agenda.
+- **Clienti, contatti e scheda cliente** aprono il gestionale nella rubrica contatti.
+- **Preventivi** aprono il generatore dedicato.
+- **Documenti, rapporti, relazioni, report e checklist** aprono il generatore documentale.
+- Gli altri strumenti preparano la richiesta nella chat con il contesto della professione selezionata.
+
+Il pulsante generale del gestionale continua ad aprire la panoramica dei lavori. Le viste agenda e contatti sono le stesse del gestionale, non copie separate dei dati.
