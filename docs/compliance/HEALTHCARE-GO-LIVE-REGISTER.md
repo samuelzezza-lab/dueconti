@@ -70,10 +70,10 @@ Queste verifiche descrivono lo stato dei progetti al momento del controllo, non 
 ## 5. Verifica del ciclo di cancellazione — 18 dicembre 2026
 
 
-| Cancellazione documenti | Route server-side verificata: revoca QR/sessioni, rimozione originale/OCR/versioni tramite Storage API e finalizzazione DB successiva | Implementata nel percorso ordinario; pulizia orfani, restore guard e test fault-injection ancora bloccanti |
+| Cancellazione documenti | Route server-side con rimozione Storage, tombstone privato persistente e finalizzazione DB successiva; migrazione applicata a principale e staging | Implementata nel percorso ordinario; test CI e restore isolato ancora da eseguire |
 | Oggetti Storage presenti | Inventario dei due bucket privati senza oggetti al controllo del 18 dicembre 2026 | Nessun dato live eliminato; ripetere inventario prima del go-live |
-| Cleanup automatico | Job giornaliero elimina stati OAuth, QR dopo 30 giorni dalla scadenza e rate limit inattivi; non cancella file Storage | Non copre crash/upload orfani né artefatti non registrati |
-| Ripristino backup | Backup DB possono riportare uno stato precedente; Storage non è incluso nel backup DB | Serve registro di cancellazione indipendente e procedura post-restore verificata |
+| Cleanup automatico | Job DB giornaliero per dati temporanei; workflow GitHub giornaliero per file Storage orfani con soglia 24h, dry-run e limite 500 | Workflow predisposto ma non operativo finché non sono configurati i segreti GitHub dedicati |
+| Ripristino backup | Bucket privato `sanita360-deletion-ledger` escluso dai backup Storage; procedura di replay dopo restore DB+Storage | Codice e migrazione presenti; manca prova reale su ambiente isolato; le copie backup scadono secondo retention |
 
 Dettaglio tecnico e lacune: `docs/compliance/HEALTHCARE-DATA-LIFECYCLE-AUDIT.md`. La cancellazione ordinaria è presente nel codice, ma non equivale ancora a cancellazione end-to-end dimostrata.
 
