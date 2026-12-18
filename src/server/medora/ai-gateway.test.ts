@@ -40,6 +40,11 @@ function successfulProviderResponse() {
 }
 
 describe("Sanità360 healthcare task prompts", () => {
+  it("uses a dedicated professional document-assistance prompt", () => {
+    expect(buildTaskSystemPrompt("professional_document_assistance")).toContain("obiettivo documentale esplicitamente indicato");
+    expect(buildTaskSystemPrompt("professional_document_assistance")).toContain("Elementi mancanti o poco chiari");
+  });
+
   it("uses a dedicated document-drafting prompt", () => {
     expect(buildTaskSystemPrompt("colleague_letter_draft")).toContain("bozza professionale di lettera");
   });
