@@ -5,6 +5,7 @@ import { requireMedoraMfaForOrganization } from "@/server/medora/mfa-assurance";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { decideMedoraAiTask } from "@/server/medora/ai-policy";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -71,6 +72,8 @@ export async function GET(request: NextRequest) {
     );
     if (!context.ok) return jsonError("Non hai i permessi per questo studio.", 403);
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
+    const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, context.principal.organizationId, null, userData.user.id);
+    if (!departmentAccess.allowed) return jsonError("Il riepilogo del budget è un dato dell’intera organizzazione: serve un amministratore autorizzato.", 403);
     if (context.principal.role !== "owner" && context.principal.role !== "admin") {
       return jsonError("Solo il titolare o un amministratore può consultare il budget AI.", 403);
     }
