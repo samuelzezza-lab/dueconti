@@ -98,8 +98,8 @@ export async function POST(request: NextRequest) {
     if (body.type === "job") {
       const title = cleanText(body.title, 180);
       const description = body.description === "" || body.description == null ? null : cleanText(body.description, 4000);
-      const contactId = body.contactId === "" || body.contactId == null ? null : body.contactId;
-      const dueOn = body.dueOn === "" || body.dueOn == null ? null : body.dueOn;
+      const contactId = body.contactId === "" || body.contactId == null ? null : typeof body.contactId === "string" ? body.contactId : "invalid";
+      const dueOn = body.dueOn === "" || body.dueOn == null ? null : typeof body.dueOn === "string" ? body.dueOn : "invalid";
       const amount = body.amount === "" || body.amount == null ? null : Number(body.amount);
       const status = body.status ?? "planned";
       if (!title || (body.description && !description) || (contactId && !isCanonicalUuid(contactId)) ||
@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
       }
       const { data, error } = await context.admin.from("professional_jobs").insert({
         organization_id: context.organizationId, contact_id: contactId, sector, title, description,
-        status, due_on: dueOn, amount, created_by: context.subject, updated_by: context.subject,
+        status: status as Status, due_on: dueOn, amount, created_by: context.subject, updated_by: context.subject,
       }).select("id,contact_id,title,description,status,due_on,amount,currency,created_at,updated_at").single();
       if (error || !data) return fail("Non è stato possibile salvare il lavoro.", 503);
       await audit(context.admin, context.organizationId, context.subject, "professional_job_created", "professional_job", data.id);
