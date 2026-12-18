@@ -178,8 +178,9 @@ export async function POST(request: NextRequest) {
     const now = new Date();
     const horizon = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
     const { data: links, error: linksError } = await admin.from("calendar_event_links")
-      .select("id,appointment_id,external_event_id,synced_starts_at,synced_ends_at").eq("connection_id", connection.id);
+      .select("id,appointment_id,external_event_id,synced_starts_at,synced_ends_at").eq("connection_id", connection.id).limit(501);
     if (linksError) return fail("Impossibile leggere lo stato di sincronizzazione.", 503);
+    if ((links ?? []).length > 500) return fail("Questo calendario contiene troppi collegamenti da sincronizzare in una singola operazione. Contatta l’amministratore per una sincronizzazione assistita.", 409);
     const existingLinks = (links ?? []) as Link[];
     const linkedIds = existingLinks.map((item) => item.appointment_id);
     const { data: mappedAppointments, error: mappedError } = linkedIds.length
@@ -201,8 +202,10 @@ export async function POST(request: NextRequest) {
       .select("id,appointment_type,starts_at,ends_at,status,assigned_to,created_by,department_id")
       .eq("organization_id", organizationId)
       .gte("ends_at", now.toISOString()).lt("starts_at", horizon.toISOString())
-      .or("assigned_to.eq." + connection.professional_subject + ",and(assigned_to.is.null,created_by.eq." + connection.professional_subject + ")");
+      .or("assigned_to.eq." + connection.professional_subject + ",and(assigned_to.is.null,created_by.eq." + connection.professional_subject + ")")
+      .limit(501);
     if (appointmentsError) return fail("Impossibile leggere gli appuntamenti dello studio.", 503);
+    if ((upcoming ?? []).length > 500) return fail("Troppi appuntamenti nei prossimi 60 giorni per una singola sincronizzazione. Restringi il periodo o chiedi supporto all’amministratore.", 409);
     const accessibleUpcoming: Appointment[] = [];
     for (const item of (upcoming ?? []) as Appointment[]) {
       const access = await requireMedoraResourceDepartmentAccess(
@@ -220,20 +223,23 @@ export async function POST(request: NextRequest) {
       .eq("organization_id", organizationId)
       .eq("professional_subject", connection.professional_subject)
       .lt("starts_at", horizon.toISOString())
-      .gt("ends_at", now.toISOString());
+      .gt("ends_at", now.toISOString()).limit(2001);
     if (busySlotsError) return fail("Impossibile verificare le sovrapposizioni con il calendario esterno.", 503);
+    if ((busySlots ?? []).length > 2000) return fail("Troppi intervalli esterni da verificare in una singola sincronizzazione. Riprova dopo aver ridotto gli eventi collegati.", 409);
     const { data: professionalConnections, error: professionalConnectionsError } = await admin.from("calendar_connections")
       .select("id")
       .eq("organization_id", organizationId)
       .eq("professional_subject", connection.professional_subject)
-      .neq("status", "disconnected");
+      .neq("status", "disconnected").limit(101);
     if (professionalConnectionsError) return fail("Impossibile verificare i calendari collegati.", 503);
+    if ((professionalConnections ?? []).length > 100) return fail("Troppi calendari collegati al professionista per una singola sincronizzazione.", 409);
     const professionalConnectionIds = (professionalConnections ?? []).map((item) => item.id);
     const { data: professionalLinks, error: professionalLinksError } = professionalConnectionIds.length
       ? await admin.from("calendar_event_links").select("synced_starts_at,synced_ends_at")
-          .in("connection_id", professionalConnectionIds)
+          .in("connection_id", professionalConnectionIds).limit(5001)
       : { data: [], error: null };
     if (professionalLinksError) return fail("Impossibile verificare gli eventi già sincronizzati.", 503);
+    if ((professionalLinks ?? []).length > 5000) return fail("Troppi eventi già sincronizzati da confrontare in una singola operazione.", 409);
     const ownSyncedIntervals = new Set((professionalLinks ?? [])
       .filter((item) => item.synced_starts_at && item.synced_ends_at)
       .map((item) => new Date(item.synced_starts_at!).getTime() + "|" + new Date(item.synced_ends_at!).getTime()));
