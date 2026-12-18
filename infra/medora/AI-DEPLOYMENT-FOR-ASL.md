@@ -14,7 +14,7 @@ Sanità360 dispone di un gateway server-side con tre adapter selezionabili: `pri
 - `src/server/medora/ai-gateway.ts`: gateway server-side, autorizzazione tenant, endpoint privato allowlisted, timeout, nessun log di prompt/risposte e revisione umana obbligatoria.
 - Test di policy, identità, separazione organizzazioni, allowlist e risposta del provider.
 
-Il gateway è collegato alla Route Handler `/api/medora/ai`. La Route Handler verifica token, sessione attiva, membership, settore, MFA, limiti e budget dello studio. Il provider non è operativo finché non viene configurato e validato; non va mai invocato direttamente dal browser. Il gate `MEDORA_AI_PROCESSING_APPROVED` e l'approvazione del settore restano obbligatori, indipendentemente dal provider.
+Il gateway è collegato alla Route Handler `/api/medora/ai`. La Route Handler verifica token, sessione attiva, membership, settore, MFA, limiti e budget dello studio. Il provider non è operativo finché non viene configurato e validato; non va mai invocato direttamente dal browser. La route API richiede `MEDORA_AI_PROCESSING_APPROVED=true` e che il settore verificato sia presente in `MEDORA_AI_APPROVED_SECTORS` (lista separata da virgole). Il settore non viene considerato approvato perché compare nell'interfaccia: l'approvazione è una decisione operativa separata e resta obbligatoria per ogni verticale.
 
 ## Attività abilitate
 
@@ -49,6 +49,8 @@ Variabili server-side, mai con prefisso `NEXT_PUBLIC_`:
 - `MEDORA_AI_MODE=private`
 - `MEDORA_AI_PROVIDER=private_openai_compatible` per inferenza self-hosted; `google_vertex_eu` o `mistral_eu` soltanto dopo la rispettiva valutazione contrattuale e tecnica.
 - Per `private_openai_compatible`: `MEDORA_AI_BASE_URL=https://<hostname-privato>`, `MEDORA_AI_ALLOWED_HOSTS=<hostname-privato>`, `MEDORA_AI_MODEL=<id-modello-validato>` e `MEDORA_AI_API_KEY=<segreto-generato-per-il-runtime>`.
+- `MEDORA_AI_PROCESSING_APPROVED=true` e `MEDORA_AI_APPROVED_SECTORS=health`: non inserirli nel deployment finché il titolare non ha completato e documentato le verifiche applicabili. La seconda variabile è una allowlist di settori approvati, separati da virgole.
+- Per Mistral EU, `MEDORA_MISTRAL_TRAINING_OPTOUT_CONFIRMED=true` e `MEDORA_MISTRAL_ZDR_CONFIRMED=true` possono essere impostati soltanto dopo conferma documentale sullo specifico account/contratto: il codice non può dedurre queste garanzie dalla regione dell'endpoint.
 - `MEDORA_AI_TIMEOUT_MS=25000`
 - For `private_openai_compatible` and `google_vertex_eu`, configure `MEDORA_AI_INPUT_COST_USD_MICROS_PER_MILLION_TOKENS`, `MEDORA_AI_OUTPUT_COST_USD_MICROS_PER_MILLION_TOKENS` and `MEDORA_AI_PRICING_VERSION`. Rates are internal cost estimates in USD micro-units per million tokens, not provider quotations. For self-hosted models, calculate them from measured infrastructure cost and expected utilization; missing, zero, malformed or excessive rates block AI requests. Mistral EU retains its versioned rate card.
 - `MEDORA_AI_ACCESS_CLIENT_ID` e `MEDORA_AI_ACCESS_CLIENT_SECRET`: opzionali, ma da configurare entrambi quando si usa Cloudflare Access Service Token davanti al tunnel AI.
@@ -92,5 +94,5 @@ Un modello self-hosted non rende automaticamente Medora conforme, né rende auto
 ## Stato
 
 Fondazioni di codice e test: aggiunte nel repository.
-Provider, modello, licenza, infrastruttura, autenticazione, database, storage, integrazione UI, test di sicurezza e qualificazione ACN: non ancora configurati o verificati.
+Provider, modello, licenza, infrastruttura, autenticazione, database, storage, integrazione UI, test di sicurezza e qualificazione ACN: non ancora configurati o verificati. La CI verde verifica il codice e le migrazioni, non la presenza di questi servizi o delle approvazioni.
 Non inserire dati sanitari reali finché questi requisiti non sono completati e verificati.
