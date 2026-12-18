@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { medoraSupabase } from "@/lib/medora-client";
 import MedoraAccount from "./medora-account";
 import ProfessionalQuoteBuilder from "./professional-quote-builder";
+import ProfessionalDocumentBuilder from "./professional-document-builder";
 import {
   buildProfessionalPrintHtml,
   buildProfessionalTextDocument,
@@ -93,6 +94,7 @@ export default function WorkWorkspace({ legacy }: { legacy: React.ReactNode }) {
   const [input,setInput]=useState("");
   const [messages,setMessages]=useState<Message[]>([]);
   const [quoteBuilderOpen,setQuoteBuilderOpen]=useState(false);
+  const [documentBuilderOpen,setDocumentBuilderOpen]=useState(false);
   const [busy,setBusy]=useState(false);\n  const [uploading,setUploading]=useState(false);
   const sector=sectors.find(s=>s.id===sectorId)??null;
   const starters=useMemo(()=>sector?.tools.slice(0,4)??[],[sector]);
@@ -120,7 +122,7 @@ export default function WorkWorkspace({ legacy }: { legacy: React.ReactNode }) {
   },[]);
   function selectSector(id:string){setSectorId(id);setRole("");setMessages([]);try{localStorage.setItem("work-assistant-profile",JSON.stringify({sectorId:id,role:""}));}catch{}}
   function selectRole(value:string){setRole(value);try{localStorage.setItem("work-assistant-profile",JSON.stringify({sectorId,role:value}));}catch{}}
-  function chooseTool(tool:Tool){if(tool.title.toLowerCase().includes("preventiv")){setQuoteBuilderOpen(true);return;}setInput(tool.prompt+"\n\n");}
+  function chooseTool(tool:Tool){const title=tool.title.toLowerCase();if(title.includes("preventiv")){setQuoteBuilderOpen(true);return;}if(/document|rapporto|relazione|report|checklist|comunicaz|scheda|sintesi|riepilogo/.test(title)){setDocumentBuilderOpen(true);return;}setInput(tool.prompt+"\n\n");}
   function downloadDocument(text:string){
     if(!sector)return;
     const title=professionalDocumentTitle(text);
@@ -191,6 +193,7 @@ export default function WorkWorkspace({ legacy }: { legacy: React.ReactNode }) {
     <header className="work-header"><div className="work-brand"><span>{sector.icon}</span><div><b>ASSISTENTE LAVORO</b><small>{sector.title} · {role}</small></div></div><div className="work-header-actions"><button onClick={changeSector}>Cambia settore</button><button className="work-account" onClick={()=>setAccountOpen(v=>!v)}>{token?"Il mio account":"Accedi"}</button></div></header>
     <section className="work-dashboard-head"><div><span className="work-eyebrow">{sector.title.toUpperCase()} · {role.toUpperCase()}</span><h1>Buongiorno. A cosa lavoriamo?</h1><p>Il tuo spazio operativo: scegli uno strumento oppure descrivi liberamente cosa ti serve.</p></div><div className="work-profile-pill"><span>{sector.icon}</span><div><b>{role}</b><small>Profilo professionale attivo</small></div></div></section>
     <section className="work-tools-section"><div className="work-section-title"><div><h2>I tuoi strumenti</h2><p>Seleziona un'attività per preparare la richiesta nella chat.</p></div><span>{sector.tools.length} strumenti</span></div><div className="work-tools-grid">{sector.tools.map(t=><button key={t.title} className="work-tool-card" onClick={()=>chooseTool(t)}><span>{t.icon}</span><div><b>{t.title}</b><small>{t.description}</small></div><em>Apri →</em></button>)}</div></section>
+    {documentBuilderOpen&&sector&&<ProfessionalDocumentBuilder sectorId={sector.id} sector={sector.title} profession={role} onClose={()=>setDocumentBuilderOpen(false)} onUseInChat={(content)=>{setInput(content);setMessages(m=>[...m,{role:"notice",text:"Modello professionale compilato. Controlla i dati e invia il contenuto all'assistente per preparare la bozza."}]);}}/>}
     {quoteBuilderOpen&&<ProfessionalQuoteBuilder sector={sector.title} profession={role} onClose={()=>setQuoteBuilderOpen(false)} onUseInChat={(content)=>{setInput(content);setMessages(m=>[...m,{role:"notice",text:"Preventivo calcolato: controlla aliquota, prezzi e condizioni prima di inviarlo. Il contenuto è stato inserito nella chat."}]);}}/>}\n    <section className="work-chat-section"><div className="work-chat-head"><div><span className="work-chat-avatar">✳</span><div><b>Assistente {role}</b><small>Contestualizzato sul tuo settore</small></div></div><button onClick={()=>setMessages([])}>Nuova chat</button></div><div className="work-chat-body" aria-live="polite">{messages.length===0&&<div className="work-chat-welcome"><b>Pronto a darti una mano.</b><p>Puoi chiedere di preparare documenti, organizzare attività, analizzare informazioni e creare checklist.</p>{starters.map(t=><button key={t.title} onClick={()=>chooseTool(t)}>{t.title} ↗</button>)}</div>}{messages.map((m,i)=><div key={i} className={"work-message "+m.role}><b>{m.role==="user"?"Tu":m.role==="assistant"?"Assistente":"Avviso"}</b><p>{m.text}</p>{m.role==="assistant"&&<div className="work-document-actions"><button type="button" onClick={()=>downloadDocument(m.text)}>↓ Scarica documento (.txt)</button><button type="button" onClick={()=>printDocument(m.text)}>Stampa / Salva PDF ↗</button></div>}</div>)}{busy&&<div className="work-message assistant"><b>Assistente</b><p>{uploading?"Sto caricando e analizzando il documento…":"Sto preparando una risposta…"}</p></div>}</div><form className="work-composer" onSubmit={e=>{e.preventDefault();void send();}}><label className="work-attach-button" title="Carica PDF, immagine o testo">＋<span>Carica file</span><input type="file" accept=".pdf,.txt,.rtf,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.tif,.tiff,application/pdf,text/plain,application/rtf,image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{const file=e.target.files?.[0];if(file)void analyzeFile(file);e.currentTarget.value="";}}/></label><textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void send();}}} placeholder="Descrivi il lavoro, incolla un testo o scegli uno strumento..." maxLength={4000}/><button disabled={busy||!input.trim()}>{uploading?"Analisi…":"Invia ↑"}</button></form><p className="work-disclaimer">Le risposte sono bozze di supporto. Verifica sempre dati, norme, calcoli e decisioni professionali prima di utilizzarle.</p></section>
     {accountOpen&&<div className="work-account-panel"><button onClick={()=>setAccountOpen(false)}>Chiudi ×</button><MedoraAccount onStudioSelected={setOrganizationId} onPasswordRecoveryComplete={()=>{}}/></div>}
   </main>;
