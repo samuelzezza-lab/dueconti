@@ -1,0 +1,38 @@
+# Assistente Lavoro: architettura multi-settore
+
+La homepage offre una scelta di settore e poi una scelta di professione. Il profilo viene salvato nel browser per riprendere l'ambiente scelto. È possibile cambiare settore.
+
+## Settori iniziali
+
+- Sanitario: medico, fisioterapista, infermiere, odontoiatra, psicologo, direttore sanitario.
+- Finanziario e contabile: commercialista, consulente finanziario, consulente del lavoro, amministrazione, controller.
+- Elettricisti: installatore, manutentore, tecnico industriale, responsabile impianti.
+- Idraulici e termoidraulici: idraulico, termoidraulico, climatizzazione, manutentore.
+- Legale e consulenza: avvocato, consulente del lavoro, mediatore, paralegal.
+- Edilizia e progettazione: impresa edile, geometra, architetto, ingegnere, capocantiere.
+- Automotive e officine: meccanico, carrozziere, gommista, accettatore.
+- Altri professionisti: freelance, agenzia, commerciante, responsabile operativo, altro.
+
+## Funzionamento implementato
+
+- La selezione settore/professione modifica titolo, strumenti e contesto della chat.
+- Ogni settore mostra sei strumenti contestuali; selezionando uno strumento viene preparata una richiesta specifica nella chat.
+- La chat usa il gateway server-side già esistente, richiede account e studio e invia il profilo professionale come contesto.
+- Il settore sanitario mantiene l'esperienza Sanità360 esistente; il profilo sanitario viene selezionato prima di aprirla.
+- La scelta viene memorizzata localmente nel browser, non in un nuovo archivio centrale.
+
+## Limiti da non confondere con funzionalità completate
+
+Questa è la prima infrastruttura UX multi-settore, non la certificazione o il completamento operativo di tutti i mestieri. Gli strumenti non sanitari sono attualmente flussi guidati che preparano prompt e bozze nella chat; non sono ancora collegati a OCR/upload generalizzato, CRM, preventivazione con listini, contabilità, calendari esterni, normative aggiornate o gestionali di settore.
+
+Il gateway AI resta soggetto alla configurazione del provider e delle credenziali server-side. Il fatto che la chat sia visibile non significa che il modello sia già attivo in produzione.
+
+Prima di usare il prodotto in attività reali:
+1. Attivare e verificare il provider AI nel runtime Cloudflare.
+2. Creare policy AI distinte per settore, professione e rischio; non riutilizzare automaticamente policy cliniche o amministrative.
+3. Implementare upload e analisi file per settore con antivirus, limiti, isolamento tenant e retention.
+4. Implementare strumenti che producano artefatti verificabili (preventivi, rapporti, checklist, esportazioni) e integrazioni autorizzate.
+5. Validare norme, fonti, formule, responsabilità professionali e contratti per ciascun ambito.
+6. Eseguire test automatici, test d'isolamento e collaudi con professionisti di ogni categoria.
+
+Non inserire dati sanitari, finanziari, legali o altri dati riservati in ambienti non verificati. Ogni output AI è una bozza da controllare; non costituisce certificazione, parere professionale, diagnosi o garanzia di sicurezza.
