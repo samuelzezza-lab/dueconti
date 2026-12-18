@@ -57,6 +57,24 @@ jobs:
             echo "OpenNext Cloudflare usa il runtime Node.js: rimuovi le dichiarazioni runtime=edge."
             exit 1
           fi
+      - name: Enforce privacy-safe Cloudflare telemetry defaults
+        run: |
+          python - <<'PY'
+          import tomllib
+          from pathlib import Path
+          config = tomllib.loads(Path("wrangler.toml").read_text())
+          observability = config.get("observability", {})
+          logs = observability.get("logs", {})
+          traces = observability.get("traces", {})
+          assert observability.get("enabled") is False, "Worker observability must remain disabled"
+          assert observability.get("redact_query_string") is True, "Query-string redaction must remain enabled"
+          assert logs.get("enabled") is False, "Worker logs must remain disabled"
+          assert logs.get("invocation_logs") is False, "Invocation logs must remain disabled"
+          assert logs.get("persist") is False, "Persisted logs must remain disabled"
+          assert traces.get("enabled") is False, "Worker traces must remain disabled"
+          assert traces.get("persist") is False, "Persisted traces must remain disabled"
+          print("Privacy-safe Worker telemetry defaults verified.")
+          PY
       - name: Check service worker JavaScript syntax
         run: node --check public/sw.js
       - name: Check official source monitor syntax
