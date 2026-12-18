@@ -47,3 +47,35 @@ export function decryptCalendarSecret(value: string) {
   decipher.setAuthTag(tag);
   return Buffer.concat([decipher.update(encrypted), decipher.final()]).toString("utf8");
 }
+
+export type MedoraCalendarCredentials = {
+  access_token: string;
+  refresh_token: string | null;
+  expires_at: number;
+  scope?: string | null;
+  token_type?: string;
+};
+
+/** Validate decrypted database content before any provider token is used. */
+export function parseCalendarCredentials(value: string): MedoraCalendarCredentials {
+  let parsed: unknown;
+  try { parsed = JSON.parse(value); } catch { throw new Error("Stored calendar credentials are invalid."); }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("Stored calendar credentials are invalid.");
+  }
+  const credentials = parsed as Record<string, unknown>;
+  if (typeof credentials.access_token !== "string" ||
+      credentials.access_token.length < 1 || credentials.access_token.length > 8_192 ||
+      !(credentials.refresh_token === null ||
+        (typeof credentials.refresh_token === "string" &&
+          credentials.refresh_token.length >= 1 && credentials.refresh_token.length <= 8_192)) ||
+      typeof credentials.expires_at !== "number" ||
+      !Number.isSafeInteger(credentials.expires_at) || credentials.expires_at < 1 ||
+      (credentials.scope !== undefined && credentials.scope !== null &&
+        (typeof credentials.scope !== "string" || credentials.scope.length > 4_096)) ||
+      (credentials.token_type !== undefined &&
+        (typeof credentials.token_type !== "string" || credentials.token_type.length > 64))) {
+    throw new Error("Stored calendar credentials are invalid.");
+  }
+  return credentials as MedoraCalendarCredentials;
+}
