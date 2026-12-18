@@ -63,7 +63,7 @@ function scannerEndpoint(env: ScannerEnvironment): { url: string; token: string 
   let url: URL;
   try { url = new URL(rawUrl); } catch { return null; }
   if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash ||
-      !hosts.includes(url.hostname.toLowerCase())) return null;
+      url.pathname !== "/scan" || !hosts.includes(url.hostname.toLowerCase())) return null;
   return { url: url.toString(), token };
 }
 
