@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { pathToFileURL } from "node:url";
 
 const DEFAULT_BUCKETS = ["sanita360-private-documents", "sanita360-document-quarantine"];
 const PAGE_SIZE = 100;
@@ -132,8 +132,8 @@ export async function runOrphanCleanup({
 
   if (apply && candidates.length) {
     for (const candidate of candidates) {
-      const url = new URL("/storage/v1/object/" + [candidate.bucket, ...candidate.key.split("/")].map(encodeURIComponent).join("/"), origin);
-      await api(fetcher, url, serviceKey, { method: "DELETE" });
+      const url = new URL("/storage/v1/object/" + encodeURIComponent(candidate.bucket), origin);
+      await api(fetcher, url, serviceKey, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prefixes: [candidate.key] }) });
     }
   }
   return {
@@ -146,7 +146,7 @@ export async function runOrphanCleanup({
   };
 }
 
-if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const apply = process.argv.includes("--apply");
   const result = await runOrphanCleanup({
     baseUrl: process.env.SUPABASE_URL,
