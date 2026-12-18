@@ -36,4 +36,4 @@
 
 ## Limite attuale
 
-Il progetto usa Supabase Auth email/password con verifica email. Non sono presenti metadata SAML/OIDC di un ospedale, dominio verificato dell'ente, configurazione SSO, mapping gruppi, provisioning SCIM o evidenza di MFA enterprise. Queste integrazioni richiedono l'identity provider e la collaborazione dell'ente; non possono essere completate inventando endpoint o certificati.
+Il progetto usa Supabase Auth email/password con verifica email. È stato aggiunto un punto di accesso SSO condizionato dalla variabile pubblica di build `NEXT_PUBLIC_MEDORA_ENTERPRISE_SSO_ENABLED=true`; il dominio viene richiesto all'utente e il client avvia `signInWithSSO`. La funzione resta nascosta finché il flag non è attivato. Non sono presenti metadata SAML/OIDC di un ospedale, dominio verificato dell'ente, configurazione SSO lato Supabase, mapping gruppi, provisioning SCIM o evidenza di MFA enterprise. Queste integrazioni richiedono l'identity provider e la collaborazione dell'ente; non possono essere completate inventando endpoint o certificati.
