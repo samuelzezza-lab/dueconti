@@ -236,9 +236,10 @@ export default function WorkWorkspace() {
       setSelectedDepartmentId("");
       return ()=>{active=false;};
     }
+    const activeOrganizationId=organizationId;
     async function loadDepartments(){
       try{
-        const response=await fetch("/api/medora/departments?organizationId="+encodeURIComponent(organizationId),{
+        const response=await fetch("/api/medora/departments?organizationId="+encodeURIComponent(activeOrganizationId),{
           headers:{authorization:"Bearer "+token},cache:"no-store",
         });
         const payload=await response.json().catch(()=>null) as {departments?:Array<{id:string;name:string}>;error?:string}|null;
