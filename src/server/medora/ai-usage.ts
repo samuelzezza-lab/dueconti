@@ -12,7 +12,7 @@ export type MedoraAiPricing = {
 export type MedoraAiPricingEnvironment = Record<string, string | undefined>;
 
 function parseConfiguredRate(value: string | undefined): number | null {
-  if (!value || !/^\\d{1,10}$/.test(value)) return null;
+  if (!value || !/^\d{1,10}$/.test(value)) return null;
   const parsed = Number(value);
   return Number.isSafeInteger(parsed) && parsed > 0 && parsed <= MAX_RATE_USD_MICROS_PER_MILLION
     ? parsed
