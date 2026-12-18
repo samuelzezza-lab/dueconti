@@ -1,0 +1,5 @@
+:8080 {
+  @openai_api path /v1/*
+  reverse_proxy @openai_api medora-model:8000
+  respond 404
+}
