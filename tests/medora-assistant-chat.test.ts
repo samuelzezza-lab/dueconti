@@ -66,4 +66,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("notizie");
   });
 
+  it("refuses unrelated sports requests", () => {
+    expect(prompt).toContain("sport");
+  });
+
 });
