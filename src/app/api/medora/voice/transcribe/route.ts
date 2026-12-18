@@ -4,6 +4,8 @@ import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { isMedoraVoiceTranscriberConfigured, transcribeMedoraAudio } from "@/server/medora/voice-transcription";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
+import { readBoundedBody } from "@/server/medora/bounded-body";
+import { isCanonicalUuid } from "@/server/medora/identifiers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,33 +23,6 @@ function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: noStore });
 }
 
-async function readBoundedBody(request: NextRequest): Promise<Uint8Array | null> {
-  if (!request.body) return null;
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > MAX_REQUEST_BYTES) {
-        await reader.cancel();
-        return null;
-      }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-  const bytes = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return bytes;
-}
 
 export async function GET() {
   return NextResponse.json(
@@ -63,7 +38,7 @@ export async function POST(request: NextRequest) {
 
   const mediaType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
   const organizationId = request.headers.get("x-organization-id") ?? "";
-  if (!organizationId || organizationId.length > 128) return jsonError("Seleziona lo studio.", 400);
+  if (!isCanonicalUuid(organizationId)) return jsonError("Seleziona lo studio.", 400);
   if (!ALLOWED_AUDIO_TYPES.has(mediaType)) return jsonError("Formato audio non supportato.", 415);
 
   const contentLength = Number(request.headers.get("content-length") ?? "0");
@@ -117,8 +92,14 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const bytes = await readBoundedBody(request);
-    if (!bytes || bytes.byteLength < 1) return jsonError("Registrazione vuota o troppo grande.", 413);
+    const bounded = await readBoundedBody(request, MAX_REQUEST_BYTES);
+    if (!bounded.ok) {
+      return bounded.reason === "too_large"
+        ? jsonError("L'audio supera il limite di 25 MB.", 413)
+        : jsonError("Registrazione interrotta o non valida.", 400);
+    }
+    const bytes = bounded.bytes;
+    if (bytes.byteLength < 1) return jsonError("Registrazione vuota.", 400);
 
     const transcription = await transcribeMedoraAudio(bytes, mediaType, process.env);
     if (!transcription.ok) {
