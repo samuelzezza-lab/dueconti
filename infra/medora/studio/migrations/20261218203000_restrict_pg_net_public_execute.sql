@@ -2,6 +2,7 @@
 -- pg_net 0.20.0 is non-relocatable in the deployed projects; do not DROP or move it.
 -- PUBLIC EXECUTE is the actual exposure: removing it prevents browser/API roles
 -- from queuing arbitrary outbound requests while preserving server-side webhooks.
+-- Reapply this ACL migration after any future pg_net extension upgrade.
 DO $pg_net_acl$
 DECLARE
   v_role text;
@@ -41,11 +42,5 @@ BEGIN
       END LOOP;
     END IF;
   END LOOP;
-
-  -- Keep future functions created by the pg_net extension owner private by default.
-  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'supabase_admin') THEN
-    ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin IN SCHEMA net
-      REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
-  END IF;
 END
 $pg_net_acl$;
