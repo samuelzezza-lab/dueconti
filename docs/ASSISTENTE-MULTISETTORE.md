@@ -36,3 +36,11 @@ Prima di usare il prodotto in attività reali:
 6. Eseguire test automatici, test d'isolamento e collaudi con professionisti di ogni categoria.
 
 Non inserire dati sanitari, finanziari, legali o altri dati riservati in ambienti non verificati. Ogni output AI è una bozza da controllare; non costituisce certificazione, parere professionale, diagnosi o garanzia di sicurezza.
+
+## Documenti scaricabili e stampa
+
+Dopo ogni risposta AI nel workspace multi-settore sono disponibili due azioni locali:
+- **Scarica documento (.txt)**: crea un file di testo con titolo, settore, professione, data, contenuto e avvertenza di revisione.
+- **Stampa / Salva PDF**: apre una pagina A4 dedicata, con intestazione professionale e contenuto escapato per evitare che testo generato venga interpretato come HTML. Dal pannello di stampa del browser l'utente può scegliere una stampante o "Salva come PDF".
+
+I contenuti vengono preparati nel browser al momento dell'azione: non viene creato un archivio aggiuntivo e non viene inviata una seconda copia al server. Il PDF dipende dalla funzione di stampa del browser/dispositivo. Se il browser blocca le finestre popup, occorre consentirle per il sito. Il documento resta una bozza: il layout non valida automaticamente formule, importi, norme o dati professionali.
