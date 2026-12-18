@@ -56,4 +56,9 @@ describe("buildProfessionalCalendarIcs", () => {
     const result = unfold(buildProfessionalCalendarIcs([{ ...base, title: "Percorso \\ server, pronto" }], fixedNow));
     expect(result).toContain("SUMMARY:Percorso \\\\ server\\, pronto");
   });
+  it("removes prohibited control characters from text properties", () => {
+    const result = unfold(buildProfessionalCalendarIcs([{ ...base, title: "Lavoro\u0001\u0007 sicuro" }], fixedNow));
+    expect(result).toContain("SUMMARY:Lavoro sicuro");
+    expect(result).not.toContain("\u0001");
+  });
 });
