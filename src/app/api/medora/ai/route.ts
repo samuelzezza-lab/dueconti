@@ -86,15 +86,15 @@ export async function POST(request: NextRequest) {
 
     const aiRateLimit = await consumeMedoraRateLimit(
       admin, serviceKey, "professional_ai_task",
-      input.task === "assistant_chat" ? userData.user.id + ":chat" : userData.user.id,
-      3600, input.task === "assistant_chat" ? 60 : 10,
+      (input.task === "assistant_chat" || input.task === "professional_assistant_chat") ? userData.user.id + ":chat" : userData.user.id,
+      3600, (input.task === "assistant_chat" || input.task === "professional_assistant_chat") ? 60 : 10,
     );
     if (aiRateLimit === "unavailable") {
       return jsonError("Protezione delle richieste AI temporaneamente non disponibile. Riprova.", 503);
     }
     if (aiRateLimit === "limited") {
       return NextResponse.json(
-        { error: input.task === "assistant_chat" ? "Hai raggiunto il limite di 60 messaggi all'ora. Riprova più tardi." : "Hai raggiunto il limite di 10 elaborazioni AI per ora. Riprova più tardi." },
+        { error: (input.task === "assistant_chat" || input.task === "professional_assistant_chat") ? "Hai raggiunto il limite di 60 messaggi all'ora. Riprova più tardi." : "Hai raggiunto il limite di 10 elaborazioni AI per ora. Riprova più tardi." },
         { status: 429, headers: { ...noStore, "Retry-After": "3600" } },
       );
     }
