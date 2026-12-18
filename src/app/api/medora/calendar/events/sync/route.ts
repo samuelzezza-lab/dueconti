@@ -5,6 +5,7 @@ import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { decryptCalendarSecret, encryptCalendarSecret } from "@/server/medora/calendar-crypto";
 import { calendarEventTransactionId, readCalendarProviderJson, refreshCalendarAccessToken, type CalendarProvider } from "@/server/medora/calendar-provider";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
+import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -173,6 +174,17 @@ export async function POST(request: NextRequest) {
     const { data: connection, error: connectionError } = await query.maybeSingle();
     if (connectionError || !connection) return fail("Calendario non trovato o non autorizzato. Potrebbe essere necessario ricollegarlo.", 409);
     if (connection.provider !== "google" && connection.provider !== "microsoft") return fail("Questo fornitore non supporta ancora la sincronizzazione degli appuntamenti.", 501);
+
+    const syncRateLimit = await consumeMedoraRateLimit(
+      admin, serviceKey, "professional_calendar_event_sync", connection.id, 3600, 20,
+    );
+    if (syncRateLimit === "unavailable") return fail("Protezione sincronizzazione temporaneamente non disponibile. Riprova.", 503);
+    if (syncRateLimit === "limited") {
+      return NextResponse.json(
+        { error: "Hai raggiunto il limite di 20 sincronizzazioni degli appuntamenti per questo calendario ogni ora." },
+        { status: 429, headers: { ...noStore, "Retry-After": "3600" } },
+      );
+    }
 
     const credentials = JSON.parse(decryptCalendarSecret(connection.credential_ciphertext)) as {
       access_token: string; refresh_token: string | null; expires_at: number;
