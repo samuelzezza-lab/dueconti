@@ -42,4 +42,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("senza dettagli clinici");
   });
 
+  it("answers only the latest user message", () => {
+    expect(prompt).toContain("Rispondi solo all'ultimo messaggio dell'utente");
+  });
+
 });
