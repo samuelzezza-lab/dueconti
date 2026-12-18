@@ -61,7 +61,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { data: job, error: jobError } = await admin.from("professional_jobs")
-      .select("id,organization_id,sector,title,description,contact_id,scheduled_starts_at,scheduled_ends_at")
+      .select("id,organization_id,sector,title,description,scheduled_starts_at,scheduled_ends_at")
       .eq("id", jobId).eq("organization_id", organizationId).eq("sector", sector).maybeSingle();
     if (jobError || !job) return fail("Lavoro non trovato.", 404);
     if (!job.scheduled_starts_at || !job.scheduled_ends_at ||
