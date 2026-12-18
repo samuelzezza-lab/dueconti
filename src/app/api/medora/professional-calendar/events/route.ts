@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { decryptCalendarSecret, encryptCalendarSecret, parseCalendarCredentials } from "@/server/medora/calendar-crypto";
@@ -129,13 +130,16 @@ export async function POST(request: NextRequest) {
     const googleBase = "https://www.googleapis.com/calendar/v3/calendars/" + googleCalendarId + "/events";
     const microsoftBase = "https://graph.microsoft.com/v1.0/me/events";
     const isGoogle = connection.provider === "google";
+    const stableEventId = createHash("sha256").update(job.id).digest("hex");
     const eventBody = isGoogle ? {
+      ...(existingLink?.external_event_id ? {} : { id: stableEventId }),
       summary: job.title,
       description,
       start: { dateTime: start, timeZone: "Europe/Rome" },
       end: { dateTime: end, timeZone: "Europe/Rome" },
     } : {
       subject: job.title,
+      ...(existingLink?.external_event_id ? {} : { transactionId: stableEventId }),
       body: { contentType: "text", content: description },
       start: { dateTime: start.replace("Z", ""), timeZone: "UTC" },
       end: { dateTime: end.replace("Z", ""), timeZone: "UTC" },
