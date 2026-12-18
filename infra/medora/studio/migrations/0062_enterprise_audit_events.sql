@@ -35,8 +35,13 @@ BEGIN
       jsonb_build_object('operation', lower(TG_OP), 'unit_code', v_code)
     );
   ELSE
-    v_org := COALESCE(NEW.organization_id, OLD.organization_id);
-    v_unit := COALESCE(NEW.department_id, OLD.department_id);
+    IF TG_OP = 'DELETE' THEN
+      v_org := OLD.organization_id;
+      v_unit := OLD.department_id;
+    ELSE
+      v_org := NEW.organization_id;
+      v_unit := NEW.department_id;
+    END IF;
     v_action := CASE TG_OP
       WHEN 'INSERT' THEN 'department_membership_assigned'
       WHEN 'DELETE' THEN 'department_membership_revoked'
