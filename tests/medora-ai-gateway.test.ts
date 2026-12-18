@@ -39,14 +39,23 @@ describe("Medora private AI gateway", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it("does not call an endpoint outside the explicit private host allowlist", async () => {
+  it("does not call endpoints outside the explicit private host allowlist", async () => {
     const fetcher = vi.fn();
-    const result = await runMedoraAiTask(owner, {
-      task: "patient_history_summary",
-      organizationId: "clinic-1",
-      content: "Test sintetico",
-    }, { ...env, MEDORA_AI_BASE_URL: "https://public-ai.example" }, fetcher);
-    expect(result).toEqual({ ok: false, reason: "ai_not_configured" });
+    const invalidUrls = [
+      "https://public-ai.example",
+      "https://user:password@ai.internal.example",
+      "https://ai.internal.example?target=other",
+      "https://ai.internal.example#fragment",
+      "http://ai.internal.example",
+    ];
+    for (const MEDORA_AI_BASE_URL of invalidUrls) {
+      const result = await runMedoraAiTask(owner, {
+        task: "patient_history_summary",
+        organizationId: "clinic-1",
+        content: "Test sintetico",
+      }, { ...env, MEDORA_AI_BASE_URL }, fetcher);
+      expect(result).toEqual({ ok: false, reason: "ai_not_configured" });
+    }
     expect(fetcher).not.toHaveBeenCalled();
   });
 
