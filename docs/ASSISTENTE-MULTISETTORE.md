@@ -51,3 +51,18 @@ I contenuti vengono preparati nel browser al momento dell'azione: non viene crea
 La vista **Scadenze** del gestionale professionale ricava le attività aperte con data di scadenza e le ordina cronologicamente. Evidenzia separatamente le attività scadute, quelle in scadenza oggi e quelle previste nei sette giorni successivi; consente inoltre di aggiornare lo stato del lavoro direttamente dalla vista. Le date sono lette dai lavori già archiviati, senza creare record dimostrativi o duplicare i dati.
 
 I promemoria sono attualmente **in-app** e vengono ricalcolati quando il gestionale viene aperto o aggiornato. Non sono ancora notifiche push, email, SMS o processi pianificati in background. Per aggiungere invii automatici serviranno preferenze esplicite dell'utente, un canale verificato, gestione del consenso e un job schedulato con controlli anti-duplicazione.
+
+
+## Archivio preventivi collegato al CRM (18 dicembre 2026)
+
+Il generatore di preventivi è collegato al gestionale per i settori non sanitari:
+- un preventivo può essere associato a un contatto già presente in rubrica oppure salvato senza cliente collegato;
+- il server ricalcola imponibile, IVA e totale con la funzione deterministica condivisa, senza fidarsi degli importi inviati dal browser;
+- i preventivi salvati sono consultabili nell'archivio del gestionale, con dettaglio delle voci e stato bozza/inviato/accettato/rifiutato;
+- un preventivo può essere riaperto nel generatore, modificato e salvato nuovamente; la modifica riporta lo stato a bozza;
+- eliminare un contatto conserva il preventivo, scollegando soltanto il riferimento al contatto;
+- i dati sono isolati per organizzazione e settore. L'endpoint richiede sessione attiva e membership nello studio; la tabella usa RLS forzata e non concede lettura diretta ad anon/authenticated.
+
+La migrazione `0048_professional_quotes.sql` è stata applicata ai database principale e staging il 18 dicembre 2026. La verifica SQL ha confermato tabella presente, RLS e FORCE RLS attivi, CRUD al solo service role, SELECT disponibile a medora_app per le policy tenant e assenza di SELECT per anon/authenticated. Entrambi gli archivi sono vuoti: nessun dato dimostrativo è stato inserito.
+
+I preventivi restano bozze commerciali: non emettono fatture, non validano aliquote o regimi fiscali e non sostituiscono controlli del professionista. L'invio al cliente non è automatizzato.
