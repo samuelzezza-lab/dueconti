@@ -13,11 +13,13 @@ function mock() {
     const url = new URL(input);
     calls.push({ path: url.pathname, method: init.method ?? "GET", body: init.body });
     if (url.pathname === "/storage/v1/object/list/sanita360-deletion-ledger") {
-      return Response.json([{ name: "v1", id: null, metadata: null }]);
+      const prefix = JSON.parse(init.body ?? "{}").prefix ?? "";
+      if (prefix === "") return Response.json([{ name: "v1", id: null, metadata: null }]);
+      if (prefix === "v1") return Response.json([{ name: org, id: null, metadata: null }]);
+      if (prefix === "v1/" + org) return Response.json([{ name: doc, id: null, metadata: null }]);
+      if (prefix === "v1/" + org + "/" + doc) return Response.json([{ name: "deleted.json", id: "ledger-1", created_at: "2026-12-18T00:00:00Z", metadata: { mimetype: "application/json" } }]);
+      return Response.json([]);
     }
-    if (url.pathname.endsWith("/v1")) return Response.json([{ name: org, id: null, metadata: null }]);
-    if (url.pathname.endsWith("/v1/" + org)) return Response.json([{ name: doc, id: null, metadata: null }]);
-    if (url.pathname.endsWith("/v1/" + org + "/" + doc)) return Response.json([{ name: "deleted.json", id: "ledger-1", created_at: "2026-12-18T00:00:00Z", metadata: { mimetype: "application/json" } }]);
     if (url.pathname.includes("/storage/v1/object/authenticated/")) {
       return Response.json({ schemaVersion: 1, organizationId: org, documentId: doc, deletedAt: "2026-12-18T00:00:00Z" });
     }
