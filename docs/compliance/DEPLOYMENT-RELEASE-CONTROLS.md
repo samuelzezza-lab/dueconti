@@ -44,8 +44,8 @@ Un deploy riuscito non certifica da solo DNS, dominio personalizzato, configuraz
 
 ## Stato verificato al 18 dicembre 2026
 
-- Sul commit `a8f3f93375a851937c8d55058429562d45bd9bc2`, `Portale Italia CI`, `Sanità360 PostgreSQL Migration Tests` e CodeQL risultano tutti **success**. I job CI `sanita360-scanner`, `sanita360-voice` e `verify` sono conclusi con successo.
-- Il workflow manuale Cloudflare è stato introdotto nel commit `224450840f05b23c2c8b5e7381f196be6663ef57` e ulteriormente protetto nel commit `bd4770754baf881682f88a1f7bf2f8410a456f14` (solo branch main e controllo del marchio in homepage). Il run CI del commit `224450840f05b23c2c8b5e7381f196be6663ef57` è stato avviato; il commit più recente `7358cd0abcbc12f0a2d5f72ada7829ed0a3e1a3c` aggiunge il runbook operativo e deve superare la propria CI.
+- Sul commit `630cc3f1921b48aed88e171f8a36841c98da8fae`, `Portale Italia CI` (run `50356566592`), `Sanità360 PostgreSQL Migration Tests` (run `50356566693`) e CodeQL (run `50356566656`) risultano tutti **success**. Typecheck, test applicativi, build Next, smoke test locale delle pagine/API, build OpenNext, build dei container scanner/voce, migrazioni PostgreSQL e analisi CodeQL sono completati con successo.
+- Il workflow manuale Cloudflare è stato introdotto nel commit `224450840f05b23c2c8b5e7381f196be6663ef57` e ulteriormente protetto nel commit `bd4770754baf881682f88a1f7bf2f8410a456f14` (solo branch main e controllo del marchio in homepage). Il runbook operativo è stato aggiunto nel commit `7358cd0abcbc12f0a2d5f72ada7829ed0a3e1a3c`; la documentazione è stata allineata nel commit `630cc3f1921b48aed88e171f8a36841c98da8fae`.
 - Deploy Cloudflare: non ancora eseguito né verificato; il workflow manuale richiede i due secrets e la variable descritti sopra.
 - Smoke test del dominio di produzione: non completato. Non assumere che `prezzospesa.it` sia il dominio definitivo di WorkPilot AI.
 
