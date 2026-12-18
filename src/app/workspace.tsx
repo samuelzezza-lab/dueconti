@@ -186,12 +186,25 @@ export default function WorkWorkspace() {
   useEffect(()=>{
     const params = new URLSearchParams(window.location.search);
     const calendarStatus = params.get("calendar");
+    let savedSectorId = "";
+    try {
+      const saved = localStorage.getItem("work-assistant-profile");
+      if (saved) {
+        const profile = JSON.parse(saved) as { sectorId?: string; role?: string };
+        if (sectors.some((item) => item.id === profile.sectorId)) {
+          savedSectorId = profile.sectorId ?? "";
+          setSectorId(savedSectorId);
+          setRole(profile.role ?? "");
+        }
+      }
+    } catch {}
     if (calendarStatus === "connected" || calendarStatus === "error") {
-      setCrmOpen(params.get("crm") === "1");
-      setMessages([{ role: "notice", text: calendarStatus === "connected" ? "Calendario collegato. Ora puoi selezionarlo quando registri un appuntamento." : "Collegamento calendario non completato. Verifica le credenziali OAuth e riprova." }]);
+      const returnToWork = params.get("crm") === "1";
+      setAgendaOpen(returnToWork && savedSectorId === "health");
+      setCrmOpen(returnToWork && savedSectorId !== "health");
+      setMessages([{ role: "notice", text: calendarStatus === "connected" ? "Calendario collegato. Ora puoi aggiornarne le disponibilità." : "Collegamento calendario non completato. Verifica le credenziali OAuth e riprova." }]);
       window.history.replaceState({}, "", window.location.pathname);
     }
-    try { const saved=localStorage.getItem("work-assistant-profile"); if(saved){const p=JSON.parse(saved) as {sectorId?:string;role?:string}; if(sectors.some(s=>s.id===p.sectorId)){setSectorId(p.sectorId!);setRole(p.role??"");}} } catch {}
     let active=true;
     medoraSupabase.auth.getSession().then(async ({data})=>{
       if(!active)return;
