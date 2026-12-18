@@ -63,6 +63,21 @@ describe("bounded JSON request reader", () => {
     await expect(readBoundedJson(rejected, byteLength - 1)).resolves.toEqual({ ok: false, tooLarge: true });
   });
 
+  it("rejects invalid limits and malformed content-length headers", async () => {
+    const body = new Request("https://example.test/api", {
+      method: "POST", headers: { "content-type": "application/json" }, body: "{}",
+    });
+    for (const limit of [0, -1, 1.5, Number.NaN, Number.POSITIVE_INFINITY]) {
+      await expect(readBoundedJson(body.clone(), limit)).resolves.toEqual({ ok: false, tooLarge: false });
+    }
+    const malformedLength = new Request("https://example.test/api", {
+      method: "POST",
+      headers: { "content-type": "application/json", "content-length": "not-a-number" },
+      body: "{}",
+    });
+    await expect(readBoundedJson(malformedLength, 128)).resolves.toEqual({ ok: false, tooLarge: false });
+  });
+
   it("fails closed when the request stream errors during reading", async () => {
     const body = new ReadableStream<Uint8Array>({
       start(controller) {
