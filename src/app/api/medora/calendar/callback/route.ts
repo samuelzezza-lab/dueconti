@@ -11,6 +11,7 @@ function returnToApp(request: NextRequest, status: "connected" | "error") {
   const url = new URL("/", request.nextUrl.origin);
   url.searchParams.set("calendar", status);
   url.searchParams.set("section", "agenda");
+  url.searchParams.set("crm", "1");
   return NextResponse.redirect(url, { headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
 }
 
