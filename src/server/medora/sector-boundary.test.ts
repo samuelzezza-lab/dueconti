@@ -85,6 +85,6 @@ describe("organization-scoped APIs require an assigned server-side sector", () =
   ])("blocks unassigned organizations in %s", (relativePath) => {
     const source = readFileSync(join(apiRoot, relativePath), "utf8");
     expect(source).toContain("getWorkPilotOrganizationSector");
-    expect(source).toContain("if (!organizationSector.ok)");
+    expect(source).toMatch(/if\s*\(\s*!organizationSector\.ok(?:\s*\|\|[^)]*)?\s*\)/);
   });
 });
