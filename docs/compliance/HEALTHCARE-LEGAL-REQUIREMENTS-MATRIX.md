@@ -206,3 +206,8 @@ Il titolare cliente deve inoltre approvare finalità, basi giuridiche, persone a
 - QR release gate helper and automated unit test added on 18 December 2026.
 - The QR creation, patient claim and patient message-read endpoints call the hard-disabled gate.
 - Automated validation for the latest code changes must complete successfully before considering this implementation verified; a green documentation commit alone is not evidence of code correctness.
+## 10. Fascicolo contrattuale e informativo — 18 dicembre 2026
+
+Sono disponibili modelli di lavoro separati per informativa privacy del gestore, DPA esteso ex art. 28 con allegati, condizioni B2B, informativa pazienti da personalizzare per il titolare, politica AI/trasparenza, retention e audit cookie/SDK. L'indice e la sequenza di chiusura sono in `LEGAL-PACKAGE-INDEX.md`.
+
+Nessuno di questi modelli deve essere pubblicato o firmato senza completare identità del gestore, contatti, destinatari e fornitori reali, istruzioni del titolare, basi giuridiche, retention, prezzi/SLA e revisione legale. Il registro fornitori e trasferimenti resta il riferimento per l'approvazione dei sub-responsabili.
