@@ -34,3 +34,29 @@ describe("Sanità360 AI task policy", () => {
     }
   });
 });
+
+describe("AI sector release approval", () => {
+  it("fails closed when the sector allowlist is missing or empty", () => {
+    expect(isMedoraAiSectorApproved("health", undefined)).toBe(false);
+    expect(isMedoraAiSectorApproved("health", "")).toBe(false);
+    expect(isMedoraAiSectorApproved("health", "   ")).toBe(false);
+  });
+
+  it("approves only explicitly listed sectors", () => {
+    expect(isMedoraAiSectorApproved("health", "health")).toBe(true);
+    expect(isMedoraAiSectorApproved("legal", "health, legal")).toBe(true);
+    expect(isMedoraAiSectorApproved("electrician", "health,legal")).toBe(false);
+  });
+
+  it("rejects malformed entries instead of partially accepting the list", () => {
+    expect(isMedoraAiSectorApproved("health", "health,")).toBe(false);
+    expect(isMedoraAiSectorApproved("health", "health, Legal")).toBe(false);
+    expect(isMedoraAiSectorApproved("health", "health,health;legal")).toBe(false);
+    expect(isMedoraAiSectorApproved("health", "x".repeat(513))).toBe(false);
+  });
+
+  it("does not normalize sector identifiers into a different approval", () => {
+    expect(isMedoraAiSectorApproved("Health", "health")).toBe(false);
+    expect(isMedoraAiSectorApproved("health", "HEALTH")).toBe(false);
+  });
+});
