@@ -47,7 +47,18 @@ Come prima ipotesi interna, non ancora da esporre come quota contrattuale:
 
 Questi budget sono guardrail di costo, non stime di consumo medio né garanzia di capienza. Ricalibrarli dopo un pilota di 30 giorni. OCR e altri servizi a consumo devono avere budget separato o essere addebitati da un credito esplicito.
 
-## 5. Regole di margine e pricing
+## 5. Protezione tecnica temporanea dei consumi
+
+Il backend applica ora due limiti di sicurezza:
+- massimo 60 messaggi chat per utente in un'ora;
+- massimo 10 elaborazioni AI non-chat per utente in un'ora;
+- massimo 500 richieste AI complessive per organizzazione in una finestra di 24 ore.
+
+Il limite organizzativo usa un identificativo HMAC, non salva l'ID dello studio in chiaro nella tabella dei limiti e si applica a tutti i membri dello studio. È un tetto anti-abuso temporaneo, non un contatore di token, non misura il costo monetario reale e non sostituisce le quote dei piani commerciali. Il limite viene applicato lato server e in caso di indisponibilità del controllo il servizio AI resta bloccato.
+
+Prima della vendita occorre sostituire o integrare questo tetto comune con quote per piano e budget in valuta misurati sui token effettivi di input/output, mantenendo un hard cap e notifiche al cliente. Non pubblicizzare il tetto di 500 richieste come quantità garantita inclusa in un abbonamento.
+
+## 6. Regole di margine e pricing
 
 Per ogni piano calcolare:
 `margine di contribuzione = ricavo netto IVA - AI - OCR - hosting variabile - storage/egress - email/pagamenti - supporto variabile`
@@ -56,7 +67,7 @@ Obiettivo gestionale iniziale: margine di contribuzione almeno 75% sui piani sta
 
 Non definire ancora il prezzo Enterprise/ASL: richiede assessment, requisiti contrattuali, SLA, continuità operativa, audit, qualificazione cloud e procurement.
 
-## 6. Cosa misurare nel pilota
+## 7. Cosa misurare nel pilota
 
 Per ogni organizzazione, senza conservare contenuti dei documenti nei log economici:
 - numero richieste per task e settore;
@@ -70,7 +81,7 @@ Per ogni organizzazione, senza conservare contenuti dei documenti nei log econom
 
 Non inserire prompt, documenti, output o dati personali nei report economici. Aggregare per organizzazione e periodo.
 
-## 7. Condizioni di vendita
+## 8. Condizioni di vendita
 
 Prima di accettare clienti reali devono essere definiti:
 - identità legale del venditore, partita IVA, sede e contatti;
