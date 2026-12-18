@@ -94,7 +94,11 @@ Il gateway AI, il caricamento documenti, il CRM e i preventivi confrontano il se
 
 Le organizzazioni legacy vengono classificate solo se i record esistenti indicano un unico settore; gli spazi con dati misti restano senza settore e vengono bloccati. L'RPC di assegnazione può completare solo uno spazio vuoto o con dati coerenti, non può correggere automaticamente uno spazio misto.
 
-**Stato del rilascio:** migrazioni 0067–0069, test unitari, test PostgreSQL, CI e CodeQL sono verdi sul commit `eeb56577ebbb814a0a42db99ef591477bd62beac`. Le migrazioni 0061–0069 sono state applicate e verificate su entrambi i progetti Supabase attivi, che al controllo avevano zero organizzazioni/membership. I test transazionali remoti della RPC di creazione e del blocco CRM cross-settore sono superati; il warning RLS init-plan è stato rimosso. Il mapping runtime main/staging non è confermato; il deploy Cloudflare del commit corrente non è stato eseguito. Il progetto eiv conserva un warning advisor relativo a pg_net in public, da valutare senza spostare l'estensione finché non sono verificati i job che la usano.
+**Stato del rilascio:** migrazioni 0061–0069 applicate e verificate su entrambi i progetti Supabase collegati. I test remoti transazionali della RPC di creazione spazio e del blocco CRM cross-settore sono superati. I tre workflow sono verdi sul commit `3315aa565f172cb31e72c8c814fe4137d1c64179`: CI run `50366636635`, PostgreSQL run `50366636969`, CodeQL run `50366639485`. Il mapping runtime main/staging non è confermato; il deploy Cloudflare del commit corrente non è stato eseguito.
+
+**Storage verificato:** entrambi i progetti hanno i tre bucket richiesti con `public=false`; RLS è attivo su `storage.objects` e non esistono policy che autorizzino accesso diretto ad anon/authenticated. Le letture di prova con entrambi i ruoli hanno restituito zero oggetti visibili. Non sono ancora verificati restore, cifratura, accesso amministrativo e flusso completo con file sintetici.
+
+**Avviso Supabase:** il progetto `eivmktaoxyynjhhwmeri` mantiene il warning relativo a `pg_net` nello schema `public`. L'estensione risulta non rilocabile e non sono stati trovati job cron che la chiamino; non va rimossa/spostata senza verifica ulteriore delle funzioni e delle integrazioni.
 
 Restano da verificare separatamente tutte le route sanitarie non condivise, le route agenda/QR, storage, export, callback OAuth e processi in background. Per ora:
 - non riutilizzare uno spazio tra settori diversi;

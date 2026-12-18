@@ -59,11 +59,13 @@ Nessuna modifica di interfaccia, flag o commit può convertire automaticamente l
 
 ## Aggiornamento WorkPilot multi-settore — 18 dicembre 2026
 
-- Aggiunta migrazione `0067_workpilot_organization_sector.sql` con `sector_id` server-side, assegnazione immutabile e blocco dei record CRM/preventivi incoerenti.
-- Account e workspace usano RPC che restituiscono e richiedono il settore dello spazio.
-- AI, caricamento documenti, CRM e preventivi confrontano il settore richiesto con il settore registrato.
-- Nuovi test unitari e PostgreSQL aggiunti; esito da confermare sulla pipeline del commit di rilascio.
-- La migrazione non è ancora dichiarata applicata a produzione.
+- Migrazione `0067_workpilot_organization_sector.sql` con `sector_id` server-side, assegnazione immutabile e blocco dei record CRM/preventivi incoerenti.
+- Migrazioni `0068` e `0069` ottimizzano e rendono riproducibile la policy RLS delle membership.
+- RPC account/workspace restituiscono e richiedono il settore dello spazio.
+- AI, upload documenti, CRM, preventivi e funzioni sanitarie dedicate confrontano il settore server-side o verificano che lo spazio appartenga al settore sanitario.
+- Migrazioni 0061–0069 applicate su entrambi i progetti Supabase collegati; test remoti transazionali di creazione spazio e rifiuto CRM cross-settore superati.
+- Pipeline CI, test PostgreSQL e CodeQL verdi sul commit `3315aa565f172cb31e72c8c814fe4137d1c64179` (run 50366636635, 50366636969, 50366639485).
+- Il mapping tra i due progetti Supabase e i secret degli ambienti Cloudflare/GitHub non è visibile dalla sessione: non è dimostrato quale progetto sia produzione e quale staging.
 
 
 ## Stato Supabase verificato
@@ -78,3 +80,8 @@ I progetti Supabase `eivmktaoxyynjhhwmeri` e `cetoufgylarhsvjbmbxb` sono entramb
 - Test transazionale remoto di scrittura CRM con settore errato: rifiutato dal trigger su entrambi i progetti.
 - Nessun problema critico rilevato dagli advisor Supabase. Il warning RLS init-plan è stato rimosso; resta il warning `pg_net` in public sul solo progetto `eivmktaoxyynjhhwmeri`.
 - Entrambi i progetti avevano zero organizzazioni/membership al controllo; nessun dato esistente è stato modificato.
+
+
+## Verifica storage reale — 18 dicembre 2026
+
+Su entrambi i progetti Supabase collegati i tre bucket privati risultano presenti (`public=false`), RLS è attivo su `storage.objects` e non esistono policy che concedano accesso diretto ad anon/authenticated. Le prove con entrambi i ruoli hanno restituito zero oggetti visibili. Il backend privilegiato resta l'unico percorso applicativo previsto; protezione della service key, cifratura, backup e restore richiedono evidenze separate.
