@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { runMedoraAiTask } from "./ai-gateway";
+import { buildTaskSystemPrompt, runMedoraAiTask } from "./ai-gateway";
 import type { MedoraPrincipal } from "./authorization";
 
 const principal: MedoraPrincipal = {
@@ -12,7 +12,7 @@ const principal: MedoraPrincipal = {
 const request = {
   task: "professional_assistant_chat",
   organizationId: "org-123",
-  content: "SETTORE: legale\nRichiesta: prepara una bozza di comunicazione.",
+  content: "Richiesta: prepara una bozza di comunicazione.",\n  sectorId: "legal",
 };
 
 const mistralEnv = {
@@ -36,6 +36,23 @@ function successfulProviderResponse() {
     { status: 200, headers: { "content-type": "application/json" } },
   );
 }
+
+describe("server-bound professional sector policy", () => {
+  it("uses the verified HR sector policy rather than a sector supplied in the message", () => {
+    const prompt = buildTaskSystemPrompt("professional_assistant_chat", undefined, "hr");
+    expect(prompt).toContain("Settore autenticato: hr");
+    expect(prompt).toContain("non classificare, ordinare, scartare o raccomandare candidati");
+    expect(prompt).not.toContain("Settore autenticato: legal");
+  });
+
+  it("rejects professional assistant tasks without a server-verified sector", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const { sectorId: _sectorId, ...withoutSector } = request;
+    const result = await runMedoraAiTask(principal, withoutSector, mistralEnv, fetcher);
+    expect(result).toEqual({ ok: false, reason: "invalid_request" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+});
 
 describe("Mistral EU provider", () => {
   it("blocks AI processing until the legal release gate is explicitly approved", async () => {
