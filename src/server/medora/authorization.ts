@@ -2,22 +2,11 @@ export const medoraRoles = ["owner", "admin", "professional", "assistant", "read
 export type MedoraRole = (typeof medoraRoles)[number];
 
 export type MedoraPermission =
-  | "appointments:read"
-  | "appointments:write"
-  | "documents:read"
-  | "documents:upload"
-  | "documents:delete"
-  | "qr:create"
-  | "team:read"
-  | "team:manage"
-  | "settings:manage"
-  | "organization:manage"
-  | "departments:read"
-  | "departments:manage"
-  | "audit:read"
-  | "audit:export"
-  | "security:manage"
-  | "identity:manage";
+  | "appointments:read" | "appointments:write"
+  | "documents:read" | "documents:upload" | "documents:delete"
+  | "qr:create" | "team:read" | "team:manage" | "settings:manage"
+  | "organization:manage" | "departments:read" | "departments:manage"
+  | "audit:read" | "audit:export" | "security:manage" | "identity:manage";
 
 export type MedoraPrincipal = {
   /** Immutable subject from a verified identity-provider token. */
@@ -32,8 +21,7 @@ const rolePermissions: Record<MedoraRole, ReadonlySet<MedoraPermission>> = {
   owner: new Set([
     "appointments:read", "appointments:write",
     "documents:read", "documents:upload", "documents:delete",
-    "qr:create", "team:read", "departments:read", "team:manage", "settings:manage",
-    "departments:read", "departments:manage", "audit:read",
+    "qr:create", "team:read", "team:manage", "settings:manage",
     "organization:manage", "departments:read", "departments:manage",
     "audit:read", "audit:export", "security:manage", "identity:manage",
   ]),
@@ -41,15 +29,16 @@ const rolePermissions: Record<MedoraRole, ReadonlySet<MedoraPermission>> = {
     "appointments:read", "appointments:write",
     "documents:read", "documents:upload", "documents:delete",
     "qr:create", "team:read", "team:manage", "settings:manage",
+    "departments:read", "departments:manage", "audit:read",
   ]),
   professional: new Set([
     "appointments:read", "appointments:write",
     "documents:read", "documents:upload", "documents:delete",
-    "qr:create", "team:read",
+    "qr:create", "team:read", "departments:read",
   ]),
   assistant: new Set([
     "appointments:read", "appointments:write",
-    "documents:read", "documents:upload", "team:read",
+    "documents:read", "documents:upload", "team:read", "departments:read",
   ]),
   read_only: new Set([
     "appointments:read", "documents:read", "team:read", "departments:read",
