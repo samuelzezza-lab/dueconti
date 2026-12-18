@@ -8,6 +8,7 @@ import { createQrToken, hashQrToken } from "@/server/medora/qr-token";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { isPatientQrReleaseEnabled } from "@/server/medora/patient-qr-release";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -51,14 +52,21 @@ export async function GET(request: NextRequest) {
     if (!context.ok) return fail("Non hai i permessi per gestire le condivisioni di questo studio.", 403);
 
     const { data: documents, error: documentsError } = await admin.from("documents")
-      .select("id,created_at,scan_status")
+      .select("id,department_id,created_at,scan_status")
       .eq("organization_id", context.principal.organizationId)
       .eq("scan_status", "clean")
       .order("created_at", { ascending: false })
       .limit(100);
     if (documentsError || !documents) return fail("Impossibile caricare i documenti verificati.", 503);
 
-    const documentIds = documents.map((document) => document.id);
+    const accessibleDocuments = [];
+    for (const document of documents) {
+      const access = await requireMedoraResourceDepartmentAccess(
+        admin, context.principal.organizationId, document.department_id ?? null, userData.user.id,
+      );
+      if (access.allowed) accessibleDocuments.push(document);
+    }
+    const documentIds = accessibleDocuments.map((document) => document.id);
     let versions: Array<{ id: string; document_id: string; language: string; version_number: number; approved_at: string }> = [];
     if (documentIds.length) {
       const { data, error } = await admin.rpc("list_latest_patient_message_versions", {
@@ -70,7 +78,7 @@ export async function GET(request: NextRequest) {
     }
 
     let shareQuery = admin.from("qr_shares")
-      .select("id,document_id,expires_at,consumed_at,revoked_at,patient_session_revoked_at,created_at")
+      .select("id,document_id,department_id,expires_at,consumed_at,revoked_at,patient_session_revoked_at,created_at")
       .eq("organization_id", context.principal.organizationId);
     if (context.principal.role === "professional") {
       shareQuery = shareQuery.eq("created_by", userData.user.id);
@@ -79,9 +87,16 @@ export async function GET(request: NextRequest) {
       .order("created_at", { ascending: false })
       .limit(10);
     if (sharesError || !shares) return fail("Impossibile verificare le condivisioni recenti.", 503);
+    const accessibleShares = [];
+    for (const share of shares) {
+      const access = await requireMedoraResourceDepartmentAccess(
+        admin, context.principal.organizationId, share.department_id ?? null, userData.user.id,
+      );
+      if (access.allowed) accessibleShares.push(share);
+    }
 
     return NextResponse.json({
-      documents: documents.map((document) => ({
+      documents: accessibleDocuments.map((document) => ({
         id: document.id,
         versions: versions.filter((version) => version.document_id === document.id).map((version) => ({
           id: version.id,
@@ -90,7 +105,7 @@ export async function GET(request: NextRequest) {
           approvedAt: version.approved_at,
         })),
       })).filter((document) => document.versions.length > 0),
-      shares,
+      shares: accessibleShares,
     }, { headers: noStore });
   } catch {
     return fail("Servizio temporaneamente non disponibile.", 503);
@@ -148,9 +163,13 @@ export async function POST(request: NextRequest) {
     }
 
     const { data: document, error: documentError } = await admin.from("documents")
-      .select("id,scan_status").eq("organization_id", context.principal.organizationId).eq("id", input.documentId).maybeSingle();
+      .select("id,department_id,scan_status").eq("organization_id", context.principal.organizationId).eq("id", input.documentId).maybeSingle();
     if (documentError) return fail("Impossibile verificare il documento.", 503);
     if (!document || document.scan_status !== "clean") return fail("Il documento deve superare tutti i controlli di sicurezza prima della condivisione.", 409);
+    const documentAccess = await requireMedoraResourceDepartmentAccess(
+      admin, context.principal.organizationId, document.department_id ?? null, userData.user.id,
+    );
+    if (!documentAccess.allowed) return fail("Documento non accessibile: reparto non autorizzato o controllo non disponibile.", 403);
 
     const { data: version, error: versionError } = await admin.from("patient_message_versions")
       .select("id,language,version_number")
@@ -166,7 +185,7 @@ export async function POST(request: NextRequest) {
     const qrToken = createQrToken();
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
     const { data: share, error: insertError } = await admin.from("qr_shares").insert({
-      id: randomUUID(), organization_id: context.principal.organizationId, document_id: input.documentId,
+      id: randomUUID(), organization_id: context.principal.organizationId, department_id: document.department_id ?? null, document_id: input.documentId,
       patient_message_version_id: version.id,
       created_by: userData.user.id, token_sha256: hashQrToken(qrToken), expires_at: expiresAt, max_views: 1, view_count: 0,
     }).select("id,expires_at").single();
