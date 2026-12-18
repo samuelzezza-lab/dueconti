@@ -87,4 +87,9 @@ describe("organization-scoped APIs require an assigned server-side sector", () =
     expect(source).toContain("getWorkPilotOrganizationSector");
     expect(source).toMatch(/if\s*\(\s*!organizationSector\.ok(?:\s*\|\|[^)]*)?\s*\)/);
   });
+
+  it("blocks non-healthcare organizations from reading extracted clinical documents", () => {
+    const source = readFileSync(join(apiRoot, "documents/[documentId]/text/route.ts"), "utf8");
+    expect(source).toContain('organizationSector.sectorId !== "health"');
+  });
 });
