@@ -28,6 +28,44 @@ INSERT INTO medora.documents (
    'hospital-user-b', 'enterprise/rad/document-b.pdf',
    'application/pdf', 100, repeat('b',64), 'clean');
 
+SET LOCAL ROLE service_role;
+DO $department_admin_rpc$
+DECLARE
+  v_department_id uuid;
+BEGIN
+  BEGIN
+    PERFORM medora.create_organization_unit(
+      'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+      'Unauthorized Unit', 'NOPE', 'hospital-user-a'
+    );
+    RAISE EXCEPTION 'Professional unexpectedly created a department';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  v_department_id := medora.create_organization_unit(
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+    'Emergency', 'ER', 'hospital-admin'
+  );
+  IF v_department_id IS NULL THEN
+    RAISE EXCEPTION 'Department creation RPC returned no identifier';
+  END IF;
+  IF NOT medora.assign_organization_unit_member(
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+    v_department_id, 'hospital-user-a', 'hospital-admin'
+  ) THEN
+    RAISE EXCEPTION 'Department assignment RPC did not create an assignment';
+  END IF;
+  IF NOT medora.revoke_organization_unit_member(
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+    v_department_id, 'hospital-user-a', 'hospital-admin'
+  ) THEN
+    RAISE EXCEPTION 'Department revocation RPC did not revoke the assignment';
+  END IF;
+END
+$department_admin_rpc$;
+RESET ROLE;
+
 DO $audit_integrity$
 DECLARE
   audit_count integer;
@@ -35,8 +73,8 @@ BEGIN
   SELECT count(*) INTO audit_count FROM medora.audit_events
   WHERE organization_id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
     AND action IN ('department_created', 'department_membership_assigned');
-  IF audit_count <> 4 THEN
-    RAISE EXCEPTION 'Expected four enterprise administration audit records, got %', audit_count;
+  IF audit_count <> 7 THEN
+    RAISE EXCEPTION 'Expected seven enterprise administration audit records, got %', audit_count;
   END IF;
   BEGIN
     UPDATE medora.audit_events SET metadata = '{}'::jsonb
