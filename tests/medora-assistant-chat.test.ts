@@ -114,4 +114,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("Se manca il testo da elaborare, chiedilo con una frase.");
   });
 
+  it("does not invent missing information", () => {
+    expect(prompt).toContain("Non inventare dati mancanti");
+  });
+
 });
