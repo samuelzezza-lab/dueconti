@@ -58,9 +58,12 @@ BEGIN
       '[{"description":"Synthetic line","quantity":1,"unitPrice":0,"total":0}]'::jsonb,
       0,0,0,0,'sector-test','sector-test'
     ) RETURNING id INTO v_quote;
-    INSERT INTO medora.professional_quote_versions(
-      organization_id,quote_id,sector,version_number,snapshot,created_by
-    ) VALUES(v_org,v_quote,v_sector,1,'{"synthetic":true}'::jsonb,'sector-test');
+    IF NOT EXISTS (
+      SELECT 1 FROM medora.professional_quote_versions
+      WHERE organization_id=v_org AND quote_id=v_quote AND sector=v_sector
+    ) THEN
+      RAISE EXCEPTION 'Quote version did not inherit sector %',v_sector;
+    END IF;
   END LOOP;
 END;
 $additional_sectors$;
