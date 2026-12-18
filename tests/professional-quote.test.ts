@@ -85,4 +85,9 @@ describe("professional quote calculator", () => {
     expect(result.subtotal).toBe(2);
     expect(result.total).toBe(2);
   });
+  it("keeps fractional quantities at their supplied precision", () => {
+    const result = calculateProfessionalQuote([{ description: "Cavo", quantity: 0.125, unitPrice: 8 }], 0);
+    expect(result.lines[0].quantity).toBe(0.125);
+    expect(result.lines[0].total).toBe(1);
+  });
 });
