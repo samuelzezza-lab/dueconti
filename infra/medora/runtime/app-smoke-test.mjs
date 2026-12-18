@@ -95,8 +95,8 @@ try {
     assert(body && typeof body.error === "string", "Practice API must reject unauthenticated requests");
   });
 
-  await checkJson("/api/medora/qr-shares", 401, (body) => {
-    assert(body && typeof body.error === "string", "QR creation API must reject unauthenticated requests");
+  await checkJson("/api/medora/qr-shares", 503, (body) => {
+    assert(body && typeof body.error === "string" && body.error.includes("temporaneamente disabilitata"), "QR creation API must remain blocked until independent recipient verification and privacy/security approval");
   }, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
 
   await checkJson("/api/medora/practice-cases", 401, (body) => {
