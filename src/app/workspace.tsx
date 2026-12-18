@@ -1,0 +1,139 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { medoraSupabase } from "@/lib/medora-client";
+import MedoraAccount from "./medora-account";
+
+type Tool = { title: string; description: string; prompt: string; icon: string };
+type Sector = { id: string; title: string; icon: string; description: string; roles: string[]; tools: Tool[]; color: string };
+
+const sectors: Sector[] = [
+  { id:"health", title:"Sanitario", icon:"✚", description:"Medici, infermieri e professionisti della salute", color:"#1682c4", roles:["Medico","Fisioterapista","Infermiere","Odontoiatra","Psicologo","Direttore sanitario"], tools:[
+    {title:"Documenti professionali",description:"Relazioni, riepiloghi e comunicazioni",icon:"▤",prompt:"Aiutami a preparare una bozza di documento sanitario. Chiedimi i dati mancanti e segnala ciò che deve essere verificato dal professionista."},
+    {title:"Controllo pratiche",description:"Checklist e verifica documentale",icon:"✓",prompt:"Analizza questa pratica sanitaria e crea una checklist delle informazioni presenti, mancanti e da verificare. Non certificare conformità o appropriatezza."},
+    {title:"Traduzione paziente",description:"Comunicazioni chiare in altre lingue",icon:"文",prompt:"Prepara una traduzione comprensibile per un paziente. Non modificare dosaggi, date o indicazioni; segnala le ambiguità."},
+    {title:"Agenda",description:"Organizzazione di appuntamenti e promemoria",icon:"▦",prompt:"Aiutami a organizzare appuntamenti e promemoria amministrativi dello studio."},
+    {title:"Istruzioni e QR",description:"Materiali da rivedere prima della condivisione",icon:"⌗",prompt:"Prepara una bozza di istruzioni semplici per il paziente da far controllare al professionista."},
+    {title:"Sintesi documenti",description:"Estrai punti chiave e attività successive",icon:"≡",prompt:"Riassumi il documento che ti fornirò, separando fatti, punti poco chiari e attività da verificare."}
+  ]},
+  { id:"finance", title:"Finanziario e contabile", icon:"€", description:"Commercialisti, consulenti e amministrazione", color:"#16866b", roles:["Commercialista","Consulente finanziario","Consulente del lavoro","Addetto amministrativo","Controller"], tools:[
+    {title:"Analisi fatture",description:"Estrai dati e segnala campi mancanti",icon:"▤",prompt:"Analizza la fattura che ti fornirò: estrai emittente, destinatario, date, imponibile, IVA, totale e anomalie visibili. Non attestare validità fiscale."},
+    {title:"Riconciliazione",description:"Confronta movimenti e documenti",icon:"⇄",prompt:"Aiutami a confrontare un elenco di movimenti con fatture o ricevute. Evidenzia corrispondenze, differenze e righe non abbinate."},
+    {title:"Scadenziario",description:"Organizza attività e scadenze inserite",icon:"▦",prompt:"Organizza le scadenze che ti fornirò in ordine cronologico, distinguendo scadenze certe e date da verificare su fonti ufficiali."},
+    {title:"Report",description:"Prepara riepiloghi e analisi gestionali",icon:"▥",prompt:"Prepara un report gestionale dai dati che ti fornirò, indicando ipotesi, formule e limiti dei dati."},
+    {title:"Documenti clienti",description:"Bozze di email, lettere e richieste",icon:"✉",prompt:"Prepara una bozza professionale per un cliente usando solo le informazioni che ti fornirò."},
+    {title:"Controllo documentale",description:"Checklist di completezza",icon:"✓",prompt:"Controlla la completezza formale dei documenti forniti e crea una lista di elementi presenti, mancanti e da verificare."}
+  ]},
+  { id:"electric", title:"Elettricisti", icon:"ϟ", description:"Installatori, manutentori e tecnici", color:"#c58a16", roles:["Elettricista installatore","Manutentore elettrico","Tecnico industriale","Responsabile impianti"], tools:[
+    {title:"Preventivi",description:"Prepara una bozza con voci e quantità",icon:"€",prompt:"Aiutami a preparare una bozza di preventivo elettrico. Chiedimi lavorazioni, quantità, materiali, manodopera e condizioni; separa i dati inseriti dalle stime."},
+    {title:"Lista materiali",description:"Organizza componenti e quantità",icon:"▤",prompt:"Crea una lista materiali ordinata per l'intervento descritto. Non inventare codici o prezzi: segnala le specifiche da confermare."},
+    {title:"Rapporto intervento",description:"Compila un verbale di lavoro",icon:"✓",prompt:"Prepara una bozza di rapporto d'intervento con problema segnalato, verifiche effettuate, attività, materiali e prossimi passi."},
+    {title:"Manutenzioni",description:"Pianifica controlli e promemoria",icon:"▦",prompt:"Organizza un piano di manutenzione sulla base degli impianti e delle periodicità che ti fornirò. Evidenzia le scadenze da confermare."},
+    {title:"Analisi foto",description:"Descrivi ciò che è visibile",icon:"▧",prompt:"Descrivi gli elementi visibili nella foto che caricherò e indicami quali informazioni tecniche mancano. Non dichiarare sicuro un impianto né sostituire verifiche sul posto."},
+    {title:"Scheda cliente",description:"Raccogli dati del lavoro",icon:"♙",prompt:"Crea una scheda ordinata del cliente e dell'intervento usando i dati che ti fornirò."}
+  ]},
+  { id:"plumbing", title:"Idraulici e termoidraulici", icon:"⌁", description:"Installatori, riparatori e manutentori", color:"#2385a0", roles:["Idraulico","Termoidraulico","Installatore climatizzazione","Manutentore"], tools:[
+    {title:"Preventivi",description:"Voci di lavoro, materiali e manodopera",icon:"€",prompt:"Prepara una bozza di preventivo idraulico. Raccogli lavorazioni, quantità, materiali, manodopera e condizioni; evidenzia ogni stima da confermare."},
+    {title:"Lista materiali",description:"Componenti e quantità necessarie",icon:"▤",prompt:"Crea una distinta materiali per l'intervento descritto, separando quantità certe, ipotesi e specifiche da verificare."},
+    {title:"Rapporto intervento",description:"Verbali e riepiloghi per il cliente",icon:"✓",prompt:"Prepara un rapporto d'intervento con segnalazione, controlli, lavoro eseguito, materiali e raccomandazioni."},
+    {title:"Manutenzioni",description:"Promemoria e attività programmate",icon:"▦",prompt:"Crea un piano di manutenzione sulla base dei dati forniti e segnala le periodicità che richiedono conferma."},
+    {title:"Analisi foto",description:"Prima lettura visiva del problema",icon:"▧",prompt:"Descrivi gli elementi visibili nella foto, proponi possibili verifiche da svolgere sul posto e non presentare una diagnosi certa."},
+    {title:"Scheda impianto",description:"Storico e dati tecnici",icon:"≡",prompt:"Organizza le informazioni dell'impianto in una scheda tecnica, evidenziando i dati mancanti."}
+  ]},
+  { id:"legal", title:"Legale e consulenza", icon:"§", description:"Avvocati, consulenti e studi professionali", color:"#7659a8", roles:["Avvocato","Consulente del lavoro","Mediatore","Paralegal"], tools:[
+    {title:"Analisi documenti",description:"Sintesi e punti da approfondire",icon:"▤",prompt:"Riassumi il documento, distingui fatti e dichiarazioni, individua clausole o passaggi da approfondire. Non formulare pareri legali definitivi."},
+    {title:"Bozze e comunicazioni",description:"Prepara testi da revisionare",icon:"✉",prompt:"Prepara una bozza professionale sulla base delle istruzioni e dei fatti forniti, segnalando le informazioni mancanti."},
+    {title:"Scadenziario",description:"Organizza date e adempimenti",icon:"▦",prompt:"Organizza le date indicate e segnala termini o adempimenti da verificare sulle fonti normative e processuali aggiornate."},
+    {title:"Confronto versioni",description:"Evidenzia differenze tra testi",icon:"⇄",prompt:"Confronta le due versioni di testo e restituisci le modifiche sostanziali, le omissioni e i punti da verificare."},
+    {title:"Checklist pratica",description:"Controllo di completezza",icon:"✓",prompt:"Crea una checklist documentale basata esclusivamente sui requisiti che ti fornirò. Distingui requisiti certi da quelli da verificare."},
+    {title:"Sintesi per cliente",description:"Spiega documenti in modo chiaro",icon:"≡",prompt:"Spiega il contenuto del documento in linguaggio semplice senza aggiungere interpretazioni non supportate."}
+  ]},
+  { id:"construction", title:"Edilizia e progettazione", icon:"⌂", description:"Imprese, tecnici, geometri e architetti", color:"#b56b38", roles:["Impresa edile","Geometra","Architetto","Ingegnere","Capocantiere"], tools:[
+    {title:"Preventivi lavori",description:"Computo preliminare e voci",icon:"€",prompt:"Prepara una bozza di preventivo lavori dalle informazioni fornite. Separa quantità rilevate, ipotesi e prezzi da inserire o verificare."},
+    {title:"Computo materiali",description:"Elenco materiali e lavorazioni",icon:"▤",prompt:"Organizza le lavorazioni e i materiali indicati in un elenco strutturato, senza inventare misure o prezzi."},
+    {title:"Rapporto cantiere",description:"Avanzamento e attività svolte",icon:"✓",prompt:"Prepara un rapporto di cantiere con data, attività, risorse, criticità, decisioni e attività successive."},
+    {title:"Documenti",description:"Bozze, verbali e comunicazioni",icon:"✉",prompt:"Prepara una bozza di comunicazione o verbale tecnico sulla base dei fatti che ti fornirò."},
+    {title:"Pianificazione",description:"Sequenza attività e dipendenze",icon:"▦",prompt:"Organizza le attività del lavoro in una sequenza con dipendenze, responsabili e date da confermare."},
+    {title:"Analisi foto",description:"Osservazioni visive preliminari",icon:"▧",prompt:"Descrivi gli elementi visibili nella foto e separa osservazioni da ipotesi. Non certificare conformità o sicurezza."}
+  ]},
+  { id:"automotive", title:"Automotive e officine", icon:"⚙", description:"Meccanici, carrozzerie e centri assistenza", color:"#526f9b", roles:["Meccanico","Carrozziere","Gommista","Accettatore officina"], tools:[
+    {title:"Preventivi",description:"Prepara una stima delle lavorazioni",icon:"€",prompt:"Prepara una bozza di preventivo officina con ricambi, manodopera e lavorazioni, distinguendo stime e prezzi confermati."},
+    {title:"Scheda veicolo",description:"Organizza dati e storico",icon:"▤",prompt:"Crea una scheda veicolo e uno storico interventi dai dati forniti, indicando ciò che manca."},
+    {title:"Rapporto intervento",description:"Riepiloga controlli e lavori",icon:"✓",prompt:"Prepara un rapporto di lavoro con sintomo riferito, verifiche effettuate, interventi, ricambi e raccomandazioni."},
+    {title:"Accettazione",description:"Raccogli la richiesta cliente",icon:"♙",prompt:"Prepara una scheda di accettazione del veicolo con richiesta cliente, stato iniziale e autorizzazioni da raccogliere."},
+    {title:"Manutenzioni",description:"Promemoria per controlli futuri",icon:"▦",prompt:"Organizza un promemoria manutentivo sulla base dei dati e delle indicazioni del costruttore forniti."},
+    {title:"Comunicazioni",description:"Messaggi e aggiornamenti cliente",icon:"✉",prompt:"Prepara un messaggio chiaro al cliente sullo stato del lavoro, senza aggiungere informazioni non confermate."}
+  ]},
+  { id:"other", title:"Altri professionisti", icon:"✳", description:"Freelance, agenzie, negozi e altre attività", color:"#64748b", roles:["Libero professionista","Agenzia","Commerciante","Responsabile operativo","Altro"], tools:[
+    {title:"Documenti",description:"Crea bozze e riepiloghi",icon:"▤",prompt:"Prepara una bozza di documento professionale sulla base delle informazioni che ti fornirò."},
+    {title:"Preventivi",description:"Organizza servizi e costi",icon:"€",prompt:"Prepara una bozza di preventivo, separando voci, quantità, prezzi forniti e dati mancanti."},
+    {title:"Clienti",description:"Schede e comunicazioni",icon:"♙",prompt:"Organizza le informazioni del cliente e prepara una comunicazione professionale."},
+    {title:"Attività",description:"Piani e checklist",icon:"✓",prompt:"Trasforma la richiesta in un piano operativo con attività, responsabili e priorità."},
+    {title:"Agenda",description:"Scadenze e promemoria",icon:"▦",prompt:"Organizza le scadenze e gli appuntamenti indicati in ordine cronologico."},
+    {title:"Analisi file",description:"Estrai informazioni dai testi",icon:"≡",prompt:"Analizza il testo che ti fornirò, estrai i punti chiave e segnala dati mancanti o incoerenti."}
+  ]}
+];
+
+type Message = { role:"user"|"assistant"|"notice"; text:string };
+export default function WorkWorkspace({ legacy }: { legacy: React.ReactNode }) {
+  const [sectorId,setSectorId]=useState("");
+  const [role,setRole]=useState("");
+  const [accountOpen,setAccountOpen]=useState(false);
+  const [organizationId,setOrganizationId]=useState<string|null>(null);
+  const [token,setToken]=useState("");
+  const [input,setInput]=useState("");
+  const [messages,setMessages]=useState<Message[]>([]);
+  const [busy,setBusy]=useState(false);
+  const sector=sectors.find(s=>s.id===sectorId)??null;
+  const starters=useMemo(()=>sector?.tools.slice(0,4)??[],[sector]);
+  useEffect(()=>{
+    try { const saved=localStorage.getItem("work-assistant-profile"); if(saved){const p=JSON.parse(saved) as {sectorId?:string;role?:string}; if(sectors.some(s=>s.id===p.sectorId)){setSectorId(p.sectorId!);setRole(p.role??"");}} } catch {}
+    let active=true;
+    medoraSupabase.auth.getSession().then(async ({data})=>{
+      if(!active)return;
+      const access=data.session?.access_token??"";
+      setToken(access);
+      if(access){
+        const {data:studios}=await medoraSupabase.schema("medora").rpc("list_my_studios");
+        if(active && Array.isArray(studios) && studios[0]?.organization_id) setOrganizationId(studios[0].organization_id);
+      }
+    }).catch(()=>{});
+    const {data:listener}=medoraSupabase.auth.onAuthStateChange(async (_event,session)=>{
+      if(!active)return;
+      setToken(session?.access_token??"");
+      if(session?.access_token){
+        const {data:studios}=await medoraSupabase.schema("medora").rpc("list_my_studios");
+        if(active && Array.isArray(studios) && studios[0]?.organization_id) setOrganizationId(studios[0].organization_id);
+      }else setOrganizationId(null);
+    });
+    return ()=>{active=false;listener.subscription.unsubscribe();};
+  },[]);
+  function selectSector(id:string){setSectorId(id);setRole("");setMessages([]);try{localStorage.setItem("work-assistant-profile",JSON.stringify({sectorId:id,role:""}));}catch{}}
+  function selectRole(value:string){setRole(value);try{localStorage.setItem("work-assistant-profile",JSON.stringify({sectorId,role:value}));}catch{}}
+  function chooseTool(tool:Tool){setInput(tool.prompt+"\n\n");}
+  async function send(){
+    const content=input.trim();if(!content||busy)return;
+    if(!token||!organizationId){setMessages(m=>[...m,{role:"notice",text:"Per usare l'assistente AI accedi e seleziona uno studio nell'area account."}]);setAccountOpen(true);return;}
+    setInput("");setMessages(m=>[...m,{role:"user",text:content}]);setBusy(true);
+    const history=[...messages.filter(m=>m.role!=="notice").slice(-8),{role:"user" as const,text:content}];
+    const contextual="SETTORE PROFESSIONALE: "+sector?.title+"\nPROFESSIONE: "+role+"\n\nSei un assistente operativo per questo professionista. Aiuta a organizzare informazioni, preparare bozze e checklist. Non inventare dati, prezzi, requisiti normativi o certificazioni. Distingui sempre fatti forniti, ipotesi e verifiche necessarie. Non sostituire professionisti abilitati né dichiarare conformità, sicurezza o risultati garantiti. Richiedi i dati mancanti. Tutti gli output sono bozze da revisionare.\n\nCONVERSAZIONE:\n"+history.map(m=>(m.role==="user"?"Professionista: ":"Assistente: ")+m.text.slice(0,4000)).join("\n\n");
+    try{
+      const response=await fetch("/api/medora/ai",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+token},body:JSON.stringify({task:"assistant_chat",organizationId,content:contextual}),cache:"no-store"});
+      const result=await response.json().catch(()=>null) as {text?:string;error?:string}|null;
+      if(response.ok&&result?.text)setMessages(m=>[...m,{role:"assistant",text:result.text!}]);
+      else setMessages(m=>[...m,{role:"notice",text:response.status===503?"Il servizio AI non è ancora configurato. La selezione del settore e gli strumenti restano disponibili.":result?.error??"Non è stato possibile ottenere una risposta. Riprova."}]);
+    }catch{setMessages(m=>[...m,{role:"notice",text:"Connessione non disponibile. Riprova."}]);}
+    finally{setBusy(false);}
+  }
+  function changeSector(){setSectorId("");setRole("");setMessages([]);try{localStorage.removeItem("work-assistant-profile");}catch{}}
+  if(!sectorId||!sector)return <main className="work-shell"><header className="work-header"><div className="work-brand"><span>✳</span><div><b>ASSISTENTE LAVORO</b><small>Un unico spazio per il tuo lavoro</small></div></div><button className="work-account" onClick={()=>setAccountOpen(v=>!v)}>Area account</button></header><section className="work-choose"><span className="work-eyebrow">IL TUO SPAZIO PROFESSIONALE</span><h1>Il lavoro, con un assistente AI al tuo fianco.</h1><p>Scegli il settore. Troverai strumenti, modelli e un assistente configurato per la tua attività.</p><div className="work-sector-grid">{sectors.map(s=><button key={s.id} className="work-sector-card" onClick={()=>selectSector(s.id)} style={{"--sector":s.color} as React.CSSProperties}><span>{s.icon}</span><b>{s.title}</b><small>{s.description}</small><em>Seleziona settore →</em></button>)}</div><small className="work-choose-note">Potrai cambiare settore o professione in qualsiasi momento. I dati dei diversi ambiti non devono essere mescolati.</small></section>{accountOpen&&<div className="work-account-panel"><button onClick={()=>setAccountOpen(false)}>Chiudi ×</button><MedoraAccount onStudioSelected={setOrganizationId} onPasswordRecoveryComplete={()=>{}}/></div>}</main>;
+  if(sectorId==="health")return <div className="work-health"><div className="work-switch"><button onClick={changeSector}>← Cambia settore</button><span>Profilo: {role||"Sanitario"}</span><button onClick={()=>setRole("")}>Cambia professione</button></div>{role===""&&<div className="work-role-overlay"><div><h2>Qual è la tua professione?</h2>{sector.roles.map(r=><button key={r} onClick={()=>selectRole(r)}>{r} →</button>)}</div></div>}{legacy}</div>;
+  if(!role)return <main className="work-shell"><header className="work-header"><button className="work-back" onClick={changeSector}>← Settori</button><div className="work-brand"><span>{sector.icon}</span><div><b>{sector.title.toUpperCase()}</b><small>Configura il tuo spazio</small></div></div><button className="work-account" onClick={()=>setAccountOpen(v=>!v)}>Area account</button></header><section className="work-choose work-roles"><span className="work-eyebrow">PERSONALIZZA IL TUO ASSISTENTE</span><h1>Che professione svolgi?</h1><p>Seleziona il profilo più vicino alla tua attività. Gli strumenti si adatteranno al tuo lavoro.</p><div className="work-role-grid">{sector.roles.map(r=><button key={r} onClick={()=>selectRole(r)}>{r}<span>→</span></button>)}</div></section>{accountOpen&&<div className="work-account-panel"><button onClick={()=>setAccountOpen(false)}>Chiudi ×</button><MedoraAccount onStudioSelected={setOrganizationId} onPasswordRecoveryComplete={()=>{}}/></div>}</main>;
+  return <main className="work-shell work-dashboard" style={{"--sector":sector.color} as React.CSSProperties}>
+    <header className="work-header"><div className="work-brand"><span>{sector.icon}</span><div><b>ASSISTENTE LAVORO</b><small>{sector.title} · {role}</small></div></div><div className="work-header-actions"><button onClick={changeSector}>Cambia settore</button><button className="work-account" onClick={()=>setAccountOpen(v=>!v)}>{token?"Il mio account":"Accedi"}</button></div></header>
+    <section className="work-dashboard-head"><div><span className="work-eyebrow">{sector.title.toUpperCase()} · {role.toUpperCase()}</span><h1>Buongiorno. A cosa lavoriamo?</h1><p>Il tuo spazio operativo: scegli uno strumento oppure descrivi liberamente cosa ti serve.</p></div><div className="work-profile-pill"><span>{sector.icon}</span><div><b>{role}</b><small>Profilo professionale attivo</small></div></div></section>
+    <section className="work-tools-section"><div className="work-section-title"><div><h2>I tuoi strumenti</h2><p>Seleziona un'attività per preparare la richiesta nella chat.</p></div><span>{sector.tools.length} strumenti</span></div><div className="work-tools-grid">{sector.tools.map(t=><button key={t.title} className="work-tool-card" onClick={()=>chooseTool(t)}><span>{t.icon}</span><div><b>{t.title}</b><small>{t.description}</small></div><em>Apri →</em></button>)}</div></section>
+    <section className="work-chat-section"><div className="work-chat-head"><div><span className="work-chat-avatar">✳</span><div><b>Assistente {role}</b><small>Contestualizzato sul tuo settore</small></div></div><button onClick={()=>setMessages([])}>Nuova chat</button></div><div className="work-chat-body" aria-live="polite">{messages.length===0&&<div className="work-chat-welcome"><b>Pronto a darti una mano.</b><p>Puoi chiedere di preparare documenti, organizzare attività, analizzare informazioni e creare checklist.</p>{starters.map(t=><button key={t.title} onClick={()=>chooseTool(t)}>{t.title} ↗</button>)}</div>}{messages.map((m,i)=><div key={i} className={"work-message "+m.role}><b>{m.role==="user"?"Tu":m.role==="assistant"?"Assistente":"Avviso"}</b><p>{m.text}</p></div>)}{busy&&<div className="work-message assistant"><b>Assistente</b><p>Sto preparando una risposta…</p></div>}</div><form className="work-composer" onSubmit={e=>{e.preventDefault();void send();}}><textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void send();}}} placeholder="Descrivi il lavoro, incolla un testo o scegli uno strumento..." maxLength={4000}/><button disabled={busy||!input.trim()}>Invia ↑</button></form><p className="work-disclaimer">Le risposte sono bozze di supporto. Verifica sempre dati, norme, calcoli e decisioni professionali prima di utilizzarle.</p></section>
+    {accountOpen&&<div className="work-account-panel"><button onClick={()=>setAccountOpen(false)}>Chiudi ×</button><MedoraAccount onStudioSelected={setOrganizationId} onPasswordRecoveryComplete={()=>{}}/></div>}
+  </main>;
+}
