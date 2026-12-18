@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
+import { decodeStrictUtf8 } from "@/server/medora/strict-utf8";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -101,8 +102,12 @@ export async function GET(
       return jsonError("Il testo estratto supera il limite consentito.", 413);
     }
 
-    const extractedText = await file.text();
-    if (!extractedText.trim() || extractedText.length > MAX_EXTRACTED_TEXT_BYTES) {
+    const extractedBytes = await file.arrayBuffer();
+    if (extractedBytes.byteLength < 1 || extractedBytes.byteLength > MAX_EXTRACTED_TEXT_BYTES) {
+      return jsonError("Il testo estratto supera il limite consentito.", 413);
+    }
+    const extractedText = decodeStrictUtf8(extractedBytes);
+    if (extractedText === null || !extractedText.trim()) {
       return jsonError("Il testo estratto non è valido.", 422);
     }
 
