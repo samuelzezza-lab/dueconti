@@ -17,6 +17,7 @@ services:
       - ${MEDORA_AI_API_KEY:?Set MEDORA_AI_API_KEY in the deployment environment}
       - --generation-config
       - vllm
+      - --disable-log-requests
     environment:
       HF_HOME: /models/cache
       HF_HUB_DISABLE_TELEMETRY: "1"
