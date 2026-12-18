@@ -50,6 +50,15 @@ describe("bounded JSON request reader", () => {
     await expect(readBoundedJson(invalidUtf8, 128)).resolves.toEqual({ ok: false, tooLarge: false });
   });
 
+  it("rejects an empty declared content-length header", async () => {
+    const request = new Request("https://example.test/api", {
+      method: "POST",
+      headers: { "content-type": "application/json", "content-length": "" },
+      body: "{}",
+    });
+    await expect(readBoundedJson(request, 128)).resolves.toEqual({ ok: false, tooLarge: false });
+  });
+
   it("measures UTF-8 bytes rather than JavaScript character count at the exact limit", async () => {
     const body = JSON.stringify({ label: "è" });
     const byteLength = new TextEncoder().encode(body).byteLength;
