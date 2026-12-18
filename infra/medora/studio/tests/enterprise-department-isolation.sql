@@ -65,6 +65,39 @@ BEGIN
   END IF;
 END
 $department_admin_rpc$;
+
+DO $service_role_department_guard$
+BEGIN
+  IF NOT medora.can_access_resource_department(
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+    'aaaaaaaa-eeee-4aaa-8aaa-aaaaaaaaaaaa',
+    'hospital-user-a'
+  ) THEN
+    RAISE EXCEPTION 'Service-role guard denied the assigned department';
+  END IF;
+  IF medora.can_access_resource_department(
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+    'bbbbbbbb-eeee-4bbb-8bbb-bbbbbbbbbbbb',
+    'hospital-user-a'
+  ) THEN
+    RAISE EXCEPTION 'Service-role guard allowed cross-department access';
+  END IF;
+  IF medora.can_access_resource_department(
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+    NULL,
+    'hospital-user-a'
+  ) THEN
+    RAISE EXCEPTION 'Service-role guard allowed an unassigned department resource';
+  END IF;
+  IF medora.can_access_resource_department(
+    'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee',
+    'aaaaaaaa-eeee-4aaa-8aaa-aaaaaaaaaaaa',
+    'unknown-user'
+  ) THEN
+    RAISE EXCEPTION 'Service-role guard allowed a non-member';
+  END IF;
+END
+$service_role_department_guard$;
 RESET ROLE;
 
 DO $audit_integrity$
