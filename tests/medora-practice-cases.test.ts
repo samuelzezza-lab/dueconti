@@ -66,12 +66,37 @@ describe("Sanità360 persistent practice checklist validation", () => {
     expect(parsePracticeCaseInput({ ...base, checkedItems: Array.from({ length: 31 }, (_, i) => i) }, organizationId)).toBeNull();
   });
 
+  it("rejects checklist indices that do not exist for the selected task and profession", () => {
+    const base = {
+      organizationId,
+      task: "practice_record_audit",
+      profession: "doctor",
+      status: "in_progress",
+      documentId: null,
+    };
+    expect(parsePracticeCaseInput({ ...base, checkedItems: [4] }, organizationId)).not.toBeNull();
+    expect(parsePracticeCaseInput({ ...base, checkedItems: [5] }, organizationId)).toBeNull();
+    expect(parsePracticeCaseInput({ ...base, task: "practice_studio_status", checkedItems: [4] }, organizationId)).toBeNull();
+  });
+
+  it("allows completed status only when every required checklist item is checked", () => {
+    const base = {
+      organizationId,
+      task: "practice_fse_readiness",
+      profession: "doctor",
+      status: "completed",
+      documentId: null,
+    };
+    expect(parsePracticeCaseInput({ ...base, checkedItems: [0, 1, 2, 3, 4] }, organizationId)).toBeNull();
+    expect(parsePracticeCaseInput({ ...base, checkedItems: [0, 1, 2, 3, 4, 5] }, organizationId)?.status).toBe("completed");
+  });
+
   it("rejects invalid linked document IDs and accepts an omitted document", () => {
     const base = {
       organizationId,
       task: "practice_prescription_check",
       profession: "doctor",
-      status: "completed",
+      status: "in_progress",
       checkedItems: [0],
     };
     expect(parsePracticeCaseInput({ ...base, documentId: "not-a-uuid" }, organizationId)).toBeNull();
