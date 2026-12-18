@@ -55,6 +55,11 @@ async function readBoundedBody(request: NextRequest): Promise<Uint8Array | null>
 
 export async function GET(request: NextRequest) {
   const available = process.env.MEDORA_DOCUMENT_UPLOAD_ENABLED === "true" &&
+    Boolean(
+      process.env.MEDORA_SUPABASE_URL &&
+      process.env.MEDORA_SUPABASE_ANON_KEY &&
+      process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY
+    ) &&
     isMedoraScannerConfigured(process.env) && isMedoraOcrConfigured(process.env);
   const authorization = request.headers.get("authorization") ?? "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
