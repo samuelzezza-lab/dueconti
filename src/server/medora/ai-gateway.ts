@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { authorizeMedora, type MedoraPrincipal } from "./authorization";
-import { decideMedoraAiTask, isHealthcareMedoraAiTask, type MedoraAiTask } from "./ai-policy";
+import { decideMedoraAiTask, isHealthcareMedoraAiTask, isMedoraAiSectorApproved, type MedoraAiTask } from "./ai-policy";
 import { formatOfficialPracticeSources } from "./official-practice-sources";
 import { MEDORA_AI_MAX_OUTPUT_TOKENS } from "./ai-usage";
 
@@ -343,11 +343,9 @@ export async function runMedoraAiTask(
     return { ok: false, reason: "processing_not_approved" };
   }
 
-  // A global approval is not enough: each vertical must be separately reviewed.
-  const approvedSectors = new Set(
-    (env.MEDORA_AI_APPROVED_SECTORS ?? "").split(",").map((value) => value.trim()).filter(Boolean),
-  );
-  if (!approvedSectors.has(parsed.data.sectorId)) {
+  // A global approval is not enough: validate the complete sector allowlist.
+  // Missing, malformed, oversized or partially invalid lists fail closed.
+  if (!isMedoraAiSectorApproved(parsed.data.sectorId, env.MEDORA_AI_APPROVED_SECTORS)) {
     return { ok: false, reason: "processing_not_approved" };
   }
 
