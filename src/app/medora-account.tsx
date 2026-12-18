@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { medoraSupabase } from "@/lib/medora-client";
 import MedoraPrivacySettings from "./medora-privacy-settings";
+import MedoraDepartments from "./medora-departments";
 
 type Studio = {
   organization_id: string;
@@ -574,6 +575,13 @@ export default function MedoraAccount({
             organizationId={selectedStudioId}
             canEdit={activeStudio?.role === "owner" || activeStudio?.role === "admin"}
           />}
+          {selectedStudioId && sectorId === "health" && session &&
+            (activeStudio?.role === "owner" || activeStudio?.role === "admin") && (
+              <MedoraDepartments
+                organizationId={selectedStudioId}
+                accessToken={session.access_token}
+              />
+            )}
           {selectedStudioId && (activeStudio?.role === "owner" || activeStudio?.role === "admin") && (
             <section className="account-live-card account-live-secondary">
               <h2>Invita un collaboratore</h2>
