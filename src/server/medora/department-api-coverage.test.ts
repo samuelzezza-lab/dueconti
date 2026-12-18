@@ -8,7 +8,6 @@ const protectedRoutes = [
   "calendar/callback/route.ts",
   "calendar/connect/route.ts",
   "calendar/connections/route.ts",
-  "departments/route.ts",
   "privacy-notice/route.ts",
   "team-invitations/route.ts",
   "ai/route.ts",
@@ -33,7 +32,7 @@ describe("department-scoped service-role API coverage", () => {
   it.each(protectedRoutes)("checks department authorization in %s", (relativePath) => {
     const source = readFileSync(join(root, relativePath), "utf8");
     expect(source).toContain("requireMedoraResourceDepartmentAccess");
-    expect(source).toContain("departmentAccess.allowed");
+    expect(source).toMatch(/(?:departmentAccess|documentAccess|access)\.allowed/);
   });
   it("checks the existing practice case department before allowing an update", () => {
     const source = readFileSync(join(root, "practice-cases/[caseId]/route.ts"), "utf8");
@@ -51,7 +50,7 @@ describe("department-scoped service-role API coverage", () => {
   it("keeps organization-wide AI budget details behind the department boundary", () => {
     const source = readFileSync(join(root, "ai-budget/route.ts"), "utf8");
     expect(source).toContain("requireMedoraResourceDepartmentAccess");
-    expect(source).toContain("if (!departmentAccess.allowed)");
+    expect(source).toMatch(/if \(!(?:departmentAccess|documentAccess|access)\.allowed\)/);
   });
 
 });

@@ -31,6 +31,6 @@ describe("patient QR security contract", () => {
     const source = readFileSync(join(root, "medora/qr-shares/route.ts"), "utf8");
     expect(source).toContain("requireMedoraMfaForOrganization");
     expect(source).toContain("requireMedoraResourceDepartmentAccess");
-    expect(source).toContain("departmentAccess.allowed");
+    expect(source).toContain("documentAccess.allowed");
   });
 });
