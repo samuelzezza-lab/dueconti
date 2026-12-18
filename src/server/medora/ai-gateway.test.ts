@@ -38,7 +38,7 @@ function successfulProviderResponse() {
 describe("Mistral EU provider", () => {
   it("blocks AI processing until the legal release gate is explicitly approved", async () => {
     const fetcher = vi.fn<typeof fetch>();
-    const { MEDORA_AI_PROCESSING_APPROVED: _approval, ...unapprovedEnv } = mistralEnv;
+    const unapprovedEnv = { ...mistralEnv, MEDORA_AI_PROCESSING_APPROVED: undefined };
     const result = await runMedoraAiTask(principal, request, unapprovedEnv, fetcher);
 
     expect(result).toEqual({ ok: false, reason: "processing_not_approved" });
