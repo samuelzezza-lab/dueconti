@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { requireMedoraMfaForOrganization } from "@/server/medora/mfa-assurance";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
@@ -86,6 +87,7 @@ export async function POST(request: NextRequest) {
       { listForSubject: async () => records },
     );
     if (!context.ok) return jsonError("Solo un professionista autorizzato può approvare una versione paziente.", 403);
+    if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
 
     const { data: document, error: documentError } = await admin.from("documents")
       .select("id,organization_id,department_id,scan_status,extraction_status")
