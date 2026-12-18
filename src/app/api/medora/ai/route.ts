@@ -107,6 +107,18 @@ export async function POST(request: NextRequest) {
     }
 
     let aiBody: Record<string, unknown> = input;
+    let auditDepartmentId: string | null = null;
+    if (input.documentId === undefined) {
+      const requestedDepartmentId = input.departmentId === undefined ? null : input.departmentId;
+      if (requestedDepartmentId !== null && (typeof requestedDepartmentId !== "string" || !isCanonicalUuid(requestedDepartmentId))) {
+        return jsonError("Reparto non valido.", 400);
+      }
+      const departmentAccess = await requireMedoraResourceDepartmentAccess(
+        admin, context.principal.organizationId, requestedDepartmentId as string | null, userData.user.id,
+      );
+      if (!departmentAccess.allowed) return jsonError("Seleziona un reparto a cui sei assegnato prima di elaborare contenuti.", 403);
+      auditDepartmentId = requestedDepartmentId as string | null;
+    }
     if (input.documentId !== undefined) {
       if (typeof input.documentId !== "string" ||
           !isCanonicalUuid(input.documentId)) {
@@ -127,6 +139,7 @@ export async function POST(request: NextRequest) {
         admin, context.principal.organizationId, document.department_id ?? null, userData.user.id,
       );
       if (!departmentAccess.allowed) return jsonError("Documento non accessibile: reparto non autorizzato o controllo non disponibile.", 403);
+      auditDepartmentId = document.department_id ?? null;
       const expectedPrefix = `${context.principal.organizationId}/${document.id}/`;
       if (!document.extracted_text_key.startsWith(expectedPrefix) || !document.extracted_text_key.endsWith(".txt")) {
         return jsonError("Riferimento al testo non valido.", 409);
@@ -276,6 +289,7 @@ export async function POST(request: NextRequest) {
     // The audit entry is required before the result is released to the browser.
     const { error: completionAuditError } = await admin.from("audit_events").insert({
       organization_id: context.principal.organizationId,
+      department_id: auditDepartmentId,
       actor_subject: userData.user.id,
       action: "ai_task_completed",
       resource_type: "ai_task",
