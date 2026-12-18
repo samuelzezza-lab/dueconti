@@ -26,7 +26,7 @@ function sanitizeAuditMetadata(value: unknown): Record<string, string | number |
   const safe: Record<string, string | number | boolean | null> = {};
   for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
     if (!auditMetadataKeys.has(key)) continue;
-    if (typeof item === "string") safe[key] = item.replace(/[\\r\\n\\t]/g, " ").slice(0, 120);
+    if (typeof item === "string") safe[key] = item.replace(/[\r\n\t]/g, " ").slice(0, 120);
     else if (typeof item === "number" && Number.isFinite(item)) safe[key] = item;
     else if (typeof item === "boolean" || item === null) safe[key] = item;
   }
@@ -47,7 +47,7 @@ export async function GET(request: NextRequest) {
         !Number.isInteger(limit) || limit < 1 || limit > 100) {
       return fail("Organizzazione o intervallo non valido.", 400);
     }
-    if (beforeId && (!/^\\d{1,20}$/.test(beforeId) || BigInt(beforeId) < 1n)) {
+    if (beforeId && (!/^\d{1,20}$/.test(beforeId) || BigInt(beforeId) < 1n)) {
       return fail("Il cursore audit non è valido.", 400);
     }
 
