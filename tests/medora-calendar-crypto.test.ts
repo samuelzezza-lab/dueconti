@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { decryptCalendarSecret, encryptCalendarSecret } from "../src/server/medora/calendar-crypto";
+import { decryptCalendarSecret, encryptCalendarSecret, parseCalendarCredentials } from "../src/server/medora/calendar-crypto";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -18,6 +18,33 @@ describe("Sanità360 calendar credential encryption", () => {
     expect(() => encryptCalendarSecret("secret")).toThrow(/Base64/);
     vi.stubEnv("MEDORA_CALENDAR_TOKEN_ENCRYPTION_KEY", Buffer.alloc(31, 7).toString("base64"));
     expect(() => encryptCalendarSecret("secret")).toThrow(/32 random bytes/);
+  });
+
+  it("validates decrypted calendar credentials before token use", () => {
+    const valid = JSON.stringify({
+      access_token: "access-token",
+      refresh_token: "refresh-token",
+      expires_at: 1_800_000_000_000,
+      scope: "Calendars.ReadWrite",
+      token_type: "Bearer",
+    });
+    expect(parseCalendarCredentials(valid)).toMatchObject({
+      access_token: "access-token",
+      refresh_token: "refresh-token",
+      expires_at: 1_800_000_000_000,
+    });
+    for (const invalid of [
+      "not-json",
+      "[]",
+      JSON.stringify({ access_token: "", refresh_token: "refresh", expires_at: 1 }),
+      JSON.stringify({ access_token: "x", refresh_token: 7, expires_at: 1 }),
+      JSON.stringify({ access_token: "x", refresh_token: null, expires_at: Number.NaN }),
+      JSON.stringify({ access_token: "x", refresh_token: null, expires_at: -1 }),
+      JSON.stringify({ access_token: "x", refresh_token: null, expires_at: 1, scope: "s".repeat(4097) }),
+      JSON.stringify({ access_token: "x", refresh_token: null, expires_at: 1, token_type: 9 }),
+    ]) {
+      expect(() => parseCalendarCredentials(invalid)).toThrow(/credentials are invalid/i);
+    }
   });
 
   it("rejects tampered authentication tags and malformed ciphertexts", () => {
