@@ -2,8 +2,21 @@
 BEGIN;
 SET LOCAL medora.user_subject = 'enterprise-test-administrator';
 
-INSERT INTO medora.organizations (id, display_name, access_scope) VALUES
-  ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'Enterprise Hospital A', 'department');
+INSERT INTO medora.organizations (id, display_name, access_scope, mfa_required) VALUES
+  ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'Enterprise Hospital A', 'department', true);
+DO $department_mfa_guard$
+BEGIN
+  BEGIN
+    UPDATE medora.organizations
+    SET mfa_required = false
+    WHERE id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+    RAISE EXCEPTION 'Department-scoped organization unexpectedly disabled mandatory MFA';
+  EXCEPTION WHEN check_violation THEN
+    NULL;
+  END;
+END
+$department_mfa_guard$;
+
 INSERT INTO medora.memberships (organization_id, user_subject, role, status) VALUES
   ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'hospital-user-a', 'professional', 'active'),
   ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'hospital-user-b', 'professional', 'active'),
