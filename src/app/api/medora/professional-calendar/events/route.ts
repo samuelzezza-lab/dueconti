@@ -87,11 +87,13 @@ export async function POST(request: NextRequest) {
     const { data: existingLink, error: linkError } = await admin.from("professional_job_calendar_events")
       .select("id,external_event_id").eq("organization_id", organizationId)
       .eq("job_id", jobId).eq("connection_id", connectionId).maybeSingle();
-    if (linkError) return fail("Impossibile leggere il collegamento al calendario.", 503);    const { data: conflicts, error: conflictError } = await admin.from("calendar_busy_slots")
-      .select("id").eq("organization_id", organizationId).eq("connection_id", connectionId)
-      .lt("starts_at", job.scheduled_ends_at).gt("ends_at", job.scheduled_starts_at).limit(1);
-    if (conflictError) return fail("Impossibile verificare eventuali sovrapposizioni. Aggiorna le disponibilità e riprova.", 503);
-    if (conflicts?.length) return fail("Il calendario collegato risulta occupato in questa fascia. Aggiorna le disponibilità o scegli un altro orario.", 409);
+    if (linkError) return fail("Impossibile leggere il collegamento al calendario.", 503);    if (!existingLink) {
+      const { data: conflicts, error: conflictError } = await admin.from("calendar_busy_slots")
+        .select("id").eq("organization_id", organizationId).eq("connection_id", connectionId)
+        .lt("starts_at", job.scheduled_ends_at).gt("ends_at", job.scheduled_starts_at).limit(1);
+      if (conflictError) return fail("Impossibile verificare eventuali sovrapposizioni. Aggiorna le disponibilità e riprova.", 503);
+      if (conflicts?.length) return fail("Il calendario collegato risulta occupato in questa fascia. Aggiorna le disponibilità o scegli un altro orario.", 409);
+    }
 
     let credentials = parseCalendarCredentials(decryptCalendarSecret(connection.credential_ciphertext));
     let accessToken = credentials.access_token;
