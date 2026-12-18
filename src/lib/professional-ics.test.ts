@@ -66,4 +66,10 @@ describe("buildProfessionalCalendarIcs", () => {
     expect(result).toContain("DTSTART:20261219T090000Z");
     expect(result).toContain("DTEND:20261219T100000Z");
   });
+  it("exports multiple appointments as separate VEVENT blocks", () => {
+    const result = buildProfessionalCalendarIcs([base, { ...base, id: "job-456", title: "Secondo lavoro" }], fixedNow);
+    expect(result.match(/BEGIN:VEVENT/g)).toHaveLength(2);
+    expect(result.match(/END:VEVENT/g)).toHaveLength(2);
+    expect(result).toContain("UID:job-456@sanita360");
+  });
 });
