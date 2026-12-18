@@ -54,9 +54,11 @@ Il backend applica ora due limiti di sicurezza:
 - massimo 10 elaborazioni AI non-chat per utente in un'ora;
 - massimo 500 richieste AI complessive per organizzazione in una finestra di 24 ore.
 
-Il limite organizzativo usa un identificativo HMAC, non salva l'ID dello studio in chiaro nella tabella dei limiti e si applica a tutti i membri dello studio. È un tetto anti-abuso temporaneo, non un contatore di token, non misura il costo monetario reale e non sostituisce le quote dei piani commerciali. Il limite viene applicato lato server e in caso di indisponibilità del controllo il servizio AI resta bloccato.
+Il limite organizzativo usa un identificativo HMAC, non salva l'ID dello studio in chiaro nella tabella dei limiti e si applica a tutti i membri dello studio. È un tetto anti-abuso temporaneo, non una quota contrattuale.
 
-Prima della vendita occorre sostituire o integrare questo tetto comune con quote per piano e budget in valuta misurati sui token effettivi di input/output, mantenendo un hard cap e notifiche al cliente. Non pubblicizzare il tetto di 500 richieste come quantità garantita inclusa in un abbonamento.
+È stato aggiunto anche un registro server-side dei consumi: per ogni elaborazione riuscita salva studio, operatore, attività, modello e token di input/output. Non salva prompt, documenti o risposte. Per Mistral EU calcola una stima in micro-dollari con tariffa versionata; per gli altri provider registra i token ma non inventa un prezzo se la tariffa non è configurata. Il risultato AI non viene consegnato se il registro dei consumi non è disponibile o se il provider non restituisce i token necessari.
+
+La stima economica non è ancora una fattura né una quota di abbonamento: non include cambio EUR/USD, imposte, OCR, hosting e altri costi. Prima della vendita occorre aggiungere budget mensili per piano, soglie al 70/90/100%, blocco automatico al tetto e una vista cliente dei consumi. Non pubblicizzare il tetto di 500 richieste come quantità garantita inclusa in un abbonamento.
 
 ## 6. Regole di margine e pricing
 
