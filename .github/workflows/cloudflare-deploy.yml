@@ -1,6 +1,8 @@
 name: WorkPilot AI Cloudflare Deploy
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -12,7 +14,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[deploy]'))
     name: Verify and deploy Worker fudget
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -50,6 +52,12 @@ jobs:
 
       - name: Run application tests
         run: npm test
+
+      - name: Build production Next.js artifact
+        run: npm run build
+
+      - name: Smoke-test app and protected APIs before deployment
+        run: node infra/medora/runtime/app-smoke-test.mjs
 
       - name: Build and deploy Cloudflare Worker
         run: npm run deploy
