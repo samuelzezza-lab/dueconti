@@ -42,7 +42,7 @@
 - 0029: anche l'RPC di accettazione inviti verifica che la sessione Auth sia ancora attiva; applicata su primary (20261217162154) e staging (20261217162158).
 - 0030: pulizia automatica dei soli dati effimeri: stati OAuth scaduti da oltre 24 ore e QR scaduti da oltre 30 giorni (solo dopo la scadenza dell'eventuale sessione paziente). Cron giornaliero 03:30 UTC attivo su primary e staging. Documenti clinici, istruzioni paziente e audit non vengono eliminati automaticamente: la durata va definita dal titolare dopo valutazione legale/clinica.
 
-## Funzioni attive nel codice
+ - 0047: CRM operativo per settori non sanitari: contatti aziendali e lavori, relazione opzionale cliente-lavoro, scadenze/importi/stati, RLS forzata e accesso server-side tramite service_role dopo verifica sessione e membership. Non archivia dati clinici o categorie particolari.\n\n## Funzioni attive nel codice\n\n- Gestionale professionale non sanitario: rubrica contatti, lavori collegati, stato operativo, scadenza e importo previsto. La route verifica JWT, sessione attiva, membership e permessi; i record sono filtrati sempre per organizzazione e settore. La migrazione 0047 deve essere applicata manualmente al database prima dell'uso. Non è un archivio sanitario, non gestisce promemoria push né fatturazione.
 
 - Account Supabase Auth email/password.
 - Creazione del primo studio e ruolo proprietario.
