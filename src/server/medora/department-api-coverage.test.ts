@@ -4,6 +4,13 @@ import { describe, expect, it } from "vitest";
 
 const root = resolve(process.cwd(), "src/app/api/medora");
 const protectedRoutes = [
+  "ai-budget/route.ts",
+  "calendar/callback/route.ts",
+  "calendar/connect/route.ts",
+  "calendar/connections/route.ts",
+  "departments/route.ts",
+  "privacy-notice/route.ts",
+  "team-invitations/route.ts",
   "ai/route.ts",
   "audit/route.ts",
   "calendar/events/sync/route.ts",
