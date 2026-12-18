@@ -22,6 +22,7 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
   const [calendarConnections, setCalendarConnections] = useState<CalendarConnection[]>([]);
   const [busySlots, setBusySlots] = useState<BusySlot[]>([]);
   const [calendarBusy, setCalendarBusy] = useState(false);
+  const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
   const [tab, setTab] = useState<"jobs" | "contacts" | "agenda" | "quotes">("jobs");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -128,8 +129,9 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
     if (!events.length) { setError("Non ci sono appuntamenti programmati da esportare."); return; }
     const content = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sanita360//Agenda professionale//IT", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join(crlf);
     const url = URL.createObjectURL(new Blob([content], { type: "text/calendar;charset=utf-8" }));
-    const link = document.createElement("a"); link.href = url; link.download = "agenda-professionale.ics"; link.click();
-    URL.revokeObjectURL(url);
+    const link = document.createElement("a"); link.href = url; link.download = "agenda-professionale.ics";
+    document.body.appendChild(link); link.click(); link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     setNotice("File agenda .ics creato. Puoi importarlo in Apple Calendar e negli altri calendari compatibili.");
   }
   async function connectCalendar(provider: "google" | "microsoft") {
@@ -273,9 +275,26 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
           </form>
           <div className="work-crm-list"><h3>Rubrica clienti</h3>
             {contacts.length === 0 ? <p className="work-crm-empty">Ancora nessun contatto. Aggiungi il primo qui sopra.</p> : contacts.map(contact => <article className="work-crm-item" key={contact.id}>
-              <div className="work-crm-item-top"><div><b>{contact.display_name}</b><small>{contact.company ?? "Cliente"}{contact.email ? " · " + contact.email : ""}{contact.phone ? " · " + contact.phone : ""}</small></div><button type="button" className="work-crm-delete" onClick={() => void remove("contact", contact.id)}>Elimina</button></div>
+              <div className="work-crm-item-top"><div><b>{contact.display_name}</b><small>{contact.company ?? "Cliente"}{contact.email ? " · " + contact.email : ""}{contact.phone ? " · " + contact.phone : ""}</small></div><div className="work-crm-contact-actions"><button type="button" onClick={() => setSelectedContactId(selectedContactId === contact.id ? null : contact.id)}>{selectedContactId === contact.id ? "Chiudi scheda" : "Apri scheda →"}</button><button type="button" className="work-crm-delete" onClick={() => void remove("contact", contact.id)}>Elimina</button></div></div>
             </article>)}
           </div>
+          {selectedContactId && contacts.some(contact => contact.id === selectedContactId) && (() => {
+            const selected = contacts.find(contact => contact.id === selectedContactId)!;
+            const linkedJobs = jobs.filter(job => job.contact_id === selected.id).sort((a, b) => (b.scheduled_starts_at ?? b.due_on ?? "").localeCompare(a.scheduled_starts_at ?? a.due_on ?? ""));
+            const linkedQuotes = quotes.filter(quote => quote.contact_id === selected.id).sort((a, b) => b.title.localeCompare(a.title));
+            return <section className="work-crm-contact-detail" aria-label={"Scheda cliente " + selected.display_name}>
+              <div className="work-crm-contact-detail-head"><div><span className="work-eyebrow">SCHEDA CLIENTE</span><h3>{selected.display_name}</h3><p>{selected.company ?? "Cliente"}{selected.email ? " · " + selected.email : ""}{selected.phone ? " · " + selected.phone : ""}</p></div><button type="button" onClick={() => setSelectedContactId(null)}>Chiudi ×</button></div>
+              <div className="work-crm-contact-overview"><div><b>{linkedJobs.length}</b><span>Lavori</span></div><div><b>{linkedQuotes.length}</b><span>Preventivi</span></div><div><b>{linkedJobs.filter(job => job.scheduled_starts_at).length}</b><span>Appuntamenti</span></div></div>
+              <div className="work-crm-contact-columns">
+                <div className="work-crm-list"><h4>Lavori e appuntamenti</h4>
+                  {linkedJobs.length === 0 ? <p className="work-crm-empty">Nessun lavoro collegato a questo cliente.</p> : linkedJobs.map(job => <article className="work-crm-item" key={job.id}><div className="work-crm-item-top"><div><b>{job.title}</b><small>{statusLabels[job.status]}{job.due_on ? " · Scadenza " + new Date(job.due_on + "T12:00:00").toLocaleDateString("it-IT") : ""}{job.scheduled_starts_at ? " · " + new Date(job.scheduled_starts_at).toLocaleString("it-IT", { dateStyle: "medium", timeStyle: "short" }) : ""}</small></div>{job.amount !== null && <b>{Number(job.amount).toLocaleString("it-IT", { style: "currency", currency: job.currency })}</b>}</div>{job.description && <p>{job.description}</p>}</article>)}
+                </div>
+                <div className="work-crm-list"><h4>Preventivi</h4>
+                  {linkedQuotes.length === 0 ? <p className="work-crm-empty">Nessun preventivo collegato a questo cliente.</p> : linkedQuotes.map(quote => <article className="work-crm-item" key={quote.id}><div className="work-crm-item-top"><div><b>{quote.title}</b><small>{quoteStatusLabels[quote.status]} · {quote.versions.length} versioni</small></div><b>{Number(quote.total).toLocaleString("it-IT", { style: "currency", currency: quote.currency })}</b></div><div className="work-crm-quote-actions"><button type="button" onClick={() => onOpenQuote(quote)}>Apri preventivo →</button></div>{quote.versions.length > 1 && <details className="work-crm-version-history"><summary>Storico versioni ({quote.versions.length})</summary><div>{quote.versions.map(version => <button type="button" key={version.version_number} onClick={() => onOpenQuote(version.snapshot)}><span>Versione {version.version_number} · {new Date(version.created_at).toLocaleString("it-IT")}</span><b>{Number(version.snapshot.total).toLocaleString("it-IT", { style: "currency", currency: version.snapshot.currency })}</b></button>)}</div></details>}</article>)}
+                </div>
+              </div>
+            </section>;
+          })()}
         </> : tab === "quotes" ? <>
           <div className="work-crm-list">
             <div className="work-crm-list-heading"><h3>Archivio preventivi</h3><button type="button" onClick={onCreateQuote}>＋ Nuovo preventivo</button></div>
