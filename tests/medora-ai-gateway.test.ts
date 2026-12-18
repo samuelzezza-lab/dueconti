@@ -157,6 +157,43 @@ describe("Medora private AI gateway", () => {
     }
   });
 
+  it("requires both Cloudflare Access service-token credentials or neither", async () => {
+    const fetcher = vi.fn();
+    const baseRequest = {
+      task: "patient_history_summary",
+      organizationId: "clinic-1",
+      content: "Test sintetico",
+    };
+    for (const overrides of [
+      { MEDORA_AI_ACCESS_CLIENT_ID: "client-id" },
+      { MEDORA_AI_ACCESS_CLIENT_SECRET: "client-secret" },
+    ]) {
+      await expect(runMedoraAiTask(owner, baseRequest, { ...env, ...overrides }, fetcher))
+        .resolves.toEqual({ ok: false, reason: "ai_not_configured" });
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("sends Cloudflare Access service-token headers when configured", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      choices: [{ message: { content: "Risposta protetta." } }],
+    }), { status: 200 }));
+    await runMedoraAiTask(owner, {
+      task: "patient_history_summary",
+      organizationId: "clinic-1",
+      content: "Test sintetico",
+    }, {
+      ...env,
+      MEDORA_AI_ACCESS_CLIENT_ID: "service-token-id",
+      MEDORA_AI_ACCESS_CLIENT_SECRET: "service-token-secret",
+    }, fetcher);
+    expect(fetcher.mock.calls[0][1].headers).toMatchObject({
+      "CF-Access-Client-Id": "service-token-id",
+      "CF-Access-Client-Secret": "service-token-secret",
+      authorization: "Bearer test-secret",
+    });
+  });
+
   it("does not follow redirects from the private AI endpoint", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
     await runMedoraAiTask(owner, {
