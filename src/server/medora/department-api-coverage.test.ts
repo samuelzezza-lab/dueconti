@@ -35,4 +35,17 @@ describe("department-scoped service-role API coverage", () => {
     expect(source).toContain("requireMedoraResourceDepartmentAccess");
     expect(source).toContain("departmentAccess.allowed");
   });
+  it("filters audit events by each event's department before returning them", () => {
+    const source = readFileSync(join(root, "audit/route.ts"), "utf8");
+    expect(source).toContain("event.department_id");
+    expect(source).toContain("if (access.allowed) visibleEvents.push(event)");
+    expect(source).toContain("department_id,metadata");
+  });
+
+  it("keeps organization-wide AI budget details behind the department boundary", () => {
+    const source = readFileSync(join(root, "ai-budget/route.ts"), "utf8");
+    expect(source).toContain("requireMedoraResourceDepartmentAccess");
+    expect(source).toContain("if (!departmentAccess.allowed)");
+  });
+
 });
