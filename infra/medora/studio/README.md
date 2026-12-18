@@ -167,7 +167,7 @@ Ogni organizzazione riceve automaticamente un piano tecnico `pilot` in stato `tr
 
 Prima di ogni richiesta Mistral EU il server prenota atomicamente il costo massimo prudenziale: byte UTF-8 del contenuto come limite superiore dei token in ingresso, margine di 8.192 token per le istruzioni e l'intero limite di 2.000 token in uscita. Le richieste concorrenti vengono conteggiate; le prenotazioni scadono dopo 15 minuti. Dopo la risposta, il server registra il consumo effettivo e chiude la prenotazione nella stessa transazione. Se il budget non basta, il piano è sospeso, la prenotazione/registrazione fallisce o il provider non ha un listino configurato, la risposta non viene consegnata. I provider senza tariffa verificata sono bloccati per evitare consumi fuori budget.
 
-È disponibile `GET /api/medora/ai-budget?organizationId=<uuid>`, riservato a titolare e amministratore dello studio con sessione attiva. Restituisce piano, stato, budget mensile, spesa, prenotazioni attive, residuo, percentuale e soglie 70/90/100. L'interfaccia non è stata modificata; notifiche automatiche e visualizzazione nella dashboard non sono ancora collegate.
+È disponibile `GET /api/medora/ai-budget?organizationId=<uuid>`, riservato a titolare e amministratore dello studio con sessione attiva. Restituisce piano, stato, budget mensile, spesa, prenotazioni attive, residuo, percentuale e soglie 70/90/100. L'interfaccia non è stata modificata. Gli avvisi 70%, 90% e 100% vengono generati in modo transazionale dopo la registrazione del consumo effettivo, sono deduplicati per studio/mese/soglia e sono leggibili dai titolari/amministratori tramite lo stesso endpoint del budget. Sono eventi persistenti nel sistema, non email o notifiche push: la consegna esterna richiede ancora un servizio di invio configurato.
 
 Verifica transazionale eseguita su entrambi i database: assegnazione dei piani standard, obbligo del budget personalizzato Enterprise, prenotazione, rifiuto oltre budget, rilascio, regolazione del costo effettivo, soglia 70%, blocco di un piano sospeso, RLS/FORCE RLS e grants server-only. Tutti i test sono stati eseguiti con ROLLBACK; nessuna organizzazione o spesa dimostrativa è rimasta nel database.
 
@@ -175,3 +175,8 @@ Verifica transazionale eseguita su entrambi i database: assegnazione dei piani s
 ### Migrazione 0058 — cancellazione coerente delle prenotazioni AI
 
 La migrazione `0058_sanita360_ai_reservation_cascade.sql` è stata applicata a database principale e staging. Quando una prenotazione viene eliminata, l'eventuale movimento economico collegato viene eliminato insieme; questo mantiene coerente la cancellazione dell'intera organizzazione e non lascia riferimenti orfani.
+
+
+### Migrazione 0059 — avvisi automatici del budget AI
+
+La migrazione `0059_sanita360_ai_budget_alerts.sql` è stata applicata a database principale e staging. Ogni consumo AI confermato aggiorna in modo transazionale il registro degli avvisi quando la spesa mensile effettiva raggiunge il 70%, 90% o 100%. La chiave univoca per studio, mese e soglia impedisce notifiche duplicate. L'endpoint di consultazione del budget restituisce anche gli ultimi 20 avvisi ai soli titolari e amministratori. Le righe non contengono prompt, documenti o risposte AI. Gli avvisi sono persistenti e disponibili via API; non vengono inviate email o notifiche push finché non viene configurato un servizio di consegna.
