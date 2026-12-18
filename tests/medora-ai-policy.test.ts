@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { decideMedoraAiTask, isHealthcareMedoraAiTask } from "../src/server/medora/ai-policy";
 
 const enabledTasks = [
-  "voice_report_from_transcript", "patient_history_summary", "physio_cycle_report",
+  "voice_report_from_transcript", "patient_history_summary", "professional_document_assistance", "physio_cycle_report",
   "colleague_letter_draft", "patient_instruction_sheet", "practice_reimbursement_check",
   "practice_record_audit", "practice_prescription_check", "practice_fse_readiness",
   "practice_studio_status", "patient_communication_translation", "appointment_administrative_message",
@@ -22,7 +22,7 @@ describe("Sanità360 AI task policy", () => {
     }
   });
   it("marks patient and clinical-administration workflows as healthcare-only", () => {
-    for (const task of enabledTasks.slice(0, 12)) expect(isHealthcareMedoraAiTask(task)).toBe(true);
+    for (const task of enabledTasks.filter((task) => !["assistant_chat", "professional_assistant_chat"].includes(task))) expect(isHealthcareMedoraAiTask(task)).toBe(true);
     expect(isHealthcareMedoraAiTask("assistant_chat")).toBe(false);
     expect(isHealthcareMedoraAiTask("professional_assistant_chat")).toBe(false);
     expect(isHealthcareMedoraAiTask("unknown")).toBe(false);
