@@ -176,7 +176,7 @@ export async function POST(request: NextRequest) {
     if (connection.provider !== "google" && connection.provider !== "microsoft") return fail("Questo fornitore non supporta ancora la sincronizzazione degli appuntamenti.", 501);
 
     const syncRateLimit = await consumeMedoraRateLimit(
-      admin, serviceKey, "professional_calendar_event_sync", connection.id, 3600, 20,
+      admin, serviceKey, "professional_calendar_sync", connection.id, 3600, 20,
     );
     if (syncRateLimit === "unavailable") return fail("Protezione sincronizzazione temporaneamente non disponibile. Riprova.", 503);
     if (syncRateLimit === "limited") {
