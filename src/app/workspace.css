@@ -64,3 +64,15 @@
 .work-crm-version-history>div{display:grid;gap:6px;margin-top:8px}
 .work-crm-version-history button{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 10px;border:1px solid #e3ebf1;border-radius:8px;background:#fbfdfe;color:#52697b;text-align:left;font-size:11px;cursor:pointer}
 .work-crm-version-history button b{color:#1b405d;white-space:nowrap}
+
+.work-crm-calendar-connect{display:grid;gap:12px;margin:18px 0;padding:16px;border:1px solid #dfe8ef;border-radius:13px;background:#f8fbfd}
+.work-crm-calendar-buttons{display:flex;flex-wrap:wrap;gap:9px}
+.work-crm-calendar-buttons button,.work-crm-calendar-item button{border:1px solid #d4e0e9;border-radius:9px;padding:9px 12px;background:#fff;color:#214a68;font-size:12px;font-weight:800;cursor:pointer}
+.work-crm-calendar-buttons button:first-child{background:#1b4a6b;color:#fff;border-color:#1b4a6b}
+.work-crm-calendar-buttons button:disabled,.work-crm-calendar-item button:disabled{opacity:.55;cursor:not-allowed}
+.work-crm-calendar-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid #e1e9ef;border-radius:10px;background:#fff}
+.work-crm-calendar-item>div:first-child{display:grid;gap:4px;min-width:0}
+.work-crm-calendar-item small{color:#71879a;font-size:11px;overflow-wrap:anywhere}
+.work-crm-calendar-item>div:last-child{display:flex;flex-wrap:wrap;gap:7px}
+.work-crm-calendar-busy{margin:0;color:#315d7b;font-size:12px;font-weight:750}
+@media(max-width:600px){.work-crm-calendar-buttons,.work-crm-calendar-item,.work-crm-calendar-item>div:last-child{align-items:stretch;flex-direction:column}.work-crm-calendar-buttons button,.work-crm-calendar-item button{width:100%}}
