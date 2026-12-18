@@ -8,8 +8,11 @@ export async function readBoundedBody(request: Request, maxBytes: number): Promi
     return { ok: false, reason: "unreadable" };
   }
   const rawLength = request.headers.get("content-length");
+  if (rawLength !== null && !/^\d+$/.test(rawLength)) {
+    return { ok: false, reason: "unreadable" };
+  }
   const declaredLength = rawLength === null ? 0 : Number(rawLength);
-  if (!Number.isSafeInteger(declaredLength) || declaredLength < 0) {
+  if (!Number.isSafeInteger(declaredLength)) {
     return { ok: false, reason: "unreadable" };
   }
   if (declaredLength > maxBytes) {
