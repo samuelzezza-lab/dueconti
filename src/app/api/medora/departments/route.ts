@@ -82,7 +82,20 @@ export async function GET(request: NextRequest) {
     if (unitsError || !units) return fail("Impossibile leggere i reparti.", 503);
 
     if (context.role === "owner" || context.role === "admin") {
-      return NextResponse.json({ departments: units }, { headers: noStore });
+      const [{ data: members, error: membersError }, { data: assignments, error: assignmentsError }] = await Promise.all([
+        context.admin.from("memberships").select("user_subject,role,status")
+          .eq("organization_id", organizationId).eq("status", "active").order("role").limit(500),
+        context.admin.from("membership_units").select("department_id,user_subject")
+          .eq("organization_id", organizationId).limit(2_000),
+      ]);
+      if (membersError || !members || assignmentsError || !assignments) {
+        return fail("Impossibile leggere collaboratori e assegnazioni.", 503);
+      }
+      const professionals = await Promise.all(members.map(async (member) => {
+        const { data } = await context.admin.auth.admin.getUserById(member.user_subject);
+        return { user_subject: member.user_subject, role: member.role, email: data.user?.email ?? "Account senza email disponibile" };
+      }));
+      return NextResponse.json({ departments: units, professionals, assignments }, { headers: noStore });
     }
 
     const { data: assignments, error: assignmentError } = await context.admin.from("membership_units")
