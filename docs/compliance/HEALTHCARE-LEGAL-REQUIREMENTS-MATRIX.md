@@ -211,3 +211,25 @@ Il titolare cliente deve inoltre approvare finalità, basi giuridiche, persone a
 Sono disponibili modelli di lavoro separati per informativa privacy del gestore, DPA esteso ex art. 28 con allegati, condizioni B2B, informativa pazienti da personalizzare per il titolare, politica AI/trasparenza, retention e audit cookie/SDK. L'indice e la sequenza di chiusura sono in `LEGAL-PACKAGE-INDEX.md`.
 
 Nessuno di questi modelli deve essere pubblicato o firmato senza completare identità del gestore, contatti, destinatari e fornitori reali, istruzioni del titolare, basi giuridiche, retention, prezzi/SLA e revisione legale. Il registro fornitori e trasferimenti resta il riferimento per l'approvazione dei sub-responsabili.
+
+## 11. Aggiornamento fonti italiane ed europee consultate — 18 dicembre 2026
+
+### Legge italiana 23 settembre 2025, n. 132
+
+Il testo vigente consultato conferma:
+- **Art. 13 — professioni intellettuali:** l'AI è utilizzata per attività strumentali e di supporto, con prevalenza del lavoro intellettuale del professionista; il destinatario della prestazione deve ricevere informazioni chiare, semplici ed esaustive sui sistemi AI utilizzati.
+- **Art. 14 — pubblica amministrazione:** l'uso AI deve essere conoscibile e tracciabile, strumentale e di supporto all'attività provvedimentale; l'autonomia e la responsabilità decisionale restano alla persona. Sono previste misure tecniche, organizzative e formative.
+
+La legge va letta insieme all'AI Act e al GDPR. Il testo Normattiva consultato risulta vigente al 17 dicembre 2026. Fonti: [Normattiva, art. 13](https://www.normattiva.it/atto/caricaDettaglioAtto?atto.articolo.numero=13&atto.articolo.sottoArticolo=1&atto.codiceRedazionale=25G00143&atto.dataPubblicazioneGazzetta=2025-09-25); [art. 14](https://www.normattiva.it/atto/caricaDettaglioAtto?atto.articolo.numero=14&atto.articolo.sottoArticolo=1&atto.codiceRedazionale=25G00143&atto.dataPubblicazioneGazzetta=2025-09-25).
+
+### EHDS — date applicative
+
+Il Regolamento (UE) 2025/327 si applica dal **26 marzo 2027**, ma molte disposizioni sono scaglionate: categorie prioritarie e sistemi EHR dal 2029 e ulteriori categorie dal 2031; alcune disposizioni di governance e uso secondario hanno date specifiche fino al 2035. La valutazione va fatta per funzione e categoria di dato, non assumendo che ogni SaaS sia automaticamente un sistema EHR. Fonte: [EUR-Lex, art. 105](https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng).
+
+### Cloud per la PA
+
+Per offrire un servizio SaaS alla PA, la verifica non si esaurisce nella qualificazione del datacenter o del provider infrastrutturale. Occorre verificare la scheda del **servizio cloud esatto** nel catalogo ACN, il livello, la catena sottostante, gli SLI e la validità della qualificazione per la durata del contratto. Non dichiarare Sanità360 qualificato ACN finché la sua offerta SaaS e la catena cloud non sono state verificate nel catalogo e secondo il regolamento vigente. Fonti: [Cloud Italia — qualificazione](https://cloud.italia.it/qualificazione-servizi-cloud/); [catalogo servizi cloud](https://cloud.italia.it/catalogo-servizi-cloud/).
+
+### Cookie e tracciamento
+
+Le Linee guida del Garante del 10 giugno 2021 si applicano anche a strumenti di tracciamento diversi dai cookie, incluso fingerprinting. Gli strumenti non tecnici richiedono consenso preventivo quando previsto; il rifiuto deve essere effettivo e non devono partire prima del consenso. L'audit tecnico di Sanità360 non è ancora stato eseguito: non pubblicare una dichiarazione sui soli cookie tecnici fino a verifica browser. Fonti: [Garante — Linee guida cookie](https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/9677876); [FAQ cookie](https://www.garanteprivacy.it/faq/Cookie).
