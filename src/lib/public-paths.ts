@@ -20,6 +20,7 @@ const publicApiPaths = new Set<string>([
   "/api/medora/qr-shares/versions",
   "/api/medora/documents",
   "/api/medora/ai",
+  "/api/medora/ai-budget",
   "/api/medora/practice-cases",
   "/api/medora/privacy-notice",
   "/api/medora/team-invitations",
