@@ -45,4 +45,10 @@ describe("Sanità360 active Supabase session guard", () => {
     await expect(isActiveMedoraAuthSession(admin, userId, token({ sub: userId }))).resolves.toBe(false);
     expect(rpc).not.toHaveBeenCalled();
   });
+  it("rejects malformed JWT payloads and invalid expected subjects", () => {
+    expect(extractVerifiedMedoraSessionId("header.%%%bad%%% .signature", userId)).toBeNull();
+    expect(extractVerifiedMedoraSessionId(token({ sub: userId, session_id: sessionId }), "not-a-uuid")).toBeNull();
+    expect(extractVerifiedMedoraSessionId(token({ sub: userId, session_id: null }), userId)).toBeNull();
+  });
+
 });
