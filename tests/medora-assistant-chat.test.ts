@@ -50,4 +50,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("frasi brevi e parole semplici");
   });
 
+  it("keeps responses concise", () => {
+    expect(prompt).toContain("al massimo 8 righe o 6 punti");
+  });
+
 });
