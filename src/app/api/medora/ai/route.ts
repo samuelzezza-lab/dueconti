@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
+import { requireMedoraMfaForOrganization } from "@/server/medora/mfa-assurance";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { decideMedoraAiTask } from "@/server/medora/ai-policy";
 import { runMedoraAiTask } from "@/server/medora/ai-gateway";
@@ -85,6 +86,7 @@ export async function POST(request: NextRequest) {
       { listForSubject: async () => membershipRecords },
     );
     if (!context.ok) return jsonError("Non hai i permessi per questo studio.", 403);
+    if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
 
     // Enforce the legal release gate before rate limits, reservations or provider work.
     if (process.env.MEDORA_AI_PROCESSING_APPROVED !== "true") {
