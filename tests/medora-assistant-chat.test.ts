@@ -54,4 +54,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("al massimo 8 righe o 6 punti");
   });
 
+  it("refuses unrelated food requests", () => {
+    expect(prompt).toContain("cibo");
+  });
+
 });
