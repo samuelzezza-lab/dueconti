@@ -33,3 +33,25 @@ export function collectSafeDocumentObjectKeys(input: {
   }
   return [...unique];
 }
+
+
+/** Convert one quarantine-folder listing page into bounded, tenant-scoped object keys. */
+export function collectSafeQuarantineObjectKeys(input: {
+  organizationId: string;
+  documentId: string;
+  entries: readonly { name: string; id: string | null }[];
+}): string[] | null {
+  if (input.entries.length > 500) return null;
+  const prefix = input.organizationId + "/" + input.documentId + "/";
+  const keys: string[] = [];
+  for (const entry of input.entries) {
+    if (
+      !entry || typeof entry.name !== "string" || !entry.id ||
+      entry.name.length < 1 || entry.name.length > 255 ||
+      entry.name.includes("/") || entry.name.includes("\\\\") ||
+      entry.name.includes("\\u0000") || entry.name === "." || entry.name === ".."
+    ) return null;
+    keys.push(prefix + entry.name);
+  }
+  return [...new Set(keys)];
+}
