@@ -23,4 +23,26 @@ describe("enterprise calendar security contract", () => {
     expect(source).toContain("encryptCalendarSecret(payload)");
     expect(source).toContain("requireMedoraResourceDepartmentAccess");
   });
+
+  it("limits calendar synchronization to an authorized healthcare workspace and bounded provider calls", () => {
+    const source = readFileSync(join(root, "sync/route.ts"), "utf8");
+    expect(source).toContain("readBoundedJson(request, 2_048)");
+    expect(source).toContain("isActiveMedoraAuthSession");
+    expect(source).toContain("isHealthcareWorkPilotOrganization");
+    expect(source).toContain("consumeMedoraRateLimit");
+    expect(source).toContain('"professional_calendar_sync"');
+    expect(source).toContain("AbortSignal.timeout(15000)");
+    expect(source).toContain("readCalendarProviderJson(response, 256 * 1024)");
+    expect(source).toContain("requireMedoraResourceDepartmentAccess");
+  });
+
+  it("does not return calendar credentials and scopes professional availability to the signed-in professional", () => {
+    const source = readFileSync(join(root, "connections/route.ts"), "utf8");
+    expect(source).not.toContain("credential_ciphertext");
+    expect(source).toContain('.eq("professional_subject", auth.user.id)');
+    expect(source).toContain('.limit(1000)');
+    expect(source).toContain("requireMedoraMfaForOrganization");
+    expect(source).toContain('rpc("disconnect_calendar_connection"');
+  });
+
 });
