@@ -8,7 +8,7 @@ export function getProfessionalToolAction(title: string): ProfessionalToolAction
   // Customer, supplier, vehicle and property records belong in the address book.
   if (/^clienti$|^contatti$|scheda cliente|clienti e proprietari|ospiti|gestione locazioni|scheda veicolo|scheda impianto|accettazione|fornitori/.test(normalized)) return "contacts";
   // A customer-facing document is still a document, not the CRM address book.
-  if (/document|rapporto|relazione|report|checklist|comunicaz|sintesi|riepilogo|scheda immobile|annuncio immobiliare|magazzino|inventario|scorte|menu|onboarding|candidature|formazione|pianificazion|viaggi|analisi file|analisi documenti|computo|materiali|offerte/.test(normalized)) return "document";
+  if (/document|rapporto|relazione|report|checklist|comunicaz|sintesi|riepilogo|scheda immobile|annuncio immobiliare|magazzino|inventario|scorte|menu|onboarding|candidature|formazione|pianificazion|viaggi|analisi file|analisi documenti|computo|offerte/.test(normalized)) return "document";
   if (/scheda/.test(normalized)) return "document";
   return "chat";
 }
