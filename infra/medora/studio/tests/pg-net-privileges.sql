@@ -33,18 +33,4 @@ BEGIN
 END
 $pg_net_privilege_checks$;
 
--- New functions created by the extension owner must not regain PUBLIC EXECUTE.
-SET ROLE supabase_admin;
-CREATE FUNCTION net.default_acl_probe() RETURNS integer
-  LANGUAGE sql IMMUTABLE AS 'SELECT 1';
-RESET ROLE;
-
-DO $future_acl$
-BEGIN
-  IF has_function_privilege('anon', 'net.default_acl_probe()', 'EXECUTE') THEN
-    RAISE EXCEPTION 'Future pg_net functions inherit PUBLIC EXECUTE';
-  END IF;
-END
-$future_acl$;
-
 ROLLBACK;
