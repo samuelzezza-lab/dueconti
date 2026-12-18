@@ -1,0 +1,106 @@
+# Sanità360 — registro di rilascio legale e protezione dati sanitari
+
+**Data di verifica normativa:** 18 dicembre 2026  
+**Stato:** documento operativo per chiudere i prerequisiti; non è un parere legale, una DPIA approvata, una certificazione o un'autorizzazione sanitaria.
+
+## Decisione non derogabile
+
+Non inserire dati reali di pazienti, referti, prescrizioni, immagini cliniche o informazioni identificabili in Sanità360 finché i gate qui sotto non sono approvati e documentati dal titolare del trattamento e dai professionisti competenti.
+
+È stato introdotto nel gateway AI il controllo server-side `MEDORA_AI_PROCESSING_APPROVED=true`. Se il valore manca o è diverso da `true`, nessuna richiesta raggiunge il provider AI. La variabile non deve essere impostata per comodità o per far funzionare una demo: può essere attivata soltanto dopo le verifiche contrattuali, privacy e di sicurezza. Il QR paziente resta bloccato finché non esiste una verifica indipendente e proporzionata del destinatario.
+
+## 1. Normativa di riferimento da applicare
+
+Questa è la matrice normativa pertinente ai servizi attualmente descritti, non un elenco astratto di tutte le leggi italiane ed europee. Il perimetro va aggiornato quando cambiano funzioni, destinatari, dati o fornitori.
+
+| Fonte | Parti rilevanti | Conseguenza per Sanità360 |
+|---|---|---|
+| Regolamento (UE) 2016/679 — GDPR | Artt. 5, 6, 9, 12–14, 22, 24–25, 28–30, 32–36, 44–49 | Base ex art. 6 e condizione ex art. 9 separate; informativa; ruoli e DPA; registro; sicurezza; gestione violazioni; DPIA quando richiesta/indicata; trasferimenti internazionali. |
+| D.lgs. 196/2003, come modificato dal D.lgs. 101/2018 | Artt. 2-ter, 2-sexies, 2-septies e disposizioni applicabili | Coordinamento nazionale per trattamenti di soggetti pubblici, rilevanti interessi pubblici e garanzie per dati sanitari. |
+| Provvedimento Garante n. 55 del 7 marzo 2019 | Chiarimenti sul trattamento dei dati relativi alla salute | Non presumere che studi e professionisti sanitari siano esenti dal registro ex art. 30 GDPR. |
+| Garante, Decalogo AI sanitaria (2023) e comunicato del 30 luglio 2025 | Presupposto di liceità, DPIA, trasparenza, sicurezza e supervisione umana qualificata | Niente caricamento indiscriminato di referti su AI generativa; valutazione preventiva, controllo professionale e test prima dell'uso. |
+| Regolamento (UE) 2024/1689 — AI Act | Artt. 4, 6, 14, 50 e allegati pertinenti | Alfabetizzazione AI; classificazione per destinazione d'uso; trasparenza; supervisione e obblighi specifici se alto rischio. Le date sono differenziate: 2 dicembre 2027 per talune categorie dell'Allegato III e 2 agosto 2028 per taluni sistemi collegati a prodotti dell'Allegato I secondo il testo consolidato consultato. |
+| Regolamento (UE) 2017/745 — MDR e guida MDCG 2019-11 rev.1 | Destinazione d'uso e regola 11 | Se il software fornisce informazioni per decisioni diagnostiche o terapeutiche può essere dispositivo medico e ricadere in classi IIa/IIb/III. Non usare claim clinici senza classificazione e percorso MDR. |
+| Legge 23 settembre 2025, n. 132 | In particolare artt. 13 e 14, ove applicabili | Nelle professioni intellettuali l'AI è strumentale e di supporto e il destinatario va informato in modo chiaro; nella PA l'AI supporta, non sostituisce, la decisione umana e va tracciata. |
+| D.lgs. 138/2024 (NIS2) | Perimetro soggettivo e obblighi applicabili | Verificare se il fornitore o il cliente rientrano nel perimetro; predisporre gestione rischio, incidenti, continuità e supply-chain. Non tutti gli studi sono automaticamente soggetti. |
+| D.l. 179/2012, art. 12 e D.M. Salute 7 settembre 2023 (FSE 2.0) | Solo se si integra o si dichiara interoperabilità FSE | Nessuna dichiarazione di interoperabilità o invio FSE senza autorizzazioni, specifiche e test applicabili. |
+| Regolamento (UE) 2025/327 — EHDS | Applicazione generale dal 26 marzo 2027; obblighi scaglionati 2029/2031 e ulteriori date | Valutare se una funzione diventa un sistema di cartella clinica elettronica o si dichiara interoperabile; non qualificare automaticamente ogni SaaS come EHR. |
+| Requisiti ACN e disciplina cloud PA applicabile | In caso di clienti PA/ASL e secondo classificazione del servizio/dati | Verificare qualificazione richiesta, catalogo, classificazione, procurement, SLA, audit, continuità e requisiti specifici dell'ente prima di vendere o dichiarare idoneità. |
+
+## 2. Principi da rispettare nel prodotto
+
+1. **Il consenso non è una scorciatoia.** Il cliente titolare deve determinare, per ogni finalità, la base dell'art. 6 e la condizione dell'art. 9. Per assistenza sanitaria può essere pertinente l'art. 9(2)(h) se ricorrono le condizioni di legge; non va applicato automaticamente a qualsiasi funzione o cliente. Informativa, presa visione, consenso e autorizzazione alla comunicazione sono concetti distinti.
+2. **Ruoli reali, non solo etichette contrattuali.** Lo studio/struttura è normalmente titolare per finalità cliniche; Sanità360 può essere responsabile ex art. 28 se opera soltanto su istruzioni. Sanità360 può essere titolare autonomo per account, fatturazione e sicurezza. I ruoli dei provider dipendono da contratti e flussi effettivi.
+3. **Minimizzazione e separazione.** Nessun dato clinico in URL, query string, log, analytics, titoli, nomi file o notifiche. Non riutilizzare dati paziente per addestramento o finalità proprie.
+4. **Accesso minimo.** Separazione organizzazioni, ruoli e singoli documenti; MFA per ruoli privilegiati; revoca sessioni; accesso assistenza eccezionale autorizzato, limitato nel tempo e tracciato.
+5. **Supervisione umana effettiva.** Traduzioni, sintesi e documenti AI sono bozze; il professionista controlla e approva prima della consegna. Nessuna diagnosi, triage, prescrizione o decisione terapeutica autonoma nel perimetro iniziale.
+6. **Conservazione determinata dal titolare.** Tempi diversi per cartelle, documenti clinici, OCR, output AI, QR, audit, log e backup. Non imporre una cancellazione uniforme dei documenti clinici né conservare indefinitamente per comodità.
+7. **Trasferimenti e sub-responsabili.** L'endpoint europeo non dimostra che account, supporto, telemetria, backup, log e tutti i sub-responsabili restino nel SEE. Verificare ogni flusso e le garanzie del Capo V GDPR.
+
+## 3. Stato tecnico osservato e blocchi
+
+| Controllo | Evidenza disponibile | Stato di rilascio |
+|---|---|---|
+| RLS tabelle sanitarie | Le tabelle dello schema `medora` risultano con RLS attiva nel controllo database | Presente; restano necessari test negativi cross-tenant e revisione indipendente |
+| Documenti | Bucket privato, quarantena e scansione malware previsti/implementati | Non equivale a prova di cifratura applicativa o test penetration |
+| Audit | Eventi di sicurezza senza prompt e output AI nei log di consumo | Verificare accesso, integrità, retention ed esportazione |
+| QR | Token hashato, monouso, scadenza/revoca; conferma destinatario non indipendente | Bloccato lato server; non riattivare |
+| AI | Gateway server-side, provider allowlist, rate limit, budget, revisione umana | Ora bloccato per default dal flag di rilascio; non impostare il flag prima delle approvazioni |
+| Mistral EU | Endpoint regionale predisposto | DPA, opt-out training, ZDR effettivo, sub-responsabili e trasferimenti devono essere provati per iscritto nel tenant |
+| Supabase | Progetti principali/staging indicati in regione UE; RLS attiva | Verificare separatamente Auth, Storage, backup, log, supporto, telemetria, sub-responsabili e restore |
+| Cloudflare | Worker previsto per runtime | DPA, piano, log, retention, località e sub-responsabili effettivi da verificare |
+| Backup e continuità | Documentazione e procedure previste | Restore testato, RPO/RTO, segregazione e cancellazione da backup ancora da provare |
+| MFA e identità | Sessioni, ruoli, membership e revoca presenti | MFA obbligatoria per owner/admin e revisione di sessioni e recupero account da dimostrare |
+| Sicurezza indipendente | Nessun rapporto di penetration test indipendente disponibile in questa sessione | Bloccante per dati sanitari reali e procurement sanitario |
+| DPA e informative definitive | Modelli e checklist, ma dati societari e sub-responsabili effettivi non ancora verificati | Bloccante: non inventare ragione sociale, P.IVA, DPO, contatti, retention o ruoli |
+| DPIA | Matrice e supporto documentale | Non risulta una DPIA approvata dal titolare; completare screening e DPIA prima dell'uso se richiesta/indicata |
+| QR destinatario | Nessuna verifica indipendente completata | Bloccante per la consegna di contenuti sanitari via QR |
+
+## 4. Gate obbligatori prima dei dati reali
+
+- [ ] Identificare il soggetto giuridico che vende il servizio e completare i suoi dati reali.
+- [ ] Per ogni cliente: mappa finalità, categorie di dati, interessati, base art. 6, condizione art. 9, ruoli, autorizzati e istruzioni.
+- [ ] Completare informativa cliente e informativa Sanità360 per le proprie finalità.
+- [ ] Firmare DPA art. 28, allegato sub-responsabili, istruzioni, audit, assistenza, incidenti, restituzione/cancellazione e trasferimenti.
+- [ ] Ottenere prova documentale Mistral di opt-out training e ZDR per l'account e gli endpoint usati; verificare retention e sub-responsabili.
+- [ ] Ottenere e archiviare DPA, regione, retention, trasferimenti e sub-responsabili di Supabase, Cloudflare, calendario, email e ogni altro fornitore.
+- [ ] Eseguire screening DPIA e, se necessario/indicato, DPIA completa con titolare e DPO/consulente; valutare consultazione preventiva ex art. 36 se permane rischio elevato.
+- [ ] Definire tempi di conservazione per ciascuna categoria e dimostrare cancellazione da DB, storage, provider, log, cache e backup secondo i tempi stabiliti.
+- [ ] Completare test di accesso cross-tenant, ruoli, sessioni, MFA, upload, malware, QR, rate limit, backup e ripristino; ottenere penetration test indipendente.
+- [ ] Approvare destinazione d'uso per ogni funzione e valutazione MDR/AI Act; validare traduzioni e sintesi con professionisti.
+- [ ] Definire playbook incidenti: notifica responsabile→titolare senza ingiustificato ritardo; supporto alla valutazione della notifica GDPR entro 72 ore ove dovuta; comunicazione agli interessati se richiesta.
+- [ ] Per PA/ASL: classificazione servizio/dati, requisiti ACN, procurement, SLA, audit, continuità, interoperabilità e approvazione dell'ente.
+- [ ] Solo dopo tutte le evidenze, approvare formalmente l'attivazione di `MEDORA_AI_PROCESSING_APPROVED=true` e mantenere il QR bloccato finché il suo gate specifico non è chiuso.
+
+## 5. Documenti che vanno preparati e firmati
+
+- Registro dei trattamenti del fornitore e modello di registro per il cliente.
+- DPA art. 28 con istruzioni e allegato tecnico.
+- Elenco sub-responsabili con funzione, sede, dati, trasferimenti, retention e data ultima verifica.
+- Informativa privacy Sanità360 e modello informativa del titolare cliente.
+- Procedura per richieste di accesso, rettifica, cancellazione, limitazione, opposizione e portabilità, secondo applicabilità.
+- DPIA e screening preliminare; analisi dei rischi e piano di trattamento.
+- Politica retention/cancellazione, backup e ripristino.
+- Piano data breach, incident response e continuità operativa.
+- Policy accessi, MFA, formazione, segreto professionale e accesso assistenza.
+- Scheda AI per ogni funzione: scopo, limiti, dati, provider, modello, supervisione, test, rischi, versione e contatto.
+- Condizioni B2B, SLA e allegato sicurezza; documenti PA/ASL separati se applicabili.
+
+I documenti definitivi non possono essere completati con dati fittizi: ragione sociale, sede, P.IVA, contatti privacy/DPO, sub-responsabili contrattuali, retention approvata e ruoli devono essere confermati dai soggetti reali e rivisti da un legale.
+
+## 6. Fonti ufficiali consultate
+
+- GDPR: https://eur-lex.europa.eu/eli/reg/2016/679/oj/?locale=it
+- Codice Privacy: https://www.normattiva.it/
+- Garante, Provvedimento n. 55/2019: https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9091942
+- Garante, Decalogo AI sanitaria 2023: https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/9938038
+- Garante, comunicato su referti medici e AI, 30 luglio 2025: https://garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/10154670
+- AI Act: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+- MDR: https://eur-lex.europa.eu/eli/reg/2017/745/oj
+- Guida MDCG 2019-11 rev.1: https://health.ec.europa.eu/system/files/2025-06/mdcg_2019_11_en.pdf
+- Legge 23 settembre 2025, n. 132: https://www.normattiva.it/eli/id/2025/09/25/25G00143/CONSOLIDATED/20260924
+- NIS2 Italia, D.lgs. 138/2024: https://www.normattiva.it/eli/stato/DECRETO_LEGISLATIVO/2024/09/04/138/ORIGINAL
+- EHDS, Regolamento (UE) 2025/327: https://eur-lex.europa.eu/eli/reg/2025/327/oj
+- FSE 2.0, D.M. 7 settembre 2023: https://www.salute.gov.it/
+
+**Regola di aggiornamento:** riesaminare le fonti e la presente matrice prima di ogni nuovo settore sanitario, integrazione FSE/EDS, modifica del provider AI, uso per PA/ASL o variazione sostanziale delle finalità.
