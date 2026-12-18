@@ -305,7 +305,7 @@ export default function MedoraAccount({
 
   async function signInWithEnterpriseSso() {
     const domain = ssoDomain.trim().toLowerCase();
-    if (!/^(?=.{3,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/.test(domain)) {
+    if (!/^(?=.{3,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domain)) {
       setError("Inserisci il dominio aziendale valido fornito dal reparto IT.");
       return;
     }
