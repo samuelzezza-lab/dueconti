@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
+import { requireMedoraMfaForOrganization } from "@/server/medora/mfa-assurance";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
@@ -78,6 +79,7 @@ export async function GET(request: NextRequest) {
       { listForSubject: async () => records },
     );
     if (!context.ok) return jsonError("Studio non accessibile.", 403);
+    if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
 
     const { data: documents, error: documentsError } = await admin.from("documents")
       .select("id,department_id,detected_media_type,byte_size,extraction_status,extracted_page_count,extraction_method,created_at")
@@ -215,6 +217,7 @@ export async function POST(request: NextRequest) {
     { listForSubject: async () => membershipRecords },
   );
   if (!context.ok) return jsonError("Non hai i permessi per caricare documenti in questo studio.", 403);
+    if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
   const departmentAccess = await requireMedoraResourceDepartmentAccess(
     admin, context.principal.organizationId, departmentId, userData.user.id,
   );
