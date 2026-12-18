@@ -58,3 +58,9 @@
 .work-crm-list-heading h3{margin:0}
 .work-crm-list-heading button{border:0;border-radius:9px;padding:10px 13px;background:#183f5d;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
 @media(max-width:600px){.work-crm-list-heading{align-items:stretch;flex-direction:column}.work-crm-list-heading button{width:100%}}
+
+.work-crm-version-history{margin-top:12px;border-top:1px solid #e8eef3;padding-top:10px}
+.work-crm-version-history summary{color:#315b79;font-size:12px;font-weight:800;cursor:pointer}
+.work-crm-version-history>div{display:grid;gap:6px;margin-top:8px}
+.work-crm-version-history button{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 10px;border:1px solid #e3ebf1;border-radius:8px;background:#fbfdfe;color:#52697b;text-align:left;font-size:11px;cursor:pointer}
+.work-crm-version-history button b{color:#1b405d;white-space:nowrap}
