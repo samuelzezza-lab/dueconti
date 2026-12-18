@@ -23,7 +23,7 @@ File esaminato: `src/app/api/medora/documents/[documentId]/route.ts`.
 - Costruisce i percorsi dei file originali, OCR e versioni con `collectSafeDocumentObjectKeys`, che rifiuta chiavi fuori dal prefisso organizzazione/documento e percorsi non validi.
 - Scrive un evento di audit prima di iniziare la cancellazione.
 - Revoca separatamente QR non utilizzati e sessioni paziente già aperte.
-- Rimuove i file dal bucket `sanita360-private-documents` con `storage.from(...).remove(...)`.
+- Rimuove i file dal bucket `sanita360-private-documents` con `storage.from(...).remove(...)` e, dopo aver elencato in modo limitato e verificato il prefisso dello stesso documento, rimuove anche eventuali residui dal bucket `sanita360-document-quarantine`.
 - Solo dopo la rimozione dei file chiama `complete_document_deletion` per cancellare QR, versioni e documento nel database.
 - Se la rimozione Storage fallisce, conserva i metadati per consentire un nuovo tentativo. Se la finalizzazione database fallisce dopo la rimozione Storage, restituisce errore e permette un nuovo tentativo sul record ancora presente.
 
