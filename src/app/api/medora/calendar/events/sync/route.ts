@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
-import { decryptCalendarSecret, encryptCalendarSecret } from "@/server/medora/calendar-crypto";
+import { decryptCalendarSecret, encryptCalendarSecret, parseCalendarCredentials } from "@/server/medora/calendar-crypto";
 import { readCalendarProviderJson, refreshCalendarAccessToken, type CalendarProvider } from "@/server/medora/calendar-provider";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
@@ -145,9 +145,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const credentials = JSON.parse(decryptCalendarSecret(connection.credential_ciphertext)) as {
-      access_token: string; refresh_token: string | null; expires_at: number;
-    };
+    const credentials = parseCalendarCredentials(decryptCalendarSecret(connection.credential_ciphertext));
     let accessToken = credentials.access_token;
     if (credentials.expires_at <= Date.now() + 60_000) {
       if (!credentials.refresh_token) {
