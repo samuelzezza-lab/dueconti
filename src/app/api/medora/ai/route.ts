@@ -252,6 +252,8 @@ export async function POST(request: NextRequest) {
       },
     );
     if (budgetReservationError) {
+      // The RPC may have committed even if the client lost its response.
+      try { await releaseBudgetReservation(); } catch { /* Expiry remains the fallback. */ }
       return jsonError("Controllo del budget AI temporaneamente non disponibile. Riprova.", 503);
     }
     if (budgetReserved !== true) {
