@@ -70,4 +70,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("sport");
   });
 
+  it("refuses unrelated general knowledge requests", () => {
+    expect(prompt).toContain("cultura generale");
+  });
+
 });
