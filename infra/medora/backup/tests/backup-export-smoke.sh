@@ -110,6 +110,8 @@ export SUPABASE_DB_URL="postgresql://postgres.${target_ref}:synthetic-password@d
 export BACKUP_ARCHIVE="$temporary_root/not-created.age"
 export AGE_IDENTITY_FILE="$temporary_root/synthetic-age-identity"
 export RESTORE_TARGET_ENV="isolated"
+export SOURCE_LEDGER_SUPABASE_URL="https://abcdefghijklmnopqrst.supabase.co"
+export SOURCE_LEDGER_SERVICE_ROLE_KEY="synthetic-source-service-key"
 export RESTORE_CONFIRM="YES"
 
 if bash "$restore_script" > "$temporary_root/restore-guard.log" 2>&1; then
