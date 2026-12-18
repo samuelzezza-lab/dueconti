@@ -35,6 +35,10 @@ const publicApiPaths = new Set<string>([
   // Professional CRM calendar event writes; route enforces active session,
   // organization membership, appointments:write permission and rate limits.
   "/api/medora/professional-calendar/events",
+  // Professional CRM contacts/jobs and quotes; handlers enforce session,
+  // organization membership, sector scoping and write permissions.
+  "/api/medora/professional-crm",
+  "/api/medora/professional-quotes",
 ]);
 
 function normalizePath(pathname: string): string {
