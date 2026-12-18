@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireMedoraMfaForOrganization } from "@/server/medora/mfa-assurance";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
@@ -75,6 +76,7 @@ export async function GET(
       { listForSubject: async () => records },
     );
     if (!context.ok) return jsonError("Non hai i permessi per leggere i documenti di questo studio.", 403);
+    if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
 
     const { data: document, error: documentError } = await admin
       .from("documents")
