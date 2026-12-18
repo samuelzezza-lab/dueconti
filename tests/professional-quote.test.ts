@@ -78,4 +78,11 @@ describe("professional quote calculator", () => {
     expect(result.vat).toBe(0);
     expect(result.total).toBe(0);
   });
+  it("sums many small rounded lines deterministically", () => {
+    const result = calculateProfessionalQuote(Array.from({ length: 20 }, (_, index) => ({
+      description: "Voce " + (index + 1), quantity: 1, unitPrice: 0.1,
+    })), 0);
+    expect(result.subtotal).toBe(2);
+    expect(result.total).toBe(2);
+  });
 });
