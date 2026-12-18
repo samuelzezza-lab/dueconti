@@ -151,11 +151,11 @@ function base64Url(bytes: Uint8Array): string {
   return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 }
 function utf8Base64Url(value: string): string { return base64Url(new TextEncoder().encode(value)); }
-function pemToBytes(pem: string): Uint8Array {
+function pemToBytes(pem: string): ArrayBuffer {
   const encoded = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
   const binary = atob(encoded); const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
-  return bytes;
+  return bytes.buffer as ArrayBuffer;
 }
 async function getGoogleAccessToken(serviceAccountJson: string, fetcher: typeof fetch): Promise<string | null> {
   const now = Math.floor(Date.now() / 1000);
