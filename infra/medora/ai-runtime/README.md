@@ -18,7 +18,9 @@ Impostare le variabili nell'ambiente del server (non committare file .env):
 
 Avviare con `docker compose -f infra/medora/ai-runtime/compose.yaml up -d`.
 
-Il servizio espone la porta 8000 solo su loopback dell'host. Non pubblicarla su Internet. Il gateway Medora deve raggiungerla tramite rete privata, VPN o proxy autenticato e configurare la propria allowlist. Non disabilitare TLS fuori da loopback.
+vLLM non pubblica porte sull'host: è raggiungibile soltanto sulla rete Docker privata. Caddy espone `127.0.0.1:8080` e inoltra esclusivamente i percorsi `/v1/*`; tutti gli altri percorsi, incluso `/invocations`, ricevono 404. Non pubblicare direttamente vLLM su Internet.
+
+Per collegare un Worker Cloudflare remoto, configura un Cloudflare Tunnel verso `http://localhost:8080`, associa un hostname dedicato e applica una policy Cloudflare Access di tipo Service Auth. Configura sul Worker i due secrets `MEDORA_AI_ACCESS_CLIENT_ID` e `MEDORA_AI_ACCESS_CLIENT_SECRET`. Il gateway invierà questi header insieme alla chiave API vLLM. Mantieni TLS sul tratto pubblico del tunnel e non creare route alternative che bypassino Caddy.
 
 ## Collegamento al gateway Medora
 
