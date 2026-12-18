@@ -13,6 +13,17 @@ BEGIN
   END IF;
   IF NOT has_function_privilege(
     'service_role',
+    'medora.list_latest_patient_message_versions(uuid,uuid[])',
+    'EXECUTE'
+  ) OR has_function_privilege(
+    'medora_app',
+    'medora.list_latest_patient_message_versions(uuid,uuid[])',
+    'EXECUTE'
+  ) THEN
+    RAISE EXCEPTION 'Latest patient message catalogue RPC must remain service-only';
+  END IF;
+  IF NOT has_function_privilege(
+    'service_role',
     'medora.read_patient_qr_message(text)',
     'EXECUTE'
   ) THEN
@@ -307,6 +318,37 @@ BEGIN
   END;
 END
 $approved_patient_version_rpc$;
+
+DO $latest_patient_versions$
+DECLARE
+  version_count integer;
+  selected_version integer;
+  selected_hash text;
+BEGIN
+  SELECT count(*), max(version.version_number), max(version.content_sha256)
+    INTO version_count, selected_version, selected_hash
+  FROM medora.list_latest_patient_message_versions(
+    '11111111-1111-4111-8111-111111111111',
+    ARRAY[
+      'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid,
+      'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid
+    ]
+  ) AS version;
+  IF version_count <> 1 OR selected_version <> 3 OR selected_hash <> repeat('a', 64) THEN
+    RAISE EXCEPTION 'Latest approved patient message catalogue returned an incomplete or stale result';
+  END IF;
+
+  BEGIN
+    PERFORM * FROM medora.list_latest_patient_message_versions(
+      '11111111-1111-4111-8111-111111111111',
+      ARRAY[]::uuid[]
+    );
+    RAISE EXCEPTION 'Empty patient message catalogue request was unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN
+    NULL;
+  END;
+END
+$latest_patient_versions$;
 
 RESET ROLE;
 DO $approved_patient_version_audit$
