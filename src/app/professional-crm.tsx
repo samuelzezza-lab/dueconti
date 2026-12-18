@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { buildProfessionalCalendarIcs } from "@/lib/professional-ics";
 
 type Contact = { id: string; display_name: string; company: string | null; email: string | null; phone: string | null };
 type Job = { id: string; contact_id: string | null; title: string; description: string | null; status: "planned" | "in_progress" | "waiting" | "completed" | "cancelled"; due_on: string | null; scheduled_starts_at: string | null; scheduled_ends_at: string | null; amount: number | null; currency: string };
@@ -112,28 +113,28 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
   }
 
   function exportCalendarFile(selectedJobs: Job[]) {
-    const slash = String.fromCharCode(92);
-    const escapeIcs = (value: string) => value.replaceAll(slash, slash + slash).replaceAll(",", slash + ",").replaceAll(";", slash + ";").replaceAll("\n", slash + "n");
-    const stamp = (value: string) => new Date(value).toISOString().replaceAll("-", "").replaceAll(":", "").replace(".000", "");
-    const crlf = String.fromCharCode(13, 10);
-    const events = selectedJobs.filter(job => job.scheduled_starts_at && job.scheduled_ends_at).map(job => [
-      "BEGIN:VEVENT",
-      "UID:" + job.id + "@sanita360",
-      "DTSTAMP:" + stamp(new Date().toISOString()),
-      "DTSTART:" + stamp(job.scheduled_starts_at!),
-      "DTEND:" + stamp(job.scheduled_ends_at!),
-      "SUMMARY:" + escapeIcs(job.title),
-      "DESCRIPTION:" + escapeIcs([contactName(job.contact_id), job.description ?? ""].filter(Boolean).join(" - ")),
-      "END:VEVENT",
-    ].join(crlf));
-    if (!events.length) { setError("Non ci sono appuntamenti programmati da esportare."); return; }
-    const content = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sanita360//Agenda professionale//IT", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join(crlf);
-    const url = URL.createObjectURL(new Blob([content], { type: "text/calendar;charset=utf-8" }));
-    const link = document.createElement("a"); link.href = url; link.download = "agenda-professionale.ics";
-    document.body.appendChild(link); link.click(); link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setNotice("File agenda .ics creato. Puoi importarlo in Apple Calendar e negli altri calendari compatibili.");
+    const appointments = selectedJobs
+      .filter(job => job.scheduled_starts_at && job.scheduled_ends_at)
+      .map(job => ({
+        id: job.id,
+        title: job.title,
+        description: job.description,
+        startsAt: job.scheduled_starts_at!,
+        endsAt: job.scheduled_ends_at!,
+      }));
+    if (!appointments.length) { setError("Non ci sono appuntamenti programmati da esportare."); return; }
+    try {
+      const content = buildProfessionalCalendarIcs(appointments);
+      const url = URL.createObjectURL(new Blob([content], { type: "text/calendar;charset=utf-8" }));
+      const link = document.createElement("a"); link.href = url; link.download = "agenda-professionale.ics";
+      document.body.appendChild(link); link.click(); link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setNotice("File agenda .ics creato. Puoi importarlo in Apple Calendar e negli altri calendari compatibili.");
+    } catch {
+      setError("Non è stato possibile generare il file agenda: controlla date e descrizioni degli appuntamenti.");
+    }
   }
+
   async function connectCalendar(provider: "google" | "microsoft") {
     setCalendarBusy(true); setError(""); setNotice("");
     try {
