@@ -22,6 +22,7 @@ const maxObjectBytes = 100 * 1024 * 1024;
 const maxTotalBytes = 5 * 1024 * 1024 * 1024;
 const maxObjects = 10_000;
 const targetProjectRef = origin.hostname.split(".")[0];
+const deletionLedgerBucket = "sanita360-deletion-ledger";
 if (!manifest || !/^[a-z0-9]{20}$/.test(manifest.projectRef ?? "") ||
     targetProjectRef === manifest.projectRef || manifest.projectRef !== expectedSourceProjectRef ||
     !Array.isArray(manifest.buckets) || !Array.isArray(manifest.objects) ||
@@ -55,8 +56,11 @@ if (manifestBucketNames.size !== manifest.buckets.length) {
 }
 const bucketMap = new Map(existingBuckets.map((bucket) => [bucket.name, bucket]));
 for (const existingBucket of existingBuckets) {
-  if (!manifestBucketNames.has(existingBucket.name)) {
+  if (!manifestBucketNames.has(existingBucket.name) && existingBucket.name !== deletionLedgerBucket) {
     throw new Error("Destination contains a Storage bucket not present in the backup manifest");
+  }
+  if (existingBucket.name === deletionLedgerBucket && existingBucket.public === true) {
+    throw new Error("Deletion ledger bucket must be private");
   }
   const listUrl = new URL("/storage/v1/object/list/" + encodeURIComponent(existingBucket.name), origin);
   const listResponse = await request(listUrl, {
@@ -72,6 +76,14 @@ for (const existingBucket of existingBuckets) {
   if (!Array.isArray(existingObjects) || existingObjects.length > 0) {
     throw new Error("Destination Storage bucket is not empty: " + existingBucket.name);
   }
+}
+
+if (!bucketMap.has(deletionLedgerBucket)) {
+  const ledgerCreate = await request(new URL("/storage/v1/bucket", origin), {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id: deletionLedgerBucket, name: deletionLedgerBucket, public: false, file_size_limit: 1048576, allowed_mime_types: ["application/json"] }),
+  });
+  if (!ledgerCreate.ok) throw new Error("Unable to create the private deletion ledger bucket on restore target");
 }
 
 const expectedBucketNames = new Set(
