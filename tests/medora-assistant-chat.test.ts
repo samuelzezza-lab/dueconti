@@ -62,4 +62,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("meteo");
   });
 
+  it("refuses unrelated news requests", () => {
+    expect(prompt).toContain("notizie");
+  });
+
 });
