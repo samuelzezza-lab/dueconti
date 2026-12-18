@@ -3,6 +3,8 @@
 **Versione:** 1.0 — 16 dicembre 2026  
 **Stato:** requisiti e prime protezioni implementati; NON autorizzato per dati sanitari reali.
 
+> **Aggiornamento 18 dicembre 2026 — blocco preventivo:** la consegna QR al paziente è ora bloccata lato server da `src/server/medora/patient-qr-release.ts`. Il blocco riguarda creazione, claim e lettura del messaggio; non può essere riattivato con una variabile d'ambiente. Motivo: la conferma «sono il destinatario» è un'autodichiarazione e non verifica in modo indipendente l'identità. Il rilascio resta vietato finché non sono implementati e testati OTP o altro meccanismo proporzionato, valutazione del titolare/DPO, approvazione legale e test end-to-end. Le condivisioni già esistenti non devono essere usate con dati reali.
+
 Questo documento definisce i sette controlli che devono essere presenti nel flusso QR. Non costituisce parere legale, certificazione, DPIA approvata o autorizzazione di una ASL.
 
 ## 1. Informativa specifica del titolare
