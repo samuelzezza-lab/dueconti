@@ -250,3 +250,33 @@ html,body{background:var(--wp-bg);color:var(--wp-tx);font-family:Figtree,Inter,u
   .wp-nav button{color:#C9D7EC}
   .wp-nav button.active{background:#2CC5B8;color:#0B1F3A}
 }
+
+
+/* Sanità360 reference layout: dashboard and dedicated healthcare sections */
+.wp-dashboard .wp-tools{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:26px 0}
+.wp-dashboard-action{min-height:132px;padding:22px;border-radius:14px}
+.wp-dashboard-action .wp-sector-ico{background:#DDF3F1;color:#0B1F3A}
+.wp-dashboard-action:nth-child(1){background:#0A8F86;border-color:#0A8F86;color:#fff}
+.wp-dashboard-action:nth-child(1) small{color:#E8FFFC}
+.wp-dashboard-lower{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.wp-dashboard-card,.wp-feature-card{padding:22px;border:1px solid #D5DDE8;border-radius:14px;background:#fff;color:#12233F}
+.wp-dashboard-card h2,.wp-feature-card h2{margin:0 0 10px;color:#12233F;font-size:21px}
+.wp-dashboard-card p,.wp-feature-card p{color:#4A5B76;line-height:1.55}
+.wp-dashboard-card .wp-link{padding:0;text-align:left}
+.wp-feature-card{max-width:780px;margin-top:24px}
+.wp-feature-card .wp-btn{margin-top:12px;background:#0A8F86;border-color:#0A8F86;color:#fff}
+.wp-feature-actions{display:flex;gap:12px;flex-wrap:wrap}
+.wp-feature-card .wp-department-select{display:grid;gap:8px;max-width:420px;margin:18px 0;color:#12233F;font-weight:700}
+.wp-feature-card .wp-department-select select{min-height:52px;padding:10px 12px;border:1.5px solid #D5DDE8;border-radius:12px;background:#fff;color:#12233F}
+.wp-side .wp-nav button{font-size:16px;min-height:52px;padding:0 12px;white-space:normal;line-height:1.2}
+.wp-side .wp-nav button.active{background:#2CC5B8;color:#0B1F3A}
+@media(max-width:820px){
+ .wp-dashboard .wp-tools{grid-template-columns:1fr}
+ .wp-dashboard-lower{grid-template-columns:1fr}
+ .wp-side{height:auto}
+ .wp-nav{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(48px,auto))}
+ .wp-nav button{min-height:48px;font-size:12px;white-space:normal}
+ .wp-main{padding-bottom:132px}
+ .wp-dashboard-action{min-height:104px}
+ .wp-feature-actions{display:grid}
+}
