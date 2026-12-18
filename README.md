@@ -15,7 +15,7 @@ Sanità360 è una piattaforma digitale dedicata esclusivamente ai professionisti
 
 - L'interfaccia principale è dedicata al solo settore sanitario.
 - I flussi AI passano da un gateway server-side e producono bozze da controllare; il provider effettivo resta disattivato finché non viene configurato e verificato dal titolare.
-- L'elaborazione dei documenti prevede quarantena, scansione antivirus ed estrazione testo/OCR. La pubblicazione del container scanner aggiornato e i test end-to-end sono ancora necessari.
+- L'elaborazione dei documenti prevede quarantena, scansione antivirus ed estrazione testo/OCR. L'upload richiede due abilitazioni server-side distinte: infrastruttura pronta (MEDORA_DOCUMENT_UPLOAD_ENABLED=true) e approvazione privacy/contrattuale (MEDORA_DOCUMENT_PROCESSING_APPROVED=true); entrambe restano disattivate per impostazione predefinita. La pubblicazione del container scanner aggiornato e i test end-to-end sono ancora necessari.
 - La trascrizione vocale richiede il servizio privato configurato.
 - Le checklist delle pratiche sono strumenti di supporto e non sostituiscono verifiche professionali o fonti ufficiali.
 - Il QR non deve essere usato con pazienti reali finché non sono completati i test end-to-end e le verifiche privacy e sicurezza.
