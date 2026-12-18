@@ -6,6 +6,7 @@ import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { isValidIsoDateOnly } from "@/lib/iso-date";
 import { isCanonicalIsoInstant } from "@/lib/iso-instant";
+import { isValidAppointmentWindow } from "@/lib/appointment-window";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -104,7 +105,7 @@ export async function POST(request: NextRequest) {
       const status = body.status ?? "planned";
       if (!title || (body.description && !description) || (contactId && !isCanonicalUuid(contactId)) ||
           (dueOn && !isValidIsoDateOnly(dueOn)) ||
-          (hasSchedule && (!scheduledStartsAt || !scheduledEndsAt || !isCanonicalIsoInstant(scheduledStartsAt) || !isCanonicalIsoInstant(scheduledEndsAt) || !Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs || endMs - startMs > 24 * 60 * 60 * 1000)) ||
+          (hasSchedule && (!scheduledStartsAt || !scheduledEndsAt || !isValidAppointmentWindow(scheduledStartsAt, scheduledEndsAt))) ||
           (amount !== null && (!Number.isFinite(amount) || amount < 0 || amount > 9999999999)) ||
           !statuses.includes(status as Status)) return fail("Controlla titolo, stato, date, orari e importo.", 400);
       if (contactId) {
