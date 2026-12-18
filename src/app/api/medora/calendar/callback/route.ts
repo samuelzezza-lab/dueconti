@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { encryptCalendarSecret } from "@/server/medora/calendar-crypto";
 import { exchangeCalendarCode, getCalendarAccountLabel, hashCalendarState, type CalendarProvider } from "@/server/medora/calendar-provider";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -55,6 +56,8 @@ export async function GET(request: NextRequest) {
     const actorStillAuthorized = oauthState.initiated_by === oauthState.professional_subject ||
       actorMembership?.role === "owner" || actorMembership?.role === "admin";
     if (membershipError || !targetStillActive || !actorMembership || !actorStillAuthorized) return returnToApp(request, "error", returnToCrm);
+    const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, oauthState.organization_id, null, oauthState.initiated_by);
+    if (!departmentAccess.allowed) return returnToApp(request, "error", returnToCrm);
 
     const tokens = await exchangeCalendarCode(provider, code);
     if (!tokens.refresh_token) return returnToApp(request, "error", returnToCrm);
