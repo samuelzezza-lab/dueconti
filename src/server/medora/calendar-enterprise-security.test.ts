@@ -35,6 +35,12 @@ describe("enterprise calendar security contract", () => {
     expect(source.match(/redirect: "error"/g)).toHaveLength(1);
     expect(source).toContain("readCalendarProviderJson(response, 256 * 1024)");
     expect(source).toContain("requireMedoraResourceDepartmentAccess");
+  });
+
+
+  it("bounds event synchronization and enforces department-scoped, privacy-safe event handling", () => {
+    const source = readFileSync(join(root, "events/sync/route.ts"), "utf8");
+    expect(source).toContain("requireMedoraResourceDepartmentAccess");
     expect(source).toContain('"created_by,department_id"');
     expect(source).toContain(".limit(501)");
     expect(source).toContain(".limit(2001)");
