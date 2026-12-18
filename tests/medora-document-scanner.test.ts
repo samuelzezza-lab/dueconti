@@ -82,4 +82,12 @@ describe("Sanità360 malware scanner gate", () => {
       .resolves.toEqual({ ok: false, reason: "unavailable" });
   });
 
+  it("rejects an antivirus verdict stream that fails while being read", async () => {
+    const fetcher = vi.fn(async () => new Response(new ReadableStream<Uint8Array>({
+      start(controller) { controller.error(new Error("scanner stream interrupted")); },
+    }), { status: 200 }));
+    await expect(scanMedoraDocument(bytes, "application/pdf", sha256, env, fetcher as typeof fetch))
+      .resolves.toEqual({ ok: false, reason: "invalid_response" });
+  });
+
 });
