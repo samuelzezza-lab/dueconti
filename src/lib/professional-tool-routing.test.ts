@@ -25,6 +25,21 @@ describe("getProfessionalToolAction", () => {
     ["Annuncio immobiliare", "document"],
     ["Documenti del personale", "document"],
     ["Magazzino e inventario", "document"],
+    ["Gestione spedizioni", "agenda"],
+    ["Pianificazione viaggi", "agenda"],
+    ["Check-in e check-out", "agenda"],
+    ["Manutenzione flotta", "agenda"],
+    ["Formazione e scadenze", "agenda"],
+    ["Gestione locazioni", "contacts"],
+    ["Scheda veicolo", "contacts"],
+    ["Scheda impianto", "contacts"],
+    ["Accettazione", "contacts"],
+    ["Scorte e fornitori", "contacts"],
+    ["Menu e offerte", "document"],
+    ["Checklist carico", "document"],
+    ["Rapporto consegna", "document"],
+    ["Analisi file", "document"],
+    ["Computo materiali", "document"],
   ] as const)("routes %s to %s", (title, expected) => {
     expect(getProfessionalToolAction(title)).toBe(expected);
   });
