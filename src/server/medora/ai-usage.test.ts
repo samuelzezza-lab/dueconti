@@ -70,8 +70,8 @@ describe("Configured private AI provider cost estimation", () => {
   it("reserves the full output ceiling and rejects costs above the database cap", () => {
     expect(estimateMedoraAiReservationCostUsdMicros("private_openai_compatible", 1000, env)).toBeGreaterThan(2_000);
     const expensive = {
-      MEDORA_AI_INPUT_COST_USD_MICROS_PER_MILLION_TOKENS: "1000000000",
-      MEDORA_AI_OUTPUT_COST_USD_MICROS_PER_MILLION_TOKENS: "1000000000",
+      MEDORA_AI_INPUT_COST_USD_MICROS_PER_MILLION_TOKENS: "2000000000",
+      MEDORA_AI_OUTPUT_COST_USD_MICROS_PER_MILLION_TOKENS: "2000000000",
       MEDORA_AI_PRICING_VERSION: "expensive-v1",
     };
     expect(estimateMedoraAiReservationCostUsdMicros("private_openai_compatible", 512 * 1024, expensive)).toBeNull();
