@@ -4,6 +4,7 @@ import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { parsePracticeCaseInput } from "@/server/medora/practice-cases";
+import { isCanonicalUuid } from "@/server/medora/identifiers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,7 +25,7 @@ async function resolveContext(request: NextRequest, permission: "documents:read"
   if (!token || token.length > 8_192) return { response: fail("Accesso richiesto.", 401) } as const;
 
   const organizationId = request.nextUrl.searchParams.get("organizationId") ?? "";
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(organizationId)) {
+  if (!isCanonicalUuid(organizationId)) {
     return { response: fail("Seleziona uno studio valido.", 400) } as const;
   }
 
