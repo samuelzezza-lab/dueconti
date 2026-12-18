@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import { runMedoraAiTask } from "../src/server/medora/ai-gateway";
 import type { MedoraPrincipal } from "../src/server/medora/authorization";
@@ -275,6 +276,90 @@ describe("Medora private AI gateway", () => {
     const body = JSON.parse(fetcher.mock.calls[0][1].body as string);
     expect(body.messages[0].content).toContain("Traduci fedelmente il testo nella lingua Inglese.");
     expect(body.messages[1].content).toContain("Test sintetico");
+  });
+
+
+  it("uses short-lived Google OAuth and the EU Gemini endpoint without exposing credentials", async () => {
+    const { privateKey } = generateKeyPairSync("rsa", {
+      modulusLength: 2048,
+      privateKeyEncoding: { type: "pkcs8", format: "pem" },
+      publicKeyEncoding: { type: "spki", format: "pem" },
+    });
+    const serviceAccount = JSON.stringify({
+      type: "service_account",
+      project_id: "sanita360-test1",
+      private_key_id: "test-key-id",
+      private_key: privateKey,
+      client_email: "sanita360-ai@sanita360-test1.iam.gserviceaccount.com",
+      token_uri: "https://oauth2.googleapis.com/token",
+    });
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        access_token: "short-lived-google-access-token",
+        expires_in: 3600,
+        token_type: "Bearer",
+      }), { status: 200, headers: { "content-type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({
+        choices: [{ message: { content: "Bozza Gemini UE." } }],
+      }), { status: 200, headers: { "content-type": "application/json" } }));
+
+    const result = await runMedoraAiTask(owner, {
+      task: "patient_history_summary",
+      organizationId: "clinic-1",
+      content: "Documento sintetico senza dati personali.",
+    }, {
+      NODE_ENV: "production",
+      MEDORA_AI_MODE: "private",
+      MEDORA_AI_PROVIDER: "google_vertex_eu",
+      MEDORA_AI_MODEL: "google/gemini-3.5-flash",
+      MEDORA_GOOGLE_CLOUD_PROJECT: "sanita360-test1",
+      MEDORA_GOOGLE_CLOUD_LOCATION: "eu",
+      MEDORA_GOOGLE_SERVICE_ACCOUNT_JSON: serviceAccount,
+    }, fetcher);
+
+    expect(result).toEqual({
+      ok: true,
+      text: "Bozza Gemini UE.",
+      model: "google/gemini-3.5-flash",
+      humanReviewRequired: true,
+    });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls[0][0]).toBe("https://oauth2.googleapis.com/token");
+    expect(fetcher.mock.calls[1][0]).toBe("https://aiplatform.eu.rep.googleapis.com/v1/projects/sanita360-test1/locations/eu/endpoints/openapi/chat/completions");
+    expect(fetcher.mock.calls[1][1].headers.authorization).toBe("Bearer short-lived-google-access-token");
+    expect(fetcher.mock.calls[1][1].headers.authorization).not.toContain(privateKey);
+    const requestBody = JSON.parse(fetcher.mock.calls[1][1].body as string);
+    expect(requestBody.model).toBe("google/gemini-3.5-flash");
+    expect(requestBody.messages[0].role).toBe("system");
+    expect(requestBody.messages[1].content).toContain("Documento sintetico");
+  });
+
+  it("fails closed when the Google Gemini provider is configured outside the EU or with an unapproved model", async () => {
+    const fetcher = vi.fn();
+    const base = {
+      NODE_ENV: "production",
+      MEDORA_AI_MODE: "private",
+      MEDORA_AI_PROVIDER: "google_vertex_eu",
+      MEDORA_AI_MODEL: "google/gemini-3.5-flash",
+      MEDORA_GOOGLE_CLOUD_PROJECT: "sanita360-test1",
+      MEDORA_GOOGLE_CLOUD_LOCATION: "eu",
+      MEDORA_GOOGLE_SERVICE_ACCOUNT_JSON: "{}",
+    };
+    for (const overrides of [
+      { MEDORA_GOOGLE_CLOUD_LOCATION: "global" },
+      { MEDORA_AI_MODEL: "google/unapproved-model" },
+      { MEDORA_GOOGLE_CLOUD_PROJECT: "INVALID_PROJECT" },
+    ]) {
+      await expect(runMedoraAiTask(owner, {
+        task: "patient_history_summary",
+        organizationId: "clinic-1",
+        content: "Test sintetico",
+      }, { ...base, ...overrides }, fetcher)).resolves.toEqual({
+        ok: false,
+        reason: "ai_not_configured",
+      });
+    }
+    expect(fetcher).not.toHaveBeenCalled();
   });
 
   it("rejects clinical tasks before making a provider request", async () => {
