@@ -52,6 +52,7 @@ Variabili server-side, mai con prefisso `NEXT_PUBLIC_`:
 - `MEDORA_AI_MODEL=<id-modello-validato>`
 - `MEDORA_AI_API_KEY=<segreto-generato-per-il-runtime>`
 - `MEDORA_AI_TIMEOUT_MS=25000`
+- For `private_openai_compatible` and `google_vertex_eu`, configure `MEDORA_AI_INPUT_COST_USD_MICROS_PER_MILLION_TOKENS`, `MEDORA_AI_OUTPUT_COST_USD_MICROS_PER_MILLION_TOKENS` and `MEDORA_AI_PRICING_VERSION`. Rates are internal cost estimates in USD micro-units per million tokens, not provider quotations. For self-hosted models, calculate them from measured infrastructure cost and expected utilization; missing, zero, malformed or excessive rates block AI requests. Mistral EU retains its versioned rate card.
 - `MEDORA_AI_ACCESS_CLIENT_ID` e `MEDORA_AI_ACCESS_CLIENT_SECRET`: opzionali, ma da configurare entrambi quando si usa Cloudflare Access Service Token davanti al tunnel AI.
 
 Se la modalità, il segreto, il modello o la allowlist mancano, il gateway resta disattivato. In produzione è obbligatorio HTTPS. L'endpoint deve essere raggiungibile soltanto dalla rete applicativa autorizzata; la allowlist hostname non sostituisce firewall, autenticazione del runtime e segmentazione di rete.
