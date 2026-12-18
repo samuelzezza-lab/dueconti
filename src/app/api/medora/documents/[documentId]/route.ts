@@ -5,6 +5,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { collectSafeDocumentObjectKeys, collectSafeQuarantineObjectKeys } from "@/server/medora/document-deletion";
 import { completeDocumentDeletion } from "@/server/medora/document-lifecycle";
 import { randomUUID } from "node:crypto";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -75,12 +76,16 @@ export async function DELETE(
     if (!context.ok) return jsonError("Non hai i permessi per eliminare documenti da questo studio.", 403);
 
     const { data: document, error: documentError } = await admin.from("documents")
-      .select("id,object_key,extracted_text_key")
+      .select("id,department_id,object_key,extracted_text_key")
       .eq("organization_id", context.principal.organizationId)
       .eq("id", documentId)
       .maybeSingle();
     if (documentError) return jsonError("Impossibile verificare il documento.", 503);
     if (!document) return jsonError("Documento non trovato.", 404);
+    const departmentAccess = await requireMedoraResourceDepartmentAccess(
+      admin, context.principal.organizationId, document.department_id ?? null, userData.user.id,
+    );
+    if (!departmentAccess.allowed) return jsonError("Documento non accessibile: reparto non autorizzato o controllo non disponibile.", 403);
 
     const { data: versions, error: versionsError } = await admin.from("patient_message_versions")
       .select("id,content_object_key")
