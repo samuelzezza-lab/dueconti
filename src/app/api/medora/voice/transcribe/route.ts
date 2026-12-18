@@ -6,6 +6,7 @@ import { isMedoraVoiceTranscriberConfigured, transcribeMedoraAudio } from "@/ser
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 import { readBoundedBody } from "@/server/medora/bounded-body";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,7 +39,8 @@ export async function POST(request: NextRequest) {
 
   const mediaType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() ?? "";
   const organizationId = request.headers.get("x-organization-id") ?? "";
-  if (!isCanonicalUuid(organizationId)) return jsonError("Seleziona lo studio.", 400);
+  const departmentId = request.headers.get("x-department-id") ?? null;
+  if (!isCanonicalUuid(organizationId) || (departmentId !== null && !isCanonicalUuid(departmentId))) return jsonError("Seleziona uno studio e un reparto valido.", 400);
   if (!ALLOWED_AUDIO_TYPES.has(mediaType)) return jsonError("Formato audio non supportato.", 415);
 
   const contentLength = Number(request.headers.get("content-length") ?? "0");
@@ -80,6 +82,8 @@ export async function POST(request: NextRequest) {
       { listForSubject: async () => records },
     );
     if (!context.ok) return jsonError("Non hai i permessi per questo studio.", 403);
+    const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, context.principal.organizationId, departmentId, userData.user.id);
+    if (!departmentAccess.allowed) return jsonError("Trascrizione non consentita: reparto non assegnato o non verificabile.", 403);
 
     const voiceRateLimit = await consumeMedoraRateLimit(
       admin, serviceKey, "professional_voice_transcribe", userData.user.id, 3600, 5,
@@ -110,6 +114,7 @@ export async function POST(request: NextRequest) {
 
     const { error: auditError } = await admin.from("audit_events").insert({
       organization_id: context.principal.organizationId,
+      department_id: departmentId,
       actor_subject: userData.user.id,
       action: "voice_transcription",
       resource_type: "audio",
