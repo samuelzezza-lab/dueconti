@@ -55,7 +55,7 @@ export async function GET(request: NextRequest) {
     const [contacts, jobs] = await Promise.all([
       context.admin.from("professional_contacts").select("id,display_name,company,email,phone,created_at,updated_at")
         .eq("organization_id", context.organizationId).eq("sector", sector).order("display_name").limit(300),
-      context.admin.from("professional_jobs").select("id,contact_id,title,description,status,due_on,amount,currency,created_at,updated_at")
+      context.admin.from("professional_jobs").select("id,contact_id,title,description,status,due_on,scheduled_starts_at,scheduled_ends_at,amount,currency,created_at,updated_at")
         .eq("organization_id", context.organizationId).eq("sector", sector).order("updated_at", { ascending: false }).limit(300),
     ]);
     if (contacts.error || jobs.error) return fail("Gestionale non ancora disponibile: verifica l'applicazione della migrazione 0047.", 503);
@@ -93,12 +93,18 @@ export async function POST(request: NextRequest) {
       const description = body.description === "" || body.description == null ? null : cleanText(body.description, 4000);
       const contactId = body.contactId === "" || body.contactId == null ? null : typeof body.contactId === "string" ? body.contactId : "invalid";
       const dueOn = body.dueOn === "" || body.dueOn == null ? null : typeof body.dueOn === "string" ? body.dueOn : "invalid";
+      const scheduledStartsAt = body.scheduledStartsAt === "" || body.scheduledStartsAt == null ? null : typeof body.scheduledStartsAt === "string" ? body.scheduledStartsAt : "invalid";
+      const scheduledEndsAt = body.scheduledEndsAt === "" || body.scheduledEndsAt == null ? null : typeof body.scheduledEndsAt === "string" ? body.scheduledEndsAt : "invalid";
+      const startMs = scheduledStartsAt ? Date.parse(scheduledStartsAt) : Number.NaN;
+      const endMs = scheduledEndsAt ? Date.parse(scheduledEndsAt) : Number.NaN;
+      const hasSchedule = Boolean(scheduledStartsAt || scheduledEndsAt);
       const amount = body.amount === "" || body.amount == null ? null : (typeof body.amount === "string" || typeof body.amount === "number") ? Number(body.amount) : Number.NaN;
       const status = body.status ?? "planned";
       if (!title || (body.description && !description) || (contactId && !isCanonicalUuid(contactId)) ||
           (dueOn && (typeof dueOn !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dueOn))) ||
+          (hasSchedule && (!scheduledStartsAt || !scheduledEndsAt || !Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs || endMs - startMs > 24 * 60 * 60 * 1000)) ||
           (amount !== null && (!Number.isFinite(amount) || amount < 0 || amount > 9999999999)) ||
-          !statuses.includes(status as Status)) return fail("Controlla titolo, stato, scadenza e importo.", 400);
+          !statuses.includes(status as Status)) return fail("Controlla titolo, stato, date, orari e importo.", 400);
       if (contactId) {
         const { data: contact } = await context.admin.from("professional_contacts").select("id")
           .eq("id", contactId).eq("organization_id", context.organizationId).eq("sector", sector).maybeSingle();
@@ -106,8 +112,9 @@ export async function POST(request: NextRequest) {
       }
       const { data, error } = await context.admin.from("professional_jobs").insert({
         organization_id: context.organizationId, contact_id: contactId, sector, title, description,
-        status: status as Status, due_on: dueOn, amount, created_by: context.subject, updated_by: context.subject,
-      }).select("id,contact_id,title,description,status,due_on,amount,currency,created_at,updated_at").single();
+        status: status as Status, due_on: dueOn, scheduled_starts_at: scheduledStartsAt ? new Date(startMs).toISOString() : null,
+        scheduled_ends_at: scheduledEndsAt ? new Date(endMs).toISOString() : null, amount, created_by: context.subject, updated_by: context.subject,
+      }).select("id,contact_id,title,description,status,due_on,scheduled_starts_at,scheduled_ends_at,amount,currency,created_at,updated_at").single();
       if (error || !data) return fail("Non è stato possibile salvare il lavoro.", 503);
       await context.admin.from("audit_events").insert({ organization_id: context.organizationId, actor_subject: context.subject, action: "professional_job_created", resource_type: "professional_job", resource_id: data.id, metadata: { source: "professional_crm" } });
       return NextResponse.json({ job: data }, { status: 201, headers: noStore });
