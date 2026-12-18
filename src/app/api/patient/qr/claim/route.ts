@@ -5,6 +5,7 @@ import { checkQrShareAccess } from "@/server/medora/qr-share-policy";
 import { normalizePatientNotice } from "@/server/medora/patient-notice";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 import { readBoundedJson } from "@/server/medora/bounded-json";
+import { isPatientQrReleaseEnabled } from "@/server/medora/patient-qr-release";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ function fail(message: string, status: number, extraHeaders: Record<string, stri
 
 
 export async function POST(request: NextRequest) {
+  if (!isPatientQrReleaseEnabled()) return fail("La consegna QR al paziente non è ancora abilitata. Contatta lo studio per ricevere le istruzioni tramite un canale verificato.", 503);
   const parsed = await readBoundedJson(request, 4096);
   if (!parsed.ok) return fail(parsed.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", parsed.tooLarge ? 413 : 400);
   const input = parsed.value;
