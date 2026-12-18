@@ -5,6 +5,12 @@ import "./workspace.css";
 import { useEffect, useMemo, useState } from "react";
 import { medoraSupabase } from "@/lib/medora-client";
 import MedoraAccount from "./medora-account";
+import {
+  buildProfessionalPrintHtml,
+  buildProfessionalTextDocument,
+  professionalDocumentFilename,
+  professionalDocumentTitle,
+} from "@/lib/professional-export";
 
 type Tool = { title: string; description: string; prompt: string; icon: string };
 type Sector = { id: string; title: string; icon: string; description: string; roles: string[]; tools: Tool[]; color: string };
@@ -113,6 +119,31 @@ export default function WorkWorkspace({ legacy }: { legacy: React.ReactNode }) {
   function selectSector(id:string){setSectorId(id);setRole("");setMessages([]);try{localStorage.setItem("work-assistant-profile",JSON.stringify({sectorId:id,role:""}));}catch{}}
   function selectRole(value:string){setRole(value);try{localStorage.setItem("work-assistant-profile",JSON.stringify({sectorId,role:value}));}catch{}}
   function chooseTool(tool:Tool){setInput(tool.prompt+"\n\n");}
+  function downloadDocument(text:string){
+    if(!sector)return;
+    const title=professionalDocumentTitle(text);
+    const documentText=buildProfessionalTextDocument(text,{sector:sector.title,profession:role,title});
+    const blob=new Blob([documentText],{type:"text/plain;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    link.href=url;
+    link.download=professionalDocumentFilename(title)+".txt";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(()=>URL.revokeObjectURL(url),30_000);
+  }
+  function printDocument(text:string){
+    if(!sector)return;
+    const title=professionalDocumentTitle(text);
+    const printWindow=window.open("","_blank");
+    if(!printWindow){window.alert("Consenti l'apertura dei popup per stampare il documento.");return;}
+    printWindow.document.open();
+    printWindow.document.write(buildProfessionalPrintHtml(text,{sector:sector.title,profession:role,title}));
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
+  }
   async function send(){
     const content=input.trim();if(!content||busy)return;
     if(!token||!organizationId){setMessages(m=>[...m,{role:"notice",text:"Per usare l'assistente AI accedi e seleziona uno studio nell'area account."}]);setAccountOpen(true);return;}
@@ -135,7 +166,7 @@ export default function WorkWorkspace({ legacy }: { legacy: React.ReactNode }) {
     <header className="work-header"><div className="work-brand"><span>{sector.icon}</span><div><b>ASSISTENTE LAVORO</b><small>{sector.title} · {role}</small></div></div><div className="work-header-actions"><button onClick={changeSector}>Cambia settore</button><button className="work-account" onClick={()=>setAccountOpen(v=>!v)}>{token?"Il mio account":"Accedi"}</button></div></header>
     <section className="work-dashboard-head"><div><span className="work-eyebrow">{sector.title.toUpperCase()} · {role.toUpperCase()}</span><h1>Buongiorno. A cosa lavoriamo?</h1><p>Il tuo spazio operativo: scegli uno strumento oppure descrivi liberamente cosa ti serve.</p></div><div className="work-profile-pill"><span>{sector.icon}</span><div><b>{role}</b><small>Profilo professionale attivo</small></div></div></section>
     <section className="work-tools-section"><div className="work-section-title"><div><h2>I tuoi strumenti</h2><p>Seleziona un'attività per preparare la richiesta nella chat.</p></div><span>{sector.tools.length} strumenti</span></div><div className="work-tools-grid">{sector.tools.map(t=><button key={t.title} className="work-tool-card" onClick={()=>chooseTool(t)}><span>{t.icon}</span><div><b>{t.title}</b><small>{t.description}</small></div><em>Apri →</em></button>)}</div></section>
-    <section className="work-chat-section"><div className="work-chat-head"><div><span className="work-chat-avatar">✳</span><div><b>Assistente {role}</b><small>Contestualizzato sul tuo settore</small></div></div><button onClick={()=>setMessages([])}>Nuova chat</button></div><div className="work-chat-body" aria-live="polite">{messages.length===0&&<div className="work-chat-welcome"><b>Pronto a darti una mano.</b><p>Puoi chiedere di preparare documenti, organizzare attività, analizzare informazioni e creare checklist.</p>{starters.map(t=><button key={t.title} onClick={()=>chooseTool(t)}>{t.title} ↗</button>)}</div>}{messages.map((m,i)=><div key={i} className={"work-message "+m.role}><b>{m.role==="user"?"Tu":m.role==="assistant"?"Assistente":"Avviso"}</b><p>{m.text}</p></div>)}{busy&&<div className="work-message assistant"><b>Assistente</b><p>Sto preparando una risposta…</p></div>}</div><form className="work-composer" onSubmit={e=>{e.preventDefault();void send();}}><textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void send();}}} placeholder="Descrivi il lavoro, incolla un testo o scegli uno strumento..." maxLength={4000}/><button disabled={busy||!input.trim()}>Invia ↑</button></form><p className="work-disclaimer">Le risposte sono bozze di supporto. Verifica sempre dati, norme, calcoli e decisioni professionali prima di utilizzarle.</p></section>
+    <section className="work-chat-section"><div className="work-chat-head"><div><span className="work-chat-avatar">✳</span><div><b>Assistente {role}</b><small>Contestualizzato sul tuo settore</small></div></div><button onClick={()=>setMessages([])}>Nuova chat</button></div><div className="work-chat-body" aria-live="polite">{messages.length===0&&<div className="work-chat-welcome"><b>Pronto a darti una mano.</b><p>Puoi chiedere di preparare documenti, organizzare attività, analizzare informazioni e creare checklist.</p>{starters.map(t=><button key={t.title} onClick={()=>chooseTool(t)}>{t.title} ↗</button>)}</div>}{messages.map((m,i)=><div key={i} className={"work-message "+m.role}><b>{m.role==="user"?"Tu":m.role==="assistant"?"Assistente":"Avviso"}</b><p>{m.text}</p>{m.role==="assistant"&&<div className="work-document-actions"><button type="button" onClick={()=>downloadDocument(m.text)}>↓ Scarica documento (.txt)</button><button type="button" onClick={()=>printDocument(m.text)}>Stampa / Salva PDF ↗</button></div>}</div>)}{busy&&<div className="work-message assistant"><b>Assistente</b><p>Sto preparando una risposta…</p></div>}</div><form className="work-composer" onSubmit={e=>{e.preventDefault();void send();}}><textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void send();}}} placeholder="Descrivi il lavoro, incolla un testo o scegli uno strumento..." maxLength={4000}/><button disabled={busy||!input.trim()}>Invia ↑</button></form><p className="work-disclaimer">Le risposte sono bozze di supporto. Verifica sempre dati, norme, calcoli e decisioni professionali prima di utilizzarle.</p></section>
     {accountOpen&&<div className="work-account-panel"><button onClick={()=>setAccountOpen(false)}>Chiudi ×</button><MedoraAccount onStudioSelected={setOrganizationId} onPasswordRecoveryComplete={()=>{}}/></div>}
   </main>;
 }
