@@ -1,7 +1,7 @@
 /* Sanità360: aspetto scuro, testo grande, pensato per essere letto facilmente anche da chi non è esperto di tecnologia.
    Caricato dopo clinic-demo.css: sovrascrive la shell e la Home. */
 .medora-app{
-  --bg:#070e1d;--panel:#0d1830;--panel2:#111f3d;--line:#233559;--fg:#f1f5fd;--muted:#b4c2dc;--accent:#2f7bff;
+  --bg:#070e1d;--panel:#0d1830;--panel2:#111f3d;--line:#233559;--fg:#f1f5fd;--muted:#b4c2dc;--accent:#1f63e0;
   --display:'Space Grotesk',Inter,system-ui,sans-serif;
   background:var(--bg)!important;color:var(--fg)!important;font-size:18px!important;line-height:1.55;
 }
@@ -144,3 +144,58 @@
   .medora-app .cl-mode{min-height:56px;padding:8px 10px}.medora-app .cl-mode b{font-size:15px}.medora-app .cl-mode small{display:none}
   .medora-app .cl-home{height:calc(100dvh - 140px)!important}
 }
+/* ===== tutto scuro, testo più grande ===== */
+.medora-app .s360-main .eyebrow-small{display:none}
+.medora-app .s360-main :where(p,li,span,small,label,summary,td,th,select,input,textarea,button){font-size:max(1em,16px)}
+.medora-app .s360-main :where(h1){font-size:34px!important}
+.medora-app .s360-main :where(h2,h3){font-size:22px!important;line-height:1.3}
+.medora-app .s360-main :where(.pro-step,.work-panel,.medora-ai-panel,.coming-note,.pro-privacy-notice,.qr-delivery-explainer){color:var(--fg)}
+.medora-app .s360-main :where(.pro-privacy-notice){border-left:5px solid #ffc857;background:#1d1b10!important;color:#f4e6b5!important;padding:14px 18px;border-radius:12px}
+.medora-app .s360-main :where(.pro-privacy-notice p,.pro-privacy-notice b){color:#f4e6b5!important}
+.medora-app .s360-main .qr-delivery-steps li{background:#0f1b38!important;border:1px solid var(--line)!important;color:var(--fg)!important}
+.medora-app .s360-main .qr-delivery-steps li *{color:var(--fg)!important;font-size:16px!important}
+.medora-app .s360-main .qr-delivery-steps li:before{background:var(--accent)!important;color:#fff!important}
+.medora-app .s360-main .qr-delivery-privacy,.medora-app .s360-main .qr-delivery-demo{background:#0f1b38!important;color:#d3deef!important;font-size:16px!important}
+.medora-app .s360-main :where(.choice-symbol,.qr-delivery-symbol,.account-live-icon,.agenda-icon){background:#16306a!important;color:#cfe0ff!important}
+.medora-app .s360-main :where(.choice-symbol,.qr-delivery-symbol,.account-live-icon,.agenda-icon) *{color:#cfe0ff!important}
+.medora-app .s360-main [class*="empty"] span:first-child,.medora-app .s360-main [class*="connect"] span:first-child{background:#16306a!important;color:#cfe0ff!important}
+.medora-app .s360-main :where(.account-live-tabs button,.account-tabs button,[class*="tabs"] button){background:#0f1b38!important;color:var(--fg)!important;border:1px solid var(--line)!important}
+.medora-app .s360-main :where(.account-live-tabs button.active,.account-tabs button.active,[class*="tabs"] button.active){background:var(--accent)!important;color:#fff!important}
+.medora-app .s360-main :where(input,select,textarea){background:#0a1226!important;color:var(--fg)!important;border:2px solid #38538f!important;border-radius:12px;min-height:50px}
+.medora-app .s360-main :where(input::placeholder,textarea::placeholder){color:#8fa1c3!important}
+/* pagina privacy */
+.medora-app .medora-header{background:#08111f!important;border-bottom:1px solid var(--line)!important;color:var(--fg)!important}
+.medora-app .medora-header *{color:var(--fg)!important;font-size:16px}
+.medora-app .privacy-page{max-width:900px;margin:0 auto;padding:30px 24px 60px;color:var(--fg)}
+.medora-app .privacy-page :where(h1){font:700 36px var(--display);color:var(--fg)!important}
+.medora-app .privacy-page :where(h2,h3){color:var(--fg)!important;font-size:22px}
+.medora-app .privacy-page :where(p,li,span,small){color:#d3deef!important;font-size:17px!important;line-height:1.6}
+.medora-app .privacy-page .back-link{color:#9cc1ff!important;font-size:17px!important}
+.medora-app .privacy-page :where(.privacy-card,.privacy-legal-panel,.privacy-sources,.privacy-simple,.privacy-details){background:var(--panel)!important;border:1px solid var(--line)!important;border-radius:18px;padding:20px;box-shadow:none!important}
+.medora-app .privacy-page .privacy-status-banner{background:#1d1b10!important;border:1px solid #6e5a1c!important;border-left:5px solid #ffc857!important;border-radius:12px;padding:16px 18px}
+.medora-app .privacy-page .privacy-status-banner *{color:#f4e6b5!important}
+.medora-app .privacy-page .privacy-cards{display:grid;grid-template-columns:1fr;gap:14px;margin-top:16px}
+.medora-app .privacy-page .privacy-card>span{background:#16306a!important;color:#cfe0ff!important}
+.medora-app .privacy-page a{color:#9cc1ff!important}
+.medora-app .privacy-simple{margin:18px 0}.medora-app .privacy-simple ul{margin:10px 0 0;padding-left:22px}
+.medora-app .privacy-simple li{font-size:19px!important;margin:8px 0}.medora-app .privacy-simple b{color:#ffe29a}
+.medora-app .privacy-details{margin-top:18px}
+.medora-app .privacy-details summary{cursor:pointer;min-height:48px;display:flex;align-items:center;font-size:19px;font-weight:700;color:#9cc1ff}
+.medora-app .privacy-details[open] summary{margin-bottom:14px}
+.medora-app .medora-footer{background:transparent!important;color:var(--muted)!important;border-top:1px solid var(--line)!important}
+/* testo minimo 16px, icone e pulsanti scuri */
+.medora-app .s360-main :where(small,em,b,span,p,li,label,a,summary,strong):not(.pro-upload-icon):not(.cl-av){font-size:16px!important;line-height:1.5}
+.medora-app .s360-main .cl-bub p{font-size:18px!important}
+.medora-app .s360-main .cl-big :where(span,p,b,li){font-size:22px!important}
+.medora-app .s360-privacy small,.medora-app .s360-brand small{font-size:15px!important}
+.medora-app :where(.pro-upload-icon,.pro-choice-icon,.pro-step-number,.pro-file-icon){background:#16306a!important;color:#cfe0ff!important;font-size:24px}
+.medora-app .account-live-switch{background:#0f1b38!important;border:1px solid var(--line)!important;border-radius:14px;padding:4px;display:flex;gap:4px}
+.medora-app .account-live-switch button{flex:1;min-height:50px;border:0!important;border-radius:11px;background:transparent!important;color:#d3deef!important;font-size:17px!important;font-weight:600}
+.medora-app .account-live-switch button.active{background:var(--accent)!important;color:#fff!important}
+.medora-app .privacy-page :where(.privacy-card>span){font-size:15px!important}
+.medora-app .medora-header :where(a,b,div,i){font-size:16px!important}
+.medora-app .privacy-page :where(b,a,strong){font-size:17px!important;color:var(--fg)}
+.medora-app .privacy-page a{color:#9cc1ff!important}
+.medora-app .privacy-sources b{color:var(--fg)!important}
+.medora-app .medora-footer,.medora-app .medora-footer *{font-size:16px!important;color:#b4c2dc!important}
+.medora-app .medora-ai-panel .pro-privacy-notice{display:none}

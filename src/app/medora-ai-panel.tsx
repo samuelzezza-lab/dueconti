@@ -288,14 +288,13 @@ export default function MedoraAiPanel({
     <section className="medora-ai-panel" aria-labelledby="medora-ai-panel-title">
       <div className="medora-ai-panel-heading">
         <div>
-          <span className="eyebrow-small">ASSISTENTE SANITÀ360</span>
           <h2 id="medora-ai-panel-title">{title}</h2>
-          <p>Puoi usare il documento privato selezionato qui sopra oppure incollare un testo. Il testo OCR viene recuperato dal server senza esporre link pubblici.</p>
+          <p>Incolla qui il testo, oppure usa il documento che hai scelto sopra.</p>
         </div>
       </div>
       <div className="pro-privacy-notice" role="note">
-        <b>Ambiente da configurare e verificare</b>
-        <p>Il testo viene inviato solo al modello privato configurato dallo studio. Fino alla verifica dei contratti, delle misure privacy e della configurazione del servizio, usa esclusivamente contenuti fittizi e senza dati personali o sanitari reali.</p>
+        <b>Usa solo testi inventati</b>
+        <p>Finché la piattaforma non è verificata, non inserire dati reali di pazienti.</p>
       </div>
       <label className="medora-ai-input-label" htmlFor="medora-ai-source">{voiceInput ? "Trascrizione del vocale o testo della relazione" : selectedDocumentId ? "Note aggiuntive (facoltative)" : "Testo da elaborare"}</label>
       {voiceInput && (voiceAvailable ? <div className="medora-ai-actions">
@@ -306,7 +305,7 @@ export default function MedoraAiPanel({
         {audioBlob && <button type="button" className="back-link" onClick={transcribeAudio} disabled={transcribing || !organizationId || loadingSession || !sessionToken}>
           {transcribing ? "Trascrizione privata in corso…" : "Trascrivi registrazione"}
         </button>}
-      </div> : <p className="medora-ai-hint" role="status">Il trascrittore privato non è ancora collegato a questo ambiente. Puoi incollare una trascrizione qui sotto; la registrazione si attiverà quando il servizio sarà distribuito e verificato.</p>)}
+      </div> : <p className="medora-ai-hint" role="status">La registrazione vocale non è ancora attiva. Per ora incolla qui sotto il testo.</p>)}
       {transcriptionNote && <p className="medora-ai-hint" role="status">{transcriptionNote}</p>}
       <textarea
         id="medora-ai-source"

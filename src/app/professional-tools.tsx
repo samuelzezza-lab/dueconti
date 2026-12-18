@@ -544,7 +544,7 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
 
         <div className="pro-step">
           <div className="pro-step-heading"><span className="pro-step-number">{isDocuments ? "2" : "4"}</span><div><h2>{isDocuments ? "Aggiungi il materiale" : "Aggiungi i documenti o il testo da verificare"}</h2><p>{isDocuments ? currentDocumentTask.inputHint : currentPracticeTask.inputHint}. Puoi selezionare foto o file: dopo il controllo antivirus il testo viene estratto e conservato in area privata.</p></div></div>
-          <div className="pro-privacy-notice" role="note"><b>Protezione dei documenti</b><p>Il file passa prima dal controllo antivirus e poi dall’estrazione privata del testo. Il contenuto resta nello spazio riservato allo studio e viene letto dal server solo quando selezioni il documento per l’elaborazione AI. Usa dati reali soltanto dopo le verifiche privacy, contrattuali e di sicurezza dello studio.</p></div>
+          <div className="pro-privacy-notice" role="note"><b>Usa solo testi inventati</b><p>Finché la piattaforma non è verificata, non caricare documenti con dati reali di pazienti.</p></div>
           <input ref={photoInputRef} className="hidden-input" type="file" multiple accept="image/*" capture="environment" onChange={(event) => addFiles(event.target.files)} />
           <input ref={fileInputRef} className="hidden-input" type="file" multiple accept=".pdf,.rtf,.txt" onChange={(event) => addFiles(event.target.files)} />
           <div className="pro-upload-choices">
@@ -592,10 +592,10 @@ export default function ProfessionalTools({ mode, onBack, organizationId }: { mo
         />
 
         <div className="pro-status-note">
-          <b>{isDocuments ? "Revisione del professionista obbligatoria" : "Verifica umana e fonti aggiornate obbligatorie"}</b>
+          <b>{isDocuments ? "Controlli sempre tu" : "Controlli sempre tu"}</b>
           <p>{isDocuments
-            ? "L'assistente prepara bozze e riepiloghi dal testo inserito o dal documento privato selezionato. Per i PDF e le immagini il testo estratto mantiene i riferimenti alle pagine originali. Correggi ogni risultato e firma solo dopo averlo verificato."
-            : "L'assistente confronta il testo inserito con i controlli indicati. Non certifica la completezza legale o clinica, non determina l'appropriatezza prescrittiva, non garantisce il rimborso e non invia documenti al Fascicolo sanitario. Per requisiti e scadenze fa fede la fonte ufficiale aggiornata."}
+            ? "L’assistente prepara solo bozze. Leggi e correggi tutto prima di firmare o usare il risultato."
+            : "Il controllo è solo un aiuto: non certifica nulla e non garantisce il rimborso. Per regole e scadenze fa fede la fonte ufficiale."}
           </p>
         </div>
       </section>
