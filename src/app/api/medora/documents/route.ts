@@ -8,6 +8,8 @@ import { isMedoraScannerConfigured, scanMedoraDocument } from "@/server/medora/d
 import { extractMedoraDocument, isMedoraOcrConfigured } from "@/server/medora/document-ocr";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 import { readBoundedBody } from "@/server/medora/bounded-body";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
+import { isCanonicalUuid } from "@/server/medora/identifiers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -78,7 +80,7 @@ export async function GET(request: NextRequest) {
     if (!context.ok) return jsonError("Studio non accessibile.", 403);
 
     const { data: documents, error: documentsError } = await admin.from("documents")
-      .select("id,detected_media_type,byte_size,extraction_status,extracted_page_count,extraction_method,created_at")
+      .select("id,department_id,detected_media_type,byte_size,extraction_status,extracted_page_count,extraction_method,created_at")
       .eq("organization_id", context.principal.organizationId)
       .eq("scan_status", "clean")
       .eq("extraction_status", "completed")
@@ -86,9 +88,17 @@ export async function GET(request: NextRequest) {
       .limit(50);
     if (documentsError || !documents) return jsonError("Impossibile leggere l'elenco dei documenti.", 503);
 
+    const accessibleDocuments = [];
+    for (const document of documents) {
+      const access = await requireMedoraResourceDepartmentAccess(
+        admin, context.principal.organizationId, document.department_id ?? null, userData.user.id,
+      );
+      if (access.allowed) accessibleDocuments.push(document);
+    }
+
     return NextResponse.json({
       available,
-      documents: documents.map((document) => ({
+      documents: accessibleDocuments.map((document) => ({
         id: document.id,
         mediaType: document.detected_media_type,
         byteSize: document.byte_size,
@@ -174,8 +184,10 @@ export async function POST(request: NextRequest) {
 
   const organizationId = form.get("organizationId");
   const file = form.get("file");
+  const departmentIdValue = form.get("departmentId");
+  const departmentId = typeof departmentIdValue === "string" && departmentIdValue.trim() ? departmentIdValue.trim() : null;
   if (typeof organizationId !== "string" || !organizationId.trim() ||
-      !(file instanceof File)) {
+      (departmentId !== null && !isCanonicalUuid(departmentId)) || !(file instanceof File)) {
     return jsonError("Seleziona lo studio e un file da caricare.", 400);
   }
   if (file.size < 1 || file.size > MAX_FILE_BYTES) {
@@ -203,6 +215,10 @@ export async function POST(request: NextRequest) {
     { listForSubject: async () => membershipRecords },
   );
   if (!context.ok) return jsonError("Non hai i permessi per caricare documenti in questo studio.", 403);
+  const departmentAccess = await requireMedoraResourceDepartmentAccess(
+    admin, context.principal.organizationId, departmentId, userData.user.id,
+  );
+  if (!departmentAccess.allowed) return jsonError("Reparto non autorizzato o controllo di accesso non disponibile. Seleziona un reparto a cui sei assegnato.", 403);
 
 
   let bytes: Uint8Array;
@@ -292,6 +308,7 @@ export async function POST(request: NextRequest) {
     .insert({
       id: documentId,
       organization_id: context.principal.organizationId,
+      department_id: departmentId,
       uploaded_by: userData.user.id,
       object_key: objectKey,
       detected_media_type: mediaType,
