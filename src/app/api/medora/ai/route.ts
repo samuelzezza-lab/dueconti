@@ -160,6 +160,10 @@ export async function POST(request: NextRequest) {
     const result = await runMedoraAiTask(context.principal, aiBody, {
       NODE_ENV: process.env.NODE_ENV,
       MEDORA_AI_MODE: process.env.MEDORA_AI_MODE,
+      MEDORA_AI_PROVIDER: process.env.MEDORA_AI_PROVIDER,
+      MEDORA_GOOGLE_CLOUD_PROJECT: process.env.MEDORA_GOOGLE_CLOUD_PROJECT,
+      MEDORA_GOOGLE_CLOUD_LOCATION: process.env.MEDORA_GOOGLE_CLOUD_LOCATION,
+      MEDORA_GOOGLE_SERVICE_ACCOUNT_JSON: process.env.MEDORA_GOOGLE_SERVICE_ACCOUNT_JSON,
       MEDORA_AI_BASE_URL: process.env.MEDORA_AI_BASE_URL,
       MEDORA_AI_ALLOWED_HOSTS: process.env.MEDORA_AI_ALLOWED_HOSTS,
       MEDORA_AI_MODEL: process.env.MEDORA_AI_MODEL,
