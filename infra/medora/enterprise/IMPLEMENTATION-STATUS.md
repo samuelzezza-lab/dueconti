@@ -80,3 +80,11 @@ Nessuna modifica di interfaccia, flag o commit può convertire automaticamente l
 - Restore, cifratura, backup, accessi amministrativi, penetration test indipendente e collaudo end-to-end restano da completare.
 - Nessuna idoneità o autorizzazione ospedaliera/ASL è stata ottenuta.
 
+
+
+## Verifiche aggiuntive — 18 dicembre 2026, sera
+
+- Applicata la migrazione `0070_professional_job_foreign_key_indexes` su entrambi i progetti Supabase per indicizzare le due chiavi esterne composite dei moduli lavori/calendario. Il controllo advisor successivo non segnala più chiavi esterne non indicizzate nello schema `medora`.
+- Advisor aggiornati: il progetto `cetoufgylarhsvjbmbxb` non presenta finding; sul progetto `eivmktaoxyynjhhwmeri` resta il warning `pg_net` nello schema `public` e finding informativi relativi allo schema di archivio legacy. Nessuna estensione o tabella legacy è stata modificata.
+- Inventario delle Edge Functions completato e registrato in `infra/medora/enterprise/EDGE-FUNCTION-INVENTORY.md`: entrambi i progetti contengono funzioni di altri prodotti; nessuna funzione dedicata WorkPilot/Sanità360 risulta presente. Non è stato disattivato nulla per evitare di interrompere servizi preesistenti.
+- Questo inventario rafforza il blocco ambienti: i due progetti non possono essere dichiarati ambienti WorkPilot isolati finché non sono verificati titolarità, segreti, scheduler, funzioni, backup e mapping runtime. Per uso sanitario reale serve un ambiente dedicato o una separazione formalmente approvata e collaudata.
