@@ -7,6 +7,7 @@ describe("isValidIsoDateOnly", () => {
     expect(isValidIsoDateOnly("2000-02-29")).toBe(true);
     expect(isValidIsoDateOnly("2024-04-30")).toBe(true);
     expect(isValidIsoDateOnly("0001-01-01")).toBe(true);
+    expect(isValidIsoDateOnly("9999-12-31")).toBe(true);
   });
 
   it("rejects impossible dates instead of trusting the YYYY-MM-DD shape", () => {
