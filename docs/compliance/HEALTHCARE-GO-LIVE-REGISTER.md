@@ -76,6 +76,7 @@ Questa è la matrice normativa pertinente ai servizi attualmente descritti, non 
 
 - `docs/compliance/HEALTHCARE-DPIA-WORKING-DRAFT.md`: bozza DPIA sanitaria da completare e approvare dal titolare, con DPO/consulente.
 - `docs/compliance/ARTICLE-28-DPA-IMPLEMENTATION-CHECKLIST.md`: checklist dei contenuti dell'accordo art. 28 GDPR e dell'allegato sub-responsabili.
+- `docs/compliance/HEALTHCARE-INCIDENT-RESPONSE-PLAYBOOK.md`: procedura di risposta agli incidenti, comunicazione al titolare e valutazione delle notifiche.
 - `docs/compliance/HEALTHCARE-LEGAL-REQUIREMENTS-MATRIX.md`: matrice normativa e gate tecnici/organizzativi.
 
 Questi sono modelli incompleti: non sono moduli già firmati, non certificano la conformità e non sostituiscono le valutazioni specifiche del cliente.
