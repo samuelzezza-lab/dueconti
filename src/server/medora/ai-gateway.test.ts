@@ -74,6 +74,9 @@ describe("Mistral EU provider", () => {
     expect(url).toBe("https://api.eu.mistral.ai/v1/chat/completions");
     expect(init?.method).toBe("POST");
     expect(new Headers(init?.headers).get("authorization")).toBe("Bearer test-secret-not-a-real-key");
+    expect(String(init?.body)).not.toContain("test-secret-not-a-real-key");
+    expect(init?.redirect).toBe("error");
+    expect(init?.cache).toBe("no-store");
     expect(JSON.parse(String(init?.body))).toMatchObject({
       model: "mistral-small-2603",
       messages: [
