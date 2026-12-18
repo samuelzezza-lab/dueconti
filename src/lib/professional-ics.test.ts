@@ -97,4 +97,7 @@ describe("buildProfessionalCalendarIcs", () => {
     expect(result).toContain("UID:job\\nATTENDEE:intruso@sanita360");
     expect(result).not.toContain("\\r\\nATTENDEE:");
   });
+  it("rejects an invalid calendar generation timestamp", () => {
+    expect(() => buildProfessionalCalendarIcs([base], new Date(Number.NaN))).toThrow();
+  });
 });
