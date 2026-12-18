@@ -156,3 +156,37 @@ I test precedenti hanno evidenziato fixture non aggiornate rispetto al campo obb
 
 **Stato dell'ultimo commit:** `9412a0de33fb`. I workflow di CI, CodeQL e migrazioni PostgreSQL sono stati avviati su questo commit; non dichiararli verdi finché GitHub non riporta `completed/success`.
 
+## 10. Stato finale delle attività tecniche (18 dicembre 2026, 20:46 UTC)
+
+### Chiusure tecniche effettivamente applicate
+- Migrazione `20261218205000_require_active_session_for_browser_rpcs` applicata sia a produzione sia a staging.
+- Le 12 RPC browser esposte ora verificano una sessione Supabase attiva; le organizzazioni con MFA obbligatoria o ambito reparto richiedono `aal2`.
+- La funzione RLS per i reparti usa `auth.uid()` per i client browser e conserva il contesto `medora.user_subject` soltanto per il ruolo server fidato `medora_app`.
+- Il test transazionale `session-mfa-rpc-guard.sql` è stato eseguito senza errori su entrambi i progetti; verifica sessioni attive/scadute, AAL1/AAL2, RPC e confine reparto.
+- La configurazione PostgREST live in entrambi i progetti è `pgrst.db_schemas=public, graphql_public, medora`: lo schema `net` non è esposto. La migrazione `20261218206000_assert_pg_net_acl` è stata applicata a entrambi e rende questa esclusione un gate verificabile.
+- Il warning Supabase `extension_in_public` rimane sul progetto principale: `pg_net` è registrato nello schema `public`, non è relocatable e le funzioni sono possedute da `supabase_admin`. Il ruolo di connessione disponibile non può modificarne gli ACL. I ruoli SQL risultano ancora in grado di eseguire `net.http_post`, ma lo schema `net` non è esposto al Data API/PostgREST. Non risultano funzioni applicative o job cron che richiamino `net.http_*`. Non dichiarare l'ACL revocato; il controllo verificato è la non-esposizione API.
+- Tutte le 26 tabelle `medora` hanno RLS e FORCE RLS; tutte risultano vuote. I tre bucket Sanità360 sono privati e `storage.objects` non contiene oggetti.
+- I controlli Cloudflare telemetry in `wrangler.toml` sono disabilitati e il controllo CI è passato.
+
+### CI
+Sul commit `90059ad4db04`:
+- Portale Italia CI: `success`.
+- CodeQL: `success`.
+- Test PostgreSQL/migrazioni: in esecuzione all'ultimo controllo; non marcarli verdi finché GitHub non conferma `completed/success`.
+Il commit precedente `22242b2d49ea` ha avuto tutti e tre i workflow completati con `success`. I test includono typecheck, 630+ test applicativi, build Next.js, smoke test delle API protette, build OpenNext, build scanner ClamAV e build servizio voce CPU.
+
+### Deploy Cloudflare non completato
+Il workflow di deployment è stato avviato una volta e ha fallito prima del deploy, perché nel repository mancano:
+- GitHub Secret `CLOUDFLARE_API_TOKEN`;
+- GitHub Secret `CLOUDFLARE_ACCOUNT_ID`;
+- GitHub Variable `WORKPILOT_PRODUCTION_URL`.
+
+Non inviare token o chiavi in chat. Inserirli solo in GitHub → Settings → Secrets and variables → Actions. Il workflow ora esegue build e smoke test locali prima di pubblicare e parte su push solo con messaggio contenente `[deploy]`, oppure tramite `workflow_dispatch`.
+
+### Backup, AI e QR
+- I test sintetici degli script backup/restore e dei relativi fail-closed guard sono passati. Nessun backup autentico e nessun ripristino reale sono stati eseguiti.
+- L'organizzazione Supabase collegata è sul piano Free: non sono disponibili i backup giornalieri automatici inclusi nei piani a pagamento. Non è stato creato un progetto a pagamento o un target di restore, per non generare costi senza autorizzazione.
+- Le conferme account-specific Mistral per training opt-out e ZDR non sono disponibili; il gateway AI resta bloccato per default.
+- Il QR paziente resta disabilitato finché non sono completate le verifiche di rilascio.
+
+**Decisione tecnica:** il prodotto è pronto per demo e test con dati sintetici. Non è autorizzato per dati sanitari reali o pazienti. Restano esterni al perimetro di questa sessione il legale, l'upgrade del piano Supabase/backup reale, le credenziali Cloudflare e le conferme account Mistral.
