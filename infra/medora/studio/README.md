@@ -157,3 +157,16 @@ La migrazione `0055_sanita360_ai_usage_metering.sql` è stata applicata a databa
 Il gateway ora richiede il conteggio token restituito dal provider. Per Mistral EU registra una stima del costo in micro-dollari basata sulla tariffa versionata `mistral-small-2603-eu-2026-12`; per altri provider registra i token ma lascia il costo non valorizzato finché non viene definita la tariffa esatta. Se il conteggio non è presente o non può essere registrato, il risultato non viene consegnato. La stima non è una fattura e non include cambio, OCR, hosting o altri costi.
 
 Verifica transazionale eseguita su entrambi gli ambienti: inserimento con service_role, lettura di controllo, RLS/FORCE RLS e assenza di accesso per anon, authenticated e medora_app. I dati di test sono stati annullati con ROLLBACK; nessun dato dimostrativo è rimasto nel database.
+
+
+### Migrazioni 0056–0057 — budget AI mensile per organizzazione e piani
+
+Le migrazioni `0056_sanita360_monthly_ai_budgets.sql` e `0057_sanita360_ai_budget_plans_and_summary.sql` sono state applicate il 18 dicembre 2026 a database principale e staging.
+
+Ogni organizzazione riceve automaticamente un piano tecnico `pilot` in stato `trial`, con tetto iniziale di 3 USD/mese di costo provider. Le quote interne configurate sono: Pilot/Essential 3 USD, Professional 8 USD, Studio 25 USD, Team 60 USD; Enterprise richiede un tetto personalizzato. Sono limiti interni in USD, non crediti commerciali né abbonamenti già venduti. Il cambio di piano/stato è eseguibile solo da `service_role`; il collegamento al pagamento non è ancora attivo.
+
+Prima di ogni richiesta Mistral EU il server prenota atomicamente il costo massimo prudenziale: byte UTF-8 del contenuto come limite superiore dei token in ingresso, margine di 8.192 token per le istruzioni e l'intero limite di 2.000 token in uscita. Le richieste concorrenti vengono conteggiate; le prenotazioni scadono dopo 15 minuti. Dopo la risposta, il server registra il consumo effettivo e chiude la prenotazione nella stessa transazione. Se il budget non basta, il piano è sospeso, la prenotazione/registrazione fallisce o il provider non ha un listino configurato, la risposta non viene consegnata. I provider senza tariffa verificata sono bloccati per evitare consumi fuori budget.
+
+È disponibile `GET /api/medora/ai-budget?organizationId=<uuid>`, riservato a titolare e amministratore dello studio con sessione attiva. Restituisce piano, stato, budget mensile, spesa, prenotazioni attive, residuo, percentuale e soglie 70/90/100. L'interfaccia non è stata modificata; notifiche automatiche e visualizzazione nella dashboard non sono ancora collegate.
+
+Verifica transazionale eseguita su entrambi i database: assegnazione dei piani standard, obbligo del budget personalizzato Enterprise, prenotazione, rifiuto oltre budget, rilascio, regolazione del costo effettivo, soglia 70%, blocco di un piano sospeso, RLS/FORCE RLS e grants server-only. Tutti i test sono stati eseguiti con ROLLBACK; nessuna organizzazione o spesa dimostrativa è rimasta nel database.
