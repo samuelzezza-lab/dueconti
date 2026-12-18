@@ -8,6 +8,7 @@ import MedoraAccount from "./medora-account";
 import ProfessionalQuoteBuilder, { type ProfessionalQuoteRecord } from "./professional-quote-builder";
 import ProfessionalDocumentBuilder from "./professional-document-builder";
 import ProfessionalCrm from "./professional-crm";
+import { getProfessionalToolAction } from "@/lib/professional-tool-routing";
 import {
   buildProfessionalPrintHtml,
   buildProfessionalTextDocument,
@@ -134,11 +135,11 @@ export default function WorkWorkspace({ legacy }: { legacy: React.ReactNode }) {
   function selectSector(id:string){setSectorId(id);setRole("");setMessages([]);try{localStorage.setItem("work-assistant-profile",JSON.stringify({sectorId:id,role:""}));}catch{}}
   function selectRole(value:string){setRole(value);try{localStorage.setItem("work-assistant-profile",JSON.stringify({sectorId,role:value}));}catch{}}
   function chooseTool(tool:Tool){
-    const title=tool.title.toLowerCase();
-    if(title.includes("preventiv")){setEditingQuote(null);setQuoteBuilderOpen(true);return;}
-    if(/agenda|scadenz|manutenz/.test(title)){setCrmInitialTab("agenda");setCrmOpen(true);return;}
-    if(/client|contatt|scheda cliente/.test(title)){setCrmInitialTab("contacts");setCrmOpen(true);return;}
-    if(/document|rapporto|relazione|report|checklist|comunicaz|scheda|sintesi|riepilogo/.test(title)){setDocumentBuilderOpen(true);return;}
+    const action=getProfessionalToolAction(tool.title);
+    if(action==="quote"){setEditingQuote(null);setQuoteBuilderOpen(true);return;}
+    if(action==="agenda"){setCrmInitialTab("agenda");setCrmOpen(true);return;}
+    if(action==="contacts"){setCrmInitialTab("contacts");setCrmOpen(true);return;}
+    if(action==="document"){setDocumentBuilderOpen(true);return;}
     setInput(tool.prompt+"\n\n");
   }
   function downloadDocument(text:string){
