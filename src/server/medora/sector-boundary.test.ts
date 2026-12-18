@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { isWorkPilotSectorId, organizationSectorMatches } from "./sector-boundary";
 
@@ -16,5 +18,23 @@ describe("WorkPilot organization sector boundary", () => {
     expect(organizationSectorMatches(null,"health")).toBe(false);
     expect(organizationSectorMatches("health","unknown")).toBe(false);
     expect(organizationSectorMatches("other",undefined)).toBe(false);
+  });
+});
+
+
+describe("healthcare-only API sector enforcement", () => {
+  const apiRoot = resolve(process.cwd(), "src/app/api/medora");
+
+  it.each([
+    "practice-cases/route.ts",
+    "practice-cases/[caseId]/route.ts",
+    "qr-shares/route.ts",
+    "qr-shares/revoke/route.ts",
+    "qr-shares/versions/route.ts",
+    "departments/route.ts",
+    "calendar/callback/route.ts",
+  ])("rejects non-healthcare organizations in %s", (relativePath) => {
+    const source = readFileSync(join(apiRoot, relativePath), "utf8");
+    expect(source).toContain("isHealthcareWorkPilotOrganization");
   });
 });

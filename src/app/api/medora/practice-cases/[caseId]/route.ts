@@ -7,6 +7,7 @@ import { readBoundedJson } from "@/server/medora/bounded-json";
 import { parsePracticeCaseInput } from "@/server/medora/practice-cases";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
+import { isHealthcareWorkPilotOrganization } from "@/server/medora/sector-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -65,7 +66,8 @@ async function resolveContext(request: NextRequest, permission: "documents:uploa
     { listForSubject: async () => records },
   );
   if (!context.ok) return { response: fail("Non hai i permessi per questa operazione nello studio selezionato.", 403) } as const;
-    if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return { response: fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403) } as const;
+  if (!(await isHealthcareWorkPilotOrganization(admin, context.principal.organizationId))) return { response: fail("Le pratiche sanitarie sono disponibili soltanto negli spazi sanitari.", 403) } as const;
+  if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return { response: fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403) } as const;
 
   return { admin, subject: userData.user.id, organizationId: context.principal.organizationId } as const;
 }
