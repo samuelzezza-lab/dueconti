@@ -325,8 +325,8 @@ DECLARE
   selected_version integer;
   selected_hash text;
 BEGIN
-  SELECT count(*), max(version.version_number), max(version.content_sha256)
-    INTO version_count, selected_version, selected_hash
+  SELECT count(*), max(version.version_number)
+    INTO version_count, selected_version
   FROM medora.list_latest_patient_message_versions(
     '11111111-1111-4111-8111-111111111111',
     ARRAY[
@@ -334,6 +334,18 @@ BEGIN
       'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid
     ]
   ) AS version;
+  SELECT content_sha256 INTO selected_hash
+  FROM medora.patient_message_versions
+  WHERE id = (
+    SELECT version.id
+    FROM medora.list_latest_patient_message_versions(
+      '11111111-1111-4111-8111-111111111111',
+      ARRAY[
+        'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'::uuid,
+        'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'::uuid
+      ]
+    ) AS version
+  );
   IF version_count <> 1 OR selected_version <> 3 OR selected_hash <> repeat('a', 64) THEN
     RAISE EXCEPTION 'Latest approved patient message catalogue returned an incomplete or stale result';
   END IF;
