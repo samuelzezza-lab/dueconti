@@ -86,4 +86,18 @@ describe("Sanità360 private OCR gateway", () => {
       .resolves.toEqual({ ok: false, reason: "no_text" });
   });
 
+  it("rejects OCR output above the downstream 120 KB limit instead of silently truncating pages", async () => {
+    const oversizedPages = Array.from({ length: 11 }, (_, index) => ({
+      page: index + 1,
+      text: "x".repeat(12_000),
+    }));
+    const oversized = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
+      ...extraction,
+      pages: oversizedPages,
+      pageCount: oversizedPages.length,
+    }), { status: 200 }));
+    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, oversized))
+      .resolves.toEqual({ ok: false, reason: "invalid_response" });
+  });
+
 });
