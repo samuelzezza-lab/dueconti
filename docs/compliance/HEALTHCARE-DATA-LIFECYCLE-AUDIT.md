@@ -1,7 +1,7 @@
 # Audit tecnico — cancellazione documenti, OCR e QR
 
 **Data verifica:** 18 dicembre 2026  
-**Ambiente osservato:** Supabase principale `eivmktaoxyynjhhwmeri`  
+**Ambienti osservati:** Supabase principale `eivmktaoxyynjhhwmeri` e staging `cetoufgylarhsvjbmbxb`  
 **Ambito:** sola verifica di lettura; nessun documento o file reale è stato eliminato.
 
 ## Esito sintetico
@@ -57,6 +57,12 @@ Sono presenti due bucket privati:
 - `sanita360-document-quarantine`.
 
 Entrambi hanno limite file di 15 MiB e tipi MIME ammessi espliciti. La query di inventario non ha restituito oggetti nei due bucket al momento del controllo. Non sono stati quindi eliminati dati live né usati documenti reali per i test.
+
+## Verifica aggiuntiva su principale e staging
+
+Il controllo in sola lettura del 18 dicembre 2026 ha confermato su entrambi i progetti: stato `ACTIVE_HEALTHY`, regione `eu-west-1`, PostgreSQL 17; zero righe in `medora.documents`, `medora.patient_message_versions` e `medora.qr_shares`; zero oggetti nei due bucket Sanità360. Tutte le 24 tabelle dello schema `medora` osservate hanno RLS attiva e `FORCE ROW LEVEL SECURITY`. È stato osservato su entrambi il job `sanita360_ephemeral_cleanup`, schedulato ogni giorno alle 03:30 UTC, che richiama soltanto `medora.cleanup_expired_ephemeral_data()`.
+
+Questi conteggi sono una fotografia puntuale, non un test di cancellazione né una prova di assenza di copie nei sistemi esterni.
 
 ## Lacune ancora aperte
 
