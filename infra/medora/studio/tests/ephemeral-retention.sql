@@ -115,7 +115,9 @@ BEGIN
     WHERE id = 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2'
   ) OR NOT EXISTS (
     SELECT 1 FROM medora.patient_message_versions
-    WHERE id = 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d3'
+    WHERE organization_id = 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1'
+      AND document_id = 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2'
+      AND language = 'it' AND version_number = 1
   ) THEN
     RAISE EXCEPTION 'Ephemeral cleanup must not delete clinical document or approved patient-message data';
   END IF;
