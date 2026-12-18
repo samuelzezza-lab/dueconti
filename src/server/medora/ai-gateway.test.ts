@@ -106,6 +106,18 @@ describe("Mistral EU provider", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it.each(["legal,", "legal, Health", "legal;finance", "x".repeat(513)])(
+    "fails closed for malformed sector allowlist: %s",
+    async (allowlist) => {
+      const fetcher = vi.fn<typeof fetch>();
+      const result = await runMedoraAiTask(principal, request, {
+        ...mistralEnv, MEDORA_AI_APPROVED_SECTORS: allowlist,
+      }, fetcher);
+      expect(result).toEqual({ ok: false, reason: "processing_not_approved" });
+      expect(fetcher).not.toHaveBeenCalled();
+    },
+  );
+
   it("never permits healthcare tasks in a non-healthcare workspace", async () => {
     const fetcher = vi.fn<typeof fetch>();
     const result = await runMedoraAiTask(principal, {
