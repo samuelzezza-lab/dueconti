@@ -5,7 +5,6 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { isValidIsoDateOnly } from "@/lib/iso-date";
-import { isCanonicalIsoInstant } from "@/lib/iso-instant";
 import { isValidAppointmentWindow } from "@/lib/appointment-window";
 
 export const runtime = "nodejs";
