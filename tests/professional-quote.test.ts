@@ -57,4 +57,8 @@ describe("professional quote calculator", () => {
     expect(output).toContain("TOTALE:");
     expect(output).toContain("Preventivo preliminare");
   });
+  it("trims descriptions and preserves readable normalized line labels", () => {
+    const result = calculateProfessionalQuote([{ description: "  Materiale  ", quantity: 1, unitPrice: 12 }], 22);
+    expect(result.lines[0].description).toBe("Materiale");
+  });
 });
