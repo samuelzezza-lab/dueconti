@@ -15,7 +15,7 @@ function assert(condition, message) {
 
 async function readBounded(response) {
   const length = response.headers.get("content-length");
-  if (length !== null && (!/^\\d+$/.test(length) || Number(length) > MAX_RESPONSE_BYTES)) {
+  if (length !== null && (!/^\d+$/.test(length) || Number(length) > MAX_RESPONSE_BYTES)) {
     await response.body?.cancel();
     throw new Error("Production response exceeds the smoke-test size limit");
   }
@@ -64,7 +64,7 @@ async function checkPage() {
   assert(response.status === 200, "Homepage returned HTTP " + response.status);
   assert(body.toLowerCase().includes("sanità360") || body.toLowerCase().includes("sanita360"),
     "Production URL does not serve the Sanità360 homepage");
-  process.stdout.write("PASS production homepage HTTP 200\\n");
+  process.stdout.write("PASS production homepage HTTP 200\n");
 }
 
 async function checkProtectedApi(path, options = {}) {
@@ -74,7 +74,7 @@ async function checkProtectedApi(path, options = {}) {
     path + " is missing no-store response protection");
   const payload = JSON.parse(body);
   assert(payload && typeof payload.error === "string", path + " did not return a structured authorization error");
-  process.stdout.write("PASS protected API " + path + " rejects unauthenticated access\\n");
+  process.stdout.write("PASS protected API " + path + " rejects unauthenticated access\n");
 }
 
 async function checkQrReleaseGate() {
@@ -84,7 +84,7 @@ async function checkQrReleaseGate() {
   const payload = JSON.parse(body);
   assert(payload && typeof payload.error === "string" && payload.error.includes("non è ancora abilitata"),
     "Patient QR endpoint did not return the expected fail-closed response");
-  process.stdout.write("PASS patient QR remains fail-closed\\n");
+  process.stdout.write("PASS patient QR remains fail-closed\n");
 }
 
 try {
@@ -97,9 +97,9 @@ try {
   await checkProtectedApi("/api/medora/qr-shares");
   await checkProtectedApi("/api/medora/calendar/connections");
   await checkQrReleaseGate();
-  process.stdout.write("Sanità360 production smoke checks passed.\\n");
+  process.stdout.write("Sanità360 production smoke checks passed.\n");
 } catch (error) {
   process.stderr.write("Sanità360 production smoke checks failed: " +
-    (error instanceof Error ? error.message : String(error)) + "\\n");
+    (error instanceof Error ? error.message : String(error)) + "\n");
   process.exitCode = 1;
 }
