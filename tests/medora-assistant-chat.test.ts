@@ -74,4 +74,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("cultura generale");
   });
 
+  it("refuses unrelated programming requests", () => {
+    expect(prompt).toContain("programmazione");
+  });
+
 });
