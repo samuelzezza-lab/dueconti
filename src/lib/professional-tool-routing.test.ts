@@ -16,6 +16,15 @@ describe("getProfessionalToolAction", () => {
     ["Checklist pratica", "document"],
     ["Analisi foto", "chat"],
     ["Lista materiali", "chat"],
+    ["Gestione visite", "agenda"],
+    ["Prenotazioni e ospiti", "agenda"],
+    ["Turni del personale", "agenda"],
+    ["Colloqui e agenda", "agenda"],
+    ["Clienti e proprietari", "contacts"],
+    ["Scheda immobile", "document"],
+    ["Annuncio immobiliare", "document"],
+    ["Documenti del personale", "document"],
+    ["Magazzino e inventario", "document"],
   ] as const)("routes %s to %s", (title, expected) => {
     expect(getProfessionalToolAction(title)).toBe(expected);
   });
