@@ -15,7 +15,7 @@ Questo registro distingue ciò che è stato verificato da ciò che richiede acce
 | Test migrazioni PostgreSQL sullo stesso commit | Run 1727 conclusa con `cancelled` dopo nuove push concorrenti | Non valutati; va rieseguita su un commit stabile |
 | Supabase principale | Stato ACTIVE_HEALTHY, regione eu-west-1; controlli Supabase security/performance/health completati, un warning | Attivo; warning da valutare |
 | Supabase staging | Stato ACTIVE_HEALTHY, regione eu-west-1; nessun warning/critical nei controlli restituiti | Attivo |
-| RLS sanitario | 24 tabelle medora con RLS e FORCE RLS secondo audit precedente | Presente; restano test indipendenti cross-tenant |
+| RLS sanitario | 26 tabelle medora con RLS e FORCE RLS secondo verifica live del 18 dicembre 2026 | Presente; restano test indipendenti cross-tenant |
 | AI | Gateway con gate server-side; nessuna prova di approvazione account provider | Bloccata per default; non sbloccare |
 | QR paziente | Gate destinatario non chiuso | Bloccato |
 | Backup/restore | Script e test sintetici presenti; restore reale non eseguito | Aperto |
