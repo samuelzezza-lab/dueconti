@@ -71,6 +71,11 @@ jobs:
         run: bash -n infra/medora/backup/tests/backup-export-smoke.sh
       - name: Exercise encrypted backup preflight and restore fail-closed guards
         run: bash infra/medora/backup/tests/backup-export-smoke.sh
+      - name: Verify deletion ledger is excluded from backup and replayed after restore
+        run: |
+          grep -F 'sanita360-deletion-ledger' infra/medora/backup/export-storage.mjs
+          grep -F 'reconcile-deletion-ledger.mjs' infra/medora/backup/restore-encrypted-backup.sh
+          grep -F 'SOURCE_LEDGER_SUPABASE_URL' infra/medora/backup/restore-encrypted-backup.sh
       - name: Verify backup uses documented CLI flags and explicit safety guards
         run: |
           grep -F 'supabase db dump --db-url "$SUPABASE_DB_URL"' infra/medora/backup/create-encrypted-backup.sh
