@@ -17,7 +17,7 @@ function mock() {
       if (prefix === "") return Response.json([{ name: "v1", id: null, metadata: null }]);
       if (prefix === "v1") return Response.json([{ name: org, id: null, metadata: null }]);
       if (prefix === "v1/" + org) return Response.json([{ name: doc, id: null, metadata: null }]);
-      if (prefix === "v1/" + org + "/" + doc) return Response.json([{ name: "deleted.json", id: "ledger-1", created_at: "2026-12-18T00:00:00Z", metadata: { mimetype: "application/json" } }]);
+      if (prefix === "v1/" + org + "/" + doc) return Response.json([{ name: "cccccccc-cccc-4ccc-8ccc-cccccccccccc.json", id: "ledger-1", created_at: "2026-12-18T00:00:00Z", metadata: { mimetype: "application/json" } }]);
       return Response.json([]);
     }
     if (url.pathname.includes("/storage/v1/object/authenticated/")) {
