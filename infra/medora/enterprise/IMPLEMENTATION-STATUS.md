@@ -88,3 +88,12 @@ Nessuna modifica di interfaccia, flag o commit può convertire automaticamente l
 - Advisor aggiornati: il progetto `cetoufgylarhsvjbmbxb` non presenta finding; sul progetto `eivmktaoxyynjhhwmeri` resta il warning `pg_net` nello schema `public` e finding informativi relativi allo schema di archivio legacy. Nessuna estensione o tabella legacy è stata modificata.
 - Inventario delle Edge Functions completato e registrato in `infra/medora/enterprise/EDGE-FUNCTION-INVENTORY.md`: entrambi i progetti contengono funzioni di altri prodotti; nessuna funzione dedicata WorkPilot/Sanità360 risulta presente. Non è stato disattivato nulla per evitare di interrompere servizi preesistenti.
 - Questo inventario rafforza il blocco ambienti: i due progetti non possono essere dichiarati ambienti WorkPilot isolati finché non sono verificati titolarità, segreti, scheduler, funzioni, backup e mapping runtime. Per uso sanitario reale serve un ambiente dedicato o una separazione formalmente approvata e collaudata.
+
+
+## Aggiornamento multi-settore — 18 dicembre 2026
+
+La matrice WorkPilot ora comprende 12 settori selezionabili: sanitario, finanziario/contabile, elettricisti, idraulici/termoidraulici, legale, edilizia/progettazione, automotive, immobiliare, logistica/trasporti, alberghi/ristorazione, risorse umane e altri professionisti.
+
+Sono stati estesi in modo coerente il controllo server-side del settore, il binding immutabile dello studio, i vincoli database per contatti/lavori/preventivi/versioni, le API di gestionale/preventivi/agenda e l'instradamento degli strumenti. La migrazione 0071_workpilot_additional_sectors è stata applicata e verificata su entrambi i progetti Supabase collegati. Test SQL sintetici con transazione annullata hanno verificato per immobiliare, logistica, hospitality e HR creazione di contatti, lavori, preventivi e versione automatica del preventivo.
+
+Il test automatico confronta ora l'elenco settori della UI con l'allowlist server-side, per evitare che un settore appaia selezionabile ma venga respinto dalle API. La CI successiva a queste modifiche deve ancora essere confermata. I nuovi settori non ricevono autorizzazioni speciali: valgono gli stessi confini di organizzazione, reparto, MFA, audit e gate AI. In particolare, per HR l'AI non deve decidere assunzioni o scarti; per immobiliare non certifica regolarità; per logistica non certifica sicurezza o conformità; per hospitality non inventa allergeni, disponibilità o conferme.
