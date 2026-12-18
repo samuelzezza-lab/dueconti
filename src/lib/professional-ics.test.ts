@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildProfessionalCalendarIcs } from "./professional-ics";
 
 const fixedNow = new Date("2026-12-18T12:00:00.000Z");
-const unfold = (value: string) => value.replace(/\\r\\n[ ]/g, "");
+const unfold = (value: string) => value.replace(/\r\n[ ]/g, "");
 const base = {
   id: "job-123",
   title: "Installazione impianto",
