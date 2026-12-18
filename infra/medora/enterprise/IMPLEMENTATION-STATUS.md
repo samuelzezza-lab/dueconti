@@ -7,9 +7,9 @@ Aggiornato il 18 dicembre 2026. Questo registro separa il codice presente, le pr
 | # | Intervento | Lavoro registrato | Stato reale |
 |---|---|---|---|
 | 1 | Ambienti separati | Progetti Supabase main/staging già distinti; requisiti di separazione runtime, secrets, storage, backup, AI e deploy documentati | PARZIALE — inventario e verifica account/deploy mancanti |
-| 2 | Ospedali, reparti, operatori e permessi | Matrice permessi enterprise; resolver fail-closed; API autenticata per creazione reparti e assegnazione/revoca collaboratori; migrazioni SQL con unità organizzative, RPC server-only, audit e policy RLS restrittive | PARZIALE — API di gestione reparti presente; le route operative che leggono/scrivono documenti, QR, agenda, AI, export e storage non sono ancora tutte vincolate al reparto; modalità department resta disabilitata |
+| 2 | Ospedali, reparti, operatori e permessi | Matrice permessi enterprise; resolver fail-closed; API di gestione reparti; RPC can_access_resource_department per route service_role; controlli reparto su documenti, testo estratto, AI documentale, QR, versioni paziente, revoche, checklist e sincronizzazione appuntamenti | PARZIALE — ulteriori route, job, export, storage, calendari e processi in background da verificare; modalità department resta disabilitata |
 | 3 | Accesso aziendale | Specifica SSO, MFA, provisioning/deprovisioning, mapping identità e collaudo | PARZIALE — pulsante SSO e avvio Supabase `signInWithSSO` predisposti; servono configurazione IdP/metadata, flag build, MFA e collaborazione dell'ente |
-| 4 | Audit delle operazioni | Audit append-only; trigger per creazione/modifica reparti e assegnazione/revoca membership; RPC server-only; API di lettura audit riservata a owner/admin con metadata allowlist | PARZIALE — occorre integrare gli eventi di tutte le route e testare export/SIEM |
+| 4 | Audit delle operazioni | Audit append-only; trigger amministrativi; audit API riservata; eventi documentali/AI/QR con reparto ove disponibile | PARZIALE — occorre integrare tutte le route e testare export/SIEM |
 | 5 | Test automatici | Test unitari permessi e department resolver; test PostgreSQL per isolamento tra reparti aggiunto alla pipeline SQL | IN ATTESA CI — nessun esito verde verificato |
 | 6 | Evidenze per valutazioni istituzionali | Roadmap autorizzazioni, data governance, SSO, separazione ambienti e runbook di test | PARZIALE — evidenze provider, audit indipendente, contratti e valutazioni ufficiali mancanti |
 
@@ -25,7 +25,10 @@ Aggiornato il 18 dicembre 2026. Questo registro separa il codice presente, le pr
 - `infra/medora/studio/migrations/0061_enterprise_departments_and_resource_scope.sql`: unità organizzative, assegnazioni reparto, chiavi esterne, indici e policy RLS restrittive.
 - `infra/medora/studio/migrations/0062_enterprise_audit_events.sql`: audit append-only delle operazioni amministrative sui reparti.
 - `infra/medora/studio/migrations/0063_enterprise_department_admin_rpcs.sql`: RPC amministrative server-only con verifica owner/admin e audit atomico.
-- `infra/medora/studio/tests/enterprise-department-isolation.sql`: test PostgreSQL di isolamento, autorizzazione RPC e audit immutabile.
+- `infra/medora/studio/migrations/0064_service_role_department_boundary.sql`: RPC fail-closed per verificare organizzazione, reparto e membership anche quando una route usa service_role.
+- `src/server/medora/department-boundary.ts` e `.test.ts`: helper centralizzato e test dei casi positivi, negativi e indisponibilità RPC.
+- `infra/medora/studio/tests/enterprise-department-isolation.sql`: test PostgreSQL di isolamento, autorizzazione RPC, confini cross-reparto e audit immutabile.
+- Le route documenti, testo estratto, AI documentale, QR, versioni/revoche, checklist e sincronizzazione appuntamenti ora chiamano il controllo server-side prima di operare sui record di reparto. Le sincronizzazioni generiche di calendario senza reparto associato sono bloccate per utenti non amministratori in organizzazioni department-scoped.
 - `.github/workflows/medora-sql-validation.yml`: esecuzione del nuovo test nella pipeline.
 - `infra/medora/enterprise/ENVIRONMENT-ISOLATION.md`: regole ambienti e deploy.
 - `infra/medora/enterprise/IDENTITY-AND-SSO-READINESS.md`: architettura e prove SSO/MFA.
@@ -35,9 +38,9 @@ Aggiornato il 18 dicembre 2026. Questo registro separa il codice presente, le pr
 
 ## Blocco di sicurezza non negoziabile
 
-La migrazione 0061 mantiene tutte le organizzazioni esistenti in modalità `organization`. Non passare un ente a `department` finché tutte le API, job, upload, download, export, storage, calendario, QR e audit non usano il reparto autorizzato. Il ruolo Supabase `service_role` bypassa RLS: ogni endpoint che lo usa deve fare gli stessi controlli nel server. La presenza delle policy SQL non protegge da una route che usa service_role senza filtro reparto.
+La migrazione 0061 mantiene tutte le organizzazioni esistenti in modalità organization. La migrazione 0064 aggiunge un controllo esplicito utilizzabile dalle route service_role, che bypassano RLS. Sono stati collegati diversi percorsi sensibili (documenti, AI, QR, checklist e appuntamenti) e aggiunti test unitari/SQL. Le sincronizzazioni calendario prive di un reparto verificabile vengono bloccate per gli utenti non amministratori quando l'organizzazione usa il modello department.
 
-Il nuovo resolver di reparto è una base di autorizzazione server-side, ma non è ancora collegato a ogni endpoint. Di conseguenza il profilo ospedale/ASL può essere preparato nell'interfaccia, ma il trattamento dati per reparti distinti resta disabilitato fino all'integrazione e ai test end-to-end.
+Questo non è ancora un controllo universale: restano da verificare e collegare ogni route, background job, export, download/storage, cache, integrazione e processo operativo. Non abilitare access_scope='department' per un ente reale finché la copertura non è completa e testata end-to-end.
 
 ## Dipendenze esterne non simulabili
 
