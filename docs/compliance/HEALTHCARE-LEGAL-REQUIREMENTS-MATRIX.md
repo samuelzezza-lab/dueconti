@@ -200,3 +200,9 @@ Il titolare cliente deve inoltre approvare finalità, basi giuridiche, persone a
 - `docs/compliance/ARTICLE-28-DPA-IMPLEMENTATION-CHECKLIST.md`: checklist per l'accordo ex art. 28 e allegato sub-responsabili; non è un contratto firmabile.
 - `docs/compliance/PATIENT-QR-PRIVACY-AND-ASL-CONTROLS.md`: controlli e stato del rilascio QR, incluso il blocco preventivo.
 - `docs/compliance/INCIDENT-RESPONSE-AND-RETENTION.md`: gestione incidenti, retention e continuità; i campi organizzativi e RPO/RTO sono ancora da completare e testare.
+
+## 10. Repository validation record
+
+- QR release gate helper and automated unit test added on 18 December 2026.
+- The QR creation, patient claim and patient message-read endpoints call the hard-disabled gate.
+- Automated validation for the latest code changes must complete successfully before considering this implementation verified; a green documentation commit alone is not evidence of code correctness.
