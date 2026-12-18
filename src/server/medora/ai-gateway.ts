@@ -135,7 +135,8 @@ let cachedGoogleAccessToken: { value: string; expiresAt: number } | null = null;
 
 function getMedoraAiConfig(env: MedoraAiEnvironment): MedoraAiConfig | null {
   if (env.MEDORA_AI_MODE !== "private") return null;
-  const provider = env.MEDORA_AI_PROVIDER ?? "private_openai_compatible";
+  const provider = env.MEDORA_AI_PROVIDER;
+  if (!provider) return null;
   const model = env.MEDORA_AI_MODEL?.trim();
   const timeoutMs = Number(env.MEDORA_AI_TIMEOUT_MS ?? "25000");
   if (!model || model.length > 128 || !Number.isInteger(timeoutMs) || timeoutMs < 1_000 || timeoutMs > 60_000) return null;

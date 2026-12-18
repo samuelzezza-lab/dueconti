@@ -13,6 +13,7 @@ const owner: MedoraPrincipal = {
 const env = {
   NODE_ENV: "production",
   MEDORA_AI_MODE: "private",
+  MEDORA_AI_PROVIDER: "private_openai_compatible",
   MEDORA_AI_PROCESSING_APPROVED: "true",
   MEDORA_AI_BASE_URL: "https://ai.internal.example",
   MEDORA_AI_ALLOWED_HOSTS: "ai.internal.example",
@@ -21,6 +22,16 @@ const env = {
 };
 
 describe("Medora private AI gateway", () => {
+  it("fails closed when no provider is explicitly selected", async () => {
+    const fetcher = vi.fn();
+    const { MEDORA_AI_PROVIDER: _provider, ...unselected } = env;
+    await expect(runMedoraAiTask(owner, {
+      task: "patient_history_summary",
+      organizationId: "clinic-1",
+      content: "Test sintetico",
+    }, unselected, fetcher)).resolves.toEqual({ ok: false, reason: "ai_not_configured" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
   it("fails closed when the caller has no verified identity", async () => {
     const result = await runMedoraAiTask(null, {
       task: "patient_history_summary",
