@@ -10,9 +10,9 @@ Questo registro distingue ciò che è stato verificato da ciò che richiede acce
 
 | Area | Evidenza | Esito |
 |---|---|---|
-| GitHub CodeQL sul commit `49733e86210017ce4e4a5244190e8e1426373335` | Run 1764 completata con `success` | Superata |
-| CI applicazione sullo stesso commit | Run 3863 conclusa con `cancelled` dopo nuove push concorrenti | Non valutata; va rieseguita su un commit stabile |
-| Test migrazioni PostgreSQL sullo stesso commit | Run 1727 conclusa con `cancelled` dopo nuove push concorrenti | Non valutati; va rieseguita su un commit stabile |
+| GitHub CodeQL sul commit `057530a63402d4b2301ef0e1b402b4fb9a2f1364` | Run 50385850736 completata con `success` | Superata |
+| CI applicazione sul commit `057530a63402d4b2301ef0e1b402b4fb9a2f1364` | Run 50385850898 completata con `success`; typecheck, test, build, smoke test e build Cloudflare superati | Superata |
+| Test migrazioni PostgreSQL sul commit `057530a63402d4b2301ef0e1b402b4fb9a2f1364` | Run 50385850787 completata con `success`; test RLS, QR, sessioni, MFA, inviti, agenda e rate limit superati | Superata |
 | Supabase principale | Stato ACTIVE_HEALTHY, regione eu-west-1; controlli Supabase security/performance/health completati, un warning | Attivo; warning da valutare |
 | Supabase staging | Stato ACTIVE_HEALTHY, regione eu-west-1; nessun warning/critical nei controlli restituiti | Attivo |
 | RLS sanitario | 26 tabelle medora con RLS e FORCE RLS secondo verifica live del 18 dicembre 2026 | Presente; restano test indipendenti cross-tenant |
