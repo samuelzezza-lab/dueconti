@@ -4,6 +4,7 @@ import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { createPatientNoticeVersion, normalizePatientNotice } from "@/server/medora/patient-notice";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -62,6 +63,8 @@ async function getAuthorizedContext(request: NextRequest, permission: "team:read
     { listForSubject: async () => records },
   );
   if (!context.ok) return { response: fail("Non hai i permessi per questo studio.", 403) } as const;
+  const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, context.principal.organizationId, null, userData.user.id);
+  if (!departmentAccess.allowed) return { response: fail("Informativa dello studio non gestibile da un singolo reparto: serve un amministratore dell’organizzazione.", 403) } as const;
 
   return { admin, subject: userData.user.id, organizationId: context.principal.organizationId } as const;
 }
