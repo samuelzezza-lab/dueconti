@@ -91,3 +91,6 @@ Questi nuovi documenti non sostituiscono automaticamente i modelli precedenti co
 È stato aggiunto `LEGAL-SOURCE-VERIFICATION-REGISTER.md`, che raccoglie fonti primarie UE e istituzionali, calendario AI Act aggiornato al testo consolidato consultato, MDR/MDCG 2019-11 rev.1, GDPR, chiarimenti Garante su dati sanitari e calendario EHDS. Il registro chiarisce anche che il preavviso di 30 giorni ai sub-responsabili è una possibile clausola negoziale e non un termine imposto in generale dal GDPR.
 
 Il registro delle fonti è il riferimento di controllo per le sintesi normative precedenti. Prima di pubblicare o firmare, le bozze devono essere armonizzate e validate da un legale. Le fonti normative non certificano la configurazione dei fornitori né sostituiscono DPIA, DPA firmato, audit o parere MDR.
+
+
+- `EXTERNAL-COUNSEL-REVIEW-BRIEF.md`: incarico strutturato da sottoporre ad avvocato privacy/sanità/tecnologia, consulente MDR/AI Act, commercialista e notaio, con risultati attesi e criteri di accettazione.
