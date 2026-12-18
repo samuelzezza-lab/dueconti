@@ -126,8 +126,10 @@ const bucketResponse = await request(new URL("/storage/v1/bucket", origin));
 const buckets = await bucketResponse.json();
 if (!Array.isArray(buckets)) throw new Error("Invalid Storage bucket listing response");
 
+const excludedBuckets = new Set(["sanita360-deletion-ledger"]);
 for (const bucket of buckets) {
   if (!bucket || typeof bucket.name !== "string") throw new Error("Invalid Storage bucket metadata");
+  if (excludedBuckets.has(bucket.name)) continue;
   await exportFolder(bucket.name);
 }
 
@@ -138,7 +140,7 @@ await writeFile(
     projectRef: origin.hostname.split(".")[0],
     objectCount: manifest.length,
     totalBytes,
-    buckets: buckets.map((bucket) => ({
+    buckets: buckets.filter((bucket) => !excludedBuckets.has(bucket.name)).map((bucket) => ({
       name: bucket.name,
       public: bucket.public === true,
       fileSizeLimit: bucket.file_size_limit ?? null,
