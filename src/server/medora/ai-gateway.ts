@@ -43,9 +43,12 @@ const taskRequestSchema = z.object({
 export type MedoraAiTaskRequest = z.infer<typeof taskRequestSchema>;
 export type MedoraAiEnvironment = Record<string, string | undefined>;
 export type MedoraAiConfig = {
+  provider: "private_openai_compatible" | "google_vertex_eu";
   baseUrl: string;
   model: string;
-  apiKey: string;
+  apiKey?: string;
+  googleProjectId?: string;
+  googleServiceAccountJson?: string;
   accessClientId?: string;
   accessClientSecret?: string;
   timeoutMs: number;
@@ -107,65 +110,74 @@ async function readBoundedAiResponse(response: Response): Promise<string | null>
   }
 }
 
+let cachedGoogleAccessToken: { value: string; expiresAt: number } | null = null;
+
 function getMedoraAiConfig(env: MedoraAiEnvironment): MedoraAiConfig | null {
   if (env.MEDORA_AI_MODE !== "private") return null;
-
-  const rawUrl = env.MEDORA_AI_BASE_URL;
+  const provider = env.MEDORA_AI_PROVIDER ?? "private_openai_compatible";
   const model = env.MEDORA_AI_MODEL?.trim();
+  const timeoutMs = Number(env.MEDORA_AI_TIMEOUT_MS ?? "25000");
+  if (!model || model.length > 128 || !Number.isInteger(timeoutMs) || timeoutMs < 1_000 || timeoutMs > 60_000) return null;
+
+  if (provider === "google_vertex_eu") {
+    const projectId = env.MEDORA_GOOGLE_CLOUD_PROJECT?.trim();
+    const serviceAccountJson = env.MEDORA_GOOGLE_SERVICE_ACCOUNT_JSON;
+    if (!projectId || !/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(projectId) || !serviceAccountJson || serviceAccountJson.length > 16_384 || env.MEDORA_GOOGLE_CLOUD_LOCATION !== "eu" || model !== "google/gemini-3.5-flash") return null;
+    try {
+      const account = JSON.parse(serviceAccountJson) as { type?: string; client_email?: string; private_key?: string; token_uri?: string };
+      if (account.type !== "service_account" || typeof account.client_email !== "string" || !/^[^@\s]+@[^@\s]+\.iam\.gserviceaccount\.com$/.test(account.client_email) || typeof account.private_key !== "string" || !account.private_key.includes("BEGIN PRIVATE KEY") || (account.token_uri && account.token_uri !== "https://oauth2.googleapis.com/token")) return null;
+    } catch { return null; }
+    return { provider: "google_vertex_eu", baseUrl: "https://aiplatform.eu.rep.googleapis.com/v1/projects/" + projectId + "/locations/eu/endpoints/openapi", model, googleProjectId: projectId, googleServiceAccountJson: serviceAccountJson, timeoutMs };
+  }
+
+  if (provider !== "private_openai_compatible") return null;
+  const rawUrl = env.MEDORA_AI_BASE_URL;
   const apiKey = env.MEDORA_AI_API_KEY;
   const accessClientId = env.MEDORA_AI_ACCESS_CLIENT_ID;
   const accessClientSecret = env.MEDORA_AI_ACCESS_CLIENT_SECRET;
   const hasAccessClientId = typeof accessClientId === "string" && accessClientId.length > 0;
   const hasAccessClientSecret = typeof accessClientSecret === "string" && accessClientSecret.length > 0;
-  const allowedHosts = (env.MEDORA_AI_ALLOWED_HOSTS ?? "")
-    .split(",")
-    .map((host) => host.trim().toLowerCase())
-    .filter(Boolean);
-
-  if (!rawUrl || !model || model.length > 128 ||
-      !apiKey || !apiKey.trim() || apiKey.length > 4_096 ||
-      hasAccessClientId !== hasAccessClientSecret ||
-      (hasAccessClientId && (accessClientId!.length > 512 || accessClientSecret!.length > 512)) ||
-      allowedHosts.length === 0 || allowedHosts.some((host) => host.length > 255)) return null;
-
+  const allowedHosts = (env.MEDORA_AI_ALLOWED_HOSTS ?? "").split(",").map((host) => host.trim().toLowerCase()).filter(Boolean);
+  if (!rawUrl || !apiKey || !apiKey.trim() || apiKey.length > 4_096 || hasAccessClientId !== hasAccessClientSecret || (hasAccessClientId && (accessClientId!.length > 512 || accessClientSecret!.length > 512)) || allowedHosts.length === 0 || allowedHosts.some((host) => host.length > 255)) return null;
   let url: URL;
-  try {
-    url = new URL(rawUrl);
-  } catch {
-    return null;
-  }
-
-  const isLocalDevelopment =
-    env.NODE_ENV !== "production" &&
-    (url.hostname === "localhost" || url.hostname === "127.0.0.1");
-
-  if (
-    (url.protocol !== "https:" && !isLocalDevelopment) ||
-    url.username ||
-    url.password ||
-    url.search ||
-    url.hash ||
-    !allowedHosts.includes(url.host.toLowerCase())
-  ) {
-    return null;
-  }
-
-  const timeoutMs = Number(env.MEDORA_AI_TIMEOUT_MS ?? "25000");
-  if (!Number.isInteger(timeoutMs) || timeoutMs < 1_000 || timeoutMs > 60_000) {
-    return null;
-  }
-
-  return {
-    baseUrl: url.toString().replace(/\/$/, ""),
-    model,
-    apiKey,
-    ...(hasAccessClientId && hasAccessClientSecret
-      ? { accessClientId, accessClientSecret }
-      : {}),
-    timeoutMs,
-  };
+  try { url = new URL(rawUrl); } catch { return null; }
+  const isLocalDevelopment = env.NODE_ENV !== "production" && (url.hostname === "localhost" || url.hostname === "127.0.0.1");
+  if ((url.protocol !== "https:" && !isLocalDevelopment) || url.username || url.password || url.search || url.hash || !allowedHosts.includes(url.host.toLowerCase())) return null;
+  return { provider: "private_openai_compatible", baseUrl: url.toString().replace(/\/$/, ""), model, apiKey, ...(hasAccessClientId && hasAccessClientSecret ? { accessClientId, accessClientSecret } : {}), timeoutMs };
 }
 
+function base64Url(bytes: Uint8Array): string {
+  let binary = ""; for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+function utf8Base64Url(value: string): string { return base64Url(new TextEncoder().encode(value)); }
+function pemToBytes(pem: string): Uint8Array {
+  const encoded = pem.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g, "");
+  const binary = atob(encoded); const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+async function getGoogleAccessToken(serviceAccountJson: string, fetcher: typeof fetch): Promise<string | null> {
+  const now = Math.floor(Date.now() / 1000);
+  if (cachedGoogleAccessToken && cachedGoogleAccessToken.expiresAt > now + 120) return cachedGoogleAccessToken.value;
+  try {
+    const account = JSON.parse(serviceAccountJson) as { client_email: string; private_key: string };
+    const header = utf8Base64Url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
+    const claims = utf8Base64Url(JSON.stringify({ iss: account.client_email, scope: "https://www.googleapis.com/auth/cloud-platform", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 }));
+    const unsigned = header + "." + claims;
+    const key = await crypto.subtle.importKey("pkcs8", pemToBytes(account.private_key), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+    const signature = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned)));
+    const assertion = unsigned + "." + base64Url(signature);
+    const response = await fetcher("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }), signal: AbortSignal.timeout(10_000), cache: "no-store", redirect: "error" });
+    if (!response.ok) return null;
+    const payload: unknown = await response.json();
+    if (!payload || typeof payload !== "object") return null;
+    const token = (payload as { access_token?: unknown }).access_token;
+    const expiresIn = (payload as { expires_in?: unknown }).expires_in;
+    if (typeof token !== "string" || !token || typeof expiresIn !== "number" || !Number.isFinite(expiresIn) || expiresIn < 300) return null;
+    cachedGoogleAccessToken = { value: token, expiresAt: now + expiresIn }; return token;
+  } catch { return null; }
+}
 export function buildTaskSystemPrompt(task: MedoraAiTask, targetLanguage?: string) {
   const common = [
     "Sei un assistente amministrativo per uno studio o ente sanitario.",
@@ -264,11 +276,14 @@ export async function runMedoraAiTask(
   if (!config) return { ok: false, reason: "ai_not_configured" };
 
   try {
-    const response = await fetcher(`${config.baseUrl}/v1/chat/completions`, {
+    const googleProvider = config.provider === "google_vertex_eu";
+    const accessToken = googleProvider ? await getGoogleAccessToken(config.googleServiceAccountJson!, fetcher) : config.apiKey;
+    if (!accessToken) return { ok: false, reason: "ai_provider_error" };
+    const response = await fetcher(config.baseUrl + "/chat/completions", {
       method: "POST",
       headers: {
         "content-type": "application/json",
-        authorization: `Bearer ${config.apiKey}`,
+        authorization: `Bearer ${accessToken}`,
         ...(config.accessClientId && config.accessClientSecret
           ? {
               "CF-Access-Client-Id": config.accessClientId,
