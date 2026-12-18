@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireMedoraMfaForOrganization } from "@/server/medora/mfa-assurance";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
@@ -64,6 +65,7 @@ async function resolveContext(request: NextRequest, permission: "documents:read"
     { listForSubject: async () => records },
   );
   if (!context.ok) return { response: fail("Non hai i permessi per questa operazione nello studio selezionato.", 403) } as const;
+    if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
 
   return { admin, subject: userData.user.id, organizationId: context.principal.organizationId } as const;
 }
