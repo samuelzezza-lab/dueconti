@@ -13,6 +13,26 @@ const noStore = {
   "X-Content-Type-Options": "nosniff",
 };
 
+const auditMetadataKeys = new Set([
+  "task", "extraction_method", "page_count", "text_characters",
+  "appointment_type", "starts_at", "ends_at", "assigned_to",
+  "operation", "unit_code", "provider", "model", "status",
+  "target_language", "version_number", "document_count",
+  "byte_size", "duration_ms", "success", "reason_code",
+]);
+
+function sanitizeAuditMetadata(value: unknown): Record<string, string | number | boolean | null> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const safe: Record<string, string | number | boolean | null> = {};
+  for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+    if (!auditMetadataKeys.has(key)) continue;
+    if (typeof item === "string") safe[key] = item.replace(/[\\r\\n\\t]/g, " ").slice(0, 120);
+    else if (typeof item === "number" && Number.isFinite(item)) safe[key] = item;
+    else if (typeof item === "boolean" || item === null) safe[key] = item;
+  }
+  return safe;
+}
+
 function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: noStore });
 }
@@ -79,7 +99,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await query;
     if (error || !data) return fail("Impossibile leggere il registro audit.", 503);
     return NextResponse.json({
-      events: data,
+      events: data.map((event) => ({ ...event, metadata: sanitizeAuditMetadata(event.metadata) })),
       nextBeforeId: data.length === limit ? String(data[data.length - 1].id) : null,
     }, { headers: noStore });
   } catch {
