@@ -1,0 +1,69 @@
+# Rilascio gratuito e controllato — WorkPilot AI / Sanità360
+
+Data: 18 dicembre 2026  
+Worker: `fudget`  
+Repository: `samuelzezza-lab/dueconti`
+
+## Scopo
+
+Preparare il primo deploy usando esclusivamente i piani e gli account già disponibili. Questa procedura non richiede un upgrade a pagamento. Non avviare AI sanitaria, QR paziente o uso con dati sanitari reali: il rilascio iniziale è soltanto una demo con dati sintetici.
+
+## 1. Stato verificato prima del rilascio
+
+- CI applicazione: verde sul commit `057530a63402d4b2301ef0e1b402b4fb9a2f1364`.
+- Test PostgreSQL/migrazioni: verdi sullo stesso commit.
+- CodeQL: verde sullo stesso commit.
+- Build Next.js, smoke test delle pagine/API e build OpenNext: superati nella CI.
+- Configurazione sorgente Cloudflare: logs, invocation logs e traces disattivati; query string redatta.
+- Deploy effettivo: non ancora eseguito.
+- Il workflow di deploy richiede credenziali GitHub Actions non presenti/verificate.
+
+## 2. Configurazioni GitHub (non inviare valori in chat)
+
+Aprire il repository GitHub → Settings → Secrets and variables → Actions.
+
+Creare due **Repository secrets**:
+- `CLOUDFLARE_API_TOKEN`: token Cloudflare con i soli permessi richiesti per pubblicare il Worker `fudget`; non usare Global API Key.
+- `CLOUDFLARE_ACCOUNT_ID`: ID dell'account Cloudflare che contiene il Worker.
+
+Creare una **Repository variable**:
+- `WORKPILOT_PRODUCTION_URL`: URL HTTPS canonico che deve rispondere con la homepage del prodotto.
+
+Non inserire token in file, commit, issue, chat, variabili pubbliche `NEXT_PUBLIC_*` o log. Non condividere il token. Se è già stato esposto, revocarlo e crearne uno nuovo.
+
+## 3. Esecuzione del deploy
+
+Dopo aver salvato le tre impostazioni:
+1. Aprire GitHub → Actions → WorkPilot AI Cloudflare Deploy.
+2. Selezionare Run workflow sul branch `main`.
+3. Il workflow esegue installazione bloccata dal lockfile, typecheck, test, build Next.js, smoke test locale, build/deploy Cloudflare e controllo HTTPS della homepage.
+4. Procedere solo se il run termina con `success`.
+
+In alternativa, un commit intenzionale con `[deploy]` nel messaggio avvia il deploy automatico. Non aggiungere `[deploy]` a commit ordinari.
+
+## 4. Controlli immediatamente successivi
+
+- Aprire il Worker `fudget` e verificare che la versione pubblicata corrisponda al commit previsto.
+- Verificare che il sito risponda in HTTPS e che la homepage sia quella attesa.
+- Controllare nel dashboard Cloudflare che Workers Logs, invocation logs e Traces siano disattivati; il file Wrangler da solo non prova lo stato effettivo del Worker.
+- Controllare che non siano stati configurati Logpush o altri flussi di log non approvati.
+- Eseguire soltanto prove con account di test e contenuti sintetici.
+- Se il controllo fallisce, fermarsi: non abilitare AI, upload clinici o QR paziente per aggirare il problema.
+
+## 5. Regole di costo
+
+- Non passare a Supabase Pro, Cloudflare Workers Paid o altri piani a pagamento senza consenso esplicito.
+- Non creare ulteriori progetti Supabase.
+- Non attivare provider AI a consumo, OCR, SMS o servizi di verifica esterni.
+- Non abilitare overage automatici.
+- Se un limite del piano gratuito impedisce il deploy o la disponibilità, lasciare il servizio in stato demo e documentare il blocco: nessun acquisto automatico.
+
+## 6. Limiti di rilascio
+
+Il deploy tecnico non equivale a conformità o autorizzazione all'uso sanitario. Restano fuori:
+- dati identificabili o documenti di pazienti;
+- elaborazione AI sanitaria reale;
+- creazione/consegna QR contenenti istruzioni sanitarie a pazienti;
+- dichiarazioni di certificazione, approvazione ASL/ospedali o idoneità per PA.
+
+Questi gate restano chiusi finché non siano completate le verifiche tecniche indipendenti, i controlli del titolare e la parte legale (esclusa dal lavoro richiesto in questa sessione).
