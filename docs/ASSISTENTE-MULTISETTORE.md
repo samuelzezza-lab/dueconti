@@ -44,3 +44,10 @@ Dopo ogni risposta AI nel workspace multi-settore sono disponibili due azioni lo
 - **Stampa / Salva PDF**: apre una pagina A4 dedicata, con intestazione professionale e contenuto escapato per evitare che testo generato venga interpretato come HTML. Dal pannello di stampa del browser l'utente può scegliere una stampante o "Salva come PDF".
 
 I contenuti vengono preparati nel browser al momento dell'azione: non viene creato un archivio aggiuntivo e non viene inviata una seconda copia al server. Il PDF dipende dalla funzione di stampa del browser/dispositivo. Se il browser blocca le finestre popup, occorre consentirle per il sito. Il documento resta una bozza: il layout non valida automaticamente formule, importi, norme o dati professionali.
+
+
+## Scadenziario del gestionale (18 dicembre 2026)
+
+La vista **Scadenze** del gestionale professionale ricava le attività aperte con data di scadenza e le ordina cronologicamente. Evidenzia separatamente le attività scadute, quelle in scadenza oggi e quelle previste nei sette giorni successivi; consente inoltre di aggiornare lo stato del lavoro direttamente dalla vista. Le date sono lette dai lavori già archiviati, senza creare record dimostrativi o duplicare i dati.
+
+I promemoria sono attualmente **in-app** e vengono ricalcolati quando il gestionale viene aperto o aggiornato. Non sono ancora notifiche push, email, SMS o processi pianificati in background. Per aggiungere invii automatici serviranno preferenze esplicite dell'utente, un canale verificato, gestione del consenso e un job schedulato con controlli anti-duplicazione.
