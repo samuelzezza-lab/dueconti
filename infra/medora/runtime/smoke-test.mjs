@@ -14,6 +14,11 @@ const required = [
 for (const name of required) {
   if (!process.env[name]) throw new Error("Missing required runtime setting: " + name);
 }
+const aiAccessClientId = process.env.MEDORA_AI_ACCESS_CLIENT_ID;
+const aiAccessClientSecret = process.env.MEDORA_AI_ACCESS_CLIENT_SECRET;
+if (Boolean(aiAccessClientId) !== Boolean(aiAccessClientSecret)) {
+  throw new Error("Cloudflare Access service-token ID and secret must be configured together");
+}
 
 function resolveEndpoint(raw, allowedHosts, label, acceptedPaths = ["", "/"]) {
   const url = new URL(raw);
@@ -160,6 +165,10 @@ await check("Private AI inference", async () => {
     headers: {
       "Content-Type": "application/json",
       Authorization: "Bearer " + process.env.MEDORA_AI_API_KEY,
+      ...(aiAccessClientId && aiAccessClientSecret ? {
+        "CF-Access-Client-Id": aiAccessClientId,
+        "CF-Access-Client-Secret": aiAccessClientSecret,
+      } : {}),
     },
     body: JSON.stringify({
       model: process.env.MEDORA_AI_MODEL,
