@@ -171,3 +171,7 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 .work-eyebrow{display:none!important}
 .work-crm-header button,.work-quote-heading>button,.work-document-heading>button{display:none}
 @media(max-width:820px){.wp-how{grid-template-columns:1fr}}
+
+.wp-department-select{display:grid;gap:7px;max-width:360px;margin:0 0 12px;color:var(--wp-tx);font-size:15px;font-weight:800}
+.wp-department-select select{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--wp-line);border-radius:12px;background:var(--wp-s1);color:var(--wp-tx);font:inherit;font-weight:600}
+.wp-department-select select:focus-visible{outline:3px solid var(--wp-ac);outline-offset:2px}
