@@ -56,7 +56,14 @@ export type MedoraAiConfig = {
 };
 
 export type MedoraAiResult =
-  | { ok: true; text: string; model: string; humanReviewRequired: true }
+  | {
+      ok: true;
+      text: string;
+      model: string;
+      provider: MedoraAiConfig["provider"];
+      usage: { inputTokens: number; outputTokens: number; totalTokens: number };
+      humanReviewRequired: true;
+    }
   | {
       ok: false;
       reason:
@@ -71,6 +78,15 @@ const modelResponseSchema = z.object({
   choices: z.array(z.object({
     message: z.object({ content: z.string() }),
   })).min(1),
+  usage: z.object({
+    prompt_tokens: z.number().int().min(0).max(10_000_000),
+    completion_tokens: z.number().int().min(0).max(10_000_000),
+    total_tokens: z.number().int().min(0).max(20_000_000),
+  }).superRefine((usage, context) => {
+    if (usage.total_tokens !== usage.prompt_tokens + usage.completion_tokens) {
+      context.addIssue({ code: "custom", message: "Token usage totals do not match." });
+    }
+  }),
 }).passthrough();
 
 export const MISTRAL_EU_MODEL_ID = "mistral-small-2603";
@@ -352,10 +368,18 @@ export async function runMedoraAiTask(
       return { ok: false, reason: "ai_provider_error" };
     }
 
+    if (!payload.success) return { ok: false, reason: "ai_provider_error" };
+
     return {
       ok: true,
       text,
       model: config.model,
+      provider: config.provider,
+      usage: {
+        inputTokens: payload.data.usage.prompt_tokens,
+        outputTokens: payload.data.usage.completion_tokens,
+        totalTokens: payload.data.usage.total_tokens,
+      },
       humanReviewRequired: true,
     };
   } catch {
