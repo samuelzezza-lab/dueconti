@@ -145,6 +145,12 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/upload-voice-rate-limits.sql
 
+      - name: Verify private AI token usage ledger
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/ai-usage-metering.sql
+
       - name: Verify external calendar synchronization rate limit
         env:
           PGPASSWORD: postgres
