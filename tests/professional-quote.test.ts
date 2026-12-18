@@ -61,4 +61,9 @@ describe("professional quote calculator", () => {
     const result = calculateProfessionalQuote([{ description: "  Materiale  ", quantity: 1, unitPrice: 12 }], 22);
     expect(result.lines[0].description).toBe("Materiale");
   });
+  it("rounds unit prices to cents before calculating line totals", () => {
+    const result = calculateProfessionalQuote([{ description: "Voce", quantity: 3, unitPrice: 1.005 }], 0);
+    expect(result.lines[0].unitPrice).toBe(1.01);
+    expect(result.lines[0].total).toBe(3.03);
+  });
 });
