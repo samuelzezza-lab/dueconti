@@ -35,6 +35,7 @@ Questi controlli sono distinti e non vanno confusi:
 2. **Zero Data Retention (ZDR):** per le API stateless supportate, ZDR evita la conservazione di input e output oltre il tempo necessario a generare la risposta. È separato dall'opt-out training.
 3. **Attivazione ZDR:** la documentazione Mistral indica che ZDR è disponibile per organizzazioni pay-as-you-go e richiede una richiesta/approvazione. Non presumere che sia attivo: verificarne lo stato nel pannello amministrativo.
 4. **Perimetro ZDR:** la documentazione include `/v1/chat/completions` tra gli endpoint supportati; non estendere automaticamente la garanzia a prodotti stateful, Files API, batch, agenti o altri servizi non elencati.
+5. **Disponibilità regionale del modello:** prima dell'attivazione, chiamare `GET https://api.eu.mistral.ai/v1/models` con la chiave conservata lato server e verificare che la risposta contenga esattamente `mistral-small-2603`. La disponibilità globale del modello non prova automaticamente la disponibilità sull'endpoint EU.
 
 Fonti ufficiali:
 - DPA: https://legal.mistral.ai/terms/data-processing-addendum/
