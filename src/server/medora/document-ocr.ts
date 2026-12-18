@@ -126,9 +126,12 @@ export async function extractMedoraDocument(
     if (readablePages.length === 0) return { ok: false, reason: "no_text" };
     const text = readablePages.map((page) => `[Pagina ${page.page}]\n${page.text.trim()}`).join("\n\n");
     if (!text) return { ok: false, reason: "no_text" };
+    // Never silently truncate OCR: downstream AI must receive either the
+    // complete extracted text or an explicit failure requiring a smaller file.
+    if (text.length > 120_000) return { ok: false, reason: "invalid_response" };
     return {
       ok: true,
-      text: text.slice(0, 120_000),
+      text,
       pageCount: result.data.pageCount,
       method: result.data.method,
       sha256: result.data.sha256,
