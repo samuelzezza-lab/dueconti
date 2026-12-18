@@ -42,6 +42,8 @@ describe("enterprise calendar security contract", () => {
     expect(source).toContain("length > 500");
     expect(source).toContain("length > 2000");
     expect(source).toContain("length > 5000");
+    expect(source).not.toContain("appointment.appointment_type");
+    expect(source).toContain("connectionStatusError");
   });
 
   it("does not return calendar credentials and scopes professional availability to the signed-in professional", () => {

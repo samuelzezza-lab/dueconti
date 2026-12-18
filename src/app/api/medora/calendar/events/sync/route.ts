@@ -275,7 +275,7 @@ export async function POST(request: NextRequest) {
       if (!appointment || !["scheduled", "confirmed"].includes(appointment.status)) continue;
       if (hasExternalConflict(appointment)) {
         failed++;
-        errors.push("Conflitto con un altro evento esterno: " + appointment.appointment_type + " non è stato sovrascritto.");
+        errors.push("Conflitto con un altro evento esterno: appuntamento non sincronizzato.");
         continue;
       }
       try {
@@ -300,7 +300,7 @@ export async function POST(request: NextRequest) {
           linksByAppointment.has(appointment.id)) continue;
       if (hasExternalConflict(appointment)) {
         failed++;
-        errors.push("Conflitto con un evento esterno: " + appointment.appointment_type + " non è stato inviato.");
+        errors.push("Conflitto con un evento esterno: appuntamento non inviato.");
         continue;
       }
       try {
@@ -331,10 +331,11 @@ export async function POST(request: NextRequest) {
       metadata: { provider: connection.provider, created, updated, deleted, failed, range_days: 60 },
     });
     if (auditError) return fail("Sincronizzazione eseguita, ma il registro di sicurezza non è stato aggiornato.", 503);
-    await admin.from("calendar_connections").update({
+    const { error: connectionStatusError } = await admin.from("calendar_connections").update({
       last_error_code: failed ? "event_sync_partial_failure" : null,
       updated_at: new Date().toISOString(),
     }).eq("id", connection.id);
+    if (connectionStatusError) return fail("Sincronizzazione completata, ma non è stato possibile aggiornare lo stato del collegamento.", 503);
     return NextResponse.json({ ok: failed === 0, created, updated, deleted, failed, errors: errors.slice(0, 3) }, { status: failed ? 207 : 200, headers: noStore });
   } catch {
     return fail("Non è stato possibile sincronizzare gli appuntamenti. Riprova.", 503);
