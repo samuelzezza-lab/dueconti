@@ -5,7 +5,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { decideMedoraAiTask } from "@/server/medora/ai-policy";
 import { runMedoraAiTask } from "@/server/medora/ai-gateway";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
-import { estimateMistralEuCostUsdMicros, MISTRAL_EU_PRICING_VERSION } from "@/server/medora/ai-usage";
+import { estimateMistralEuCostUsdMicros, estimateMistralEuReservationCostUsdMicros, MISTRAL_EU_PRICING_VERSION } from "@/server/medora/ai-usage";
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { decodeStrictUtf8 } from "@/server/medora/strict-utf8";
@@ -175,6 +175,37 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Monthly budget reservations are priced only for the configured Mistral EU rate card.
+    // Unknown/unpriced providers fail closed rather than bypassing the hard cap.
+    if (process.env.MEDORA_AI_PROVIDER !== "mistral_eu") {
+      return jsonError("Il controllo del budget AI non è configurato per il provider attivo.", 503);
+    }
+    const budgetContent = typeof aiBody.content === "string" ? aiBody.content : "";
+    const contentUtf8Bytes = new TextEncoder().encode(budgetContent).byteLength;
+    const reservedCostUsdMicros = estimateMistralEuReservationCostUsdMicros(contentUtf8Bytes);
+    if (reservedCostUsdMicros === null) {
+      return jsonError("Contenuto troppo grande per il controllo del budget AI.", 413);
+    }
+
+    const reservationId = crypto.randomUUID();
+    const { data: budgetReserved, error: budgetReservationError } = await admin.rpc(
+      "reserve_organization_ai_budget",
+      {
+        p_organization_id: context.principal.organizationId,
+        p_reservation_id: reservationId,
+        p_reserved_cost_usd_micros: reservedCostUsdMicros,
+      },
+    );
+    if (budgetReservationError) {
+      return jsonError("Controllo del budget AI temporaneamente non disponibile. Riprova.", 503);
+    }
+    if (budgetReserved !== true) {
+      return NextResponse.json(
+        { error: "Lo studio ha esaurito il budget AI mensile oppure il piano non è attivo. Contatta l'amministratore dello studio." },
+        { status: 429, headers: { ...noStore, "Retry-After": "3600" } },
+      );
+    }
+
     const result = await runMedoraAiTask(context.principal, aiBody, {
       NODE_ENV: process.env.NODE_ENV,
       MEDORA_AI_MODE: process.env.MEDORA_AI_MODE,
@@ -192,38 +223,39 @@ export async function POST(request: NextRequest) {
       MEDORA_AI_TIMEOUT_MS: process.env.MEDORA_AI_TIMEOUT_MS,
     });
     if (!result.ok) {
+      await admin.rpc("release_organization_ai_budget", { p_reservation_id: reservationId });
       const status = result.reason === "ai_not_configured" ? 503 :
         result.reason === "invalid_request" ? 400 :
         result.reason === "unauthenticated_or_unauthorized" ? 403 : 502;
       return jsonError(result.reason, status);
     }
 
-    // Persist only numeric usage metadata. Never store prompts, documents or AI output.
-    // Mistral EU estimate uses the reviewed EU rates for this model; other providers
-    // remain unpriced until their exact contract/rate card is configured.
     const estimatedCostUsdMicros = result.provider === "mistral_eu"
       ? estimateMistralEuCostUsdMicros(result.usage.inputTokens, result.usage.outputTokens)
       : null;
-    if (result.provider === "mistral_eu" && estimatedCostUsdMicros === null) {
+    if (estimatedCostUsdMicros === null) {
+      await admin.rpc("release_organization_ai_budget", { p_reservation_id: reservationId });
       return jsonError("Consumo AI non valido. Il risultato non è stato consegnato.", 502);
     }
-    const pricingVersion = result.provider === "mistral_eu"
-      ? MISTRAL_EU_PRICING_VERSION
-      : null;
-    const { error: usageError } = await admin.from("ai_usage_events").insert({
-      organization_id: context.principal.organizationId,
-      actor_subject: userData.user.id,
-      task: input.task,
-      provider: result.provider,
-      model: result.model,
-      input_tokens: result.usage.inputTokens,
-      output_tokens: result.usage.outputTokens,
-      total_tokens: result.usage.totalTokens,
-      estimated_cost_usd_micros: estimatedCostUsdMicros,
-      pricing_version: pricingVersion,
-    });
-    if (usageError) {
-      return jsonError("Registro dei consumi AI non disponibile. Il risultato non è stato consegnato.", 503);
+
+    const { data: budgetSettled, error: budgetSettlementError } = await admin.rpc(
+      "settle_organization_ai_budget",
+      {
+        p_reservation_id: reservationId,
+        p_actor_subject: userData.user.id,
+        p_task: input.task,
+        p_provider: result.provider,
+        p_model: result.model,
+        p_input_tokens: result.usage.inputTokens,
+        p_output_tokens: result.usage.outputTokens,
+        p_total_tokens: result.usage.totalTokens,
+        p_actual_cost_usd_micros: estimatedCostUsdMicros,
+        p_pricing_version: MISTRAL_EU_PRICING_VERSION,
+      },
+    );
+    if (budgetSettlementError || budgetSettled !== true) {
+      await admin.rpc("release_organization_ai_budget", { p_reservation_id: reservationId });
+      return jsonError("Impossibile confermare il consumo AI nel budget dello studio. Il risultato non è stato consegnato.", 503);
     }
 
     // Record successful AI use without storing patient text, prompts or outputs.
