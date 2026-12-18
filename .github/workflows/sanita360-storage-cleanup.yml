@@ -1,0 +1,40 @@
+name: Sanità360 private Storage orphan cleanup
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Delete only the old orphan objects found by the dry-run"
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: sanita360-storage-orphan-cleanup
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Validate cleanup script and tests
+        run: |
+          node --check infra/medora/cleanup-orphaned-storage.mjs
+          node --test infra/medora/cleanup-orphaned-storage.test.mjs
+      - name: Inventory old unreferenced objects without deleting
+        env:
+          SUPABASE_URL: ${{ secrets.SANITA360_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SANITA360_SUPABASE_SERVICE_ROLE_KEY }}
+        run: node infra/medora/cleanup-orphaned-storage.mjs
+      - name: Delete only after the scheduled or explicitly approved run
+        if: ${{ github.event_name == 'schedule' || inputs.apply == true }}
+        env:
+          SUPABASE_URL: ${{ secrets.SANITA360_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SANITA360_SUPABASE_SERVICE_ROLE_KEY }}
+        run: node infra/medora/cleanup-orphaned-storage.mjs --apply
