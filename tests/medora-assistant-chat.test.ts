@@ -98,4 +98,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("triage");
   });
 
+  it("refuses clinical interpretation", () => {
+    expect(prompt).toContain("interpretazione clinica");
+  });
+
 });
