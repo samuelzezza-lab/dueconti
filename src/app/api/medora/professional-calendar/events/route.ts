@@ -123,13 +123,9 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    let contactName = "";
-    if (job.contact_id) {
-      const { data: contact } = await admin.from("professional_contacts").select("display_name")
-        .eq("id", job.contact_id).eq("organization_id", organizationId).eq("sector", sector).maybeSingle();
-      contactName = typeof contact?.display_name === "string" ? contact.display_name : "";
-    }
-    const description = [contactName ? "Cliente: " + contactName : "", job.description ?? ""].filter(Boolean).join("\n");
+    // Data minimization: do not copy customer identity into third-party calendars.
+    // Only the work description explicitly entered by the professional is synced.
+    const description = typeof job.description === "string" ? job.description : "";
     const start = new Date(job.scheduled_starts_at).toISOString();
     const end = new Date(job.scheduled_ends_at).toISOString();
     const googleCalendarId = encodeURIComponent(connection.external_calendar_id || "primary");
