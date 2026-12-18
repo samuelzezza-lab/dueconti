@@ -139,7 +139,7 @@ export default function SanitaChat({ organizationId, onOpen }: { organizationId:
       </div>
 
       <div className="cl-modes" role="group" aria-label="Scegli la modalità">
-        {modes.map((item) => <button key={item.id} type="button" aria-pressed={modeId === item.id} className={"cl-mode" + (modeId === item.id ? " on" : "")} style={{ "--c": item.color } as React.CSSProperties} onClick={() => setModeId(item.id)}><b>{item.label}</b><small>{item.hint}</small></button>)}
+        {modes.map((item) => <button key={item.id} type="button" aria-pressed={modeId === item.id} className={"cl-mode" + (modeId === item.id ? " on" : "")} style={{ "--c": item.color } as React.CSSProperties} onClick={() => { if (modeId !== item.id) { setMessages([]); setInput(""); } setModeId(item.id); }}><b>{item.label}</b><small>{item.hint}</small></button>)}
       </div>
 
       <form className="cl-composer" onSubmit={(event) => { event.preventDefault(); void send(input); }}>
