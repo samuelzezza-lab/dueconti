@@ -702,8 +702,8 @@ DECLARE
   visible_cases integer;
 BEGIN
   SELECT count(*) INTO visible_cases FROM medora.practice_cases;
-  IF visible_cases <> 1 THEN
-    RAISE EXCEPTION 'Practice case RLS failed: expected 1 tenant case, got %', visible_cases;
+  IF visible_cases <> 2 THEN
+    RAISE EXCEPTION 'Practice case RLS failed: expected 2 tenant cases, got %', visible_cases;
   END IF;
 END
 $practice_case_rls$;
