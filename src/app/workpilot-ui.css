@@ -175,3 +175,78 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 .wp-department-select{display:grid;gap:7px;max-width:360px;margin:0 0 12px;color:var(--wp-tx);font-size:15px;font-weight:800}
 .wp-department-select select{width:100%;min-height:46px;padding:9px 12px;border:1.5px solid var(--wp-line);border-radius:12px;background:var(--wp-s1);color:var(--wp-tx);font:inherit;font-weight:600}
 .wp-department-select select:focus-visible{outline:3px solid var(--wp-ac);outline-offset:2px}
+
+
+/* Sanità360 — visual system aligned with the supplied reference */
+:root{
+  --wp-bg:#F3F6FA;--wp-s1:#FFFFFF;--wp-s2:#EAF0F6;--wp-line:#D5DDE8;
+  --wp-tx:#12233F;--wp-mu:#4A5B76;--wp-ac:#0A8F86;--wp-ac2:#0A8F86;
+  --wp-ok:#16804A;--wp-warn:#FFF4DB;
+}
+html,body{background:var(--wp-bg);color:var(--wp-tx);font-family:Figtree,Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wp-onb,.wp-app{background:var(--wp-bg);color:var(--wp-tx)}
+.wp-app{grid-template-columns:270px minmax(0,1fr)}
+.wp-side{background:#0B1F3A;color:#fff;border-right:0;padding:24px 16px}
+.wp-brand{color:#fff}.wp-brand small{color:#C9D7EC}
+.wp-logo{background:#2CC5B8}
+.wp-nav{gap:7px}
+.wp-nav button{min-height:54px;padding:0 14px;border-radius:12px;color:#C9D7EC;font-size:18px;font-weight:600}
+.wp-nav button:hover{background:#16315A;color:#fff}
+.wp-nav button.active{background:#2CC5B8;color:#0B1F3A}
+.wp-profile{background:#16315A;border-color:#345071;color:#fff}
+.wp-profile small{color:#C9D7EC}
+.wp-profile>button{background:#0B1F3A;border-color:#45617F;color:#fff}
+.wp-page,.wp-chat{color:#12233F}
+.wp-page{max-width:1100px;padding:32px clamp(16px,4vw,48px) 64px}
+.wp-chat{max-width:1100px;padding:0 clamp(16px,4vw,48px);height:100vh}
+.wp-page h1,.wp-chat-head h1{color:#12233F;font-size:clamp(28px,4vw,38px);letter-spacing:-.3px}
+.wp-lead,.wp-chat-head p,.wp-welcome>p{color:#4A5B76}
+.wp-chip{background:#EAF0F6;border-color:#D5DDE8;color:#12233F}
+.wp-sector,.wp-tool,.wp-starters button{background:#fff;border:1px solid #D5DDE8;color:#12233F;border-radius:14px}
+.wp-sector:hover,.wp-tool:hover,.wp-starters button:hover{background:#F8FAFC;border-color:#0A8F86}
+.wp-sector-ico{background:#DDF3F1;color:#0B1F3A}
+.wp-btn{background:#0B1F3A;border-color:#0B1F3A;color:#fff}
+.wp-btn:hover{border-color:#0A8F86}
+.wp-input-row textarea{background:#fff;border-color:#D5DDE8;color:#12233F}
+.wp-input-row textarea::placeholder{color:#718096}
+.wp-composer{background:#F3F6FA;border-top-color:#D5DDE8}
+.wp-send{background:#0A8F86;color:#fff}
+.wp-send:disabled{background:#A9B8C6;color:#fff}
+.wp-msg{background:#fff;border-color:#D5DDE8;color:#12233F}
+.wp-msg b{color:#4A5B76}
+.wp-msg.user{background:#E1F2F0;border-color:#0A8F86;color:#12233F}
+.wp-msg.user b{color:#0B1F3A}
+.wp-msg.notice{background:#FFF4DB;border-color:#E7D29A;color:#6B4A00}
+.wp-msg.notice b{color:#6B4A00}
+.wp-msg-actions button{background:#fff;border-color:#D5DDE8;color:#12233F}
+.wp-disclaimer{color:#4A5B76}
+.wp-modal{background:#0B1F3Acc}
+.wp-modal-box,.account-live-card{background:#fff;border-color:#D5DDE8;color:#12233F}
+.account-live-heading p,.account-live-hint,.account-live-privacy{color:#4A5B76}
+.account-live-form input,.account-live-form select,.account-live-studio-select,.medora-account-live input,.medora-account-live select{background:#fff;border-color:#D5DDE8;color:#12233F}
+.account-live-primary{background:#0A8F86;border-color:#0A8F86}
+.account-live-secondary{background:#0B1F3A;border-color:#0B1F3A;color:#fff}
+.account-live-error{background:#FBE3E3;color:#8A2633}
+.account-live-success{background:#DDF3F1;color:#145B56}
+.wp-agenda-page .agenda-live-privacy,.wp-agenda-page .agenda-create-card,.wp-agenda-page .agenda-calendar-card,.wp-agenda-page .agenda-live-empty{background:#fff;border-color:#D5DDE8;color:#12233F}
+.wp-agenda-page .agenda-live-privacy b,.wp-agenda-page .agenda-create-card h2,.wp-agenda-page .agenda-calendar-card h2{color:#12233F}
+.wp-agenda-page .agenda-field,.wp-agenda-page .agenda-calendar-actions span{color:#4A5B76}
+.wp-agenda-page .agenda-field input,.wp-agenda-page .agenda-field select,.wp-agenda-page .agenda-jump-date input,.wp-agenda-page .agenda-calendar-actions select{background:#fff;border-color:#D5DDE8;color:#12233F}
+.wp-agenda-page .agenda-view-switch button,.wp-agenda-page .agenda-calendar-nav button,.wp-agenda-page .agenda-export-button,.wp-agenda-page .agenda-edit-button,.wp-agenda-page .agenda-cancel-appointment,.wp-agenda-page .agenda-today-button,.wp-agenda-page .agenda-cancel-edit{background:#fff;border-color:#D5DDE8;color:#12233F}
+.wp-agenda-page .agenda-demo-appointment{background:#F8FAFC;border-color:#D5DDE8;color:#12233F}
+.wp-agenda-page .agenda-demo-empty{border-color:#D5DDE8;color:#4A5B76}
+.wp-agenda-page .agenda-demo-empty b{color:#12233F}
+.wp-legal-footer{color:#C9D7EC}
+.wp-legal-footer a{background:transparent;border-color:#45617F;color:#C9D7EC}
+@media(max-width:820px){
+  .wp-app{display:block}
+  .wp-side{background:#0B1F3A}
+  .wp-page{padding:24px 16px 40px}
+  .wp-chat{height:calc(100vh - 160px);height:calc(100dvh - 160px);padding:0 16px}
+  .wp-topbar{background:#0B1F3A;color:#fff;border-bottom:0}
+  .wp-topbar .wp-brand b{color:#fff}
+  .wp-topbar .wp-brand small{color:#C9D7EC}
+  .wp-topbar .wp-chip{background:#16315A;border-color:#45617F;color:#fff}
+  .wp-nav button{color:#C9D7EC}
+  .wp-nav button.active{background:#2CC5B8;color:#0B1F3A}
+}
