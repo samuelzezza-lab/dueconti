@@ -1,4 +1,5 @@
 export const MISTRAL_EU_PRICING_VERSION = "mistral-small-2603-eu-2026-12";
+export const MEDORA_AI_MAX_OUTPUT_TOKENS = 2_000;
 
 /**
  * Conservative estimate in USD micro-units (1 USD = 1,000,000 micros).
@@ -29,9 +30,8 @@ export function estimateMistralEuReservationCostUsdMicros(
   contentUtf8Bytes: number,
 ): number | null {
   const SYSTEM_TOKEN_ALLOWANCE = 8_192;
-  const MAX_OUTPUT_TOKENS = 2_000;
   if (!Number.isSafeInteger(contentUtf8Bytes) || contentUtf8Bytes < 1 ||
       contentUtf8Bytes > 512 * 1024) return null;
   const inputTokenUpperBound = contentUtf8Bytes + SYSTEM_TOKEN_ALLOWANCE;
-  return estimateMistralEuCostUsdMicros(inputTokenUpperBound, MAX_OUTPUT_TOKENS);
+  return estimateMistralEuCostUsdMicros(inputTokenUpperBound, MEDORA_AI_MAX_OUTPUT_TOKENS);
 }
