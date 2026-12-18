@@ -59,3 +59,9 @@ Aggiornato: 17 dicembre 2026.
 
 **Regola:** non inserire dati reali di pazienti finché tutti i controlli pertinenti non sono completati e approvati dal titolare e dai suoi referenti privacy/sicurezza.
 \n\n## Monitoraggio delle fonti ufficiali\n\n- `infra/medora/monitor-official-sources.mjs` legge gli URL dal catalogo versionato e consente solo host istituzionali esplicitamente autorizzati.\n- `.github/workflows/sanita360-source-monitor.yml` esegue il controllo ogni lunedì alle 06:23 UTC oppure su avvio manuale.\n- Il controllo registra hash della risposta, ETag, Last-Modified, dimensione e stato HTTP; rifiuta redirect fuori allowlist e risposte oltre 8 MB.\n- Una variazione genera un report e una issue per revisione umana; un errore di accesso fa fallire il job per rendere visibile il problema.\n- Il sistema non interpreta il contenuto, non estrae norme e non modifica automaticamente le regole del prodotto.\n- La prima esecuzione e il funzionamento operativo devono ancora essere verificati in GitHub Actions.\n
+
+## Aggiornamento multi-settore — 18 dicembre 2026
+
+L'interfaccia WorkPilot e le API professionali ora prevedono 12 settori: sanitario, finanziario/contabile, elettricisti, idraulici/termoidraulici, legale, edilizia/progettazione, automotive, immobiliare, logistica/trasporti, alberghi/ristorazione, risorse umane e altri professionisti. La migrazione database 0071_workpilot_additional_sectors estende i vincoli di organizzazioni, contatti, lavori, preventivi e versioni e aggiorna le RPC di creazione/assegnazione settore.
+
+La migrazione è stata applicata e i vincoli sono stati verificati su entrambi i progetti Supabase collegati. Test transazionali sintetici, tutti annullati, hanno verificato i nuovi settori sul flusso CRM e preventivi. Le integrazioni esterne (AI, OAuth calendario, scanner e voce) restano soggette ai gate descritti sopra: l'aggiunta di un settore non le attiva automaticamente.
