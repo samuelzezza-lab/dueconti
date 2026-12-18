@@ -77,7 +77,7 @@ export async function DELETE(
     );
     if (!context.ok) return jsonError("Non hai i permessi per eliminare documenti da questo studio.", 403);
     const organizationSector = await getWorkPilotOrganizationSector(admin, context.principal.organizationId);
-    if (!organizationSector.ok) return jsonError("Lo spazio non ha un settore assegnato.", 403);
+    if (!organizationSector.ok || organizationSector.sectorId !== "health") return jsonError("Eliminazione documenti disponibile solo negli spazi sanitari Sanità360.", 403);
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
 
     const { data: document, error: documentError } = await admin.from("documents")
