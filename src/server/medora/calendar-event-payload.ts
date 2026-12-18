@@ -1,4 +1,4 @@
-import { calendarEventTransactionId } from "@/server/medora/calendar-provider";
+import { calendarEventTransactionId } from "./calendar-provider";
 
 export type CalendarEventPayloadInput = {
   id: string;
