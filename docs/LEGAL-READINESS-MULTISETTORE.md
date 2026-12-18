@@ -1,5 +1,7 @@
 # Checklist legale e privacy — piattaforma AI multi-settore
 
+> **Aggiornamento 18 dicembre 2026:** per il verticale sanitario fa fede, come matrice di lavoro più dettagliata, `docs/compliance/HEALTHCARE-LEGAL-REQUIREMENTS-MATRIX.md`. Il rilascio QR al paziente è stato bloccato lato server finché non sarà disponibile una verifica indipendente del destinatario e non saranno chiusi i gate privacy/legali. Nessun dato sanitario reale è autorizzato da questa checklist.
+
 Questo documento è una checklist tecnica-organizzativa, non un parere legale e non sostituisce la revisione di un professionista qualificato. Non costituisce dichiarazione di conformità.
 
 ## 1. Identità e trasparenza del servizio
