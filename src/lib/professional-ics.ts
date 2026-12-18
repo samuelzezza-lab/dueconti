@@ -17,8 +17,9 @@ function foldLine(line: string): string {
   const chunks: string[] = [];
   let current = "";
   let bytes = 0;
+  const encoder = new TextEncoder();
   for (const character of line) {
-    const size = new TextEncoder().encode(character).length;
+    const size = encoder.encode(character).length;
     if (bytes + size > 75 && current) {
       chunks.push(current);
       current = " ";
