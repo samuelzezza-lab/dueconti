@@ -1,0 +1,68 @@
+name: WorkPilot AI Cloudflare Deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workpilot-cloudflare-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Verify and deploy Worker fudget
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WORKPILOT_PRODUCTION_URL: ${{ vars.WORKPILOT_PRODUCTION_URL }}
+    steps:
+      - name: Check out the exact requested commit
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Require deployment credentials and production URL
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "${CLOUDFLARE_API_TOKEN}" || { echo "::error::Missing GitHub secret CLOUDFLARE_API_TOKEN"; exit 1; }
+          test -n "${CLOUDFLARE_ACCOUNT_ID}" || { echo "::error::Missing GitHub secret CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+          test -n "${WORKPILOT_PRODUCTION_URL}" || { echo "::error::Missing GitHub variable WORKPILOT_PRODUCTION_URL"; exit 1; }
+          case "${WORKPILOT_PRODUCTION_URL}" in
+            https://*) ;;
+            *) echo "::error::WORKPILOT_PRODUCTION_URL must use HTTPS"; exit 1 ;;
+          esac
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Type-check production source
+        run: npm run typecheck
+
+      - name: Run application tests
+        run: npm test
+
+      - name: Build and deploy Cloudflare Worker
+        run: npm run deploy
+
+      - name: Smoke-test the configured production URL
+        shell: bash
+        run: |
+          set -euo pipefail
+          body="$(mktemp)"
+          trap 'rm -f "$body"' EXIT
+          status="$(curl --silent --show-error --location --max-time 45 --output "$body" --write-out '%{http_code}' "$WORKPILOT_PRODUCTION_URL")"
+          if [[ "$status" -lt 200 || "$status" -ge 400 ]]; then
+            echo "::error::Production smoke test returned HTTP $status"
+            exit 1
+          fi
+          test -s "$body" || { echo "::error::Production URL returned an empty response"; exit 1; }
+          echo "Production smoke test passed with HTTP $status."
