@@ -15,7 +15,7 @@ import { getWorkPilotOrganizationSector } from "@/server/medora/sector-boundary"
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "no-store, max-age=0", "Referrer-Policy": "no-referrer" };
-const sectors = ["finance", "electric", "plumbing", "legal", "construction", "automotive", "other"] as const;
+const sectors = ["finance", "electric", "plumbing", "legal", "construction", "automotive", "real_estate", "logistics", "hospitality", "hr", "other"] as const;
 
 function fail(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: noStore });
