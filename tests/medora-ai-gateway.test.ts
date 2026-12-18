@@ -39,6 +39,25 @@ describe("Medora private AI gateway", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it("rejects empty or oversized private AI credentials and model names", async () => {
+    const fetcher = vi.fn();
+    const invalidConfigs = [
+      { MEDORA_AI_API_KEY: "   " },
+      { MEDORA_AI_API_KEY: "k".repeat(4_097) },
+      { MEDORA_AI_MODEL: "m".repeat(129) },
+      { MEDORA_AI_ALLOWED_HOSTS: "h".repeat(256) },
+    ];
+    for (const overrides of invalidConfigs) {
+      await expect(runMedoraAiTask(owner, {
+        task: "patient_history_summary",
+        organizationId: "clinic-1",
+        content: "Test sintetico",
+      }, { ...env, ...overrides }, fetcher))
+        .resolves.toEqual({ ok: false, reason: "ai_not_configured" });
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it("does not call endpoints outside the explicit private host allowlist", async () => {
     const fetcher = vi.fn();
     const invalidUrls = [
