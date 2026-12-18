@@ -2,6 +2,7 @@ import { z } from "zod";
 import { authorizeMedora, type MedoraPrincipal } from "./authorization";
 import { decideMedoraAiTask, type MedoraAiTask } from "./ai-policy";
 import { formatOfficialPracticeSources } from "./official-practice-sources";
+import { MEDORA_AI_MAX_OUTPUT_TOKENS } from "./ai-usage";
 
 const supportedPatientLanguages = [
   "Italiano", "Inglese", "Francese", "Spagnolo", "Tedesco", "Portoghese",
@@ -329,7 +330,7 @@ export async function runMedoraAiTask(
       body: JSON.stringify({
         model: config.model,
         temperature: 0.1,
-        max_tokens: 2_000,
+        max_tokens: MEDORA_AI_MAX_OUTPUT_TOKENS,
         messages: [
           {
             role: "system",
