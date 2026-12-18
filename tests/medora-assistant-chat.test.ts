@@ -46,4 +46,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("Rispondi solo all'ultimo messaggio dell'utente");
   });
 
+  it("uses short and accessible Italian", () => {
+    expect(prompt).toContain("frasi brevi e parole semplici");
+  });
+
 });
