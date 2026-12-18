@@ -185,3 +185,10 @@ La migrazione `0059_sanita360_ai_budget_alerts.sql` è stata applicata a databas
 ### Migrazione 0060 — soglie affidabili anche con richieste AI simultanee
 
 La migrazione `0060_sanita360_ai_budget_alert_serialization.sql` è stata applicata a database principale e staging. Il controllo delle soglie ora blocca brevemente la riga budget dello studio durante il calcolo della spesa effettiva: due risposte AI simultanee non possono valutare il totale in modo indipendente e perdere un avviso di soglia. La deduplicazione per studio/mese/soglia resta attiva.
+
+
+## WorkPilot AI — associazione immutabile del settore
+
+La migrazione `0067_workpilot_organization_sector.sql` assegna ogni organizzazione a un settore server-side. Il browser usa le RPC `list_my_workpilot_studios` e `bootstrap_my_workpilot_studio`; il settore richiesto viene accettato soltanto quando coincide con `medora.organizations.sector_id`. I trigger sulle tabelle CRM e preventivi impediscono di scrivere righe con un settore diverso da quello dell'organizzazione, anche tramite service role.
+
+Gli spazi legacy con dati appartenenti a più settori restano non assegnati. Il proprietario può usare `assign_my_studio_sector` solo se i record esistenti sono vuoti o appartengono a un unico settore coerente. Non assegnare manualmente uno spazio con dati misti prima di aver separato i record.

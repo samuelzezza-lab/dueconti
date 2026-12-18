@@ -924,6 +924,14 @@ END
 $practice_case_privileges$;
 
 
+-- Non-health CRM fixtures use their own immutable sector-bound organizations.
+INSERT INTO medora.organizations (id, display_name, sector_id) VALUES
+  ('33333333-3333-4333-8333-333333333333', 'CRM Studio A', 'electric'),
+  ('44444444-4444-4444-8444-444444444444', 'CRM Studio B', 'electric');
+INSERT INTO medora.memberships (organization_id, user_subject, role, status) VALUES
+  ('33333333-3333-4333-8333-333333333333', 'user-a', 'owner', 'active'),
+  ('44444444-4444-4444-8444-444444444444', 'user-b', 'owner', 'active');
+
 -- Professional CRM schema must remain tenant-isolated and unavailable to public roles.
 DO $professional_crm_security$
 BEGIN
@@ -961,13 +969,13 @@ BEGIN
   INSERT INTO medora.professional_contacts (
     organization_id, sector, display_name, created_by
   ) VALUES (
-    '11111111-1111-4111-8111-111111111111', 'electric', 'CRM test contact', 'user-a'
+    '33333333-3333-4333-8333-333333333333', 'electric', 'CRM test contact', 'user-a'
   ) RETURNING id INTO selected_contact;
 
   INSERT INTO medora.professional_jobs (
     organization_id, contact_id, sector, title, created_by, updated_by
   ) VALUES (
-    '11111111-1111-4111-8111-111111111111', selected_contact,
+    '33333333-3333-4333-8333-333333333333', selected_contact,
     'electric', 'CRM test work', 'user-a', 'user-a'
   ) RETURNING id INTO selected_job;
 
@@ -984,8 +992,8 @@ ROLLBACK;
 
 BEGIN;
 INSERT INTO medora.professional_contacts (organization_id, sector, display_name, created_by) VALUES
-  ('11111111-1111-4111-8111-111111111111', 'electric', 'CRM tenant A', 'user-a'),
-  ('22222222-2222-4222-8222-222222222222', 'electric', 'CRM tenant B', 'user-b');
+  ('33333333-3333-4333-8333-333333333333', 'electric', 'CRM tenant A', 'user-a'),
+  ('44444444-4444-4444-8444-444444444444', 'electric', 'CRM tenant B', 'user-b');
 SET LOCAL ROLE medora_app;
 SET LOCAL medora.user_subject = 'user-a';
 DO $professional_crm_tenant_isolation$
@@ -1027,10 +1035,10 @@ BEGIN;
 INSERT INTO medora.professional_quotes (
   organization_id, sector, title, lines, vat_rate, subtotal, vat, total, created_by, updated_by
 ) VALUES
-  ('11111111-1111-4111-8111-111111111111', 'electric', 'Quote tenant A',
+  ('33333333-3333-4333-8333-333333333333', 'electric', 'Quote tenant A',
    '[{"description":"Intervento","quantity":1,"unitPrice":100,"total":100}]'::jsonb,
    22, 100, 22, 122, 'user-a', 'user-a'),
-  ('22222222-2222-4222-8222-222222222222', 'electric', 'Quote tenant B',
+  ('44444444-4444-4444-8444-444444444444', 'electric', 'Quote tenant B',
    '[{"description":"Intervento","quantity":1,"unitPrice":200,"total":200}]'::jsonb,
    22, 200, 44, 244, 'user-b', 'user-b');
 SET LOCAL ROLE medora_app;
@@ -1058,13 +1066,13 @@ BEGIN
   INSERT INTO medora.professional_contacts (
     organization_id, sector, display_name, created_by
   ) VALUES (
-    '11111111-1111-4111-8111-111111111111', 'electric', 'Quote test contact', 'user-a'
+    '33333333-3333-4333-8333-333333333333', 'electric', 'Quote test contact', 'user-a'
   ) RETURNING id INTO selected_contact;
 
   INSERT INTO medora.professional_quotes (
     organization_id, contact_id, sector, title, lines, vat_rate, subtotal, vat, total, created_by, updated_by
   ) VALUES (
-    '11111111-1111-4111-8111-111111111111', selected_contact, 'electric', 'Linked quote',
+    '33333333-3333-4333-8333-333333333333', selected_contact, 'electric', 'Linked quote',
     '[{"description":"Materiali","quantity":2,"unitPrice":10,"total":20}]'::jsonb,
     22, 20, 4.40, 24.40, 'user-a', 'user-a'
   ) RETURNING id INTO selected_quote;
@@ -1116,7 +1124,7 @@ BEGIN
   INSERT INTO medora.professional_quotes (
     organization_id, sector, title, lines, vat_rate, subtotal, vat, total, created_by, updated_by
   ) VALUES (
-    '11111111-1111-4111-8111-111111111111', 'electric', 'Revision test',
+    '33333333-3333-4333-8333-333333333333', 'electric', 'Revision test',
     '[{"description":"Intervento","quantity":1,"unitPrice":100,"total":100}]'::jsonb,
     22, 100, 22, 122, 'user-a', 'user-a'
   ) RETURNING id INTO selected_quote;
@@ -1142,9 +1150,9 @@ BEGIN;
 INSERT INTO medora.professional_quotes (
   organization_id, sector, title, lines, vat_rate, subtotal, vat, total, created_by, updated_by
 ) VALUES
-  ('11111111-1111-4111-8111-111111111111', 'electric', 'Quote history tenant A',
+  ('33333333-3333-4333-8333-333333333333', 'electric', 'Quote history tenant A',
    '[{"description":"A","quantity":1,"unitPrice":100,"total":100}]'::jsonb, 22, 100, 22, 122, 'user-a', 'user-a'),
-  ('22222222-2222-4222-8222-222222222222', 'electric', 'Quote history tenant B',
+  ('44444444-4444-4444-8444-444444444444', 'electric', 'Quote history tenant B',
    '[{"description":"B","quantity":1,"unitPrice":200,"total":200}]'::jsonb, 22, 200, 44, 244, 'user-b', 'user-b');
 SET LOCAL ROLE medora_app;
 SET LOCAL medora.user_subject = 'user-a';

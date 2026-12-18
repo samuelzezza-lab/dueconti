@@ -11,6 +11,7 @@ import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { decodeStrictUtf8 } from "@/server/medora/strict-utf8";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
+import { getWorkPilotOrganizationSector, isWorkPilotSectorId } from "@/server/medora/sector-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -86,6 +87,10 @@ export async function POST(request: NextRequest) {
       { listForSubject: async () => membershipRecords },
     );
     if (!context.ok) return jsonError("Non hai i permessi per questo studio.", 403);
+    if (!isWorkPilotSectorId(input.sectorId)) return jsonError("Seleziona un settore professionale valido.", 400);
+    const organizationSector = await getWorkPilotOrganizationSector(admin, context.principal.organizationId);
+    if (!organizationSector.ok) return jsonError("Lo spazio di lavoro non ha un settore assegnato. Contatta il proprietario.", 403);
+    if (organizationSector.sectorId !== input.sectorId) return jsonError("Il settore selezionato non corrisponde allo spazio di lavoro. Seleziona lo studio corretto.", 403);
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
 
     // Enforce the legal release gate before rate limits, reservations or provider work.
@@ -108,7 +113,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let aiBody: Record<string, unknown> = input;
+    const { sectorId: _sectorId, ...taskInput } = input;
+    let aiBody: Record<string, unknown> = taskInput;
     let auditDepartmentId: string | null = null;
     if (input.documentId === undefined) {
       const requestedDepartmentId = input.departmentId === undefined ? null : input.departmentId;

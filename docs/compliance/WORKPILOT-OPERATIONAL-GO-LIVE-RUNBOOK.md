@@ -86,21 +86,21 @@ Per una prima prova con una professionista usare solo account e documenti fittiz
 Il gateway contiene trasporti per provider privato OpenAI-compatible, Vertex AI EU e Mistral EU. La route applicativa ha però attualmente una tariffa e una prenotazione budget mensile implementate solo per Mistral EU `mistral-small-2603`. Vertex AI e provider privati non-Mistral vengono bloccati dalla route con HTTP 503 prima dell'elaborazione perché non hanno una tariffa di riserva/consuntivo approvata. Il gate legale `MEDORA_AI_PROCESSING_APPROVED` resta inoltre obbligatorio e non va attivato senza approvazioni documentate. Di conseguenza `.env.example` non preseleziona più un provider: nessun modello è pronto per dati reali.
 
 
-## 7. Isolamento dei dati tra settori — limite attuale
+## 7. Isolamento dei dati tra settori — nuovo confine server-side
 
-La selezione di settore e professione in `src/app/workspace.tsx` viene salvata nel browser (`localStorage`) e inserita nel contesto della richiesta AI. Non esiste ancora un'associazione server-side obbligatoria tra `sector_id` e ogni record professionale. Le risorse sono attualmente isolate principalmente per organizzazione.
+La migrazione `0067_workpilot_organization_sector.sql` aggiunge `medora.organizations.sector_id`. Il settore è registrato nel database, non viene deciso dal browser e non può essere cambiato dopo l'assegnazione. La schermata account carica solo gli spazi del settore attivo e crea nuovi spazi con il settore esplicito tramite le RPC WorkPilot dedicate.
 
-Di conseguenza, cambiare settore nell'interfaccia **non** crea da solo un confine di sicurezza tra documenti, clienti, preventivi, attività e agenda. Il workspace seleziona inoltre la prima organizzazione disponibile al caricamento; non esiste ancora un'associazione automatica e verificata settore-organizzazione.
+Il gateway AI, il caricamento documenti, il CRM e i preventivi confrontano il settore richiesto con quello registrato nell'organizzazione. I trigger PostgreSQL impediscono inoltre a qualsiasi scrittura sulle tabelle CRM/preventivi di associare un record a un settore diverso, anche se la scrittura usa `service_role`.
 
-Fino all'implementazione e ai test di un confine settore server-side:
-- non riutilizzare la stessa organizzazione per più settori;
-- usare un'organizzazione distinta per ogni attività/settore e verificare sempre quale organizzazione è attiva;
-- non presentare la separazione settoriale come automatica o garantita;
-- non inserire dati sanitari reali o dati di clienti di settori diversi nello stesso studio;
-- prima del rilascio multi-settore completo, aggiungere una mappatura persistente settore-organizzazione, controlli server-side su tutte le route, storage, export, agenda, job e audit, più test negativi cross-settore.
+Le organizzazioni legacy vengono classificate solo se i record esistenti indicano un unico settore; gli spazi con dati misti restano senza settore e vengono bloccati. L'RPC di assegnazione può completare solo uno spazio vuoto o con dati coerenti, non può correggere automaticamente uno spazio misto.
 
-Questo è un gate tecnico di prodotto, distinto dall'isolamento tra organizzazioni già presente.
+**Stato del rilascio:** implementazione aggiunta al repository, ma migrazione 0067 e nuovi test devono ancora risultare verdi nella pipeline e devono essere provati in staging. Non considerare ancora attiva la separazione settoriale in produzione.
 
+Restano da verificare separatamente tutte le route sanitarie non condivise, le route agenda/QR, storage, export, callback OAuth e processi in background. Per ora:
+- non riutilizzare uno spazio tra settori diversi;
+- usare uno spazio dedicato per ogni settore;
+- non usare dati sanitari reali;
+- non abilitare la modalità department finché tutte le API non rispettano i relativi confini.
 
 ## 8. Dominio pubblico e anteprime social
 

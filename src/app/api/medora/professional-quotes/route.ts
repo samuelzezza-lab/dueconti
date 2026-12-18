@@ -7,6 +7,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
+import { getWorkPilotOrganizationSector } from "@/server/medora/sector-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,9 +49,11 @@ async function resolveContext(request: NextRequest, permission: "appointments:re
   const context = await resolveMedoraRequestContext({ subject: userData.user.id }, organizationId, permission, { listForSubject: async () => records });
   if (!context.ok) return { response: fail("Non hai i permessi per questa operazione nello studio selezionato.", 403) } as const;
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return  { response: fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403) } as const;
+  const organizationSector = await getWorkPilotOrganizationSector(admin, context.principal.organizationId);
+  if (!organizationSector.ok) return { response: fail("Lo spazio non ha un settore assegnato. Crea uno spazio dedicato al settore.", 403) } as const;
   const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, context.principal.organizationId, null, userData.user.id);
   if (!departmentAccess.allowed) return { response: fail("Preventivi non disponibili per questo reparto finché i record non sono associati a un reparto verificabile.", 403) } as const;
-  return { admin, subject: userData.user.id, organizationId: context.principal.organizationId } as const;
+  return { admin, subject: userData.user.id, organizationId: context.principal.organizationId, sectorId: organizationSector.sectorId } as const;
 }
 function parseQuote(body: Record<string, unknown>) {
   const title = cleanText(body.title, 100);
@@ -91,6 +94,7 @@ export async function GET(request: NextRequest) {
     if ("response" in context) return context.response;
     const sector = request.nextUrl.searchParams.get("sector") ?? "";
     if (!sectors.includes(sector as Sector)) return fail("Settore non valido.", 400);
+    if (sector !== context.sectorId) return fail("Questo spazio è associato a un altro settore. Seleziona lo spazio corretto.", 403);
     const [quotesResult, versionsResult] = await Promise.all([
       context.admin.from("professional_quotes")
         .select("id,contact_id,sector,title,lines,vat_rate,subtotal,vat,total,currency,status,created_at,updated_at")
@@ -123,6 +127,7 @@ export async function POST(request: NextRequest) {
     if (!parsed.ok) return fail(parsed.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", parsed.tooLarge ? 413 : 400);
     let quote: ReturnType<typeof parseQuote>;
     try { quote = parseQuote(parsed.value); } catch (error) { return fail(error instanceof Error ? error.message : "Preventivo non valido.", 400); }
+    if (quote.sector !== context.sectorId) return fail("Questo spazio è associato a un altro settore. Seleziona lo spazio corretto.", 403);
     if (quote.contactId) {
       const { data: contact } = await context.admin.from("professional_contacts").select("id")
         .eq("id", quote.contactId).eq("organization_id", context.organizationId).eq("sector", quote.sector).maybeSingle();
@@ -147,6 +152,7 @@ export async function PATCH(request: NextRequest) {
     if (!parsed.ok) return fail(parsed.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", parsed.tooLarge ? 413 : 400);
     const body = parsed.value;
     if (typeof body.id !== "string" || !isCanonicalUuid(body.id) || typeof body.sector !== "string" || !sectors.includes(body.sector as Sector)) return fail("Preventivo non valido.", 400);
+    if (body.sector !== context.sectorId) return fail("Questo spazio è associato a un altro settore. Seleziona lo spazio corretto.", 403);
     if (body.type === "status") {
       if (typeof body.status !== "string" || !statuses.includes(body.status as QuoteStatus)) return fail("Stato preventivo non valido.", 400);
       const { data, error } = await context.admin.from("professional_quotes").update({
@@ -183,6 +189,7 @@ export async function DELETE(request: NextRequest) {
     const id = request.nextUrl.searchParams.get("id") ?? "";
     const sector = request.nextUrl.searchParams.get("sector") ?? "";
     if (!isCanonicalUuid(id) || !sectors.includes(sector as Sector)) return fail("Preventivo non valido.", 400);
+    if (sector !== context.sectorId) return fail("Questo spazio è associato a un altro settore. Seleziona lo spazio corretto.", 403);
     const { data, error } = await context.admin.from("professional_quotes").delete()
       .eq("id", id).eq("organization_id", context.organizationId).eq("sector", sector).select("id").maybeSingle();
     if (error || !data) return fail("Preventivo non trovato o non eliminabile.", 404);

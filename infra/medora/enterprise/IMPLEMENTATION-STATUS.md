@@ -7,10 +7,10 @@ Aggiornato il 18 dicembre 2026. Questo registro separa il codice presente, le pr
 | # | Intervento | Lavoro registrato | Stato reale |
 |---|---|---|---|
 | 1 | Ambienti separati | Progetti Supabase main/staging già distinti; requisiti di separazione runtime, secrets, storage, backup, AI e deploy documentati | PARZIALE — inventario e verifica account/deploy mancanti |
-| 2 | Ospedali, reparti, operatori e permessi | Matrice permessi enterprise; resolver fail-closed; API di gestione reparti; RPC can_access_resource_department per route service_role; controlli reparto su documenti, testo estratto, AI documentale, QR, versioni paziente, revoche, checklist e sincronizzazione appuntamenti; blocco fail-closed di CRM, preventivi e connessioni calendario generiche senza reparto | PARZIALE — ulteriori route, job, export, storage, callback OAuth e processi in background da verificare; modalità department resta disabilitata. La separazione dei dati tra settori WorkPilot è per organizzazione, non ancora per sector_id server-side |
+| 2 | Ospedali, reparti, operatori e permessi | Matrice permessi enterprise; resolver fail-closed; API di gestione reparti; RPC can_access_resource_department per route service_role; controlli reparto su documenti, testo estratto, AI documentale, QR, versioni paziente, revoche, checklist e sincronizzazione appuntamenti; blocco fail-closed di CRM, preventivi e connessioni calendario generiche senza reparto | PARZIALE — ulteriori route, job, export, storage, callback OAuth e processi in background da verificare; modalità department resta disabilitata. il nuovo `sector_id` server-side è stato aggiunto con migrazione 0067 e controlli AI/documenti/CRM/preventivi; CI e test SQL di questa modifica sono ancora da verificare |
 | 3 | Accesso aziendale | Specifica SSO, MFA, provisioning/deprovisioning, mapping identità e collaudo | PARZIALE — pulsante SSO e avvio Supabase `signInWithSSO` predisposti; controllo server-side aal2 e vincolo DB che impedisce di attivare la separazione per reparto senza MFA; servono configurazione IdP/metadata, flag build, enrollment MFA degli utenti e collaborazione dell'ente |
 | 4 | Audit delle operazioni | Audit append-only; trigger amministrativi; audit API riservata; eventi documentali/AI/QR con reparto ove disponibile; lettura audit filtrata tramite controllo reparto | PARZIALE — occorre integrare tutte le route e testare export/SIEM |
-| 5 | Test automatici | Test unitari permessi e department resolver; test PostgreSQL per isolamento tra reparti; CI, build Next/OpenNext, build container scanner/voce e smoke test legali/API | VERDE sul commit `7b5993151fdcb8a68feb69c13b39621ab04f8111` — CI run `50360060391`, PostgreSQL run `50360060330`, CodeQL run `50360060327` tutti success. Le prove automatiche non sostituiscono il collaudo con servizi e account esterni |
+| 5 | Test automatici | Test unitari permessi e department resolver; nuovo test unitario sector-boundary; test PostgreSQL isolamento settore da eseguire nella pipeline; CI/build/smoke test | In attesa della pipeline sul commit che introduce la migrazione 0067. Il precedente commit `999fa75250ba711b3d5653c72e2fa53d5c6bd0e7` aveva CI, PostgreSQL e CodeQL verdi; ciò non prova questa nuova modifica |
 | 6 | Evidenze per valutazioni istituzionali | Roadmap autorizzazioni, data governance, SSO, separazione ambienti e runbook di test | PARZIALE — evidenze provider, audit indipendente, contratti e valutazioni ufficiali mancanti |
 
 ## File aggiunti o aggiornati
@@ -55,3 +55,12 @@ La MFA viene verificata nei percorsi API protetti aggiornati; l'enrollment effet
 ## Regola di rilascio
 
 Nessuna modifica di interfaccia, flag o commit può convertire automaticamente lo stato in autorizzato. Per dati sanitari reali lo stato resta NO-GO finché tutte le prove applicabili al caso d'uso e al singolo ente non sono documentate e approvate.
+
+
+## Aggiornamento WorkPilot multi-settore — 18 dicembre 2026
+
+- Aggiunta migrazione `0067_workpilot_organization_sector.sql` con `sector_id` server-side, assegnazione immutabile e blocco dei record CRM/preventivi incoerenti.
+- Account e workspace usano RPC che restituiscono e richiedono il settore dello spazio.
+- AI, caricamento documenti, CRM e preventivi confrontano il settore richiesto con il settore registrato.
+- Nuovi test unitari e PostgreSQL aggiunti; esito da confermare sulla pipeline del commit di rilascio.
+- La migrazione non è ancora dichiarata applicata a produzione.

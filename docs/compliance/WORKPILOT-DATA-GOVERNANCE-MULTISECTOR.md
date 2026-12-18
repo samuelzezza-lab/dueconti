@@ -110,3 +110,12 @@ Un profilo “Ospedale pubblico”, “ASL” o “Azienda ospedaliero-universit
 ## 8. Condizione per cambiare lo stato NO-GO
 
 Lo stato può cambiare soltanto con evidenze documentali e test superati, non con una modifica dell'interfaccia o una dichiarazione commerciale. Occorrono almeno: contratti e DPA firmati, sub-responsabili verificati, impostazioni provider provate, DPIA approvata dal titolare ove richiesta, test di sicurezza e isolamento, test di restore, revisione MDR/AI Act, verifica ACN/PA ove applicabile e approvazione formale del cliente. Fino ad allora: usare solo dati sintetici o non personali autorizzati per test e tenere chiusi i gate di produzione.
+
+
+## Confine settore-organizzazione lato server
+
+Ogni organizzazione WorkPilot deve avere un `sector_id` registrato nel database: `health`, `finance`, `electric`, `plumbing`, `legal`, `construction`, `automotive` oppure `other`. Il valore non viene deciso dal browser o dal testo del prompt: il server lo legge dall'organizzazione autenticata e confronta le richieste che dichiarano il settore.
+
+Un'organizzazione non può essere riutilizzata per settori diversi. Il settore assegnato è immutabile; gli endpoint AI, CRM e preventivi confrontano il settore richiesto con quello registrato. I trigger PostgreSQL impediscono anche alle scritture con service role di inserire contatti, lavori o preventivi con un settore diverso da quello dell'organizzazione.
+
+Le organizzazioni legacy vengono classificate solo quando i record esistenti indicano un unico settore. Gli spazi con dati misti restano senza settore e sono bloccati fino alla separazione dei dati; non vengono assegnati automaticamente a un settore arbitrario. La migrazione non deve essere considerata applicata in produzione finché non è stata eseguita e verificata sul progetto corretto.

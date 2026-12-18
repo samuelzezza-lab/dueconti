@@ -127,6 +127,12 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/enterprise-department-isolation.sql
 
+      - name: Verify WorkPilot organization sector isolation
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/workpilot-sector-isolation.sql
+
       - name: Verify explicit deny-all policies on service-only tables
         env:
           PGPASSWORD: postgres

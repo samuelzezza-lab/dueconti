@@ -11,6 +11,7 @@ import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 import { readBoundedBody } from "@/server/medora/bounded-body";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
+import { getWorkPilotOrganizationSector, isWorkPilotSectorId } from "@/server/medora/sector-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -185,10 +186,11 @@ export async function POST(request: NextRequest) {
   }
 
   const organizationId = form.get("organizationId");
+  const sectorId = form.get("sectorId");
   const file = form.get("file");
   const departmentIdValue = form.get("departmentId");
   const departmentId = typeof departmentIdValue === "string" && departmentIdValue.trim() ? departmentIdValue.trim() : null;
-  if (typeof organizationId !== "string" || !organizationId.trim() ||
+  if (typeof organizationId !== "string" || !organizationId.trim() || !isWorkPilotSectorId(sectorId) ||
       (departmentId !== null && !isCanonicalUuid(departmentId)) || !(file instanceof File)) {
     return jsonError("Seleziona lo studio e un file da caricare.", 400);
   }
@@ -217,6 +219,8 @@ export async function POST(request: NextRequest) {
     { listForSubject: async () => membershipRecords },
   );
   if (!context.ok) return jsonError("Non hai i permessi per caricare documenti in questo studio.", 403);
+  const organizationSector = await getWorkPilotOrganizationSector(admin, context.principal.organizationId);
+  if (!organizationSector.ok || organizationSector.sectorId !== sectorId) return jsonError("Il settore selezionato non corrisponde allo spazio di lavoro.", 403);
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
   const departmentAccess = await requireMedoraResourceDepartmentAccess(
     admin, context.principal.organizationId, departmentId, userData.user.id,

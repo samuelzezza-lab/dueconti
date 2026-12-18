@@ -9,6 +9,7 @@ type Studio = {
   organization_id: string;
   display_name: string;
   role: string;
+  sector_id: string | null;
 };
 
 type Invitation = {
@@ -55,10 +56,12 @@ function clearStoredInviteToken() {
 }
 
 export default function MedoraAccount({
+  sectorId,
   onStudioSelected,
   passwordRecoveryRequested = false,
   onPasswordRecoveryComplete,
 }: {
+  sectorId: string;
   onStudioSelected: (organizationId: string | null) => void;
   passwordRecoveryRequested?: boolean;
   onPasswordRecoveryComplete: () => void;
@@ -170,13 +173,14 @@ export default function MedoraAccount({
       }
       const { data, error: loadError } = await medoraSupabase
         .schema("medora")
-        .rpc("list_my_studios");
+        .rpc("list_my_workpilot_studios");
       if (!active) return;
       if (loadError) {
         setError("Non riesco a leggere il tuo studio. Riprova tra poco.");
         return;
       }
-      const available = (data ?? []) as Studio[];
+      const allStudios = (data ?? []) as Studio[];
+      const available = sectorId ? allStudios.filter((item) => item.sector_id === sectorId) : allStudios;
       setStudios(available);
       if (available.length > 0) {
         const selected = available.find((item) => item.organization_id === selectedStudioId) ?? available[0];
@@ -189,7 +193,7 @@ export default function MedoraAccount({
     }
     void loadStudios();
     return () => { active = false; };
-  }, [session?.access_token, onStudioSelected, pendingInviteToken, selectedStudioId]);
+  }, [session?.access_token, onStudioSelected, pendingInviteToken, selectedStudioId, sectorId]);
 
   useEffect(() => {
     let active = true;
@@ -332,9 +336,10 @@ export default function MedoraAccount({
     setError("");
     setMessage("");
     try {
+      if (!sectorId) throw new Error("Seleziona prima il settore professionale.");
       const { data, error: createError } = await medoraSupabase
         .schema("medora")
-        .rpc("bootstrap_my_studio", { p_display_name: studioName.trim() });
+        .rpc("bootstrap_my_workpilot_studio", { p_display_name: studioName.trim(), p_sector_id: sectorId });
       if (createError) throw createError;
       const created = (data ?? []) as Studio[];
       if (!created[0]?.organization_id) throw new Error("Studio non creato");
@@ -549,7 +554,8 @@ export default function MedoraAccount({
               </label>
             )}
             {studios.length === 1 && <div className="account-live-studio"><span>Studio</span><b>{studios[0].display_name}</b><small>Ruolo: {roleLabel(studios[0].role)}</small></div>}
-            {studios.length === 0 && (
+            {studios.length === 0 && !sectorId && <p className="account-live-hint">Per creare uno spazio di lavoro, scegli prima il settore dalla schermata iniziale.</p>}
+          {studios.length === 0 && sectorId && (
               <form className="account-live-form" onSubmit={createStudio}>
                 <h3>Crea lo spazio del tuo studio</h3>
                 <p>Il primo account diventa proprietario dello studio.</p>
