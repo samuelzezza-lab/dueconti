@@ -59,4 +59,9 @@ describe("AI sector release approval", () => {
     expect(isMedoraAiSectorApproved("Health", "health")).toBe(false);
     expect(isMedoraAiSectorApproved("health", "HEALTH")).toBe(false);
   });
+
+  it("rejects duplicate sector approvals instead of silently normalizing them", () => {
+    expect(isMedoraAiSectorApproved("health", "health,health")).toBe(false);
+    expect(isMedoraAiSectorApproved("legal", "health, legal,health")).toBe(false);
+  });
 });
