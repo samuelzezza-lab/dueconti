@@ -39,26 +39,30 @@ Esempio medio puramente illustrativo: 4.000 token input + 1.000 output = circa 0
 
 ## 4. Budget AI mensile da testare
 
-Come prima ipotesi interna, non ancora da esporre come quota contrattuale:
-- Essential: budget provider massimo €3/mese.
-- Professional: budget provider massimo €8/mese.
-- Studio: budget provider massimo €25/mese.
-- Team: budget provider massimo €60/mese.
+Guardrail tecnici interni attualmente configurati in USD (non sono crediti venduti, né promesse contrattuali):
+- Pilot / Essential: 3 USD per mese.
+- Professional: 8 USD per mese.
+- Studio: 25 USD per mese.
+- Team: 60 USD per mese.
+- Enterprise: budget personalizzato obbligatorio, impostato dal backend.
 
-Questi budget sono guardrail di costo, non stime di consumo medio né garanzia di capienza. Ricalibrarli dopo un pilota di 30 giorni. OCR e altri servizi a consumo devono avere budget separato o essere addebitati da un credito esplicito.
+Il cambio EUR/USD non viene stimato automaticamente: il tetto è espresso nella valuta del costo provider e va confrontato con la fattura Mistral. I budget sono limiti massimi di costo AI, non stime di consumo medio. Il piano predefinito delle organizzazioni esistenti e nuove è Pilot in stato trial, con tetto di 3 USD/mese. Il cambio di piano/stato è riservato al backend e dovrà essere collegato al sistema di pagamento prima di vendere abbonamenti. OCR e altri servizi a consumo restano fuori da questo tetto.
 
 ## 5. Protezione tecnica temporanea dei consumi
 
-Il backend applica ora due limiti di sicurezza:
+Il backend applica ora:
 - massimo 60 messaggi chat per utente in un'ora;
 - massimo 10 elaborazioni AI non-chat per utente in un'ora;
-- massimo 500 richieste AI complessive per organizzazione in una finestra di 24 ore.
+- massimo 500 richieste AI complessive per organizzazione in una finestra di 24 ore;
+- un budget economico mensile per organizzazione, con prenotazione preventiva atomica e blocco prima della chiamata al provider se il budget non basta.
 
-Il limite organizzativo usa un identificativo HMAC, non salva l'ID dello studio in chiaro nella tabella dei limiti e si applica a tutti i membri dello studio. È un tetto anti-abuso temporaneo, non una quota contrattuale.
+Il limite organizzativo usa un identificativo HMAC e non salva l'ID dello studio in chiaro nella tabella dei limiti. I limiti orari/giornalieri restano protezioni anti-abuso, non quote commerciali.
 
-È stato aggiunto anche un registro server-side dei consumi: per ogni elaborazione riuscita salva studio, operatore, attività, modello e token di input/output. Non salva prompt, documenti o risposte. Per Mistral EU calcola una stima in micro-dollari con tariffa versionata; per gli altri provider registra i token ma non inventa un prezzo se la tariffa non è configurata. Il risultato AI non viene consegnato se il registro dei consumi non è disponibile o se il provider non restituisce i token necessari.
+Il registro server-side salva studio, operatore, attività, modello e token di input/output, senza prompt, documenti o risposte. Per Mistral EU calcola il costo stimato con tariffa versionata. Prima della chiamata AI, il backend riserva il costo massimo prudenziale calcolato su byte UTF-8 del contenuto, margine per le istruzioni di sistema e l'intero limite di output del modello. Dopo la risposta, la prenotazione viene regolata sul costo effettivo e il movimento è registrato atomicamente. Le prenotazioni scadono dopo 15 minuti; richieste concorrenti vengono conteggiate insieme. Se il budget è esaurito, il piano è sospeso, il controllo non è disponibile o il provider non è prezzato, la richiesta viene bloccata. Non è previsto overage automatico.
 
-La stima economica non è ancora una fattura né una quota di abbonamento: non include cambio EUR/USD, imposte, OCR, hosting e altri costi. Prima della vendita occorre aggiungere budget mensili per piano, soglie al 70/90/100%, blocco automatico al tetto e una vista cliente dei consumi. Non pubblicizzare il tetto di 500 richieste come quantità garantita inclusa in un abbonamento.
+È disponibile anche un endpoint di sola lettura per titolare/amministratore che restituisce budget, spesa, prenotazioni, residuo e soglie 70/90/100. L'interfaccia non è stata modificata e non sono ancora attivi invii automatici di notifiche. Il cambio piano e stato è disponibile solo tramite funzione server-side; il collegamento al pagamento e il pannello visibile al cliente restano da realizzare.
+
+La stima economica non è una fattura: non include cambio EUR/USD, imposte, OCR, hosting o altri costi. Non pubblicizzare questi importi come crediti inclusi prima del pilota e del collegamento del billing. Non pubblicizzare il tetto di 500 richieste come quantità garantita inclusa in un abbonamento.
 
 ## 6. Regole di margine e pricing
 
