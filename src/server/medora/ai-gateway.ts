@@ -73,6 +73,8 @@ const modelResponseSchema = z.object({
   })).min(1),
 }).passthrough();
 
+export const MISTRAL_EU_MODEL_ID = "mistral-small-2603";
+
 const MAX_AI_RESPONSE_BYTES = 1_048_576;
 
 async function readBoundedAiResponse(response: Response): Promise<string | null> {
@@ -122,7 +124,7 @@ function getMedoraAiConfig(env: MedoraAiEnvironment): MedoraAiConfig | null {
 
   if (provider === "mistral_eu") {
     const apiKey = env.MEDORA_MISTRAL_API_KEY;
-    if (!apiKey || !apiKey.trim() || apiKey.length > 4_096 || model !== "mistral-small-2603") return null;
+    if (!apiKey || !apiKey.trim() || apiKey.length > 4_096 || model !== MISTRAL_EU_MODEL_ID) return null;
     return { provider: "mistral_eu", baseUrl: "https://api.eu.mistral.ai", model, apiKey, timeoutMs };
   }
 
