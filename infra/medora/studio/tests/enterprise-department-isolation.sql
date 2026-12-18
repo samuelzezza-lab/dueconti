@@ -93,6 +93,8 @@ SET LOCAL medora.user_subject = 'hospital-user-a';
 DO $department_isolation$
 DECLARE
   visible_count integer;
+  visible_units integer;
+  visible_assignments integer;
   can_access_other_department boolean;
 BEGIN
   SELECT count(*) INTO visible_count
@@ -100,6 +102,18 @@ BEGIN
   WHERE organization_id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
   IF visible_count <> 1 THEN
     RAISE EXCEPTION 'Department A must see exactly one document; got %', visible_count;
+  END IF;
+
+  SELECT count(*) INTO visible_units FROM medora.organization_units
+  WHERE organization_id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+  IF visible_units <> 1 THEN
+    RAISE EXCEPTION 'Department A must see only its assigned unit; got %', visible_units;
+  END IF;
+
+  SELECT count(*) INTO visible_assignments FROM medora.membership_units
+  WHERE organization_id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+  IF visible_assignments <> 1 THEN
+    RAISE EXCEPTION 'Department A must see only its own assignment; got %', visible_assignments;
   END IF;
 
   SELECT medora.has_resource_department_access(
