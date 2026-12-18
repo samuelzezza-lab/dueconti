@@ -13,6 +13,9 @@ describe("Sanità360 pseudonymous rate limits", () => {
     expect(first).not.toContain("203.0.113.8");
     expect(hashMedoraRateLimitIdentifier(secret, "203.0.113.8")).toBe(first);
     expect(hashMedoraRateLimitIdentifier(secret, "203.0.113.9")).not.toBe(first);
+    expect(hashMedoraRateLimitIdentifier("different-server-secret-with-at-least-32-characters", "203.0.113.8")).not.toBe(first);
+    expect(hashMedoraRateLimitIdentifier(secret, "")).toBeNull();
+    expect(hashMedoraRateLimitIdentifier(secret, "x".repeat(513))).toBeNull();
     expect(hashMedoraRateLimitIdentifier("short", "203.0.113.8")).toBeNull();
   });
 
