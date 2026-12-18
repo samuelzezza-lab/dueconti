@@ -91,6 +91,18 @@ describe("Mistral EU provider", () => {
     });
   });
 
+  it("fails closed when the provider omits token usage", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(
+        JSON.stringify({ choices: [{ message: { content: "Risposta senza conteggio." } }] }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+    const result = await runMedoraAiTask(principal, request, mistralEnv, fetcher);
+
+    expect(result).toEqual({ ok: false, reason: "ai_provider_error" });
+  });
+
   it("does not call the provider for a different organization", async () => {
     const fetcher = vi.fn<typeof fetch>();
     const result = await runMedoraAiTask(
