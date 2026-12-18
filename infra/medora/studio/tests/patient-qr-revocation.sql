@@ -146,14 +146,21 @@ BEGIN
     RAISE EXCEPTION 'Repeated revocation must be idempotent';
   END IF;
 
-  SELECT count(*) INTO audit_count
+  SELECT revoked INTO changed
   FROM medora.revoke_patient_qr_share(
     '55555555-5555-4555-8555-555555555555',
     '55555555-5555-4555-8555-555555555599',
     'qr-owner'
   );
-  IF audit_count <> 0 THEN
-    RAISE EXCEPTION 'Missing QR share must return no row';
+  IF changed IS DISTINCT FROM false THEN
+    RAISE EXCEPTION 'Missing QR share must return revoked=false';
+  END IF;
+  SELECT count(*) INTO audit_count
+  FROM medora.audit_events
+  WHERE organization_id = '55555555-5555-4555-8555-555555555555'
+    AND action = 'patient_qr_revoked';
+  IF audit_count <> 3 THEN
+    RAISE EXCEPTION 'Missing QR share must not create an audit event';
   END IF;
 
   BEGIN
