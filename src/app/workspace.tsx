@@ -139,7 +139,7 @@ export default function WorkWorkspace({ legacy }: { legacy: React.ReactNode }) {
     if(/agenda|scadenz|manutenz/.test(title)){setCrmInitialTab("agenda");setCrmOpen(true);return;}
     if(/client|contatt|scheda cliente/.test(title)){setCrmInitialTab("contacts");setCrmOpen(true);return;}
     if(/document|rapporto|relazione|report|checklist|comunicaz|scheda|sintesi|riepilogo/.test(title)){setDocumentBuilderOpen(true);return;}
-    setInput(tool.prompt+"\\n\\n");
+    setInput(tool.prompt+"\n\n");
   }
   function downloadDocument(text:string){
     if(!sector)return;
