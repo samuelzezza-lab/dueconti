@@ -8,6 +8,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -59,6 +60,9 @@ export async function POST(request: NextRequest) {
     if (!context.ok || !["owner", "admin", "professional"].includes(context.principal.role)) {
       return fail("Non hai i permessi per sincronizzare il calendario.", 403);
     }
+
+    const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, organizationId, null, userData.user.id);
+    if (!departmentAccess.allowed) return fail("La sincronizzazione esterna è sospesa per gli account con reparti: il lavoro non dispone ancora di un reparto verificabile.", 403);
 
     const { data: job, error: jobError } = await admin.from("professional_jobs")
       .select("id,organization_id,sector,title,description,scheduled_starts_at,scheduled_ends_at")
