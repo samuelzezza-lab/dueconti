@@ -201,4 +201,17 @@ describe("Medora private AI gateway", () => {
     }, env, fetcher)).resolves.toEqual({ ok: false, reason: "ai_provider_error" });
   });
 
+  it("rejects empty or overlong model text before returning it", async () => {
+    for (const content of ["   ", "x".repeat(20_001)]) {
+      const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+        choices: [{ message: { content } }],
+      }), { status: 200 }));
+      await expect(runMedoraAiTask(owner, {
+        task: "patient_history_summary",
+        organizationId: "clinic-1",
+        content: "Test sintetico",
+      }, env, fetcher)).resolves.toEqual({ ok: false, reason: "ai_provider_error" });
+    }
+  });
+
 });
