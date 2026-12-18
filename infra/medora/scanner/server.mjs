@@ -27,6 +27,20 @@ const safeEqual = (a, b) => {
   return left.length === right.length && timingSafeEqual(left, right);
 };
 
+
+async function cleanupStaleScanDirectories() {
+  let entries;
+  try { entries = await readdir(tmpdir(), { withFileTypes: true }); } catch { return; }
+  const cutoff = Date.now() - 60 * 60 * 1000;
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !entry.name.startsWith("sanita360-scan-")) continue;
+    const directory = join(tmpdir(), entry.name);
+    try {
+      if ((await stat(directory)).mtimeMs < cutoff) await rm(directory, { recursive: true, force: true });
+    } catch { /* Do not expose paths or file metadata in logs. */ }
+  }
+}
+
 async function scannerMetadata() {
   const entries = await readdir("/var/lib/clamav");
   const databases = entries.filter((name) => /^(main|daily|bytecode)\.(cvd|cld)$/.test(name));
@@ -177,6 +191,11 @@ const server = http.createServer(async (req, res) => {
     activeScans -= 1;
   }
 });
+
+// Crash leftovers are confined to the scanner temporary directory and purged on restart/periodically.
+await cleanupStaleScanDirectories();
+const tempCleanup = setInterval(() => { void cleanupStaleScanDirectories(); }, 15 * 60 * 1000);
+tempCleanup.unref();
 
 server.requestTimeout = 140_000;
 server.headersTimeout = 65_000;
