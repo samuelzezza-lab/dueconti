@@ -13,6 +13,7 @@ const owner: MedoraPrincipal = {
 const env = {
   NODE_ENV: "production",
   MEDORA_AI_MODE: "private",
+  MEDORA_AI_PROCESSING_APPROVED: "true",
   MEDORA_AI_BASE_URL: "https://ai.internal.example",
   MEDORA_AI_ALLOWED_HOSTS: "ai.internal.example",
   MEDORA_AI_MODEL: "medora-approved-model",
@@ -374,6 +375,7 @@ describe("Medora private AI gateway", () => {
     }, {
       NODE_ENV: "production",
       MEDORA_AI_MODE: "private",
+      MEDORA_AI_PROCESSING_APPROVED: "true",
       MEDORA_AI_PROVIDER: "google_vertex_eu",
       MEDORA_AI_MODEL: "google/gemini-3.5-flash",
       MEDORA_GOOGLE_CLOUD_PROJECT: "sanita360-test1",
