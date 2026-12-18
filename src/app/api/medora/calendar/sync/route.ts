@@ -10,6 +10,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -60,6 +61,9 @@ export async function POST(request: NextRequest) {
     }));
     const context = await resolveMedoraRequestContext({ subject: userData.user.id }, organizationId, "appointments:read", { listForSubject: async () => records });
     if (!context.ok || !["owner", "admin", "professional"].includes(context.principal.role)) return fail("Solo un professionista o un amministratore può sincronizzare un calendario.", 403);
+
+    const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, organizationId, null, userData.user.id);
+    if (!departmentAccess.allowed) return fail("La sincronizzazione delle disponibilità è sospesa per questo reparto finché il calendario non viene assegnato a un reparto verificabile.", 403);
 
     let query = admin.from("calendar_connections").select("id,provider,professional_subject,external_account_label,external_calendar_id,credential_ciphertext")
       .eq("id", connectionId).eq("organization_id", organizationId).eq("status", "connected");
