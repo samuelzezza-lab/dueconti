@@ -4,16 +4,19 @@ import { useCallback, useEffect, useState } from "react";
 
 type Contact = { id: string; display_name: string; company: string | null; email: string | null; phone: string | null };
 type Job = { id: string; contact_id: string | null; title: string; description: string | null; status: "planned" | "in_progress" | "waiting" | "completed" | "cancelled"; due_on: string | null; amount: number | null; currency: string };
+type Quote = { id: string; contact_id: string | null; sector: string; title: string; lines: Array<{ description: string; quantity: number; unitPrice: number; total: number }>; vat_rate: number; subtotal: number; vat: number; total: number; currency: string; status: "draft" | "sent" | "accepted" | "rejected" };
+const quoteStatusLabels: Record<Quote["status"], string> = { draft: "Bozza", sent: "Inviato", accepted: "Accettato", rejected: "Rifiutato" };
 const statusLabels: Record<Job["status"], string> = {
   planned: "Da iniziare", in_progress: "In corso", waiting: "In attesa", completed: "Completato", cancelled: "Annullato",
 };
 
-export default function ProfessionalCrm({ sector, organizationId, token, onClose }: {
-  sector: string; organizationId: string | null; token: string; onClose: () => void;
+export default function ProfessionalCrm({ sector, organizationId, token, onClose, onOpenQuote }: {
+  sector: string; organizationId: string | null; token: string; onClose: () => void; onOpenQuote: (quote: Quote) => void;
 }) {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
-  const [tab, setTab] = useState<"jobs" | "contacts" | "agenda">("jobs");
+  const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [tab, setTab] = useState<"jobs" | "contacts" | "agenda" | "quotes">("jobs");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -34,6 +37,12 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
       const result = await response.json().catch(() => null);
       if (!response.ok) throw new Error(result?.error ?? "Gestionale non disponibile.");
       setContacts(result.contacts ?? []); setJobs(result.jobs ?? []);
+      const quoteResponse = await fetch("/api/medora/professional-quotes?organizationId=" + encodeURIComponent(organizationId) + "&sector=" + encodeURIComponent(sector), {
+        headers: { authorization: "Bearer " + token }, cache: "no-store",
+      });
+      const quoteResult = await quoteResponse.json().catch(() => null);
+      if (!quoteResponse.ok) throw new Error(quoteResult?.error ?? "Archivio preventivi non disponibile.");
+      setQuotes(quoteResult.quotes ?? []);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Impossibile caricare il gestionale.");
     } finally { setLoading(false); }
@@ -75,6 +84,19 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
     finally { setSaving(false); }
   }
 
+  async function updateQuoteStatus(quote: Quote, status: Quote["status"]) {
+    setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/medora/professional-quotes?organizationId=" + encodeURIComponent(organizationId ?? ""), {
+        method: "PATCH", headers: requestHeaders,
+        body: JSON.stringify({ type: "status", id: quote.id, sector, status }),
+      });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(result?.error ?? "Aggiornamento preventivo non riuscito.");
+      setQuotes(current => current.map(item => item.id === quote.id ? { ...item, status } : item));
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "Aggiornamento preventivo non riuscito."); }
+  }
+
   async function updateStatus(job: Job, status: Job["status"]) {
     setError(""); setNotice("");
     try {
@@ -87,15 +109,16 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Aggiornamento non riuscito."); }
   }
 
-  async function remove(type: "contact" | "job", id: string) {
+  async function remove(type: "contact" | "job" | "quote", id: string) {
     if (!window.confirm(type === "contact" ? "Eliminare questo contatto? I lavori collegati resteranno senza contatto." : "Eliminare questo lavoro?")) return;
     setError(""); setNotice("");
     try {
-      const query = new URLSearchParams({ organizationId: organizationId ?? "", sector, type, id });
-      const response = await fetch(endpoint + "?" + query.toString(), { method: "DELETE", headers: { authorization: "Bearer " + token } });
+      const query = new URLSearchParams({ organizationId: organizationId ?? "", sector, ...(type === "quote" ? {} : { type }), id });
+      const deleteEndpoint = type === "quote" ? "/api/medora/professional-quotes" : endpoint;
+      const response = await fetch(deleteEndpoint + "?" + query.toString(), { method: "DELETE", headers: { authorization: "Bearer " + token } });
       const result = await response.json().catch(() => null);
       if (!response.ok) throw new Error(result?.error ?? "Eliminazione non riuscita.");
-      setNotice(type === "contact" ? "Contatto eliminato." : "Lavoro eliminato.");
+      setNotice(type === "contact" ? "Contatto eliminato." : type === "job" ? "Lavoro eliminato." : "Preventivo eliminato.");
       await load();
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Eliminazione non riuscita."); }
   }
@@ -130,6 +153,7 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
           <button type="button" className={tab === "jobs" ? "active" : ""} onClick={() => setTab("jobs")}>Lavori ({jobs.length})</button>
           <button type="button" className={tab === "contacts" ? "active" : ""} onClick={() => setTab("contacts")}>Contatti ({contacts.length})</button>
           <button type="button" className={tab === "agenda" ? "active" : ""} onClick={() => setTab("agenda")}>Scadenze ({dueJobs.length})</button>
+          <button type="button" className={tab === "quotes" ? "active" : ""} onClick={() => setTab("quotes")}>Preventivi ({quotes.length})</button>
         </nav>
         {error && <p className="work-crm-error" role="alert">{error}</p>}
         {notice && <p className="work-crm-notice" role="status">{notice}</p>}
@@ -161,6 +185,16 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
           <div className="work-crm-list"><h3>Rubrica clienti</h3>
             {contacts.length === 0 ? <p className="work-crm-empty">Ancora nessun contatto. Aggiungi il primo qui sopra.</p> : contacts.map(contact => <article className="work-crm-item" key={contact.id}>
               <div className="work-crm-item-top"><div><b>{contact.display_name}</b><small>{contact.company ?? "Cliente"}{contact.email ? " · " + contact.email : ""}{contact.phone ? " · " + contact.phone : ""}</small></div><button type="button" className="work-crm-delete" onClick={() => void remove("contact", contact.id)}>Elimina</button></div>
+            </article>)}
+          </div>
+        </> : tab === "quotes" ? <>
+          <div className="work-crm-list">
+            <h3>Archivio preventivi</h3>
+            {quotes.length === 0 ? <p className="work-crm-empty">Non hai ancora salvato preventivi. Apri lo strumento Preventivi per crearne uno e collegarlo a un cliente.</p> : quotes.map(quote => <article className="work-crm-item" key={quote.id}>
+              <div className="work-crm-item-top"><div><b>{quote.title}</b><small>{contactName(quote.contact_id)}</small></div><b>{Number(quote.total).toLocaleString("it-IT", { style: "currency", currency: quote.currency })}</b></div>
+              <div className="work-crm-quote-lines">{quote.lines.map((line, index) => <div key={index}><span>{line.description} · {line.quantity} × {Number(line.unitPrice).toLocaleString("it-IT", { style: "currency", currency: quote.currency })}</span><b>{Number(line.total).toLocaleString("it-IT", { style: "currency", currency: quote.currency })}</b></div>)}</div>
+              <div className="work-crm-item-bottom"><select aria-label={"Stato di " + quote.title} value={quote.status} onChange={e => void updateQuoteStatus(quote, e.target.value as Quote["status"])}>{Object.entries(quoteStatusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><span className="work-crm-quote-totals">Imponibile {Number(quote.subtotal).toLocaleString("it-IT", { style: "currency", currency: quote.currency })} · IVA {Number(quote.vat).toLocaleString("it-IT", { style: "currency", currency: quote.currency })}</span></div>
+              <div className="work-crm-quote-actions"><button type="button" onClick={() => onOpenQuote(quote)}>Apri e modifica →</button><button type="button" className="work-crm-delete" onClick={() => void remove("quote", quote.id)}>Elimina</button></div>
             </article>)}
           </div>
         </> : <>
