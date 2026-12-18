@@ -94,4 +94,10 @@ describe("professional quote calculator", () => {
     const totals = calculateProfessionalQuote([{ description: "Intervento", quantity: 1, unitPrice: 20 }], 0);
     expect(formatProfessionalQuote("Preventivo", "   ", totals)).toContain("Cliente: Da indicare");
   });
+  it("formats every line and the explicit VAT rate in the review output", () => {
+    const totals = calculateProfessionalQuote([{ description: "Ricambio", quantity: 2, unitPrice: 5 }], 10);
+    const output = formatProfessionalQuote("Riparazione", "Cliente", totals);
+    expect(output).toContain("Ricambio: 2 ×");
+    expect(output).toContain("IVA (10%):");
+  });
 });
