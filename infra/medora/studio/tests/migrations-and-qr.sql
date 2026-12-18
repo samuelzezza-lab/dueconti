@@ -419,10 +419,26 @@ $approved_patient_version_audit$;
 ROLLBACK;
 
 
+-- Browser RPC fixtures need a real Supabase Auth session, not only a subject claim.
+INSERT INTO auth.users(id, email, email_confirmed_at) VALUES
+  ('cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'bootstrap@example.invalid', now()),
+  ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'cross-tenant@example.invalid', now()),
+  ('11111111-1111-4111-8111-111111111111', 'agenda-owner@example.invalid', now()),
+  ('22222222-2222-4222-8222-222222222222', 'agenda-professional@example.invalid', now()),
+  ('12121212-1212-4121-8121-121212121212', 'agenda-readonly@example.invalid', now());
+
+INSERT INTO auth.sessions(id, user_id, not_after) VALUES
+  ('cccccccc-0000-4000-8000-cccccccccccc', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', NULL),
+  ('eeeeeeee-0000-4000-8000-eeeeeeeeeeee', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', NULL),
+  ('11111111-0000-4000-8000-111111111111', '11111111-1111-4111-8111-111111111111', NULL),
+  ('22222222-0000-4000-8000-222222222222', '22222222-2222-4222-8222-222222222222', NULL),
+  ('12121212-0000-4000-8000-121212121212', '12121212-1212-4121-8121-121212121212', NULL);
+
 -- Account bootstrap and persistent agenda: run as a Supabase authenticated user.
 BEGIN;
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', true);
+SELECT set_config('request.jwt.claims', '{"sub":"cccccccc-cccc-4ccc-8ccc-cccccccccccc","session_id":"cccccccc-0000-4000-8000-cccccccccccc","aal":"aal2"}', true);
+  SELECT set_config('request.jwt.claim.sub', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', true);
 SELECT * FROM medora.bootstrap_my_studio('Studio di prova');
 RESET ROLE;
 INSERT INTO medora.memberships (organization_id, user_subject, role, status)
@@ -430,7 +446,8 @@ SELECT organization_id, 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'professional', 
 FROM medora.memberships
 WHERE user_subject = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc' AND status = 'active';
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', true);
+SELECT set_config('request.jwt.claims', '{"sub":"cccccccc-cccc-4ccc-8ccc-cccccccccccc","session_id":"cccccccc-0000-4000-8000-cccccccccccc","aal":"aal2"}', true);
+  SELECT set_config('request.jwt.claim.sub', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', true);
 DO $account_agenda$
 DECLARE
   v_org uuid;
@@ -492,6 +509,7 @@ BEGIN
   SELECT medora.cancel_my_appointment(v_org, v_parallel) INTO v_cancelled;
   IF v_cancelled IS DISTINCT FROM true THEN RAISE EXCEPTION 'Parallel appointment cancellation failed'; END IF;
 
+  PERFORM set_config('request.jwt.claims', '{"sub":"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee","session_id":"eeeeeeee-0000-4000-8000-eeeeeeeeeeee","aal":"aal2"}', true);
   PERFORM set_config('request.jwt.claim.sub', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', true);
   BEGIN
     PERFORM * FROM medora.list_my_appointments(v_org, v_start - interval '1 minute', v_start + interval '1 hour');
@@ -540,7 +558,8 @@ $external_calendar_conflict_seed$;
 
 RESET ROLE;
 SET LOCAL ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', true);
+SELECT set_config('request.jwt.claims', '{"sub":"cccccccc-cccc-4ccc-8ccc-cccccccccccc","session_id":"cccccccc-0000-4000-8000-cccccccccccc","aal":"aal2"}', true);
+  SELECT set_config('request.jwt.claim.sub', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', true);
 DO $external_calendar_conflict$
 DECLARE
   v_org uuid;
