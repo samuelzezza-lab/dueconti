@@ -1,3 +1,5 @@
+import { isCanonicalUuid } from "./identifiers";
+
 export const practiceTaskIds = [
   "practice_reimbursement_check",
   "practice_record_audit",
@@ -53,7 +55,7 @@ export function parsePracticeCaseInput(input: unknown, organizationId: string): 
 
   const documentId = body.documentId === null || body.documentId === undefined || body.documentId === ""
     ? null
-    : typeof body.documentId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.documentId)
+    : isCanonicalUuid(body.documentId)
       ? body.documentId
       : undefined;
   if (documentId === undefined) return null;
