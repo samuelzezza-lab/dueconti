@@ -12,6 +12,7 @@ import { readBoundedBody } from "@/server/medora/bounded-body";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { getWorkPilotOrganizationSector, isWorkPilotSectorId } from "@/server/medora/sector-boundary";
+import { isMedoraDocumentProcessingApproved } from "@/server/medora/document-release";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -33,6 +34,7 @@ function jsonError(message: string, status: number) {
 
 export async function GET(request: NextRequest) {
   const available = process.env.MEDORA_DOCUMENT_UPLOAD_ENABLED === "true" &&
+    isMedoraDocumentProcessingApproved(process.env) &&
     Boolean(
       process.env.MEDORA_SUPABASE_URL &&
       process.env.MEDORA_SUPABASE_ANON_KEY &&
@@ -120,7 +122,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   // Storage is deliberately opt-in and remains disabled until the dedicated
   // project, private bucket, malware scanning and compliance gates are ready.
-  if (process.env.MEDORA_DOCUMENT_UPLOAD_ENABLED !== "true") {
+  if (process.env.MEDORA_DOCUMENT_UPLOAD_ENABLED !== "true" || !isMedoraDocumentProcessingApproved(process.env)) {
     return jsonError("Archiviazione documenti non ancora attivata.", 503);
   }
 
