@@ -1,6 +1,7 @@
 "use client";
 
 import "./workspace.css";
+import "./workpilot-ui.css";
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
@@ -88,6 +89,44 @@ const sectors: Sector[] = [
 ];
 
 type Message = { role:"user"|"assistant"|"notice"; text:string };
+const ICON_PATHS: Record<string,string> = {
+  health:"M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z",
+  finance:"M18 6.5A7 7 0 1 0 18 17.5M4 10h9M4 14h9",
+  electric:"M13 2 4 14h7l-1 8 9-12h-7z",
+  plumbing:"M12 3c3 4.5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-6.5 6-11z",
+  legal:"M12 3v18M6 21h12M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z",
+  construction:"M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6",
+  automotive:"M5 16h14M3 16v-4l2-5h14l2 5v4M7 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z",
+  other:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+  chat:"M4 5h16v11H9l-5 4z",
+  tools:"M14.5 6.5a4 4 0 0 0-5.5 5.5L3 18l3 3 6-6a4 4 0 0 0 5.5-5.5l-3 3-2-2z",
+  work:"M4 7h16v12H4zM9 7V4h6v3M4 13h16",
+  user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21c1-4 4-6 7.5-6s6.5 2 7.5 6",
+  doc:"M6 3h8l4 4v14H6zM14 3v5h4M9 13h6M9 17h6",
+  check:"M6 4h12v17H6zM9 2.5h6V6H9zM9 13.5l2.2 2.2 4.3-4.7",
+  translate:"M4 5h10M9 3v2M6 5c1 4 3.5 7 7 8M12 5c-1 4-3.5 7-8 8M13 21l4-10 4 10M14.5 17.5h5",
+  calendar:"M4 5h16v16H4zM4 10h16M8 3v4M16 3v4",
+  qr:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM19 19h1M14 20h1",
+  list:"M5 7h14M5 12h14M5 17h9",
+  compare:"M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7",
+  chart:"M4 20V10M10 20V4M16 20v-7M22 20H2",
+  mail:"M3 6h18v12H3zM3 7l9 7 9-7",
+  image:"M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M9 9.5a1 1 0 1 0 0-.01",
+  person:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.5 21c1-4 4-6 7.5-6s6.5 2 7.5 6",
+  euro:"M18 6.5A7 7 0 1 0 18 17.5M4 10h9M4 14h9",
+  plus:"M12 5v14M5 12h14",
+  camera:"M4 8h4l2-3h4l2 3h4v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
+  send:"M4 12 20 4l-4 16-4-6z",
+  back:"M15 5l-7 7 7 7"
+};
+const GLYPH_ICON: Record<string,string> = {"▤":"doc","✓":"check","文":"translate","▦":"calendar","⌗":"qr","≡":"list","⇄":"compare","▥":"chart","✉":"mail","▧":"image","♙":"person","€":"euro"};
+function Ico({name,size=24}:{name:string;size?:number}){
+  return <svg className="wp-ico" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON_PATHS[name]??ICON_PATHS.doc}/></svg>;
+}
+function Brand(){
+  return <div className="wp-brand"><span className="wp-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12 21 4l-6 16-3-7z"/></svg></span><span><b>WorkPilot AI</b><small>Il tuo assistente di lavoro</small></span></div>;
+}
+
 function WorkLegalFooter() {
   return <footer className="work-legal-footer"><span>© WorkPilot AI</span><Link href="/privacy">Privacy</Link><Link href="/termini">Condizioni</Link><Link href="/cookie">Cookie</Link></footer>;
 }
@@ -228,17 +267,84 @@ export default function WorkWorkspace() {
     finally{setBusy(false);}
   }
   function changeSector(){setSectorId("");setOrganizationId(null);setRole("");setMessages([]);setToolsOpen(false);setCrmOpen(false);try{localStorage.removeItem("work-assistant-profile");}catch{}}
-  if(!sectorId||!sector)return <main className="work-shell"><header className="work-header"><div className="work-brand"><span>✳</span><div><b>WORKPILOT AI</b><small>Un unico spazio per il tuo lavoro</small></div></div><button className="work-account" onClick={()=>setAccountOpen(v=>!v)}>Area account</button></header><section className="work-choose"><span className="work-eyebrow">IL TUO SPAZIO PROFESSIONALE</span><h1>Il lavoro, con un assistente AI al tuo fianco.</h1><p>Scegli il settore. Troverai strumenti, modelli e un assistente configurato per la tua attività.</p><div className="work-sector-grid">{sectors.map(s=><button key={s.id} className="work-sector-card" onClick={()=>selectSector(s.id)} style={{"--sector":s.color} as React.CSSProperties}><span>{s.icon}</span><b>{s.title}</b><small>{s.description}</small><em>Seleziona settore →</em></button>)}</div><small className="work-choose-note">Ogni settore usa uno spazio di lavoro distinto. Documenti, clienti, lavori e preventivi restano associati al settore registrato per quello spazio.</small></section><WorkLegalFooter />{accountOpen&&<div className="work-account-panel"><button onClick={()=>setAccountOpen(false)}>Chiudi ×</button><MedoraAccount sectorId={sectorId} onStudioSelected={setOrganizationId} onPasswordRecoveryComplete={()=>{}}/></div>}</main>;
-  if(!role)return <main className="work-shell"><header className="work-header"><button className="work-back" onClick={changeSector}>← Settori</button><div className="work-brand"><span>{sector.icon}</span><div><b>{sector.title.toUpperCase()}</b><small>Configura il tuo spazio</small></div></div><button className="work-account" onClick={()=>setAccountOpen(v=>!v)}>Area account</button></header><section className="work-choose work-roles"><span className="work-eyebrow">PERSONALIZZA IL TUO ASSISTENTE</span><h1>{sector.id === "health" ? "Che tipo di struttura o professione rappresenti?" : "Che professione svolgi?"}</h1><p>{sector.id === "health" ? "Puoi selezionare un ospedale pubblico o privato, una ASL, una clinica, un laboratorio, una RSA oppure il tuo profilo professionale. La configurazione non autorizza da sola il trattamento di dati sanitari reali." : "Seleziona il profilo più vicino alla tua attività. Gli strumenti si adatteranno al tuo lavoro."}</p><div className="work-role-grid">{sector.roles.map(r=><button key={r} onClick={()=>selectRole(r)}>{r}<span>→</span></button>)}</div></section><WorkLegalFooter />{accountOpen&&<div className="work-account-panel"><button onClick={()=>setAccountOpen(false)}>Chiudi ×</button><MedoraAccount sectorId={sectorId} onStudioSelected={setOrganizationId} onPasswordRecoveryComplete={()=>{}}/></div>}</main>;
-  return <main className="work-shell work-dashboard" style={{"--sector":sector.color} as React.CSSProperties}>
-    <header className="work-header"><div className="work-brand"><span>{sector.icon}</span><div><b>WORKPILOT AI</b><small>{sector.title} · {role}</small></div></div><div className="work-header-actions"><button type="button" onClick={()=>setToolsOpen(v=>!v)} aria-expanded={toolsOpen}>Strumenti</button><button type="button" onClick={()=>{setCrmInitialTab("jobs");setCrmOpen(true);}}>Gestione lavoro</button><button onClick={changeSector}>Cambia settore</button><button className="work-account" onClick={()=>setAccountOpen(v=>!v)}>{token?"Il mio account":"Accedi"}</button></div></header>
-    <section className="work-dashboard-head work-dashboard-head-chat"><div><span className="work-eyebrow">{sector.title.toUpperCase()} · {role.toUpperCase()}</span><h1>Come posso aiutarti oggi?</h1><p>Scrivi quello che devi fare. L’assistente userà strumenti e istruzioni adatti al tuo lavoro.</p></div><div className="work-profile-pill"><span>{sector.icon}</span><div><b>{role}</b><small>Settore attivo</small></div></div></section>
-    {crmOpen&&<ProfessionalCrm sector={sector.id} organizationId={organizationId} token={token} initialTab={crmInitialTab} onClose={()=>setCrmOpen(false)} onOpenQuote={(quote)=>{setEditingQuote(quote);setQuoteBuilderOpen(true);setCrmOpen(false);}} onCreateQuote={()=>{setEditingQuote(null);setQuoteBuilderOpen(true);setCrmOpen(false);}}/>}
-    {toolsOpen&&<section className="work-tools-section work-tools-drawer"><div className="work-section-title"><div><h2>Strumenti del settore</h2><p>Scegline uno: preparo la richiesta nella chat oppure apro il modulo dedicato.</p></div><button type="button" onClick={()=>setToolsOpen(false)}>Chiudi</button></div><div className="work-tools-grid">{sector.tools.map(t=><button key={t.title} className="work-tool-card" onClick={()=>chooseTool(t)}><span>{t.icon}</span><div><b>{t.title}</b><small>{t.description}</small></div><em>Usa →</em></button>)}</div></section>}
-    {documentBuilderOpen&&sector&&<ProfessionalDocumentBuilder sectorId={sector.id} sector={sector.title} profession={role} onClose={()=>setDocumentBuilderOpen(false)} onUseInChat={(content)=>{setInput(content);setMessages(m=>[...m,{role:"notice",text:"Modello professionale compilato. Controlla i dati e invia il contenuto all'assistente per preparare la bozza."}]);}}/>}
-    {quoteBuilderOpen&&<ProfessionalQuoteBuilder sector={sector.title} sectorId={sector.id} profession={role} organizationId={organizationId} token={token} initialQuote={editingQuote} onSavedQuote={setEditingQuote} onClose={()=>{setQuoteBuilderOpen(false);setEditingQuote(null);}} onUseInChat={(content)=>{setInput(content);setMessages(m=>[...m,{role:"notice",text:"Preventivo calcolato: controlla aliquota, prezzi e condizioni prima di inviarlo. Il contenuto è stato inserito nella chat."}]);}}/>}
-    <section className="work-chat-section work-chat-primary"><div className="work-chat-head"><div><span className="work-chat-avatar">✳</span><div><b>Assistente {role}</b><small>Contestualizzato sul tuo settore</small></div></div><button onClick={()=>setMessages([])}>Nuova chat</button></div><div className="work-chat-body" aria-live="polite">{messages.length===0&&<div className="work-chat-welcome"><span className="work-welcome-mark">{sector.icon}</span><b>Pronto a darti una mano.</b><p>Descrivi il lavoro con parole tue. Puoi anche allegare un documento o scattare una foto.</p><div className="work-starter-list">{starters.map(t=><button key={t.title} onClick={()=>chooseTool(t)}>{t.title}<span>→</span></button>)}</div></div>}{messages.map((m,i)=><div key={i} className={"work-message "+m.role}><b>{m.role==="user"?"Tu":m.role==="assistant"?"Assistente":"Avviso"}</b><p>{m.text}</p>{m.role==="assistant"&&<div className="work-document-actions"><button type="button" onClick={()=>downloadDocument(m.text)}>↓ Scarica documento (.txt)</button><button type="button" onClick={()=>printDocument(m.text)}>Stampa / Salva PDF ↗</button></div>}</div>)}{busy&&<div className="work-message assistant"><b>Assistente</b><p>{uploading?"Sto caricando e analizzando il documento…":"Sto preparando una risposta…"}</p></div>}</div><form className="work-composer" onSubmit={e=>{e.preventDefault();void send();}}><label className="work-attach-button" title="Carica PDF, immagine o testo">＋<span>Carica file</span><input type="file" accept=".pdf,.txt,.rtf,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.tif,.tiff,application/pdf,text/plain,application/rtf,image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{const file=e.target.files?.[0];if(file)void analyzeFile(file);e.currentTarget.value="";}}/></label><label className="work-attach-button" title="Scatta una foto con la fotocamera">◎<span>Fai una foto</span><input type="file" accept="image/*" capture="environment" disabled={busy} onChange={e=>{const file=e.target.files?.[0];if(file)void analyzeFile(file);e.currentTarget.value="";}}/></label><textarea value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void send();}}} placeholder="Descrivi il lavoro, incolla un testo o scegli uno strumento..." maxLength={4000}/><button disabled={busy||!input.trim()}>{uploading?"Analisi…":"Invia ↑"}</button></form><p className="work-disclaimer">Le risposte sono bozze di supporto. Verifica sempre dati, norme, calcoli e decisioni professionali prima di utilizzarle.</p></section>
-    {accountOpen&&<div className="work-account-panel"><button onClick={()=>setAccountOpen(false)}>Chiudi ×</button><MedoraAccount sectorId={sectorId} onStudioSelected={setOrganizationId} onPasswordRecoveryComplete={()=>{}}/></div>}
-    <WorkLegalFooter />
-  </main>;
+  type View="chat"|"tools"|"work"|"account"|"quote"|"doc";
+  const view:View=quoteBuilderOpen?"quote":documentBuilderOpen?"doc":crmOpen?"work":accountOpen?"account":toolsOpen?"tools":"chat";
+  function go(target:"chat"|"tools"|"work"|"account"){
+    setQuoteBuilderOpen(false);setEditingQuote(null);setDocumentBuilderOpen(false);
+    setCrmOpen(target==="work");setAccountOpen(target==="account");setToolsOpen(target==="tools");
+    if(target==="work")setCrmInitialTab("jobs");
+  }
+  const accountModal=accountOpen&&(!sectorId||!sector||!role)?<div className="wp-modal" role="dialog" aria-modal="true" aria-label="Accesso"><div className="wp-modal-box"><button type="button" className="wp-btn" onClick={()=>setAccountOpen(false)}>Chiudi</button><MedoraAccount sectorId={sectorId} onStudioSelected={setOrganizationId} onPasswordRecoveryComplete={()=>{}}/></div></div>:null;
+  if(!sectorId||!sector)return <div className="wp-onb">
+    <header className="wp-onb-top"><Brand/><button type="button" className="wp-btn" onClick={()=>setAccountOpen(true)}>Accedi o crea account</button></header>
+    <main className="wp-onb-body">
+      <p className="wp-step">Passo 1 di 2</p>
+      <h1>Di cosa ti occupi?</h1>
+      <p className="wp-lead">Scegli il tuo settore. Ti preparo gli strumenti e l’assistente adatti al tuo lavoro.</p>
+      <div className="wp-sectors">{sectors.map(s=><button key={s.id} type="button" className="wp-sector" onClick={()=>selectSector(s.id)}><span className="wp-sector-ico"><Ico name={s.id} size={30}/></span><span><b>{s.title}</b><small>{s.description}</small></span></button>)}</div>
+      <p className="wp-note">Puoi cambiare settore quando vuoi. Ogni settore ha il suo spazio separato.</p>
+    </main>
+    <WorkLegalFooter/>{accountModal}
+  </div>;
+  if(!role)return <div className="wp-onb">
+    <header className="wp-onb-top"><Brand/><button type="button" className="wp-btn" onClick={()=>setAccountOpen(true)}>Accedi o crea account</button></header>
+    <main className="wp-onb-body">
+      <button type="button" className="wp-back" onClick={changeSector}><Ico name="back" size={20}/> Cambia settore</button>
+      <p className="wp-step">Passo 2 di 2 · {sector.title}</p>
+      <h1>{sector.id==="health"?"Chi sei?":"Che lavoro fai?"}</h1>
+      <p className="wp-lead">{sector.id==="health"?"Scegli la voce che ti descrive meglio. La scelta non autorizza da sola il trattamento di dati sanitari reali.":"Scegli la voce più vicina al tuo lavoro."}</p>
+      <div className="wp-roles">{sector.roles.map(r=><button key={r} type="button" className="wp-role" onClick={()=>selectRole(r)}>{r}<Ico name="back" size={20}/></button>)}</div>
+    </main>
+    <WorkLegalFooter/>{accountModal}
+  </div>;
+  const navItems:{id:"chat"|"tools"|"work"|"account";label:string;icon:string;active:boolean}[]=[
+    {id:"chat",label:"Assistente",icon:"chat",active:view==="chat"},
+    {id:"tools",label:"Strumenti",icon:"tools",active:view==="tools"||view==="quote"||view==="doc"},
+    {id:"work",label:"Gestione lavoro",icon:"work",active:view==="work"},
+    {id:"account",label:token?"Il mio account":"Accedi",icon:"user",active:view==="account"}
+  ];
+  return <div className="wp-app">
+    <aside className="wp-side">
+      <Brand/>
+      <nav className="wp-nav" aria-label="Menu principale">{navItems.map(n=><button key={n.id} type="button" className={n.active?"active":""} aria-current={n.active?"page":undefined} onClick={()=>go(n.id)}><Ico name={n.icon}/><span>{n.label}</span></button>)}</nav>
+      <div className="wp-profile"><span className="wp-sector-ico"><Ico name={sector.id} size={26}/></span><div><b>{sector.title}</b><small>{role}</small></div><button type="button" onClick={changeSector}>Cambia</button></div>
+      <WorkLegalFooter/>
+    </aside>
+    <main className="wp-main">
+      <header className="wp-topbar"><Brand/><span className="wp-chip"><Ico name={sector.id} size={18}/>{role}</span></header>
+      {view==="chat"&&<section className="wp-chat" aria-label="Assistente">
+        <div className="wp-chat-head"><div><h1>Assistente</h1><p>{sector.title} · {role}</p></div>{messages.length>0&&<button type="button" className="wp-btn" onClick={()=>setMessages([])}>Nuova chat</button>}</div>
+        <div className="wp-thread" aria-live="polite">
+          {messages.length===0&&<div className="wp-welcome">
+            <h2>Come posso aiutarti oggi?</h2>
+            <p>Scrivi con parole tue, oppure scegli una di queste attività.</p>
+            <div className="wp-starters">{starters.map(t=><button key={t.title} type="button" onClick={()=>chooseTool(t)}><Ico name={GLYPH_ICON[t.icon]??"doc"} size={26}/><span><b>{t.title}</b><small>{t.description}</small></span></button>)}</div>
+            <button type="button" className="wp-link" onClick={()=>go("tools")}>Vedi tutti gli strumenti</button>
+          </div>}
+          {messages.map((m,i)=><div key={i} className={"wp-msg "+m.role}><b>{m.role==="user"?"Tu":m.role==="assistant"?"Assistente":"Avviso"}</b><p>{m.text}</p>{m.role==="assistant"&&<div className="wp-msg-actions"><button type="button" onClick={()=>downloadDocument(m.text)}>Scarica il documento</button><button type="button" onClick={()=>printDocument(m.text)}>Stampa o salva in PDF</button></div>}</div>)}
+          {busy&&<div className="wp-msg assistant"><b>Assistente</b><p>{uploading?"Sto leggendo il documento…":"Sto scrivendo la risposta…"}</p></div>}
+        </div>
+        <form className="wp-composer" onSubmit={e=>{e.preventDefault();void send();}}>
+          <div className="wp-attach">
+            <label className="wp-btn" title="Carica un PDF, un’immagine o un testo"><Ico name="plus" size={20}/>Carica file<input type="file" accept=".pdf,.txt,.rtf,.jpg,.jpeg,.png,.webp,.heic,.heif,.avif,.tif,.tiff,application/pdf,text/plain,application/rtf,image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{const file=e.target.files?.[0];if(file)void analyzeFile(file);e.currentTarget.value="";}}/></label>
+            <label className="wp-btn" title="Scatta una foto"><Ico name="camera" size={20}/>Fai una foto<input type="file" accept="image/*" capture="environment" disabled={busy} onChange={e=>{const file=e.target.files?.[0];if(file)void analyzeFile(file);e.currentTarget.value="";}}/></label>
+          </div>
+          <div className="wp-input-row">
+            <label htmlFor="wp-input" className="wp-sr">Scrivi il tuo messaggio</label>
+            <textarea id="wp-input" rows={2} value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();void send();}}} placeholder="Scrivi qui cosa ti serve…" maxLength={4000}/>
+            <button type="submit" className="wp-send" disabled={busy||!input.trim()}><Ico name="send" size={22}/>{uploading?"Analisi…":"Invia"}</button>
+          </div>
+          <p className="wp-disclaimer">Le risposte sono bozze di aiuto. Controlla sempre dati, norme e calcoli prima di usarle.</p>
+        </form>
+      </section>}
+      {view==="tools"&&<section className="wp-page" aria-label="Strumenti">
+        <h1>Cosa vuoi fare?</h1><p className="wp-lead">Tocca un’attività. Apro il modulo giusto oppure preparo la richiesta per l’assistente.</p>
+        <div className="wp-tools">{sector.tools.map(t=><button key={t.title} type="button" className="wp-tool" onClick={()=>chooseTool(t)}><span className="wp-sector-ico"><Ico name={GLYPH_ICON[t.icon]??"doc"} size={28}/></span><span><b>{t.title}</b><small>{t.description}</small></span></button>)}</div>
+      </section>}
+      {view==="work"&&<section className="wp-page wp-page-wide" aria-label="Gestione lavoro"><ProfessionalCrm sector={sector.id} organizationId={organizationId} token={token} initialTab={crmInitialTab} onClose={()=>go("chat")} onOpenQuote={(quote)=>{setEditingQuote(quote);setQuoteBuilderOpen(true);setCrmOpen(false);}} onCreateQuote={()=>{setEditingQuote(null);setQuoteBuilderOpen(true);setCrmOpen(false);}}/></section>}
+      {view==="doc"&&<section className="wp-page wp-page-wide"><button type="button" className="wp-back" onClick={()=>go("tools")}><Ico name="back" size={20}/> Torna agli strumenti</button><ProfessionalDocumentBuilder sectorId={sector.id} sector={sector.title} profession={role} onClose={()=>go("chat")} onUseInChat={(content)=>{setInput(content);setMessages(m=>[...m,{role:"notice",text:"Modello compilato. Controlla i dati e premi Invia: l’assistente prepara la bozza."}]);go("chat");}}/></section>}
+      {view==="quote"&&<section className="wp-page wp-page-wide"><button type="button" className="wp-back" onClick={()=>go("tools")}><Ico name="back" size={20}/> Torna agli strumenti</button><ProfessionalQuoteBuilder sector={sector.title} sectorId={sector.id} profession={role} organizationId={organizationId} token={token} initialQuote={editingQuote} onSavedQuote={setEditingQuote} onClose={()=>go("chat")} onUseInChat={(content)=>{setInput(content);setMessages(m=>[...m,{role:"notice",text:"Preventivo calcolato. Controlla aliquota, prezzi e condizioni, poi premi Invia."}]);go("chat");}}/></section>}
+      {view==="account"&&<section className="wp-page" aria-label="Account"><h1>Il mio account</h1><div className="wp-account"><MedoraAccount sectorId={sectorId} onStudioSelected={setOrganizationId} onPasswordRecoveryComplete={()=>{}}/></div></section>}
+    </main>
+  </div>;
 }
