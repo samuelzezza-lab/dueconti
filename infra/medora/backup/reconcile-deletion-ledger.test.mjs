@@ -42,7 +42,7 @@ test("replays tombstones against the isolated restore and removes linked objects
   const deletion = calls.find((call) => call.method === "DELETE");
   assert.deepEqual(JSON.parse(deletion.body).prefixes.sort(), [
     org + "/" + doc + "/original.pdf", org + "/" + doc + "/text.txt", org + "/" + doc + "/patient.txt",
-  ]);
+  ].sort());
   assert.ok(calls.findIndex((call) => call.method === "DELETE") < calls.findIndex((call) => call.path.endsWith("/apply_document_deletion_tombstone")));
 });
 
