@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -100,8 +101,15 @@ export async function GET(request: NextRequest) {
 
     const { data, error } = await query;
     if (error || !data) return fail("Impossibile leggere il registro audit.", 503);
+    const visibleEvents = [];
+    for (const event of data) {
+      const access = await requireMedoraResourceDepartmentAccess(
+        admin, context.principal.organizationId, event.department_id ?? null, userData.user.id,
+      );
+      if (access.allowed) visibleEvents.push(event);
+    }
     return NextResponse.json({
-      events: data.map((event) => ({ ...event, metadata: sanitizeAuditMetadata(event.metadata) })),
+      events: visibleEvents.map((event) => ({ ...event, metadata: sanitizeAuditMetadata(event.metadata) })),
       nextBeforeId: data.length === limit ? String(data[data.length - 1].id) : null,
     }, { headers: noStore });
   } catch {
