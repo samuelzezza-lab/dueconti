@@ -25,6 +25,15 @@ describe("Sanità360 bounded binary request bodies", () => {
     await expect(readBoundedBody(request, 3)).resolves.toEqual({ ok: false, reason: "too_large" });
   });
 
+  it("rejects oversized declared uploads without consuming the request body", async () => {
+    const request = new Request("https://example.test/upload", {
+      method: "POST",
+      headers: { "content-length": "100" },
+      body: new Uint8Array([1]),
+    });
+    await expect(readBoundedBody(request, 10)).resolves.toEqual({ ok: false, reason: "too_large" });
+  });
+
   it("rejects an oversized declared content-length before reading", async () => {
     const request = new Request("https://example.test/upload", {
       method: "POST",
