@@ -111,6 +111,8 @@ $function$;
 REVOKE ALL ON FUNCTION medora.has_resource_department_access(uuid, uuid) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION medora.has_resource_department_access(uuid, uuid)
   TO authenticated, medora_app, service_role;
+GRANT SELECT, INSERT, UPDATE, DELETE ON medora.organization_units TO medora_app, service_role;
+GRANT SELECT, INSERT, DELETE ON medora.membership_units TO medora_app, service_role;
 
 ALTER TABLE medora.organization_units ENABLE ROW LEVEL SECURITY;
 ALTER TABLE medora.organization_units FORCE ROW LEVEL SECURITY;
