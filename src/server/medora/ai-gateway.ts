@@ -46,6 +46,8 @@ export type MedoraAiConfig = {
   baseUrl: string;
   model: string;
   apiKey: string;
+  accessClientId?: string;
+  accessClientSecret?: string;
   timeoutMs: number;
 };
 
@@ -111,6 +113,10 @@ function getMedoraAiConfig(env: MedoraAiEnvironment): MedoraAiConfig | null {
   const rawUrl = env.MEDORA_AI_BASE_URL;
   const model = env.MEDORA_AI_MODEL?.trim();
   const apiKey = env.MEDORA_AI_API_KEY;
+  const accessClientId = env.MEDORA_AI_ACCESS_CLIENT_ID;
+  const accessClientSecret = env.MEDORA_AI_ACCESS_CLIENT_SECRET;
+  const hasAccessClientId = typeof accessClientId === "string" && accessClientId.length > 0;
+  const hasAccessClientSecret = typeof accessClientSecret === "string" && accessClientSecret.length > 0;
   const allowedHosts = (env.MEDORA_AI_ALLOWED_HOSTS ?? "")
     .split(",")
     .map((host) => host.trim().toLowerCase())
@@ -118,6 +124,8 @@ function getMedoraAiConfig(env: MedoraAiEnvironment): MedoraAiConfig | null {
 
   if (!rawUrl || !model || model.length > 128 ||
       !apiKey || !apiKey.trim() || apiKey.length > 4_096 ||
+      hasAccessClientId !== hasAccessClientSecret ||
+      (hasAccessClientId && (accessClientId!.length > 512 || accessClientSecret!.length > 512)) ||
       allowedHosts.length === 0 || allowedHosts.some((host) => host.length > 255)) return null;
 
   let url: URL;
@@ -151,6 +159,9 @@ function getMedoraAiConfig(env: MedoraAiEnvironment): MedoraAiConfig | null {
     baseUrl: url.toString().replace(/\/$/, ""),
     model,
     apiKey,
+    ...(hasAccessClientId && hasAccessClientSecret
+      ? { accessClientId, accessClientSecret }
+      : {}),
     timeoutMs,
   };
 }
@@ -258,6 +269,12 @@ export async function runMedoraAiTask(
       headers: {
         "content-type": "application/json",
         authorization: `Bearer ${config.apiKey}`,
+        ...(config.accessClientId && config.accessClientSecret
+          ? {
+              "CF-Access-Client-Id": config.accessClientId,
+              "CF-Access-Client-Secret": config.accessClientSecret,
+            }
+          : {}),
       },
       body: JSON.stringify({
         model: config.model,
