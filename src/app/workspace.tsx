@@ -103,6 +103,7 @@ export default function WorkWorkspace() {
   const [selectedAiTask,setSelectedAiTask]=useState("professional_assistant_chat");
   const [targetLanguage,setTargetLanguage]=useState<(typeof PATIENT_LANGUAGE_OPTIONS)[number]>("Inglese");
   const [toolsOpen,setToolsOpen]=useState(false);
+  const [workspacePage,setWorkspacePage]=useState<"home"|"assistant"|"docs"|"check"|"tr"|"qr"|"arch"|"set">("home");
   const sector=sectors.find(s=>s.id===sectorId)??null;
   const starters=useMemo(()=>sector?.id==="health"&&sector.tools.length>=5?[sector.tools[0],sector.tools[1],sector.tools[4],sector.tools[3]]:sector?.tools.slice(0,4)??[],[sector]);
   useEffect(()=>{
@@ -277,10 +278,12 @@ export default function WorkWorkspace() {
     finally{setBusy(false);}
   }
   function changeSector(){setSectorId("health");setOrganizationId(null);setRole("");setMessages([]);setToolsOpen(false);setCrmOpen(false);setAgendaOpen(false);try{localStorage.setItem("work-assistant-profile",JSON.stringify({sectorId:"health",role:""}));}catch{}}
-  type View="chat"|"tools"|"work"|"agenda"|"account"|"quote"|"doc";
-  const view:View=quoteBuilderOpen?"quote":documentBuilderOpen?"doc":agendaOpen?"agenda":crmOpen?"work":accountOpen?"account":toolsOpen?"tools":"chat";
-  function go(target:"chat"|"tools"|"work"|"account"){
+  type View="home"|"assistant"|"docs"|"check"|"tr"|"qr"|"arch"|"set"|"tools"|"work"|"agenda"|"account"|"quote"|"doc";
+  const view:View=quoteBuilderOpen?"quote":documentBuilderOpen?"doc":agendaOpen?"agenda":crmOpen?"work":accountOpen?"account":toolsOpen?"tools":workspacePage;
+  function go(target:"chat"|"tools"|"work"|"account"|"home"|"docs"|"check"|"tr"|"qr"|"arch"|"set"){
     setQuoteBuilderOpen(false);setEditingQuote(null);setDocumentBuilderOpen(false);
+    if(["home","docs","check","tr","qr","arch","set"].includes(target)){setWorkspacePage(target as typeof workspacePage);setAgendaOpen(false);setCrmOpen(false);setAccountOpen(false);setToolsOpen(false);return;}
+    setWorkspacePage(target==="chat"?"assistant":workspacePage);
     const openHealthcareAgenda=target==="work"&&sectorId==="health";
     setAgendaOpen(openHealthcareAgenda);
     setCrmOpen(target==="work"&&!openHealthcareAgenda);
@@ -318,22 +321,33 @@ export default function WorkWorkspace() {
     </main>
     <WorkLegalFooter/>{accountModal}
   </div>;
-  const navItems:{id:"chat"|"tools"|"work"|"account";label:string;icon:string;active:boolean}[]=[
-    {id:"chat",label:"Assistente",icon:"chat",active:view==="chat"},
-    {id:"tools",label:"Strumenti",icon:"tools",active:view==="tools"||view==="quote"||view==="doc"},
-    {id:"work",label:sector.id==="health"?"Agenda":"Gestione lavoro",icon:"work",active:view==="work"||view==="agenda"},
-    {id:"account",label:token?"Il mio account":"Accedi",icon:"user",active:view==="account"}
+  const navItems:{id:"home"|"docs"|"check"|"tr"|"agenda"|"qr"|"arch"|"set";label:string;icon:string;active:boolean}[]=[
+    {id:"home",label:"Panoramica",icon:"work",active:view==="home"},
+    {id:"docs",label:"Documenti AI",icon:"doc",active:view==="docs"},
+    {id:"check",label:"Controllo pratiche",icon:"check",active:view==="check"},
+    {id:"tr",label:"Traduttore sanitario",icon:"translate",active:view==="tr"},
+    {id:"agenda",label:"Agenda",icon:"calendar",active:view==="agenda"},
+    {id:"qr",label:"Pazienti e QR",icon:"qr",active:view==="qr"},
+    {id:"arch",label:"Archivio",icon:"list",active:view==="arch"},
+    {id:"set",label:"Impostazioni",icon:"tools",active:view==="set"}
   ];
   return <div className="wp-app">
     <aside className="wp-side">
       <Brand/>
-      <nav className="wp-nav" aria-label="Menu principale">{navItems.map(n=><button key={n.id} type="button" className={n.active?"active":""} aria-current={n.active?"page":undefined} onClick={()=>go(n.id)}><Ico name={n.icon}/><span>{n.label}</span></button>)}</nav>
+      <nav className="wp-nav" aria-label="Menu principale">{navItems.map(n=><button key={n.id} type="button" className={n.active?"active":""} aria-current={n.active?"page":undefined} onClick={()=>n.id==="agenda"?go("work"):go(n.id)}><Ico name={n.icon}/><span>{n.label}</span></button>)}</nav>
       <div className="wp-profile"><span className="wp-sector-ico"><Ico name={sector.id} size={26}/></span><div><b>{sector.title}</b><small>{role}</small></div><button type="button" onClick={changeSector}>Cambia professione</button></div>
       <WorkLegalFooter/>
     </aside>
     <main className="wp-main">
       <header className="wp-topbar"><Brand/><span className="wp-chip"><Ico name={sector.id} size={18}/>{role}</span></header>
-      {view==="chat"&&<section className="wp-chat" aria-label="Assistente">
+      {view==="home"&&<section className="wp-page wp-dashboard" aria-label="Panoramica"><h1>Buongiorno, di cosa hai bisogno oggi?</h1><p className="wp-lead">Scegli un’attività. Sanità360 ti guida passo dopo passo.</p><div className="wp-tools">{[{id:"docs",title:"Crea o analizza un documento",description:"Foto, file o testo",icon:"doc"},{id:"check",title:"Controlla una pratica",description:"Informazioni presenti, mancanti e da verificare",icon:"check"},{id:"qr",title:"Prepara istruzioni per un paziente",description:"Traduzione e condivisione tramite QR",icon:"qr"},{id:"agenda",title:"Gestisci gli appuntamenti",description:"Agenda dello studio",icon:"calendar"}].map(item=><button key={item.id} type="button" className="wp-tool wp-dashboard-action" onClick={()=>item.id==="agenda"?go("work"):go(item.id as "docs"|"check"|"qr")}><span className="wp-sector-ico"><Ico name={item.icon} size={30}/></span><span><b>{item.title}</b><small>{item.description}</small></span></button>)}</div><div className="wp-dashboard-lower"><article className="wp-dashboard-card"><h2>Prossimi appuntamenti</h2><p>Nessun appuntamento mostrato qui. Apri l’Agenda per consultare i dati effettivi dello studio.</p><button className="wp-link" type="button" onClick={()=>go("work")}>Apri Agenda</button></article><article className="wp-dashboard-card"><h2>Documenti da completare</h2><p>I documenti caricati e i relativi stati sono consultabili solo dopo l’accesso allo studio.</p><button className="wp-link" type="button" onClick={()=>go("docs")}>Apri Documenti AI</button></article><article className="wp-dashboard-card"><h2>Attività recenti</h2><p>Le attività reali dello studio compariranno quando l’archivio sarà collegato.</p></article></div></section>}
+      {view==="docs"&&<section className="wp-page" aria-label="Documenti AI"><h1>Documenti AI</h1><p className="wp-lead">Fotografa, carica o scrivi. Scegli cosa ottenere e controlla ogni risultato prima di utilizzarlo.</p><div className="wp-feature-card"><h2>Crea o analizza un documento</h2><p>Puoi caricare un file o una foto, oppure scrivere direttamente. L’assistente prepara una bozza da revisionare.</p><div className="wp-feature-actions"><button type="button" className="wp-btn" onClick={()=>{setSelectedAiTask("colleague_letter_draft");go("chat");}}>Apri Documenti AI</button><button type="button" className="wp-btn" onClick={()=>{setSelectedAiTask("patient_history_summary");go("chat");}}>Sintetizza un documento</button></div></div><p className="wp-disclaimer">Non usare dati sanitari reali finché configurazione, sicurezza e autorizzazioni non sono state verificate.</p></section>}
+      {view==="check"&&<section className="wp-page" aria-label="Controllo pratiche"><h1>Controllo pratiche</h1><p className="wp-lead">Esamina una pratica e organizza le informazioni presenti, mancanti e da verificare.</p><div className="wp-feature-card"><h2>Avvia un controllo</h2><p>Carica la pratica nell’assistente. Il risultato è un supporto documentale, non una certificazione di validità o conformità.</p><button type="button" className="wp-btn" onClick={()=>{setSelectedAiTask("practice_record_audit");go("chat");}}>Apri controllo pratiche</button></div><p className="wp-disclaimer">Non usare dati sanitari reali finché il servizio AI e i controlli di sicurezza non sono attivi.</p></section>}
+      {view==="tr"&&<section className="wp-page" aria-label="Traduttore sanitario"><h1>Traduttore sanitario</h1><p className="wp-lead">Prepara una traduzione per il paziente in una delle 30 lingue disponibili. Il professionista sceglie la lingua e controlla il testo.</p><div className="wp-feature-card"><h2>Traduci istruzioni o comunicazioni</h2><label className="wp-department-select">Lingua del paziente<select value={targetLanguage} onChange={e=>setTargetLanguage(e.target.value as (typeof PATIENT_LANGUAGE_OPTIONS)[number])}>{PATIENT_LANGUAGE_OPTIONS.map(language=><option key={language} value={language}>{language}</option>)}</select></label><button type="button" className="wp-btn" onClick={()=>{setSelectedAiTask("patient_communication_translation");go("chat");}}>Apri traduttore</button></div><p className="wp-disclaimer">Controlla sempre traduzione, numeri, date e indicazioni prima di consegnarle.</p></section>}
+      {view==="qr"&&<section className="wp-page" aria-label="Pazienti e QR"><h1>Pazienti e QR</h1><p className="wp-lead">Prepara istruzioni semplici, scegli la lingua e condividile con un accesso protetto.</p><div className="wp-feature-card"><h2>Generazione QR non ancora attiva</h2><p>Il rilascio è disabilitato finché non sono completate le verifiche di sicurezza, consenso, scadenza, revoca e conservazione delle istruzioni. Non viene mostrato un QR dimostrativo o un collegamento finto.</p><button type="button" className="wp-btn" onClick={()=>{setSelectedAiTask("patient_instruction_sheet");go("chat");}}>Prepara una bozza di istruzioni</button></div></section>}
+      {view==="arch"&&<section className="wp-page" aria-label="Archivio"><h1>Archivio</h1><p className="wp-lead">Ritrova i documenti e i lavori dello studio.</p><div className="wp-feature-card"><h2>Archivio dello studio</h2><p>{token&&organizationId?"L’archivio completo è in fase di collegamento alla schermata. Non mostriamo contenuti fittizi.":"Accedi e seleziona uno studio per preparare l’archivio personale."}</p><button type="button" className="wp-btn" onClick={()=>go("account")}>Apri account</button></div></section>}
+      {view==="set"&&<section className="wp-page" aria-label="Impostazioni"><h1>Impostazioni</h1><p className="wp-lead">Gestisci profilo, studio e accessi.</p><div className="wp-feature-card"><h2>Profilo e studio</h2><p>Le impostazioni dell’account e dello studio sono disponibili nell’area personale.</p><button type="button" className="wp-btn" onClick={()=>go("account")}>Apri account e studio</button></div></section>}
+      {view==="assistant"&&<section className="wp-chat" aria-label="Assistente">
         <div className="wp-chat-head"><div><h1>Assistente</h1><p>{sector.title} · {role}</p></div>{messages.length>0&&<button type="button" className="wp-btn" onClick={()=>{setMessages([]);setInput("");setSelectedAiTask("professional_assistant_chat");}}>Nuova chat</button>}</div>
         <div className="wp-thread" aria-live="polite">
           {messages.length===0&&<div className="wp-welcome">
