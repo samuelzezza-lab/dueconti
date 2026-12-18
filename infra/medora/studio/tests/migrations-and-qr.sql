@@ -565,7 +565,7 @@ INSERT INTO medora.organizations(id,display_name) VALUES ('fefefefe-fefe-4fef-8f
 INSERT INTO medora.memberships(organization_id,user_subject,role,status) VALUES
  ('fefefefe-fefe-4fef-8fef-fefefefefefe','11111111-1111-4111-8111-111111111111','owner','active'),
  ('fefefefe-fefe-4fef-8fef-fefefefefefe','22222222-2222-4222-8222-222222222222','professional','active'),
- ('fefefefe-fefe-4fef-8fef-fefefefefefe','33333333-3333-4333-8333-333333333333','read_only','active');
+ ('fefefefe-fefe-4fef-8fef-fefefefefefe','12121212-1212-4121-8121-121212121212','read_only','active');
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',true);
 DO $agenda_owner_role$
@@ -611,7 +611,7 @@ BEGIN
 END
 $agenda_professional_role$;
 
-SELECT set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',true);
+SELECT set_config('request.jwt.claim.sub','12121212-1212-4121-8121-121212121212',true);
 DO $agenda_readonly_role$
 DECLARE
   v_org uuid := 'fefefefe-fefe-4fef-8fef-fefefefefefe';
@@ -926,11 +926,11 @@ $practice_case_privileges$;
 
 -- Non-health CRM fixtures use their own immutable sector-bound organizations.
 INSERT INTO medora.organizations (id, display_name, sector_id) VALUES
-  ('33333333-3333-4333-8333-333333333333', 'CRM Studio A', 'electric'),
-  ('44444444-4444-4444-8444-444444444444', 'CRM Studio B', 'electric');
+  ('12121212-1212-4121-8121-121212121212', 'CRM Studio A', 'electric'),
+  ('13131313-1313-4131-8131-131313131313', 'CRM Studio B', 'electric');
 INSERT INTO medora.memberships (organization_id, user_subject, role, status) VALUES
-  ('33333333-3333-4333-8333-333333333333', 'user-a', 'owner', 'active'),
-  ('44444444-4444-4444-8444-444444444444', 'user-b', 'owner', 'active');
+  ('12121212-1212-4121-8121-121212121212', 'user-a', 'owner', 'active'),
+  ('13131313-1313-4131-8131-131313131313', 'user-b', 'owner', 'active');
 
 -- Professional CRM schema must remain tenant-isolated and unavailable to public roles.
 DO $professional_crm_security$
