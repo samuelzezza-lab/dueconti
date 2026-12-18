@@ -7,13 +7,13 @@ const doc = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const old = "2020-01-01T00:00:00.000Z";
 const recent = "2026-12-18T12:00:00.000Z";
 
-function mockFetch({ failInventory = false } = {}) {
+function mockFetch({ failInventory = false, invalidReference = false } = {}) {
   const deleted = [];
   const fetcher = async (input, init = {}) => {
     const url = new URL(input);
     if (url.pathname === "/rest/v1/documents") {
       if (failInventory) return new Response("no", { status: 500 });
-      return Response.json([{ organization_id: org, id: doc, object_key: org + "/" + doc + "/original.pdf", extracted_text_key: org + "/" + doc + "/text.txt" }]);
+      return Response.json([{ organization_id: org, id: doc, object_key: invalidReference ? org + "/" + doc + "/../escape.pdf" : org + "/" + doc + "/original.pdf", extracted_text_key: org + "/" + doc + "/text.txt" }]);
     }
     if (url.pathname === "/rest/v1/patient_message_versions") {
       return Response.json([]);
@@ -62,6 +62,14 @@ test("apply deletes only the orphan object", async () => {
 test("database inventory failure aborts before Storage listing or deletion", async () => {
   const { fetcher, deleted } = mockFetch({ failInventory: true });
   await assert.rejects(() => runOrphanCleanup({ baseUrl: "https://abcdefghijklmnopqrst.supabase.co", serviceKey: "test", fetcher, apply: true }), /HTTP 500/);
+  assert.equal(deleted.length, 0);
+});
+
+test("unsafe database object references abort before any deletion", async () => {
+  const { fetcher, deleted } = mockFetch({ invalidReference: true });
+  await assert.rejects(() => runOrphanCleanup({
+    baseUrl: "https://abcdefghijklmnopqrst.supabase.co", serviceKey: "test", fetcher, apply: true,
+  }), /Invalid document reference/);
   assert.equal(deleted.length, 0);
 });
 
