@@ -1160,3 +1160,36 @@ END
 $professional_quote_versions_tenant_isolation$;
 RESET ROLE;
 ROLLBACK;
+
+
+-- Professional job calendar links are tenant-isolated and server-managed.
+DO $professional_job_calendar_security$
+BEGIN
+  IF NOT (
+    SELECT relrowsecurity AND relforcerowsecurity
+    FROM pg_class WHERE oid = 'medora.professional_job_calendar_events'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Professional job calendar events must enforce row-level security';
+  END IF;
+  IF NOT has_table_privilege('service_role', 'medora.professional_job_calendar_events', 'SELECT,INSERT,UPDATE,DELETE')
+     OR NOT has_table_privilege('medora_app', 'medora.professional_job_calendar_events', 'SELECT') THEN
+    RAISE EXCEPTION 'Professional job calendar grants are incomplete';
+  END IF;
+  IF has_table_privilege('anon', 'medora.professional_job_calendar_events', 'SELECT')
+     OR has_table_privilege('authenticated', 'medora.professional_job_calendar_events', 'SELECT') THEN
+    RAISE EXCEPTION 'Direct public calendar event access is forbidden';
+  END IF;
+END
+$professional_job_calendar_security$;
+
+DO $professional_job_schedule_constraints$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'medora.professional_jobs'::regclass
+      AND conname = 'professional_jobs_schedule_pair_check'
+  ) THEN
+    RAISE EXCEPTION 'Professional job schedule constraint is missing';
+  END IF;
+END
+$professional_job_schedule_constraints$;
