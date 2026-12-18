@@ -83,4 +83,26 @@ describe("Sanità360 private document text extraction", () => {
       vi.fn<typeof fetch>(async () => new Response(null, { status: 503 })));
     expect(unavailable).toEqual({ ok: false, reason: "unavailable" });
   });
+
+  it("rejects malformed, oversized and inconsistent OCR service responses", async () => {
+    const malformed = await extractMedoraDocument(bytes, "application/pdf", sha256, env,
+      vi.fn<typeof fetch>(async () => new Response("{", { status: 200 })));
+    expect(malformed).toEqual({ ok: false, reason: "invalid_response" });
+
+    const oversized = await extractMedoraDocument(bytes, "application/pdf", sha256, env,
+      vi.fn<typeof fetch>(async () => new Response("x".repeat(400_001), { status: 200 })));
+    expect(oversized).toEqual({ ok: false, reason: "invalid_response" });
+
+    const tooManyChars = await extractMedoraDocument(bytes, "application/pdf", sha256, env,
+      vi.fn<typeof fetch>(async () => ocrResponse({
+        pages: [{ page: 1, text: "x".repeat(120_001) }],
+      })));
+    expect(tooManyChars).toEqual({ ok: false, reason: "invalid_response" });
+  });
+
+  it("fails closed when the private OCR service request throws", async () => {
+    const result = await extractMedoraDocument(bytes, "application/pdf", sha256, env,
+      vi.fn<typeof fetch>(async () => { throw new Error("network failure"); }));
+    expect(result).toEqual({ ok: false, reason: "unavailable" });
+  });
 });
