@@ -41,6 +41,10 @@ BEGIN
     RETURN;
   END IF;
 
+  IF v_actor_role = 'professional' AND v_share.created_by IS DISTINCT FROM p_actor_subject THEN
+    RAISE EXCEPTION 'Un professionista può revocare solo i propri codici QR.' USING ERRCODE = '42501';
+  END IF;
+
   v_had_session := v_share.consumed_at IS NOT NULL;
 
   IF v_had_session AND v_share.patient_session_revoked_at IS NULL THEN
