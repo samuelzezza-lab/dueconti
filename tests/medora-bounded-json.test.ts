@@ -63,4 +63,21 @@ describe("bounded JSON request reader", () => {
     await expect(readBoundedJson(rejected, byteLength - 1)).resolves.toEqual({ ok: false, tooLarge: true });
   });
 
+  it("fails closed when the request stream errors during reading", async () => {
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("{"));
+        controller.error(new Error("client disconnected"));
+      },
+    });
+    const request = new Request("https://example.test/api", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body,
+      // @ts-expect-error Node's RequestInit requires duplex for streaming bodies.
+      duplex: "half",
+    });
+    await expect(readBoundedJson(request, 128)).resolves.toEqual({ ok: false, tooLarge: false });
+  });
+
 });
