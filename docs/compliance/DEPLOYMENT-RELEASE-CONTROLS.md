@@ -10,9 +10,13 @@
 
 ## Stato della pipeline di deploy
 
-**Nel repository non esiste attualmente un workflow GitHub Actions di deploy Cloudflare.** La cartella `.github/workflows` contiene CI, CodeQL, test PostgreSQL, aggiornamento lockfile e monitor fonti; nessun job pubblica il Worker.
+È stato aggiunto `.github/workflows/cloudflare-deploy.yml`: avvia un deploy **solo manuale** (`workflow_dispatch`), esegue nuovamente typecheck e test, pubblica il Worker tramite `npm run deploy` e controlla che l'URL configurato risponda con HTTP valido e contenuto non vuoto. Non effettua deploy automatici a ogni commit.
 
-È stata documentata in precedenza una possibile integrazione Cloudflare Workers Builds collegata a GitHub, ma la sua configurazione e l'ultimo deploy non sono verificabili dal repository. Non considerare un commit, una build OpenNext o una CI verde come prova di pubblicazione.
+Il workflow richiede questi valori nel repository GitHub:
+- Secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
+- Variable `WORKPILOT_PRODUCTION_URL`, URL HTTPS definitivo del sito.
+
+Se anche uno solo manca, il workflow si interrompe prima del deploy. Il workflow è codice pronto, non prova che i secrets esistano o che un deploy sia già stato eseguito. Non considerare un commit o una build OpenNext come prova di pubblicazione.
 
 ## Requisiti per pubblicare
 
@@ -38,13 +42,12 @@ Un rilascio è completato solo quando:
 
 Un deploy riuscito non certifica da solo DNS, dominio personalizzato, configurazione dei secrets o corretto funzionamento di tutte le route.
 
-## Stato verificato al 17 dicembre 2026
+## Stato verificato al 18 dicembre 2026
 
-- `Portale Italia CI` sul commit `7ddbcd63da6d7495cb688553a4731352a5d07abb`: **success**; typecheck, test, build Next, build OpenNext, build scanner e build servizio voce completati.
-- `Sanità360 PostgreSQL Migration Tests` sul commit `b6acedb4f92fcb886cf17942e5016adc89966ff6`: **success**, incluse le migrazioni fino a `0041` e le prove atomiche di calendario, inviti, documenti, QR, AI, upload e voce.
-- CodeQL sul commit `b7b5a1a0a72213f1d4386a565fee2f849967c402`: **success** per il codice allora presente; la nuova analisi sullo SHA corrente è in esecuzione. La CI completa sullo SHA corrente è in attesa.
-- Deploy Cloudflare: non verificato; nessun workflow GitHub di deploy presente nel repository.
-- Smoke test del dominio `prezzospesa.it`: non completato in questa verifica.
+- Sul commit `a8f3f93375a851937c8d55058429562d45bd9bc2`, `Portale Italia CI`, `Sanità360 PostgreSQL Migration Tests` e CodeQL risultano tutti **success**. I job CI `sanita360-scanner`, `sanita360-voice` e `verify` sono conclusi con successo.
+- Sul commit successivo `f6adae4a630ad2f2a4874429bcd2e4cc35b360bd` è stato aggiunto il workflow manuale di deploy Cloudflare. I controlli automatici del nuovo commit devono ancora terminare.
+- Deploy Cloudflare: non ancora verificato; il workflow manuale richiede i due secrets e la variable descritti sopra.
+- Smoke test del dominio di produzione: non completato. Non assumere che `prezzospesa.it` sia il dominio definitivo di WorkPilot AI.
 
 ## Gitleaks — eccezioni storiche
 
