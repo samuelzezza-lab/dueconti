@@ -100,4 +100,9 @@ describe("buildProfessionalCalendarIcs", () => {
   it("rejects an invalid calendar generation timestamp", () => {
     expect(() => buildProfessionalCalendarIcs([base], new Date(Number.NaN))).toThrow();
   });
+  it("removes prohibited control bytes from descriptions as well as titles", () => {
+    const result = unfold(buildProfessionalCalendarIcs([{ ...base, description: "Dettaglio\\u0000\\u001F valido" }], fixedNow));
+    expect(result).toContain("DESCRIPTION:Dettaglio valido");
+    expect(result).not.toContain("\\u0000");
+  });
 });
