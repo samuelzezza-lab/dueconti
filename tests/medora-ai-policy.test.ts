@@ -6,11 +6,11 @@ const enabledTasks = [
   "colleague_letter_draft", "patient_instruction_sheet", "practice_reimbursement_check",
   "practice_record_audit", "practice_prescription_check", "practice_fse_readiness",
   "practice_studio_status", "patient_communication_translation", "appointment_administrative_message",
-  "assistant_chat",
+  "assistant_chat", "professional_assistant_chat",
 ];
 
 describe("Sanità360 AI task policy", () => {
-  it("allows the ten defined document/practice workflows and existing translation/agenda tasks", () => {
+  it("allows defined sector and healthcare assistant tasks", () => {
     for (const task of enabledTasks) expect(decideMedoraAiTask(task).allowed).toBe(true);
     for (const task of ["administrative_document_extraction", "administrative_document_summary", "administrative_document_comparison", "administrative_document_draft", "practice_completeness_check"]) {
       expect(decideMedoraAiTask(task)).toEqual({ allowed: false, reason: "task_not_allowed" });
