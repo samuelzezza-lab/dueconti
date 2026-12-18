@@ -131,7 +131,7 @@ BEGIN
 
   RETURN QUERY SELECT v_invite.organization_id, v_name, v_invite.role;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION medora.assign_my_studio_sector(p_organization_id uuid, p_sector_id text)
@@ -156,7 +156,7 @@ BEGIN
   UPDATE medora.organizations SET sector_id=p_sector_id WHERE id=p_organization_id;
   INSERT INTO medora.audit_events(organization_id,actor_subject,action,resource_type,resource_id,metadata) VALUES(p_organization_id,v_subject,'organization_sector_assigned','organization',p_organization_id,jsonb_build_object('sector_id',p_sector_id));
   RETURN true;
-END; $function$
+END; $function$;
 
 
 CREATE OR REPLACE FUNCTION medora.bootstrap_my_studio(p_display_name text)
@@ -187,7 +187,7 @@ BEGIN
   END IF;
   RETURN QUERY SELECT created.organization_id,created.display_name,created.role
     FROM medora.bootstrap_my_workpilot_studio(p_display_name,'health') created;
-END; $function$
+END; $function$;
 
 
 CREATE OR REPLACE FUNCTION medora.bootstrap_my_workpilot_studio(p_display_name text, p_sector_id text)
@@ -208,7 +208,7 @@ BEGIN
   INSERT INTO medora.memberships(organization_id,user_subject,role,status) VALUES(v_org_id,v_subject,'owner','active');
   INSERT INTO medora.audit_events(organization_id,actor_subject,action,resource_type,resource_id,metadata) VALUES(v_org_id,v_subject,'studio_created','organization',v_org_id,jsonb_build_object('sector_id',p_sector_id));
   RETURN QUERY SELECT v_org_id,v_name,'owner'::text,p_sector_id;
-END; $function$
+END; $function$;
 
 
 CREATE OR REPLACE FUNCTION medora.cancel_my_appointment(p_organization_id uuid, p_appointment_id uuid)
@@ -252,7 +252,7 @@ BEGIN
   VALUES (p_organization_id, v_subject, 'appointment_cancelled', 'appointment', v_updated_id, '{}'::jsonb);
   RETURN true;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION medora.create_my_appointment(p_organization_id uuid, p_appointment_type text, p_starts_at timestamp with time zone, p_ends_at timestamp with time zone, p_assigned_to text DEFAULT NULL::text)
@@ -329,7 +329,7 @@ BEGIN
     v_appointment.starts_at, v_appointment.ends_at, v_appointment.status,
     v_appointment.assigned_to, v_appointment.created_by;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION medora.list_my_appointments(p_organization_id uuid, p_from timestamp with time zone, p_to timestamp with time zone)
@@ -369,7 +369,7 @@ BEGIN
       AND (v_role <> 'professional' OR coalesce(a.assigned_to, a.created_by) = v_subject)
     ORDER BY a.starts_at, a.id;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION medora.list_my_studio_professionals(p_organization_id uuid)
@@ -405,7 +405,7 @@ BEGIN
     WHEN 'professional' THEN 3 WHEN 'assistant' THEN 4 ELSE 5 END,
     COALESCE(u.email, m.user_subject);
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION medora.list_my_studios()
@@ -421,7 +421,7 @@ AS $function$
     AND m.status = 'active'
     AND medora.current_session_is_valid(o.id)
   ORDER BY o.display_name, o.id;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION medora.list_my_workpilot_studios()
@@ -435,7 +435,7 @@ AS $function$
   WHERE m.user_subject=auth.uid()::text AND m.status='active'
     AND medora.current_session_is_valid(o.id)
   ORDER BY o.display_name,o.id;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION medora.update_my_appointment(p_organization_id uuid, p_appointment_id uuid, p_appointment_type text, p_starts_at timestamp with time zone, p_ends_at timestamp with time zone, p_assigned_to text DEFAULT NULL::text)
@@ -539,7 +539,7 @@ BEGIN
     v_appointment.starts_at, v_appointment.ends_at, v_appointment.status,
     v_appointment.assigned_to, v_appointment.created_by;
 END;
-$function$
+$function$;
 
 
 CREATE OR REPLACE FUNCTION medora.has_resource_department_access(target_organization uuid, target_department uuid)
@@ -576,7 +576,7 @@ AS $function$
         )
       )
   );
-$function$
+$function$;
 
 
 REVOKE ALL ON FUNCTION medora.current_session_is_valid(uuid)
