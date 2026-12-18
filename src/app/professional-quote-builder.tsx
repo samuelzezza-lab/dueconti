@@ -82,7 +82,7 @@ export default function ProfessionalQuoteBuilder({
     setVatRate(String(initialQuote.vat_rate));
     setLines(initialQuote.lines.map(line => ({ description: line.description, quantity: line.quantity, unitPrice: line.unitPrice })));
     setNotice("Preventivo salvato caricato. Puoi modificarlo e salvare una nuova versione.");
-  }, [initialQuote?.id]);
+  }, [initialQuote]);
 
   function updateLine(index: number, patch: Partial<QuoteLine>) {
     setLines((current) => current.map((line, i) => i === index ? { ...line, ...patch } : line));
