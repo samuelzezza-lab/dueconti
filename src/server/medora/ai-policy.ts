@@ -93,5 +93,8 @@ export function isMedoraAiSectorApproved(sectorId: string, configuredSectors: st
   if (entries.length === 0 || entries.some((entry) => !/^[a-z][a-z0-9_-]{1,63}$/.test(entry))) {
     return false;
   }
+  // Duplicate entries often indicate a broken deployment configuration.
+  // Reject the whole list instead of silently normalizing it.
+  if (new Set(entries).size !== entries.length) return false;
   return new Set(entries).has(sectorId);
 }
