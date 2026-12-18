@@ -16,7 +16,7 @@ function isCanonicalIsoTimestamp(value: unknown): value is string {
   if (typeof value !== "string" ||
       !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value) ||
       !Number.isFinite(Date.parse(value))) return false;
-  const normalized = value.replace(/\.(\d{1,3})Z$/, (_, fraction: string) => \`.\${fraction}\`.padEnd(4, "0") + "Z");
+  const normalized = value.replace(/\.(\d{1,3})Z$/, (_, fraction: string) => "." + fraction.padEnd(3, "0") + "Z");
   const canonical = new Date(value).toISOString();
   return canonical === normalized || (canonical.endsWith(".000Z") && canonical.slice(0, -5) + "Z" === value);
 }
