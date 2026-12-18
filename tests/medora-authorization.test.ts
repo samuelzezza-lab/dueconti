@@ -6,6 +6,15 @@ const principal = (role: MedoraPrincipal["role"] = "professional", organizationI
   organizationId,
   role,
   membershipActive: true,
+  it("keeps owner assignment exclusive to owners across every role", () => {
+    const roles = ["owner", "admin", "professional", "assistant", "read_only"] as const;
+    for (const actor of roles) {
+      expect(canAssignMedoraRole(actor, "owner")).toBe(actor === "owner");
+    }
+    expect(canAssignMedoraRole("assistant", "professional")).toBe(false);
+    expect(canAssignMedoraRole("read_only", "admin")).toBe(false);
+  });
+
 });
 
 describe("Medora authorization", () => {
