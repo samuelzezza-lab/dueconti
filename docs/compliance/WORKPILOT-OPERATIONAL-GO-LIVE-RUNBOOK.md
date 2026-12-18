@@ -1,0 +1,81 @@
+# WorkPilot AI — runbook operativo di chiusura e attivazione
+
+Aggiornato: 18 dicembre 2026. Documento operativo interno. Non è una certificazione, un DPA, una DPIA o un'autorizzazione sanitaria.
+
+## 1. Stato verificato nel codice
+
+- Worker Cloudflare configurato nel repository: `fudget`, entrypoint OpenNext `.open-next/worker.js`, binding AI remoto in `wrangler.toml`.
+- Comando di rilascio già definito: `npm run deploy`.
+- Workflow GitHub manuale `.github/workflows/cloudflare-deploy.yml`: limitato al branch `main`, controlla i segreti richiesti, installa le dipendenze, esegue typecheck e test, pubblica il Worker e verifica HTTP e la presenza del marchio WorkPilot AI sulla homepage.
+- Il workflow non è stato ancora eseguito con credenziali reali: la presenza del file non prova un deploy.
+- I controlli CI sul commit `a8f3f93375a851937c8d55058429562d45bd9bc2` erano verdi. I commit successivi hanno introdotto il workflow e la documentazione; la CI del commit più recente va verificata separatamente.
+- I servizi scanner/OCR e voce sono container separati, non processi eseguiti dentro Cloudflare Workers.
+
+## 2. Attivazione pubblicazione Cloudflare
+
+Nel repository GitHub, configurare solo tramite la sezione Actions secrets and variables:
+
+| Tipo | Nome | Valore richiesto |
+|---|---|---|
+| Secret | `CLOUDFLARE_API_TOKEN` | Token dedicato con i soli permessi necessari al deploy Workers sul corretto account |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | ID dell'account Cloudflare proprietario del Worker |
+| Variable | `WORKPILOT_PRODUCTION_URL` | URL HTTPS definitivo della homepage WorkPilot AI |
+
+Non inserire mai questi valori nel repository o in chat. Verificare che il token non abbia permessi DNS/account non necessari. Avviare il workflow manualmente da GitHub Actions sul branch `main`. Il workflow deve terminare con successo e lo smoke test deve trovare il testo WorkPilot AI sulla homepage.
+
+Prima di eseguire il deploy, controllare nella dashboard Cloudflare che il Worker `fudget` e il dominio associato siano effettivamente quelli desiderati. Il dominio storico `prezzospesa.it` non deve essere considerato definitivo senza conferma.
+
+## 3. Servizi esterni che non sono inclusi nel Worker
+
+### Scanner antivirus e OCR
+
+Il servizio ClamAV/Tesseract/Poppler è in `infra/medora/scanner`. Richiede un host o servizio container sempre disponibile, storage temporaneo, aggiornamento firme antivirus, HTTPS privato, firewall e token dedicato. Il Worker non lo avvia. Il caricamento documenti deve restare disabilitato finché:
+- il servizio è distribuito e raggiungibile solo dal backend;
+- le firme ClamAV sono aggiornate;
+- checksum, limiti, HEIC/HEIF/AVIF, PDF e immagini sono provati;
+- gli errori e i timeout producono un rifiuto, mai un falso esito pulito;
+- retention, cancellazione e logging sono verificati.
+
+### Trascrizione vocale
+
+Il servizio Whisper è in `infra/medora/voice`. Richiede Docker/Compose su un host CPU, download iniziale del modello fissato, volume persistente del modello, token dedicato, rete privata e proxy HTTPS. Il container di inferenza non è ospitato da Cloudflare. Non attivare la funzione finché il servizio non è distribuito, protetto e collaudato con audio sintetico/non personale.
+
+### AI e traduzione
+
+Il file `.env.example` indica un possibile percorso Vertex AI UE, ma il provider non è approvato per dati sanitari reali. Prima di abilitarlo servono progetto e account del soggetto corretto, IAM, endpoint regionale effettivamente supportato dal modello, configurazione dei segreti lato server, limiti di spesa, verifica log/retention e documentazione contrattuale. Non usare un provider o modello alternativo come fallback automatico. Le funzioni che possono costituire pratica clinica o consiglio medico restano fuori dal perimetro finché non è completata la valutazione legale/regolatoria.
+
+### Database e agenda
+
+I progetti Supabase main e staging risultano documentati come distinti; occorre verificare nell'account i project ref effettivi, i secrets runtime e la corretta applicazione delle migrazioni prima di usare produzione. Google/Microsoft Calendar richiedono applicazioni OAuth registrate, redirect URI esatti, consenso e segreti server-side. Nessuna integrazione va dichiarata funzionante finché non viene completato un collegamento reale di prova con un account di test.
+
+## 4. Gate di rilascio per funzione
+
+| Funzione | Stato predefinito prudente | Evidenza prima di attivare |
+|---|---|---|
+| Homepage e navigazione | Testabile senza dati personali | Smoke test e revisione visuale su desktop/mobile |
+| Account | Test con account di prova | Registrazione, login, reset, revoca sessione, ruoli e MFA dove richiesto |
+| Documenti/OCR | Disabilitato finché scanner non disponibile | Container, antivirus, OCR, storage privato, cancellazione e test upload/download |
+| AI documentale | Disabilitata per dati sanitari reali | Provider approvato, DPA, regione, retention, supervisione umana e valutazione d'uso |
+| Traduzione sanitaria | Nessun invio di dati reali a provider non approvato | Provider/contratto approvati, qualità linguistica e controllo professionista |
+| QR paziente | Hard-disabled nel codice | Verifica indipendente destinatario, approvazione titolare, privacy review e test end-to-end |
+| Agenda | Solo account di prova | OAuth, scope minimo, revoca, sincronizzazione e gestione errori |
+| Ospedali/ASL | Non abilitato | Tutti i gate tecnici, contrattuali, ACN/procurement e accettazione dell'ente applicabili |
+
+## 5. Checklist del collaudo senza dati sanitari
+
+- [ ] Aprire homepage da desktop e telefono; controllare menu, leggibilità, scroll e collegamenti.
+- [ ] Provare ogni settore e verificare che la selezione mostri strumenti coerenti, non risposte simulate.
+- [ ] Provare input testo, selezione file e richiesta di accesso a fotocamera solo in ambiente di test.
+- [ ] Verificare che API non autenticate restituiscano rifiuti coerenti e non espongano contenuti.
+- [ ] Verificare che QR paziente resti bloccato.
+- [ ] Verificare che documenti e voce segnalino chiaramente indisponibilità quando i servizi esterni non sono configurati.
+- [ ] Verificare account di test, recupero accesso e logout.
+- [ ] Eseguire i collegamenti OAuth soltanto con account di test.
+- [ ] Verificare che nessun dato di test appaia nei log, analytics o URL.
+- [ ] Registrare commit, esito CI, esito deploy e URL effettivamente collaudato.
+
+## 6. Divieto di dichiarazioni premature
+
+Non dichiarare il prodotto "conforme GDPR", "certificato", "autorizzato ASL", "qualificato ACN", "pronto per ospedali" o "AI privata" sulla sola base del codice. Queste affermazioni richiedono evidenze esterne, contratti, configurazioni reali, verifiche indipendenti e decisioni dei soggetti competenti.
+
+Per una prima prova con una professionista usare solo account e documenti fittizi, creati appositamente per il test. Nessun referto, prescrizione o dato identificabile di paziente.
