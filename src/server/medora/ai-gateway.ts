@@ -280,7 +280,8 @@ export async function runMedoraAiTask(
     const googleProvider = config.provider === "google_vertex_eu";
     const accessToken = googleProvider ? await getGoogleAccessToken(config.googleServiceAccountJson!, fetcher) : config.apiKey;
     if (!accessToken) return { ok: false, reason: "ai_provider_error" };
-    const response = await fetcher(config.baseUrl + "/chat/completions", {
+    const requestUrl = config.baseUrl + (googleProvider ? "/chat/completions" : "/v1/chat/completions");
+    const response = await fetcher(requestUrl, {
       method: "POST",
       headers: {
         "content-type": "application/json",
