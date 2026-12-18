@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
+import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 
 export const runtime = "nodejs";
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.ok) return fail(parsed.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", parsed.tooLarge ? 413 : 400);
   const input = parsed.value;
   if (typeof input.organizationId !== "string" || typeof input.shareId !== "string" ||
-      !/^[0-9a-f-]{36}$/i.test(input.organizationId) || !/^[0-9a-f-]{36}$/i.test(input.shareId)) {
+      !isCanonicalUuid(input.organizationId) || !isCanonicalUuid(input.shareId)) {
     return fail("Condivisione non valida.", 400);
   }
 
