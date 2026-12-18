@@ -1,13 +1,13 @@
 {
-  "name": "Portale Italia",
-  "short_name": "Portale Italia",
-  "description": "Servizi gratuiti per la vita di tutti i giorni.",
+  "name": "WorkPilot AI",
+  "short_name": "WorkPilot",
+  "description": "Un unico spazio di lavoro con assistenti e strumenti AI dedicati a otto settori professionali.",
   "lang": "it-IT",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f5f8ff",
-  "theme_color": "#1457d9",
+  "background_color": "#0b1b2f",
+  "theme_color": "#14528e",
   "icons": [
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
