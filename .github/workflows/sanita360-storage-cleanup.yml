@@ -27,13 +27,26 @@ jobs:
         run: |
           node --check infra/medora/cleanup-orphaned-storage.mjs
           node --test infra/medora/cleanup-orphaned-storage.test.mjs
+      - name: Check that the private Supabase credentials are configured
+        id: credentials
+        env:
+          SUPABASE_URL: ${{ secrets.SANITA360_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SANITA360_SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [[ -z "$SUPABASE_URL" || -z "$SUPABASE_SERVICE_ROLE_KEY" ]]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Cleanup skipped: configure SANITA360_SUPABASE_URL and SANITA360_SUPABASE_SERVICE_ROLE_KEY as repository secrets."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
       - name: Inventory old unreferenced objects without deleting
+        if: ${{ steps.credentials.outputs.ready == 'true' }}
         env:
           SUPABASE_URL: ${{ secrets.SANITA360_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SANITA360_SUPABASE_SERVICE_ROLE_KEY }}
         run: node infra/medora/cleanup-orphaned-storage.mjs
       - name: Delete only after the scheduled or explicitly approved run
-        if: ${{ github.event_name == 'schedule' || inputs.apply == true }}
+        if: ${{ steps.credentials.outputs.ready == 'true' && (github.event_name == 'schedule' || inputs.apply == true) }}
         env:
           SUPABASE_URL: ${{ secrets.SANITA360_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SANITA360_SUPABASE_SERVICE_ROLE_KEY }}
