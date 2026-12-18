@@ -144,7 +144,7 @@ describe("Medora private AI gateway", () => {
   });
 
   it("rejects malformed or negative provider content-length headers", async () => {
-    for (const contentLength of ["not-a-number", "-1", "1.5", "Infinity"]) {
+    for (const contentLength of ["", "not-a-number", "-1", "1.5", "Infinity"]) {
       const fetcher = vi.fn().mockResolvedValue(new Response(
         JSON.stringify({ choices: [{ message: { content: "Risposta" } }] }),
         { status: 200, headers: { "content-type": "application/json", "content-length": contentLength } },
