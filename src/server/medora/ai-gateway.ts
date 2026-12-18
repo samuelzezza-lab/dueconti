@@ -16,6 +16,7 @@ const taskRequestSchema = z.object({
   task: z.enum([
     "voice_report_from_transcript",
     "patient_history_summary",
+    "professional_document_assistance",
     "physio_cycle_report",
     "colleague_letter_draft",
     "patient_instruction_sheet",
@@ -249,6 +250,8 @@ export function buildTaskSystemPrompt(task: MedoraAiTask, targetLanguage?: strin
   const instructions: Record<MedoraAiTask, string> = {
     voice_report_from_transcript:
       "Trasforma la trascrizione di un dettato del professionista in una bozza ordinata di relazione. Correggi solo punteggiatura e forma, mantieni i fatti e i termini originali, segnala con [DA VERIFICARE] ogni passaggio ambiguo. Non aggiungere diagnosi, esami, dati o valutazioni. Organizza in: motivo, informazioni riferite, osservazioni fornite, conclusione e campi da completare. La bozza deve essere rivista, corretta e firmata dal professionista.",
+    professional_document_assistance:
+      "Segui l'obiettivo documentale esplicitamente indicato dal professionista nel contenuto aggiuntivo: riassumere, estrarre informazioni, individuare dati mancanti o poco chiari, riordinare il testo, semplificare la forma senza cambiare il significato oppure preparare una bozza. Se l'obiettivo non è chiaro, chiedi una precisazione invece di scegliere autonomamente. Riporta soltanto informazioni presenti nel documento; separa Dati presenti, Elementi mancanti o poco chiari e Bozza/risultato richiesto. Non formulare diagnosi, interpretazioni cliniche, prognosi, terapie, dosaggi o decisioni. Non inventare destinatari, date, misure o dati. Ogni bozza richiede revisione e approvazione del professionista.",
     patient_history_summary:
       "Produci un riepilogo massimo di 10 punti per la consultazione rapida. Estrai solo informazioni esplicitamente presenti: diagnosi già riportate nei documenti, farmaci, interventi, allergie se indicate, date e cronologia. Per ogni dato cita la pagina o il riferimento SOLO se presente nel testo di input; se manca, scrivi 'pagina non indicata'. Non inferire diagnosi attuali, non dedurre terapie e segnala dati discordanti o mancanti.",
     physio_cycle_report:
