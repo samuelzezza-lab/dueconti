@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { hashQrToken } from "@/server/medora/qr-token";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 import { isPatientQrReleaseEnabled } from "@/server/medora/patient-qr-release";
+import { isSafePatientMessageObjectKey } from "@/server/medora/patient-qr-message";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -57,6 +58,9 @@ export async function GET(request: NextRequest) {
     }
 
     const record = data[0];
+    if (!isSafePatientMessageObjectKey(record.content_object_key, record.language)) {
+      return fail("Riferimento al messaggio non valido.", 503, {}, true);
+    }
     const { data: file, error: storageError } = await admin.storage
       .from("sanita360-private-documents")
       .download(record.content_object_key);
