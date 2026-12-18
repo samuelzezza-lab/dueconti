@@ -56,7 +56,18 @@ Questa è la matrice normativa pertinente ai servizi attualmente descritti, non 
 | DPIA | Matrice e supporto documentale | Non risulta una DPIA approvata dal titolare; completare screening e DPIA prima dell'uso se richiesta/indicata |
 | QR destinatario | Nessuna verifica indipendente completata | Bloccante per la consegna di contenuti sanitari via QR |
 
-## 4. Gate obbligatori prima dei dati reali
+## 4. Evidenze infrastrutturali verificate il 18 dicembre 2026
+
+- Progetto Supabase principale `eivmktaoxyynjhhwmeri`: stato `ACTIVE_HEALTHY`, regione `eu-west-1` (Irlanda), PostgreSQL 17.
+- Progetto Supabase staging `cetoufgylarhsvjbmbxb`: stato `ACTIVE_HEALTHY`, regione `eu-west-1` (Irlanda), PostgreSQL 17.
+- Nel principale il controllo Supabase segnala `pg_net` installato nello schema `public`. L'estensione risulta installata alla versione 0.20.0.
+- Il job `pg_cron` attivo osservato è `medora.cleanup_expired_ephemeral_data()`, pianificato giornalmente. Non è stato osservato un job cron che chiami `net.http_*`; questo non dimostra da solo che nessun altro processo o codice utilizzi `pg_net`.
+- Non ho spostato o disinstallato `pg_net`: prima servono verifica completa delle dipendenze, backup e piano di modifica, perché la funzione HTTP asincrona potrebbe essere utilizzata da integrazioni o processi esterni.
+- La documentazione Supabase aggiornata indica che database, Auth, Storage e backup core restano nella regione selezionata, ma account/billing, supporto globale, telemetria/log e CDN possono comportare trattamenti fuori regione. La mappa dei flussi e i trasferimenti devono quindi essere valutati nel DPA e nella DPIA.
+
+Queste verifiche descrivono lo stato dei progetti al momento del controllo, non sono audit indipendenti né attestazioni di conformità.
+
+## 5. Gate obbligatori prima dei dati reali
 
 - [ ] Identificare il soggetto giuridico che vende il servizio e completare i suoi dati reali.
 - [ ] Per ogni cliente: mappa finalità, categorie di dati, interessati, base art. 6, condizione art. 9, ruoli, autorizzati e istruzioni.
@@ -72,7 +83,7 @@ Questa è la matrice normativa pertinente ai servizi attualmente descritti, non 
 - [ ] Per PA/ASL: classificazione servizio/dati, requisiti ACN, procurement, SLA, audit, continuità, interoperabilità e approvazione dell'ente.
 - [ ] Solo dopo tutte le evidenze, approvare formalmente l'attivazione di `MEDORA_AI_PROCESSING_APPROVED=true` e mantenere il QR bloccato finché il suo gate specifico non è chiuso.
 
-## 5. Modelli di lavoro già presenti nel repository
+## 6. Modelli di lavoro già presenti nel repository
 
 - `docs/compliance/HEALTHCARE-DPIA-WORKING-DRAFT.md`: bozza DPIA sanitaria da completare e approvare dal titolare, con DPO/consulente.
 - `docs/compliance/ARTICLE-28-DPA-IMPLEMENTATION-CHECKLIST.md`: checklist dei contenuti dell'accordo art. 28 GDPR e dell'allegato sub-responsabili.
@@ -82,7 +93,7 @@ Questa è la matrice normativa pertinente ai servizi attualmente descritti, non 
 
 Questi sono modelli incompleti: non sono moduli già firmati, non certificano la conformità e non sostituiscono le valutazioni specifiche del cliente.
 
-## 6. Documenti che vanno preparati e firmati
+## 7. Documenti che vanno preparati e firmati
 
 - Registro dei trattamenti del fornitore e modello di registro per il cliente.
 - DPA art. 28 con istruzioni e allegato tecnico.
@@ -98,7 +109,7 @@ Questi sono modelli incompleti: non sono moduli già firmati, non certificano la
 
 I documenti definitivi non possono essere completati con dati fittizi: ragione sociale, sede, P.IVA, contatti privacy/DPO, sub-responsabili contrattuali, retention approvata e ruoli devono essere confermati dai soggetti reali e rivisti da un legale.
 
-## 7. Fonti ufficiali consultate
+## 8. Fonti ufficiali consultate
 
 - GDPR: https://eur-lex.europa.eu/eli/reg/2016/679/oj/?locale=it
 - Codice Privacy: https://www.normattiva.it/
