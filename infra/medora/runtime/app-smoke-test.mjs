@@ -60,7 +60,7 @@ async function checkJson(path, expectedStatus, validate, requestOptions = {}) {
 try {
   await waitForServer();
 
-  const homeHtml = await checkPage("/", "WORKPILOT AI");
+  const homeHtml = await checkPage("/", "WorkPilot AI");
   const ogImage = homeHtml.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/i);
   assert(ogImage && ogImage[1].startsWith("https://"), "Homepage Open Graph image must use an absolute HTTPS URL");
   process.stdout.write("PASS homepage Open Graph image uses HTTPS\n");
