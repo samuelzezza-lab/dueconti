@@ -129,3 +129,8 @@ Verifica eseguita su entrambi: tabella presente, RLS e FORCE RLS attivi, privile
 ### Migrazione 0049 — storico revisioni preventivi
 
 La migrazione `0049_professional_quote_versions.sql` è applicata su principale (versione `20261218133216`) e staging (versione `20261218133218`). Il trigger database registra uno snapshot numerato ad ogni inserimento o modifica di un preventivo. La tabella versioni ha RLS e FORCE RLS attivi, CRUD per service_role, SELECT per medora_app tramite policy tenant e nessun SELECT per anon/authenticated. Entrambi gli archivi quote e versioni sono vuoti al momento della verifica.
+
+
+### Migrazione 0050 — privilegio trigger versioni
+
+La migrazione `0050_professional_quote_version_trigger_grant.sql` concede EXECUTE sulla funzione di trigger esclusivamente a `service_role`, mantenendo revocato il privilegio ai ruoli `PUBLIC`, `anon` e `authenticated`. Applicata a principale e staging il 18 dicembre 2026.
