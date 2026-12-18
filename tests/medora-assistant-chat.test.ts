@@ -34,4 +34,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("indicazioni già approvate dal professionista");
   });
 
+  it("limits agenda help to administrative appointment messages", () => {
+    expect(prompt).toContain("messaggi amministrativi su appuntamenti");
+  });
+
 });
