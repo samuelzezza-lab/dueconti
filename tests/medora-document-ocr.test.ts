@@ -100,4 +100,12 @@ describe("Sanità360 private OCR gateway", () => {
       .resolves.toEqual({ ok: false, reason: "invalid_response" });
   });
 
+  it("rejects an OCR response stream that fails while being read", async () => {
+    const fetcher = vi.fn<typeof fetch>(async () => new Response(new ReadableStream<Uint8Array>({
+      start(controller) { controller.error(new Error("OCR stream interrupted")); },
+    }), { status: 200 }));
+    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, fetcher))
+      .resolves.toEqual({ ok: false, reason: "invalid_response" });
+  });
+
 });
