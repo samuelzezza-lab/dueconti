@@ -115,7 +115,9 @@ function getMedoraAiConfig(env: MedoraAiEnvironment): MedoraAiConfig | null {
     .map((host) => host.trim().toLowerCase())
     .filter(Boolean);
 
-  if (!rawUrl || !model || !apiKey || allowedHosts.length === 0) return null;
+  if (!rawUrl || !model || model.length > 128 ||
+      !apiKey || !apiKey.trim() || apiKey.length > 4_096 ||
+      allowedHosts.length === 0 || allowedHosts.some((host) => host.length > 255)) return null;
 
   let url: URL;
   try {
