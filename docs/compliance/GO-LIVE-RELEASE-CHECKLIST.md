@@ -1,6 +1,6 @@
 # Sanità360 — checklist go-live e stato verificabile
 
-Aggiornato: 17 dicembre 2026.
+Aggiornato: 19 dicembre 2026.
 Stato: **NON AUTORIZZATO PER DATI SANITARI REALI**. Questo registro separa codice presente, prove automatiche e attivazioni/approvazioni esterne. Un elemento è chiuso soltanto con evidenza riproducibile sullo stesso ambiente e commit.
 
 ## Evidenze tecniche verificate
@@ -15,6 +15,16 @@ Stato: **NON AUTORIZZATO PER DATI SANITARI REALI**. Questo registro separa codic
 - Il codice per Agenda interna, OAuth Google/Outlook, documenti, OCR, QR, checklist pratiche e gestione inviti collaboratori è presente nel repository. La presenza del codice non equivale a servizio live.
 - CodeQL verde non equivale a penetration test o certificazione.
 - Non è stata acquisita evidenza verificabile del deploy Cloudflare sullo SHA corrente, dello smoke test autenticato o della prima esecuzione del monitoraggio fonti.
+
+
+
+## Snapshot aggiornato — 19 dicembre 2026
+
+- Sul commit verificato `32eb1945304d0c9f01f342c1c9a57b9ceed588b4`: Sanità360 CI **SUCCESS**, PostgreSQL Migration Tests **SUCCESS**, CodeQL **SUCCESS**. L'artefatto Vitest riporta **700/700 test superati e 208/208 suite**, senza test falliti o pending. La CI include typecheck, build Next.js, build OpenNext/Cloudflare, smoke test applicazione/API, build container ClamAV e voice.
+- Il commit successivo `c22c95c89d6755580291939aff798782d10132d3` aggiorna questa documentazione e ha avviato nuovi run CI/PostgreSQL/CodeQL: i relativi esiti devono essere verificati separatamente e non ereditano automaticamente quelli di `32eb1945`.
+- Il workflow GitHub `Sanità360 Cloudflare Deploy` **esiste ed è attivo**. Il run `50413489610` sul commit `c22c95c8` è terminato **failure prima dell'installazione e del deploy**, perché manca il secret `CLOUDFLARE_API_TOKEN`. Il log mostra anche vuoti `CLOUDFLARE_ACCOUNT_ID` e `SANITA360_PRODUCTION_URL`.
+- Azione necessaria: configurare in GitHub Actions i secret `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`, e la variable `SANITA360_PRODUCTION_URL` con URL HTTPS effettivo. Non inserire valori segreti nel repository o in chat. Dopo la configurazione, rilanciare il workflow e verificare deploy e smoke test HTTPS sullo stesso SHA.
+- Fino al completamento del deploy non esiste evidenza che il Worker sia stato aggiornato al commit corrente o che il dominio risponda alla nuova versione.
 
 ## Le 12 aree di lancio
 
@@ -31,13 +41,13 @@ Stato: **NON AUTORIZZATO PER DATI SANITARI REALI**. Questo registro separa codic
 | 9 | Privacy, sicurezza e continuità | PARZIALE — isolamento tenant/RLS, policy deny-all sulle tabelle calendar/inviti service-only, Storage privato, audit, revoca sessioni; cron giornaliero 03:30 UTC per soli QR/OAuth effimeri attivo su primary e staging; runbook backup/restore, script export DB+Storage cifrato con age e script restore con checksum/controllo progetto sorgente-target presenti; CI verifica preflight backup, checksum e permessi 0600, conferma restore legata al project ref, guardia database vuoto (incl. Auth), bucket Storage vuoti e corrispondenti al manifest, rifiuto link e limite archivio; backup e restore reali non eseguiti; cancellazione documento con revoca QR, rimozione Storage e finalizzazione metadata+audit atomica (0037); creazione inviti e audit atomici (0038) | Definire retention legittima per documenti e log con titolare/DPO; automatizzare cancellazione Storage solo dopo approvazione; eseguire backup e restore end-to-end; procedura incidenti, test indipendente e monitoraggio live. |
 | 10 | Documentazione commerciale e supporto | PARZIALE — manuale onboarding, supporto/SLA, condizioni di servizio e informativa account creati come bozze; DPA e DPIA template già presenti | Completare ragione sociale e contatti reali, canale supporto presidiato, prezzi/piani, SLA misurati, elenco fornitori approvati e allegati contrattuali; revisione legale/privacy prima della pubblicazione o firma. |
 | 11 | Valutazioni normative e percorso ASL | BLOCCATA per ASL/ospedali | Intended purpose, valutazione MDR/AI Act/EHDS/NIS2 quando applicabili, revisione legale/regolatoria, requisiti PA/ACN e procurement per il servizio concreto. Non dichiarare certificazioni o approvazioni non ottenute. |
-| 12 | Pubblicazione e lancio | PARZIALE — CI completa verde sul commit `3cb1ef9cf4c86a072daa8e0d765cabb22a665b4c` (typecheck, test, build Next/OpenNext, scanner, voce e controlli backup/restore); nel repository non esiste un workflow GitHub di deploy Cloudflare | Verificare/attivare la pipeline Cloudflare Workers Builds o una pipeline autenticata Wrangler; deploy sullo stesso SHA, dominio/DNS definitivo, smoke test anonimo e autenticato, monitoraggio errori e rollback. |
+| 12 | Pubblicazione e lancio | PARZIALE — CI completa verde sul commit `3cb1ef9cf4c86a072daa8e0d765cabb22a665b4c` (typecheck, test, build Next/OpenNext, scanner, voce e controlli backup/restore); il workflow GitHub di deploy esiste ma il run 50413489610 è fallito prima del deploy per credenziali/variabile mancanti | Configurare CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID e SANITA360_PRODUCTION_URL in GitHub Actions; rilanciare la pipeline esistente; verificare deploy sullo stesso SHA, dominio/DNS definitivo, smoke test anonimo e autenticato, monitoraggio errori e rollback. |
 
 ## Dipendenze esterne non sostituibili dal solo codice
 
 1. Il runtime AI privato e il servizio ClamAV/OCR richiedono un host/container sempre disponibile, rete privata, TLS, credenziali server-side e gestione operativa. Non sono servizi ospitati automaticamente da Cloudflare Workers.
 2. Google/Outlook richiedono registrazione OAuth, redirect HTTPS, consenso degli utenti e segreti conservati lato server.
-3. Il deploy Cloudflare richiede che la pipeline collegata all'account pubblichi il commit corrente. La documentazione indica Cloudflare Workers Builds come pipeline di produzione; il repository non contiene un workflow GitHub di deploy autonomo.
+3. Il deploy Cloudflare usa il workflow GitHub esistente. Il workflow rifiuta intenzionalmente di procedere se mancano CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID o SANITA360_PRODUCTION_URL; configurare tali valori direttamente nelle impostazioni GitHub Actions.
 4. Le approvazioni privacy, contrattuali, regolatorie e del titolare non possono essere generate o auto-approvate dal codice.
 5. Non inviare chiavi, token o password in chat o nel repository. Configurarli direttamente nei pannelli dei rispettivi fornitori.
 
