@@ -8,7 +8,7 @@ Aggiornato il 18 dicembre 2026. Questo registro separa il codice presente, le pr
 |---|---|---|---|
 | 1 | Ambienti separati | Progetti Supabase main/staging già distinti; requisiti di separazione runtime, secrets, storage, backup, AI e deploy documentati | PARZIALE — inventario e verifica account/deploy mancanti |
 | 2 | Ospedali, reparti, operatori e permessi | Matrice permessi enterprise; resolver fail-closed; API autenticata per creazione reparti e assegnazione/revoca collaboratori; migrazioni SQL con unità organizzative, RPC server-only, audit e policy RLS restrittive | PARZIALE — API di gestione reparti presente; le route operative che leggono/scrivono documenti, QR, agenda, AI, export e storage non sono ancora tutte vincolate al reparto; modalità department resta disabilitata |
-| 3 | Accesso aziendale | Specifica SSO, MFA, provisioning/deprovisioning, mapping identità e collaudo | NON CONFIGURATO — servono IdP, metadata e collaborazione dell'ente |
+| 3 | Accesso aziendale | Specifica SSO, MFA, provisioning/deprovisioning, mapping identità e collaudo | PARZIALE — pulsante SSO e avvio Supabase `signInWithSSO` predisposti; servono configurazione IdP/metadata, flag build, MFA e collaborazione dell'ente |
 | 4 | Audit delle operazioni | Audit append-only; trigger per creazione/modifica reparti e assegnazione/revoca membership; RPC server-only; API di lettura audit riservata a owner/admin con metadata allowlist | PARZIALE — occorre integrare gli eventi di tutte le route e testare export/SIEM |
 | 5 | Test automatici | Test unitari permessi e department resolver; test PostgreSQL per isolamento tra reparti aggiunto alla pipeline SQL | IN ATTESA CI — nessun esito verde verificato |
 | 6 | Evidenze per valutazioni istituzionali | Roadmap autorizzazioni, data governance, SSO, separazione ambienti e runbook di test | PARZIALE — evidenze provider, audit indipendente, contratti e valutazioni ufficiali mancanti |
@@ -29,6 +29,7 @@ Aggiornato il 18 dicembre 2026. Questo registro separa il codice presente, le pr
 - `.github/workflows/medora-sql-validation.yml`: esecuzione del nuovo test nella pipeline.
 - `infra/medora/enterprise/ENVIRONMENT-ISOLATION.md`: regole ambienti e deploy.
 - `infra/medora/enterprise/IDENTITY-AND-SSO-READINESS.md`: architettura e prove SSO/MFA.
+- `src/app/medora-account.tsx`: punto di accesso SSO aziendale, mostrato soltanto quando `NEXT_PUBLIC_MEDORA_ENTERPRISE_SSO_ENABLED=true`; nessuna configurazione IdP è stata inventata.
 - `docs/compliance/WORKPILOT-HOSPITAL-ASL-AUTHORIZATION-ROADMAP.md`: gate per PA, ospedali e ASL.
 - `docs/compliance/WORKPILOT-DATA-GOVERNANCE-MULTISECTOR.md`: regole trasversali sui dati.
 
