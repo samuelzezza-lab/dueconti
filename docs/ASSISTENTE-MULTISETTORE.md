@@ -69,3 +69,6 @@ I preventivi restano bozze commerciali: non emettono fatture, non validano aliqu
 
 
 La migrazione `0049_professional_quote_versions.sql` aggiunge uno storico immutabile delle revisioni: ogni creazione o modifica di un preventivo genera automaticamente uno snapshot numerato lato database. L'archivio mostra le versioni e permette di riaprirne una nel generatore; salvandola si crea una nuova revisione, senza sovrascrivere quelle precedenti. Lo storico è tenant-scoped, leggibile tramite endpoint autenticato e non direttamente dai ruoli anon/authenticated. Le revisioni vengono eliminate solo insieme al preventivo padre.
+
+
+La migrazione `0050_professional_quote_version_trigger_grant.sql` abilita esplicitamente l'esecuzione del trigger al solo ruolo server `service_role`; i ruoli pubblici e gli utenti autenticati non possono invocare direttamente la funzione.
