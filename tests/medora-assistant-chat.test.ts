@@ -38,4 +38,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("messaggi amministrativi su appuntamenti");
   });
 
+  it("does not include clinical details in agenda messages", () => {
+    expect(prompt).toContain("senza dettagli clinici");
+  });
+
 });
