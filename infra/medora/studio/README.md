@@ -148,3 +148,12 @@ Verifiche su entrambi i database: RLS e FORCE RLS attivi sulla tabella eventi, C
 ### Migrazione 0053 — ritorno al contesto OAuth
 
 La migrazione `0053_calendar_oauth_return_context.sql` è stata applicata il 18 dicembre 2026 a principale (versione `20261218134232`) e staging (versione `20261218134234`). La colonna `return_to_crm` distingue un collegamento avviato dal CRM multi-settore dal collegamento avviato dall'agenda sanitaria, mantenendo separato il ritorno alle rispettive schermate.
+
+
+### Migrazione 0055 — misurazione consumi AI
+
+La migrazione `0055_sanita360_ai_usage_metering.sql` è stata applicata a database principale e staging il 18 dicembre 2026. Crea un registro riservato ai servizi server: per ogni elaborazione riuscita conserva studio, operatore, attività, modello e token di input/output. Non salva prompt, testo dei documenti o risposte AI. RLS è attiva e forzata; anon, authenticated e medora_app non hanno accesso; service_role può inserire e leggere i dati.
+
+Il gateway ora richiede il conteggio token restituito dal provider. Per Mistral EU registra una stima del costo in micro-dollari basata sulla tariffa versionata `mistral-small-2603-eu-2026-12`; per altri provider registra i token ma lascia il costo non valorizzato finché non viene definita la tariffa esatta. Se il conteggio non è presente o non può essere registrato, il risultato non viene consegnato. La stima non è una fattura e non include cambio, OCR, hosting o altri costi.
+
+Verifica transazionale eseguita su entrambi gli ambienti: inserimento con service_role, lettura di controllo, RLS/FORCE RLS e assenza di accesso per anon, authenticated e medora_app. I dati di test sono stati annullati con ROLLBACK; nessun dato dimostrativo è rimasto nel database.
