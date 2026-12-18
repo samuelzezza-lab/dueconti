@@ -24,26 +24,26 @@ function fail(message: string, status: number) {
 async function authorizeTeamManager(request: NextRequest, organizationId: string) {
   const header = request.headers.get("authorization") ?? "";
   const token = header.startsWith("Bearer ") ? header.slice(7).trim() : "";
-  if (!token || token.length > 8_192) return { response: fail("Accesso richiesto.", 401) } as const;
+  if (!token || token.length > 8_192) return fail("Accesso richiesto.", 401);
 
   const url = process.env.MEDORA_SUPABASE_URL;
   const anonKey = process.env.MEDORA_SUPABASE_ANON_KEY;
   const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !anonKey || !serviceKey) return { response: fail("Gestione collaboratori non configurata.", 503) } as const;
+  if (!url || !anonKey || !serviceKey) return fail("Gestione collaboratori non configurata.", 503);
 
   const userClient = createClient(url, anonKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data: userData, error: userError } = await userClient.auth.getUser(token);
   if (userError || !userData.user || !userData.user.email_confirmed_at) {
-    return { response: fail("Accedi con un account email verificato.", 401) } as const;
+    return fail("Accedi con un account email verificato.", 401);
   }
   const admin = createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
     db: { schema: "medora" },
   });
-  if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return { response: fail("Sessione revocata o non più attiva.", 401) } as const;
+  if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return fail("Sessione revocata o non più attiva.", 401);
   const { data: memberships, error: membershipError } = await admin.from("memberships")
     .select("organization_id,user_subject,role,status").eq("user_subject", userData.user.id);
-  if (membershipError || !memberships) return { response: fail("Impossibile verificare i permessi dello studio.", 503) } as const;
+  if (membershipError || !memberships) return fail("Impossibile verificare i permessi dello studio.", 503);
   const records: MembershipRecord[] = memberships.map((item) => ({
     organizationId: item.organization_id,
     role: item.role,
@@ -53,10 +53,10 @@ async function authorizeTeamManager(request: NextRequest, organizationId: string
     { subject: userData.user.id }, organizationId, "team:manage",
     { listForSubject: async () => records },
   );
-  if (!context.ok) return { response: fail("Non hai i permessi per gestire gli inviti di questo studio.", 403) } as const;
-    if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
+  if (!context.ok) return fail("Non hai i permessi per gestire gli inviti di questo studio.", 403);
+  if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
   const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, context.principal.organizationId, null, userData.user.id);
-  if (!departmentAccess.allowed) return { response: fail("La gestione degli inviti è un’operazione dell’intera organizzazione: serve un amministratore.", 403) } as const;
+  if (!departmentAccess.allowed) return fail("La gestione degli inviti è un’operazione dell’intera organizzazione: serve un amministratore.", 403);
   return { admin, subject: userData.user.id, role: context.principal.role } as const;
 }
 
@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
       return fail("Seleziona uno studio valido.", 400);
     }
     const context = await authorizeTeamManager(request, organizationId);
-    if (!("admin" in context)) return context.response;
+    if (context instanceof NextResponse) return context;
     const { data, error } = await context.admin.from("team_invitations")
       .select("id,email,role,created_at,expires_at,accepted_at,revoked_at")
       .eq("organization_id", organizationId)
@@ -160,7 +160,7 @@ export async function POST(request: NextRequest) {
       { listForSubject: async () => records },
     );
     if (!context.ok) return fail("Non hai i permessi per invitare collaboratori in questo studio.", 403);
-    if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return  { response: fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403) } as const;
+    if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
     const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, context.principal.organizationId, null, userData.user.id);
     if (!departmentAccess.allowed) return fail("La gestione degli inviti è un’operazione dell’intera organizzazione: serve un amministratore.", 403);
     if (role === "admin" && context.principal.role !== "owner") {
