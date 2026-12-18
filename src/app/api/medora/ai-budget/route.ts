@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
+import { requireMedoraMfaForOrganization } from "@/server/medora/mfa-assurance";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { decideMedoraAiTask } from "@/server/medora/ai-policy";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
@@ -69,6 +70,7 @@ export async function GET(request: NextRequest) {
       { listForSubject: async () => membershipRecords },
     );
     if (!context.ok) return jsonError("Non hai i permessi per questo studio.", 403);
+    if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
     if (context.principal.role !== "owner" && context.principal.role !== "admin") {
       return jsonError("Solo il titolare o un amministratore può consultare il budget AI.", 403);
     }
