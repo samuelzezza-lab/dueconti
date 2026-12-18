@@ -19,32 +19,41 @@ INSERT INTO medora.documents(
   'application/pdf', 100, repeat('a', 64), 'clean'
 );
 
-INSERT INTO medora.patient_message_versions(
-  id, organization_id, document_id, language, content_object_key,
-  content_sha256, approved_by, approved_at, version_number
-) VALUES (
-  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d3',
+SELECT * FROM medora.create_patient_message_version(
   'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
   'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2',
   'it',
-  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1/d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2/patient/it-v1.txt',
-  repeat('b', 64), 'owner-retention', now(), 1
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1/d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2/patient-messages/it/retention-test.txt',
+  repeat('b', 64),
+  'owner-retention'
 );
 
+WITH approved_version AS (
+  SELECT id FROM medora.patient_message_versions
+  WHERE organization_id = 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1'
+    AND document_id = 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2'
+    AND language = 'it'
+    AND version_number = 1
+)
 INSERT INTO medora.qr_shares(
   id, organization_id, document_id, patient_message_version_id, created_by,
   token_sha256, expires_at, max_views, view_count
-) VALUES
-  ('d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d4',
-   'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
-   'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2',
-   'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d3',
-   'owner-retention', repeat('c', 64), now() + interval '10 minutes', 1, 0),
-  ('d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d5',
-   'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
-   'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2',
-   'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d3',
-   'owner-retention', repeat('d', 64), now() + interval '10 minutes', 1, 0);
+)
+SELECT
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d4',
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2',
+  approved_version.id,
+  'owner-retention', repeat('c', 64), now() + interval '10 minutes', 1, 0
+FROM approved_version
+UNION ALL
+SELECT
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d5',
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2',
+  approved_version.id,
+  'owner-retention', repeat('d', 64), now() + interval '10 minutes', 1, 0
+FROM approved_version;
 
 UPDATE medora.qr_shares
 SET expires_at = now() - interval '31 days'
