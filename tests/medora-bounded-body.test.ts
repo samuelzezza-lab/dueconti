@@ -44,6 +44,19 @@ describe("Sanità360 bounded binary request bodies", () => {
     await expect(readBoundedBody(request, 10)).resolves.toEqual({ ok: false, reason: "unreadable" });
   });
 
+  it("rejects a stream whose later chunk crosses the byte ceiling", async () => {
+    let cancelled = false;
+    const request = requestWithStream(new ReadableStream<Uint8Array>({
+      pull(controller) {
+        controller.enqueue(new Uint8Array([1, 2, 3]));
+        controller.enqueue(new Uint8Array([4, 5]));
+      },
+      cancel() { cancelled = true; },
+    }));
+    await expect(readBoundedBody(request, 4)).resolves.toEqual({ ok: false, reason: "too_large" });
+    expect(cancelled).toBe(true);
+  });
+
   it("rejects missing streams and invalid limits", async () => {
     const missing = new Request("https://example.test/upload", { method: "POST" });
     const body = new Request("https://example.test/upload", { method: "POST", body: "x" });
