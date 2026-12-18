@@ -317,6 +317,15 @@ export async function runMedoraAiTask(
   const config = getMedoraAiConfig(env);
   if (!config) return { ok: false, reason: "ai_not_configured" };
 
+  // Mistral-specific safeguards are independent: training opt-out does not imply ZDR.
+  // Both flags must be explicitly confirmed in the runtime after account-level verification.
+  if (config.provider === "mistral_eu" && (
+    env.MEDORA_MISTRAL_TRAINING_OPTOUT_CONFIRMED !== "true" ||
+    env.MEDORA_MISTRAL_ZDR_CONFIRMED !== "true"
+  )) {
+    return { ok: false, reason: "processing_not_approved" };
+  }
+
   try {
     const googleProvider = config.provider === "google_vertex_eu";
     const accessToken = googleProvider ? await getGoogleAccessToken(config.googleServiceAccountJson!, fetcher) : config.apiKey;
