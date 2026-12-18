@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     name: Verify and deploy Worker fudget
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -65,4 +66,5 @@ jobs:
             exit 1
           fi
           test -s "$body" || { echo "::error::Production URL returned an empty response"; exit 1; }
-          echo "Production smoke test passed with HTTP $status."
+          grep -qi 'WORKPILOT AI' "$body" || { echo "::error::Production URL does not serve the expected WorkPilot AI homepage"; exit 1; }
+          echo "Production homepage smoke test passed with HTTP $status."
