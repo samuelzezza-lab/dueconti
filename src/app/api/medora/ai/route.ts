@@ -85,6 +85,11 @@ export async function POST(request: NextRequest) {
     );
     if (!context.ok) return jsonError("Non hai i permessi per questo studio.", 403);
 
+    // Enforce the legal release gate before rate limits, reservations or provider work.
+    if (process.env.MEDORA_AI_PROCESSING_APPROVED !== "true") {
+      return jsonError("Elaborazione AI sospesa in attesa dell’approvazione privacy e contrattuale.", 503);
+    }
+
     const aiRateLimit = await consumeMedoraRateLimit(
       admin, serviceKey, "professional_ai_task",
       (input.task === "assistant_chat" || input.task === "professional_assistant_chat") ? userData.user.id + ":chat" : userData.user.id,
