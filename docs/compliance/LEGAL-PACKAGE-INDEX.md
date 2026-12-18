@@ -94,3 +94,10 @@ Il registro delle fonti è il riferimento di controllo per le sintesi normative 
 
 
 - `EXTERNAL-COUNSEL-REVIEW-BRIEF.md`: incarico strutturato da sottoporre ad avvocato privacy/sanità/tecnologia, consulente MDR/AI Act, commercialista e notaio, con risultati attesi e criteri di accettazione.
+
+
+## Audit fornitori — 18 dicembre 2026
+
+È stato aggiunto `VENDOR-EVIDENCE-AUDIT-2026-12-18.md`, con confronto delle evidenze pubbliche Mistral, Supabase e Cloudflare, controlli effettivamente eseguiti sugli account Supabase e configurazione del Worker letta dal repository. Il registro chiarisce anche che il controllo dashboard Cloudflare non è stato completato e che le impostazioni Mistral training opt-out/ZDR non sono state verificate nel tenant.
+
+**Esito:** NO-GO per dati sanitari reali. I gate AI restano chiusi. Non sono state modificate impostazioni del provider né l'interfaccia.
