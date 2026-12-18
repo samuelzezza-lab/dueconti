@@ -15,7 +15,7 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("cosa mangio oggi?");
   });
   it("limits the assistant to the selected workspace", () => {
-    expect(prompt).toContain("lavora SOLO in quattro modalità");
+    expect(prompt).toContain("lavori SOLO in quattro modalità");
   });
 
   it("requires a mode declaration at the start", () => {
