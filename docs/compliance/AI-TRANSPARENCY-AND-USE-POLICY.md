@@ -95,3 +95,8 @@ Il responsabile prodotto/regolatorio deve aggiornare il fascicolo:
 - dopo incidente, reclamo o errore clinicamente rilevante.
 
 **Stato attuale:** nessuna funzione AI sanitaria è autorizzata a trattare dati reali; il gate runtime resta chiuso.
+
+
+## 10. Registro fonti normative aggiornato
+
+Il calendario AI Act e le fonti MDR sono verificati nel documento `LEGAL-SOURCE-VERIFICATION-REGISTER.md`. Prima di ogni rilascio, aggiornare questa policy in base al testo consolidato vigente e alla classificazione documentata del singolo modulo. La formazione AI literacy deve essere realmente erogata e registrata: la policy da sola non prova l'adempimento.
