@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 
 type Contact = { id: string; display_name: string; company: string | null; email: string | null; phone: string | null };
-type Job = { id: string; contact_id: string | null; title: string; description: string | null; status: "planned" | "in_progress" | "waiting" | "completed" | "cancelled"; due_on: string | null; amount: number | null; currency: string };
+type Job = { id: string; contact_id: string | null; title: string; description: string | null; status: "planned" | "in_progress" | "waiting" | "completed" | "cancelled"; due_on: string | null; scheduled_starts_at: string | null; scheduled_ends_at: string | null; amount: number | null; currency: string };
+type CalendarConnection = { id: string; provider: "google" | "microsoft"; professional_subject: string; external_account_label: string | null; status: string; last_synced_at: string | null; created_at: string };
+type BusySlot = { id: string; professional_subject: string; starts_at: string; ends_at: string };
 type QuoteSnapshot = { id: string; contact_id: string | null; sector: string; title: string; lines: Array<{ description: string; quantity: number; unitPrice: number; total: number }>; vat_rate: number; subtotal: number; vat: number; total: number; currency: string; status: "draft" | "sent" | "accepted" | "rejected" };
 type Quote = QuoteSnapshot & { versions: Array<{ version_number: number; snapshot: QuoteSnapshot; created_at: string }> };
 const quoteStatusLabels: Record<Quote["status"], string> = { draft: "Bozza", sent: "Inviato", accepted: "Accettato", rejected: "Rifiutato" };
@@ -17,13 +19,16 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
   const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [calendarConnections, setCalendarConnections] = useState<CalendarConnection[]>([]);
+  const [busySlots, setBusySlots] = useState<BusySlot[]>([]);
+  const [calendarBusy, setCalendarBusy] = useState(false);
   const [tab, setTab] = useState<"jobs" | "contacts" | "agenda" | "quotes">("jobs");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [contactForm, setContactForm] = useState({ displayName: "", company: "", email: "", phone: "" });
-  const [jobForm, setJobForm] = useState({ title: "", description: "", contactId: "", dueOn: "", amount: "" });
+  const [jobForm, setJobForm] = useState({ title: "", description: "", contactId: "", dueOn: "", scheduledStart: "", scheduledEnd: "", connectionId: "", amount: "" });
 
   const endpoint = "/api/medora/professional-crm";
   const requestHeaders = { authorization: "Bearer " + token, "content-type": "application/json" };
@@ -44,6 +49,11 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
       const quoteResult = await quoteResponse.json().catch(() => null);
       if (!quoteResponse.ok) throw new Error(quoteResult?.error ?? "Archivio preventivi non disponibile.");
       setQuotes(quoteResult.quotes ?? []);
+      const calendarResponse = await fetch("/api/medora/calendar/connections?organizationId=" + encodeURIComponent(organizationId), { headers: { authorization: "Bearer " + token }, cache: "no-store" });
+      const calendarResult = await calendarResponse.json().catch(() => null);
+      if (!calendarResponse.ok) throw new Error(calendarResult?.error ?? "Calendari esterni non disponibili.");
+      setCalendarConnections(calendarResult.connections ?? []);
+      setBusySlots(calendarResult.busySlots ?? []);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Impossibile caricare il gestionale.");
     } finally { setLoading(false); }
