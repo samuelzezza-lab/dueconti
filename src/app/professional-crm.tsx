@@ -235,7 +235,7 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
           <div className="work-crm-list">
             <h3>Storico lavori</h3>
             {jobs.length === 0 ? <p className="work-crm-empty">Ancora nessun lavoro registrato. Aggiungi il primo qui sopra.</p> : jobs.map(job => <article className="work-crm-item" key={job.id}>
-              <div className="work-crm-item-top"><div><b>{job.title}</b><small>{contactName(job.contact_id)}{job.due_on ? " · Scadenza " + new Date(job.due_on + "T12:00:00").toLocaleDateString("it-IT") : ""}</small></div><button type="button" className="work-crm-delete" onClick={() => void remove("job", job.id)}>Elimina</button></div>
+              <div className="work-crm-item-top"><div><b>{job.title}</b><small>{contactName(job.contact_id)}{job.due_on ? " · Scadenza " + new Date(job.due_on + "T12:00:00").toLocaleDateString("it-IT") : ""}{job.scheduled_starts_at ? " · Appuntamento " + new Date(job.scheduled_starts_at).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" }) : ""}</small></div><button type="button" className="work-crm-delete" onClick={() => void remove("job", job.id)}>Elimina</button></div>
               {job.description && <p>{job.description}</p>}
               <div className="work-crm-item-bottom"><select aria-label={"Stato di " + job.title} value={job.status} onChange={e => void updateStatus(job, e.target.value as Job["status"])}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>{job.amount !== null && <b>{Number(job.amount).toLocaleString("it-IT", { style: "currency", currency: job.currency })}</b>}</div>
             </article>)}
@@ -266,6 +266,19 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
             <p className="work-crm-agenda-note">Lo stato è gestito manualmente: il gestionale non invia preventivi al cliente.</p>
           </div>
         </> : <>
+          <div className="work-crm-calendar-connect">
+            <div className="work-crm-list-heading"><h3>Calendari esterni</h3><span>Google e Outlook</span></div>
+            <div className="work-crm-calendar-buttons">
+              <button type="button" disabled={calendarBusy} onClick={() => void connectCalendar("google")}>＋ Collega Google Calendar</button>
+              <button type="button" disabled={calendarBusy} onClick={() => void connectCalendar("microsoft")}>＋ Collega Outlook</button>
+            </div>
+            {calendarConnections.length === 0 ? <p className="work-crm-empty">Nessun calendario collegato. Collega il tuo account per creare eventi e controllare le disponibilità.</p> : calendarConnections.map(connection => <div className="work-crm-calendar-item" key={connection.id}>
+              <div><b>{connection.provider === "google" ? "Google Calendar" : "Microsoft Outlook"}</b><small>{connection.external_account_label ?? "Account collegato"} · {connection.status === "connected" ? "Collegato" : "Richiede nuovo accesso"}{connection.last_synced_at ? " · Ultima sincronizzazione " + new Date(connection.last_synced_at).toLocaleString("it-IT") : ""}</small></div>
+              <div><button type="button" disabled={calendarBusy || connection.status !== "connected"} onClick={() => void syncCalendar(connection)}>Aggiorna disponibilità</button><button type="button" className="work-crm-delete" disabled={calendarBusy} onClick={() => void disconnectCalendar(connection)}>Scollega</button></div>
+            </div>)}
+            <p className="work-crm-agenda-note">Gli appuntamenti creati con un calendario selezionato vengono aggiunti anche all'account esterno. Le disponibilità importate coprono i prossimi 60 giorni.</p>
+            {busySlots.length > 0 && <p className="work-crm-calendar-busy">{busySlots.length} fasce occupate importate nei prossimi 60 giorni.</p>}
+          </div>
           <div className="work-crm-agenda-summary">
             <div><b>{overdueJobs.length}</b><span>Da recuperare</span></div>
             <div><b>{dueTodayJobs.length}</b><span>Da fare oggi</span></div>
