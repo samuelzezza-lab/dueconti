@@ -63,6 +63,7 @@ async function listFolder({ origin, serviceKey, fetcher, bucket, prefix = "" }) 
         throw new Error("Unsafe Storage listing entry");
       }
       const key = prefix ? prefix + "/" + entry.name : entry.name;
+      if (!safeKey(key)) throw new Error("Unsafe Storage object key; cleanup aborted");
       if (entry.id === null && !entry.metadata) {
         found.push(...await listFolder({ origin, serviceKey, fetcher, bucket, prefix: key }));
       } else {
@@ -119,10 +120,8 @@ export async function runOrphanCleanup({
       scanned += 1;
       if (scanned > 100_000) throw new Error("Storage inventory exceeded safety limit");
       if (referenced.has(bucket + "/" + object.key)) continue;
-      if (bucket === "sanita360-private-documents") {
-        const [organizationId, documentId] = object.key.split("/");
-        if (!assertUuid(organizationId) || !assertUuid(documentId)) continue;
-      }
+      const [organizationId, documentId, ...remainingPath] = object.key.split("/");
+      if (!assertUuid(organizationId) || !assertUuid(documentId) || remainingPath.length < 1) continue;
       const created = Date.parse(object.createdAt ?? "");
       if (!Number.isFinite(created) || created > cutoff) continue;
       candidates.push({ bucket, key: object.key });
