@@ -72,3 +72,6 @@ Il DPA deve fissare un canale di segnalazione e tempi interni molto più rapidi 
 - [ ] Revisione legale e approvazione del titolare completate.
 
 **Regola:** non trattare dati sanitari reali per conto del cliente prima della firma del DPA e della chiusura degli altri gate di rilascio.
+## 7. Modello contrattuale esteso
+
+Per la bozza completa con clausole e allegati, utilizzare `DPA-ARTICLE-28-CUSTOMER-AGREEMENT-DRAFT.md`. La checklist resta il controllo di completezza: non sostituisce il contratto né autorizza il trattamento. Non firmare finché identità, sub-responsabili, istruzioni, retention, misure e contatti non corrispondono alla configurazione effettiva.
