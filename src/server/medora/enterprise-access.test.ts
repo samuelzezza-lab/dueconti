@@ -84,14 +84,15 @@ describe("enterprise department authorization", () => {
     expect(result).toEqual({ ok: false, reason: "permission_denied" });
   });
 
-  it("fails closed when the organization membership lookup fails", async () => {
+  it("fails closed when either membership lookup fails", async () => {
     const departmentReader = {
       listForSubjectAndOrganization: vi.fn(async () => []),
     };
-    await expect(resolveDepartmentContext(
+    const result = await resolveDepartmentContext(
       identity, "org-1", "dept-1", "documents:read",
       { listForSubject: async () => { throw new Error("db unavailable"); } },
       departmentReader,
-    )).rejects.toThrow("db unavailable");
+    );
+    expect(result).toEqual({ ok: false, reason: "membership_lookup_failed" });
   });
 });
