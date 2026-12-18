@@ -41,6 +41,20 @@ describe("Sanità360 healthcare-only AI boundary", () => {
     expect(source).toContain("sectorId: organizationSector.sectorId");
   });
 
+  it("restricts document upload, listing and deletion to healthcare workspaces", () => {
+    const uploadAndList = readFileSync(
+      resolve(process.cwd(), "src/app/api/medora/documents/route.ts"),
+      "utf8",
+    );
+    const deletion = readFileSync(
+      resolve(process.cwd(), "src/app/api/medora/documents/[documentId]/route.ts"),
+      "utf8",
+    );
+    expect(uploadAndList).toContain('organizationSector.sectorId !== "health"');
+    expect(uploadAndList).toContain('sectorId !== "health"');
+    expect(deletion).toContain('organizationSector.sectorId !== "health"');
+  });
+
   it("requires a healthcare workspace before patient QR creation", () => {
     const source = readFileSync(
       resolve(process.cwd(), "src/app/api/medora/qr-shares/route.ts"),
