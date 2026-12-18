@@ -36,6 +36,19 @@ describe("Sanità360 persistent practice checklist validation", () => {
     expect(parsePracticeCaseInput({ ...base, profession: "nurse" }, organizationId)?.profession).toBe("nurse");
   });
 
+  it("rejects non-canonical organization identifiers even when the payload matches", () => {
+    const base = {
+      organizationId,
+      task: "practice_fse_readiness",
+      profession: "doctor",
+      status: "in_progress",
+      checkedItems: [],
+      documentId: null,
+    };
+    expect(parsePracticeCaseInput(base, "not-a-uuid")).toBeNull();
+    expect(parsePracticeCaseInput(base, "aaaaaaaa-aaaa-0aaa-8aaa-aaaaaaaaaaaa")).toBeNull();
+  });
+
   it("rejects cross-tenant or unsupported task/profession/status values", () => {
     const base = {
       organizationId,
