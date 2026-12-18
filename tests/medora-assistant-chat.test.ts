@@ -118,4 +118,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("Non inventare dati mancanti");
   });
 
+  it("does not claim certification or approval", () => {
+    expect(prompt).toContain("Non dichiarare mai di essere certificato, approvato o conforme a norme");
+  });
+
 });
