@@ -78,3 +78,20 @@ const healthcareOnlyTasks = new Set<MedoraAiTask>([
 export function isHealthcareMedoraAiTask(task: string): boolean {
   return healthcareOnlyTasks.has(task as MedoraAiTask);
 }
+
+/**
+ * A globally approved AI processor must still be explicitly approved for the
+ * immutable sector assigned to the organization. Missing or malformed lists
+ * fail closed; client-supplied sector values must never be used here.
+ */
+export function isMedoraAiSectorApproved(sectorId: string, configuredSectors: string | undefined): boolean {
+  if (typeof sectorId !== "string" || !/^[a-z][a-z0-9_-]{1,63}$/.test(sectorId) ||
+      typeof configuredSectors !== "string" || configuredSectors.length > 512) {
+    return false;
+  }
+  const entries = configuredSectors.split(",").map((entry) => entry.trim());
+  if (entries.length === 0 || entries.some((entry) => !/^[a-z][a-z0-9_-]{1,63}$/.test(entry))) {
+    return false;
+  }
+  return new Set(entries).has(sectorId);
+}
