@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { isWorkPilotSectorId, organizationSectorMatches, workPilotSectorIds } from "./sector-boundary";
 
-describe("WorkPilot organization sector boundary", () => {
+describe("Sanità360 organization sector boundary", () => {
   it("accepts only configured workspace sectors", () => {
     for (const sector of ["health","finance","electric","plumbing","legal","construction","automotive","real_estate","logistics","hospitality","hr","other"]) {
       expect(isWorkPilotSectorId(sector)).toBe(true);
@@ -12,14 +12,15 @@ describe("WorkPilot organization sector boundary", () => {
       expect(isWorkPilotSectorId(sector)).toBe(false);
     }
   });
-  it("keeps every selectable UI sector in sync with the server allowlist", () => {
+  it("exposes healthcare as the only selectable product sector", () => {
     const workspace = readFileSync(resolve(process.cwd(), "src/app/workspace.tsx"), "utf8");
     const start = workspace.indexOf("const sectors: Sector[] = [");
     const end = workspace.indexOf("\n];", start);
     expect(start).toBeGreaterThanOrEqual(0);
     expect(end).toBeGreaterThan(start);
     const uiIds = [...workspace.slice(start, end).matchAll(/\{ id:"([^"]+)", title:/g)].map((match) => match[1]);
-    expect(uiIds).toEqual([...workPilotSectorIds]);
+    expect(uiIds).toEqual(["health"]);
+    expect(workspace).not.toMatch(/title:"(?:Finanziario|Elettricisti|Idraulici|Legale|Edilizia|Automotive|Immobiliare|Logistica|Ospitalità|Risorse umane)/);
   });
   it("keeps persistent CRM, quote and professional calendar APIs aligned with supported sectors", () => {
     const apiRoot = resolve(process.cwd(), "src/app/api/medora");
