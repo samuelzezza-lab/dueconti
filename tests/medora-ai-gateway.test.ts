@@ -93,6 +93,20 @@ describe("Medora private AI gateway", () => {
     expect(result).toEqual({ ok: false, reason: "ai_provider_error" });
   });
 
+  it("rejects malformed or negative provider content-length headers", async () => {
+    for (const contentLength of ["not-a-number", "-1", "1.5", "Infinity"]) {
+      const fetcher = vi.fn().mockResolvedValue(new Response(
+        JSON.stringify({ choices: [{ message: { content: "Risposta" } }] }),
+        { status: 200, headers: { "content-type": "application/json", "content-length": contentLength } },
+      ));
+      await expect(runMedoraAiTask(owner, {
+        task: "patient_history_summary",
+        organizationId: "clinic-1",
+        content: "Test sintetico",
+      }, env, fetcher)).resolves.toEqual({ ok: false, reason: "ai_provider_error" });
+    }
+  });
+
   it("does not follow redirects from the private AI endpoint", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(null, { status: 200 }));
     await runMedoraAiTask(owner, {
