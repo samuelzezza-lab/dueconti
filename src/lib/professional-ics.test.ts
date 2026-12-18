@@ -83,4 +83,10 @@ describe("buildProfessionalCalendarIcs", () => {
       expect(line.endsWith("\uD83D")).toBe(false);
     }
   });
+  it("keeps every physical content line within 75 UTF-8 octets", () => {
+    const result = buildProfessionalCalendarIcs([{ ...base, title: "é".repeat(100), description: "à".repeat(120) }], fixedNow);
+    for (const line of result.split("\r\n")) {
+      expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
+    }
+  });
 });
