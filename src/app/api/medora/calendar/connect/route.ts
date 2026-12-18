@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { extractVerifiedMedoraSessionId, isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { calendarAuthorizationUrl, calendarOwnerSubject, hashCalendarState, newCalendarState, type CalendarProvider } from "@/server/medora/calendar-provider";
+import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -98,6 +99,20 @@ export async function POST(request: NextRequest) {
     const { data: targetMembership, error: targetError } = await admin.from("memberships")
       .select("user_subject").eq("organization_id", organizationId).eq("user_subject", target).eq("status", "active").maybeSingle();
     if (targetError || !targetMembership) return fail("Il professionista selezionato non appartiene a questo studio.", 400);
+
+    const connectRateLimit = await consumeMedoraRateLimit(
+      admin, serviceKey, "professional_calendar_connect",
+      organizationId + ":" + userData.user.id, 3600, 5,
+    );
+    if (connectRateLimit === "unavailable") {
+      return fail("Protezione dei collegamenti calendario temporaneamente non disponibile. Riprova.", 503);
+    }
+    if (connectRateLimit === "limited") {
+      return NextResponse.json(
+        { error: "Hai raggiunto il limite di 5 nuovi collegamenti calendario per studio ogni ora." },
+        { status: 429, headers: { ...noStore, "Retry-After": "3600" } },
+      );
+    }
 
     const authSessionId = extractVerifiedMedoraSessionId(token, userData.user.id);
     if (!authSessionId) return fail("Sessione non valida per collegare il calendario.", 401);
