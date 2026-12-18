@@ -10,6 +10,7 @@ import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
+import { getWorkPilotOrganizationSector } from "@/server/medora/sector-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -61,6 +62,8 @@ export async function POST(request: NextRequest) {
     if (!context.ok || !["owner", "admin", "professional"].includes(context.principal.role)) {
       return fail("Non hai i permessi per sincronizzare il calendario.", 403);
     }
+    const organizationSector = await getWorkPilotOrganizationSector(admin, context.principal.organizationId);
+    if (!organizationSector.ok) return fail("Lo spazio non ha un settore assegnato.", 403);
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
 
     const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, organizationId, null, userData.user.id);

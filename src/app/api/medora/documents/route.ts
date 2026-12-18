@@ -80,6 +80,8 @@ export async function GET(request: NextRequest) {
       { listForSubject: async () => records },
     );
     if (!context.ok) return jsonError("Studio non accessibile.", 403);
+    const organizationSector = await getWorkPilotOrganizationSector(admin, context.principal.organizationId);
+    if (!organizationSector.ok) return jsonError("Lo spazio non ha un settore assegnato. Completa la configurazione prima di accedere ai documenti.", 403);
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
 
     const { data: documents, error: documentsError } = await admin.from("documents")

@@ -6,6 +6,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { decideMedoraAiTask } from "@/server/medora/ai-policy";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
+import { getWorkPilotOrganizationSector } from "@/server/medora/sector-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -71,6 +72,8 @@ export async function GET(request: NextRequest) {
       { listForSubject: async () => membershipRecords },
     );
     if (!context.ok) return jsonError("Non hai i permessi per questo studio.", 403);
+    const organizationSector = await getWorkPilotOrganizationSector(admin, context.principal.organizationId);
+    if (!organizationSector.ok) return jsonError("Lo spazio non ha un settore assegnato.", 403);
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
     const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, context.principal.organizationId, null, userData.user.id);
     if (!departmentAccess.allowed) return jsonError("Il riepilogo del budget è un dato dell’intera organizzazione: serve un amministratore autorizzato.", 403);

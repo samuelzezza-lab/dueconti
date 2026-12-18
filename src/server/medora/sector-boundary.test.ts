@@ -38,3 +38,22 @@ describe("healthcare-only API sector enforcement", () => {
     expect(source).toContain("isHealthcareWorkPilotOrganization");
   });
 });
+
+
+describe("organization-scoped APIs require an assigned server-side sector", () => {
+  const apiRoot = resolve(process.cwd(), "src/app/api/medora");
+
+  it.each([
+    "ai-budget/route.ts",
+    "audit/route.ts",
+    "documents/route.ts",
+    "documents/[documentId]/route.ts",
+    "documents/[documentId]/text/route.ts",
+    "professional-calendar/events/route.ts",
+    "team-invitations/route.ts",
+  ])("blocks unassigned organizations in %s", (relativePath) => {
+    const source = readFileSync(join(apiRoot, relativePath), "utf8");
+    expect(source).toContain("getWorkPilotOrganizationSector");
+    expect(source).toContain("if (!organizationSector.ok)");
+  });
+});

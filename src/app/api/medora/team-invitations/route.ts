@@ -7,6 +7,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { teamInvitationExpiry } from "@/server/medora/invitation-policy";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
+import { getWorkPilotOrganizationSector } from "@/server/medora/sector-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -54,6 +55,8 @@ async function authorizeTeamManager(request: NextRequest, organizationId: string
     { listForSubject: async () => records },
   );
   if (!context.ok) return fail("Non hai i permessi per gestire gli inviti di questo studio.", 403);
+  const organizationSector = await getWorkPilotOrganizationSector(admin, context.principal.organizationId);
+  if (!organizationSector.ok) return fail("Lo spazio non ha un settore assegnato.", 403);
   if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
   const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, context.principal.organizationId, null, userData.user.id);
   if (!departmentAccess.allowed) return fail("La gestione degli inviti è un’operazione dell’intera organizzazione: serve un amministratore.", 403);
@@ -160,6 +163,8 @@ export async function POST(request: NextRequest) {
       { listForSubject: async () => records },
     );
     if (!context.ok) return fail("Non hai i permessi per invitare collaboratori in questo studio.", 403);
+    const organizationSector = await getWorkPilotOrganizationSector(admin, context.principal.organizationId);
+    if (!organizationSector.ok) return fail("Lo spazio non ha un settore assegnato.", 403);
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
     const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, context.principal.organizationId, null, userData.user.id);
     if (!departmentAccess.allowed) return fail("La gestione degli inviti è un’operazione dell’intera organizzazione: serve un amministratore.", 403);
