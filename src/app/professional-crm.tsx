@@ -113,7 +113,8 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
     if (!window.confirm(type === "contact" ? "Eliminare questo contatto? I lavori collegati resteranno senza contatto." : "Eliminare questo lavoro?")) return;
     setError(""); setNotice("");
     try {
-      const query = new URLSearchParams({ organizationId: organizationId ?? "", sector, ...(type === "quote" ? {} : { type }), id });
+      const query = new URLSearchParams({ organizationId: organizationId ?? "", sector, id });
+      if (type !== "quote") query.set("type", type);
       const deleteEndpoint = type === "quote" ? "/api/medora/professional-quotes" : endpoint;
       const response = await fetch(deleteEndpoint + "?" + query.toString(), { method: "DELETE", headers: { authorization: "Bearer " + token } });
       const result = await response.json().catch(() => null);
