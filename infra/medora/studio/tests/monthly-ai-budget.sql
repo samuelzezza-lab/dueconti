@@ -150,6 +150,32 @@ BEGIN
     RAISE EXCEPTION 'Budget RPC grants are not server-only';
   END IF;
 
+  IF (
+    SELECT count(*) FROM medora.ai_budget_alerts a
+    JOIN ai_budget_test_org o ON o.id = a.organization_id
+    WHERE a.threshold_percent = 70
+      AND a.spent_usd_micros = 750000
+  ) <> 1 THEN
+    RAISE EXCEPTION '70%% budget threshold alert was not generated exactly once';
+  END IF;
+
+  IF has_table_privilege('anon','medora.ai_budget_alerts','SELECT')
+     OR has_table_privilege('authenticated','medora.ai_budget_alerts','SELECT')
+     OR has_table_privilege('medora_app','medora.ai_budget_alerts','SELECT')
+     OR has_table_privilege('service_role','medora.ai_budget_alerts','SELECT')
+     OR has_function_privilege('anon','medora.get_organization_ai_budget_alerts(uuid,integer)','EXECUTE')
+     OR NOT has_function_privilege('service_role','medora.get_organization_ai_budget_alerts(uuid,integer)','EXECUTE') THEN
+    RAISE EXCEPTION 'AI budget alerts are not protected by server-only access';
+  END IF;
+
+  IF NOT (
+    SELECT c.relrowsecurity AND c.relforcerowsecurity
+    FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='medora' AND c.relname='ai_budget_alerts'
+  ) THEN
+    RAISE EXCEPTION 'AI budget alerts RLS is not enabled and forced';
+  END IF;
+
   IF NOT EXISTS (
     SELECT 1 FROM pg_constraint
     WHERE conrelid = 'medora.ai_usage_events'::regclass
