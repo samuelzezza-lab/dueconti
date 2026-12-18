@@ -122,7 +122,7 @@ ALTER TABLE medora.membership_units ENABLE ROW LEVEL SECURITY;
 ALTER TABLE medora.membership_units FORCE ROW LEVEL SECURITY;
 
 CREATE POLICY organization_units_member_read ON medora.organization_units
-  FOR SELECT USING (medora.is_org_member(organization_id));
+  FOR SELECT USING (medora.has_resource_department_access(organization_id, id));
 CREATE POLICY organization_units_admin_insert ON medora.organization_units
   FOR INSERT WITH CHECK (medora.has_org_role(organization_id, ARRAY['owner','admin']));
 CREATE POLICY organization_units_admin_update ON medora.organization_units
@@ -131,7 +131,10 @@ CREATE POLICY organization_units_admin_update ON medora.organization_units
   WITH CHECK (medora.has_org_role(organization_id, ARRAY['owner','admin']));
 
 CREATE POLICY membership_units_member_read ON medora.membership_units
-  FOR SELECT USING (medora.is_org_member(organization_id));
+  FOR SELECT USING (
+    user_subject = nullif(current_setting('medora.user_subject', true), '')
+    OR medora.has_org_role(organization_id, ARRAY['owner','admin'])
+  );
 CREATE POLICY membership_units_admin_insert ON medora.membership_units
   FOR INSERT WITH CHECK (medora.has_org_role(organization_id, ARRAY['owner','admin']));
 CREATE POLICY membership_units_admin_delete ON medora.membership_units
