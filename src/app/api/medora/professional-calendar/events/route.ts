@@ -80,7 +80,7 @@ export async function POST(request: NextRequest) {
     const limit = await consumeMedoraRateLimit(admin, serviceKey, "professional_calendar_sync", connection.id, 3600, 20);
     if (limit === "unavailable") return fail("Protezione sincronizzazione temporaneamente non disponibile.", 503);
     if (limit === "limited") return NextResponse.json(
-      { error: "Hai raggiunto il limite di 40 aggiornamenti calendario per ora." },
+      { error: "Hai raggiunto il limite di 20 aggiornamenti calendario per ora." },
       { status: 429, headers: { ...noStore, "Retry-After": "3600" } },
     );
 
