@@ -7,6 +7,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { createQrToken, hashQrToken } from "@/server/medora/qr-token";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
+import { isPatientQrReleaseEnabled } from "@/server/medora/patient-qr-release";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -97,6 +98,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isPatientQrReleaseEnabled()) return fail("La consegna QR al paziente è temporaneamente disabilitata in attesa della verifica indipendente del destinatario e dell’approvazione privacy e sicurezza.", 503);
   const authorization = request.headers.get("authorization") ?? "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
   if (!token || token.length > 8192) return fail("Accesso richiesto.", 401);
