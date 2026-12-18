@@ -24,8 +24,8 @@ services:
       DO_NOT_TRACK: "1"
     volumes:
       - medora-model-cache:/models/cache
-    ports:
-      - "127.0.0.1:8000:8000"
+    expose:
+      - "8000"
     deploy:
       resources:
         reservations:
@@ -40,6 +40,28 @@ services:
     read_only: true
     tmpfs:
       - /tmp:size=2g,mode=1777
+    networks:
+      - medora-private
+
+
+  medora-ai-proxy:
+    image: caddy:2.10.2-alpine
+    container_name: medora-ai-proxy
+    restart: unless-stopped
+    depends_on:
+      - medora-model
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /data:size=16m,mode=1777
+      - /config:size=16m,mode=1777
     networks:
       - medora-private
 
