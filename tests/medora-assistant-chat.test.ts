@@ -106,4 +106,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("Posso aiutarti solo con Documenti AI, Controllo pratiche, Traduttore sanitario e Agenda.");
   });
 
+  it("keeps clinical decisions with the professional", () => {
+    expect(prompt).toContain("la decisione spetta al professionista");
+  });
+
 });
