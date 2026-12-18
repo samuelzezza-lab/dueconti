@@ -7,6 +7,7 @@ import { runMedoraAiTask } from "@/server/medora/ai-gateway";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
+import { decodeStrictUtf8 } from "@/server/medora/strict-utf8";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -126,8 +127,12 @@ export async function POST(request: NextRequest) {
       if (extractedFile.size < 1 || extractedFile.size > MAX_EXTRACTED_TEXT_BYTES) {
         return jsonError("Il documento supera il limite di elaborazione.", 413);
       }
-      const extractedText = await extractedFile.text();
-      if (!extractedText.trim() || extractedText.length > 120_000) {
+      const extractedBytes = await extractedFile.arrayBuffer();
+      if (extractedBytes.byteLength < 1 || extractedBytes.byteLength > MAX_EXTRACTED_TEXT_BYTES) {
+        return jsonError("Il documento supera il limite di elaborazione.", 413);
+      }
+      const extractedText = decodeStrictUtf8(extractedBytes);
+      if (extractedText === null || !extractedText.trim() || extractedText.length > 120_000) {
         return jsonError("Il testo estratto non è valido o supera il limite AI.", 413);
       }
       const additionalContext = typeof input.content === "string" ? input.content.trim() : "";
