@@ -1,5 +1,7 @@
 "use client";
 
+import "./workspace.css";
+
 import { useEffect, useMemo, useState } from "react";
 import { medoraSupabase } from "@/lib/medora-client";
 import MedoraAccount from "./medora-account";
