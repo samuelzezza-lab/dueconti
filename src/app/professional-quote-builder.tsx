@@ -24,6 +24,7 @@ export type ProfessionalQuoteRecord = {
 
 export default function ProfessionalQuoteBuilder({
   sector,
+  sectorId,
   profession,
   organizationId,
   token,
@@ -33,6 +34,7 @@ export default function ProfessionalQuoteBuilder({
   onClose,
 }: {
   sector: string;
+  sectorId: string;
   profession: string;
   organizationId: string | null;
   token: string;
@@ -64,7 +66,7 @@ export default function ProfessionalQuoteBuilder({
   useEffect(() => {
     if (!organizationId || !token) return;
     let active = true;
-    fetch("/api/medora/professional-crm?organizationId=" + encodeURIComponent(organizationId) + "&sector=" + encodeURIComponent(sector), {
+    fetch("/api/medora/professional-crm?organizationId=" + encodeURIComponent(organizationId) + "&sector=" + encodeURIComponent(sectorId), {
       headers: { authorization: "Bearer " + token }, cache: "no-store",
     }).then(async response => {
       const result = await response.json().catch(() => null);
@@ -72,7 +74,7 @@ export default function ProfessionalQuoteBuilder({
       if (active) setContacts((result.contacts ?? []) as ContactOption[]);
     }).catch(caught => { if (active) setError(caught instanceof Error ? caught.message : "Impossibile caricare i clienti."); });
     return () => { active = false; };
-  }, [organizationId, token, sector]);
+  }, [organizationId, token, sectorId]);
 
   useEffect(() => {
     if (!initialQuote) return;
@@ -99,7 +101,7 @@ export default function ProfessionalQuoteBuilder({
       const response = await fetch("/api/medora/professional-quotes?organizationId=" + encodeURIComponent(organizationId), {
         method: savedId ? "PATCH" : "POST",
         headers: { authorization: "Bearer " + token, "content-type": "application/json" },
-        body: JSON.stringify({ ...(savedId ? { id: savedId } : {}), title, sector, contactId: contactId || null, lines, vatRate }),
+        body: JSON.stringify({ ...(savedId ? { id: savedId } : {}), title, sector: sectorId, contactId: contactId || null, lines, vatRate }),
       });
       const result = await response.json().catch(() => null) as { quote?: ProfessionalQuoteRecord; error?: string } | null;
       if (!response.ok || !result?.quote) throw new Error(result?.error ?? "Salvataggio non riuscito.");
