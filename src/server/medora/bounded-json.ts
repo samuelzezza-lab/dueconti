@@ -22,6 +22,9 @@ export async function readBoundedJson(request: Request, maxBytes: number): Promi
       }
       chunks.push(value);
     }
+  } catch {
+    try { await reader.cancel(); } catch { /* The stream may already be errored. */ }
+    return { ok: false, tooLarge: false };
   } finally {
     reader.releaseLock();
   }
