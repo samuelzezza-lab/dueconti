@@ -18,4 +18,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("lavora SOLO in quattro modalità");
   });
 
+  it("requires a mode declaration at the start", () => {
+    expect(prompt).toContain("La prima riga del contenuto è 'MODALITÀ: <nome>'");
+  });
+
 });
