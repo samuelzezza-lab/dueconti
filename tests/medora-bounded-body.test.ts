@@ -57,6 +57,17 @@ describe("Sanità360 bounded binary request bodies", () => {
     expect(cancelled).toBe(true);
   });
 
+  it("rejects malformed or negative declared content lengths", async () => {
+    for (const length of ["not-a-number", "-1", "1.5", "Infinity"]) {
+      const request = new Request("https://example.test/upload", {
+        method: "POST",
+        headers: { "content-length": length },
+        body: new Uint8Array([1]),
+      });
+      await expect(readBoundedBody(request, 10)).resolves.toEqual({ ok: false, reason: "unreadable" });
+    }
+  });
+
   it("rejects missing streams and invalid limits", async () => {
     const missing = new Request("https://example.test/upload", { method: "POST" });
     const body = new Request("https://example.test/upload", { method: "POST", body: "x" });
