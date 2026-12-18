@@ -999,3 +999,81 @@ BEGIN
 END
 $professional_crm_tenant_isolation$;
 ROLLBACK;
+
+
+-- Professional quote archive: tenant isolation, restricted grants and contact retention.
+DO $professional_quotes_security$
+BEGIN
+  IF NOT (
+    SELECT relrowsecurity AND relforcerowsecurity
+    FROM pg_class WHERE oid = 'medora.professional_quotes'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Professional quotes must enforce row-level security';
+  END IF;
+  IF NOT has_table_privilege('service_role', 'medora.professional_quotes', 'SELECT,INSERT,UPDATE,DELETE') THEN
+    RAISE EXCEPTION 'Service role must manage professional quotes';
+  END IF;
+  IF NOT has_table_privilege('medora_app', 'medora.professional_quotes', 'SELECT') THEN
+    RAISE EXCEPTION 'Application role must have read access through tenant RLS';
+  END IF;
+  IF has_table_privilege('anon', 'medora.professional_quotes', 'SELECT')
+     OR has_table_privilege('authenticated', 'medora.professional_quotes', 'SELECT') THEN
+    RAISE EXCEPTION 'Direct public or authenticated quote access is forbidden';
+  END IF;
+END
+$professional_quotes_security$;
+
+BEGIN;
+INSERT INTO medora.professional_quotes (
+  organization_id, sector, title, lines, vat_rate, subtotal, vat, total, created_by, updated_by
+) VALUES
+  ('11111111-1111-4111-8111-111111111111', 'electric', 'Quote tenant A',
+   '[{"description":"Intervento","quantity":1,"unitPrice":100,"total":100}]'::jsonb,
+   22, 100, 22, 122, 'user-a', 'user-a'),
+  ('22222222-2222-4222-8222-222222222222', 'electric', 'Quote tenant B',
+   '[{"description":"Intervento","quantity":1,"unitPrice":200,"total":200}]'::jsonb,
+   22, 200, 44, 244, 'user-b', 'user-b');
+SET LOCAL ROLE medora_app;
+SET LOCAL medora.user_subject = 'user-a';
+DO $professional_quotes_tenant_isolation$
+DECLARE
+  visible_quotes integer;
+BEGIN
+  SELECT count(*) INTO visible_quotes FROM medora.professional_quotes;
+  IF visible_quotes <> 1 THEN
+    RAISE EXCEPTION 'Professional quote tenant isolation failed: expected 1 quote, got %', visible_quotes;
+  END IF;
+END
+$professional_quotes_tenant_isolation$;
+RESET ROLE;
+ROLLBACK;
+
+BEGIN;
+DO $professional_quote_contact_retention$
+DECLARE
+  selected_contact uuid;
+  selected_quote uuid;
+  remaining_contact uuid;
+BEGIN
+  INSERT INTO medora.professional_contacts (
+    organization_id, sector, display_name, created_by
+  ) VALUES (
+    '11111111-1111-4111-8111-111111111111', 'electric', 'Quote test contact', 'user-a'
+  ) RETURNING id INTO selected_contact;
+
+  INSERT INTO medora.professional_quotes (
+    organization_id, contact_id, sector, title, lines, vat_rate, subtotal, vat, total, created_by, updated_by
+  ) VALUES (
+    '11111111-1111-4111-8111-111111111111', selected_contact, 'electric', 'Linked quote',
+    '[{"description":"Materiali","quantity":2,"unitPrice":10,"total":20}]'::jsonb,
+    22, 20, 4.40, 24.40, 'user-a', 'user-a'
+  ) RETURNING id INTO selected_quote;
+
+  DELETE FROM medora.professional_contacts WHERE id = selected_contact;
+  SELECT contact_id INTO remaining_contact FROM medora.professional_quotes WHERE id = selected_quote;
+  IF remaining_contact IS NOT NULL THEN
+    RAISE EXCEPTION 'Deleting a CRM contact must preserve its quote without the contact link';
+  END IF;
+END
+$professional_quote_contact_retention$;
+ROLLBACK;
