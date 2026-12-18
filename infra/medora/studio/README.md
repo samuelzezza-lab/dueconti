@@ -180,3 +180,8 @@ La migrazione `0058_sanita360_ai_reservation_cascade.sql` è stata applicata a d
 ### Migrazione 0059 — avvisi automatici del budget AI
 
 La migrazione `0059_sanita360_ai_budget_alerts.sql` è stata applicata a database principale e staging. Ogni consumo AI confermato aggiorna in modo transazionale il registro degli avvisi quando la spesa mensile effettiva raggiunge il 70%, 90% o 100%. La chiave univoca per studio, mese e soglia impedisce notifiche duplicate. L'endpoint di consultazione del budget restituisce anche gli ultimi 20 avvisi ai soli titolari e amministratori. Le righe non contengono prompt, documenti o risposte AI. Gli avvisi sono persistenti e disponibili via API; non vengono inviate email o notifiche push finché non viene configurato un servizio di consegna.
+
+
+### Migrazione 0060 — soglie affidabili anche con richieste AI simultanee
+
+La migrazione `0060_sanita360_ai_budget_alert_serialization.sql` è stata applicata a database principale e staging. Il controllo delle soglie ora blocca brevemente la riga budget dello studio durante il calcolo della spesa effettiva: due risposte AI simultanee non possono valutare il totale in modo indipendente e perdere un avviso di soglia. La deduplicazione per studio/mese/soglia resta attiva.
