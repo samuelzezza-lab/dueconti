@@ -10,6 +10,7 @@ import MedoraAccount from "./medora-account";
 import ProfessionalQuoteBuilder, { type ProfessionalQuoteRecord } from "./professional-quote-builder";
 import ProfessionalDocumentBuilder from "./professional-document-builder";
 import ProfessionalCrm from "./professional-crm";
+import MedoraAgenda from "./medora-agenda";
 import { getProfessionalToolAction } from "@/lib/professional-tool-routing";
 import {
   buildProfessionalPrintHtml,
@@ -175,6 +176,7 @@ export default function WorkWorkspace() {
   const [editingQuote,setEditingQuote]=useState<ProfessionalQuoteRecord|null>(null);
   const [documentBuilderOpen,setDocumentBuilderOpen]=useState(false);
   const [crmOpen,setCrmOpen]=useState(false);
+  const [agendaOpen,setAgendaOpen]=useState(false);
   const [crmInitialTab,setCrmInitialTab]=useState<"jobs"|"contacts"|"agenda"|"quotes">("jobs");
   const [busy,setBusy]=useState(false);
   const [uploading,setUploading]=useState(false);
@@ -231,7 +233,7 @@ export default function WorkWorkspace() {
     setToolsOpen(false);
     const action=getProfessionalToolAction(tool.title);
     if(action==="quote"){setEditingQuote(null);setQuoteBuilderOpen(true);return;}
-    if(action==="agenda"){setCrmInitialTab("agenda");setCrmOpen(true);return;}
+    if(action==="agenda"){if(sectorId==="health"){setAgendaOpen(true);setCrmOpen(false);}else{setCrmInitialTab("agenda");setCrmOpen(true);}return;}
     if(action==="contacts"){setCrmInitialTab("contacts");setCrmOpen(true);return;}
     if(action==="document"){setDocumentBuilderOpen(true);return;}
     setInput(tool.prompt+"\n\n");
@@ -298,13 +300,16 @@ export default function WorkWorkspace() {
     }catch{setMessages(m=>[...m,{role:"notice",text:"Connessione non disponibile. Riprova."}]);}
     finally{setBusy(false);}
   }
-  function changeSector(){setSectorId("");setOrganizationId(null);setRole("");setMessages([]);setToolsOpen(false);setCrmOpen(false);try{localStorage.removeItem("work-assistant-profile");}catch{}}
-  type View="chat"|"tools"|"work"|"account"|"quote"|"doc";
-  const view:View=quoteBuilderOpen?"quote":documentBuilderOpen?"doc":crmOpen?"work":accountOpen?"account":toolsOpen?"tools":"chat";
+  function changeSector(){setSectorId("");setOrganizationId(null);setRole("");setMessages([]);setToolsOpen(false);setCrmOpen(false);setAgendaOpen(false);try{localStorage.removeItem("work-assistant-profile");}catch{}}
+  type View="chat"|"tools"|"work"|"agenda"|"account"|"quote"|"doc";
+  const view:View=quoteBuilderOpen?"quote":documentBuilderOpen?"doc":agendaOpen?"agenda":crmOpen?"work":accountOpen?"account":toolsOpen?"tools":"chat";
   function go(target:"chat"|"tools"|"work"|"account"){
     setQuoteBuilderOpen(false);setEditingQuote(null);setDocumentBuilderOpen(false);
-    setCrmOpen(target==="work");setAccountOpen(target==="account");setToolsOpen(target==="tools");
-    if(target==="work")setCrmInitialTab("jobs");
+    const openHealthcareAgenda=target==="work"&&sectorId==="health";
+    setAgendaOpen(openHealthcareAgenda);
+    setCrmOpen(target==="work"&&!openHealthcareAgenda);
+    setAccountOpen(target==="account");setToolsOpen(target==="tools");
+    if(target==="work"&&!openHealthcareAgenda)setCrmInitialTab("jobs");
   }
   const accountModal=accountOpen&&(!sectorId||!sector||!role)?<div className="wp-modal" role="dialog" aria-modal="true" aria-label="Accesso"><div className="wp-modal-box"><button type="button" className="wp-btn" onClick={()=>setAccountOpen(false)}>Chiudi</button><MedoraAccount sectorId={sectorId} onStudioSelected={setOrganizationId} onPasswordRecoveryComplete={()=>{}}/></div></div>:null;
   if(!sectorId||!sector)return <div className="wp-onb">
@@ -332,7 +337,7 @@ export default function WorkWorkspace() {
   const navItems:{id:"chat"|"tools"|"work"|"account";label:string;icon:string;active:boolean}[]=[
     {id:"chat",label:"Assistente",icon:"chat",active:view==="chat"},
     {id:"tools",label:"Strumenti",icon:"tools",active:view==="tools"||view==="quote"||view==="doc"},
-    {id:"work",label:"Gestione lavoro",icon:"work",active:view==="work"},
+    {id:"work",label:sector.id==="health"?"Agenda":"Gestione lavoro",icon:"work",active:view==="work"||view==="agenda"},
     {id:"account",label:token?"Il mio account":"Accedi",icon:"user",active:view==="account"}
   ];
   return <div className="wp-app">
@@ -373,6 +378,7 @@ export default function WorkWorkspace() {
         <h1>Cosa vuoi fare?</h1><p className="wp-lead">Tocca un’attività. Apro il modulo giusto oppure preparo la richiesta per l’assistente.</p>
         <div className="wp-tools">{sector.tools.map(t=><button key={t.title} type="button" className="wp-tool" onClick={()=>chooseTool(t)}><span className="wp-sector-ico"><Ico name={GLYPH_ICON[t.icon]??"doc"} size={28}/></span><span><b>{t.title}</b><small>{t.description}</small></span></button>)}</div>
       </section>}
+      {view==="agenda"&&<section className="wp-page wp-page-wide wp-agenda-page" aria-label="Agenda sanitaria"><MedoraAgenda organizationId={organizationId} onBack={()=>go("chat")} onOpenAccount={()=>go("account")} onOrganizationSelected={setOrganizationId}/></section>}
       {view==="work"&&<section className="wp-page wp-page-wide" aria-label="Gestione lavoro"><ProfessionalCrm sector={sector.id} organizationId={organizationId} token={token} initialTab={crmInitialTab} onClose={()=>go("chat")} onOpenQuote={(quote)=>{setEditingQuote(quote);setQuoteBuilderOpen(true);setCrmOpen(false);}} onCreateQuote={()=>{setEditingQuote(null);setQuoteBuilderOpen(true);setCrmOpen(false);}}/></section>}
       {view==="doc"&&<section className="wp-page wp-page-wide"><button type="button" className="wp-back" onClick={()=>go("tools")}><Ico name="back" size={20}/> Torna agli strumenti</button><ProfessionalDocumentBuilder sectorId={sector.id} sector={sector.title} profession={role} onClose={()=>go("chat")} onUseInChat={(content)=>{setInput(content);setMessages(m=>[...m,{role:"notice",text:"Modello compilato. Controlla i dati e premi Invia: l’assistente prepara la bozza."}]);go("chat");}}/></section>}
       {view==="quote"&&<section className="wp-page wp-page-wide"><button type="button" className="wp-back" onClick={()=>go("tools")}><Ico name="back" size={20}/> Torna agli strumenti</button><ProfessionalQuoteBuilder sector={sector.title} sectorId={sector.id} profession={role} organizationId={organizationId} token={token} initialQuote={editingQuote} onSavedQuote={setEditingQuote} onClose={()=>go("chat")} onUseInChat={(content)=>{setInput(content);setMessages(m=>[...m,{role:"notice",text:"Preventivo calcolato. Controlla aliquota, prezzi e condizioni, poi premi Invia."}]);go("chat");}}/></section>}
