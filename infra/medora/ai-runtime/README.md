@@ -47,6 +47,16 @@ Non esporre direttamente la porta vLLM su Internet. Se il nodo AI è separato da
 
 Il gateway invia gli header Access soltanto quando entrambi i secrets sono presenti; se ne manca uno, la configurazione viene rifiutata.
 
+### Verifica tecnica
+
+Dopo aver avviato il runtime e configurato le variabili sul nodo applicativo, esegui:
+
+```sh
+node infra/medora/ai-runtime/smoke-test.mjs
+```
+
+Il test invia soltanto una richiesta sintetica, verifica HTTPS, allowlist, autenticazione e risposta OpenAI-compatible; non stampa chiavi, prompt o output. Un esito positivo dimostra la raggiungibilità tecnica, non la qualità clinica o l'idoneità al trattamento di dati sanitari.
+
 ## Prima di qualsiasi uso reale
 
 1. Bloccare e registrare versione e checksum del modello.
