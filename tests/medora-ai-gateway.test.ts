@@ -190,4 +190,15 @@ describe("Medora private AI gateway", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it("fails closed when the private AI provider response stream is interrupted", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(new ReadableStream<Uint8Array>({
+      start(controller) { controller.error(new Error("provider stream interrupted")); },
+    }), { status: 200 }));
+    await expect(runMedoraAiTask(owner, {
+      task: "patient_history_summary",
+      organizationId: "clinic-1",
+      content: "Test sintetico",
+    }, env, fetcher)).resolves.toEqual({ ok: false, reason: "ai_provider_error" });
+  });
+
 });
