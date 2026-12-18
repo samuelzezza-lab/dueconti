@@ -15,6 +15,8 @@ const publicApiPaths = new Set<string>([
 
   // Authenticated Sanità360 endpoints. Their route handlers validate the
   // bearer session and the user's active studio membership/permissions.
+  "/api/medora/audit",
+  "/api/medora/departments",
   "/api/medora/qr-shares",
   "/api/medora/qr-shares/revoke",
   "/api/medora/qr-shares/versions",
