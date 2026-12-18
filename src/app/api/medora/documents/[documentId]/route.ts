@@ -107,6 +107,7 @@ export async function DELETE(
     const now = new Date().toISOString();
     const { error: startAuditError } = await admin.from("audit_events").insert({
       organization_id: context.principal.organizationId,
+      department_id: document.department_id ?? null,
       actor_subject: userData.user.id,
       action: "document_deletion_started",
       resource_type: "document",
