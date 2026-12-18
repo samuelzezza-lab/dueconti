@@ -104,6 +104,7 @@ export default function WorkWorkspace() {
   const [targetLanguage,setTargetLanguage]=useState<(typeof PATIENT_LANGUAGE_OPTIONS)[number]>("Inglese");
   const [toolsOpen,setToolsOpen]=useState(false);
   const [workspacePage,setWorkspacePage]=useState<"home"|"assistant"|"docs"|"check"|"tr"|"qr"|"arch"|"set">("home");
+  const [landingOpen,setLandingOpen]=useState(true);
   const sector=sectors.find(s=>s.id===sectorId)??null;
   const starters=useMemo(()=>sector?.id==="health"&&sector.tools.length>=5?[sector.tools[0],sector.tools[1],sector.tools[4],sector.tools[3]]:sector?.tools.slice(0,4)??[],[sector]);
   useEffect(()=>{
@@ -290,6 +291,14 @@ export default function WorkWorkspace() {
     setAccountOpen(target==="account");setToolsOpen(target==="tools");
     if(target==="work"&&!openHealthcareAgenda)setCrmInitialTab("jobs");
   }
+  if(landingOpen)return <div className="sanita-landing">
+    <header className="sanita-landing-head"><Brand/><button type="button" className="wp-btn" onClick={()=>setLandingOpen(false)}>Accedi</button></header>
+    <section className="sanita-landing-hero"><div><h1>Meno burocrazia. Più tempo per i pazienti.</h1><p>Sanità360 è l’ambiente di lavoro per studi medici e cliniche. Carichi un documento, scegli cosa ottenere, controlli il risultato e lo utilizzi.</p><div className="sanita-landing-actions"><button type="button" onClick={()=>setLandingOpen(false)}>Entra in Sanità360</button><a href="#sanita-cosa-fa">Scopri cosa fa</a></div></div><div className="sanita-landing-symbol" aria-hidden="true"><span>✚</span><b>Sanità360</b><small>Uno spazio di lavoro, un unico flusso.</small></div></section>
+    <section className="sanita-landing-section" id="sanita-cosa-fa"><h2>Non è un chatbot. È un ambiente di lavoro.</h2><p className="wp-lead">Scegli il lavoro da fare e Sanità360 ti accompagna. L’AI assiste e il professionista controlla sempre.</p><div className="sanita-landing-feature"><b>Documenti AI</b><span>Riassume, riordina e prepara bozze da foto, PDF o testo.</span></div><div className="sanita-landing-feature"><b>Controllo pratiche</b><span>Organizza ciò che è presente, ciò che manca e ciò che va verificato.</span></div><div className="sanita-landing-feature"><b>Traduttore sanitario</b><span>Prepara comunicazioni per i pazienti in 30 lingue.</span></div><div className="sanita-landing-feature"><b>Pazienti e QR</b><span>Prevede istruzioni accessibili e condivisione protetta, da attivare dopo le verifiche necessarie.</span></div><div className="sanita-landing-feature"><b>Agenda e archivio</b><span>Organizzazione degli appuntamenti e dei lavori dello studio.</span></div></section>
+    <section className="sanita-landing-section"><h2>Come si lavora</h2><p className="wp-lead">Sempre gli stessi quattro passaggi.</p><ol className="sanita-landing-steps"><li><b>Carica</b><span>Scatta una foto, scegli un file o scrivi un testo.</span></li><li><b>Scegli</b><span>Indica cosa vuoi ottenere, senza prompt complicati.</span></li><li><b>Controlla</b><span>Leggi il risultato e correggilo.</span></li><li><b>Approva</b><span>Il professionista decide se il lavoro è pronto.</span></li></ol></section>
+    <section className="sanita-landing-rules"><h2>Regole che non cambiano</h2><p>L’AI assiste, non decide. I documenti non vengono approvati automaticamente.</p><p>Niente invenzioni: le informazioni poco chiare devono essere segnalate.</p><p>Il QR non deve contenere dati personali e resta disattivato finché i controlli non sono superati.</p><p>Non inserire dati sanitari reali finché configurazione, sicurezza e conformità non sono state verificate.</p></section>
+    <footer className="sanita-landing-footer">Sanità360 · Ambiente di lavoro sanitario</footer>
+  </div>;
   const accountModal=accountOpen&&(!sectorId||!sector||!role)?<div className="wp-modal" role="dialog" aria-modal="true" aria-label="Accesso"><div className="wp-modal-box"><button type="button" className="wp-btn" onClick={()=>setAccountOpen(false)}>Chiudi</button><MedoraAccount sectorId={sectorId} onStudioSelected={setOrganizationId} onPasswordRecoveryComplete={()=>{}}/></div></div>:null;
   if(!sectorId||!sector)return <div className="wp-onb">
     <header className="wp-onb-top"><Brand/><button type="button" className="wp-btn" onClick={()=>setAccountOpen(true)}>Accedi o crea account</button></header>
