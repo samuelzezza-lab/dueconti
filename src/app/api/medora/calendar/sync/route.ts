@@ -9,6 +9,7 @@ import { parseGoogleFreeBusy, parseMicrosoftSchedule } from "@/server/medora/cal
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 import { readBoundedJson } from "@/server/medora/bounded-json";
+import { isCanonicalUuid } from "@/server/medora/identifiers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest) {
   const organizationId = input.organizationId;
   const connectionId = input.connectionId;
   if (typeof organizationId !== "string" || typeof connectionId !== "string" ||
-      !/^[0-9a-f-]{36}$/i.test(organizationId) || !/^[0-9a-f-]{36}$/i.test(connectionId)) {
+      !isCanonicalUuid(organizationId) || !isCanonicalUuid(connectionId)) {
     return fail("Seleziona un collegamento valido.", 400);
   }
   const url = process.env.MEDORA_SUPABASE_URL;
