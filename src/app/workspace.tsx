@@ -98,7 +98,8 @@ export default function WorkWorkspace({ legacy }: { legacy: React.ReactNode }) {
   const [quoteBuilderOpen,setQuoteBuilderOpen]=useState(false);
   const [editingQuote,setEditingQuote]=useState<ProfessionalQuoteRecord|null>(null);
   const [documentBuilderOpen,setDocumentBuilderOpen]=useState(false);
-  const [crmOpen,setCrmOpen]=useState(false);\n  const [crmInitialTab,setCrmInitialTab]=useState<"jobs"|"contacts"|"agenda"|"quotes">("jobs");
+  const [crmOpen,setCrmOpen]=useState(false);
+  const [crmInitialTab,setCrmInitialTab]=useState<"jobs"|"contacts"|"agenda"|"quotes">("jobs");
   const [busy,setBusy]=useState(false);
   const [uploading,setUploading]=useState(false);
   const sector=sectors.find(s=>s.id===sectorId)??null;
