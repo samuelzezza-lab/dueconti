@@ -5,6 +5,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { decideMedoraAiTask } from "@/server/medora/ai-policy";
 import { runMedoraAiTask } from "@/server/medora/ai-gateway";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
+import { estimateMistralEuCostUsdMicros, MISTRAL_EU_PRICING_VERSION } from "@/server/medora/ai-usage";
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { decodeStrictUtf8 } from "@/server/medora/strict-utf8";
@@ -201,10 +202,13 @@ export async function POST(request: NextRequest) {
     // Mistral EU estimate uses the reviewed EU rates for this model; other providers
     // remain unpriced until their exact contract/rate card is configured.
     const estimatedCostUsdMicros = result.provider === "mistral_eu"
-      ? Math.ceil((result.usage.inputTokens * 165_000 + result.usage.outputTokens * 660_000) / 1_000_000)
+      ? estimateMistralEuCostUsdMicros(result.usage.inputTokens, result.usage.outputTokens)
       : null;
+    if (result.provider === "mistral_eu" && estimatedCostUsdMicros === null) {
+      return jsonError("Consumo AI non valido. Il risultato non è stato consegnato.", 502);
+    }
     const pricingVersion = result.provider === "mistral_eu"
-      ? "mistral-small-2603-eu-2026-12"
+      ? MISTRAL_EU_PRICING_VERSION
       : null;
     const { error: usageError } = await admin.from("ai_usage_events").insert({
       organization_id: context.principal.organizationId,
