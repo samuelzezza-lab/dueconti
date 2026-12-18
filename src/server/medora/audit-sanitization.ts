@@ -7,13 +7,13 @@ const auditMetadataKeys = new Set([
 ]);
 
 export function isValidMedoraAuditLimit(value: string): boolean {
-  if (!/^\\d{1,3}$/.test(value)) return false;
+  if (!/^\d{1,3}$/.test(value)) return false;
   const limit = Number(value);
   return Number.isInteger(limit) && limit >= 1 && limit <= 100;
 }
 
 export function isValidMedoraAuditCursor(value: string): boolean {
-  return /^\\d{1,20}$/.test(value) && !/^0+$/.test(value);
+  return /^\d{1,20}$/.test(value) && !/^0+$/.test(value);
 }
 
 export function sanitizeMedoraAuditMetadata(value: unknown): Record<string, string | number | boolean | null> {
@@ -21,7 +21,7 @@ export function sanitizeMedoraAuditMetadata(value: unknown): Record<string, stri
   const safe: Record<string, string | number | boolean | null> = {};
   for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
     if (!auditMetadataKeys.has(key)) continue;
-    if (typeof item === "string") safe[key] = item.replace(/[\\r\\n\\t]/g, " ").slice(0, 120);
+    if (typeof item === "string") safe[key] = item.replace(/[\r\n\t]/g, " ").slice(0, 120);
     else if (typeof item === "number" && Number.isFinite(item)) safe[key] = item;
     else if (typeof item === "boolean" || item === null) safe[key] = item;
   }
