@@ -45,8 +45,8 @@ Un deploy riuscito non certifica da solo DNS, dominio personalizzato, configuraz
 ## Stato verificato al 18 dicembre 2026
 
 - Sul commit `a8f3f93375a851937c8d55058429562d45bd9bc2`, `Portale Italia CI`, `Sanità360 PostgreSQL Migration Tests` e CodeQL risultano tutti **success**. I job CI `sanita360-scanner`, `sanita360-voice` e `verify` sono conclusi con successo.
-- Sul commit successivo `f6adae4a630ad2f2a4874429bcd2e4cc35b360bd` è stato aggiunto il workflow manuale di deploy Cloudflare. I controlli automatici del nuovo commit devono ancora terminare.
-- Deploy Cloudflare: non ancora verificato; il workflow manuale richiede i due secrets e la variable descritti sopra.
+- Il workflow manuale Cloudflare è stato introdotto nel commit `224450840f05b23c2c8b5e7381f196be6663ef57` e ulteriormente protetto nel commit `bd4770754baf881682f88a1f7bf2f8410a456f14` (solo branch main e controllo del marchio in homepage). Il run CI del commit `224450840f05b23c2c8b5e7381f196be6663ef57` è stato avviato; il commit più recente `7358cd0abcbc12f0a2d5f72ada7829ed0a3e1a3c` aggiunge il runbook operativo e deve superare la propria CI.
+- Deploy Cloudflare: non ancora eseguito né verificato; il workflow manuale richiede i due secrets e la variable descritti sopra.
 - Smoke test del dominio di produzione: non completato. Non assumere che `prezzospesa.it` sia il dominio definitivo di WorkPilot AI.
 
 ## Gitleaks — eccezioni storiche
