@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { requireMedoraMfaForOrganization } from "@/server/medora/mfa-assurance";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
@@ -53,6 +54,7 @@ async function authorizeTeamManager(request: NextRequest, organizationId: string
     { listForSubject: async () => records },
   );
   if (!context.ok) return { response: fail("Non hai i permessi per gestire gli inviti di questo studio.", 403) } as const;
+    if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return  { response: fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403) } as const;
   const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, context.principal.organizationId, null, userData.user.id);
   if (!departmentAccess.allowed) return { response: fail("La gestione degli inviti è un’operazione dell’intera organizzazione: serve un amministratore.", 403) } as const;
   return { admin, subject: userData.user.id, role: context.principal.role } as const;
@@ -158,6 +160,7 @@ export async function POST(request: NextRequest) {
       { listForSubject: async () => records },
     );
     if (!context.ok) return fail("Non hai i permessi per invitare collaboratori in questo studio.", 403);
+    if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return  { response: fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403) } as const;
     const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, context.principal.organizationId, null, userData.user.id);
     if (!departmentAccess.allowed) return fail("La gestione degli inviti è un’operazione dell’intera organizzazione: serve un amministratore.", 403);
     if (role === "admin" && context.principal.role !== "owner") {
