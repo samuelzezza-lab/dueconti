@@ -1,16 +1,16 @@
 function escapeText(value: string): string {
   return value
-    .replace(/\\r\\n|\\r|\\n/g, "\\n")
-    .replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g, "")
-    .replace(/\\\\/g, "\\\\\\\\")
-    .replace(/;/g, "\\\\;")
-    .replace(/,/g, "\\\\,");
+    .replace(/\r\n|\r|\n/g, "\\n")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .replace(/\\/g, "\\\\")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,");
 }
 
 function utcStamp(value: string): string {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) throw new TypeError("Data appuntamento non valida.");
-  return date.toISOString().replace(/[-:]/g, "").replace(/\\.000Z$/, "Z");
+  return date.toISOString().replace(/[-:]/g, "").replace(/\.000Z$/, "Z");
 }
 
 function foldLine(line: string): string {
@@ -28,7 +28,7 @@ function foldLine(line: string): string {
     bytes += size;
   }
   chunks.push(current);
-  return chunks.join("\\r\\n");
+  return chunks.join("\r\n");
 }
 
 export type IcsAppointment = {
@@ -59,7 +59,7 @@ export function buildProfessionalCalendarIcs(appointments: IcsAppointment[], now
       "SUMMARY:" + escapeText(appointment.title),
       ...(appointment.description ? ["DESCRIPTION:" + escapeText(appointment.description)] : []),
       "END:VEVENT",
-    ].map(foldLine).join("\\r\\n");
+    ].map(foldLine).join("\r\n");
   });
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sanita360//Agenda professionale//IT", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR", ""].map(foldLine).join("\\r\\n");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sanita360//Agenda professionale//IT", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR", ""].map(foldLine).join("\r\n");
 }
