@@ -59,7 +59,7 @@ async function checkJson(path, expectedStatus, validate, requestOptions = {}) {
 try {
   await waitForServer();
 
-  await checkPage("/", "Spazio di lavoro sanitario");
+  await checkPage("/", 'aria-label="Sanità360, pagina iniziale"');
   await checkPage("/patient/qr/", "patient-qr-brand");
 
   await checkJson("/api/medora/documents", 200, (body) => {
