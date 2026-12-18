@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildTaskSystemPrompt, runMedoraAiTask } from "./ai-gateway";
+import { buildTaskSystemPrompt, readGoogleAccessTokenResponse, runMedoraAiTask } from "./ai-gateway";
 import type { MedoraPrincipal } from "./authorization";
 
 const principal: MedoraPrincipal = {
@@ -299,3 +299,30 @@ describe("private OpenAI-compatible AI runtime", () => {
   });
 });
 
+
+describe("Google OAuth token response bounds", () => {
+  it("accepts a valid bounded token response", async () => {
+    await expect(readGoogleAccessTokenResponse(new Response(
+      JSON.stringify({ access_token: "ya29.test-token", expires_in: 3600 }),
+      { status: 200 },
+    ))).resolves.toEqual({ token: "ya29.test-token", expiresIn: 3600 });
+  });
+
+  it.each([
+    ["invalid JSON", "{", 200],
+    ["missing token", JSON.stringify({ expires_in: 3600 }), 200],
+    ["empty token", JSON.stringify({ access_token: "", expires_in: 3600 }), 200],
+    ["oversized token", JSON.stringify({ access_token: "x".repeat(8_193), expires_in: 3600 }), 200],
+    ["short expiration", JSON.stringify({ access_token: "token", expires_in: 299 }), 200],
+    ["long expiration", JSON.stringify({ access_token: "token", expires_in: 86_401 }), 200],
+    ["fractional expiration", JSON.stringify({ access_token: "token", expires_in: 3600.5 }), 200],
+    ["provider error", JSON.stringify({ access_token: "token", expires_in: 3600 }), 500],
+  ])("rejects %s", async (_label, body, status) => {
+    await expect(readGoogleAccessTokenResponse(new Response(body, { status }))).resolves.toBeNull();
+  });
+
+  it("rejects a response larger than 32 KiB", async () => {
+    const body = JSON.stringify({ access_token: "x".repeat(33 * 1_024), expires_in: 3600 });
+    await expect(readGoogleAccessTokenResponse(new Response(body, { status: 200 }))).resolves.toBeNull();
+  });
+});

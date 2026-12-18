@@ -99,13 +99,14 @@ const modelResponseSchema = z.object({
 export const MISTRAL_EU_MODEL_ID = "mistral-small-2603";
 
 const MAX_AI_RESPONSE_BYTES = 1_048_576;
+const MAX_GOOGLE_TOKEN_RESPONSE_BYTES = 32 * 1_024;
 
-async function readBoundedAiResponse(response: Response): Promise<string | null> {
+async function readBoundedAiResponse(response: Response, maxBytes = MAX_AI_RESPONSE_BYTES): Promise<string | null> {
   const rawLength = response.headers.get("content-length");
   if (rawLength !== null && !/^\d+$/.test(rawLength)) return null;
   const declaredLength = rawLength === null ? 0 : Number(rawLength);
   if (!Number.isSafeInteger(declaredLength) ||
-      declaredLength > MAX_AI_RESPONSE_BYTES || !response.body) return null;
+      declaredLength > maxBytes || !response.body) return null;
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
@@ -114,7 +115,7 @@ async function readBoundedAiResponse(response: Response): Promise<string | null>
       const { done, value } = await reader.read();
       if (done) break;
       total += value.byteLength;
-      if (total > MAX_AI_RESPONSE_BYTES) {
+      if (total > maxBytes) {
         await reader.cancel();
         return null;
       }
@@ -134,6 +135,23 @@ async function readBoundedAiResponse(response: Response): Promise<string | null>
   } catch {
     return null;
   }
+}
+
+
+export async function readGoogleAccessTokenResponse(response: Response): Promise<{ token: string; expiresIn: number } | null> {
+  if (!response.ok) return null;
+  const body = await readBoundedAiResponse(response, MAX_GOOGLE_TOKEN_RESPONSE_BYTES);
+  if (body === null) return null;
+  let payload: unknown;
+  try { payload = JSON.parse(body); } catch { return null; }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return null;
+  const token = (payload as { access_token?: unknown }).access_token;
+  const expiresIn = (payload as { expires_in?: unknown }).expires_in;
+  if (typeof token !== "string" || token.length === 0 || token.length > 8_192 ||
+      /[\s\u0000-\u001f\u007f]/.test(token) ||
+      typeof expiresIn !== "number" || !Number.isSafeInteger(expiresIn) ||
+      expiresIn < 300 || expiresIn > 86_400) return null;
+  return { token, expiresIn };
 }
 
 let cachedGoogleAccessToken: { value: string; expiresAt: number } | null = null;
@@ -202,13 +220,10 @@ async function getGoogleAccessToken(serviceAccountJson: string, fetcher: typeof 
     const signature = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(unsigned)));
     const assertion = unsigned + "." + base64Url(signature);
     const response = await fetcher("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }), signal: AbortSignal.timeout(10_000), cache: "no-store", redirect: "error" });
-    if (!response.ok) return null;
-    const payload: unknown = await response.json();
-    if (!payload || typeof payload !== "object") return null;
-    const token = (payload as { access_token?: unknown }).access_token;
-    const expiresIn = (payload as { expires_in?: unknown }).expires_in;
-    if (typeof token !== "string" || !token || typeof expiresIn !== "number" || !Number.isFinite(expiresIn) || expiresIn < 300) return null;
-    cachedGoogleAccessToken = { value: token, expiresAt: now + expiresIn }; return token;
+    const tokenResponse = await readGoogleAccessTokenResponse(response);
+    if (!tokenResponse) return null;
+    cachedGoogleAccessToken = { value: tokenResponse.token, expiresAt: now + tokenResponse.expiresIn };
+    return tokenResponse.token;
   } catch { return null; }
 }
 const professionalSectorInstructions: Record<string, string> = {
