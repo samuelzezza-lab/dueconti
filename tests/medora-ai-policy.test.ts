@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideMedoraAiTask, isHealthcareMedoraAiTask } from "../src/server/medora/ai-policy";
+import { decideMedoraAiTask, isHealthcareMedoraAiTask, isMedoraAiSectorApproved } from "../src/server/medora/ai-policy";
 
 const enabledTasks = [
   "voice_report_from_transcript", "patient_history_summary", "professional_document_assistance", "physio_cycle_report",
