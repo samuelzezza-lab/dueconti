@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
   const organizationId = input.organizationId;
   const professionalSubject = typeof input.professionalSubject === "string" ? input.professionalSubject : "";
   if ((provider !== "google" && provider !== "microsoft") ||
-      typeof organizationId !== "string" || !/^[0-9a-f-]{36}$/i.test(organizationId)) {
+      !isCanonicalUuid(organizationId)) {
     return fail("Seleziona un calendario e uno studio validi.", 400);
   }
 
