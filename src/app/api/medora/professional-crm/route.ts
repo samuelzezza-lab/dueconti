@@ -149,7 +149,7 @@ export async function DELETE(request: NextRequest) {
     const { data, error } = await context.admin.from(table).delete().eq("id", id)
       .eq("organization_id", context.organizationId).eq("sector", sector).select("id").maybeSingle();
     if (error || !data) return fail("Elemento non trovato o non eliminabile.", 404);
-    await audit(context.admin, context.organizationId, context.subject, type === "contact" ? "professional_contact_deleted" : "professional_job_deleted", type === "contact" ? "professional_contact" : "professional_job", data.id);
+    await context.admin.from("audit_events").insert({ organization_id: context.organizationId, actor_subject: context.subject, action: type === "contact" ? "professional_contact_deleted" : "professional_job_deleted", resource_type: type === "contact" ? "professional_contact" : "professional_job", resource_id: data.id, metadata: { source: "professional_crm" } });
     return NextResponse.json({ deleted: true }, { headers: noStore });
   } catch { return fail("Servizio temporaneamente non disponibile.", 503); }
 }
