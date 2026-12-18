@@ -5,6 +5,7 @@ import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -87,7 +88,7 @@ export async function POST(request: NextRequest) {
     if (!context.ok) return jsonError("Solo un professionista autorizzato può approvare una versione paziente.", 403);
 
     const { data: document, error: documentError } = await admin.from("documents")
-      .select("id,organization_id,scan_status,extraction_status")
+      .select("id,organization_id,department_id,scan_status,extraction_status")
       .eq("id", input.documentId)
       .eq("organization_id", context.principal.organizationId)
       .maybeSingle();
@@ -95,6 +96,11 @@ export async function POST(request: NextRequest) {
     if (!document || document.scan_status !== "clean" || document.extraction_status !== "completed") {
       return jsonError("Il documento deve superare antivirus ed estrazione prima dell'approvazione.", 409);
     }
+
+    const departmentAccess = await requireMedoraResourceDepartmentAccess(
+      admin, context.principal.organizationId, document.department_id ?? null, userData.user.id,
+    );
+    if (!departmentAccess.allowed) return jsonError("Documento non accessibile: reparto non autorizzato o controllo non disponibile.", 403);
 
     const sha256 = createHash("sha256").update(bytes).digest("hex");
     contentObjectKey = `${context.principal.organizationId}/${document.id}/patient-messages/${input.language}/${randomUUID()}.txt`;
