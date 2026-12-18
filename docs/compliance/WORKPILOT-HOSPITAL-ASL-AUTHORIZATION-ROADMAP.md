@@ -29,7 +29,7 @@ La destinazione d'uso va valutata funzione per funzione rispetto a MDR/IVDR e AI
 | G05 | Cloud database e storage | DPA, località di tutti i flussi, sub-responsabili, cifratura, accesso supporto, retention e backup | DA VERIFICARE |
 | G06 | Runtime e CDN | DPA Cloudflare, regione/edge, log, telemetria, retention, sub-responsabili e configurazione effettiva | DA VERIFICARE |
 | G07 | Architettura multi-tenant | Isolamento verificato per ogni query, file, cache, job, export, log e supporto | DA TESTARE INDIPENDENTEMENTE |
-| G08 | Identità e accesso enterprise | SSO/OIDC/SAML ove richiesto, MFA, SCIM/provisioning, ruoli reparto, PAM/JIT, revoca | DA IMPLEMENTARE/VALIDARE |
+| G08 | Identità e accesso enterprise | SSO/OIDC/SAML ove richiesto, MFA, SCIM/provisioning, ruoli reparto, PAM/JIT, revoca | PARZIALE — controllo `aal2` server-side e vincolo DB implementati; SSO, enrollment MFA tenant, SCIM e collaudo con IdP restano aperti |
 | G09 | Audit trail | Log immutabili/integrità, accesso ristretto, retention, esportazione SIEM, no contenuto sanitario | DA TESTARE |
 | G10 | Sicurezza applicativa | Threat model, SAST/SCA/DAST, secret scan, SBOM, patch process, vulnerability disclosure | DA COMPLETARE |
 | G11 | Test indipendenti | Penetration test indipendente, remediation verificata, test cross-tenant e cross-role | BLOCCATO — nessun report disponibile |
@@ -61,7 +61,7 @@ Fonti ufficiali:
 - Regolamento ACN e risorse: https://cloud.italia.it/it/qualificazioni/
 - GDPR art. 28: https://eur-lex.europa.eu/eli/reg/2016/679/oj
 
-## D. Cosa possiamo completare senza credenziali o approvazioni esterne
+## Stato aggiornato dell'identità e della separazione per reparto\n\nIl codice verifica il livello `aal2` della sessione Supabase già autenticata e richiede MFA quando l'organizzazione imposta `mfa_required=true` oppure usa `access_scope='department'`. La migrazione 0065 impedisce di attivare la separazione per reparto lasciando MFA disabilitata. Le API protette controllano il livello prima di leggere o modificare dati. Questo non prova che gli operatori abbiano già registrato un secondo fattore: enrollment, policy Supabase, IdP aziendale, SSO e collaudo per l'ente sono ancora prerequisiti.\n\n## D. Cosa possiamo completare senza credenziali o approvazioni esterne
 
 - Mantenere i gate di produzione chiusi per default.
 - Costruire checklist e vendor pack con campi non inventati.
