@@ -127,6 +127,8 @@ describe("Medora private AI gateway", () => {
       ok: true,
       text: "Riepilogo amministrativo sintetico.",
       model: "medora-approved-model",
+      provider: "private_openai_compatible",
+      usage: { inputTokens: 120, outputTokens: 24, totalTokens: 144 },
       humanReviewRequired: true,
     });
     expect(fetcher).toHaveBeenCalledTimes(1);
@@ -383,6 +385,8 @@ describe("Medora private AI gateway", () => {
       ok: true,
       text: "Bozza Gemini UE.",
       model: "google/gemini-3.5-flash",
+      provider: "google_vertex_eu",
+      usage: { inputTokens: 120, outputTokens: 24, totalTokens: 144 },
       humanReviewRequired: true,
     });
     expect(fetcher).toHaveBeenCalledTimes(2);
