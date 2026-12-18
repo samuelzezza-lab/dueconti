@@ -3,9 +3,10 @@ import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { decryptCalendarSecret, encryptCalendarSecret } from "@/server/medora/calendar-crypto";
-import { calendarEventTransactionId, readCalendarProviderJson, refreshCalendarAccessToken, type CalendarProvider } from "@/server/medora/calendar-provider";
+import { readCalendarProviderJson, refreshCalendarAccessToken, type CalendarProvider } from "@/server/medora/calendar-provider";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
+import { buildGoogleCalendarEventPayload, buildMicrosoftCalendarEventPayload } from "@/server/medora/calendar-event-payload";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,16 +29,6 @@ function fail(message: string, status: number) {
 function externalEventKey(appointmentId: string) {
   return createHash("sha256").update(appointmentId).digest("hex");
 }
-function eventBody(appointment: Appointment, forCreate = false) {
-  return {
-    subject: "Appuntamento",
-    start: { dateTime: new Date(appointment.starts_at).toISOString().replace("Z", ""), timeZone: "UTC" },
-    end: { dateTime: new Date(appointment.ends_at).toISOString().replace("Z", ""), timeZone: "UTC" },
-    sensitivity: "private",
-    showAs: "busy",
-    ...(forCreate ? { transactionId: calendarEventTransactionId(appointment.id) } : {}),
-  };
-}
 async function providerRequest(url: string, token: string, method: string, body?: unknown) {
   return fetch(url, {
     method,
@@ -55,16 +46,7 @@ async function providerRequest(url: string, token: string, method: string, body?
 async function upsertExternalEvent(provider: CalendarProvider, calendarId: string, token: string, appointment: Appointment, link?: Link) {
   if (provider === "google") {
     const base = "https://www.googleapis.com/calendar/v3/calendars/" + encodeURIComponent(calendarId || "primary") + "/events";
-    const googleBody = {
-      summary: "Appuntamento",
-      start: { dateTime: new Date(appointment.starts_at).toISOString() },
-      end: { dateTime: new Date(appointment.ends_at).toISOString() },
-      visibility: "private",
-      guestsCanInviteOthers: false,
-      guestsCanModify: false,
-      guestsCanSeeOtherGuests: false,
-      extendedProperties: { private: { sanita360: "true" } },
-    };
+    const googleBody = buildGoogleCalendarEventPayload(appointment);
     if (link?.external_event_id) {
       const updated = await providerRequest(base + "/" + encodeURIComponent(link.external_event_id), token, "PATCH", googleBody);
       if (updated.ok) return link.external_event_id;
@@ -85,11 +67,11 @@ async function upsertExternalEvent(provider: CalendarProvider, calendarId: strin
 
   const base = "https://graph.microsoft.com/v1.0/me/events";
   if (link?.external_event_id) {
-    const updated = await providerRequest(base + "/" + encodeURIComponent(link.external_event_id), token, "PATCH", eventBody(appointment));
+    const updated = await providerRequest(base + "/" + encodeURIComponent(link.external_event_id), token, "PATCH", buildMicrosoftCalendarEventPayload(appointment));
     if (updated.ok) return link.external_event_id;
     if (updated.status !== 404) throw new Error("Outlook non ha aggiornato un appuntamento.");
   }
-  const created = await providerRequest(base, token, "POST", eventBody(appointment, true));
+  const created = await providerRequest(base, token, "POST", buildMicrosoftCalendarEventPayload(appointment, true));
   if (!created.ok) throw new Error("Outlook non ha salvato un appuntamento.");
   const data = await readCalendarProviderJson(created, 32 * 1024) as { id?: string };
   if (!data.id) throw new Error("Outlook non ha restituito l'identificativo dell'evento.");
