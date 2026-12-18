@@ -13,7 +13,7 @@ import { isValidAppointmentWindow } from "@/lib/appointment-window";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const noStore = { "Cache-Control": "no-store, max-age=0", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" };
-const sectors = ["finance", "electric", "plumbing", "legal", "construction", "automotive", "other"] as const;
+const sectors = ["finance", "electric", "plumbing", "legal", "construction", "automotive", "real_estate", "logistics", "hospitality", "hr", "other"] as const;
 const statuses = ["planned", "in_progress", "waiting", "completed", "cancelled"] as const;
 type Sector = typeof sectors[number];
 type Status = typeof statuses[number];
