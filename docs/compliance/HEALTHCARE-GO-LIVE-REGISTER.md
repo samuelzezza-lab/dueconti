@@ -248,3 +248,17 @@ I modelli preesistenti con nomi differenti sono mantenuti: prima di pubblicare o
 - firme del DPA e approvazioni del cliente.
 
 **Stato:** preparazione documentale ampliata; NO-GO invariato per dati sanitari reali, elaborazione AI sanitaria e QR paziente. Nessun gate runtime è stato attivato e nessuna interfaccia è stata modificata.
+
+
+## 15. Verifica delle fonti normative — 18 dicembre 2026
+
+Aggiunto `LEGAL-SOURCE-VERIFICATION-REGISTER.md` con riferimenti ufficiali EUR-Lex, Commissione europea e Garante. La verifica ha fissato alcune precisazioni essenziali:
+- il consenso non è sempre la base per i trattamenti strettamente necessari alla cura; il titolare deve applicare correttamente art. 6 e art. 9 GDPR e la disciplina nazionale;
+- la DPIA è responsabilità del titolare, con assistenza del fornitore e consultazione del DPO se designato;
+- il DPO non è automaticamente obbligatorio per ogni piccolo studio;
+- il preavviso di 30 giorni per sub-responsabili è una clausola contrattuale negoziabile, non un termine generale fissato dal GDPR;
+- il calendario AI Act va letto nel testo consolidato aggiornato, con date differenziate;
+- EHDS ha applicazione generale dal 26 marzo 2027 e attuazione progressiva;
+- la classificazione MDR dipende dalla destinazione d'uso e dalle funzioni effettive.
+
+Questa verifica è normativa e documentale, non una verifica di configurazioni, contratti provider o sicurezza tecnica. Il NO-GO per dati sanitari reali, AI sanitaria e QR paziente resta invariato.
