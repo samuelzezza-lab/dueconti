@@ -125,7 +125,7 @@ export async function POST(request: NextRequest) {
     if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return fail("Sessione revocata o non più attiva.", 401);
     const rateLimit = await consumeMedoraRateLimit(admin, serviceKey, "professional_qr_create", userData.user.id, 3600, 10);
     if (rateLimit === "unavailable") return fail("Protezione delle richieste temporaneamente non disponibile. Riprova.", 503);
-    if (rateLimit === "limited") return fail("Hai raggiunto il limite di 10 codici QR per ora. Riprova più tardi.", 429, { "Retry-After": "60" });
+    if (rateLimit === "limited") return fail("Hai raggiunto il limite di 10 codici QR per ora. Riprova più tardi.", 429, { "Retry-After": "3600" });
     const { data: memberships, error: membershipError } = await admin.from("memberships")
       .select("organization_id,user_subject,role,status").eq("user_subject", userData.user.id);
     if (membershipError || !memberships) return fail("Impossibile verificare lo studio.", 503);
