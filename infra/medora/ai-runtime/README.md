@@ -5,7 +5,7 @@ Questo pacchetto avvia un endpoint OpenAI-compatible locale per sviluppo e valid
 ## Requisiti
 
 - Host Linux con Docker Compose e driver NVIDIA Container Toolkit compatibile.
-- GPU con memoria sufficiente per il modello scelto; il modello predefinito è da 24B parametri e richiede hardware significativo.
+- GPU NVIDIA con VRAM sufficiente per il modello scelto. Qwen3-8B è soltanto un candidato iniziale (8,2B parametri), non un modello già approvato; la VRAM effettiva dipende da precisione, contesto e concorrenza.
 - Accesso al modello Hugging Face e verifica preventiva della licenza/versione e dei termini applicabili.
 - Una chiave casuale dedicata generata fuori dal repository.
 
@@ -25,13 +25,25 @@ Il servizio espone la porta 8000 solo su loopback dell'host. Non pubblicarla su 
 Configurare sul server applicativo, esclusivamente come variabili server-side:
 
 - MEDORA_AI_MODE=private
-- MEDORA_AI_BASE_URL=https://hostname-privato/v1
+- MEDORA_AI_BASE_URL=https://hostname-privato
 - MEDORA_AI_ALLOWED_HOSTS=hostname-privato
 - MEDORA_AI_MODEL=medora-approved-model
 - MEDORA_AI_API_KEY=<stesso segreto del runtime>
 - MEDORA_AI_TIMEOUT_MS=25000
+- MEDORA_AI_ACCESS_CLIENT_ID e MEDORA_AI_ACCESS_CLIENT_SECRET: entrambi obbligatori se il runtime è pubblicato tramite Cloudflare Tunnel protetto da Access; non impostarne uno solo.
 
 Nota: il gateway applicativo aggiunge già il percorso `/v1/chat/completions`. Quindi MEDORA_AI_BASE_URL deve essere l'URL base senza il suffisso `/v1`, ad esempio `https://hostname-privato`.
+
+### Pubblicazione tramite Cloudflare Tunnel (opzionale)
+
+Non esporre direttamente la porta vLLM su Internet. Se il nodo AI è separato dal Worker:
+1. Mantieni vLLM su loopback e dietro un reverse proxy che inoltri esclusivamente `/v1/*`; blocca tutti gli altri percorsi, incluso `/invocations`.
+2. Pubblica il reverse proxy tramite Cloudflare Tunnel e applica una policy Cloudflare Access con Service Auth.
+3. Crea un Service Token e configura `MEDORA_AI_ACCESS_CLIENT_ID` e `MEDORA_AI_ACCESS_CLIENT_SECRET` come secrets server-side del Worker.
+4. Mantieni anche la chiave API vLLM (`MEDORA_AI_API_KEY`): il token Access protegge il tunnel, la chiave protegge l'API di inferenza.
+5. Verifica che il tunnel non renda raggiungibili endpoint amministrativi, metriche o API non necessarie.
+
+Il gateway invia gli header Access soltanto quando entrambi i secrets sono presenti; se ne manca uno, la configurazione viene rifiutata.
 
 ## Prima di qualsiasi uso reale
 
