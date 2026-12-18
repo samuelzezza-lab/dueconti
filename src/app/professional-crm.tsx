@@ -195,7 +195,7 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
   }
 
   async function remove(type: "contact" | "job" | "quote", id: string) {
-    if (!window.confirm(type === "contact" ? "Eliminare questo contatto? I lavori collegati resteranno senza contatto." : "Eliminare questo lavoro?")) return;
+    if (!window.confirm(type === "contact" ? "Eliminare questo contatto? I lavori collegati resteranno senza contatto." : "Eliminare questo lavoro? L’eventuale evento già sincronizzato resterà nel calendario esterno: eliminalo anche lì se non serve più.")) return;
     setError(""); setNotice("");
     try {
       const query = new URLSearchParams({ organizationId: organizationId ?? "", sector, id });
