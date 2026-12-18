@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { hashQrToken } from "@/server/medora/qr-token";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
+import { isPatientQrReleaseEnabled } from "@/server/medora/patient-qr-release";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,6 +27,7 @@ function fail(message: string, status: number, extraHeaders: Record<string, stri
 }
 
 export async function GET(request: NextRequest) {
+  if (!isPatientQrReleaseEnabled()) return fail("La consegna QR al paziente non è ancora abilitata.", 503, {}, true);
   const sessionToken = request.cookies.get(
     process.env.NODE_ENV === "production" ? "__Host-sanita360_patient" : "sanita360_patient"
   )?.value;
