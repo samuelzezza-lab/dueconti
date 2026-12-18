@@ -20,15 +20,15 @@ function fail(message: string, status: number) {
 export async function GET(request: NextRequest) {
   try {
     const organizationId = request.nextUrl.searchParams.get("organizationId") ?? "";
-    const cursor = request.nextUrl.searchParams.get("before");
+    const beforeId = request.nextUrl.searchParams.get("beforeId");
     const rawLimit = request.nextUrl.searchParams.get("limit") ?? "50";
     const limit = Number(rawLimit);
     if (!isCanonicalUuid(organizationId) || !/^\d{1,3}$/.test(rawLimit) ||
         !Number.isInteger(limit) || limit < 1 || limit > 100) {
       return fail("Organizzazione o intervallo non valido.", 400);
     }
-    if (cursor && (!Number.isFinite(Date.parse(cursor)) || new Date(cursor).toISOString() !== cursor)) {
-      return fail("Il cursore temporale non è valido.", 400);
+    if (beforeId && (!/^\\d{1,20}$/.test(beforeId) || BigInt(beforeId) < 1n)) {
+      return fail("Il cursore audit non è valido.", 400);
     }
 
     const header = request.headers.get("authorization") ?? "";
@@ -72,16 +72,15 @@ export async function GET(request: NextRequest) {
     let query = admin.from("audit_events")
       .select("id,actor_subject,action,resource_type,resource_id,department_id,metadata,created_at")
       .eq("organization_id", context.principal.organizationId)
-      .order("created_at", { ascending: false })
       .order("id", { ascending: false })
       .limit(limit);
-    if (cursor) query = query.lt("created_at", cursor);
+    if (beforeId) query = query.lt("id", beforeId);
 
     const { data, error } = await query;
     if (error || !data) return fail("Impossibile leggere il registro audit.", 503);
     return NextResponse.json({
       events: data,
-      nextBefore: data.length === limit ? data[data.length - 1].created_at : null,
+      nextBeforeId: data.length === limit ? String(data[data.length - 1].id) : null,
     }, { headers: noStore });
   } catch {
     return fail("Registro audit temporaneamente non disponibile.", 503);
