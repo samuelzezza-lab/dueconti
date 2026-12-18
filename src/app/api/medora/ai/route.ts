@@ -197,6 +197,31 @@ export async function POST(request: NextRequest) {
       return jsonError(result.reason, status);
     }
 
+    // Persist only numeric usage metadata. Never store prompts, documents or AI output.
+    // Mistral EU estimate uses the reviewed EU rates for this model; other providers
+    // remain unpriced until their exact contract/rate card is configured.
+    const estimatedCostUsdMicros = result.provider === "mistral_eu"
+      ? Math.ceil((result.usage.inputTokens * 165_000 + result.usage.outputTokens * 660_000) / 1_000_000)
+      : null;
+    const pricingVersion = result.provider === "mistral_eu"
+      ? "mistral-small-2603-eu-2026-12"
+      : null;
+    const { error: usageError } = await admin.from("ai_usage_events").insert({
+      organization_id: context.principal.organizationId,
+      actor_subject: userData.user.id,
+      task: input.task,
+      provider: result.provider,
+      model: result.model,
+      input_tokens: result.usage.inputTokens,
+      output_tokens: result.usage.outputTokens,
+      total_tokens: result.usage.totalTokens,
+      estimated_cost_usd_micros: estimatedCostUsdMicros,
+      pricing_version: pricingVersion,
+    });
+    if (usageError) {
+      return jsonError("Registro dei consumi AI non disponibile. Il risultato non è stato consegnato.", 503);
+    }
+
     // Record successful AI use without storing patient text, prompts or outputs.
     // The audit entry is required before the result is released to the browser.
     const { error: completionAuditError } = await admin.from("audit_events").insert({
