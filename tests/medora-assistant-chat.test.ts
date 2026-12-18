@@ -86,4 +86,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("diagnosi");
   });
 
+  it("refuses requests for treatment recommendations", () => {
+    expect(prompt).toContain("terapie");
+  });
+
 });
