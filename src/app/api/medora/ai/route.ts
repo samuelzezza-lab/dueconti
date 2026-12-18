@@ -6,7 +6,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { decideMedoraAiTask, isHealthcareMedoraAiTask } from "@/server/medora/ai-policy";
 import { runMedoraAiTask } from "@/server/medora/ai-gateway";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
-import { estimateMistralEuCostUsdMicros, estimateMistralEuReservationCostUsdMicros, MISTRAL_EU_PRICING_VERSION } from "@/server/medora/ai-usage";
+import { estimateMedoraAiCostUsdMicros, estimateMedoraAiReservationCostUsdMicros, getMedoraAiPricing } from "@/server/medora/ai-usage";
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { decodeStrictUtf8 } from "@/server/medora/strict-utf8";
@@ -221,14 +221,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Monthly budget reservations are priced only for the configured Mistral EU rate card.
-    // Unknown/unpriced providers fail closed rather than bypassing the hard cap.
-    if (process.env.MEDORA_AI_PROVIDER !== "mistral_eu") {
-      return jsonError("Il controllo del budget AI non è configurato per il provider attivo.", 503);
+    // Every provider, including self-hosted inference, must have an explicit
+    // internal cost rate card before a request can consume the monthly budget.
+    const configuredProvider = process.env.MEDORA_AI_PROVIDER;
+    const aiPricing = getMedoraAiPricing(configuredProvider, process.env);
+    if (!aiPricing) {
+      return jsonError("Tariffa interna AI non configurata per il provider attivo. Richiedi la configurazione all'amministratore.", 503);
     }
     const budgetContent = typeof aiBody.content === "string" ? aiBody.content : "";
     const contentUtf8Bytes = new TextEncoder().encode(budgetContent).byteLength;
-    const reservedCostUsdMicros = estimateMistralEuReservationCostUsdMicros(contentUtf8Bytes);
+    const reservedCostUsdMicros = estimateMedoraAiReservationCostUsdMicros(configuredProvider, contentUtf8Bytes, process.env);
     if (reservedCostUsdMicros === null) {
       return jsonError("Contenuto troppo grande per il controllo del budget AI.", 413);
     }
@@ -280,9 +282,13 @@ export async function POST(request: NextRequest) {
       return jsonError(result.reason, status);
     }
 
-    const estimatedCostUsdMicros = result.provider === "mistral_eu"
-      ? estimateMistralEuCostUsdMicros(result.usage.inputTokens, result.usage.outputTokens)
-      : null;
+    if (result.provider !== configuredProvider) {
+      await admin.rpc("release_organization_ai_budget", { p_reservation_id: reservationId });
+      return jsonError("Il provider AI restituito non corrisponde a quello autorizzato.", 502);
+    }
+    const estimatedCostUsdMicros = estimateMedoraAiCostUsdMicros(
+      result.provider, result.usage.inputTokens, result.usage.outputTokens, process.env,
+    );
     if (estimatedCostUsdMicros === null) {
       await admin.rpc("release_organization_ai_budget", { p_reservation_id: reservationId });
       return jsonError("Consumo AI non valido. Il risultato non è stato consegnato.", 502);
@@ -300,7 +306,7 @@ export async function POST(request: NextRequest) {
         p_output_tokens: result.usage.outputTokens,
         p_total_tokens: result.usage.totalTokens,
         p_actual_cost_usd_micros: estimatedCostUsdMicros,
-        p_pricing_version: MISTRAL_EU_PRICING_VERSION,
+        p_pricing_version: aiPricing.pricingVersion,
       },
     );
     if (budgetSettlementError || budgetSettled !== true) {
