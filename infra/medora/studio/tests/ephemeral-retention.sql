@@ -30,8 +30,8 @@ SELECT * FROM medora.create_patient_message_version(
 
 WITH approved_version AS (
   SELECT id FROM medora.patient_message_versions
-  WHERE organization_id = 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1'
-    AND document_id = 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2'
+  WHERE organization_id = 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1'::uuid
+    AND document_id = 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2'::uuid
     AND language = 'it'
     AND version_number = 1
 )
@@ -40,17 +40,17 @@ INSERT INTO medora.qr_shares(
   token_sha256, expires_at, max_views, view_count
 )
 SELECT
-  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d4',
-  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
-  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2',
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d4'::uuid,
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1'::uuid,
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2'::uuid,
   approved_version.id,
   'owner-retention', repeat('c', 64), now() + interval '10 minutes', 1, 0
 FROM approved_version
 UNION ALL
 SELECT
-  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d5',
-  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
-  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2',
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d5'::uuid,
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1'::uuid,
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2'::uuid,
   approved_version.id,
   'owner-retention', repeat('d', 64), now() + interval '10 minutes', 1, 0
 FROM approved_version;
