@@ -9,6 +9,7 @@ import { estimateMistralEuCostUsdMicros, estimateMistralEuReservationCostUsdMicr
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { decodeStrictUtf8 } from "@/server/medora/strict-utf8";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -113,7 +114,7 @@ export async function POST(request: NextRequest) {
       }
       const { data: document, error: documentError } = await admin
         .from("documents")
-        .select("id,organization_id,scan_status,extraction_status,extracted_text_key,extracted_page_count,extraction_method")
+        .select("id,organization_id,department_id,scan_status,extraction_status,extracted_text_key,extracted_page_count,extraction_method")
         .eq("id", input.documentId)
         .eq("organization_id", context.principal.organizationId)
         .maybeSingle();
@@ -122,6 +123,10 @@ export async function POST(request: NextRequest) {
           typeof document.extracted_text_key !== "string") {
         return jsonError("Documento non disponibile per l'elaborazione.", 404);
       }
+      const departmentAccess = await requireMedoraResourceDepartmentAccess(
+        admin, context.principal.organizationId, document.department_id ?? null, userData.user.id,
+      );
+      if (!departmentAccess.allowed) return jsonError("Documento non accessibile: reparto non autorizzato o controllo non disponibile.", 403);
       const expectedPrefix = `${context.principal.organizationId}/${document.id}/`;
       if (!document.extracted_text_key.startsWith(expectedPrefix) || !document.extracted_text_key.endsWith(".txt")) {
         return jsonError("Riferimento al testo non valido.", 409);
