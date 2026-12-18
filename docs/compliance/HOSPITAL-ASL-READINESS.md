@@ -164,3 +164,16 @@ Non presentare Sanità360 come pronto per uso operativo finché:
 - Garante Privacy: https://www.garanteprivacy.it/
 
 Questo elenco è un punto di partenza. Prima di ogni procedura di acquisto va controllata la versione vigente delle norme, delle determinazioni ACN e del capitolato specifico dell'ente.
+
+## 8. Aggiornamento sulla qualificazione cloud ACN — 18 dicembre 2026
+
+La qualificazione per la PA riguarda il servizio cloud offerto (IaaS/PaaS/SaaS) e la sua catena sottostante, non il solo nome del fornitore o il luogo del datacenter. Prima di proporre Sanità360 a una ASL o altra PA occorre:
+- verificare nel catalogo ACN la scheda del servizio SaaS Sanità360, se già qualificato;
+- se non presente, valutare con ACN e consulenti il percorso applicabile al fornitore e al servizio SaaS, inclusi requisiti e catena cloud sottostante;
+- verificare livello di qualificazione/adeguamento richiesto in base alla classificazione del dato/servizio effettuata dall'amministrazione;
+- inserire nel contratto gli indicatori SLI obbligatori e gli SLA richiesti;
+- mantenere la qualificazione valida per tutta la durata del contratto e presidiare rinnovi/monitoraggi.
+
+Non è sufficiente utilizzare Supabase o Cloudflare con regioni europee per poter dichiarare Sanità360 qualificato o idoneo per una PA. Nessuna qualifica ACN di Sanità360 è stata verificata in questa sessione.
+
+Fonti: [Cloud Italia — percorso di qualificazione](https://cloud.italia.it/qualificazione-servizi-cloud/); [catalogo dei servizi qualificati](https://cloud.italia.it/catalogo-servizi-cloud/).
