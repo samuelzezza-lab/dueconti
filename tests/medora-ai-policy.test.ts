@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideMedoraAiTask } from "../src/server/medora/ai-policy";
+import { decideMedoraAiTask, isHealthcareMedoraAiTask } from "../src/server/medora/ai-policy";
 
 const enabledTasks = [
   "voice_report_from_transcript", "patient_history_summary", "physio_cycle_report",
@@ -20,6 +20,12 @@ describe("Sanità360 AI task policy", () => {
     for (const task of ["diagnosis", "triage", "treatment", "clinical_decision", "anything"]) {
       expect(decideMedoraAiTask(task)).toEqual({ allowed: false, reason: "task_not_allowed" });
     }
+  });
+  it("marks patient and clinical-administration workflows as healthcare-only", () => {
+    for (const task of enabledTasks.slice(0, 12)) expect(isHealthcareMedoraAiTask(task)).toBe(true);
+    expect(isHealthcareMedoraAiTask("assistant_chat")).toBe(false);
+    expect(isHealthcareMedoraAiTask("professional_assistant_chat")).toBe(false);
+    expect(isHealthcareMedoraAiTask("unknown")).toBe(false);
   });
   it("requires human review for every enabled task", () => {
     for (const task of enabledTasks) {

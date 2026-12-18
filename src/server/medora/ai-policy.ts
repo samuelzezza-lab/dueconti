@@ -55,3 +55,23 @@ export function decideMedoraAiTask(task: string): MedoraAiPolicyDecision {
     humanReviewRequired: true,
   };
 }
+
+const healthcareOnlyTasks = new Set<MedoraAiTask>([
+  "voice_report_from_transcript",
+  "patient_history_summary",
+  "physio_cycle_report",
+  "colleague_letter_draft",
+  "patient_instruction_sheet",
+  "practice_reimbursement_check",
+  "practice_record_audit",
+  "practice_prescription_check",
+  "practice_fse_readiness",
+  "practice_studio_status",
+  "patient_communication_translation",
+  "appointment_administrative_message",
+]);
+
+/** Clinical/patient workflows are available only in a server-bound healthcare workspace. */
+export function isHealthcareMedoraAiTask(task: string): boolean {
+  return healthcareOnlyTasks.has(task as MedoraAiTask);
+}

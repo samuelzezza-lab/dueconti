@@ -140,12 +140,18 @@ export default function WorkWorkspace() {
   useEffect(()=>{
     let active=true;
     if(!token||!sectorId){setOrganizationId(null);return ()=>{active=false;};}
-    medoraSupabase.schema("medora").rpc("list_my_workpilot_studios").then(({data,error})=>{
-      if(!active)return;
-      if(error||!Array.isArray(data)){setOrganizationId(null);return;}
-      const matching=data.filter((studio:{sector_id?:string|null})=>studio.sector_id===sectorId);
-      setOrganizationId(matching[0]?.organization_id??null);
-    }).catch(()=>{if(active)setOrganizationId(null);});
+    async function loadSectorStudio(){
+      try{
+        const {data,error}=await medoraSupabase.schema("medora").rpc("list_my_workpilot_studios");
+        if(!active)return;
+        if(error||!Array.isArray(data)){setOrganizationId(null);return;}
+        const matching=data.filter((studio:{sector_id?:string|null})=>studio.sector_id===sectorId);
+        setOrganizationId(matching[0]?.organization_id??null);
+      }catch{
+        if(active)setOrganizationId(null);
+      }
+    }
+    void loadSectorStudio();
     return ()=>{active=false;};
   },[token,sectorId]);
   function selectSector(id:string){setSectorId(id);setOrganizationId(null);setRole("");setMessages([]);setToolsOpen(false);setCrmOpen(false);try{localStorage.setItem("work-assistant-profile",JSON.stringify({sectorId:id,role:""}));}catch{}}

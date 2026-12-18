@@ -7,6 +7,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
+import { isHealthcareWorkPilotOrganization } from "@/server/medora/sector-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -87,6 +88,7 @@ export async function POST(request: NextRequest) {
       { listForSubject: async () => records },
     );
     if (!context.ok) return jsonError("Solo un professionista autorizzato può approvare una versione paziente.", 403);
+    if (!(await isHealthcareWorkPilotOrganization(admin, context.principal.organizationId))) return jsonError("Le versioni paziente sono disponibili soltanto negli spazi sanitari.", 403);
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
 
     const { data: document, error: documentError } = await admin.from("documents")

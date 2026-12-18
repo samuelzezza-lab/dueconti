@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { requireMedoraMfaForOrganization } from "@/server/medora/mfa-assurance";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
-import { decideMedoraAiTask } from "@/server/medora/ai-policy";
+import { decideMedoraAiTask, isHealthcareMedoraAiTask } from "@/server/medora/ai-policy";
 import { runMedoraAiTask } from "@/server/medora/ai-gateway";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 import { estimateMistralEuCostUsdMicros, estimateMistralEuReservationCostUsdMicros, MISTRAL_EU_PRICING_VERSION } from "@/server/medora/ai-usage";
@@ -91,6 +91,7 @@ export async function POST(request: NextRequest) {
     const organizationSector = await getWorkPilotOrganizationSector(admin, context.principal.organizationId);
     if (!organizationSector.ok) return jsonError("Lo spazio di lavoro non ha un settore assegnato. Contatta il proprietario.", 403);
     if (organizationSector.sectorId !== input.sectorId) return jsonError("Il settore selezionato non corrisponde allo spazio di lavoro. Seleziona lo studio corretto.", 403);
+    if (isHealthcareMedoraAiTask(input.task) && organizationSector.sectorId !== "health") return jsonError("Questa funzione è disponibile soltanto nello spazio sanitario.", 403);
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
 
     // Enforce the legal release gate before rate limits, reservations or provider work.

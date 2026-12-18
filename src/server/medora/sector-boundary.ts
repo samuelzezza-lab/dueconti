@@ -25,3 +25,11 @@ export async function getWorkPilotOrganizationSector(
   if (error || !data || !isWorkPilotSectorId(data.sector_id)) return { ok: false };
   return { ok: true, sectorId: data.sector_id };
 }
+
+export async function isHealthcareWorkPilotOrganization(
+  admin: SupabaseClient<any, any, any>,
+  organizationId: string,
+): Promise<boolean> {
+  const result = await getWorkPilotOrganizationSector(admin, organizationId);
+  return result.ok && result.sectorId === "health";
+}

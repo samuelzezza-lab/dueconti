@@ -84,8 +84,8 @@ BEGIN
   IF p_sector_id IS NULL OR p_sector_id NOT IN ('health','finance','electric','plumbing','legal','construction','automotive','other') THEN
     RAISE EXCEPTION 'Settore non valido.' USING ERRCODE='22023';
   END IF;
-  SELECT count(*) INTO v_owned FROM medora.memberships
-    WHERE user_subject=v_subject AND role='owner' AND status='active';
+  SELECT count(*) INTO v_owned FROM medora.memberships AS membership
+    WHERE membership.user_subject=v_subject AND membership.role='owner' AND membership.status='active';
   IF v_owned>=20 THEN RAISE EXCEPTION 'Hai raggiunto il numero massimo di spazi attivi.' USING ERRCODE='54000'; END IF;
   INSERT INTO medora.organizations(display_name,sector_id) VALUES(v_name,p_sector_id) RETURNING id INTO v_org_id;
   INSERT INTO medora.memberships(organization_id,user_subject,role,status) VALUES(v_org_id,v_subject,'owner','active');

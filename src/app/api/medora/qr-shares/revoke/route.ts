@@ -6,6 +6,7 @@ import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
+import { isHealthcareWorkPilotOrganization } from "@/server/medora/sector-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -50,6 +51,7 @@ export async function POST(request: NextRequest) {
     }));
     const context = await resolveMedoraRequestContext({ subject: userData.user.id }, input.organizationId, "qr:create", { listForSubject: async () => records });
     if (!context.ok) return fail("Non hai i permessi per revocare questa condivisione.", 403);
+    if (!(await isHealthcareWorkPilotOrganization(admin, context.principal.organizationId))) return fail("Le condivisioni paziente sono disponibili soltanto negli spazi sanitari.", 403);
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
 
     const { data: share, error: shareError } = await admin.from("qr_shares")

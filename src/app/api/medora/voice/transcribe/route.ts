@@ -8,6 +8,7 @@ import { readBoundedBody } from "@/server/medora/bounded-body";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 import { requireMedoraMfaForOrganization } from "@/server/medora/mfa-assurance";
+import { isHealthcareWorkPilotOrganization } from "@/server/medora/sector-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -83,6 +84,7 @@ export async function POST(request: NextRequest) {
       { listForSubject: async () => records },
     );
     if (!context.ok) return jsonError("Non hai i permessi per questo studio.", 403);
+    if (!(await isHealthcareWorkPilotOrganization(admin, context.principal.organizationId))) return jsonError("La trascrizione sanitaria è disponibile soltanto negli spazi sanitari.", 403);
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
     const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, context.principal.organizationId, departmentId, userData.user.id);
     if (!departmentAccess.allowed) return jsonError("Trascrizione non consentita: reparto non assegnato o non verificabile.", 403);
