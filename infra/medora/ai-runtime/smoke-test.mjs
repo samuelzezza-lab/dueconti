@@ -1,5 +1,3 @@
-import { setTimeout as delay } from "node:timers/promises";
-
 const required = [
   "MEDORA_AI_BASE_URL",
   "MEDORA_AI_ALLOWED_HOSTS",
