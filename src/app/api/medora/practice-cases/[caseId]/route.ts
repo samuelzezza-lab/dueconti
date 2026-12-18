@@ -5,6 +5,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { parsePracticeCaseInput } from "@/server/medora/practice-cases";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -89,6 +90,19 @@ export async function PATCH(
     if (!body.ok) return fail(body.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", body.tooLarge ? 413 : 400);
     const parsed = parsePracticeCaseInput(body.value, context.organizationId);
     if (!parsed) return fail("Controlla attività, professione e stato della checklist.", 400);
+    let departmentId: string | null = null;
+    if (parsed.documentId) {
+      const { data: document, error: documentError } = await context.admin.from("documents")
+        .select("id,department_id").eq("organization_id", context.organizationId)
+        .eq("id", parsed.documentId).maybeSingle();
+      if (documentError) return fail("Impossibile verificare il documento collegato.", 503);
+      if (!document) return fail("Documento collegato non trovato.", 404);
+      departmentId = document.department_id ?? null;
+    }
+    const departmentAccess = await requireMedoraResourceDepartmentAccess(
+      context.admin, context.organizationId, departmentId, context.subject,
+    );
+    if (!departmentAccess.allowed) return fail("Reparto non autorizzato o controllo non disponibile.", 403);
 
     const { data, error } = await context.admin.rpc("save_practice_case", {
       p_case_id: caseId,
@@ -118,6 +132,24 @@ export async function DELETE(
     if (!isCanonicalUuid(caseId)) {
       return fail("Pratica non valida.", 400);
     }
+    const { data: practiceCase, error: caseError } = await context.admin.from("practice_cases")
+      .select("id,document_id").eq("organization_id", context.organizationId)
+      .eq("id", caseId).maybeSingle();
+    if (caseError) return fail("Impossibile verificare la pratica.", 503);
+    if (!practiceCase) return fail("Pratica non trovata nello studio selezionato.", 404);
+    let departmentId: string | null = null;
+    if (practiceCase.document_id) {
+      const { data: document, error: documentError } = await context.admin.from("documents")
+        .select("id,department_id").eq("organization_id", context.organizationId)
+        .eq("id", practiceCase.document_id).maybeSingle();
+      if (documentError) return fail("Impossibile verificare il documento collegato.", 503);
+      if (!document) return fail("Documento collegato non trovato.", 404);
+      departmentId = document.department_id ?? null;
+    }
+    const departmentAccess = await requireMedoraResourceDepartmentAccess(
+      context.admin, context.organizationId, departmentId, context.subject,
+    );
+    if (!departmentAccess.allowed) return fail("Reparto non autorizzato o controllo non disponibile.", 403);
     const { data, error } = await context.admin.rpc("delete_practice_case", {
       p_case_id: caseId,
       p_organization_id: context.organizationId,
