@@ -22,6 +22,12 @@ BEGIN
         'supabase_migrations','vault','cron','_analytics','_realtime'
       )
       AND namespace.nspname NOT LIKE 'pg_%'
+      -- These are derived budget metadata; the parent organization is the
+      -- authoritative non-empty signal and is checked separately.
+      AND NOT (
+        namespace.nspname = 'medora'
+        AND relation.relname IN ('organization_ai_budgets','ai_usage_reservations')
+      )
       AND NOT EXISTS (
         SELECT 1
         FROM pg_depend AS dependency
