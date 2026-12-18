@@ -193,3 +193,10 @@ Il titolare cliente deve inoltre approvare finalità, basi giuridiche, persone a
 - EHDS (UE) 2025/327: https://eur-lex.europa.eu/eli/reg/2025/327/oj
 
 **Nota di aggiornamento:** le norme e i provvedimenti devono essere ricontrollati alla data di ogni rilascio, incluse modifiche, atti delegati, linee guida, provvedimenti del Garante e condizioni dei fornitori.
+
+## 9. Documenti di lavoro collegati
+
+- `docs/compliance/HEALTHCARE-DPIA-WORKING-DRAFT.md`: bozza DPIA sanitaria con flussi, rischi, misure e gate di approvazione; da completare e approvare dal titolare/DPO.
+- `docs/compliance/ARTICLE-28-DPA-IMPLEMENTATION-CHECKLIST.md`: checklist per l'accordo ex art. 28 e allegato sub-responsabili; non è un contratto firmabile.
+- `docs/compliance/PATIENT-QR-PRIVACY-AND-ASL-CONTROLS.md`: controlli e stato del rilascio QR, incluso il blocco preventivo.
+- `docs/compliance/INCIDENT-RESPONSE-AND-RETENTION.md`: gestione incidenti, retention e continuità; i campi organizzativi e RPO/RTO sono ancora da completare e testare.
