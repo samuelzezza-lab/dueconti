@@ -88,6 +88,24 @@ export async function PATCH(
     if (!isCanonicalUuid(caseId)) {
       return fail("Pratica non valida.", 400);
     }
+    const { data: existingCase, error: existingCaseError } = await context.admin.from("practice_cases")
+      .select("id,document_id").eq("organization_id", context.organizationId)
+      .eq("id", caseId).maybeSingle();
+    if (existingCaseError) return fail("Impossibile verificare la pratica esistente.", 503);
+    if (!existingCase) return fail("Pratica non trovata nello studio selezionato.", 404);
+    let existingDepartmentId: string | null = null;
+    if (existingCase.document_id) {
+      const { data: existingDocument, error: existingDocumentError } = await context.admin.from("documents")
+        .select("id,department_id").eq("organization_id", context.organizationId)
+        .eq("id", existingCase.document_id).maybeSingle();
+      if (existingDocumentError) return fail("Impossibile verificare il reparto della pratica.", 503);
+      if (!existingDocument) return fail("Documento collegato alla pratica non trovato.", 404);
+      existingDepartmentId = existingDocument.department_id ?? null;
+    }
+    const existingDepartmentAccess = await requireMedoraResourceDepartmentAccess(
+      context.admin, context.organizationId, existingDepartmentId, context.subject,
+    );
+    if (!existingDepartmentAccess.allowed) return fail("Non puoi modificare una pratica appartenente a un altro reparto.", 403);
     const body = await readBoundedJson(request, 4_096);
     if (!body.ok) return fail(body.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", body.tooLarge ? 413 : 400);
     const parsed = parsePracticeCaseInput(body.value, context.organizationId);

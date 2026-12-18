@@ -35,6 +35,12 @@ describe("department-scoped service-role API coverage", () => {
     expect(source).toContain("requireMedoraResourceDepartmentAccess");
     expect(source).toContain("departmentAccess.allowed");
   });
+  it("checks the existing practice case department before allowing an update", () => {
+    const source = readFileSync(join(root, "practice-cases/[caseId]/route.ts"), "utf8");
+    expect(source).toContain("existingCase.document_id");
+    expect(source).toContain("existingDepartmentAccess.allowed");
+  });
+
   it("filters audit events by each event's department before returning them", () => {
     const source = readFileSync(join(root, "audit/route.ts"), "utf8");
     expect(source).toContain("event.department_id");
