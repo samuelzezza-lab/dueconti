@@ -21,7 +21,7 @@ export function professionalDocumentTitle(content: string): string {
   const cleaned = (firstHeading ?? "Documento professionale")
     .replace(/^#{1,6}\s*/, "")
     .replace(/[*_`]/g, "")
-    .replace(/[^\p{L}\p{N} ._-]/gu, "")
+    .replace(/[^\p{L}\p{N} ._'-]/gu, "")
     .trim()
     .slice(0, 72);
   return cleaned || "Documento professionale";
