@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { extractVerifiedMedoraSessionId, isActiveMedoraAuthSession } from "@/server/medora/auth-session";
+import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { calendarAuthorizationUrl, calendarOwnerSubject, hashCalendarState, newCalendarState, type CalendarProvider } from "@/server/medora/calendar-provider";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
