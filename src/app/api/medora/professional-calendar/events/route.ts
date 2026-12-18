@@ -151,7 +151,7 @@ export async function POST(request: NextRequest) {
     const targetUrl = isGoogle
       ? googleBase + (existingLink?.external_event_id ? "/" + encodeURIComponent(existingLink.external_event_id) : "")
       : microsoftBase + (existingLink?.external_event_id ? "/" + encodeURIComponent(existingLink.external_event_id) : "");
-    const providerResponse = await fetch(targetUrl, {
+    let providerResponse = await fetch(targetUrl, {
       method: existingLink?.external_event_id ? "PATCH" : "POST",
       headers: { Authorization: "Bearer " + accessToken, "Content-Type": "application/json" },
       body: JSON.stringify(eventBody),
@@ -159,6 +159,14 @@ export async function POST(request: NextRequest) {
       redirect: "error",
       signal: AbortSignal.timeout(15000),
     });
+    // Recover a deterministic Google event if the provider accepted creation but the local link write failed.
+    if (isGoogle && !existingLink?.external_event_id && providerResponse.status === 409) {
+      const recovered = await fetch(googleBase + "/" + stableEventId, {
+        headers: { Authorization: "Bearer " + accessToken },
+        cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
+      });
+      if (recovered.ok) providerResponse = recovered;
+    }
     if (!providerResponse.ok) {
       if (providerResponse.status === 401 || providerResponse.status === 403) {
         await admin.from("calendar_connections").update({ last_error_code: "provider_write_denied" }).eq("id", connection.id);
