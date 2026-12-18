@@ -108,4 +108,10 @@ describe("Sanità360 private OCR gateway", () => {
       .resolves.toEqual({ ok: false, reason: "invalid_response" });
   });
 
+  it("rejects non-UTF-8 scanner output instead of replacing invalid bytes", async () => {
+    const fetcher = vi.fn<typeof fetch>(async () => new Response(new Uint8Array([0xff, 0xfe]), { status: 200 }));
+    await expect(extractMedoraDocument(bytes, "application/pdf", sha256, env, fetcher))
+      .resolves.toEqual({ ok: false, reason: "invalid_response" });
+  });
+
 });
