@@ -226,3 +226,64 @@ describe("Mistral EU provider", () => {
     expect(result).toEqual({ ok: false, reason: "ai_provider_error" });
   });
 });
+
+describe("private OpenAI-compatible AI runtime", () => {
+  const privateEnv = {
+    ...mistralEnv,
+    MEDORA_AI_PROVIDER: "private_openai_compatible",
+    MEDORA_AI_MODEL: "Qwen/Qwen3-8B",
+    MEDORA_AI_BASE_URL: "https://ai.internal.example",
+    MEDORA_AI_ALLOWED_HOSTS: "ai.internal.example",
+    MEDORA_AI_API_KEY: "private-runtime-test-secret",
+    MEDORA_MISTRAL_API_KEY: undefined,
+    MEDORA_MISTRAL_TRAINING_OPTOUT_CONFIRMED: undefined,
+    MEDORA_MISTRAL_ZDR_CONFIRMED: undefined,
+  };
+
+  it("sends authenticated requests only to the explicitly allowlisted private runtime", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(successfulProviderResponse());
+    const result = await runMedoraAiTask(principal, request, privateEnv, fetcher);
+
+    expect(result).toMatchObject({
+      ok: true,
+      provider: "private_openai_compatible",
+      model: "Qwen/Qwen3-8B",
+      humanReviewRequired: true,
+    });
+    expect(fetcher).toHaveBeenCalledOnce();
+    const [url, init] = fetcher.mock.calls[0];
+    expect(url).toBe("https://ai.internal.example/v1/chat/completions");
+    expect(new Headers(init?.headers).get("authorization")).toBe("Bearer private-runtime-test-secret");
+    expect(init?.redirect).toBe("error");
+    expect(init?.cache).toBe("no-store");
+    expect(String(init?.body)).not.toContain("private-runtime-test-secret");
+  });
+
+  it("fails closed when the private runtime hostname is not allowlisted", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const result = await runMedoraAiTask(principal, request, {
+      ...privateEnv,
+      MEDORA_AI_ALLOWED_HOSTS: "different.internal.example",
+    }, fetcher);
+
+    expect(result).toEqual({ ok: false, reason: "ai_not_configured" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("rejects a private runtime URL with credentials or a non-TLS scheme", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const credentialUrl = await runMedoraAiTask(principal, request, {
+      ...privateEnv,
+      MEDORA_AI_BASE_URL: "https://user:password@ai.internal.example",
+    }, fetcher);
+    const insecureUrl = await runMedoraAiTask(principal, request, {
+      ...privateEnv,
+      MEDORA_AI_BASE_URL: "http://ai.internal.example",
+    }, fetcher);
+
+    expect(credentialUrl).toEqual({ ok: false, reason: "ai_not_configured" });
+    expect(insecureUrl).toEqual({ ok: false, reason: "ai_not_configured" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+});
+
