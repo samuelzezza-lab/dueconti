@@ -95,7 +95,7 @@ describe("buildProfessionalCalendarIcs", () => {
   it("escapes event identifiers so they cannot inject calendar properties", () => {
     const result = unfold(buildProfessionalCalendarIcs([{ ...base, id: "job\r\nATTENDEE:intruso" }], fixedNow));
     expect(result).toContain("UID:job\\nATTENDEE:intruso@sanita360");
-    expect(result).not.toContain("\\r\\nATTENDEE:");
+    expect(result).not.toContain("\r\nATTENDEE:");
   });
   it("rejects an invalid calendar generation timestamp", () => {
     expect(() => buildProfessionalCalendarIcs([base], new Date(Number.NaN))).toThrow();
@@ -103,6 +103,6 @@ describe("buildProfessionalCalendarIcs", () => {
   it("removes prohibited control bytes from descriptions as well as titles", () => {
     const result = unfold(buildProfessionalCalendarIcs([{ ...base, description: "Dettaglio\\u0000\\u001F valido" }], fixedNow));
     expect(result).toContain("DESCRIPTION:Dettaglio valido");
-    expect(result).not.toContain("\\u0000");
+    expect(result).not.toContain("\u0000");
   });
 });
