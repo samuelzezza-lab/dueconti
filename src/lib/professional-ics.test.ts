@@ -72,4 +72,8 @@ describe("buildProfessionalCalendarIcs", () => {
     expect(result.match(/END:VEVENT/g)).toHaveLength(2);
     expect(result).toContain("UID:job-456@sanita360");
   });
+  it("omits an empty description property", () => {
+    const result = buildProfessionalCalendarIcs([{ ...base, description: "" }], fixedNow);
+    expect(result).not.toContain("DESCRIPTION:");
+  });
 });
