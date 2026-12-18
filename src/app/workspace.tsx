@@ -87,7 +87,7 @@ const sectors: Sector[] = [
 ];
 
 type Message = { role:"user"|"assistant"|"notice"; text:string };
-export default function WorkWorkspace({ legacy: _legacy }: { legacy: React.ReactNode }) {
+export default function WorkWorkspace() {
   const [sectorId,setSectorId]=useState("");
   const [role,setRole]=useState("");
   const [accountOpen,setAccountOpen]=useState(false);

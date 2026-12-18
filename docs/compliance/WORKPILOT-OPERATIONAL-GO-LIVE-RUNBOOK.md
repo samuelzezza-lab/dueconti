@@ -100,3 +100,10 @@ Fino all'implementazione e ai test di un confine settore server-side:
 - prima del rilascio multi-settore completo, aggiungere una mappatura persistente settore-organizzazione, controlli server-side su tutte le route, storage, export, agenda, job e audit, più test negativi cross-settore.
 
 Questo è un gate tecnico di prodotto, distinto dall'isolamento tra organizzazioni già presente.
+
+
+## 8. Dominio pubblico e anteprime social
+
+Una verifica pubblica del 18 dicembre 2026 ha confermato che `https://prezzospesa.it` risponde e mostra il titolo WorkPilot AI. La risposta pubblica, però, non prova quale commit sia distribuito. In quella verifica l'anteprima Open Graph/Twitter puntava ancora a `http://localhost:3000` e mostrava il vecchio marchio Portale Italia; il favicon e la PWA avevano ancora il vecchio logo. Sono state aggiornate le risorse nel repository, ma devono essere riverificate dopo il deploy effettivo.
+
+La pagina mantiene `noindex, nofollow`: non rimuovere questa protezione finché il titolare non conferma il dominio definitivo e la versione pubblica da indicizzare. `NEXT_PUBLIC_APP_URL` è il valore di configurazione per il dominio definitivo; il fallback attuale è `https://prezzospesa.it` e va sostituito se il dominio cambia.
