@@ -1,5 +1,6 @@
 -- Department-scoped tenant isolation tests. Run after all studio migrations.
 BEGIN;
+SET LOCAL medora.user_subject = 'enterprise-test-administrator';
 
 INSERT INTO medora.organizations (id, display_name, access_scope) VALUES
   ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'Enterprise Hospital A', 'department');
@@ -26,6 +27,26 @@ INSERT INTO medora.documents (
    'bbbbbbbb-eeee-4bbb-8bbb-bbbbbbbbbbbb',
    'hospital-user-b', 'enterprise/rad/document-b.pdf',
    'application/pdf', 100, repeat('b',64), 'clean');
+
+DO $audit_integrity$
+DECLARE
+  audit_count integer;
+BEGIN
+  SELECT count(*) INTO audit_count FROM medora.audit_events
+  WHERE organization_id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'
+    AND action IN ('department_created', 'department_membership_assigned');
+  IF audit_count <> 4 THEN
+    RAISE EXCEPTION 'Expected four enterprise administration audit records, got %', audit_count;
+  END IF;
+  BEGIN
+    UPDATE medora.audit_events SET metadata = '{}'::jsonb
+    WHERE organization_id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+    RAISE EXCEPTION 'Audit event update unexpectedly succeeded';
+  EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM = 'Audit event update unexpectedly succeeded' THEN RAISE; END IF;
+  END;
+END
+$audit_integrity$;
 
 SET LOCAL ROLE medora_app;
 SET LOCAL medora.user_subject = 'hospital-user-a';
