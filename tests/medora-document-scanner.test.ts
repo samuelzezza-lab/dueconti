@@ -90,4 +90,10 @@ describe("Sanità360 malware scanner gate", () => {
       .resolves.toEqual({ ok: false, reason: "invalid_response" });
   });
 
+  it("rejects non-UTF-8 antivirus verdict bodies", async () => {
+    const fetcher = vi.fn(async () => new Response(new Uint8Array([0xff, 0xfe]), { status: 200 }));
+    await expect(scanMedoraDocument(bytes, "application/pdf", sha256, env, fetcher as typeof fetch))
+      .resolves.toEqual({ ok: false, reason: "invalid_response" });
+  });
+
 });
