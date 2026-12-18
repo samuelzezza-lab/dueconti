@@ -408,7 +408,7 @@ export default function MedoraAgenda({
       "SUMMARY:" + escapeIcs(item.appointment_type),
       "END:VEVENT",
     ].join("\r\n"));
-    const content = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sanità360//Agenda//IT", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join("\r\n");
+    const content = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//WorkPilot AI//Agenda//IT", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join("\r\n");
     const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = window.document.createElement("a");
