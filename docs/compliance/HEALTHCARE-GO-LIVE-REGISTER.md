@@ -191,3 +191,24 @@ Per chiudere la parte che richiede l'accesso del titolare agli account, servono 
 La CI ora include anche una prova sintetica dell'intera sequenza di ripristino: archivio di prova, verifica checksum, controllo del target vuoto, decifratura simulata, ripristino DB, Storage e replay del registro cancellazioni. Questa prova verifica l'orchestrazione degli script con servizi simulati; **non equivale a una prova crittografica AGE né a un ripristino reale su Supabase**.
 
 La prova reale resta aperta fino a quando un amministratore non mette a disposizione, in ambiente sicuro, un backup cifrato autentico, la relativa identità AGE, le credenziali del progetto sorgente e quelle di un nuovo progetto di destinazione isolato. Non usare il progetto staging esistente come destinazione senza approvazione esplicita.
+
+## 12. Esito delle verifiche automatiche complete — 18 dicembre 2026
+
+Commit verificato: `d183acae3681de3621e2ff05dea99557cb227116`.
+
+| Verifica | Esecuzione | Esito |
+|---|---:|---|
+| CI applicazione: dipendenze, controllo credenziali, SBOM, TypeScript, test, build produzione, smoke test API/pagine e build Cloudflare OpenNext | Portale Italia CI #3603 | Superata |
+| Test migrazioni PostgreSQL, RLS, QR, sessioni, cancellazioni, limiti AI e procedure collegate | Sanità360 PostgreSQL Migration Tests #1467 | Superata |
+| Analisi statica di sicurezza TypeScript/JavaScript | CodeQL #1504 | Superata |
+| Build container scanner ClamAV | Portale Italia CI #3603 | Superata |
+| Build container trascrizione vocale CPU | Portale Italia CI #3603 | Superata |
+| Test sintetico backup/ripristino: checksum, target vuoto, flusso DB/Storage/ledger e blocchi di sicurezza | Step CI #16 | Superata |
+
+Le tre esecuzioni GitHub Actions sono concluse con `success`. La prova di ripristino dello step CI usa servizi simulati e non sostituisce un restore autentico con AGE e Supabase. Non è stato sovrascritto alcun progetto, non sono stati cancellati dati live e non è stata attivata l'elaborazione AI.
+
+### Decisione dopo i test
+
+La qualità del codice e le verifiche automatiche elencate sopra risultano superate sul commit indicato. Rimangono aperti i blocchi di rilascio sanitario: restore reale su progetto isolato, evidenze contrattuali e impostazioni effettive dei provider, completamento e approvazione della DPIA, DPA e informative con identità giuridiche reali, verifica indipendente della sicurezza e chiusura del metodo di verifica del destinatario QR.
+
+**Esito complessivo: test automatici verdi; NO-GO per dati sanitari reali, AI e QR paziente fino alla chiusura documentata dei blocchi sopra.**
