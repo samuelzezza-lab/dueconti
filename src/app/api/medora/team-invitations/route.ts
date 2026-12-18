@@ -92,7 +92,7 @@ export async function DELETE(request: NextRequest) {
       return fail("Seleziona un invito valido.", 400);
     }
     const context = await authorizeTeamManager(request, organizationId);
-    if (!("admin" in context)) return context.response;
+    if (context instanceof NextResponse) return context;
     const { data: revoked, error: revokeError } = await context.admin.rpc("revoke_team_invitation", {
       p_organization_id: organizationId,
       p_invitation_id: invitationId,
