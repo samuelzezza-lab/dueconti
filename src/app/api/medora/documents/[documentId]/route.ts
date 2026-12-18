@@ -3,6 +3,8 @@ import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { collectSafeDocumentObjectKeys } from "@/server/medora/document-deletion";
+import { completeDocumentDeletion } from "@/server/medora/document-lifecycle";
+import { randomUUID } from "node:crypto";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -126,23 +128,44 @@ export async function DELETE(
       .is("patient_session_revoked_at", null);
     if (patientSessionRevokeError) return jsonError("Non è stato possibile interrompere tutte le sessioni paziente. I file sono rimasti intatti.", 503);
 
-    // Remove private objects before deleting metadata so a failed Storage
-    // operation can be retried with all object keys still available.
-    if (objectKeys.length > 0) {
-      const { error: storageError } = await admin.storage.from(BUCKET).remove(objectKeys);
-      if (storageError) return jsonError("Cancellazione dei file privati non completata. I QR sono stati revocati; riprova la cancellazione.", 503);
-    }
-
-    const { data: deletionCompleted, error: deletionError } = await admin.rpc("complete_document_deletion", {
-      p_organization_id: context.principal.organizationId,
-      p_document_id: documentId,
-      p_actor_subject: userData.user.id,
-      p_linked_versions: versions.length,
-      p_private_objects: objectKeys.length,
+    // Keep an immutable, minimal tombstone outside database/Storage backup exports.
+    // If ledger persistence fails, retain DB metadata so this operation can be retried.
+    const deletion = await completeDocumentDeletion({
+      removeStorage: async () => {
+        if (objectKeys.length === 0) return true;
+        const { error } = await admin.storage.from(BUCKET).remove(objectKeys);
+        return !error;
+      },
+      writeTombstone: async () => {
+        const tombstoneKey = `v1/${context.principal.organizationId}/${documentId}/${randomUUID()}.json`;
+        const payload = new TextEncoder().encode(JSON.stringify({
+          schemaVersion: 1,
+          organizationId: context.principal.organizationId,
+          documentId,
+          deletedAt: now,
+        }));
+        const { error } = await admin.storage.from("sanita360-deletion-ledger").upload(tombstoneKey, payload, {
+          contentType: "application/json",
+          cacheControl: "0",
+          upsert: false,
+        });
+        return !error;
+      },
+      finalizeDatabase: async () => {
+        const { data, error } = await admin.rpc("complete_document_deletion", {
+          p_organization_id: context.principal.organizationId,
+          p_document_id: documentId,
+          p_actor_subject: userData.user.id,
+          p_linked_versions: versions.length,
+          p_private_objects: objectKeys.length,
+        });
+        return !error && data === true;
+      },
     });
-    if (deletionError || deletionCompleted !== true) {
-      return jsonError("File privati rimossi e QR revocati, ma la finalizzazione atomica del registro non è riuscita. Riprova o contatta l'amministratore.", 503);
-    }
+
+    if (deletion === "storage_failed") return jsonError("Cancellazione dei file privati non completata. I QR sono stati revocati; riprova la cancellazione.", 503);
+    if (deletion === "ledger_failed") return jsonError("I file sono stati rimossi ma non è stato possibile registrare la cancellazione sicura. I dati restano bloccati: riprova.", 503);
+    if (deletion === "database_failed") return jsonError("File rimossi e cancellazione registrata in modo permanente; finalizzazione database non riuscita. Riprova o contatta l'amministratore.", 503);
 
     return NextResponse.json({ ok: true, deleted: true, revokedShares: true }, { headers: noStore });
   } catch {
