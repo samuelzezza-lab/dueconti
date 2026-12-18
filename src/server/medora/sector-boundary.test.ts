@@ -5,7 +5,7 @@ import { isWorkPilotSectorId, organizationSectorMatches } from "./sector-boundar
 
 describe("WorkPilot organization sector boundary", () => {
   it("accepts only configured workspace sectors", () => {
-    for (const sector of ["health","finance","electric","plumbing","legal","construction","automotive","other"]) {
+    for (const sector of ["health","finance","electric","plumbing","legal","construction","automotive","real_estate","logistics","hospitality","hr","other"]) {
       expect(isWorkPilotSectorId(sector)).toBe(true);
     }
     for (const sector of ["medical","healthcare","admin","",null,undefined,7]) {
