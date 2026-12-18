@@ -31,6 +31,9 @@ async function readBoundedResponse(response: Response, maxBytes: number): Promis
       }
       chunks.push(value);
     }
+  } catch {
+    try { await reader.cancel(); } catch { /* The response stream may already be errored. */ }
+    return null;
   } finally {
     reader.releaseLock();
   }
