@@ -6,12 +6,12 @@ import { readBoundedJson } from "@/server/medora/bounded-json";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { createQrToken, hashQrToken } from "@/server/medora/qr-token";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
+import { isCanonicalUuid } from "@/server/medora/identifiers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const noStore = { "Cache-Control": "no-store, max-age=0", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" };
-const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const languages = new Set(["it","en","fr","es","de","pt","ro","sq","ar","zh","ru","uk","pl","bn","hi","ur","pa","tr","nl","el","sr","hr","bg","hu","cs","sk","sv","ja","tl","fa"]);
 
 function fail(message: string, status: number, extraHeaders: Record<string, string> = {}) {
@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
   if (!token || token.length > 8192) return fail("Accesso richiesto.", 401);
 
   const organizationId = request.nextUrl.searchParams.get("organizationId") ?? "";
-  if (!uuidPattern.test(organizationId)) return fail("Seleziona uno studio valido.", 400);
+  if (!isCanonicalUuid(organizationId)) return fail("Seleziona uno studio valido.", 400);
 
   const url = process.env.MEDORA_SUPABASE_URL;
   const anonKey = process.env.MEDORA_SUPABASE_ANON_KEY;
@@ -106,7 +106,7 @@ export async function POST(request: NextRequest) {
   const input = parsed.value;
   if (typeof input.organizationId !== "string" || typeof input.documentId !== "string" ||
       typeof input.language !== "string" || !languages.has(input.language) ||
-      !uuidPattern.test(input.organizationId) || !uuidPattern.test(input.documentId)) {
+      !isCanonicalUuid(input.organizationId) || !isCanonicalUuid(input.documentId)) {
     return fail("Seleziona un documento e la lingua approvata dal medico.", 400);
   }
 
