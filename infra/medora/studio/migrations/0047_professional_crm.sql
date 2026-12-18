@@ -35,7 +35,7 @@ CREATE TABLE medora.professional_jobs (
   created_at timestamptz NOT NULL DEFAULT now(),
   updated_at timestamptz NOT NULL DEFAULT now(),
   FOREIGN KEY (organization_id, contact_id)
-    REFERENCES medora.professional_contacts(organization_id, id) ON DELETE SET NULL
+    REFERENCES medora.professional_contacts(organization_id, id) ON DELETE SET NULL (contact_id)
 );
 
 CREATE INDEX professional_jobs_org_updated_idx
