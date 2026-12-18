@@ -21,6 +21,7 @@ const mistralEnv = {
   MEDORA_AI_PROVIDER: "mistral_eu",
   MEDORA_AI_MODEL: "mistral-small-2603",
   MEDORA_MISTRAL_API_KEY: "test-secret-not-a-real-key",
+  MEDORA_AI_PROCESSING_APPROVED: "true",
   MEDORA_AI_TIMEOUT_MS: "25000",
 };
 
@@ -35,6 +36,15 @@ function successfulProviderResponse() {
 }
 
 describe("Mistral EU provider", () => {
+  it("blocks AI processing until the legal release gate is explicitly approved", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const { MEDORA_AI_PROCESSING_APPROVED: _approval, ...unapprovedEnv } = mistralEnv;
+    const result = await runMedoraAiTask(principal, request, unapprovedEnv, fetcher);
+
+    expect(result).toEqual({ ok: false, reason: "processing_not_approved" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it("fails closed when the API key is missing", async () => {
     const fetcher = vi.fn<typeof fetch>();
     const result = await runMedoraAiTask(
