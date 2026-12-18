@@ -120,7 +120,7 @@ export default function WorkWorkspace({ legacy }: { legacy: React.ReactNode }) {
     const history=[...messages.filter(m=>m.role!=="notice").slice(-8),{role:"user" as const,text:content}];
     const contextual="SETTORE PROFESSIONALE: "+sector?.title+"\nPROFESSIONE: "+role+"\n\nSei un assistente operativo per questo professionista. Aiuta a organizzare informazioni, preparare bozze e checklist. Non inventare dati, prezzi, requisiti normativi o certificazioni. Distingui sempre fatti forniti, ipotesi e verifiche necessarie. Non sostituire professionisti abilitati né dichiarare conformità, sicurezza o risultati garantiti. Richiedi i dati mancanti. Tutti gli output sono bozze da revisionare.\n\nCONVERSAZIONE:\n"+history.map(m=>(m.role==="user"?"Professionista: ":"Assistente: ")+m.text.slice(0,4000)).join("\n\n");
     try{
-      const response=await fetch("/api/medora/ai",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+token},body:JSON.stringify({task:"assistant_chat",organizationId,content:contextual}),cache:"no-store"});
+      const response=await fetch("/api/medora/ai",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+token},body:JSON.stringify({task:"professional_assistant_chat",organizationId,content:contextual}),cache:"no-store"});
       const result=await response.json().catch(()=>null) as {text?:string;error?:string}|null;
       if(response.ok&&result?.text)setMessages(m=>[...m,{role:"assistant",text:result.text!}]);
       else setMessages(m=>[...m,{role:"notice",text:response.status===503?"Il servizio AI non è ancora configurato. La selezione del settore e gli strumenti restano disponibili.":result?.error??"Non è stato possibile ottenere una risposta. Riprova."}]);
