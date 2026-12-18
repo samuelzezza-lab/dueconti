@@ -90,4 +90,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("terapie");
   });
 
+  it("refuses requests for dosage advice", () => {
+    expect(prompt).toContain("dosi");
+  });
+
 });
