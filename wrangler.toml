@@ -9,7 +9,20 @@ directory = ".open-next/assets"
 binding = "ASSETS"
 
 [observability]
-enabled = true
+# Privacy-first: do not persist Worker request/invocation logs in Cloudflare.
+# Enable only after a documented logging review confirms no health/personal data
+# can enter telemetry and the retention/access settings are approved.
+enabled = false
+redact_query_string = true
+
+[observability.logs]
+enabled = false
+invocation_logs = false
+persist = false
+
+[observability.traces]
+enabled = false
+persist = false
 
 
 [ai]
