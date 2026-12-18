@@ -135,3 +135,14 @@ I documenti definitivi non possono essere completati con dati fittizi: ragione s
 - FSE 2.0, D.M. 7 settembre 2023: https://www.salute.gov.it/
 
 **Regola di aggiornamento:** riesaminare le fonti e la presente matrice prima di ogni nuovo settore sanitario, integrazione FSE/EDS, modifica del provider AI, uso per PA/ASL o variazione sostanziale delle finalità.
+
+
+## 5. Prova preliminare del target di ripristino — 18 dicembre 2026
+
+- Sul progetto staging `cetoufgylarhsvjbmbxb` è stato eseguito il controllo SQL di `restore-target-empty.sql`: esito positivo, nessuna tabella applicativa con righe e nessun utente Auth presente secondo il controllo.
+- I bucket Storage osservati sullo staging (`household-receipts`, `sanita360-deletion-ledger`, `sanita360-document-quarantine`, `sanita360-private-documents`) risultano tutti privati e con zero oggetti al momento della verifica.
+- Anche sul progetto principale e sullo staging risultano zero documenti, zero versioni paziente, zero oggetti nei bucket privati/quarantena e zero tombstone nel ledger. Nessun dato è stato creato, cancellato o ripristinato durante questa verifica.
+- Questo è soltanto un controllo preliminare di vuotezza: **non è un restore end-to-end** e non certifica ancora la capacità di recuperare un backup.
+- Il restore completo non è stato lanciato perché in questa sessione non sono disponibili un archivio cifrato di backup con relativo checksum, la chiave privata AGE, la connessione PostgreSQL del target e le credenziali server necessarie per Storage e ledger. Non chiedere né inserire questi segreti in chat.
+- Prima del test completo, il titolare deve creare/indicare un target dedicato e approvarne l'uso come ambiente isolato. Il progetto staging non viene sovrascritto automaticamente. Il test deve registrare durata, conteggi prima/dopo, verifica checksum, verifica oggetti e riconciliazione ledger; deve concludersi con test di accesso e cancellazione senza usare dati reali di pazienti.
+- La CI sul commit `643a4d8370bdb2cec473d930ad6a3cf396c6558c` è stata avviata; l'esito finale di Portale Italia CI e CodeQL è ancora in attesa al momento dell'aggiornamento.
