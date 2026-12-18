@@ -170,3 +170,8 @@ Prima di ogni richiesta Mistral EU il server prenota atomicamente il costo massi
 È disponibile `GET /api/medora/ai-budget?organizationId=<uuid>`, riservato a titolare e amministratore dello studio con sessione attiva. Restituisce piano, stato, budget mensile, spesa, prenotazioni attive, residuo, percentuale e soglie 70/90/100. L'interfaccia non è stata modificata; notifiche automatiche e visualizzazione nella dashboard non sono ancora collegate.
 
 Verifica transazionale eseguita su entrambi i database: assegnazione dei piani standard, obbligo del budget personalizzato Enterprise, prenotazione, rifiuto oltre budget, rilascio, regolazione del costo effettivo, soglia 70%, blocco di un piano sospeso, RLS/FORCE RLS e grants server-only. Tutti i test sono stati eseguiti con ROLLBACK; nessuna organizzazione o spesa dimostrativa è rimasta nel database.
+
+
+### Migrazione 0058 — cancellazione coerente delle prenotazioni AI
+
+La migrazione `0058_sanita360_ai_reservation_cascade.sql` è stata applicata a database principale e staging. Quando una prenotazione viene eliminata, l'eventuale movimento economico collegato viene eliminato insieme; questo mantiene coerente la cancellazione dell'intera organizzazione e non lascia riferimenti orfani.
