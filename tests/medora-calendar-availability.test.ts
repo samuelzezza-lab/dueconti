@@ -22,6 +22,22 @@ describe("Sanità360 external calendar availability", () => {
     }, "primary")).toThrow(/fascia oraria non valida/);
   });
 
+  it("rejects zero-length and reversed busy intervals while preserving valid offset timestamps", () => {
+    for (const interval of [
+      { start: "2026-12-18T09:00:00Z", end: "2026-12-18T09:00:00Z" },
+      { start: "2026-12-18T10:00:00Z", end: "2026-12-18T09:00:00Z" },
+    ]) {
+      expect(() => parseGoogleFreeBusy({ calendars: { primary: { busy: [interval] } } }, "primary"))
+        .toThrow(/fascia oraria non valida/);
+    }
+    expect(parseGoogleFreeBusy({
+      calendars: { primary: { busy: [{ start: "2026-12-18T10:00:00+01:00", end: "2026-12-18T10:30:00+01:00" }] } },
+    }, "primary")).toEqual([{
+      start: "2026-12-18T10:00:00+01:00",
+      end: "2026-12-18T10:30:00+01:00",
+    }]);
+  });
+
   it("keeps only busy Microsoft schedule items", () => {
     expect(parseMicrosoftSchedule({ value: [{
       scheduleItems: [
