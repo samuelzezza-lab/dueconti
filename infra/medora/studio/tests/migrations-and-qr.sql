@@ -319,6 +319,17 @@ BEGIN
 END
 $approved_patient_version_rpc$;
 
+DO $latest_patient_versions_privileges$
+BEGIN
+  IF NOT has_table_privilege('service_role', 'medora.patient_message_versions', 'SELECT') THEN
+    RAISE EXCEPTION 'Service role must read approved patient message versions through the guarded catalogue RPC';
+  END IF;
+  IF has_table_privilege('authenticated', 'medora.patient_message_versions', 'SELECT') THEN
+    RAISE EXCEPTION 'Authenticated users must not directly read approved patient message versions';
+  END IF;
+END
+$latest_patient_versions_privileges$;
+
 DO $latest_patient_versions$
 DECLARE
   version_count integer;
