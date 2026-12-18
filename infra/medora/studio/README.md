@@ -143,3 +143,8 @@ Applicate il 18 dicembre 2026 a database principale e staging:
 - `0052_professional_job_calendar_tenant_foreign_keys.sql`: chiavi esterne composte che impediscono di associare un lavoro a un calendario di un'altra organizzazione.
 
 Verifiche su entrambi i database: RLS e FORCE RLS attivi sulla tabella eventi, CRUD solo per `service_role`, SELECT per `medora_app` filtrato dalle policy tenant, nessun SELECT per `anon` e `authenticated`. Non sono stati creati lavori o eventi dimostrativi.
+
+
+### Migrazione 0053 — ritorno al contesto OAuth
+
+La migrazione `0053_calendar_oauth_return_context.sql` è stata applicata il 18 dicembre 2026 a principale (versione `20261218134232`) e staging (versione `20261218134234`). La colonna `return_to_crm` distingue un collegamento avviato dal CRM multi-settore dal collegamento avviato dall'agenda sanitaria, mantenendo separato il ritorno alle rispettive schermate.
