@@ -59,6 +59,37 @@ describe("Medora private AI gateway", () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it("rejects unlisted non-default ports on an otherwise allowed AI host", async () => {
+    const fetcher = vi.fn();
+    const result = await runMedoraAiTask(owner, {
+      task: "patient_history_summary",
+      organizationId: "clinic-1",
+      content: "Test sintetico",
+    }, {
+      ...env,
+      MEDORA_AI_BASE_URL: "https://ai.internal.example:8443",
+      MEDORA_AI_ALLOWED_HOSTS: "ai.internal.example",
+    }, fetcher);
+    expect(result).toEqual({ ok: false, reason: "ai_not_configured" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("allows an explicitly allowlisted private AI host and port", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      choices: [{ message: { content: "Risposta verificata." } }],
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    const result = await runMedoraAiTask(owner, {
+      task: "patient_history_summary",
+      organizationId: "clinic-1",
+      content: "Test sintetico",
+    }, {
+      ...env,
+      MEDORA_AI_BASE_URL: "https://ai.internal.example:8443",
+      MEDORA_AI_ALLOWED_HOSTS: "ai.internal.example:8443",
+    }, fetcher);
+    expect(result).toMatchObject({ ok: true, model: "medora-approved-model" });
+  });
+
   it("uses the private endpoint and marks the result for human review", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
       choices: [{ message: { content: "Riepilogo amministrativo sintetico." } }],
