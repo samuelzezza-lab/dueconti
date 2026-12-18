@@ -60,3 +60,11 @@ Fonte: https://ai.google.dev/gemini-api/terms — https://cloud.google.com/terms
 - EHDS: https://eur-lex.europa.eu/eli/reg/2025/327/oj/eng
 
 Non usare questa valutazione preliminare come attestazione di non applicabilità MDR o di classificazione AI Act.
+
+## 7. Legge italiana 132/2025 — professionisti e PA
+
+Il testo vigente consultato della Legge 23 settembre 2025, n. 132 richiede di considerare in particolare:
+- **Art. 13:** nelle professioni intellettuali l'AI è strumentale e di supporto all'attività professionale, con prevalenza del lavoro intellettuale del professionista; il destinatario deve ricevere informazioni chiare, semplici ed esaustive sui sistemi AI utilizzati.
+- **Art. 14:** nella PA l'AI deve essere conoscibile e tracciabile, strumentale e di supporto all'attività provvedimentale; la responsabilità del procedimento e del provvedimento resta alla persona; sono richieste misure tecniche, organizzative e formative.
+
+Conseguenza per Sanità360: informativa AI chiara per professionisti e destinatari, tracciabilità delle funzioni AI effettivamente utilizzate, supervisione umana e formazione documentata. Per clienti PA, il sistema deve consentire all'ente di mantenere la responsabilità decisionale e la tracciabilità richiesta. Fonti: [Normattiva, art. 13](https://www.normattiva.it/atto/caricaDettaglioAtto?atto.articolo.numero=13&atto.articolo.sottoArticolo=1&atto.codiceRedazionale=25G00143&atto.dataPubblicazioneGazzetta=2025-09-25); [Normattiva, art. 14](https://www.normattiva.it/atto/caricaDettaglioAtto?atto.articolo.numero=14&atto.articolo.sottoArticolo=1&atto.codiceRedazionale=25G00143&atto.dataPubblicazioneGazzetta=2025-09-25).
