@@ -10,8 +10,8 @@ const statusLabels: Record<Job["status"], string> = {
   planned: "Da iniziare", in_progress: "In corso", waiting: "In attesa", completed: "Completato", cancelled: "Annullato",
 };
 
-export default function ProfessionalCrm({ sector, organizationId, token, onClose, onOpenQuote }: {
-  sector: string; organizationId: string | null; token: string; onClose: () => void; onOpenQuote: (quote: Quote) => void;
+export default function ProfessionalCrm({ sector, organizationId, token, onClose, onOpenQuote, onCreateQuote }: {
+  sector: string; organizationId: string | null; token: string; onClose: () => void; onOpenQuote: (quote: Quote) => void; onCreateQuote: () => void;
 }) {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -190,13 +190,14 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
           </div>
         </> : tab === "quotes" ? <>
           <div className="work-crm-list">
-            <h3>Archivio preventivi</h3>
+            <div className="work-crm-list-heading"><h3>Archivio preventivi</h3><button type="button" onClick={onCreateQuote}>＋ Nuovo preventivo</button></div>
             {quotes.length === 0 ? <p className="work-crm-empty">Non hai ancora salvato preventivi. Apri lo strumento Preventivi per crearne uno e collegarlo a un cliente.</p> : quotes.map(quote => <article className="work-crm-item" key={quote.id}>
               <div className="work-crm-item-top"><div><b>{quote.title}</b><small>{contactName(quote.contact_id)}</small></div><b>{Number(quote.total).toLocaleString("it-IT", { style: "currency", currency: quote.currency })}</b></div>
               <div className="work-crm-quote-lines">{quote.lines.map((line, index) => <div key={index}><span>{line.description} · {line.quantity} × {Number(line.unitPrice).toLocaleString("it-IT", { style: "currency", currency: quote.currency })}</span><b>{Number(line.total).toLocaleString("it-IT", { style: "currency", currency: quote.currency })}</b></div>)}</div>
               <div className="work-crm-item-bottom"><select aria-label={"Stato di " + quote.title} value={quote.status} onChange={e => void updateQuoteStatus(quote, e.target.value as Quote["status"])}>{Object.entries(quoteStatusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><span className="work-crm-quote-totals">Imponibile {Number(quote.subtotal).toLocaleString("it-IT", { style: "currency", currency: quote.currency })} · IVA {Number(quote.vat).toLocaleString("it-IT", { style: "currency", currency: quote.currency })}</span></div>
               <div className="work-crm-quote-actions"><button type="button" onClick={() => onOpenQuote(quote)}>Apri e modifica →</button><button type="button" className="work-crm-delete" onClick={() => void remove("quote", quote.id)}>Elimina</button></div>
             </article>)}
+            <p className="work-crm-agenda-note">Lo stato è gestito manualmente: il gestionale non invia preventivi al cliente.</p>
           </div>
         </> : <>
           <div className="work-crm-agenda-summary">
