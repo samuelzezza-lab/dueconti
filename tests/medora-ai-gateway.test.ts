@@ -259,6 +259,38 @@ describe("Medora private AI gateway", () => {
     expect(body.messages[1].content).toContain("Elettricista installatore");
   });
 
+
+  it("keeps accounting safeguards in the multi-sector assistant context", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      choices: [{ message: { content: "Riepilogo contabile preliminare." } }],
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    const result = await runMedoraAiTask(owner, {
+      task: "professional_assistant_chat",
+      organizationId: "clinic-1",
+      content: "SETTORE PROFESSIONALE: Finanziario e contabile\nPROFESSIONE: Commercialista\nCONVERSAZIONE: analizza queste voci.",
+    }, env, fetcher);
+    expect(result).toMatchObject({ ok: true, humanReviewRequired: true });
+    const body = JSON.parse(fetcher.mock.calls[0][1].body as string);
+    expect(body.messages[0].content).toContain("Per finanza e contabilità");
+    expect(body.messages[0].content).toContain("Non garantire risultati fiscali o finanziari");
+    expect(body.messages[0].content).not.toContain("assistente amministrativo per uno studio o ente sanitario");
+  });
+
+  it("keeps legal drafting clearly marked as a draft, not a legal opinion", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      choices: [{ message: { content: "Bozza di comunicazione legale." } }],
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    const result = await runMedoraAiTask(owner, {
+      task: "professional_assistant_chat",
+      organizationId: "clinic-1",
+      content: "SETTORE PROFESSIONALE: Legale e consulenza\nPROFESSIONE: Avvocato\nCONVERSAZIONE: prepara una comunicazione.",
+    }, env, fetcher);
+    expect(result).toMatchObject({ ok: true, humanReviewRequired: true });
+    const body = JSON.parse(fetcher.mock.calls[0][1].body as string);
+    expect(body.messages[0].content).toContain("Per attività legali");
+    expect(body.messages[0].content).toContain("non presentare una bozza come parere legale");
+  });
+
   it("requires a target language for patient handout", async () => {
     const fetcher = vi.fn();
     const result = await runMedoraAiTask(owner, {
