@@ -3,6 +3,7 @@ import type { MedoraPermission } from "./authorization";
 export const medoraAiTasks = [
   "voice_report_from_transcript",
   "patient_history_summary",
+  "professional_document_assistance",
   "physio_cycle_report",
   "colleague_letter_draft",
   "patient_instruction_sheet",
@@ -26,6 +27,7 @@ export type MedoraAiPolicyDecision =
 const taskPermissions: Record<MedoraAiTask, MedoraPermission> = {
   voice_report_from_transcript: "documents:read",
   patient_history_summary: "documents:read",
+  professional_document_assistance: "documents:read",
   physio_cycle_report: "documents:read",
   colleague_letter_draft: "documents:read",
   patient_instruction_sheet: "documents:read",
@@ -59,6 +61,7 @@ export function decideMedoraAiTask(task: string): MedoraAiPolicyDecision {
 const healthcareOnlyTasks = new Set<MedoraAiTask>([
   "voice_report_from_transcript",
   "patient_history_summary",
+  "professional_document_assistance",
   "physio_cycle_report",
   "colleague_letter_draft",
   "patient_instruction_sheet",
