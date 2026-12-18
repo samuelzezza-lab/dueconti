@@ -84,3 +84,10 @@ Sono stati aggiunti ulteriori documenti di lavoro, da leggere insieme ai modelli
 - `AI-INTENDED-PURPOSE-MDR-AI-ACT-ASSESSMENT.md`: valutazione preliminare funzione per funzione della destinazione d'uso e dei possibili obblighi MDR/AI Act.
 
 Questi nuovi documenti non sostituiscono automaticamente i modelli precedenti con nomi diversi. Prima della pubblicazione va scelta una sola versione controllata di ciascun documento, confrontata e armonizzata da un legale. In particolare, non pubblicare due informative o due condizioni contrattuali discordanti.
+
+
+## Verifica normativa ufficiale — 18 dicembre 2026
+
+È stato aggiunto `LEGAL-SOURCE-VERIFICATION-REGISTER.md`, che raccoglie fonti primarie UE e istituzionali, calendario AI Act aggiornato al testo consolidato consultato, MDR/MDCG 2019-11 rev.1, GDPR, chiarimenti Garante su dati sanitari e calendario EHDS. Il registro chiarisce anche che il preavviso di 30 giorni ai sub-responsabili è una possibile clausola negoziale e non un termine imposto in generale dal GDPR.
+
+Il registro delle fonti è il riferimento di controllo per le sintesi normative precedenti. Prima di pubblicare o firmare, le bozze devono essere armonizzate e validate da un legale. Le fonti normative non certificano la configurazione dei fornitori né sostituiscono DPIA, DPA firmato, audit o parere MDR.
