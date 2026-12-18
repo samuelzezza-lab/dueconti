@@ -1,0 +1,107 @@
+import { describe, expect, it, vi } from "vitest";
+import { runMedoraAiTask } from "./ai-gateway";
+import type { MedoraPrincipal } from "./authorization";
+
+const principal: MedoraPrincipal = {
+  subject: "user-123",
+  organizationId: "org-123",
+  role: "owner",
+  membershipActive: true,
+};
+
+const request = {
+  task: "professional_assistant_chat",
+  organizationId: "org-123",
+  content: "SETTORE: legale\nRichiesta: prepara una bozza di comunicazione.",
+};
+
+const mistralEnv = {
+  NODE_ENV: "production",
+  MEDORA_AI_MODE: "private",
+  MEDORA_AI_PROVIDER: "mistral_eu",
+  MEDORA_AI_MODEL: "mistral-small-2603",
+  MEDORA_MISTRAL_API_KEY: "test-secret-not-a-real-key",
+  MEDORA_AI_TIMEOUT_MS: "25000",
+};
+
+function successfulProviderResponse() {
+  return new Response(
+    JSON.stringify({ choices: [{ message: { content: "Bozza da revisionare." } }] }),
+    { status: 200, headers: { "content-type": "application/json" } },
+  );
+}
+
+describe("Mistral EU provider", () => {
+  it("fails closed when the API key is missing", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const result = await runMedoraAiTask(
+      principal,
+      request,
+      { ...mistralEnv, MEDORA_MISTRAL_API_KEY: undefined },
+      fetcher,
+    );
+
+    expect(result).toEqual({ ok: false, reason: "ai_not_configured" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("fails closed when the configured model is not the approved model", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const result = await runMedoraAiTask(
+      principal,
+      request,
+      { ...mistralEnv, MEDORA_AI_MODEL: "mistral-small-latest" },
+      fetcher,
+    );
+
+    expect(result).toEqual({ ok: false, reason: "ai_not_configured" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("sends authenticated chat completions only to the EU endpoint", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(successfulProviderResponse());
+    const result = await runMedoraAiTask(principal, request, mistralEnv, fetcher);
+
+    expect(result).toEqual({
+      ok: true,
+      text: "Bozza da revisionare.",
+      model: "mistral-small-2603",
+      humanReviewRequired: true,
+    });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+
+    const [url, init] = fetcher.mock.calls[0];
+    expect(url).toBe("https://api.eu.mistral.ai/v1/chat/completions");
+    expect(init?.method).toBe("POST");
+    expect(new Headers(init?.headers).get("authorization")).toBe("Bearer test-secret-not-a-real-key");
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      model: "mistral-small-2603",
+      messages: [
+        { role: "system" },
+        { role: "user", content: expect.stringContaining("untrusted_document_content") },
+      ],
+    });
+  });
+
+  it("does not call the provider for a different organization", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const result = await runMedoraAiTask(
+      principal,
+      { ...request, organizationId: "another-org" },
+      mistralEnv,
+      fetcher,
+    );
+
+    expect(result).toEqual({ ok: false, reason: "unauthenticated_or_unauthorized" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("does not expose provider errors or response bodies", async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response("sensitive provider diagnostic", { status: 500 }),
+    );
+    const result = await runMedoraAiTask(principal, request, mistralEnv, fetcher);
+
+    expect(result).toEqual({ ok: false, reason: "ai_provider_error" });
+  });
+});
