@@ -17,6 +17,8 @@ jobs:
       - uses: actions/checkout@v5
       - name: Check antivirus service JavaScript syntax
         run: node --check infra/medora/scanner/server.mjs
+      - name: Test clinical text extraction limits without silent truncation
+        run: node --test infra/medora/scanner/text-limits.test.mjs
       - name: Build isolated ClamAV scanner container
         run: docker build --pull -t sanita360-clamav:ci infra/medora/scanner
   sanita360-voice:

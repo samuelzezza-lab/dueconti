@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import http from "node:http";
+import { assertExtractedTextLimit } from "./text-limits.mjs";
 
 const execFileAsync = promisify(execFile);
 const token = process.env.MEDORA_SCANNER_TOKEN ?? "";
@@ -64,13 +65,13 @@ async function extractDocument(bytes, mediaType, directory) {
 
   if (mediaType === "text/plain") {
     const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-    return { pages: [{ page: 1, text: text.slice(0, maxExtractedChars) }], method: "testo_digitale" };
+    return { pages: [{ page: 1, text: assertExtractedTextLimit(text, maxExtractedChars) }], method: "testo_digitale" };
   }
 
   if (mediaType === "application/rtf") {
     const raw = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     const text = raw.replace(/\\par\b/g, "\n").replace(/\\'[0-9a-f]{2}/gi, " ").replace(/\\[a-z]+-?\d* ?/gi, " ").replace(/[{}]/g, " ").replace(/\s+/g, " ").trim();
-    return { pages: [{ page: 1, text: text.slice(0, maxExtractedChars) }], method: "testo_rtf" };
+    return { pages: [{ page: 1, text: assertExtractedTextLimit(text, maxExtractedChars) }], method: "testo_rtf" };
   }
 
   if (mediaType === "application/pdf") {
@@ -92,7 +93,7 @@ async function extractDocument(bytes, mediaType, directory) {
     if (hasUsefulText) {
       let extractedChars = 0;
       for (let i = 0; i < pageCount; i += 1) {
-        const pageText = (nativePages[i] ?? "").trim().slice(0, 12_000);
+        const pageText = assertExtractedTextLimit((nativePages[i] ?? "").trim(), 12_000);
         extractedChars += pageText.length;
         if (extractedChars > maxExtractedChars) throw new Error("text_limit");
         pages.push({ page: i + 1, text: pageText });
@@ -104,7 +105,7 @@ async function extractDocument(bytes, mediaType, directory) {
       const imageBase = join(directory, "page-" + page);
       await execFileAsync("pdftoppm", ["-f", String(page), "-l", String(page), "-r", "180", "-png", "-singlefile", file, imageBase], { timeout: 20_000, maxBuffer: 4096 });
       const { stdout } = await execFileAsync("tesseract", [imageBase + ".png", "stdout", "-l", "ita+eng", "--oem", "1", "--psm", "3"], { timeout: 30_000, maxBuffer: 64 * 1024 });
-      pages.push({ page, text: stdout.trim().slice(0, 12_000) });
+      pages.push({ page, text: assertExtractedTextLimit(stdout.trim(), 12_000) });
       if (pages.reduce((total, item) => total + item.text.length, 0) > maxExtractedChars) throw new Error("text_limit");
     }
     return { pages, method: "ocr_pdf_ita_eng" };
@@ -116,7 +117,7 @@ async function extractDocument(bytes, mediaType, directory) {
     await execFileAsync("heif-convert", [file, imageFile], { timeout: 20_000, maxBuffer: 4096 });
   }
   const { stdout } = await execFileAsync("tesseract", [imageFile, "stdout", "-l", "ita+eng", "--oem", "1", "--psm", "3"], { timeout: 30_000, maxBuffer: 64 * 1024 });
-  return { pages: [{ page: 1, text: stdout.trim().slice(0, maxExtractedChars) }], method: "ocr_immagine_ita_eng" };
+  return { pages: [{ page: 1, text: assertExtractedTextLimit(stdout.trim(), maxExtractedChars) }], method: "ocr_immagine_ita_eng" };
 }
 
 const server = http.createServer(async (req, res) => {
