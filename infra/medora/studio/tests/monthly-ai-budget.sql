@@ -19,7 +19,8 @@ CREATE TEMP TABLE ai_budget_test_results (
   released_reservation boolean,
   settled_reservation boolean,
   post_settlement_over_budget boolean,
-  suspended_plan_reservation boolean
+  suspended_plan_reservation boolean,
+  budget_summary jsonb
 ) ON COMMIT DROP;
 INSERT INTO ai_budget_test_results DEFAULT VALUES;
 GRANT SELECT ON ai_budget_test_org TO service_role;
@@ -28,7 +29,7 @@ GRANT SELECT, INSERT, UPDATE ON ai_budget_test_results TO service_role;
 SET LOCAL ROLE service_role;
 UPDATE ai_budget_test_results
 SET first_reservation = (
-  SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000001', 700000)
+  SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000001', 800000)
   FROM ai_budget_test_org
 );
 UPDATE ai_budget_test_results
@@ -39,7 +40,7 @@ SET over_budget_reservation = (
 SELECT medora.release_organization_ai_budget('10000000-0000-4000-8000-000000000001');
 UPDATE ai_budget_test_results
 SET released_reservation = (
-  SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000003', 700000)
+  SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000003', 800000)
   FROM ai_budget_test_org
 );
 UPDATE ai_budget_test_results
@@ -49,12 +50,17 @@ SET settled_reservation = medora.settle_organization_ai_budget(
   'professional_assistant_chat',
   'mistral_eu',
   'mistral-small-2603',
-  1000, 100, 1100, 500000,
+  1000, 100, 1100, 750000,
   'test-rate-card'
 );
 UPDATE ai_budget_test_results
 SET post_settlement_over_budget = (
-  SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000004', 600000)
+  SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000004', 300000)
+  FROM ai_budget_test_org
+);
+UPDATE ai_budget_test_results
+SET budget_summary = (
+  SELECT medora.get_organization_ai_budget_summary(id)
   FROM ai_budget_test_org
 );
 RESET ROLE;
@@ -81,7 +87,9 @@ BEGIN
      OR v_results.released_reservation IS DISTINCT FROM true
      OR v_results.settled_reservation IS DISTINCT FROM true
      OR v_results.post_settlement_over_budget IS DISTINCT FROM false
-     OR v_results.suspended_plan_reservation IS DISTINCT FROM false THEN
+     OR v_results.suspended_plan_reservation IS DISTINCT FROM false
+     OR (v_results.budget_summary->>'usagePercent')::numeric <> 75.0
+     OR v_results.budget_summary->'thresholdsReached' <> '[70]'::jsonb THEN
     RAISE EXCEPTION 'Monthly AI budget reservation/settlement behavior is incorrect: %', row_to_json(v_results);
   END IF;
 
@@ -89,7 +97,7 @@ BEGIN
     SELECT 1 FROM medora.ai_usage_events u
     JOIN ai_budget_test_org o ON o.id = u.organization_id
     WHERE u.reservation_id = '10000000-0000-4000-8000-000000000003'
-      AND u.estimated_cost_usd_micros = 500000
+      AND u.estimated_cost_usd_micros = 750000
       AND u.input_tokens = 1000 AND u.output_tokens = 100
   ) THEN
     RAISE EXCEPTION 'Settled AI usage event was not written atomically';
@@ -105,6 +113,7 @@ BEGIN
 
   IF NOT has_function_privilege('service_role','medora.reserve_organization_ai_budget(uuid,uuid,bigint)','EXECUTE')
      OR has_function_privilege('anon','medora.reserve_organization_ai_budget(uuid,uuid,bigint)','EXECUTE')
+     OR has_function_privilege('anon','medora.get_organization_ai_budget_summary(uuid)','EXECUTE')
      OR has_function_privilege('authenticated','medora.settle_organization_ai_budget(uuid,text,text,text,text,integer,integer,integer,bigint,text)','EXECUTE') THEN
     RAISE EXCEPTION 'Budget RPC grants are not server-only';
   END IF;
