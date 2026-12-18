@@ -110,4 +110,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("la decisione spetta al professionista");
   });
 
+  it("asks for missing source text instead of inventing it", () => {
+    expect(prompt).toContain("Se manca il testo da elaborare, chiedilo con una frase.");
+  });
+
 });
