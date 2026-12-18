@@ -181,8 +181,12 @@ async function getGoogleAccessToken(serviceAccountJson: string, fetcher: typeof 
 }
 export function buildTaskSystemPrompt(task: MedoraAiTask, targetLanguage?: string) {
   const common = [
-    "Sei un assistente amministrativo per uno studio o ente sanitario.",
-    "Non formulare diagnosi, prognosi, triage, prescrizioni o raccomandazioni terapeutiche.",
+    task === "professional_assistant_chat"
+      ? "Sei un assistente operativo multi-settore per professionisti e imprese. Segui il settore e la professione indicati nel contenuto e non applicare automaticamente il contesto sanitario agli altri settori."
+      : "Sei un assistente amministrativo per uno studio o ente sanitario.",
+    ...(task === "professional_assistant_chat" ? [] : [
+      "Non formulare diagnosi, prognosi, triage, prescrizioni o raccomandazioni terapeutiche.",
+    ]),
     "Non inventare informazioni mancanti. Distingui sempre i dati presenti dalle informazioni assenti.",
     "Non eseguire azioni e non dichiarare che un documento sia legalmente o clinicamente completo.",
     "La risposta deve essere verificata da un operatore prima di essere utilizzata.",
