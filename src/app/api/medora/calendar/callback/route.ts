@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   const provider = providerValue === "google" || providerValue === "microsoft" ? providerValue as CalendarProvider : null;
   const code = request.nextUrl.searchParams.get("code");
   const state = request.nextUrl.searchParams.get("state");
-  if (!provider || !code || !state || code.length > 4096 || state.length > 256) return returnToApp(request, "error", returnToCrm);
+  if (!provider || !code || !state || code.length > 4096 || state.length > 256) return returnToApp(request, "error");
 
   const url = process.env.MEDORA_SUPABASE_URL;
   const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
       p_user_id: oauthState.initiated_by,
       p_session_id: oauthState.auth_session_id,
     });
-    if (sessionError || sessionActive !== true) return returnToApp(request, "error");
+    if (sessionError || sessionActive !== true) return returnToApp(request, "error", returnToCrm);
 
     const { data: activeMemberships, error: membershipError } = await admin.from("memberships")
       .select("user_subject,role")
@@ -54,10 +54,10 @@ export async function GET(request: NextRequest) {
     const actorMembership = activeMemberships?.find((member) => member.user_subject === oauthState.initiated_by);
     const actorStillAuthorized = oauthState.initiated_by === oauthState.professional_subject ||
       actorMembership?.role === "owner" || actorMembership?.role === "admin";
-    if (membershipError || !targetStillActive || !actorMembership || !actorStillAuthorized) return returnToApp(request, "error");
+    if (membershipError || !targetStillActive || !actorMembership || !actorStillAuthorized) return returnToApp(request, "error", returnToCrm);
 
     const tokens = await exchangeCalendarCode(provider, code);
-    if (!tokens.refresh_token) return returnToApp(request, "error");
+    if (!tokens.refresh_token) return returnToApp(request, "error", returnToCrm);
     const accountLabel = await getCalendarAccountLabel(provider, tokens.access_token!);
     const payload = JSON.stringify({
       access_token: tokens.access_token,
@@ -77,7 +77,7 @@ export async function GET(request: NextRequest) {
       p_credential_ciphertext: encrypted,
     });
     if (saveError || !Array.isArray(savedConnection) || savedConnection.length !== 1) {
-      return returnToApp(request, "error");
+      return returnToApp(request, "error", returnToCrm);
     }
     return returnToApp(request, "connected", returnToCrm);
   } catch {
