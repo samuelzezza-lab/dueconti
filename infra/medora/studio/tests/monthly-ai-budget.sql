@@ -22,6 +22,7 @@ CREATE TEMP TABLE ai_budget_test_results (
   suspended_plan_reservation boolean
 ) ON COMMIT DROP;
 INSERT INTO ai_budget_test_results DEFAULT VALUES;
+GRANT SELECT ON ai_budget_test_org TO service_role;
 GRANT SELECT, INSERT, UPDATE ON ai_budget_test_results TO service_role;
 
 SET LOCAL ROLE service_role;
