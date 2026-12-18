@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
+import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { decryptCalendarSecret, encryptCalendarSecret } from "@/server/medora/calendar-crypto";
 import { readCalendarProviderJson, refreshCalendarAccessToken, type CalendarProvider } from "@/server/medora/calendar-provider";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
@@ -125,7 +126,7 @@ export async function POST(request: NextRequest) {
   const organizationId = input.organizationId;
   const connectionId = input.connectionId;
   if (typeof organizationId !== "string" || typeof connectionId !== "string" ||
-      !/^[0-9a-f-]{36}$/i.test(organizationId) || !/^[0-9a-f-]{36}$/i.test(connectionId)) {
+      !isCanonicalUuid(organizationId) || !isCanonicalUuid(connectionId)) {
     return fail("Seleziona un collegamento valido.", 400);
   }
   const url = process.env.MEDORA_SUPABASE_URL;
