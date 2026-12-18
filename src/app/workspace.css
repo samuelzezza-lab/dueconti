@@ -79,3 +79,18 @@
 
 .work-crm-list-heading button{border:1px solid #d5e1e9;border-radius:9px;padding:9px 12px;background:#fff;color:#214a68;font-size:12px;font-weight:800;cursor:pointer}
 .work-crm-calendar-connect .work-crm-list-heading span{color:#71879a;font-size:11px;font-weight:700}
+
+
+.work-crm-contact-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.work-crm-contact-actions>button:first-child,.work-crm-contact-detail-head>button{padding:8px 11px;border:1px solid #d5e1e9;border-radius:9px;background:#f7fafc;color:#214a68;font-size:11px;font-weight:800;cursor:pointer}
+.work-crm-contact-detail{display:grid;gap:14px;margin-top:18px;padding:18px;border:1px solid #cfdfea;border-radius:14px;background:#f8fbfd}
+.work-crm-contact-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.work-crm-contact-detail-head h3{margin:5px 0;color:#173b59;font-size:20px}
+.work-crm-contact-detail-head p{margin:0;color:#71879a;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+.work-crm-contact-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.work-crm-contact-overview>div{display:grid;gap:3px;padding:12px;border:1px solid #e1e9ef;border-radius:10px;background:#fff}
+.work-crm-contact-overview b{color:#173b59;font-size:20px}.work-crm-contact-overview span{color:#71879a;font-size:10px}
+.work-crm-contact-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.work-crm-contact-columns>.work-crm-list{min-width:0;margin-top:0}
+.work-crm-contact-columns h4{margin:0;color:#1b3d58;font-size:13px}
+@media(max-width:700px){.work-crm-contact-columns{grid-template-columns:1fr}.work-crm-contact-detail{padding:13px}.work-crm-contact-overview{gap:6px}.work-crm-contact-overview>div{padding:9px}}
