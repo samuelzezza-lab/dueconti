@@ -95,6 +95,43 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
     finally { setSaving(false); }
   }
 
+  async function connectCalendar(provider: "google" | "microsoft") {
+    setCalendarBusy(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/medora/calendar/connect", { method: "POST", headers: requestHeaders, body: JSON.stringify({ organizationId, provider }) });
+      const result = await response.json().catch(() => null);
+      if (!response.ok || typeof result?.authorizationUrl !== "string") throw new Error(result?.error ?? "Collegamento calendario non disponibile.");
+      window.location.assign(result.authorizationUrl);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Impossibile collegare il calendario.");
+      setCalendarBusy(false);
+    }
+  }
+
+  async function syncCalendar(connection: CalendarConnection) {
+    setCalendarBusy(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/medora/calendar/sync", { method: "POST", headers: requestHeaders, body: JSON.stringify({ organizationId, connectionId: connection.id }) });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(result?.error ?? "Sincronizzazione non riuscita.");
+      setNotice("Disponibilità aggiornate: " + Number(result.busySlots ?? 0) + " fasce occupate.");
+      await load();
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "Sincronizzazione non riuscita."); }
+    finally { setCalendarBusy(false); }
+  }
+
+  async function disconnectCalendar(connection: CalendarConnection) {
+    if (!window.confirm("Scollegare " + (connection.external_account_label ?? connection.provider) + "? Gli eventi già creati nel calendario esterno non verranno eliminati.")) return;
+    setCalendarBusy(true); setError(""); setNotice("");
+    try {
+      const response = await fetch("/api/medora/calendar/connections?organizationId=" + encodeURIComponent(organizationId ?? ""), { method: "DELETE", headers: requestHeaders, body: JSON.stringify({ organizationId, connectionId: connection.id }) });
+      const result = await response.json().catch(() => null);
+      if (!response.ok) throw new Error(result?.error ?? "Disconnessione non riuscita.");
+      setNotice("Calendario scollegato."); await load();
+    } catch (caught) { setError(caught instanceof Error ? caught.message : "Disconnessione non riuscita."); }
+    finally { setCalendarBusy(false); }
+  }
+
   async function updateQuoteStatus(quote: Quote, status: Quote["status"]) {
     setError(""); setNotice("");
     try {
