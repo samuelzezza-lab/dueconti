@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
       const amount = body.amount === "" || body.amount == null ? null : (typeof body.amount === "string" || typeof body.amount === "number") ? Number(body.amount) : Number.NaN;
       const status = body.status ?? "planned";
       if (!title || (body.description && !description) || (contactId && !isCanonicalUuid(contactId)) ||
-          (dueOn && (typeof dueOn !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dueOn))) ||
+          (dueOn && !isValidIsoDateOnly(dueOn)) ||
           (hasSchedule && (!scheduledStartsAt || !scheduledEndsAt || !Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs || endMs - startMs > 24 * 60 * 60 * 1000)) ||
           (amount !== null && (!Number.isFinite(amount) || amount < 0 || amount > 9999999999)) ||
           !statuses.includes(status as Status)) return fail("Controlla titolo, stato, date, orari e importo.", 400);
