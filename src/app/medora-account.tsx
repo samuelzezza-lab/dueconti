@@ -74,6 +74,7 @@ export default function MedoraAccount({
   const [newPassword, setNewPassword] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [ssoDomain, setSsoDomain] = useState("");
   const [studioName, setStudioName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState<"admin" | "professional" | "assistant" | "read_only">("professional");
@@ -302,6 +303,29 @@ export default function MedoraAccount({
     }
   }
 
+  async function signInWithEnterpriseSso() {
+    const domain = ssoDomain.trim().toLowerCase();
+    if (!/^(?=.{3,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/.test(domain)) {
+      setError("Inserisci il dominio aziendale valido fornito dal reparto IT.");
+      return;
+    }
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const { data, error: ssoError } = await medoraSupabase.auth.signInWithSSO({
+        domain,
+        options: { redirectTo: window.location.origin + "/?account=sso" },
+      });
+      if (ssoError) throw ssoError;
+      if (!data?.url) throw new Error("SSO non configurato per questo dominio.");
+      window.location.assign(data.url);
+    } catch (caught) {
+      setError(readableError(caught instanceof Error ? caught.message : ""));
+      setBusy(false);
+    }
+  }
+
   async function createStudio(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -495,6 +519,17 @@ export default function MedoraAccount({
             <button className="account-live-primary" type="submit" disabled={busy}>{busy ? "Attendi…" : mode === "signup" ? "Crea account" : "Accedi"}</button>
           </form>
           {mode === "login" && <button type="button" className="account-live-reset" onClick={requestPasswordReset} disabled={busy || !email.trim()}>Ho dimenticato la password</button>}
+          {mode === "login" && process.env.NEXT_PUBLIC_MEDORA_ENTERPRISE_SSO_ENABLED === "true" && (
+            <div className="account-live-form">
+              <label>Dominio aziendale
+                <input type="text" autoComplete="organization" maxLength={253} value={ssoDomain} onChange={(event) => setSsoDomain(event.target.value)} placeholder="azienda.it" />
+              </label>
+              <button type="button" className="account-live-primary" onClick={signInWithEnterpriseSso} disabled={busy || !ssoDomain.trim()}>
+                {busy ? "Connessione…" : "Accedi con account aziendale"}
+              </button>
+              <p className="account-live-hint">Disponibile solo se il reparto IT ha configurato il Single Sign-On per il dominio dell'organizzazione.</p>
+            </div>
+          )}
           <p className="account-live-privacy">Non usare qui informazioni sanitarie o dati identificativi dei pazienti.</p>
         </section>
       ) : (
