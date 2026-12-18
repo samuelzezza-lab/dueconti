@@ -115,3 +115,44 @@ Questi elementi consentono demo, revisione interna e test con dati sintetici. No
 **NO-GO:** referti, prescrizioni, immagini cliniche, dati identificabili di pazienti; AI sanitaria; consegna di contenuti sanitari via QR; vendita come prodotto certificato o approvato da ASL/ospedali.
 
 Nessun segreto, password, chiave privata, token o dato di paziente deve essere inserito in chat o in repository.
+
+## 9. Verifica tecnica aggiuntiva — database, storage e privilegi (18 dicembre 2026)
+
+### Database e isolamento
+- Produzione e staging risultano `ACTIVE_HEALTHY` nella regione Irlanda `eu-west-1`.
+- L'organizzazione Supabase collegata risulta sul piano `Free`.
+- Nel database principale sono presenti 26 tabelle nello schema `medora`: tutte 26 hanno RLS abilitato e FORCE RLS; nessuna è priva di policy.
+- Le tabelle Sanità360 risultano vuote al momento del controllo; non risultano organizzazioni Sanità360 create.
+- I test automatici PostgreSQL per isolamento tra organizzazioni/settori, ruoli, QR, sessioni e migrazioni sono passati nel run `50381706016` sul commit `3bcd73ca3599`.
+
+### Storage
+I tre bucket Sanità360 esaminati sono tutti `public=false`:
+- `sanita360-private-documents`
+- `sanita360-document-quarantine`
+- `sanita360-deletion-ledger`
+
+La tabella `storage.objects` ha RLS attivo e nessuna policy client: l'accesso diretto anonimo/autenticato è quindi negato; i flussi applicativi devono usare esclusivamente accesso server-side autorizzato. Questa verifica riguarda la configurazione live, non un test di upload/download end-to-end.
+
+### Blocco residuo pg_net — NON RISOLTO
+La verifica live su entrambi i progetti ha rilevato `pg_net 0.20.0`, con funzioni HTTP nello schema `net`. I privilegi effettivi consentono ancora `EXECUTE` ai ruoli `anon`, `authenticated`, `medora_app` e `medora_qr_resolver`, perché le funzioni mantengono il privilegio `PUBLIC EXECUTE`.
+
+L'estensione è non-relocatable; non va rimossa o spostata con `ALTER EXTENSION SET SCHEMA`. Il ruolo di connessione disponibile è `postgres`, che non è membro del ruolo proprietario `supabase_admin`. Un tentativo di modificare i default privileges di `supabase_admin` è stato rifiutato dal database per mancanza di privilegi. La migrazione di revoca è stata registrata sullo staging, ma la successiva verifica ha dimostrato che gli ACL effettivi non sono cambiati: **non considerare il controllo risolto**.
+
+Non è stata modificata la produzione. Per chiudere questo punto serve un intervento autorizzato dal proprietario dell'estensione o da Supabase, seguito da verifica live con `has_function_privilege` per ogni ruolo. Il job cron attivo esaminato esegue soltanto la pulizia dei dati effimeri e non richiama `net.http_*`; non risultano funzioni applicative Sanità360 che chiamino tali endpoint.
+
+### Backup e ripristino
+- I test sintetici degli script di backup/ripristino controllano cifratura, conferma esplicita, target vuoto e riconciliazione del deletion ledger.
+- Non è stato eseguito un backup autentico né un ripristino su un nuovo progetto.
+- L'organizzazione Supabase è sul piano Free; la documentazione Supabase indica i backup giornalieri per i database dei clienti a pagamento e il ripristino su nuovo progetto/PITR come funzioni dei piani a pagamento. Non è stato creato un progetto aggiuntivo, per evitare costi non autorizzati.
+
+### AI e Mistral
+Il gateway applicativo continua a richiedere approvazione globale e approvazione per settore; per Mistral richiede inoltre conferma separata di training opt-out e ZDR. Non è disponibile evidenza account-specific che tali controlli siano stati approvati da Mistral. I gate restano quindi chiusi. L'endpoint EU prova la geografia dell'inferenza, non la residenza di tutti i metadati di account e controllo.
+
+### Cloudflare
+La configurazione sorgente `wrangler.toml` disabilita observability, logs e traces persistenti e ora la CI verifica questi valori. Non è stata verificata la configurazione del Worker già distribuito, né Logpush, zone logs, analytics o Metadata Boundary nel dashboard. La verifica live richiede accesso al pannello Cloudflare o un deployment controllato seguito da controllo account.
+
+### Test applicativi
+I test precedenti hanno evidenziato fixture non aggiornate rispetto al campo obbligatorio `sectorId` e alla lista dei settori autorizzati. Le fixture sono state corrette senza indebolire la validazione server-side. Il routing della voce `Lista materiali` è stato corretto affinché apra la chat; `Computo materiali` resta un documento.
+
+**Stato dell'ultimo commit:** `9412a0de33fb`. I workflow di CI, CodeQL e migrazioni PostgreSQL sono stati avviati su questo commit; non dichiararli verdi finché GitHub non riporta `completed/success`.
+
