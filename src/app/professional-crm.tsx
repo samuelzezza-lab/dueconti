@@ -135,7 +135,7 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
   async function connectCalendar(provider: "google" | "microsoft") {
     setCalendarBusy(true); setError(""); setNotice("");
     try {
-      const response = await fetch("/api/medora/calendar/connect", { method: "POST", headers: requestHeaders, body: JSON.stringify({ organizationId, provider }) });
+      const response = await fetch("/api/medora/calendar/connect", { method: "POST", headers: requestHeaders, body: JSON.stringify({ organizationId, provider, source: "professional_crm" }) });
       const result = await response.json().catch(() => null);
       if (!response.ok || typeof result?.authorizationUrl !== "string") throw new Error(result?.error ?? "Collegamento calendario non disponibile.");
       window.location.assign(result.authorizationUrl);
