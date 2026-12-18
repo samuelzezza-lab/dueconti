@@ -102,4 +102,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("interpretazione clinica");
   });
 
+  it("uses a fixed out-of-scope response", () => {
+    expect(prompt).toContain("Posso aiutarti solo con Documenti AI, Controllo pratiche, Traduttore sanitario e Agenda.");
+  });
+
 });
