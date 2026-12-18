@@ -177,4 +177,17 @@ describe("Medora private AI gateway", () => {
     expect(result).toEqual({ ok: false, reason: "invalid_request" });
     expect(fetcher).not.toHaveBeenCalled();
   });
+  it("fails closed for AI timeouts outside the bounded deployment range", async () => {
+    const fetcher = vi.fn();
+    for (const timeout of ["999", "60001", "-1", "not-a-number"]) {
+      await expect(runMedoraAiTask(owner, {
+        task: "patient_history_summary",
+        organizationId: "clinic-1",
+        content: "Test sintetico",
+      }, { ...env, MEDORA_AI_TIMEOUT_MS: timeout }, fetcher))
+        .resolves.toEqual({ ok: false, reason: "ai_not_configured" });
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
 });
