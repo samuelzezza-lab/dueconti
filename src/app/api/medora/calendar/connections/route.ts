@@ -5,6 +5,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
+import { requireMedoraMfaForOrganization } from "@/server/medora/mfa-assurance";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,7 +24,7 @@ async function authorize(request: NextRequest) {
   if (userError || !userData.user) return { error: "Sessione non valida.", status: 401 as const };
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false }, db: { schema: "medora" } });
   if (!(await isActiveMedoraAuthSession(admin, userData.user.id, token))) return { error: "Sessione revocata o non più attiva.", status: 401 as const };
-  return { admin, user: userData.user, url, anonKey, serviceKey };
+  return { admin, user: userData.user, token, url, anonKey, serviceKey };
 }
 
 export async function GET(request: NextRequest) {
@@ -40,6 +41,7 @@ export async function GET(request: NextRequest) {
   }));
   const context = await resolveMedoraRequestContext({ subject: auth.user.id }, organizationId, "appointments:read", { listForSubject: async () => records });
   if (!context.ok) return NextResponse.json({ error: "Studio non accessibile." }, { status: 403, headers: noStore });
+  if (!(await requireMedoraMfaForOrganization(auth.admin, context.principal.organizationId, auth.user.id, auth.token))) return NextResponse.json({ error: "È richiesta una sessione con autenticazione a più fattori per questo studio." }, { status: 403, headers: noStore });
   const departmentAccess = await requireMedoraResourceDepartmentAccess(auth.admin, organizationId, null, auth.user.id);
   if (!departmentAccess.allowed) return NextResponse.json({ error: "Calendari non disponibili per questo reparto finché collegamenti e disponibilità non sono associati a un reparto verificabile." }, { status: 403, headers: noStore });
   if (!["owner", "admin", "professional"].includes(context.principal.role)) {
@@ -91,6 +93,7 @@ export async function DELETE(request: NextRequest) {
   }));
   const context = await resolveMedoraRequestContext({ subject: auth.user.id }, input.organizationId, "appointments:write", { listForSubject: async () => records });
   if (!context.ok || !["owner", "admin", "professional"].includes(context.principal.role)) return NextResponse.json({ error: "Non hai i permessi per modificare i collegamenti." }, { status: 403, headers: noStore });
+  if (!(await requireMedoraMfaForOrganization(auth.admin, context.principal.organizationId, auth.user.id, auth.token))) return NextResponse.json({ error: "È richiesta una sessione con autenticazione a più fattori per questo studio." }, { status: 403, headers: noStore });
   const departmentAccess = await requireMedoraResourceDepartmentAccess(auth.admin, input.organizationId, null, auth.user.id);
   if (!departmentAccess.allowed) return NextResponse.json({ error: "Scollegamento sospeso: il calendario non è associato a un reparto verificabile." }, { status: 403, headers: noStore });
   const { data: disconnected, error: disconnectError } = await auth.admin.rpc("disconnect_calendar_connection", {
