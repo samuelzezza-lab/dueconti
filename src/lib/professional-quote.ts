@@ -34,11 +34,12 @@ export function calculateProfessionalQuote(
     if (!Number.isFinite(line.unitPrice) || line.unitPrice < 0) {
       throw new RangeError("I prezzi unitari non possono essere negativi.");
     }
+    const unitPrice = euros(line.unitPrice);
     return {
       description,
       quantity: line.quantity,
-      unitPrice: euros(line.unitPrice),
-      total: euros(cents(line.quantity * line.unitPrice) / 100),
+      unitPrice,
+      total: cents(line.quantity * unitPrice) / 100,
     };
   });
   const subtotalCents = normalized.reduce((sum, line) => sum + cents(line.total), 0);
