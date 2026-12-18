@@ -9,6 +9,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { buildGoogleCalendarEventPayload, buildMicrosoftCalendarEventPayload } from "@/server/medora/calendar-event-payload";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ type Appointment = {
   status: "scheduled" | "confirmed" | "cancelled" | "completed" | "no_show";
   assigned_to: string | null;
   created_by: string;
+  department_id: string | null;
 };
 type Link = { id: string; appointment_id: string; external_event_id: string; synced_starts_at: string | null; synced_ends_at: string | null };
 
@@ -177,11 +179,19 @@ export async function POST(request: NextRequest) {
     const existingLinks = (links ?? []) as Link[];
     const linkedIds = existingLinks.map((item) => item.appointment_id);
     const { data: mappedAppointments, error: mappedError } = linkedIds.length
-      ? await admin.from("appointments").select("id,appointment_type,starts_at,ends_at,status,assigned_to,created_by")
+      ? await admin.from("appointments").select("id,appointment_type,starts_at,ends_at,status,assigned_to,created_by,department_id")
           .eq("organization_id", organizationId).in("id", linkedIds)
       : { data: [], error: null };
     if (mappedError) return fail("Impossibile leggere gli appuntamenti già sincronizzati.", 503);
-    const appointmentsById = new Map<string, Appointment>((mappedAppointments ?? []).map((item) => [item.id, item as Appointment] as const));
+    const appointmentsById = new Map<string, Appointment>();
+    const inaccessibleAppointmentIds = new Set<string>();
+    for (const item of (mappedAppointments ?? []) as Appointment[]) {
+      const access = await requireMedoraResourceDepartmentAccess(
+        admin, organizationId, item.department_id ?? null, userData.user.id,
+      );
+      if (access.allowed) appointmentsById.set(item.id, item);
+      else inaccessibleAppointmentIds.add(item.id);
+    }
 
     const { data: upcoming, error: appointmentsError } = await admin.from("appointments")
       .select("id,appointment_type,starts_at,ends_at,status,assigned_to,created_by")
@@ -189,7 +199,16 @@ export async function POST(request: NextRequest) {
       .gte("ends_at", now.toISOString()).lt("starts_at", horizon.toISOString())
       .or("assigned_to.eq." + connection.professional_subject + ",and(assigned_to.is.null,created_by.eq." + connection.professional_subject + ")");
     if (appointmentsError) return fail("Impossibile leggere gli appuntamenti dello studio.", 503);
-    for (const item of (upcoming ?? []) as Appointment[]) appointmentsById.set(item.id, item);
+    const accessibleUpcoming: Appointment[] = [];
+    for (const item of (upcoming ?? []) as Appointment[]) {
+      const access = await requireMedoraResourceDepartmentAccess(
+        admin, organizationId, item.department_id ?? null, userData.user.id,
+      );
+      if (access.allowed) {
+        accessibleUpcoming.push(item);
+        appointmentsById.set(item.id, item);
+      }
+    }
 
     const linksByAppointment = new Map(existingLinks.map((item) => [item.appointment_id, item] as const));
     const { data: busySlots, error: busySlotsError } = await admin.from("calendar_busy_slots")
@@ -228,6 +247,7 @@ export async function POST(request: NextRequest) {
 
     for (const [appointmentId, link] of linksByAppointment) {
       const appointment = appointmentsById.get(appointmentId);
+      if (!appointment && inaccessibleAppointmentIds.has(appointmentId)) continue;
       const belongsToProfessional = appointment && (appointment.assigned_to || appointment.created_by) === connection.professional_subject;
       const shouldDelete = !appointment || appointment.status === "cancelled" || !belongsToProfessional;
       if (shouldDelete) {
@@ -264,7 +284,7 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    for (const appointment of (upcoming ?? []) as Appointment[]) {
+    for (const appointment of accessibleUpcoming) {
       if (!["scheduled", "confirmed"].includes(appointment.status) ||
           (appointment.assigned_to || appointment.created_by) !== connection.professional_subject ||
           linksByAppointment.has(appointment.id)) continue;
