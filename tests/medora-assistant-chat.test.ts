@@ -22,4 +22,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("La prima riga del contenuto è 'MODALITÀ: <nome>'");
   });
 
+  it("keeps document drafting within supplied material", () => {
+    expect(prompt).toContain("preparare bozze da testi o documenti sanitari forniti");
+  });
+
 });
