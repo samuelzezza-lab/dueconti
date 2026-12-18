@@ -25,6 +25,15 @@ describe("patient QR security contract", () => {
     expect(source).toContain("humanApproved: true");
     expect(source).toContain("Cache-Control");
     expect(source).toContain("consumeMedoraRateLimit");
+    expect(source).toContain("isSafePatientMessageObjectKey");
+    expect(source).toContain("record.content_object_key");
+  });
+
+  it("validates and cleans up approved patient message files before exposing a version", () => {
+    const source = readFileSync(join(root, "medora/qr-shares/versions/route.ts"), "utf8");
+    expect(source).toContain("cleanupMedoraUploadArtifacts");
+    expect(source).toContain("privateKeys: [contentObjectKey]");
+    expect(source).toContain("humanApproved !== true");
   });
 
   it("requires MFA and department access for professional QR management", () => {
