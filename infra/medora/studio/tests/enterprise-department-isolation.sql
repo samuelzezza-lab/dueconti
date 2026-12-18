@@ -6,7 +6,8 @@ INSERT INTO medora.organizations (id, display_name, access_scope) VALUES
   ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'Enterprise Hospital A', 'department');
 INSERT INTO medora.memberships (organization_id, user_subject, role, status) VALUES
   ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'hospital-user-a', 'professional', 'active'),
-  ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'hospital-user-b', 'professional', 'active');
+  ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'hospital-user-b', 'professional', 'active'),
+  ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'hospital-admin', 'admin', 'active');
 INSERT INTO medora.organization_units (id, organization_id, name, unit_code) VALUES
   ('aaaaaaaa-eeee-4aaa-8aaa-aaaaaaaaaaaa', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'Cardiology', 'CARD'),
   ('bbbbbbbb-eeee-4bbb-8bbb-bbbbbbbbbbbb', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'Radiology', 'RAD');
