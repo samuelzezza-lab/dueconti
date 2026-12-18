@@ -126,3 +126,12 @@ Le organizzazioni legacy vengono classificate solo quando i record esistenti ind
 
 
 Le funzioni esclusivamente sanitarie sono riservate a organizzazioni con `sector_id=health`: task AI clinico-amministrativi, QR paziente, trascrizione vocale sanitaria, agenda sanitaria, gestione reparti e informativa paziente. Le funzioni AI generiche e il CRM/preventivi non sanitari hanno controlli distinti e non possono dichiarare un settore diverso da quello registrato nell'organizzazione. Il registro audit resta accessibile secondo i ruoli dell'organizzazione e non è limitato al settore health.
+
+
+## Estensione dei settori — 18 dicembre 2026
+
+I settori professionali supportati dall'interfaccia e dai servizi sono stati estesi a immobiliare, logistica/trasporti, alberghi/ristorazione e risorse umane, oltre ai settori già presenti. I nuovi identificativi (real_estate, logistics, hospitality, hr) sono validati lato server e vincolati nel database; contatti, lavori, preventivi e versioni mantengono lo stesso settore immutabile dello spazio organizzativo.
+
+Le regole specifiche sono: minimizzare dati di proprietari/inquilini e indirizzi immobiliari; limitare tracking, dati di consegna e percorsi in logistica; minimizzare dati degli ospiti, documenti e pagamenti in hospitality; proteggere candidature e dati del personale in HR. In HR l'AI supporta organizzazione e bozze, ma non classifica, scarta o seleziona automaticamente persone. In hospitality non deve inventare allergeni, disponibilità o conferme; in immobiliare non certifica conformità; in logistica non certifica sicurezza o idoneità.
+
+Questi controlli di prodotto non sostituiscono le valutazioni legali, le istruzioni dei titolari, i contratti e le approvazioni dei clienti. L'AI rimane bloccata finché il gate privacy/contrattuale non è approvato.
