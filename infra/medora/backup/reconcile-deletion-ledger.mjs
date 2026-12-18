@@ -61,15 +61,20 @@ export async function reconcileDeletionLedger({
   fetcher = fetch,
 } = {}) {
   if (!sourceUrl || !sourceKey || !targetUrl || !targetKey) throw new Error("Source and target Supabase credentials are required");
+  if (new URL(sourceUrl).protocol !== "https:" || new URL(targetUrl).protocol !== "https:") throw new Error("Source and target must use HTTPS");
   const sourceRef = projectRef(sourceUrl);
   const targetRef = projectRef(targetUrl);
   if (sourceRef === targetRef || sourceRef !== expectedSourceProjectRef) throw new Error("Deletion ledger source does not match the backup source project");
   if (confirm !== "RECONCILE_DELETIONS_TO_" + targetRef) throw new Error("Explicit destination reconciliation confirmation is required");
 
   const keys = await listLedger(fetcher, sourceUrl, sourceKey);
+  if (keys.length > 100_000) throw new Error("Deletion ledger exceeds the 100,000 tombstone safety limit");
   let reconciled = 0;
   for (const ledgerKey of keys) {
-    if (!ledgerKey.startsWith("v1/") || !ledgerKey.endsWith(".json") || !safeKey(ledgerKey)) {
+    const ledgerParts = ledgerKey.split("/");
+    if (ledgerParts.length !== 4 || ledgerParts[0] !== "v1" || !uuid(ledgerParts[1]) ||
+        !uuid(ledgerParts[2]) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.json$/i.test(ledgerParts[3]) ||
+        !safeKey(ledgerKey)) {
       throw new Error("Unsupported deletion-ledger object path");
     }
     const encoded = ledgerKey.split("/").map(encodeURIComponent).join("/");
@@ -77,7 +82,8 @@ export async function reconcileDeletionLedger({
     const tombstone = await body.json();
     if (!tombstone || tombstone.schemaVersion !== 1 || !uuid(tombstone.organizationId) ||
         !uuid(tombstone.documentId) || typeof tombstone.deletedAt !== "string" ||
-        !Number.isFinite(Date.parse(tombstone.deletedAt))) {
+        !Number.isFinite(Date.parse(tombstone.deletedAt)) ||
+        tombstone.organizationId !== ledgerParts[1] || tombstone.documentId !== ledgerParts[2]) {
       throw new Error("Invalid deletion tombstone; restore reconciliation aborted");
     }
 
