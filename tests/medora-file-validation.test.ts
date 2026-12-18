@@ -62,4 +62,16 @@ describe("Medora upload signature validation", () => {
     expect(uploadSignatureMatches(new Uint8Array([0,1,2,3,4]), "application/pdf")).toBe(false);
     expect(uploadSignatureMatches(new TextEncoder().encode("text"), "application/x-msdownload")).toBe(false);
   });
+  it("bounds Office package metadata and rejects unsafe entry path forms", () => {
+    const tooMany = Array.from({ length: 10_001 }, (_, index) => ({ path: `entry-${index}` }));
+    expect(officePackageMatches(tooMany, "application/vnd.openxmlformats-officedocument.wordprocessingml.document")).toBe(false);
+    for (const unsafePath of ["/word/document.xml", "word\\\\document.xml", "word//document.xml", "word/./document.xml", "word/../document.xml"]) {
+      expect(officePackageMatches([
+        { path: "[Content_Types].xml" },
+        { path: "word/document.xml" },
+        { path: unsafePath },
+      ], "application/vnd.openxmlformats-officedocument.wordprocessingml.document")).toBe(false);
+    }
+  });
+
 });
