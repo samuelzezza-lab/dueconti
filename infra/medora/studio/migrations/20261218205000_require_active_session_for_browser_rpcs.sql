@@ -553,9 +553,21 @@ AS $function$
     FROM medora.memberships m
     JOIN medora.organizations o ON o.id = m.organization_id
     WHERE m.organization_id = target_organization
-      AND m.user_subject = auth.uid()::text
+      AND m.user_subject = CASE
+        WHEN auth.uid() IS NOT NULL THEN auth.uid()::text
+        WHEN session_user = 'medora_app' OR current_setting('role', true) = 'medora_app'
+          THEN nullif(current_setting('medora.user_subject', true), '')
+        ELSE NULL
+      END
       AND m.status = 'active'
-      AND medora.current_session_is_valid(target_organization)
+      AND (
+        (auth.uid() IS NOT NULL AND medora.current_session_is_valid(target_organization))
+        OR (
+          auth.uid() IS NULL
+          AND (session_user = 'medora_app' OR current_setting('role', true) = 'medora_app')
+          AND nullif(current_setting('medora.user_subject', true), '') IS NOT NULL
+        )
+      )
       AND (
         o.access_scope = 'organization'
         OR m.role IN ('owner','admin')
