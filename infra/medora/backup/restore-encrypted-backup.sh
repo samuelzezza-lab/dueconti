@@ -89,5 +89,6 @@ psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f "$temporary_root/unpacked/roles.sq
 # Ensure even older backups receive the current deletion-ledger RPC before replay.
 psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f "$(dirname "$0")/../../../supabase/migrations/20261218160000_sanita360_deletion_ledger.sql"
 STORAGE_BACKUP_DIR="$temporary_root/unpacked/storage" SUPABASE_URL="$SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY" RESTORE_CONFIRM=YES EXPECTED_SOURCE_PROJECT_REF="$source_project" node "$(dirname "$0")/restore-storage.mjs"
-printf 'Database and Storage restore completed on destination project %s.\n' "$target_url"
+SOURCE_LEDGER_SUPABASE_URL="$SOURCE_LEDGER_SUPABASE_URL" SOURCE_LEDGER_SERVICE_ROLE_KEY="$SOURCE_LEDGER_SERVICE_ROLE_KEY" SUPABASE_URL="$SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY" RESTORE_CONFIRM="RECONCILE_DELETIONS_TO_${target_url}" EXPECTED_SOURCE_PROJECT_REF="$source_project" node "$(dirname "$0")/reconcile-deletion-ledger.mjs"
+printf 'Database, Storage and deletion-ledger reconciliation completed on destination project %s.\n' "$target_url"
 printf 'Auth users and password hashes are not included; invite users and require password reset.\n'
