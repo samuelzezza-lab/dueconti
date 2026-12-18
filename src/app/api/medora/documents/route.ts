@@ -13,6 +13,7 @@ import { requireMedoraResourceDepartmentAccess } from "@/server/medora/departmen
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { getWorkPilotOrganizationSector, isWorkPilotSectorId } from "@/server/medora/sector-boundary";
 import { isMedoraDocumentProcessingApproved } from "@/server/medora/document-release";
+import { cleanupMedoraUploadArtifacts } from "@/server/medora/document-upload-lifecycle";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -260,6 +261,16 @@ export async function POST(request: NextRequest) {
   const checksum = createHash("sha256").update(bytes).digest("hex");
   const fileBody = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
 
+  const cleanupUpload = (quarantineKeys: readonly string[] = [], privateKeys: readonly string[] = []) =>
+    cleanupMedoraUploadArtifacts({
+      quarantineKeys,
+      privateKeys,
+      remove: async (bucket, keys) => {
+        const { error } = await admin.storage.from(bucket).remove([...keys]);
+        return !error;
+      },
+    });
+
   const { error: quarantineError } = await admin.storage
     .from(QUARANTINE_BUCKET)
     .upload(quarantineKey, fileBody, {
@@ -271,14 +282,16 @@ export async function POST(request: NextRequest) {
 
   const scan = await scanMedoraDocument(bytes, mediaType, checksum, process.env);
   if (!scan.ok) {
-    await admin.storage.from(QUARANTINE_BUCKET).remove([quarantineKey]);
+    const cleanupOk = await cleanupUpload([quarantineKey]);
+    if (!cleanupOk) return jsonError("Controllo antivirus non superato e pulizia della quarantena incompleta. Il file resta non disponibile; contatta l'amministratore.", 503);
     if (scan.reason === "infected") return jsonError("Il file non ha superato il controllo antivirus e non è stato archiviato.", 422);
     return jsonError("Controllo antivirus non disponibile o non aggiornato. Il file non è stato accettato: riprova più tardi.", 503);
   }
 
   const extraction = await extractMedoraDocument(bytes, mediaType, checksum, process.env);
   if (!extraction.ok) {
-    await admin.storage.from(QUARANTINE_BUCKET).remove([quarantineKey]);
+    const cleanupOk = await cleanupUpload([quarantineKey]);
+    if (!cleanupOk) return jsonError("Estrazione non completata e pulizia della quarantena incompleta. Il file resta non disponibile; contatta l'amministratore.", 503);
     const reason = extraction.reason === "no_text" ? "Nel file non è stato trovato testo leggibile." : "Estrazione del testo non disponibile o non riuscita. Il file non è stato archiviato: riprova più tardi.";
     return jsonError(reason, 503);
   }
@@ -289,7 +302,8 @@ export async function POST(request: NextRequest) {
     contentType: "text/plain; charset=utf-8", cacheControl: "0", upsert: false,
   });
   if (extractedTextError) {
-    await admin.storage.from(QUARANTINE_BUCKET).remove([quarantineKey]);
+    const cleanupOk = await cleanupUpload([quarantineKey]);
+    if (!cleanupOk) return jsonError("Salvataggio non completato e pulizia della quarantena incompleta. Il file resta non disponibile; contatta l'amministratore.", 503);
     return jsonError("Non è stato possibile salvare in area privata il testo estratto. Il file non è stato attivato.", 503);
   }
 
@@ -301,8 +315,8 @@ export async function POST(request: NextRequest) {
       upsert: false,
     });
   if (storageError) {
-    await admin.storage.from(QUARANTINE_BUCKET).remove([quarantineKey]);
-    await admin.storage.from(BUCKET).remove([extractedTextKey]);
+    const cleanupOk = await cleanupUpload([quarantineKey], [extractedTextKey]);
+    if (!cleanupOk) return jsonError("Archiviazione non completata e pulizia dei file temporanei incompleta. Il documento resta non disponibile; contatta l'amministratore.", 503);
     return jsonError("Archiviazione privata non disponibile. Riprova più tardi.", 503);
   }
 
@@ -310,8 +324,10 @@ export async function POST(request: NextRequest) {
     .from(QUARANTINE_BUCKET)
     .remove([quarantineKey]);
   if (quarantineRemovalError) {
-    await admin.storage.from(BUCKET).remove([objectKey, extractedTextKey]);
-    return jsonError("Non è stato possibile svuotare la quarantena. Il documento non è stato attivato.", 503);
+    const cleanupOk = await cleanupUpload([quarantineKey], [objectKey, extractedTextKey]);
+    return cleanupOk
+      ? jsonError("Non è stato possibile svuotare la quarantena. Il documento non è stato attivato e i file sono stati rimossi.", 503)
+      : jsonError("Svuotamento quarantena incompleto. Il documento resta non disponibile; pulizia da verificare dall'amministratore.", 503);
   }
 
   const { error: metadataError } = await admin
@@ -333,8 +349,10 @@ export async function POST(request: NextRequest) {
     });
 
   if (metadataError) {
-    await admin.storage.from(BUCKET).remove([objectKey, extractedTextKey]);
-    return jsonError("Non è stato possibile registrare il documento. I file temporanei sono stati eliminati.", 503);
+    const cleanupOk = await cleanupUpload([], [objectKey, extractedTextKey]);
+    return cleanupOk
+      ? jsonError("Non è stato possibile registrare il documento. I file temporanei sono stati eliminati.", 503)
+      : jsonError("Registrazione non riuscita e pulizia dei file incompleta. Il documento resta non disponibile; contatta l'amministratore.", 503);
   }
 
   const { error: auditError } = await admin.from("audit_events").insert({
@@ -354,9 +372,11 @@ export async function POST(request: NextRequest) {
     },
   });
   if (auditError) {
-    await admin.from("documents").update({ scan_status: "error" }).eq("organization_id", context.principal.organizationId).eq("id", documentId);
-    await admin.storage.from(BUCKET).remove([objectKey, extractedTextKey]);
-    return jsonError("Il registro di sicurezza non è disponibile. Il documento è stato bloccato e non può essere elaborato.", 503);
+    const { error: blockError } = await admin.from("documents").update({ scan_status: "error" })
+      .eq("organization_id", context.principal.organizationId).eq("id", documentId);
+    const cleanupOk = await cleanupUpload([], [objectKey, extractedTextKey]);
+    if (blockError || !cleanupOk) return jsonError("Registro di sicurezza non disponibile. Il documento non è utilizzabile; pulizia o blocco da verificare dall'amministratore.", 503);
+    return jsonError("Il registro di sicurezza non è disponibile. Il documento è stato bloccato e i file rimossi.", 503);
   }
 
   const { data: cleanDocument, error: cleanError } = await admin.from("documents")
@@ -367,9 +387,11 @@ export async function POST(request: NextRequest) {
     .select("id")
     .single();
   if (cleanError || !cleanDocument) {
-    await admin.from("documents").update({ scan_status: "error" }).eq("organization_id", context.principal.organizationId).eq("id", documentId);
-    await admin.storage.from(BUCKET).remove([objectKey, extractedTextKey]);
-    return jsonError("Non è stato possibile completare la registrazione del controllo antivirus. Documento bloccato.", 503);
+    const { error: blockError } = await admin.from("documents").update({ scan_status: "error" })
+      .eq("organization_id", context.principal.organizationId).eq("id", documentId);
+    const cleanupOk = await cleanupUpload([], [objectKey, extractedTextKey]);
+    if (blockError || !cleanupOk) return jsonError("Finalizzazione fallita. Il documento non è utilizzabile; pulizia o blocco da verificare dall'amministratore.", 503);
+    return jsonError("Non è stato possibile completare la registrazione del controllo antivirus. Documento bloccato e file rimossi.", 503);
   }
 
   return NextResponse.json({
