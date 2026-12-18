@@ -5,6 +5,7 @@ describe("isCanonicalIsoInstant", () => {
   it("accepts canonical UTC instants", () => {
     expect(isCanonicalIsoInstant("2026-12-18T13:45:00.000Z")).toBe(true);
     expect(isCanonicalIsoInstant("2000-02-29T00:00:00.000Z")).toBe(true);
+    expect(isCanonicalIsoInstant("9999-12-31T23:59:59.999Z")).toBe(true);
   });
 
   it("rejects local, offset, partial and non-canonical timestamp forms", () => {
