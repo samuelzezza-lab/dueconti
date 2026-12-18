@@ -55,7 +55,7 @@ try {
     throw new Error("Private AI returned HTTP " + response.status);
   }
   const rawLength = response.headers.get("content-length");
-  if (rawLength !== null && !/^\\d+$/.test(rawLength)) {
+  if (rawLength !== null && !/^\d+$/.test(rawLength)) {
     await response.body?.cancel();
     throw new Error("Private AI response length header is invalid");
   }
