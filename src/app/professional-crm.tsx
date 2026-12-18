@@ -14,8 +14,8 @@ const statusLabels: Record<Job["status"], string> = {
   planned: "Da iniziare", in_progress: "In corso", waiting: "In attesa", completed: "Completato", cancelled: "Annullato",
 };
 
-export default function ProfessionalCrm({ sector, organizationId, token, onClose, onOpenQuote, onCreateQuote }: {
-  sector: string; organizationId: string | null; token: string; onClose: () => void; onOpenQuote: (quote: QuoteSnapshot) => void; onCreateQuote: () => void;
+export default function ProfessionalCrm({ sector, organizationId, token, initialTab = "jobs", onClose, onOpenQuote, onCreateQuote }: {
+  sector: string; organizationId: string | null; token: string; initialTab?: "jobs" | "contacts" | "agenda" | "quotes"; onClose: () => void; onOpenQuote: (quote: QuoteSnapshot) => void; onCreateQuote: () => void;
 }) {
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [jobs, setJobs] = useState<Job[]>([]);
@@ -24,7 +24,7 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
   const [busySlots, setBusySlots] = useState<BusySlot[]>([]);
   const [calendarBusy, setCalendarBusy] = useState(false);
   const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
-  const [tab, setTab] = useState<"jobs" | "contacts" | "agenda" | "quotes">("jobs");
+  const [tab, setTab] = useState<"jobs" | "contacts" | "agenda" | "quotes">(initialTab);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
