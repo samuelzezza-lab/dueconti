@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
+import { requireMedoraMfaForOrganization } from "@/server/medora/mfa-assurance";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
@@ -91,6 +92,7 @@ export async function GET(request: NextRequest) {
       { listForSubject: async () => records },
     );
     if (!context.ok) return fail("Registro audit non accessibile.", 403);
+    if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return fail("È richiesta una sessione con autenticazione a più fattori.", 403);
 
     let query = admin.from("audit_events")
       .select("id,actor_subject,action,resource_type,resource_id,department_id,metadata,created_at")
