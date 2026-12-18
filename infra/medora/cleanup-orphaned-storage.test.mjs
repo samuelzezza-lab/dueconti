@@ -1,0 +1,68 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { runOrphanCleanup } from "./cleanup-orphaned-storage.mjs";
+
+const org = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const doc = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const old = "2020-01-01T00:00:00.000Z";
+const recent = "2026-12-18T00:00:00.000Z";
+
+function mockFetch({ failInventory = false } = {}) {
+  const deleted = [];
+  const fetcher = async (input, init = {}) => {
+    const url = new URL(input);
+    if (url.pathname === "/rest/v1/documents") {
+      if (failInventory) return new Response("no", { status: 500 });
+      return Response.json([{ organization_id: org, id: doc, object_key: org + "/" + doc + "/original.pdf", extracted_text_key: org + "/" + doc + "/text.txt" }]);
+    }
+    if (url.pathname === "/rest/v1/patient_message_versions") {
+      return Response.json([]);
+    }
+    if (url.pathname.includes("/storage/v1/object/list/")) {
+      const bucket = decodeURIComponent(url.pathname.split("/").pop());
+      if (bucket === "sanita360-private-documents") return Response.json([
+        { name: org, id: null, metadata: null },
+      ]);
+      if (url.searchParams.get("prefix") === org) return Response.json([{ name: doc, id: null, metadata: null }]);
+      if (url.searchParams.get("prefix") === org + "/" + doc) return Response.json([
+        { name: "original.pdf", id: "1", created_at: old, metadata: { mimetype: "application/pdf" } },
+        { name: "text.txt", id: "2", created_at: old, metadata: { mimetype: "text/plain" } },
+        { name: "orphan.pdf", id: "3", created_at: old, metadata: { mimetype: "application/pdf" } },
+        { name: "new.pdf", id: "4", created_at: recent, metadata: { mimetype: "application/pdf" } },
+      ]);
+      return Response.json([]);
+    }
+    if (url.pathname.startsWith("/storage/v1/object/") && init.method === "DELETE") {
+      deleted.push(url.pathname);
+      return new Response(null, { status: 200 });
+    }
+    throw new Error("Unexpected mock request: " + url.pathname);
+  };
+  return { fetcher, deleted };
+}
+
+test("dry-run reports only old unreferenced objects and never deletes", async () => {
+  const { fetcher, deleted } = mockFetch();
+  const result = await runOrphanCleanup({ baseUrl: "https://abcdefghijklmnopqrst.supabase.co", serviceKey: "test", fetcher, now: new Date("2026-12-19"), apply: false });
+  assert.equal(result.orphanCandidates, 1);
+  assert.equal(result.deletedObjects, 0);
+  assert.equal(deleted.length, 0);
+});
+
+test("apply deletes only the orphan object", async () => {
+  const { fetcher, deleted } = mockFetch();
+  const result = await runOrphanCleanup({ baseUrl: "https://abcdefghijklmnopqrst.supabase.co", serviceKey: "test", fetcher, now: new Date("2026-12-19"), apply: true });
+  assert.equal(result.deletedObjects, 1);
+  assert.equal(deleted.length, 1);
+  assert.ok(deleted[0].endsWith("/orphan.pdf"));
+});
+
+test("database inventory failure aborts before Storage listing or deletion", async () => {
+  const { fetcher, deleted } = mockFetch({ failInventory: true });
+  await assert.rejects(() => runOrphanCleanup({ baseUrl: "https://abcdefghijklmnopqrst.supabase.co", serviceKey: "test", fetcher, apply: true }), /HTTP 500/);
+  assert.equal(deleted.length, 0);
+});
+
+test("cleanup refuses an age threshold shorter than one day", async () => {
+  await assert.rejects(() => runOrphanCleanup({ baseUrl: "https://abcdefghijklmnopqrst.supabase.co", serviceKey: "test", minAgeHours: 1 }), /between 24 hours/);
+});
