@@ -1,4 +1,4 @@
-name: WorkPilot AI Cloudflare Deploy
+name: Sanità360 Cloudflare Deploy
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: workpilot-cloudflare-production
+  group: sanita360-cloudflare-production
   cancel-in-progress: false
 
 jobs:
@@ -74,5 +74,5 @@ jobs:
             exit 1
           fi
           test -s "$body" || { echo "::error::Production URL returned an empty response"; exit 1; }
-          grep -qi 'WORKPILOT AI' "$body" || { echo "::error::Production URL does not serve the expected WorkPilot AI homepage"; exit 1; }
+          grep -qi 'Sanità360' "$body" || { echo "::error::Production URL does not serve the expected Sanità360 homepage"; exit 1; }
           echo "Production homepage smoke test passed with HTTP $status."
