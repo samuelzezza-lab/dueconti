@@ -134,7 +134,7 @@ function getMedoraAiConfig(env: MedoraAiEnvironment): MedoraAiConfig | null {
     url.password ||
     url.search ||
     url.hash ||
-    !allowedHosts.includes(url.hostname.toLowerCase())
+    !allowedHosts.includes(url.host.toLowerCase())
   ) {
     return null;
   }
