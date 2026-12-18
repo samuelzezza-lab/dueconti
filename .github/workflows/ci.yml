@@ -61,6 +61,12 @@ jobs:
         run: bash -n infra/medora/backup/create-encrypted-backup.sh
       - name: Check encrypted restore shell script syntax
         run: bash -n infra/medora/backup/restore-encrypted-backup.sh
+      - name: Check orphan cleanup and deletion-ledger restore scripts
+        run: |
+          node --check infra/medora/cleanup-orphaned-storage.mjs
+          node --check infra/medora/backup/reconcile-deletion-ledger.mjs
+      - name: Test orphan cleanup and deletion-ledger reconciliation failure paths
+        run: node --test infra/medora/cleanup-orphaned-storage.test.mjs infra/medora/backup/reconcile-deletion-ledger.test.mjs
       - name: Check encrypted backup smoke-test shell syntax
         run: bash -n infra/medora/backup/tests/backup-export-smoke.sh
       - name: Exercise encrypted backup preflight and restore fail-closed guards
