@@ -164,6 +164,8 @@ export async function POST(request: NextRequest) {
       MEDORA_AI_ALLOWED_HOSTS: process.env.MEDORA_AI_ALLOWED_HOSTS,
       MEDORA_AI_MODEL: process.env.MEDORA_AI_MODEL,
       MEDORA_AI_API_KEY: process.env.MEDORA_AI_API_KEY,
+      MEDORA_AI_ACCESS_CLIENT_ID: process.env.MEDORA_AI_ACCESS_CLIENT_ID,
+      MEDORA_AI_ACCESS_CLIENT_SECRET: process.env.MEDORA_AI_ACCESS_CLIENT_SECRET,
       MEDORA_AI_TIMEOUT_MS: process.env.MEDORA_AI_TIMEOUT_MS,
     });
     if (!result.ok) {
