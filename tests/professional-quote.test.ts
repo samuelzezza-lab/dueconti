@@ -71,4 +71,11 @@ describe("professional quote calculator", () => {
     expect(result.vat).toBe(10);
     expect(result.total).toBe(20);
   });
+  it("keeps a zero-priced line without producing NaN totals", () => {
+    const result = calculateProfessionalQuote([{ description: "Garanzia", quantity: 1, unitPrice: 0 }], 22);
+    expect(result.lines[0].total).toBe(0);
+    expect(result.subtotal).toBe(0);
+    expect(result.vat).toBe(0);
+    expect(result.total).toBe(0);
+  });
 });
