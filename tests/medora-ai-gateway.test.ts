@@ -272,7 +272,7 @@ describe("Medora private AI gateway", () => {
     expect(result).toMatchObject({ ok: true, humanReviewRequired: true });
     const body = JSON.parse(fetcher.mock.calls[0][1].body as string);
     expect(body.messages[0].content).toContain("Per finanza e contabilità");
-    expect(body.messages[0].content).toContain("Non garantire risultati fiscali o finanziari");
+    expect(body.messages[0].content).toContain("non garantire risultati fiscali o finanziari");
     expect(body.messages[0].content).not.toContain("assistente amministrativo per uno studio o ente sanitario");
   });
 
