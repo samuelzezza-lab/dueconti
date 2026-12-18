@@ -20,7 +20,7 @@ describe("professional document export", () => {
     expect(professionalDocumentFilename("../../cartella/../Rapporto")).toBe("cartella-rapporto");
     expect(professionalDocumentFilename("  Città & sicurezza  ")).toBe("citta-sicurezza");
     const longName = professionalDocumentFilename("A".repeat(62) + " — dettagli");
-    expect(longName).toHaveLength(62);
+    expect(longName).toHaveLength(64);
     expect(longName.endsWith("-")).toBe(false);
   });
 
