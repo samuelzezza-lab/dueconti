@@ -93,7 +93,7 @@ export async function GET(request: NextRequest) {
       }
       const professionals = await Promise.all(members.map(async (member) => {
         const { data } = await context.admin.auth.admin.getUserById(member.user_subject);
-        return { user_subject: member.user_subject, role: member.role, email: data.user?.email ?? "Account senza email disponibile" };
+        return { user_subject: member.user_subject, role: member.role, email: data?.user?.email ?? "Account senza email disponibile" };
       }));
       return NextResponse.json({ departments: units, professionals, assignments }, { headers: noStore });
     }
