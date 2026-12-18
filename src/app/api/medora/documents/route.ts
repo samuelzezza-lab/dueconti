@@ -7,6 +7,7 @@ import { detectMedoraUploadType } from "@/server/medora/file-validation";
 import { isMedoraScannerConfigured, scanMedoraDocument } from "@/server/medora/document-scanner";
 import { extractMedoraDocument, isMedoraOcrConfigured } from "@/server/medora/document-ocr";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
+import { readBoundedBody } from "@/server/medora/bounded-body";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,33 +26,6 @@ function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: noStore });
 }
 
-async function readBoundedBody(request: NextRequest): Promise<Uint8Array | null> {
-  if (!request.body) return null;
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > MAX_REQUEST_BYTES) {
-        await reader.cancel();
-        return null;
-      }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-  const bytes = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return bytes;
-}
 
 export async function GET(request: NextRequest) {
   const available = process.env.MEDORA_DOCUMENT_UPLOAD_ENABLED === "true" &&
@@ -175,14 +149,18 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const boundedBody = await readBoundedBody(request);
-  if (!boundedBody) return jsonError("Il caricamento supera il limite consentito.", 413);
+  const boundedBody = await readBoundedBody(request, MAX_REQUEST_BYTES);
+  if (!boundedBody.ok) {
+    return boundedBody.reason === "too_large"
+      ? jsonError("Il caricamento supera il limite consentito.", 413)
+      : jsonError("Caricamento interrotto o non valido.", 400);
+  }
 
   let form: FormData;
   try {
-    const boundedBuffer = boundedBody.buffer.slice(
-      boundedBody.byteOffset,
-      boundedBody.byteOffset + boundedBody.byteLength,
+    const boundedBuffer = boundedBody.bytes.buffer.slice(
+      boundedBody.bytes.byteOffset,
+      boundedBody.bytes.byteOffset + boundedBody.bytes.byteLength,
     ) as ArrayBuffer;
     const boundedRequest = new Request(request.url, {
       method: "POST",
