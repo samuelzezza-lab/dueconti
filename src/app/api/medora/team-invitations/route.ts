@@ -5,6 +5,7 @@ import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { teamInvitationExpiry } from "@/server/medora/invitation-policy";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -52,6 +53,8 @@ async function authorizeTeamManager(request: NextRequest, organizationId: string
     { listForSubject: async () => records },
   );
   if (!context.ok) return { response: fail("Non hai i permessi per gestire gli inviti di questo studio.", 403) } as const;
+  const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, context.principal.organizationId, null, userData.user.id);
+  if (!departmentAccess.allowed) return { response: fail("La gestione degli inviti è un’operazione dell’intera organizzazione: serve un amministratore.", 403) } as const;
   return { admin, subject: userData.user.id, role: context.principal.role } as const;
 }
 
@@ -155,6 +158,8 @@ export async function POST(request: NextRequest) {
       { listForSubject: async () => records },
     );
     if (!context.ok) return fail("Non hai i permessi per invitare collaboratori in questo studio.", 403);
+    const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, context.principal.organizationId, null, userData.user.id);
+    if (!departmentAccess.allowed) return fail("La gestione degli inviti è un’operazione dell’intera organizzazione: serve un amministratore.", 403);
     if (role === "admin" && context.principal.role !== "owner") {
       return fail("Solo il proprietario può invitare un amministratore.", 403);
     }
