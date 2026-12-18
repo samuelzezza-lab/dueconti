@@ -150,6 +150,15 @@ BEGIN
     RAISE EXCEPTION 'Budget RPC grants are not server-only';
   END IF;
 
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conrelid = 'medora.ai_usage_events'::regclass
+      AND conname = 'ai_usage_events_reservation_id_fkey'
+      AND confdeltype = 'c'
+  ) THEN
+    RAISE EXCEPTION 'Usage reservation cleanup does not cascade';
+  END IF;
+
   IF NOT (
     SELECT c.relrowsecurity AND c.relforcerowsecurity
     FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
