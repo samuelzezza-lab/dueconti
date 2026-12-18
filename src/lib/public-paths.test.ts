@@ -27,6 +27,7 @@ describe("Sanità360 middleware route allowlist", () => {
   it("allows reviewed authenticated API handlers to reach their own authorization checks", () => {
     const paths = [
       "/api/medora/calendar/callback",
+      "/api/medora/professional-calendar/events",
       "/api/medora/calendar/connect",
       "/api/medora/calendar/connections",
       "/api/medora/calendar/events/sync",
@@ -66,6 +67,10 @@ describe("Sanità360 middleware route allowlist", () => {
       "/api/assist",
       "/api/offers",
       "/api/medora/admin",
+      "/api/medora/professional-crm/admin",
+      "/api/medora/professional-crm/route-param",
+      "/api/medora/professional-quotes/export",
+      "/api/medora/professional-calendar/events/extra",
       "/api/medora/documents/doc_123/anything",
       "/api/medora/practice-cases/case_123/anything",
     ]) {
@@ -76,6 +81,7 @@ describe("Sanità360 middleware route allowlist", () => {
 
   it("normalizes trailing slashes without widening access", () => {
     expect(isPublicApiPath("/api/medora/calendar/sync/")).toBe(true);
+    expect(isPublicApiPath("/api/medora/professional-crm/")).toBe(true);
     expect(isPublicRequestPath("/privacy/")).toBe(true);
   });
 });
