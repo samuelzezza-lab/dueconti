@@ -89,4 +89,7 @@ describe("buildProfessionalCalendarIcs", () => {
       expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
     }
   });
+  it("rejects an invalid end timestamp", () => {
+    expect(() => buildProfessionalCalendarIcs([{ ...base, endsAt: "not-a-date" }], fixedNow)).toThrow();
+  });
 });
