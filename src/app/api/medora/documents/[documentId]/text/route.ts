@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
+import { isCanonicalUuid } from "@/server/medora/identifiers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -27,12 +28,12 @@ export async function GET(
   if (!token || token.length > 8_192) return jsonError("Accesso richiesto.", 401);
 
   const { documentId } = await params;
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(documentId)) {
+  if (!isCanonicalUuid(documentId)) {
     return jsonError("Documento non valido.", 400);
   }
 
   const organizationId = request.nextUrl.searchParams.get("organizationId");
-  if (!organizationId || organizationId.length > 128) {
+  if (!isCanonicalUuid(organizationId)) {
     return jsonError("Seleziona lo studio.", 400);
   }
 
