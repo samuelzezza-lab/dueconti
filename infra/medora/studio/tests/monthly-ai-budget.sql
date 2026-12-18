@@ -9,11 +9,11 @@ CREATE TEMP TABLE ai_budget_test_org ON COMMIT DROP AS
   )
   SELECT id FROM inserted;
 
-UPDATE medora.organization_ai_budgets
-SET plan_code = 'pilot', billing_status = 'trial', monthly_budget_usd_micros = 1000000
-WHERE organization_id = (SELECT id FROM ai_budget_test_org);
-
 CREATE TEMP TABLE ai_budget_test_results (
+  plan_pro_configured boolean,
+  enterprise_missing_cap_rejected boolean,
+  enterprise_custom_configured boolean,
+  configured_plan_summary jsonb,
   first_reservation boolean,
   over_budget_reservation boolean,
   released_reservation boolean,
@@ -25,6 +25,33 @@ CREATE TEMP TABLE ai_budget_test_results (
 INSERT INTO ai_budget_test_results DEFAULT VALUES;
 GRANT SELECT ON ai_budget_test_org TO service_role;
 GRANT SELECT, INSERT, UPDATE ON ai_budget_test_results TO service_role;
+
+SET LOCAL ROLE service_role;
+UPDATE ai_budget_test_results
+SET plan_pro_configured = (
+  SELECT medora.configure_organization_ai_budget(id, 'professional', 'active', NULL)
+  FROM ai_budget_test_org
+);
+UPDATE ai_budget_test_results
+SET enterprise_missing_cap_rejected = (
+  SELECT medora.configure_organization_ai_budget(id, 'enterprise', 'active', NULL)
+  FROM ai_budget_test_org
+);
+UPDATE ai_budget_test_results
+SET enterprise_custom_configured = (
+  SELECT medora.configure_organization_ai_budget(id, 'enterprise', 'active', 50000000)
+  FROM ai_budget_test_org
+);
+UPDATE ai_budget_test_results
+SET configured_plan_summary = (
+  SELECT medora.get_organization_ai_budget_summary(id)
+  FROM ai_budget_test_org
+);
+RESET ROLE;
+
+UPDATE medora.organization_ai_budgets
+SET plan_code = 'pilot', billing_status = 'trial', monthly_budget_usd_micros = 1000000
+WHERE organization_id = (SELECT id FROM ai_budget_test_org);
 
 SET LOCAL ROLE service_role;
 UPDATE ai_budget_test_results
@@ -82,7 +109,12 @@ DECLARE
   v_results ai_budget_test_results%ROWTYPE;
 BEGIN
   SELECT * INTO v_results FROM ai_budget_test_results;
-  IF v_results.first_reservation IS DISTINCT FROM true
+  IF v_results.plan_pro_configured IS DISTINCT FROM true
+     OR v_results.enterprise_missing_cap_rejected IS DISTINCT FROM false
+     OR v_results.enterprise_custom_configured IS DISTINCT FROM true
+     OR v_results.configured_plan_summary->>'planCode' <> 'enterprise'
+     OR (v_results.configured_plan_summary->>'monthlyBudgetUsdMicros')::bigint <> 50000000
+     OR v_results.first_reservation IS DISTINCT FROM true
      OR v_results.over_budget_reservation IS DISTINCT FROM false
      OR v_results.released_reservation IS DISTINCT FROM true
      OR v_results.settled_reservation IS DISTINCT FROM true
