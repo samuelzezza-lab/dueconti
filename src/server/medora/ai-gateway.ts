@@ -71,8 +71,9 @@ const MAX_AI_RESPONSE_BYTES = 1_048_576;
 
 async function readBoundedAiResponse(response: Response): Promise<string | null> {
   const rawLength = response.headers.get("content-length");
+  if (rawLength !== null && !/^\\d+$/.test(rawLength)) return null;
   const declaredLength = rawLength === null ? 0 : Number(rawLength);
-  if (!Number.isSafeInteger(declaredLength) || declaredLength < 0 ||
+  if (!Number.isSafeInteger(declaredLength) ||
       declaredLength > MAX_AI_RESPONSE_BYTES || !response.body) return null;
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
