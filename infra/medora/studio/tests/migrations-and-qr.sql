@@ -981,3 +981,21 @@ BEGIN
 END
 $professional_crm_contact_delete$;
 ROLLBACK;
+
+BEGIN;
+INSERT INTO medora.professional_contacts (organization_id, sector, display_name, created_by) VALUES
+  ('11111111-1111-4111-8111-111111111111', 'electric', 'CRM tenant A', 'user-a'),
+  ('22222222-2222-4222-8222-222222222222', 'electric', 'CRM tenant B', 'user-b');
+SET LOCAL ROLE medora_app;
+SET LOCAL medora.user_subject = 'user-a';
+DO $professional_crm_tenant_isolation$
+DECLARE
+  visible_contacts integer;
+BEGIN
+  SELECT count(*) INTO visible_contacts FROM medora.professional_contacts;
+  IF visible_contacts <> 1 THEN
+    RAISE EXCEPTION 'Professional CRM tenant isolation failed: expected 1 contact, got %', visible_contacts;
+  END IF;
+END
+$professional_crm_tenant_isolation$;
+ROLLBACK;
