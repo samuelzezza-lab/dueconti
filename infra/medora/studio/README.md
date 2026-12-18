@@ -134,3 +134,12 @@ La migrazione `0049_professional_quote_versions.sql` è applicata su principale 
 ### Migrazione 0050 — privilegio trigger versioni
 
 La migrazione `0050_professional_quote_version_trigger_grant.sql` concede EXECUTE sulla funzione di trigger esclusivamente a `service_role`, mantenendo revocato il privilegio ai ruoli `PUBLIC`, `anon` e `authenticated`. Applicata a principale e staging il 18 dicembre 2026.
+
+
+### Migrazioni 0051–0052 — agenda lavori e calendari esterni
+
+Applicate il 18 dicembre 2026 a database principale e staging:
+- `0051_professional_job_calendar_events.sql`: orari appuntamento nei lavori CRM e collegamento tra lavoro, account calendario ed evento esterno;
+- `0052_professional_job_calendar_tenant_foreign_keys.sql`: chiavi esterne composte che impediscono di associare un lavoro a un calendario di un'altra organizzazione.
+
+Verifiche su entrambi i database: RLS e FORCE RLS attivi sulla tabella eventi, CRUD solo per `service_role`, SELECT per `medora_app` filtrato dalle policy tenant, nessun SELECT per `anon` e `authenticated`. Non sono stati creati lavori o eventi dimostrativi.
