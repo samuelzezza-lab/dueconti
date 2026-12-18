@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { authorizeMedora, type MedoraPrincipal } from "./authorization";
-import { decideMedoraAiTask, type MedoraAiTask } from "./ai-policy";
+import { decideMedoraAiTask, isHealthcareMedoraAiTask, type MedoraAiTask } from "./ai-policy";
 import { formatOfficialPracticeSources } from "./official-practice-sources";
 import { MEDORA_AI_MAX_OUTPUT_TOKENS } from "./ai-usage";
 
@@ -32,7 +32,7 @@ const taskRequestSchema = z.object({
   organizationId: z.string().trim().min(1).max(200),
   content: z.string().trim().min(1).max(120_000),
   targetLanguage: z.enum(supportedPatientLanguages).optional(),
-  sectorId: z.enum(["health","finance","electric","plumbing","legal","construction","automotive","real_estate","logistics","hospitality","hr","other"]).optional(),
+  sectorId: z.enum(["health","finance","electric","plumbing","legal","construction","automotive","real_estate","logistics","hospitality","hr","other"]),
 }).strict().superRefine((value, context) => {
   if (value.task === "professional_assistant_chat" && !value.sectorId) {
     context.addIssue({ code: "custom", path: ["sectorId"], message: "Il settore deve essere verificato dal server." });
@@ -321,6 +321,9 @@ export async function runMedoraAiTask(
 
   const policy = decideMedoraAiTask(parsed.data.task);
   if (!policy.allowed) return { ok: false, reason: "task_not_allowed" };
+  if (isHealthcareMedoraAiTask(parsed.data.task) && parsed.data.sectorId !== "health") {
+    return { ok: false, reason: "task_not_allowed" };
+  }
 
   const authorization = authorizeMedora(
     identity,
@@ -334,6 +337,14 @@ export async function runMedoraAiTask(
   // Legal go-live gate: AI processing remains disabled until the controller/provider
   // contracts, DPIA screening and sector-specific approvals are documented.
   if (env.MEDORA_AI_PROCESSING_APPROVED !== "true") {
+    return { ok: false, reason: "processing_not_approved" };
+  }
+
+  // A global approval is not enough: each vertical must be separately reviewed.
+  const approvedSectors = new Set(
+    (env.MEDORA_AI_APPROVED_SECTORS ?? "").split(",").map((value) => value.trim()).filter(Boolean),
+  );
+  if (!approvedSectors.has(parsed.data.sectorId)) {
     return { ok: false, reason: "processing_not_approved" };
   }
 
