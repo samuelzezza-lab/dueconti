@@ -210,4 +210,17 @@ describe("Sanità360 calendar OAuth configuration", () => {
       .rejects.toThrow(/invalid/i);
   });
 
+  it("rejects interrupted and non-UTF-8 provider response streams", async () => {
+    const interrupted = new Response(new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode("{"));
+        controller.error(new Error("provider disconnected"));
+      },
+    }));
+    await expect(readCalendarProviderJson(interrupted, 1024)).rejects.toThrow();
+
+    const invalidUtf8 = new Response(new Uint8Array([0xff, 0xfe]));
+    await expect(readCalendarProviderJson(invalidUtf8, 1024)).rejects.toThrow();
+  });
+
 });
