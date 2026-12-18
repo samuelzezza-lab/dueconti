@@ -115,7 +115,7 @@ export async function DELETE(
     const context = await resolveContext(request, "documents:delete");
     if ("response" in context) return context.response;
     const { caseId } = await params;
-    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(caseId)) {
+    if (!isCanonicalUuid(caseId)) {
       return fail("Pratica non valida.", 400);
     }
     const { data, error } = await context.admin.rpc("delete_practice_case", {
