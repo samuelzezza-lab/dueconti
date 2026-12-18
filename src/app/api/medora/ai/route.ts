@@ -5,6 +5,8 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { decideMedoraAiTask } from "@/server/medora/ai-policy";
 import { runMedoraAiTask } from "@/server/medora/ai-gateway";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
+import { readBoundedJson } from "@/server/medora/bounded-json";
+import { isCanonicalUuid } from "@/server/medora/identifiers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,55 +24,16 @@ function jsonError(message: string, status: number) {
   return NextResponse.json({ error: message }, { status, headers: noStore });
 }
 
-async function readBoundedJson(request: NextRequest): Promise<unknown | null> {
-  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
-  if (contentType !== "application/json" || !request.body) return null;
-
-  const declaredLength = Number(request.headers.get("content-length") ?? "0");
-  if (declaredLength > MAX_BODY_BYTES) return null;
-
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > MAX_BODY_BYTES) {
-        await reader.cancel();
-        return null;
-      }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-
-  const bytes = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  try {
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-  } catch {
-    return null;
-  }
-}
 
 export async function POST(request: NextRequest) {
   const authorization = request.headers.get("authorization") ?? "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
   if (!token || token.length > 8_192) return jsonError("Accesso richiesto.", 401);
 
-  const body = await readBoundedJson(request);
-  if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return jsonError("Richiesta non valida o troppo grande.", 400);
-  }
-  const input = body as Record<string, unknown>;
-  if (typeof input.task !== "string" || typeof input.organizationId !== "string") {
+  const body = await readBoundedJson(request, MAX_BODY_BYTES);
+  if (!body.ok) return jsonError(body.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", body.tooLarge ? 413 : 400);
+  const input = body.value;
+  if (typeof input.task !== "string" || !isCanonicalUuid(input.organizationId)) {
     return jsonError("Attività o studio non validi.", 400);
   }
 
@@ -138,7 +101,7 @@ export async function POST(request: NextRequest) {
     let aiBody: Record<string, unknown> = input;
     if (input.documentId !== undefined) {
       if (typeof input.documentId !== "string" ||
-          !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(input.documentId)) {
+          !isCanonicalUuid(input.documentId)) {
         return jsonError("Documento non valido.", 400);
       }
       const { data: document, error: documentError } = await admin
