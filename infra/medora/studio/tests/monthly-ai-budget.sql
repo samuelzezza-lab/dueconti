@@ -75,10 +75,10 @@ SET settled_reservation = medora.settle_organization_ai_budget(
   '10000000-0000-4000-8000-000000000003',
   'budget-test-operator',
   'professional_assistant_chat',
-  'mistral_eu',
-  'mistral-small-2603',
+  'private_openai_compatible',
+  'Qwen/Qwen3-8B',
   1000, 100, 1100, 750000,
-  'test-rate-card'
+  'qwen3-self-hosted-test-rate-card'
 );
 UPDATE ai_budget_test_results
 SET post_settlement_over_budget = (
