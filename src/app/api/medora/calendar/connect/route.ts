@@ -93,6 +93,7 @@ export async function POST(request: NextRequest) {
       initiated_by: userData.user.id,
       auth_session_id: authSessionId,
       provider,
+      return_to_crm: input.source === "professional_crm",
       expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
     });
     if (stateError) return fail("Non è stato possibile avviare il collegamento. Riprova.", 503);
