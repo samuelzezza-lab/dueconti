@@ -8,8 +8,9 @@ export async function readBoundedJson(request: Request, maxBytes: number): Promi
     return { ok: false, tooLarge: false };
   }
   const rawLength = request.headers.get("content-length");
+  if (rawLength !== null && !/^\\d+$/.test(rawLength)) return { ok: false, tooLarge: false };
   const declaredLength = rawLength === null ? 0 : Number(rawLength);
-  if (!Number.isSafeInteger(declaredLength) || declaredLength < 0) return { ok: false, tooLarge: false };
+  if (!Number.isSafeInteger(declaredLength)) return { ok: false, tooLarge: false };
   if (declaredLength > maxBytes) return { ok: false, tooLarge: true };
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
