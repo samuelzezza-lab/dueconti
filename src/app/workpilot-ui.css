@@ -334,3 +334,44 @@ html[data-theme="dark"] .wp-side{background:#0B1F3A}
 html[data-theme="dark"] .wp-profile{background:#16315A;border-color:#345071;color:#fff}
 html[data-theme="dark"] .wp-profile small{color:#C9D7EC}
 html[data-theme="dark"] .wp-profile>button{background:#0B1F3A;border-color:#45617F;color:#fff}
+
+
+/* Sanità360 — introductory patient QR screen */
+.wp-qr-page{max-width:1120px}
+.wp-qr-intro{padding:26px 28px;border:1px solid #D5DDE8;border-radius:18px;background:#fff;color:#12233F}
+.wp-qr-heading{display:flex;align-items:center;gap:15px;margin-bottom:16px}
+.wp-qr-heading-icon,.wp-qr-option-icon{width:58px;height:58px;flex:none;display:grid;place-items:center;border-radius:15px;background:#DDF3F1;color:#0B1F3A}
+.wp-qr-eyebrow{margin:0 0 3px;color:#0A8F86;font-size:13px;font-weight:850;letter-spacing:1.2px}
+.wp-qr-heading h1{margin:0!important;color:#12233F;font-size:clamp(28px,4vw,38px)}
+.wp-qr-intro>.wp-lead{max-width:850px;margin-bottom:25px}
+.wp-qr-process{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0 26px}
+.wp-qr-process>div{padding:17px;border:1px solid #D5DDE8;border-radius:13px;background:#F8FAFC}
+.wp-qr-process>div>span{display:grid;place-items:center;width:34px;height:34px;margin-bottom:12px;border-radius:50%;background:#0A8F86;color:#fff;font-weight:850}
+.wp-qr-process b{display:block;color:#12233F;font-size:18px}
+.wp-qr-process p,.wp-qr-option p,.wp-qr-privacy p{margin:7px 0 0;color:#4A5B76;font-size:15px;line-height:1.55}
+.wp-qr-delivery-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.wp-qr-option{display:flex;align-items:flex-start;gap:14px;padding:18px;border:1px solid #D5DDE8;border-radius:14px;background:#fff}
+.wp-qr-option-icon{width:48px;height:48px;border-radius:12px}
+.wp-qr-option h2{margin:0;color:#12233F;font-size:20px}
+.wp-qr-privacy{display:flex;align-items:flex-start;gap:13px;margin-top:18px;padding:18px;border:1px solid #B9DCD7;border-radius:14px;background:#F0FAF8;color:#0B615B}
+.wp-qr-privacy>svg{flex:none;margin-top:2px}
+.wp-qr-privacy b{color:#124E49;font-size:17px}
+.wp-qr-privacy p{color:#315F5B}
+.wp-qr-privacy small{display:block;margin-top:9px;color:#315F5B;font-size:13px;line-height:1.5}
+.wp-qr-workspace{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:center;margin-top:22px;padding:22px;border:1px solid #D5DDE8;border-radius:16px;background:#fff}
+.wp-qr-workspace h2{margin:0;color:#12233F;font-size:22px}
+.wp-qr-workspace p{margin:5px 0 0;color:#4A5B76;font-size:15px;line-height:1.5}
+.wp-qr-workspace>.wp-btn{margin:0;background:#0A8F86;border-color:#0A8F86;color:#fff}
+.wp-qr-delivery-live{grid-column:1/-1;min-width:0;margin-top:8px}
+html[data-theme="dark"] .wp-qr-intro,html[data-theme="dark"] .wp-qr-workspace,html[data-theme="dark"] .wp-qr-option{background:#111F36;border-color:#2B3F60;color:#EAF0F8}
+html[data-theme="dark"] .wp-qr-heading h1,html[data-theme="dark"] .wp-qr-process b,html[data-theme="dark"] .wp-qr-option h2,html[data-theme="dark"] .wp-qr-workspace h2{color:#EAF0F8}
+html[data-theme="dark"] .wp-qr-process>div{background:#0A1424;border-color:#2B3F60}
+html[data-theme="dark"] .wp-qr-process p,html[data-theme="dark"] .wp-qr-option p,html[data-theme="dark"] .wp-qr-workspace p{color:#A9B8CF}
+html[data-theme="dark"] .wp-qr-privacy{background:#102D2D;border-color:#28605B}
+html[data-theme="dark"] .wp-qr-privacy b,html[data-theme="dark"] .wp-qr-privacy p,html[data-theme="dark"] .wp-qr-privacy small{color:#B9E6DF}
+@media(max-width:820px){
+ .wp-qr-intro{padding:20px 16px}
+ .wp-qr-process,.wp-qr-delivery-options{grid-template-columns:1fr}
+ .wp-qr-workspace{grid-template-columns:1fr}
+ .wp-qr-workspace>.wp-btn{width:100%;justify-content:center}
+}
