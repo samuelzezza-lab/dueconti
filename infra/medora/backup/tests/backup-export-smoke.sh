@@ -47,6 +47,16 @@ if [[ "${1:-}" == *"/export-storage.mjs" ]]; then
   printf '{"projectRef":"%s","objectCount":0,"totalBytes":0,"buckets":[],"objects":[]}\n' "$source_ref" > "$STORAGE_BACKUP_DIR/storage-manifest.json"
   exit 0
 fi
+if [[ "${1:-}" == *"/restore-storage.mjs" ]]; then
+  [[ -s "$STORAGE_BACKUP_DIR/storage-manifest.json" && "$RESTORE_CONFIRM" == "YES" ]]
+  printf 'storage-restored:%s\n' "$EXPECTED_SOURCE_PROJECT_REF" >> "$FAKE_RESTORE_LOG"
+  exit 0
+fi
+if [[ "${1:-}" == *"/reconcile-deletion-ledger.mjs" ]]; then
+  [[ "$RESTORE_CONFIRM" == "RECONCILE_DELETIONS_TO_${SUPABASE_URL#https://}"* ]] || [[ "$RESTORE_CONFIRM" == "RECONCILE_DELETIONS_TO_${SUPABASE_DB_PROJECT_REF}" ]]
+  printf 'ledger-reconciled:%s\n' "$EXPECTED_SOURCE_PROJECT_REF" >> "$FAKE_RESTORE_LOG"
+  exit 0
+fi
 printf 'Unexpected Node invocation in backup smoke test.\n' >&2
 exit 23
 STUB
@@ -54,6 +64,22 @@ STUB
 cat > "$fake_bin/age" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
+if [[ "${1:-}" == "--decrypt" ]]; then
+  identity=""
+  output=""
+  archive=""
+  while (($#)); do
+    case "$1" in
+      --decrypt) shift ;;
+      --identity) identity="$2"; shift 2 ;;
+      --output) output="$2"; shift 2 ;;
+      *) archive="$1"; shift ;;
+    esac
+  done
+  [[ -s "$identity" && -s "$archive" && -n "$output" ]] || exit 32
+  cp "$archive" "$output"
+  exit 0
+fi
 recipient=""
 output=""
 while (($#)); do
@@ -121,4 +147,35 @@ fi
 grep -F "Set RESTORE_CONFIRM=RESTORE_TO_" "$temporary_root/restore-guard.log" >/dev/null
 [[ ! -s "$FAKE_PSQL_LOG" ]]
 
-printf 'Sanità360 backup preflight and restore fail-closed smoke tests passed.\n'
+# Exercise the complete restore orchestration with a synthetic archive and isolated stubs.
+fixture="$temporary_root/fixture"
+mkdir -p "$fixture/storage"
+printf 'SELECT 1;\n' > "$fixture/roles.sql"
+printf 'CREATE SCHEMA IF NOT EXISTS public;\n' > "$fixture/schema.sql"
+printf 'SELECT 1;\n' > "$fixture/data.sql"
+printf '{"product":"Sanità360","projectRef":"abcdefghijklmnopqrst","databaseDumps":["roles.sql","schema.sql","data.sql"],"storageManifest":"storage/storage-manifest.json"}\n' > "$fixture/backup-manifest.json"
+printf '{"projectRef":"abcdefghijklmnopqrst","objectCount":0,"totalBytes":0,"buckets":[],"objects":[]}\n' > "$fixture/storage/storage-manifest.json"
+tar -czf "$temporary_root/synthetic-backup.tar.gz" -C "$fixture" .
+cp "$temporary_root/synthetic-backup.tar.gz" "$temporary_root/synthetic-backup.tar.gz.age"
+sha256sum "$temporary_root/synthetic-backup.tar.gz.age" > "$temporary_root/synthetic-backup.tar.gz.age.sha256"
+printf 'synthetic identity\n' > "$temporary_root/synthetic-age-identity"
+export BACKUP_ARCHIVE="$temporary_root/synthetic-backup.tar.gz.age"
+export AGE_IDENTITY_FILE="$temporary_root/synthetic-age-identity"
+export RESTORE_TARGET_ENV="isolated"
+export RESTORE_CONFIRM="RESTORE_TO_${target_ref}"
+export SUPABASE_DB_PROJECT_REF="$target_ref"
+export SUPABASE_URL="https://${target_ref}.supabase.co"
+export SUPABASE_DB_URL="postgresql://postgres.${target_ref}:synthetic-password@db.${target_ref}.supabase.co:5432/postgres"
+export SOURCE_LEDGER_SUPABASE_URL="https://abcdefghijklmnopqrst.supabase.co"
+export SOURCE_LEDGER_SERVICE_ROLE_KEY="synthetic-source-service-key"
+export FAKE_RESTORE_LOG="$temporary_root/restore.log"
+: > "$FAKE_RESTORE_LOG"
+STORAGE_BACKUP_DIR="$temporary_root/restore-storage" bash "$restore_script"
+grep -F "storage-restored:abcdefghijklmnopqrst" "$FAKE_RESTORE_LOG" >/dev/null
+grep -F "ledger-reconciled:abcdefghijklmnopqrst" "$FAKE_RESTORE_LOG" >/dev/null
+grep -F "restore-target-empty.sql" "$FAKE_PSQL_LOG" >/dev/null
+grep -F "schema.sql" "$FAKE_PSQL_LOG" >/dev/null
+grep -F "data.sql" "$FAKE_PSQL_LOG" >/dev/null
+grep -F "20261218160000_sanita360_deletion_ledger.sql" "$FAKE_PSQL_LOG" >/dev/null
+
+printf 'Sanità360 synthetic backup + full restore orchestration smoke tests passed.\n'
