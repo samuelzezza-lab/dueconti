@@ -132,3 +132,15 @@
   .medora-app .cl-composer textarea{min-height:56px;padding:14px 14px}.medora-app .cl-composer button{padding:0 18px;min-height:56px}
   .medora-app .cl-foot{font-size:12px}
 }
+/* modalità */
+.medora-app .cl-modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:12px 0 0;border-top:1px solid var(--line)}
+.medora-app .cl-mode{display:flex;flex-direction:column;gap:2px;min-height:68px;padding:10px 14px;border:2px solid color-mix(in srgb,var(--c) 55%,#0b1530);border-radius:14px;background:color-mix(in srgb,var(--c) 12%,#0b1530);color:var(--fg);text-align:left;cursor:pointer}
+.medora-app .cl-mode b{font-size:17px}.medora-app .cl-mode small{font-size:13px;color:#cbd7ee}
+.medora-app .cl-mode.on{background:color-mix(in srgb,var(--c) 45%,#0b1530);border-color:var(--c);box-shadow:0 0 0 2px var(--c)}
+.medora-app .cl-composer{border-top:0;padding-top:10px}
+.medora-app .cl-open{align-self:flex-start;min-height:52px;padding:0 20px;border:2px solid #38538f;border-radius:14px;background:transparent;color:var(--fg);font-size:17px;font-weight:600;cursor:pointer}
+@media(max-width:900px){
+  .medora-app .cl-modes{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .medora-app .cl-mode{min-height:56px;padding:8px 10px}.medora-app .cl-mode b{font-size:15px}.medora-app .cl-mode small{display:none}
+  .medora-app .cl-home{height:calc(100dvh - 140px)!important}
+}

@@ -9,15 +9,16 @@ type Message = { id: number; role: "user" | "assistant" | "notice"; text: string
 const MAX_TURNS = 10;
 const MAX_MESSAGE_CHARS = 4_000;
 
-const suggestions = [
-  "Riassumi questo testo per me",
-  "Scrivi una lettera per un collega",
-  "Cosa devo controllare in una pratica?",
-  "Spiegami come funziona Sanità360",
+type Mode = { id: "documents" | "practices" | "translate" | "agenda"; label: string; hint: string; color: string; placeholder: string; examples: string[] };
+const modes: Mode[] = [
+  { id: "documents", label: "Documenti AI", hint: "Relazioni, riepiloghi e lettere", color: "#3b82f6", placeholder: "Incolla qui il testo…", examples: ["Riassumi questo testo in 10 punti", "Scrivi una lettera per un collega", "Prepara un foglio semplice per il paziente"] },
+  { id: "practices", label: "Controllo pratiche", hint: "Cosa manca nelle pratiche", color: "#22c58b", placeholder: "Incolla qui la pratica…", examples: ["Cosa manca in questa pratica?", "Controlla firme e date", "Controlla la documentazione per il rimborso"] },
+  { id: "translate", label: "Traduttore sanitario", hint: "Istruzioni in 30 lingue", color: "#9b6bff", placeholder: "Lingua e testo da tradurre…", examples: ["Traduci in inglese le istruzioni che incollo", "Traduci in arabo il foglio per il paziente"] },
+  { id: "agenda", label: "Agenda", hint: "Messaggi per gli appuntamenti", color: "#ff9a3d", placeholder: "Data, ora e destinatario…", examples: ["Scrivi un promemoria per un appuntamento", "Scrivi un messaggio per spostare un appuntamento"] },
 ];
 
-function transcript(messages: Message[]) {
-  return messages
+function transcript(messages: Message[], mode: Mode) {
+  return "MODALITÀ: " + mode.label + "\n\n" + messages
     .filter((message) => message.role !== "notice")
     .slice(-MAX_TURNS)
     .map((message) => (message.role === "user" ? "Utente: " : "Assistente: ") + message.text.slice(0, MAX_MESSAGE_CHARS))
@@ -29,6 +30,8 @@ export default function SanitaChat({ organizationId, onOpen }: { organizationId:
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const [big, setBig] = useState(false);
+  const [modeId, setModeId] = useState<Mode["id"] | null>(null);
+  const mode = modes.find((item) => item.id === modeId) ?? null;
   const nextId = useRef(1);
   const endRef = useRef<HTMLDivElement>(null);
   const started = messages.length > 0;
@@ -50,6 +53,10 @@ export default function SanitaChat({ organizationId, onOpen }: { organizationId:
       add("notice", "Il messaggio è troppo lungo. Incolla meno testo alla volta.");
       return;
     }
+    if (!mode) {
+      add("notice", "Prima scegli una delle 4 modalità qui sopra: Documenti AI, Controllo pratiche, Traduttore sanitario o Agenda.");
+      return;
+    }
     setInput("");
     const history = [...messages, { id: 0, role: "user" as const, text }];
     add("user", text);
@@ -68,7 +75,7 @@ export default function SanitaChat({ organizationId, onOpen }: { organizationId:
       const response = await fetch("/api/medora/ai", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: "Bearer " + token },
-        body: JSON.stringify({ task: "assistant_chat", organizationId, content: transcript(history) }),
+        body: JSON.stringify({ task: "assistant_chat", organizationId, content: transcript(history, mode) }),
         cache: "no-store",
       });
       const payload = await response.json().catch(() => null) as { text?: string; error?: string } | null;
@@ -98,28 +105,23 @@ export default function SanitaChat({ organizationId, onOpen }: { organizationId:
         <b>Assistente Sanità360</b>
         <span>
           <button type="button" onClick={() => setBig((value) => !value)} aria-pressed={big}>{big ? "Testo normale" : "Testo più grande"}</button>
-          {started && <button type="button" onClick={() => { setMessages([]); setInput(""); }}>Nuova conversazione</button>}
+          {(started || mode) && <button type="button" onClick={() => { setMessages([]); setInput(""); setModeId(null); }}>Nuova conversazione</button>}
         </span>
       </div>
 
       <div className="cl-thread" role="log" aria-live="polite">
         {!started && (
           <div className="cl-empty">
-            <h1>Come posso aiutarti oggi?</h1>
-            <p>Scrivimi cosa ti serve, come faresti con una persona. Oppure scegli uno strumento.</p>
-            <ol className="cl-steps cl-steps-compact" aria-label="Come funziona">
+            <h1>{mode ? mode.label : "Cosa vuoi fare oggi?"}</h1>
+            <p>{mode ? "Scrivi qui sotto o tocca un esempio. L’assistente lavora solo in questa modalità." : "Scegli una delle 4 modalità. L’assistente aiuta solo in queste."}</p>
+            {!mode && <ol className="cl-steps cl-steps-compact" aria-label="Come funziona">
               <li><span>1</span><div><b>Accedi</b><p>Da “Il mio studio”, scegli il tuo studio.</p></div></li>
-              <li><span>2</span><div><b>Scrivi o scegli</b><p>Una domanda, un testo da riordinare o uno strumento.</p></div></li>
-              <li><span>3</span><div><b>Leggi la bozza</b><p>L’assistente prepara, non decide al posto tuo.</p></div></li>
+              <li><span>2</span><div><b>Scegli una modalità</b><p>Una delle 4 qui sotto.</p></div></li>
+              <li><span>3</span><div><b>Scrivi o incolla il testo</b><p>L’assistente prepara una bozza, non decide al posto tuo.</p></div></li>
               <li><span>4</span><div><b>Controlla e approva</b><p>Niente arriva al paziente senza il tuo OK.</p></div></li>
-            </ol>
-            <div className="cl-cards">
-              <button type="button" className="cl-card" style={{ "--c": "#3b82f6" } as React.CSSProperties} onClick={() => onOpen("documents")}><h3>Documenti AI</h3><span>Relazioni, riepiloghi e lettere</span></button>
-              <button type="button" className="cl-card" style={{ "--c": "#22c58b" } as React.CSSProperties} onClick={() => onOpen("practices")}><h3>Controllo pratiche</h3><span>Cosa manca nelle pratiche</span></button>
-              <button type="button" className="cl-card" style={{ "--c": "#9b6bff" } as React.CSSProperties} onClick={() => onOpen("translate")}><h3>Traduttore sanitario</h3><span>Istruzioni in 30 lingue</span></button>
-              <button type="button" className="cl-card" style={{ "--c": "#ff9a3d" } as React.CSSProperties} onClick={() => onOpen("agenda")}><h3>Agenda</h3><span>I tuoi appuntamenti</span></button>
-            </div>
-            <div className="cl-chips">{suggestions.map((item) => <button key={item} type="button" onClick={() => send(item)}>{item}</button>)}</div>
+            </ol>}
+            {mode && <div className="cl-chips">{mode.examples.map((item) => <button key={item} type="button" onClick={() => setInput(item + ": ")}>{item}</button>)}</div>}
+            {mode && <button type="button" className="cl-open" onClick={() => onOpen(mode.id)}>Apri lo strumento completo: {mode.label}</button>}
           </div>
         )}
         {messages.map((message) => (
@@ -136,9 +138,13 @@ export default function SanitaChat({ organizationId, onOpen }: { organizationId:
         <div ref={endRef} />
       </div>
 
+      <div className="cl-modes" role="group" aria-label="Scegli la modalità">
+        {modes.map((item) => <button key={item.id} type="button" aria-pressed={modeId === item.id} className={"cl-mode" + (modeId === item.id ? " on" : "")} style={{ "--c": item.color } as React.CSSProperties} onClick={() => setModeId(item.id)}><b>{item.label}</b><small>{item.hint}</small></button>)}
+      </div>
+
       <form className="cl-composer" onSubmit={(event) => { event.preventDefault(); void send(input); }}>
         <label htmlFor="cl-input" className="cl-sr">Scrivi il tuo messaggio</label>
-        <textarea id="cl-input" rows={1} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(input); } }} placeholder="Scrivi un messaggio…" maxLength={MAX_MESSAGE_CHARS} autoComplete="off" />
+        <textarea id="cl-input" rows={1} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(input); } }} placeholder={mode ? mode.placeholder : "Prima scegli una modalità…"} maxLength={MAX_MESSAGE_CHARS} autoComplete="off" />
         <button type="submit" disabled={busy || !input.trim()}>Invia</button>
       </form>
       <p className="cl-foot">Sanità360 può sbagliare e non è ancora pronta per dati sanitari reali: usa solo testi inventati. <a href="/privacy">Privacy e sicurezza</a></p>

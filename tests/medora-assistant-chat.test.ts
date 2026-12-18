@@ -1,0 +1,17 @@
+import { describe, expect, it } from "vitest";
+import { buildTaskPrompt } from "../src/server/medora/ai-gateway";
+
+describe("assistant_chat scope", () => {
+  const prompt = buildTaskPrompt("assistant_chat", "MODALITÀ: Agenda\n\nUtente: cosa mangio oggi?");
+  it("names the four allowed modes", () => {
+    for (const mode of ["Documenti AI", "Controllo pratiche", "Traduttore sanitario", "Agenda"]) expect(prompt).toContain(mode);
+  });
+  it("tells the model to refuse out-of-scope and clinical requests", () => {
+    expect(prompt).toContain("REGOLA DI AMBITO");
+    expect(prompt).toContain("Posso aiutarti solo con");
+    expect(prompt).toContain("diagnosi, terapie, dosi");
+  });
+  it("treats the conversation as the content to process", () => {
+    expect(prompt).toContain("cosa mangio oggi?");
+  });
+});
