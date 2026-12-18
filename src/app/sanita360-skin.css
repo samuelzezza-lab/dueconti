@@ -88,3 +88,47 @@
   .medora-app .s360-nav>button em{display:block;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:10px;line-height:1.1}
   .medora-app .s360-nav>button{overflow:hidden}
 }
+/* chat */
+.medora-app .cl-home{max-width:980px;height:100vh!important;padding:0 24px!important;overflow:hidden!important}
+.medora-app .cl-chat{display:flex;flex-direction:column;height:100%;min-height:0}
+.medora-app .cl-chat-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--line)}
+.medora-app .cl-chat-bar b{font:700 20px var(--display)}
+.medora-app .cl-chat-bar span{display:flex;gap:10px;flex-wrap:wrap}
+.medora-app .cl-chat-bar button{min-height:46px;padding:0 16px;border:2px solid #38538f;border-radius:12px;background:transparent;color:var(--fg);font-size:16px;font-weight:600;cursor:pointer}
+.medora-app .cl-chat-bar button[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+.medora-app .cl-thread{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding:22px 0}
+.medora-app .cl-empty{display:flex;flex-direction:column;gap:20px}
+.medora-app .cl-empty h1{font-size:34px}
+.medora-app .cl-steps-compact{margin:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.medora-app .cl-card{min-height:96px}
+.medora-app .cl-msg{display:flex;gap:12px;max-width:88%}
+.medora-app .cl-user{align-self:flex-end}
+.medora-app .cl-av{display:grid;place-items:center;flex:0 0 auto;width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700}
+.medora-app .cl-bub{padding:14px 18px;border-radius:18px;background:var(--panel2);border:1px solid var(--line);overflow-wrap:anywhere}
+.medora-app .cl-user .cl-bub{background:#1d4fb8;border-color:#3d72e0}
+.medora-app .cl-notice{align-self:stretch;max-width:100%}
+.medora-app .cl-notice .cl-bub{background:#1d1b10;border:1px solid #6e5a1c;border-left:5px solid #ffc857;color:#f4e6b5}
+.medora-app .cl-bub p{margin:0;white-space:pre-wrap;color:inherit!important}
+.medora-app .cl-bub small{display:block;margin-bottom:6px;color:#ffe29a;font-size:14px}
+.medora-app .cl-bub button{margin-top:12px;min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.medora-app .cl-composer{display:flex;gap:10px;align-items:flex-end;padding:14px 0 6px;border-top:1px solid var(--line)}
+.medora-app .cl-composer textarea{flex:1;min-width:0;min-height:60px;max-height:180px;padding:15px 18px;border:2px solid #38538f;border-radius:16px;background:#0a1226;color:var(--fg);font:inherit;resize:none}
+.medora-app .cl-composer button{min-height:60px;padding:0 28px;border:0;border-radius:16px;background:var(--accent);color:#fff;font:700 19px var(--display);cursor:pointer}
+.medora-app .cl-composer button:disabled{opacity:.45;cursor:not-allowed}
+.medora-app .cl-foot{padding:6px 0 14px;font-size:14px;color:var(--muted)}
+.medora-app .cl-foot a{color:#9cc1ff}
+.medora-app .cl-big{font-size:22px}
+.medora-app .cl-big .cl-bub,.medora-app .cl-big .cl-composer textarea,.medora-app .cl-big .cl-card span,.medora-app .cl-big .cl-chips button,.medora-app .cl-big .cl-steps p,.medora-app .cl-big .cl-steps b{font-size:22px}
+@media(max-width:900px){
+  .medora-app .cl-home{height:calc(100dvh - 140px)!important;padding:0 16px!important}
+  .medora-app .cl-steps-compact{grid-template-columns:1fr}
+  .medora-app .cl-empty h1{font-size:27px}
+  .medora-app .cl-msg{max-width:97%}
+  .medora-app .s360-main{padding-bottom:84px}
+}
+@media(max-width:900px){
+  .medora-app .cl-chat-bar{padding:10px 0;gap:8px}.medora-app .cl-chat-bar b{display:none}
+  .medora-app .cl-chat-bar span{width:100%}.medora-app .cl-chat-bar button{flex:1;min-height:44px;padding:0 10px;font-size:15px}
+  .medora-app .cl-composer textarea{min-height:56px;padding:14px 14px}.medora-app .cl-composer button{padding:0 18px;min-height:56px}
+  .medora-app .cl-foot{font-size:12px}
+}

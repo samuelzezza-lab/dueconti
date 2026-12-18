@@ -6,6 +6,7 @@ import "./sanita360-skin.css";
 import ProfessionalTools from "./professional-tools";
 import MedoraAccount from "./medora-account";
 import MedoraAgenda from "./medora-agenda";
+import SanitaChat from "./sanita-chat";
 import MedoraAiPanel from "./medora-ai-panel";
 import MedoraQrDelivery from "./medora-qr-delivery";
 import { medoraSupabase } from "@/lib/medora-client";
@@ -198,32 +199,7 @@ export default function HomePage() {
           <span />
           <button className="s360-profile" onClick={() => navigateSection("account")}><span>●</span> Area professionisti <i>⌄</i></button>
         </header>
-        {section === "home" && <div className="s360-chat-home cl-home">
-          <div className="cl-titlerow"><h1>Benvenuto in Sanità360</h1></div>
-          <section className="cl-hero"><div><h2>Il tuo spazio di lavoro sanitario, semplice e intelligente.</h2><p>Documenti, pratiche, traduzioni per i pazienti e agenda: tutto in un unico posto, con te sempre al controllo.</p></div>
-            <svg className="cl-pulse" viewBox="0 0 190 70" fill="none" stroke="#5b9dff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 38h46l10-26 14 50 12-36 8 12h96" /></svg>
-          </section>
-          <section className="cl-box" aria-labelledby="cl-how-title"><h2 id="cl-how-title">Come funziona</h2>
-            <ol className="cl-steps">
-              <li><span>1</span><div><b>Accedi e scegli il tuo studio</b><p>Entra dall’Area personale: ogni studio lavora nel proprio spazio.</p></div></li>
-              <li><span>2</span><div><b>Apri uno strumento</b><p>Documenti AI, Controllo pratiche, Traduttore sanitario o Agenda.</p></div></li>
-              <li><span>3</span><div><b>Carica una foto o un file, oppure scrivi il testo</b><p>L’assistente prepara una bozza e ti mostra cosa manca.</p></div></li>
-              <li><span>4</span><div><b>Controlla e approva</b><p>Niente arriva al paziente senza la tua approvazione. Ogni decisione resta a te.</p></div></li>
-            </ol>
-          </section>
-          <div className="cl-cards">
-            <button className="cl-card" style={{ "--c": "#3b82f6" } as React.CSSProperties} onClick={() => navigateSection("documents")}><span className="cl-ic"><Icon name="docs" /></span><h3>Documenti AI</h3><span>Analizza e riassumi i tuoi documenti</span></button>
-            <button className="cl-card" style={{ "--c": "#22c58b" } as React.CSSProperties} onClick={() => navigateSection("practices")}><span className="cl-ic"><Icon name="prat" /></span><h3>Controllo pratiche</h3><span>Verifica cosa manca nelle tue pratiche</span></button>
-            <button className="cl-card" style={{ "--c": "#9b6bff" } as React.CSSProperties} onClick={() => navigateSection("translate")}><span className="cl-ic"><Icon name="trad" /></span><h3>Traduttore sanitario</h3><span>Comunica in 30 lingue</span></button>
-            <button className="cl-card" style={{ "--c": "#ff9a3d" } as React.CSSProperties} onClick={() => navigateSection("agenda")}><span className="cl-ic"><Icon name="agen" /></span><h3>Agenda</h3><span>Gestisci i tuoi appuntamenti</span></button>
-          </div>
-          <section className="cl-box cl-assist" aria-label="Assistente">
-            <div className="cl-assist-head"><h2>Assistente Sanità360</h2><span>Scrivi cosa ti serve: ti apro lo strumento giusto. Le risposte AI si trovano dentro gli strumenti.</span></div>
-            <div className="cl-chips">{[["documents", "Riassumi un documento"], ["practices", "Controlla una pratica"], ["translate", "Traduci un referto"], ["agenda", "Apri l’agenda"]].map(([id, label]) => <button key={id} type="button" onClick={() => navigateSection(id as Section)}>{label}</button>)}</div>
-            <form className="cl-send" onSubmit={submitChat}><label htmlFor="cl-q" className="cl-sr">Scrivi la tua richiesta</label><input id="cl-q" value={chatInput} onChange={(event) => setChatInput(event.target.value)} placeholder="Scrivi qui la tua richiesta…" autoComplete="off" /><button type="submit">Invia</button></form>
-          </section>
-          <p className="cl-note"><b>Prima di iniziare.</b> Sanità360 non è ancora pronta per trattare dati sanitari reali: finché non sono verificati tutti i requisiti tecnici e normativi, usa solo testi inventati. <a href="/privacy">Leggi privacy e sicurezza</a></p>
-        </div>}
+        {section === "home" && <div className="s360-chat-home cl-home"><SanitaChat organizationId={activeOrganizationId} onOpen={navigateSection} /></div>}
         {(section === "documents" || section === "practices") && <ProfessionalTools mode={section} onBack={() => navigateSection("home")} organizationId={activeOrganizationId} />}
 
         {section === "translate" && <div className="medora-content tool-content">

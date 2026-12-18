@@ -25,6 +25,7 @@ const taskRequestSchema = z.object({
     "practice_studio_status",
     "patient_communication_translation",
     "appointment_administrative_message",
+    "assistant_chat",
   ]),
   organizationId: z.string().trim().min(1).max(200),
   content: z.string().trim().min(1).max(120_000),
@@ -186,6 +187,8 @@ export function buildTaskPrompt(task: MedoraAiTask, content: string, targetLangu
       `Traduci fedelmente il testo nella lingua ${targetLanguage}. Mantieni invariati numeri, date, nomi, dosaggi e unità. Non aggiungere, correggere o interpretare istruzioni sanitarie. Se una frase è ambigua, segnala il passaggio invece di indovinarlo.`,
     appointment_administrative_message:
       "Prepara un messaggio amministrativo chiaro relativo a un appuntamento. Non inserire diagnosi o dettagli clinici.",
+    assistant_chat:
+      "Sei Sanità360, l'assistente di lavoro per medici e fisioterapisti. Il contenuto è una conversazione in righe 'Utente:' e 'Assistente:'. Rispondi solo all'ultimo messaggio dell'utente, in italiano, con frasi brevi e parole semplici, come se parlassi con una persona anziana non esperta di tecnologia; al massimo 8 righe o 6 punti. Puoi aiutare a: riassumere o riordinare un testo incollato, preparare bozze di lettere, referti da rivedere e messaggi per i pazienti, spiegare cosa controllare in una pratica, spiegare come usare Sanità360. Se serve uno strumento, indica il nome esatto: Documenti AI, Controllo pratiche, Traduttore sanitario o Agenda. Se ti chiedono diagnosi, terapie, dosi, triage o interpretazione clinica, rifiuta con gentilezza e ricorda che la decisione spetta al professionista. Non dichiarare mai di essere certificato, approvato o conforme a norme. Ricorda di non inserire dati reali di pazienti finché la piattaforma non è verificata.",
   };
 
   if (task === "patient_instruction_sheet" && targetLanguage) {

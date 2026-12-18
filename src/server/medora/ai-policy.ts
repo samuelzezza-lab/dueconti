@@ -13,6 +13,7 @@ export const medoraAiTasks = [
   "practice_studio_status",
   "patient_communication_translation",
   "appointment_administrative_message",
+  "assistant_chat",
 ] as const;
 
 export type MedoraAiTask = (typeof medoraAiTasks)[number];
@@ -34,6 +35,7 @@ const taskPermissions: Record<MedoraAiTask, MedoraPermission> = {
   practice_studio_status: "documents:read",
   patient_communication_translation: "documents:read",
   appointment_administrative_message: "appointments:read",
+  assistant_chat: "documents:read",
 };
 
 /**

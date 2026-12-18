@@ -6,6 +6,7 @@ const enabledTasks = [
   "colleague_letter_draft", "patient_instruction_sheet", "practice_reimbursement_check",
   "practice_record_audit", "practice_prescription_check", "practice_fse_readiness",
   "practice_studio_status", "patient_communication_translation", "appointment_administrative_message",
+  "assistant_chat",
 ];
 
 describe("Sanità360 AI task policy", () => {
