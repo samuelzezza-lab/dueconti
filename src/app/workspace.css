@@ -53,3 +53,8 @@
 .work-crm-quote-actions button{border:1px solid #d8e3eb;border-radius:9px;padding:9px 12px;background:#f6fafc;color:#234b68;font-size:12px;font-weight:750;cursor:pointer}
 .work-quote-actions .work-quote-submit.secondary{background:#eef4f8;color:#234b68}
 @media(max-width:600px){.work-crm-quote-lines>div{align-items:flex-start;flex-direction:column;gap:3px}.work-crm-quote-actions button,.work-quote-actions button{width:100%}}
+
+.work-crm-list-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.work-crm-list-heading h3{margin:0}
+.work-crm-list-heading button{border:0;border-radius:9px;padding:10px 13px;background:#183f5d;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
+@media(max-width:600px){.work-crm-list-heading{align-items:stretch;flex-direction:column}.work-crm-list-heading button{width:100%}}
