@@ -146,3 +146,40 @@ I documenti definitivi non possono essere completati con dati fittizi: ragione s
 - Il restore completo non è stato lanciato perché in questa sessione non sono disponibili un archivio cifrato di backup con relativo checksum, la chiave privata AGE, la connessione PostgreSQL del target e le credenziali server necessarie per Storage e ledger. Non chiedere né inserire questi segreti in chat.
 - Prima del test completo, il titolare deve creare/indicare un target dedicato e approvarne l'uso come ambiente isolato. Il progetto staging non viene sovrascritto automaticamente. Il test deve registrare durata, conteggi prima/dopo, verifica checksum, verifica oggetti e riconciliazione ledger; deve concludersi con test di accesso e cancellazione senza usare dati reali di pazienti.
 - La CI sul commit `643a4d8370bdb2cec473d930ad6a3cf396c6558c` è stata avviata; l'esito finale di Portale Italia CI e CodeQL è ancora in attesa al momento dell'aggiornamento.
+
+## 10. Verifica aggiornata dei fornitori e dei blocchi AI — 18 dicembre 2026
+
+Questa sezione integra le fonti ufficiali pubblicate/aggiornate dai fornitori. Non sostituisce la verifica dell'account Sanità360, l'accettazione dei contratti o la revisione del titolare.
+
+### Mistral AI — condizioni da verificare prima di qualsiasi dato sanitario
+
+- Il DPA Mistral in vigore dal 27 luglio 2026 prevede che Mistral possa trattare dati come titolare per finalità di training secondo la propria Privacy Policy, salvo opt-out del cliente. Il feedback inviato tramite pulsanti di valutazione può includere input e output associati: non inviare feedback contenente dati di pazienti.
+- Il training opt-out API va disattivato separatamente nelle impostazioni Privacy dell'organizzazione, nella sezione relativa ai dati di miglioramento anonimi. Le impostazioni Vibe e API sono distinte.
+- ZDR è un controllo separato: è disponibile solo per richieste API stateless e per account pay-as-you-go; deve essere richiesto e approvato da Mistral. L'attivazione si verifica nel pannello Admin > Privacy. Il solo fatto di usare un endpoint europeo non dimostra che ZDR sia attivo.
+- L'endpoint `/v1/chat/completions` è tra quelli coperti da ZDR quando l'organizzazione è stata approvata. ZDR non copre API/prodotti stateful, file, agenti, conversazioni, librerie o batch.
+- Le variabili runtime `MEDORA_MISTRAL_TRAINING_OPTOUT_CONFIRMED` e `MEDORA_MISTRAL_ZDR_CONFIRMED` devono rimanere assenti/non vere finché un amministratore non ha verificato i due controlli nell'account e archiviato evidenza datata. Le variabili non attivano i controlli del fornitore.
+- Non è stato eseguito alcun test con dati sanitari reali e non è stata richiesta/ottenuta in questa sessione l'approvazione ZDR.
+
+Fonti ufficiali: [DPA Mistral, efficace 27 luglio 2026](https://legal.mistral.ai/terms/data-processing-addendum/); [ZDR Mistral](https://docs.mistral.ai/admin/monitor-comply/zero-data-retention); [opt-out training API](https://help.mistral.ai/en/articles/455207-can-i-opt-out-of-my-input-or-output-data-being-used-for-training).
+
+### Supabase — residenza e trasferimenti
+
+- La regione specifica dei due progetti verificati è `eu-west-1` (Irlanda). La FAQ Supabase aggiornata il 6 ottobre 2026 indica che database, Auth, Storage e backup core restano nella regione selezionata.
+- La stessa FAQ precisa che account/fatturazione, supporto globale, telemetria/log e CDN possono comportare trattamenti o accessi fuori dalla regione. Per trasferimenti verso Stati Uniti/Singapore Supabase descrive l'uso di SCC e misure supplementari.
+- La regione Irlanda è una prova della collocazione dei servizi core, non una garanzia che ogni metadato, log, accesso di supporto o contenuto servito da CDN resti nell'UE.
+- Prima del go-live occorre archiviare il DPA effettivamente applicabile all'account, la lista sub-responsabili e la valutazione dei trasferimenti; configurare la distribuzione Storage/CDN coerentemente con le istruzioni del titolare.
+
+Fonti ufficiali: [Supabase Data Residency and Transfers FAQ, 6 ottobre 2026](https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq); [Supabase DPA](https://supabase.com/legal/customer-resources/data-processing-addendum).
+
+### Cloudflare — contratto e configurazione
+
+- Cloudflare pubblica un DPA versione 6.4, efficace dal 3 aprile 2026. La sua applicabilità dipende dall'accordo e dal servizio effettivamente sottoscritti.
+- Va verificato nell'account quale piano e quali servizi sono attivi, quali log vengono generati, tempi di conservazione, località e sub-responsabili. La pubblicazione del DPA non prova da sola che l'account Sanità360 lo abbia accettato o che una specifica configurazione soddisfi i requisiti del cliente.
+
+Fonte ufficiale: [Cloudflare Customer DPA, versione 6.4](https://www.cloudflare.com/cloudflare-customer-dpa/).
+
+### Decisione aggiornata
+
+**NO-GO invariato per dati sanitari reali, attivazione AI e consegna QR al paziente.** Il codice continua a bloccare l'elaborazione AI finché il gate server-side non viene approvato; il QR resta bloccato per la mancanza di verifica indipendente del destinatario. Nessuna variabile di autorizzazione è stata attivata durante questa verifica.
+
+Per chiudere la parte che richiede l'accesso del titolare agli account, servono prove non segrete e datate (screenshot o esportazioni dei pannelli privacy/contratti, senza token o chiavi): DPA e sub-responsabili Mistral/Supabase/Cloudflare; stato opt-out API Mistral; stato ZDR approvato; piano e impostazioni Cloudflare; retention e località dei log. Dopo la raccolta, legale/privacy del titolare deve approvare ruoli, finalità, basi giuridiche, informative, DPA cliente, DPIA e rischio residuo.
