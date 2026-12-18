@@ -70,8 +70,10 @@ const modelResponseSchema = z.object({
 const MAX_AI_RESPONSE_BYTES = 1_048_576;
 
 async function readBoundedAiResponse(response: Response): Promise<string | null> {
-  const declaredLength = Number(response.headers.get("content-length") ?? "0");
-  if (declaredLength > MAX_AI_RESPONSE_BYTES || !response.body) return null;
+  const rawLength = response.headers.get("content-length");
+  const declaredLength = rawLength === null ? 0 : Number(rawLength);
+  if (!Number.isSafeInteger(declaredLength) || declaredLength < 0 ||
+      declaredLength > MAX_AI_RESPONSE_BYTES || !response.body) return null;
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];
   let total = 0;
