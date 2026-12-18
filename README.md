@@ -1,6 +1,16 @@
-# Sanità360
+# Assistente Lavoro
 
-Sanità360 è una piattaforma in sviluppo per semplificare il lavoro amministrativo di medici, fisioterapisti e studi sanitari italiani. L'obiettivo è offrire un'interfaccia semplice, accessibile e con revisione sempre affidata al professionista.
+Piattaforma AI multi-settore in sviluppo: l'utente seleziona un ambito professionale e una professione, quindi accede a strumenti e a una chat contestualizzati. Il settore sanitario mantiene le funzionalità Sanità360 già sviluppate. La nuova esperienza e i suoi limiti sono descritti in `docs/ASSISTENTE-MULTISETTORE.md`.
+
+## Esperienza multi-settore
+
+- Scelta di settore e professione, con profilo ricordato nel browser.
+- Ambienti iniziali per sanitario, finanziario/contabile, elettricisti, idraulici/termoidraulici, legale, edilizia, automotive e altri professionisti.
+- Sei strumenti contestuali per settore che preparano richieste guidate nella chat AI.
+- Il settore sanitario continua a usare l'esperienza Sanità360 esistente.
+- Gli strumenti degli altri settori sono una prima interfaccia guidata: non sono ancora integrazioni complete con gestionali, CRM, listini, normative o calendari esterni.
+
+
 
 ## Aree del prodotto
 
