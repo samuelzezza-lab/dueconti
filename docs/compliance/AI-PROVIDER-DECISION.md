@@ -87,3 +87,16 @@ Questi servizi non devono interpretare clinicamente i documenti. Il traduttore d
 - Cloud Translation — prezzi: https://cloud.google.com/products/translate/pricing
 
 Le condizioni, le tabelle di modello, i log e le opzioni di retention possono cambiare. Ripetere la verifica prima di ogni attivazione o cambio di modello.
+
+
+## Stato effettivo dell'integrazione nel codice — 18 dicembre 2026
+
+Il gateway server-side contiene trasporti per endpoint privato OpenAI-compatible, Google Vertex AI EU e Mistral EU. Questo non significa che tutti e tre siano attivabili dalla route applicativa:
+
+- La route `/api/medora/ai` applica un gate di approvazione privacy/contrattuale prima di qualsiasi chiamata.
+- La prenotazione del budget mensile e la contabilizzazione dei costi sono attualmente implementate solo per la tariffa Mistral EU del modello `mistral-small-2603`.
+- I provider diversi da `mistral_eu`, incluso `google_vertex_eu`, vengono rifiutati dalla route con HTTP 503 perché non esiste ancora una tariffa verificata e una logica di prenotazione/consuntivazione per quei provider. Il solo trasporto presente nel gateway non basta.
+- Mistral richiede inoltre conferme runtime esplicite e verificate separatamente per training opt-out e ZDR. Non impostare tali flag sulla base di una supposizione.
+- Google Vertex EU resta un candidato tecnico per attività esclusivamente amministrative, ma non è ancora operativo attraverso la route e non è approvato per dati sanitari reali.
+
+**Decisione di rilascio:** lasciare il provider non selezionato e `MEDORA_AI_PROCESSING_APPROVED` non impostato. Prima di attivare un provider diverso da Mistral occorre implementare e testare la relativa tariffa, la prenotazione preventiva, il consuntivo su usage effettivo, i limiti di budget e i casi di errore/rimborso. Nessun fallback automatico tra provider.

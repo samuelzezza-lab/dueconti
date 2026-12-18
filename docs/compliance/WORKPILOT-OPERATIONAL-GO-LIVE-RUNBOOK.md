@@ -79,3 +79,8 @@ I progetti Supabase main e staging risultano documentati come distinti; occorre 
 Non dichiarare il prodotto "conforme GDPR", "certificato", "autorizzato ASL", "qualificato ACN", "pronto per ospedali" o "AI privata" sulla sola base del codice. Queste affermazioni richiedono evidenze esterne, contratti, configurazioni reali, verifiche indipendenti e decisioni dei soggetti competenti.
 
 Per una prima prova con una professionista usare solo account e documenti fittizi, creati appositamente per il test. Nessun referto, prescrizione o dato identificabile di paziente.
+
+
+## Chiarimento AI: trasporto presente non equivale a provider attivabile
+
+Il gateway contiene trasporti per provider privato OpenAI-compatible, Vertex AI EU e Mistral EU. La route applicativa ha però attualmente una tariffa e una prenotazione budget mensile implementate solo per Mistral EU `mistral-small-2603`. Vertex AI e provider privati non-Mistral vengono bloccati dalla route con HTTP 503 prima dell'elaborazione perché non hanno una tariffa di riserva/consuntivo approvata. Il gate legale `MEDORA_AI_PROCESSING_APPROVED` resta inoltre obbligatorio e non va attivato senza approvazioni documentate. Di conseguenza `.env.example` non preseleziona più un provider: nessun modello è pronto per dati reali.
