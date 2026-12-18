@@ -9,6 +9,18 @@ export const practiceTaskIds = [
 export const practiceProfessionIds = ["doctor", "physio", "nurse"] as const;
 export const practiceCaseStatuses = ["in_progress", "completed"] as const;
 
+// Keep aligned with the five visible checklists in professional-tools.tsx.
+export const practiceChecklistItemCounts: Record<PracticeTaskId, Record<PracticeProfessionId, number>> = {
+  practice_reimbursement_check: { doctor: 5, physio: 7, nurse: 5 },
+  practice_record_audit: { doctor: 5, physio: 6, nurse: 5 },
+  practice_prescription_check: { doctor: 5, physio: 5, nurse: 5 },
+  practice_fse_readiness: { doctor: 6, physio: 5, nurse: 5 },
+  practice_studio_status: { doctor: 4, physio: 4, nurse: 4 },
+};
+
+type PracticeTaskId = (typeof practiceTaskIds)[number];
+type PracticeProfessionId = (typeof practiceProfessionIds)[number];
+
 export type PracticeCaseInput = {
   organizationId: string;
   task: (typeof practiceTaskIds)[number];
@@ -31,6 +43,14 @@ export function parsePracticeCaseInput(input: unknown, organizationId: string): 
     new Set(body.checkedItems).size !== body.checkedItems.length
   ) return null;
 
+  const task = body.task as PracticeTaskId;
+  const profession = body.profession as PracticeProfessionId;
+  const itemCount = practiceChecklistItemCounts[task][profession];
+  if (
+    !body.checkedItems.every((item) => (item as number) < itemCount) ||
+    (body.status === "completed" && body.checkedItems.length !== itemCount)
+  ) return null;
+
   const documentId = body.documentId === null || body.documentId === undefined || body.documentId === ""
     ? null
     : typeof body.documentId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.documentId)
@@ -40,8 +60,8 @@ export function parsePracticeCaseInput(input: unknown, organizationId: string): 
 
   return {
     organizationId,
-    task: body.task as PracticeCaseInput["task"],
-    profession: body.profession as PracticeCaseInput["profession"],
+    task,
+    profession,
     status: body.status as PracticeCaseInput["status"],
     checkedItems: body.checkedItems as number[],
     documentId,
