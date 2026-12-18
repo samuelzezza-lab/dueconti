@@ -89,6 +89,7 @@ AS $function$
       AND m.status = 'active'
       AND (
         o.access_scope = 'organization'
+        OR m.role IN ('owner','admin')
         OR (
           o.access_scope = 'department'
           AND target_department IS NOT NULL
@@ -127,8 +128,6 @@ CREATE POLICY organization_units_admin_update ON medora.organization_units
   FOR UPDATE
   USING (medora.has_org_role(organization_id, ARRAY['owner','admin']))
   WITH CHECK (medora.has_org_role(organization_id, ARRAY['owner','admin']));
-CREATE POLICY organization_units_admin_delete ON medora.organization_units
-  FOR DELETE USING (medora.has_org_role(organization_id, ARRAY['owner','admin']));
 
 CREATE POLICY membership_units_member_read ON medora.membership_units
   FOR SELECT USING (medora.is_org_member(organization_id));
