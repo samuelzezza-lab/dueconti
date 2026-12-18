@@ -1,0 +1,43 @@
+import { describe, expect, it } from "vitest";
+import { calculateProfessionalQuote, formatProfessionalQuote } from "../src/lib/professional-quote";
+
+describe("professional quote calculator", () => {
+  it("calculates line totals, subtotal, VAT and final total deterministically", () => {
+    const result = calculateProfessionalQuote([
+      { description: "Materiale", quantity: 2, unitPrice: 10.25 },
+      { description: "Manodopera", quantity: 1.5, unitPrice: 40 },
+    ], 22);
+    expect(result.lines.map((line) => line.total)).toEqual([20.5, 60]);
+    expect(result.subtotal).toBe(80.5);
+    expect(result.vat).toBe(17.71);
+    expect(result.total).toBe(98.21);
+  });
+
+  it("supports zero VAT only when explicitly selected", () => {
+    const result = calculateProfessionalQuote([
+      { description: "Prestazione", quantity: 1, unitPrice: 100 },
+    ], 0);
+    expect(result.vat).toBe(0);
+    expect(result.total).toBe(100);
+  });
+
+  it("rejects invalid quantities, prices, descriptions and VAT rates", () => {
+    expect(() => calculateProfessionalQuote([{ description: " ", quantity: 1, unitPrice: 2 }], 22)).toThrow();
+    expect(() => calculateProfessionalQuote([{ description: "Voce", quantity: 0, unitPrice: 2 }], 22)).toThrow();
+    expect(() => calculateProfessionalQuote([{ description: "Voce", quantity: 1, unitPrice: -2 }], 22)).toThrow();
+    expect(() => calculateProfessionalQuote([{ description: "Voce", quantity: 1, unitPrice: 2 }], 101)).toThrow();
+    expect(() => calculateProfessionalQuote([], 22)).toThrow();
+  });
+
+  it("formats a reviewable quote and clearly marks it as preliminary", () => {
+    const totals = calculateProfessionalQuote([
+      { description: "Sostituzione componente", quantity: 1, unitPrice: 50 },
+    ], 22);
+    const output = formatProfessionalQuote("Preventivo intervento", "Cliente demo", totals);
+    expect(output).toContain("Cliente: Cliente demo");
+    expect(output).toContain("Imponibile:");
+    expect(output).toContain("IVA (22%):");
+    expect(output).toContain("TOTALE:");
+    expect(output).toContain("Preventivo preliminare");
+  });
+});
