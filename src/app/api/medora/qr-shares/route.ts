@@ -60,12 +60,10 @@ export async function GET(request: NextRequest) {
     const documentIds = documents.map((document) => document.id);
     let versions: Array<{ id: string; document_id: string; language: string; version_number: number; approved_at: string }> = [];
     if (documentIds.length) {
-      const { data, error } = await admin.from("patient_message_versions")
-        .select("id,document_id,language,version_number,approved_at")
-        .eq("organization_id", context.principal.organizationId)
-        .in("document_id", documentIds)
-        .order("version_number", { ascending: false })
-        .limit(500);
+      const { data, error } = await admin.rpc("list_latest_patient_message_versions", {
+        p_organization_id: context.principal.organizationId,
+        p_document_ids: documentIds,
+      });
       if (error || !data) return fail("Impossibile caricare le versioni approvate.", 503);
       versions = data;
     }
