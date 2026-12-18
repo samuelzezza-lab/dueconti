@@ -1077,3 +1077,83 @@ BEGIN
 END
 $professional_quote_contact_retention$;
 ROLLBACK;
+
+
+-- Quote revisions are append-only snapshots, tenant-isolated and server-managed.
+DO $professional_quote_versions_security$
+BEGIN
+  IF NOT (
+    SELECT relrowsecurity AND relforcerowsecurity
+    FROM pg_class WHERE oid = 'medora.professional_quote_versions'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Professional quote versions must enforce row-level security';
+  END IF;
+  IF NOT has_table_privilege('service_role', 'medora.professional_quote_versions', 'SELECT,INSERT,UPDATE,DELETE')
+     OR NOT has_table_privilege('medora_app', 'medora.professional_quote_versions', 'SELECT') THEN
+    RAISE EXCEPTION 'Professional quote version grants are incomplete';
+  END IF;
+  IF has_table_privilege('anon', 'medora.professional_quote_versions', 'SELECT')
+     OR has_table_privilege('authenticated', 'medora.professional_quote_versions', 'SELECT') THEN
+    RAISE EXCEPTION 'Direct public quote revision access is forbidden';
+  END IF;
+  IF has_function_privilege('anon', 'medora.capture_professional_quote_version()', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'medora.capture_professional_quote_version()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Quote revision trigger function must remain private';
+  END IF;
+END
+$professional_quote_versions_security$;
+
+BEGIN;
+DO $professional_quote_versions_capture$
+DECLARE
+  selected_quote uuid;
+  revision_count integer;
+  latest_status text;
+BEGIN
+  INSERT INTO medora.professional_quotes (
+    organization_id, sector, title, lines, vat_rate, subtotal, vat, total, created_by, updated_by
+  ) VALUES (
+    '11111111-1111-4111-8111-111111111111', 'electric', 'Revision test',
+    '[{"description":"Intervento","quantity":1,"unitPrice":100,"total":100}]'::jsonb,
+    22, 100, 22, 122, 'user-a', 'user-a'
+  ) RETURNING id INTO selected_quote;
+
+  UPDATE medora.professional_quotes
+    SET status = 'sent', updated_by = 'user-a', updated_at = now()
+    WHERE id = selected_quote;
+
+  SELECT count(*) INTO revision_count
+    FROM medora.professional_quote_versions WHERE quote_id = selected_quote;
+  SELECT snapshot->>'status' INTO latest_status
+    FROM medora.professional_quote_versions
+    WHERE quote_id = selected_quote ORDER BY version_number DESC LIMIT 1;
+
+  IF revision_count <> 2 OR latest_status <> 'sent' THEN
+    RAISE EXCEPTION 'Quote revision trigger failed: expected 2 snapshots and latest status sent';
+  END IF;
+END
+$professional_quote_versions_capture$;
+ROLLBACK;
+
+BEGIN;
+INSERT INTO medora.professional_quotes (
+  organization_id, sector, title, lines, vat_rate, subtotal, vat, total, created_by, updated_by
+) VALUES
+  ('11111111-1111-4111-8111-111111111111', 'electric', 'Quote history tenant A',
+   '[{"description":"A","quantity":1,"unitPrice":100,"total":100}]'::jsonb, 22, 100, 22, 122, 'user-a', 'user-a'),
+  ('22222222-2222-4222-8222-222222222222', 'electric', 'Quote history tenant B',
+   '[{"description":"B","quantity":1,"unitPrice":200,"total":200}]'::jsonb, 22, 200, 44, 244, 'user-b', 'user-b');
+SET LOCAL ROLE medora_app;
+SET LOCAL medora.user_subject = 'user-a';
+DO $professional_quote_versions_tenant_isolation$
+DECLARE
+  visible_versions integer;
+BEGIN
+  SELECT count(*) INTO visible_versions FROM medora.professional_quote_versions;
+  IF visible_versions <> 1 THEN
+    RAISE EXCEPTION 'Quote revision tenant isolation failed: expected 1 version, got %', visible_versions;
+  END IF;
+END
+$professional_quote_versions_tenant_isolation$;
+RESET ROLE;
+ROLLBACK;
