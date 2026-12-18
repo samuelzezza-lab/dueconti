@@ -31,94 +31,7 @@ const sectors: Sector[] = [
     {title:"Istruzioni e QR",description:"Materiali da rivedere prima della condivisione",icon:"⌗",prompt:"Prepara una bozza di istruzioni semplici per il paziente da far controllare al professionista."},
     {title:"Sintesi documenti",description:"Estrai punti chiave e attività successive",icon:"≡",prompt:"Riassumi il documento che ti fornirò, separando fatti, punti poco chiari e attività da verificare."}
   ]},
-  { id:"finance", title:"Finanziario e contabile", icon:"€", description:"Commercialisti, consulenti e amministrazione", color:"#176fb3", roles:["Commercialista","Consulente finanziario","Consulente del lavoro","Addetto amministrativo","Controller"], tools:[
-    {title:"Analisi fatture",description:"Estrai dati e segnala campi mancanti",icon:"▤",prompt:"Analizza la fattura che ti fornirò: estrai emittente, destinatario, date, imponibile, IVA, totale e anomalie visibili. Non attestare validità fiscale."},
-    {title:"Riconciliazione",description:"Confronta movimenti e documenti",icon:"⇄",prompt:"Aiutami a confrontare un elenco di movimenti con fatture o ricevute. Evidenzia corrispondenze, differenze e righe non abbinate."},
-    {title:"Scadenziario",description:"Organizza attività e scadenze inserite",icon:"▦",prompt:"Organizza le scadenze che ti fornirò in ordine cronologico, distinguendo scadenze certe e date da verificare su fonti ufficiali."},
-    {title:"Report",description:"Prepara riepiloghi e analisi gestionali",icon:"▥",prompt:"Prepara un report gestionale dai dati che ti fornirò, indicando ipotesi, formule e limiti dei dati."},
-    {title:"Documenti clienti",description:"Bozze di email, lettere e richieste",icon:"✉",prompt:"Prepara una bozza professionale per un cliente usando solo le informazioni che ti fornirò."},
-    {title:"Controllo documentale",description:"Checklist di completezza",icon:"✓",prompt:"Controlla la completezza formale dei documenti forniti e crea una lista di elementi presenti, mancanti e da verificare."}
-  ]},
-  { id:"electric", title:"Elettricisti", icon:"ϟ", description:"Installatori, manutentori e tecnici", color:"#176fb3", roles:["Elettricista installatore","Manutentore elettrico","Tecnico industriale","Responsabile impianti"], tools:[
-    {title:"Preventivi",description:"Prepara una bozza con voci e quantità",icon:"€",prompt:"Aiutami a preparare una bozza di preventivo elettrico. Chiedimi lavorazioni, quantità, materiali, manodopera e condizioni; separa i dati inseriti dalle stime."},
-    {title:"Lista materiali",description:"Organizza componenti e quantità",icon:"▤",prompt:"Crea una lista materiali ordinata per l'intervento descritto. Non inventare codici o prezzi: segnala le specifiche da confermare."},
-    {title:"Rapporto intervento",description:"Compila un verbale di lavoro",icon:"✓",prompt:"Prepara una bozza di rapporto d'intervento con problema segnalato, verifiche effettuate, attività, materiali e prossimi passi."},
-    {title:"Manutenzioni",description:"Pianifica controlli e promemoria",icon:"▦",prompt:"Organizza un piano di manutenzione sulla base degli impianti e delle periodicità che ti fornirò. Evidenzia le scadenze da confermare."},
-    {title:"Analisi foto",description:"Descrivi ciò che è visibile",icon:"▧",prompt:"Descrivi gli elementi visibili nella foto che caricherò e indicami quali informazioni tecniche mancano. Non dichiarare sicuro un impianto né sostituire verifiche sul posto."},
-    {title:"Scheda cliente",description:"Raccogli dati del lavoro",icon:"♙",prompt:"Crea una scheda ordinata del cliente e dell'intervento usando i dati che ti fornirò."}
-  ]},
-  { id:"plumbing", title:"Idraulici e termoidraulici", icon:"⌁", description:"Installatori, riparatori e manutentori", color:"#176fb3", roles:["Idraulico","Termoidraulico","Installatore climatizzazione","Manutentore"], tools:[
-    {title:"Preventivi",description:"Voci di lavoro, materiali e manodopera",icon:"€",prompt:"Prepara una bozza di preventivo idraulico. Raccogli lavorazioni, quantità, materiali, manodopera e condizioni; evidenzia ogni stima da confermare."},
-    {title:"Lista materiali",description:"Componenti e quantità necessarie",icon:"▤",prompt:"Crea una distinta materiali per l'intervento descritto, separando quantità certe, ipotesi e specifiche da verificare."},
-    {title:"Rapporto intervento",description:"Verbali e riepiloghi per il cliente",icon:"✓",prompt:"Prepara un rapporto d'intervento con segnalazione, controlli, lavoro eseguito, materiali e raccomandazioni."},
-    {title:"Manutenzioni",description:"Promemoria e attività programmate",icon:"▦",prompt:"Crea un piano di manutenzione sulla base dei dati forniti e segnala le periodicità che richiedono conferma."},
-    {title:"Analisi foto",description:"Prima lettura visiva del problema",icon:"▧",prompt:"Descrivi gli elementi visibili nella foto, proponi possibili verifiche da svolgere sul posto e non presentare una diagnosi certa."},
-    {title:"Scheda impianto",description:"Storico e dati tecnici",icon:"≡",prompt:"Organizza le informazioni dell'impianto in una scheda tecnica, evidenziando i dati mancanti."}
-  ]},
-  { id:"legal", title:"Legale e consulenza", icon:"§", description:"Avvocati, consulenti e studi professionali", color:"#176fb3", roles:["Avvocato","Consulente del lavoro","Mediatore","Paralegal"], tools:[
-    {title:"Analisi documenti",description:"Sintesi e punti da approfondire",icon:"▤",prompt:"Riassumi il documento, distingui fatti e dichiarazioni, individua clausole o passaggi da approfondire. Non formulare pareri legali definitivi."},
-    {title:"Bozze e comunicazioni",description:"Prepara testi da revisionare",icon:"✉",prompt:"Prepara una bozza professionale sulla base delle istruzioni e dei fatti forniti, segnalando le informazioni mancanti."},
-    {title:"Scadenziario",description:"Organizza date e adempimenti",icon:"▦",prompt:"Organizza le date indicate e segnala termini o adempimenti da verificare sulle fonti normative e processuali aggiornate."},
-    {title:"Confronto versioni",description:"Evidenzia differenze tra testi",icon:"⇄",prompt:"Confronta le due versioni di testo e restituisci le modifiche sostanziali, le omissioni e i punti da verificare."},
-    {title:"Checklist pratica",description:"Controllo di completezza",icon:"✓",prompt:"Crea una checklist documentale basata esclusivamente sui requisiti che ti fornirò. Distingui requisiti certi da quelli da verificare."},
-    {title:"Sintesi per cliente",description:"Spiega documenti in modo chiaro",icon:"≡",prompt:"Spiega il contenuto del documento in linguaggio semplice senza aggiungere interpretazioni non supportate."}
-  ]},
-  { id:"construction", title:"Edilizia e progettazione", icon:"⌂", description:"Imprese, tecnici, geometri e architetti", color:"#176fb3", roles:["Impresa edile","Geometra","Architetto","Ingegnere","Capocantiere"], tools:[
-    {title:"Preventivi lavori",description:"Computo preliminare e voci",icon:"€",prompt:"Prepara una bozza di preventivo lavori dalle informazioni fornite. Separa quantità rilevate, ipotesi e prezzi da inserire o verificare."},
-    {title:"Computo materiali",description:"Elenco materiali e lavorazioni",icon:"▤",prompt:"Organizza le lavorazioni e i materiali indicati in un elenco strutturato, senza inventare misure o prezzi."},
-    {title:"Rapporto cantiere",description:"Avanzamento e attività svolte",icon:"✓",prompt:"Prepara un rapporto di cantiere con data, attività, risorse, criticità, decisioni e attività successive."},
-    {title:"Documenti",description:"Bozze, verbali e comunicazioni",icon:"✉",prompt:"Prepara una bozza di comunicazione o verbale tecnico sulla base dei fatti che ti fornirò."},
-    {title:"Pianificazione",description:"Sequenza attività e dipendenze",icon:"▦",prompt:"Organizza le attività del lavoro in una sequenza con dipendenze, responsabili e date da confermare."},
-    {title:"Analisi foto",description:"Osservazioni visive preliminari",icon:"▧",prompt:"Descrivi gli elementi visibili nella foto e separa osservazioni da ipotesi. Non certificare conformità o sicurezza."}
-  ]},
-  { id:"automotive", title:"Automotive e officine", icon:"⚙", description:"Meccanici, carrozzerie e centri assistenza", color:"#176fb3", roles:["Meccanico","Carrozziere","Gommista","Accettatore officina"], tools:[
-    {title:"Preventivi",description:"Prepara una stima delle lavorazioni",icon:"€",prompt:"Prepara una bozza di preventivo officina con ricambi, manodopera e lavorazioni, distinguendo stime e prezzi confermati."},
-    {title:"Scheda veicolo",description:"Organizza dati e storico",icon:"▤",prompt:"Crea una scheda veicolo e uno storico interventi dai dati forniti, indicando ciò che manca."},
-    {title:"Rapporto intervento",description:"Riepiloga controlli e lavori",icon:"✓",prompt:"Prepara un rapporto di lavoro con sintomo riferito, verifiche effettuate, interventi, ricambi e raccomandazioni."},
-    {title:"Accettazione",description:"Raccogli la richiesta cliente",icon:"♙",prompt:"Prepara una scheda di accettazione del veicolo con richiesta cliente, stato iniziale e autorizzazioni da raccogliere."},
-    {title:"Manutenzioni",description:"Promemoria per controlli futuri",icon:"▦",prompt:"Organizza un promemoria manutentivo sulla base dei dati e delle indicazioni del costruttore forniti."},
-    {title:"Comunicazioni",description:"Messaggi e aggiornamenti cliente",icon:"✉",prompt:"Prepara un messaggio chiaro al cliente sullo stato del lavoro, senza aggiungere informazioni non confermate."}
-  ]},
-  { id:"real_estate", title:"Immobiliare", icon:"⌂", description:"Agenzie, agenti, amministratori e property manager", color:"#176fb3", roles:["Agente immobiliare","Titolare di agenzia","Collaboratore immobiliare","Amministratore di condominio","Property manager","Gestore locazioni"], tools:[
-    {title:"Scheda immobile",description:"Raccogli caratteristiche e documenti",icon:"▤",prompt:"Crea una scheda immobile usando esclusivamente i dati forniti. Separa dati verificati, dichiarazioni del proprietario e informazioni mancanti; non attestare regolarità urbanistica o catastale."},
-    {title:"Annuncio immobiliare",description:"Prepara descrizioni chiare e complete",icon:"✎",prompt:"Prepara una bozza di annuncio immobiliare accurata e non ingannevole. Non inventare superfici, classe energetica, conformità, spese o caratteristiche."},
-    {title:"Gestione visite",description:"Organizza richieste e appuntamenti",icon:"▦",prompt:"Organizza le richieste di visita e gli appuntamenti indicati, evidenziando disponibilità e conferme mancanti."},
-    {title:"Documenti e contratti",description:"Riepiloghi e bozze da far revisionare",icon:"§",prompt:"Prepara una bozza o una checklist documentale immobiliare. Non sostituire la verifica del notaio, del tecnico o del legale."},
-    {title:"Gestione locazioni",description:"Scadenze, canoni e comunicazioni",icon:"€",prompt:"Organizza le informazioni sulle locazioni e le relative scadenze. Distingui importi comunicati, calcoli e obblighi da verificare."},
-    {title:"Clienti e proprietari",description:"Schede e aggiornamenti",icon:"♙",prompt:"Prepara una scheda cliente o proprietario e una comunicazione professionale usando solo i dati forniti."}
-  ]},
-  { id:"logistics", title:"Logistica e trasporti", icon:"⇄", description:"Trasportatori, magazzini, spedizioni e flotte", color:"#176fb3", roles:["Responsabile logistica","Responsabile magazzino","Spedizioniere","Autotrasportatore","Addetto spedizioni","Fleet manager","Dispatcher"], tools:[
-    {title:"Gestione spedizioni",description:"Riepiloga ordini e consegne",icon:"▤",prompt:"Organizza le spedizioni indicate con mittente, destinatario, colli, priorità, stato e dati mancanti. Non inventare tracking o conferme di consegna."},
-    {title:"Pianificazione viaggi",description:"Ordina tappe e vincoli",icon:"⇄",prompt:"Prepara una bozza di piano viaggi usando distanze, orari e vincoli forniti. Evidenzia tempi non verificati, pause e vincoli normativi da controllare."},
-    {title:"Magazzino e inventario",description:"Liste, carichi e giacenze",icon:"▥",prompt:"Organizza movimenti e inventario dai dati forniti. Segnala differenze, unità di misura mancanti e quantità non confermate."},
-    {title:"Checklist carico",description:"Controlli prima della partenza",icon:"✓",prompt:"Crea una checklist di carico e partenza coerente con le istruzioni fornite. Non certificare idoneità del veicolo o sicurezza del carico."},
-    {title:"Rapporto consegna",description:"Verbali e anomalie",icon:"✉",prompt:"Prepara un rapporto di consegna distinguendo esito dichiarato, prove disponibili, riserve e anomalie."},
-    {title:"Manutenzione flotta",description:"Scadenze e interventi",icon:"▦",prompt:"Organizza manutenzioni e scadenze dei mezzi sulla base dei dati forniti, indicando ciò che richiede conferma."}
-  ]},
-  { id:"hospitality", title:"Alberghi e ristorazione", icon:"⌂", description:"Hotel, ristoranti, bar e strutture ricettive", color:"#176fb3", roles:["Albergatore","Direttore hotel","Receptionist","Responsabile ristorante","Ristoratore","Barista","Responsabile sala","Housekeeping","Responsabile eventi"], tools:[
-    {title:"Prenotazioni e ospiti",description:"Organizza richieste e soggiorni",icon:"▦",prompt:"Organizza le prenotazioni e le richieste degli ospiti usando i dati forniti. Non dichiarare una camera o un tavolo confermato senza conferma dal sistema ufficiale."},
-    {title:"Check-in e check-out",description:"Checklist operative",icon:"✓",prompt:"Prepara una checklist operativa per check-in o check-out. Non raccogliere o riprodurre dati di documenti d'identità non necessari."},
-    {title:"Menu e offerte",description:"Descrizioni e comunicazioni",icon:"✎",prompt:"Prepara descrizioni di menu e offerte usando ingredienti, allergeni, prezzi e disponibilità forniti. Non inventare allergeni o dichiarazioni alimentari."},
-    {title:"Turni del personale",description:"Pianifica attività e coperture",icon:"▤",prompt:"Organizza una bozza di turni usando disponibilità e vincoli forniti. Evidenzia riposi e regole del lavoro da verificare prima della pubblicazione."},
-    {title:"Scorte e fornitori",description:"Liste e riordini",icon:"▥",prompt:"Organizza scorte, consumi e richieste ai fornitori. Distingui giacenze rilevate da stime e suggerimenti di riordino."},
-    {title:"Comunicazioni ospiti",description:"Messaggi e risposte",icon:"✉",prompt:"Prepara una risposta cortese e chiara per l'ospite senza promettere servizi, disponibilità o rimborsi non confermati."}
-  ]},
-  { id:"hr", title:"Risorse umane", icon:"♙", description:"HR, recruiting, formazione e amministrazione del personale", color:"#176fb3", roles:["HR manager","Recruiter","Addetto selezione","Responsabile formazione","Amministrazione del personale","People operations"], tools:[
-    {title:"Annunci di lavoro",description:"Prepara descrizioni inclusive",icon:"✎",prompt:"Prepara un annuncio di lavoro chiaro e inclusivo, basato su competenze e requisiti effettivamente necessari. Evita criteri discriminatori o non pertinenti."},
-    {title:"Organizzazione candidature",description:"Riepiloga competenze dichiarate",icon:"▤",prompt:"Organizza le informazioni professionali dichiarate dal candidato rispetto ai requisiti forniti. Non classificare automaticamente, scartare o raccomandare candidati: la valutazione resta umana."},
-    {title:"Colloqui e agenda",description:"Coordina appuntamenti",icon:"▦",prompt:"Prepara una proposta di calendario colloqui usando disponibilità confermate e minimizzando i dati personali condivisi."},
-    {title:"Onboarding",description:"Piani e checklist d'ingresso",icon:"✓",prompt:"Crea una checklist di onboarding per ruolo, formazione, strumenti e attività amministrative. Segnala gli adempimenti da verificare con HR."},
-    {title:"Documenti del personale",description:"Bozze e riepiloghi riservati",icon:"§",prompt:"Prepara una bozza o una sintesi di documenti HR minimizzando i dati personali. Non formulare decisioni su assunzioni, retribuzioni o cessazioni."},
-    {title:"Formazione e scadenze",description:"Piani e promemoria",icon:"▥",prompt:"Organizza corsi, scadenze e attestazioni sulla base dei dati forniti. Non dichiarare una formazione completata senza evidenza."}
-  ]},
-  { id:"other", title:"Altri professionisti", icon:"✳", description:"Freelance, agenzie, negozi e altre attività", color:"#176fb3", roles:["Libero professionista","Agenzia","Commerciante","Responsabile operativo","Altro"], tools:[
-    {title:"Documenti",description:"Crea bozze e riepiloghi",icon:"▤",prompt:"Prepara una bozza di documento professionale sulla base delle informazioni che ti fornirò."},
-    {title:"Preventivi",description:"Organizza servizi e costi",icon:"€",prompt:"Prepara una bozza di preventivo, separando voci, quantità, prezzi forniti e dati mancanti."},
-    {title:"Clienti",description:"Schede e comunicazioni",icon:"♙",prompt:"Organizza le informazioni del cliente e prepara una comunicazione professionale."},
-    {title:"Attività",description:"Piani e checklist",icon:"✓",prompt:"Trasforma la richiesta in un piano operativo con attività, responsabili e priorità."},
-    {title:"Agenda",description:"Scadenze e promemoria",icon:"▦",prompt:"Organizza le scadenze e gli appuntamenti indicati in ordine cronologico."},
-    {title:"Analisi file",description:"Estrai informazioni dai testi",icon:"≡",prompt:"Analizza il testo che ti fornirò, estrai i punti chiave e segnala dati mancanti o incoerenti."}
-  ]}
+
 ];
 
 type Message = { role:"user"|"assistant"|"notice"; text:string };
@@ -161,15 +74,15 @@ function Ico({name,size=24}:{name:string;size?:number}){
   return <svg className="wp-ico" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ICON_PATHS[name]??ICON_PATHS.doc}/></svg>;
 }
 function Brand(){
-  return <div className="wp-brand"><span className="wp-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12 21 4l-6 16-3-7z"/></svg></span><span><b>WorkPilot AI</b><small>Il tuo assistente di lavoro</small></span></div>;
+  return <div className="wp-brand"><span className="wp-logo" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12 21 4l-6 16-3-7z"/></svg></span><span><b>Sanità360</b><small>Il tuo spazio di lavoro sanitario</small></span></div>;
 }
 
 function WorkLegalFooter() {
-  return <footer className="work-legal-footer"><span>© WorkPilot AI</span><Link href="/privacy">Privacy</Link><Link href="/termini">Condizioni</Link><Link href="/cookie">Cookie</Link></footer>;
+  return <footer className="work-legal-footer"><span>© Sanità360</span><Link href="/privacy">Privacy</Link><Link href="/termini">Condizioni</Link><Link href="/cookie">Cookie</Link></footer>;
 }
 
 export default function WorkWorkspace() {
-  const [sectorId,setSectorId]=useState("");
+  const [sectorId,setSectorId]=useState("health");
   const [role,setRole]=useState("");
   const [accountOpen,setAccountOpen]=useState(false);
   const [organizationId,setOrganizationId]=useState<string|null>(null);
@@ -349,7 +262,7 @@ export default function WorkWorkspace() {
     }catch{setMessages(m=>[...m,{role:"notice",text:"Connessione non disponibile. Riprova."}]);}
     finally{setBusy(false);}
   }
-  function changeSector(){setSectorId("");setOrganizationId(null);setRole("");setMessages([]);setToolsOpen(false);setCrmOpen(false);setAgendaOpen(false);try{localStorage.removeItem("work-assistant-profile");}catch{}}
+  function changeSector(){setSectorId("health");setOrganizationId(null);setRole("");setMessages([]);setToolsOpen(false);setCrmOpen(false);setAgendaOpen(false);try{localStorage.setItem("work-assistant-profile",JSON.stringify({sectorId:"health",role:""}));}catch{}}
   type View="chat"|"tools"|"work"|"agenda"|"account"|"quote"|"doc";
   const view:View=quoteBuilderOpen?"quote":documentBuilderOpen?"doc":agendaOpen?"agenda":crmOpen?"work":accountOpen?"account":toolsOpen?"tools":"chat";
   function go(target:"chat"|"tools"|"work"|"account"){
@@ -365,8 +278,8 @@ export default function WorkWorkspace() {
     <header className="wp-onb-top"><Brand/><button type="button" className="wp-btn" onClick={()=>setAccountOpen(true)}>Accedi o crea account</button></header>
     <main className="wp-onb-body">
       <section className="wp-hero">
-        <h1>Benvenuto in WorkPilot AI</h1>
-        <p className="wp-lead">Il tuo assistente per il lavoro di ogni giorno. Gli scrivi cosa ti serve e lui prepara testi, documenti e preventivi al posto tuo.</p>
+        <h1>Benvenuto in Sanità360</h1>
+        <p className="wp-lead">Il tuo spazio di lavoro per le attività sanitarie. Prepara documenti, controlla pratiche, traduci istruzioni e organizza l’agenda in un unico posto.</p>
         <ol className="wp-how">
           <li><b>1</b><span>Scegli il tuo lavoro</span></li>
           <li><b>2</b><span>Scrivi cosa ti serve, o carica un file</span></li>
@@ -383,7 +296,7 @@ export default function WorkWorkspace() {
   if(!role)return <div className="wp-onb">
     <header className="wp-onb-top"><Brand/><button type="button" className="wp-btn" onClick={()=>setAccountOpen(true)}>Accedi o crea account</button></header>
     <main className="wp-onb-body">
-      <button type="button" className="wp-back" onClick={changeSector}><Ico name="back" size={20}/> Cambia settore</button>
+      <button type="button" className="wp-back" onClick={changeSector}><Ico name="back" size={20}/> Cambia professione</button>
       <p className="wp-step">{sector.title}</p>
       <h1>{sector.id==="health"?"Chi sei?":"Che lavoro fai?"}</h1>
       <p className="wp-lead">{sector.id==="health"?"Scegli la voce che ti descrive meglio. La scelta non autorizza da sola il trattamento di dati sanitari reali.":"Scegli la voce più vicina al tuo lavoro."}</p>
@@ -401,7 +314,7 @@ export default function WorkWorkspace() {
     <aside className="wp-side">
       <Brand/>
       <nav className="wp-nav" aria-label="Menu principale">{navItems.map(n=><button key={n.id} type="button" className={n.active?"active":""} aria-current={n.active?"page":undefined} onClick={()=>go(n.id)}><Ico name={n.icon}/><span>{n.label}</span></button>)}</nav>
-      <div className="wp-profile"><span className="wp-sector-ico"><Ico name={sector.id} size={26}/></span><div><b>{sector.title}</b><small>{role}</small></div><button type="button" onClick={changeSector}>Cambia</button></div>
+      <div className="wp-profile"><span className="wp-sector-ico"><Ico name={sector.id} size={26}/></span><div><b>{sector.title}</b><small>{role}</small></div><button type="button" onClick={changeSector}>Cambia professione</button></div>
       <WorkLegalFooter/>
     </aside>
     <main className="wp-main">
