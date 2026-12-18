@@ -209,6 +209,7 @@ export async function POST(request: NextRequest) {
     const result = await runMedoraAiTask(context.principal, aiBody, {
       NODE_ENV: process.env.NODE_ENV,
       MEDORA_AI_MODE: process.env.MEDORA_AI_MODE,
+      MEDORA_AI_PROCESSING_APPROVED: process.env.MEDORA_AI_PROCESSING_APPROVED,
       MEDORA_AI_PROVIDER: process.env.MEDORA_AI_PROVIDER,
       MEDORA_MISTRAL_API_KEY: process.env.MEDORA_MISTRAL_API_KEY,
       MEDORA_GOOGLE_CLOUD_PROJECT: process.env.MEDORA_GOOGLE_CLOUD_PROJECT,
@@ -224,7 +225,7 @@ export async function POST(request: NextRequest) {
     });
     if (!result.ok) {
       await admin.rpc("release_organization_ai_budget", { p_reservation_id: reservationId });
-      const status = result.reason === "ai_not_configured" ? 503 :
+      const status = result.reason === "ai_not_configured" || result.reason === "processing_not_approved" ? 503 :
         result.reason === "invalid_request" ? 400 :
         result.reason === "unauthenticated_or_unauthorized" ? 403 : 502;
       return jsonError(result.reason, status);
