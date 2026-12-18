@@ -14,6 +14,9 @@
 | `AI-TRANSPARENCY-AND-USE-POLICY.md` | Destinazione d'uso, supervisione, AI literacy, trasparenza e provider | Regole operative predisposte; formazione, fascicolo funzione e approvazioni non completati |
 | `RETENTION-AND-ERASURE-SCHEDULE.md` | Inventario e tabella di conservazione/cancellazione | Tempi definitivi non approvati; verifiche provider e restore reale mancanti |
 | `COOKIE-AND-TRACKING-AUDIT.md` | Audit cookie, SDK e tracciamento | Audit browser non eseguito; nessuna cookie policy definitiva autorizzata |
+
+| `CUSTOMER-LEGAL-ONBOARDING-CHECKLIST.md` | Checklist per attivare un nuovo studio/struttura senza saltare basi giuridiche, DPA, provider, retention e approvazioni | Modello interno da compilare per ogni cliente |
+| `AI-LITERACY-TRAINING-AND-RECORD.md` | Programma minimo di formazione AI ed esercitazioni | Materiale predisposto; formazione non erogata |
 | `DPA-ARTICLE-28-WORKING-DRAFT.md` | Prima bozza DPA | Superata dal nuovo accordo più completo; conservata come storico |
 | `ARTICLE-28-DPA-IMPLEMENTATION-CHECKLIST.md` | Checklist art. 28 e sub-responsabili | Da usare insieme al nuovo DPA |
 | `HEALTHCARE-DPIA-WORKING-DRAFT.md` | Valutazione d'impatto specifica per uso sanitario | Non approvata; richiede dati del titolare, screening, analisi e rischio residuo |
