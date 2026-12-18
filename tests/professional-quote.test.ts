@@ -27,6 +27,9 @@ describe("professional quote calculator", () => {
     expect(() => calculateProfessionalQuote([{ description: "Voce", quantity: 1, unitPrice: -2 }], 22)).toThrow();
     expect(() => calculateProfessionalQuote([{ description: "Voce", quantity: 1, unitPrice: 2 }], 101)).toThrow();
     expect(() => calculateProfessionalQuote([], 22)).toThrow();
+    expect(() => calculateProfessionalQuote([{ description: "Voce", quantity: 1_000_001, unitPrice: 1 }], 22)).toThrow();
+    expect(() => calculateProfessionalQuote([{ description: "Voce", quantity: 1, unitPrice: 1_000_000_001 }], 22)).toThrow();
+    expect(() => calculateProfessionalQuote([{ description: "Voce", quantity: 1_000_000, unitPrice: 1_000_000_000 }], 22)).toThrow();
   });
 
   it("formats a reviewable quote and clearly marks it as preliminary", () => {
