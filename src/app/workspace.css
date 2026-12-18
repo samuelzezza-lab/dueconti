@@ -272,3 +272,7 @@
   .work-shell .work-starter-list{display:grid;grid-template-columns:1fr}
   .work-shell .work-starter-list button{justify-content:space-between}
 }
+
+.work-legal-footer{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 16px 26px;color:#8192a1;font-size:10px}
+.work-legal-footer a{padding:7px 9px;border:1px solid #dce6ef;border-radius:8px;background:#fff;color:#48657c;text-decoration:none;font-size:10px;font-weight:800}
+.work-legal-footer a:hover{border-color:#9fc4df;color:#176fb3}

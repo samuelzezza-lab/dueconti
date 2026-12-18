@@ -1,45 +1,45 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import "../clinic-demo.css";
-import "../sanita360-skin.css";
+import "./../legal.css";
 
 export const metadata: Metadata = {
-  title: "Privacy e sicurezza | Sanità360",
-  description: "Informazioni sui dati trattati e sui requisiti privacy e sicurezza di Sanità360.",
+  title: "Privacy e sicurezza | WorkPilot AI",
+  description: "Stato dei trattamenti, limiti e misure di sicurezza della versione di prova di WorkPilot AI.",
+  robots: { index: false, follow: false },
 };
 
-const requirements = [
-  ["01", "Ruoli e responsabilità", "Lo studio sarà normalmente titolare dei trattamenti dei dati dei pazienti per finalità di cura. Sanità360, quando tratta dati per conto dello studio, dovrà essere designato responsabile ai sensi dell’art. 28 GDPR. I ruoli vanno definiti per ogni finalità."],
-  ["02", "Accessi e riservatezza", "Autenticazione robusta, verifica a più fattori ove prevista, ruoli separati per medico e collaboratori, minimo privilegio, revoca degli accessi e registrazione degli eventi di sicurezza."],
-  ["03", "Protezione tecnica", "Cifratura in transito e a riposo, isolamento dei dati tra studi, backup protetti, gestione sicura di chiavi e segreti, aggiornamenti, test di sicurezza e procedure di ripristino."],
-  ["04", "Documenti e intelligenza artificiale", "Prima di attivare l’AI dovranno essere verificati fornitori, sub-responsabili, localizzazione, trasferimenti extra SEE, conservazione e uso dei dati. Nessun riutilizzo per addestramento o finalità autonome senza una base giuridica e una valutazione specifica."],
-  ["05", "Diritti e conservazione", "Informative trasparenti, tempi di conservazione definiti, procedure per le richieste degli interessati, esportazione dei dati e cancellazione quando prevista dalla legge e dagli obblighi di conservazione sanitaria."],
-  ["06", "Incidenti e continuità", "Procedura documentata per rilevare, contenere e gestire violazioni, supportare il titolare negli adempimenti GDPR, mantenere log protetti e ripristinare il servizio."]
+const cards = [
+  { title: "Account e accessi", text: "L'account può trattare indirizzo email, identificativo tecnico, sessione di autenticazione, organizzazioni a cui l'utente appartiene, ruolo e inviti. Le credenziali non devono essere condivise." },
+  { title: "Spazi di lavoro", text: "Le funzioni organizzative possono trattare nome dello spazio, attività, contatti, appuntamenti, preventivi e informazioni inserite dall'utente. Le categorie effettive dipendono dai moduli abilitati e dalla configurazione dell'ambiente." },
+  { title: "Preferenze del browser", text: "La scelta del settore e della professione viene memorizzata localmente nel browser per ripristinare l'interfaccia. Non è una separazione di sicurezza tra settori." },
+  { title: "Sicurezza e assistenza", text: "Possono essere trattati identificativi tecnici, eventi di audit, log di sicurezza e informazioni necessarie a prevenire abusi, risolvere errori e proteggere il servizio. I log non devono contenere contenuti documentali o credenziali." },
 ];
 
 export default function PrivacyPage() {
-  return <main className="medora-app"><section className="medora-main">
-    <header className="medora-header"><div className="header-breadcrumb"><Link href="/">Sanità360</Link><i>/</i><b>Privacy e sicurezza</b></div><div className="header-status">Informazioni sul progetto</div></header>
-    <div className="medora-content tool-content privacy-page">
-      <Link className="back-link" href="/">← Torna a Sanità360</Link>
-      <div className="tool-intro"><h1>Privacy e sicurezza</h1><p>Questa pagina descrive lo stato privacy e sicurezza di Sanità360. Non sostituisce un'informativa completa ai sensi degli articoli 13 e 14 GDPR e non autorizza l'inserimento di dati sanitari reali.</p></div>
-      <div className="privacy-status-banner"><b>Account e agenda in fase di prova — non inserire dati di pazienti</b><p>La registrazione e l'agenda possono trattare dati dell'account e appuntamenti generici. Documenti AI, scansione, traduzione e QR completo non sono abilitati per l'uso professionale. Sanità360 non è pronto per trattare dati sanitari reali.</p></div>
-      <section className="privacy-simple" aria-label="In parole semplici"><h2>In parole semplici</h2><ul><li>Sanità360 è in prova: <b>non inserire dati reali di pazienti</b>.</li><li>Usa solo nomi e testi inventati.</li><li>Ogni testo preparato dall’AI è una bozza: lo controlli e lo approvi tu.</li><li>Niente va al paziente senza la tua approvazione.</li></ul></section>
-      <details className="privacy-details"><summary>Vuoi i dettagli tecnici e legali? Tocca qui</summary>
-      <div className="privacy-cards">{requirements.map(([n, title, description]) => <article className="privacy-card" key={n}><span>{n}</span><h2>{title}</h2><p>{description}</p></article>)}</div>
-      <section className="privacy-legal-panel"><h2>Dati trattati dalla versione di prova</h2><ul><li>Account: indirizzo email, identificativo tecnico dell'utente e sessione di accesso gestita da Supabase Auth.</li><li>Studio: nome dello studio, identificativo tecnico e ruolo dell'utente.</li><li>Agenda: tipo generico di appuntamento, data e ora di inizio/fine, autore, responsabile e stato. Non inserire nomi, recapiti, diagnosi, note cliniche o identificativi dei pazienti.</li><li>Sicurezza: eventi tecnici di creazione/annullamento e accessi necessari al funzionamento.</li></ul><p>Il database applicativo è ospitato su Supabase in regione UE. La scelta della regione non equivale da sola a una valutazione completa del fornitore, dei contratti o della conformità del servizio. I dati dei pazienti non devono essere inseriti in questa versione.</p><h2>Informazioni ancora da completare</h2><p>Prima dell'uso professionale devono essere pubblicati i dati identificativi del titolare del trattamento, i contatti privacy/DPO se nominato, le basi giuridiche, i tempi di conservazione, i destinatari, i trasferimenti, i diritti e le modalità per esercitarli. Questa pagina non è ancora l'informativa ufficiale del servizio.</p><h2>Adempimenti prima dell'utilizzo professionale</h2><ul>
-        <li>Definire titolare, responsabile e sub-responsabili per ciascun trattamento.</li>
-        <li>Predisporre accordo ex art. 28 GDPR, informative, registro dei trattamenti e procedure operative.</li>
-        <li>Valutare e documentare i rischi e la necessità di una DPIA prima del trattamento.</li>
-        <li>Verificare basi giuridiche, condizioni dell’art. 9 GDPR e disciplina sanitaria applicabile.</li>
-        <li>Completare verifiche tecniche indipendenti, test di sicurezza e piano di risposta agli incidenti.</li>
-        <li>Verificare requisiti contrattuali, regionali e cloud applicabili a medici convenzionati e strutture pubbliche.</li>
-        <li>Verificare separatamente gli eventuali obblighi relativi a MDR/Regolamento dispositivi medici per le funzioni effettivamente offerte.</li>
-      </ul><p>La documentazione dovrà essere adattata ai trattamenti effettivi e verificata da un professionista privacy/legale. Questa pagina non sostituisce un’informativa privacy, un parere legale, una DPIA o una certificazione.</p></section>
-      <section className="privacy-legal-panel"><h2>Studi privati e strutture pubbliche</h2><p>Per uno studio privato occorre verificare il GDPR, il Codice Privacy, gli obblighi sanitari e i contratti con i fornitori. Per ASL e altre pubbliche amministrazioni si aggiungono la classificazione dei dati e dei servizi, i requisiti ACN per il servizio cloud effettivamente fornito, gli obblighi di gara e le specifiche dell’ente. La sola scelta di un hosting qualificato non dimostra automaticamente che l’intero servizio Sanità360 sia qualificato.</p></section>
-      <section className="privacy-sources"><b>Fonti istituzionali</b><a href="https://www.garanteprivacy.it/" target="_blank" rel="noreferrer">Garante per la protezione dei dati personali ↗</a><a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=it" target="_blank" rel="noreferrer">Regolamento (UE) 2016/679 — GDPR ↗</a><a href="https://cloud.italia.it/qualificazione-servizi-cloud/" target="_blank" rel="noreferrer">Cloud Italia — qualificazione dei servizi cloud per la PA ↗</a></section>
-      </details>
-    </div>
-    <footer className="medora-footer">Sanità360 <span>Strumenti semplici per il lavoro sanitario</span></footer>
-  </section></main>;
+  return <main className="wp-legal-shell">
+    <header className="wp-legal-header">
+      <Link href="/" className="wp-legal-brand"><span className="wp-legal-mark">WP</span> WORKPILOT AI</Link>
+      <nav className="wp-legal-nav" aria-label="Informazioni legali">
+        <Link href="/privacy" aria-current="page">Privacy</Link>
+        <Link href="/termini">Condizioni</Link>
+        <Link href="/cookie">Cookie</Link>
+        <Link href="/">Home</Link>
+      </nav>
+    </header>
+    <article className="wp-legal-main">
+      <span className="wp-legal-kicker">TRASPARENZA E PROTEZIONE DEI DATI</span>
+      <h1>Privacy e sicurezza</h1>
+      <p className="wp-legal-lead">WorkPilot AI è una piattaforma in fase di prova con strumenti per più settori professionali. Questa pagina descrive i limiti attuali del progetto: non è ancora un'informativa completa ai sensi degli articoli 13 e 14 GDPR e non sostituisce la documentazione del titolare del trattamento.</p>
+      <div className="wp-legal-alert"><b>Versione di prova: non inserire dati personali reali o dati riservati.</b><p>Usa esclusivamente account, nomi, documenti e testi inventati. Non caricare referti, prescrizioni, dati di pazienti, documenti d'identità, dati bancari o informazioni riservate di clienti. La disponibilità di un campo o di un pulsante non significa che il relativo trattamento sia stato autorizzato.</p></div>
+      <section className="wp-legal-section"><h2>1. Stato delle funzioni AI</h2><p>Le richieste AI sono protette da un blocco server-side che richiede un'approvazione esplicita del trattamento e la configurazione di un provider con controlli di costo. Il repository non preseleziona un provider. La configurazione effettiva dell'ambiente di produzione deve essere verificata prima di dichiarare attiva qualsiasi elaborazione. I QR destinati ai pazienti restano bloccati fino al superamento delle verifiche dedicate.</p></section>
+      <section className="wp-legal-section"><h2>2. Quali dati possono essere trattati</h2><div className="wp-legal-grid">{cards.map(card=><article className="wp-legal-card" key={card.title}><h2>{card.title}</h2><p>{card.text}</p></article>)}</div><p>Non è ancora pubblicato un inventario definitivo di tutti i dati e di tutti i fornitori per ogni modulo e settore. Prima dell'attivazione commerciale occorre completare la mappatura dei flussi, delle finalità, dei destinatari, delle basi giuridiche e dei tempi di conservazione.</p></section>
+      <section className="wp-legal-section"><h2>3. Separazione tra organizzazioni e settori</h2><p>I dati sono principalmente separati per organizzazione. La scelta di un settore nell'interfaccia non crea da sola una barriera tecnica tra settori: fino al completamento dei controlli server-side dedicati, non riutilizzare lo stesso spazio di lavoro per attività diverse e non inserirvi dati di settori differenti.</p></section>
+      <section className="wp-legal-section"><h2>4. Fornitori, hosting e trasferimenti</h2><p>Il progetto utilizza componenti cloud e servizi esterni per autenticazione, database, hosting e, quando approvati, elaborazione. La regione di un database non dimostra da sola la conformità dell'intero servizio. Devono essere verificati contratti, ruoli privacy, sub-responsabili, localizzazione di contenuti e log, trasferimenti extra SEE, retention e cancellazione per ogni fornitore effettivo.</p></section>
+      <section className="wp-legal-section"><h2>5. Titolare, contatti e diritti</h2><p>L'identità e i recapiti del soggetto che offrirà WorkPilot AI, l'eventuale DPO, le basi giuridiche, i tempi di conservazione, i destinatari e le modalità per esercitare i diritti devono ancora essere completati e pubblicati. Non inviare richieste contenenti dati personali tramite questa pagina. Prima del lancio, queste informazioni dovranno essere inserite e verificate dal titolare e dal consulente privacy.</p></section>
+      <section className="wp-legal-section"><h2>6. Requisiti per sanità e pubblica amministrazione</h2><p>Le funzioni sanitarie non sono autorizzate per dati reali di pazienti. Per strutture sanitarie e pubbliche amministrazioni occorrono valutazioni specifiche su GDPR, art. 9, DPIA, accordi ex art. 28, sicurezza, requisiti ACN e procurement applicabili, oltre alla valutazione MDR/AI Act in base alla destinazione d'uso effettiva. Nessuna autorizzazione ASL o ospedaliera è implicita nella disponibilità del software.</p></section>
+      <section className="wp-legal-section"><h2>7. Prima dell'uso reale</h2><ul><li>Completare l'identificazione del titolare e i contatti privacy.</li><li>Approvare informative, DPA, registro trattamenti e screening/DPIA.</li><li>Verificare tutti i fornitori, i trasferimenti, la retention e la cancellazione.</li><li>Completare test di sicurezza, backup e ripristino, accessi e audit.</li><li>Verificare ogni modulo e ambiente prima di attivare dati personali reali.</li></ul></section>
+      <p className="wp-legal-note">Aggiornamento: 18 dicembre 2026. Questa pagina è una comunicazione sullo stato del progetto, non una certificazione, un parere legale o un'informativa privacy completa.</p>
+    </article>
+    <footer className="wp-legal-footer"><Link href="/">WorkPilot AI</Link><Link href="/termini">Condizioni</Link><Link href="/cookie">Cookie</Link></footer>
+  </main>;
 }
