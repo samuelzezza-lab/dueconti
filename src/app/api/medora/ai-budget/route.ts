@@ -80,7 +80,15 @@ export async function GET(request: NextRequest) {
     if (summaryError) return jsonError("Riepilogo del budget AI temporaneamente non disponibile.", 503);
     if (!summary || typeof summary !== "object") return jsonError("Budget AI non configurato per questo studio.", 404);
 
-    return NextResponse.json({ budget: summary }, { headers: noStore });
+    const { data: alerts, error: alertsError } = await admin.rpc(
+      "get_organization_ai_budget_alerts",
+      { p_organization_id: context.principal.organizationId, p_limit: 20 },
+    );
+    if (alertsError || !Array.isArray(alerts)) {
+      return jsonError("Avvisi del budget AI temporaneamente non disponibili.", 503);
+    }
+
+    return NextResponse.json({ budget: summary, alerts }, { headers: noStore });
   } catch {
     return jsonError("Servizio temporaneamente non disponibile.", 503);
   }
