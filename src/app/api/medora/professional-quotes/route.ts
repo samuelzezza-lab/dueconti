@@ -5,6 +5,7 @@ import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -45,6 +46,8 @@ async function resolveContext(request: NextRequest, permission: "appointments:re
   }));
   const context = await resolveMedoraRequestContext({ subject: userData.user.id }, organizationId, permission, { listForSubject: async () => records });
   if (!context.ok) return { response: fail("Non hai i permessi per questa operazione nello studio selezionato.", 403) } as const;
+  const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, context.principal.organizationId, null, userData.user.id);
+  if (!departmentAccess.allowed) return { response: fail("Preventivi non disponibili per questo reparto finché i record non sono associati a un reparto verificabile.", 403) } as const;
   return { admin, subject: userData.user.id, organizationId: context.principal.organizationId } as const;
 }
 function parseQuote(body: Record<string, unknown>) {
