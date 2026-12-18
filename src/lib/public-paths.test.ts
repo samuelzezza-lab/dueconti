@@ -18,7 +18,13 @@ function discoverApiRoutes(directory: string): string[] {
   });
 }
 
-describe("Sanità360 middleware route allowlist", () => {
+describe("WorkPilot AI middleware route allowlist", () => {
+  it("allows the public legal pages to load without redirecting to the homepage", () => {
+    for (const path of ["/privacy", "/termini", "/cookie"]) {
+      expect(isPublicRequestPath(path), path).toBe(true);
+    }
+  });
+
   it("allows the patient QR portal to load without redirecting to the homepage", () => {
     expect(isPublicRequestPath("/patient/qr")).toBe(true);
     expect(isPublicRequestPath("/patient/qr/")).toBe(true);
@@ -65,7 +71,7 @@ describe("Sanità360 middleware route allowlist", () => {
     }
   });
 
-  it("does not expose unrelated legacy APIs or arbitrary Sanità360 paths", () => {
+  it("does not expose unrelated legacy APIs or arbitrary WorkPilot AI paths", () => {
     for (const path of [
       "/api/assist",
       "/api/offers",

@@ -24,7 +24,7 @@ function withSecurityHeaders(response: NextResponse, isApi = false) {
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Only explicitly reviewed Sanità360 API handlers reach their own authorization checks.
+  // Only explicitly reviewed WorkPilot AI API handlers reach their own authorization checks.
   if (pathname.startsWith("/api/") && !isPublicApiPath(pathname)) {
     return withSecurityHeaders(new NextResponse(null, { status: 404 }), true);
   }

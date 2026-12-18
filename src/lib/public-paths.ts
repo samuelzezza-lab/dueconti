@@ -1,5 +1,5 @@
 const publicPaths = new Set([
-  "/", "/privacy", "/termini", "/paziente", "/patient/qr",
+  "/", "/privacy", "/termini", "/cookie", "/paziente", "/patient/qr",
   "/favicon.ico", "/icon.svg", "/manifest.webmanifest", "/sw.js",
   "/robots.txt", "/sitemap.xml", "/opengraph-image",
 ]);
@@ -13,7 +13,7 @@ const publicApiPaths = new Set<string>([
   "/api/patient/qr/message",
   "/api/patient/qr/notice",
 
-  // Authenticated Sanità360 endpoints. Their route handlers validate the
+  // Authenticated WorkPilot AI endpoints. Their route handlers validate the
   // bearer session and the user's active studio membership/permissions.
   "/api/medora/audit",
   "/api/medora/departments",

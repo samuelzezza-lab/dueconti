@@ -1,4 +1,4 @@
-# Sanità360 — audit cookie, SDK e tecnologie di tracciamento
+# WorkPilot AI — audit cookie, SDK e tecnologie di tracciamento
 
 **Stato: audit non eseguito; nessuna affermazione sulla presenza/assenza di cookie non tecnici è autorizzata.**
 

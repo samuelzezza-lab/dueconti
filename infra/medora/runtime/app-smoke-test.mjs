@@ -132,7 +132,7 @@ try {
 
   process.stdout.write("WorkPilot AI production-build smoke checks passed.\n");
 } catch (error) {
-  process.stderr.write("Sanità360 production-build smoke checks failed: " +
+  process.stderr.write("WorkPilot AI production-build smoke checks failed: " +
     (error instanceof Error ? error.message : String(error)) + "\n");
   process.exitCode = 1;
 } finally {
