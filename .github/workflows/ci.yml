@@ -113,7 +113,16 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - run: npm run typecheck
-      - run: npm test
+      - name: Run tests and save machine-readable results
+        run: npm test -- --reporter=default --reporter=json --outputFile=vitest-results.json
+      - name: Upload test results for diagnosis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sanita360-vitest-results
+          path: vitest-results.json
+          if-no-files-found: ignore
+          retention-days: 7
       - run: npm run build
       - name: Check Sanità360 production-build smoke test syntax
         run: node --check infra/medora/runtime/app-smoke-test.mjs
