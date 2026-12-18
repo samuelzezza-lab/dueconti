@@ -90,3 +90,6 @@ Le credenziali OAuth sono cifrate lato server con AES-256-GCM. Il collegamento r
 `MEDORA_CALENDAR_TOKEN_ENCRYPTION_KEY`.
 
 L'export `.ics` è un'importazione file, non una sincronizzazione continua. Le sincronizzazioni OAuth sono attualmente Google Calendar e Microsoft Outlook; Apple Calendar e gli altri client compatibili possono importare il file `.ics`. Non dichiarare attivi i collegamenti OAuth finché le credenziali non sono state configurate nel runtime Cloudflare e provate con account autorizzati.
+
+
+La migrazione `0053_calendar_oauth_return_context.sql` conserva nel record OAuth l'origine della richiesta: dopo il collegamento avviato dal gestionale multi-settore si riapre il CRM, mentre il flusso agenda sanitario continua a tornare alla propria schermata senza aprire il gestionale.
