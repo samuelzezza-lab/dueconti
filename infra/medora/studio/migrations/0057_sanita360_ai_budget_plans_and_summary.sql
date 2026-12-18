@@ -102,7 +102,7 @@ BEGIN
     ELSE 100 END;
   SELECT COALESCE(array_agg(threshold ORDER BY threshold), ARRAY[]::integer[])
   INTO v_thresholds
-  FROM unnest(ARRAY[70,90,100]) AS threshold
+  FROM unnest(ARRAY[70,90,100]) AS thresholds(threshold)
   WHERE v_percent >= threshold;
 
   RETURN jsonb_build_object(
