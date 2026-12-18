@@ -79,16 +79,16 @@ try {
     assert(body && typeof body.error === "string", "QR management API must reject unauthenticated requests");
   });
 
-  await checkJson("/api/patient/qr/message", 401, (body) => {
-    assert(body && typeof body.error === "string", "Patient QR message API must reject requests without a patient session");
+  await checkJson("/api/patient/qr/message", 503, (body) => {
+    assert(body && typeof body.error === "string" && body.error.includes("non è ancora abilitata"), "Patient QR message API must remain blocked until the recipient-verification release gate is approved");
   });
 
   await checkJson("/api/patient/qr/notice", 400, (body) => {
     assert(body && typeof body.error === "string", "Patient QR notice API must reject malformed tokens");
   }, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: "invalid" }) });
 
-  await checkJson("/api/patient/qr/claim", 400, (body) => {
-    assert(body && typeof body.error === "string", "Patient QR claim API must reject incomplete acknowledgements");
+  await checkJson("/api/patient/qr/claim", 503, (body) => {
+    assert(body && typeof body.error === "string" && body.error.includes("non è ancora abilitata"), "Patient QR claim API must remain blocked until the recipient-verification release gate is approved");
   }, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: "invalid" }) });
 
   await checkJson("/api/medora/practice-cases", 401, (body) => {
