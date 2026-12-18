@@ -40,6 +40,9 @@ BEGIN
 END;
 $function$;
 
+-- SECURITY INVOKER requires the service role to read the underlying approved-version rows.
+GRANT SELECT ON medora.patient_message_versions TO service_role;
+
 REVOKE ALL ON FUNCTION medora.list_latest_patient_message_versions(uuid, uuid[])
   FROM PUBLIC, anon, authenticated, medora_app;
 GRANT EXECUTE ON FUNCTION medora.list_latest_patient_message_versions(uuid, uuid[])
