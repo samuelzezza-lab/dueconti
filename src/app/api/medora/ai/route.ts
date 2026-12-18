@@ -31,6 +31,8 @@ function jsonError(message: string, status: number) {
 
 
 export async function POST(request: NextRequest) {
+  // A reserved slot is released on unexpected exceptions; expiry is only a fallback.
+  let releaseBudgetReservation: (() => Promise<void>) | null = null;
   const authorization = request.headers.get("authorization") ?? "";
   const token = authorization.startsWith("Bearer ") ? authorization.slice(7).trim() : "";
   if (!token || token.length > 8_192) return jsonError("Accesso richiesto.", 401);
@@ -238,7 +240,6 @@ export async function POST(request: NextRequest) {
     const reservationId = crypto.randomUUID();
     // Keep a typed closure instead of storing a generic Supabase client: the
     // service client is bound to the medora schema at construction.
-    let releaseBudgetReservation: (() => Promise<void>) | null = null;
     releaseBudgetReservation = async () => {
       await admin.rpc("release_organization_ai_budget", { p_reservation_id: reservationId });
     };
@@ -348,7 +349,7 @@ export async function POST(request: NextRequest) {
   } catch {
     // If a request crashes after reserving but before settlement, release its
     // slot immediately. The database expiry job remains a final safety net.
-    if (typeof releaseBudgetReservation !== "undefined" && releaseBudgetReservation) {
+    if (releaseBudgetReservation) {
       try {
         await releaseBudgetReservation();
       } catch {
