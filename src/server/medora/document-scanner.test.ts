@@ -30,7 +30,7 @@ describe("Sanità360 document antivirus boundary", () => {
   });
 
   it("accepts only a clean verdict bound to the exact uploaded bytes", async () => {
-    const fetcher = vi.fn(async () => cleanResponse());
+    const fetcher = vi.fn<typeof fetch>(async () => cleanResponse());
     const result = await scanMedoraDocument(bytes, "application/pdf", sha256, env, fetcher);
     expect(result).toMatchObject({ ok: true, engine: "clamav", sha256 });
     expect(fetcher).toHaveBeenCalledOnce();
@@ -43,20 +43,20 @@ describe("Sanità360 document antivirus boundary", () => {
 
   it("rejects infected, stale and mismatched scanner responses", async () => {
     const infected = await scanMedoraDocument(bytes, "application/pdf", sha256, env,
-      vi.fn(async () => cleanResponse({ status: "infected" })));
+      vi.fn<typeof fetch>(async () => cleanResponse({ status: "infected" })));
     expect(infected).toEqual({ ok: false, reason: "infected" });
 
     const stale = await scanMedoraDocument(bytes, "application/pdf", sha256, env,
-      vi.fn(async () => cleanResponse({ signatureUpdatedAt: "2020-01-01T00:00:00.000Z" })));
+      vi.fn<typeof fetch>(async () => cleanResponse({ signatureUpdatedAt: "2020-01-01T00:00:00.000Z" })));
     expect(stale).toEqual({ ok: false, reason: "unavailable" });
 
     const mismatch = await scanMedoraDocument(bytes, "application/pdf", sha256, env,
-      vi.fn(async () => cleanResponse({ sha256: "0".repeat(64) })));
+      vi.fn<typeof fetch>(async () => cleanResponse({ sha256: "0".repeat(64) })));
     expect(mismatch).toEqual({ ok: false, reason: "invalid_response" });
   });
 
   it("does not call the scanner when the supplied checksum does not match the bytes", async () => {
-    const fetcher = vi.fn();
+    const fetcher = vi.fn<typeof fetch>();
     const result = await scanMedoraDocument(bytes, "application/pdf", "0".repeat(64), env, fetcher);
     expect(result).toEqual({ ok: false, reason: "invalid_response" });
     expect(fetcher).not.toHaveBeenCalled();
@@ -66,7 +66,7 @@ describe("Sanità360 document antivirus boundary", () => {
     const missing = await scanMedoraDocument(bytes, "application/pdf", sha256, {}, vi.fn());
     expect(missing).toEqual({ ok: false, reason: "not_configured" });
     const unavailable = await scanMedoraDocument(bytes, "application/pdf", sha256, env,
-      vi.fn(async () => new Response(null, { status: 503 })));
+      vi.fn<typeof fetch>(async () => new Response(null, { status: 503 })));
     expect(unavailable).toEqual({ ok: false, reason: "unavailable" });
   });
 });
