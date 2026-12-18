@@ -4,6 +4,7 @@ import { createQrToken, hashQrToken } from "@/server/medora/qr-token";
 import { checkQrShareAccess } from "@/server/medora/qr-share-policy";
 import { normalizePatientNotice } from "@/server/medora/patient-notice";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
+import { readBoundedJson } from "@/server/medora/bounded-json";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,54 +15,11 @@ function fail(message: string, status: number, extraHeaders: Record<string, stri
   return NextResponse.json({ error: message }, { status, headers: { ...noStore, ...extraHeaders } });
 }
 
-async function readBoundedJson(request: NextRequest): Promise<unknown | null> {
-  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
-  if (contentType !== "application/json" || !request.body) return null;
-  const declaredLength = Number(request.headers.get("content-length") ?? "0");
-  if (declaredLength > 4096) return null;
-
-  const reader = request.body.getReader();
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > 4096) {
-        await reader.cancel();
-        return null;
-      }
-      chunks.push(value);
-    }
-  } finally {
-    reader.releaseLock();
-  }
-
-  const bytes = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    bytes.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  try {
-    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
-  } catch {
-    return null;
-  }
-}
 
 export async function POST(request: NextRequest) {
-  const body = await readBoundedJson(request);
-  if (!body) {
-    const declaredLength = Number(request.headers.get("content-length") ?? "0");
-    return fail(
-      declaredLength > 4096 ? "Richiesta troppo grande." : "Richiesta non valida.",
-      declaredLength > 4096 ? 413 : 400,
-    );
-  }
-  if (!body || typeof body !== "object" || Array.isArray(body)) return fail("Richiesta non valida.", 400);
-  const input = body as Record<string, unknown>;
+  const parsed = await readBoundedJson(request, 4096);
+  if (!parsed.ok) return fail(parsed.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", parsed.tooLarge ? 413 : 400);
+  const input = parsed.value;
   if (typeof input.token !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(input.token) ||
       input.recipientConfirmed !== true || input.privacyNoticeRead !== true ||
       typeof input.privacyNoticeVersion !== "string" || !/^[a-f0-9]{64}$/.test(input.privacyNoticeVersion)) {
