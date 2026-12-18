@@ -9,9 +9,9 @@ BEGIN
   SELECT regexp_replace(setting, '^pgrst\.db_schemas=', '')
     INTO v_exposed_schemas
   FROM pg_db_role_setting AS settings
-  JOIN pg_roles AS role ON role.oid = settings.setrole
+  JOIN pg_roles AS r ON r.oid = settings.setrole
   CROSS JOIN LATERAL unnest(settings.setconfig) AS config(setting)
-  WHERE role.rolname = 'authenticator'
+  WHERE r.rolname = 'authenticator'
     AND config.setting LIKE 'pgrst.db_schemas=%'
   ORDER BY settings.setdatabase DESC
   LIMIT 1;
