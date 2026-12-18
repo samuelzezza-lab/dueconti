@@ -4,9 +4,9 @@ Aggiornato: 17 dicembre 2026.
 
 ## Decisione tecnica
 
-Medora non dipende da Gemini, Mistral API o da un altro servizio AI pubblico. Il gateway applicativo accetta esclusivamente un endpoint di inferenza self-hosted, configurato esplicitamente e protetto da allowlist hostname.
+Sanità360 dispone di un gateway server-side con tre adapter selezionabili: `private_openai_compatible`, `google_vertex_eu` e `mistral_eu`. **Soltanto `private_openai_compatible`, se punta a un runtime realmente gestito e isolato dal titolare o dal suo fornitore autorizzato, è inferenza self-hosted.** Vertex AI e Mistral sono servizi esterni e richiedono una valutazione separata del fornitore, dei trasferimenti, dei contratti e delle garanzie applicabili.
 
-Il protocollo è OpenAI-compatible per poter sostituire il runtime senza modificare le funzioni Medora. Il protocollo non implica che il modello o il runtime siano approvati per uso sanitario.
+`MEDORA_AI_MODE=private` è un interruttore applicativo e non dimostra, da solo, che il modello sia self-hosted, che esista una garanzia zero-retention o che i dati non siano trattati da terzi. Il protocollo OpenAI-compatible consente di sostituire il runtime senza modificare le funzioni Sanità360; non costituisce una certificazione né un'approvazione per uso sanitario.
 
 ## Cosa è stato aggiunto nel codice
 
@@ -14,7 +14,7 @@ Il protocollo è OpenAI-compatible per poter sostituire il runtime senza modific
 - `src/server/medora/ai-gateway.ts`: gateway server-side, autorizzazione tenant, endpoint privato allowlisted, timeout, nessun log di prompt/risposte e revisione umana obbligatoria.
 - Test di policy, identità, separazione organizzazioni, allowlist e risposta del provider.
 
-Il gateway è collegato alla Route Handler `/api/medora/ai` e alla UI per il testo inserito manualmente. La Route Handler verifica il token Supabase e la membership attiva nello studio prima di autorizzare il task. Il modello non è operativo finché l'endpoint privato non viene configurato e validato; non va mai invocato direttamente dal browser.
+Il gateway è collegato alla Route Handler `/api/medora/ai`. La Route Handler verifica token, sessione attiva, membership, settore, MFA, limiti e budget dello studio. Il provider non è operativo finché non viene configurato e validato; non va mai invocato direttamente dal browser. Il gate `MEDORA_AI_PROCESSING_APPROVED` e l'approvazione del settore restano obbligatori, indipendentemente dal provider.
 
 ## Attività abilitate
 
@@ -47,10 +47,8 @@ Lo smoke test verifica HTTPS e hostname allowlistati, ClamAV con firme aggiornat
 Variabili server-side, mai con prefisso `NEXT_PUBLIC_`:
 
 - `MEDORA_AI_MODE=private`
-- `MEDORA_AI_BASE_URL=https://<hostname-privato>`
-- `MEDORA_AI_ALLOWED_HOSTS=<hostname-privato>`
-- `MEDORA_AI_MODEL=<id-modello-validato>`
-- `MEDORA_AI_API_KEY=<segreto-generato-per-il-runtime>`
+- `MEDORA_AI_PROVIDER=private_openai_compatible` per inferenza self-hosted; `google_vertex_eu` o `mistral_eu` soltanto dopo la rispettiva valutazione contrattuale e tecnica.
+- Per `private_openai_compatible`: `MEDORA_AI_BASE_URL=https://<hostname-privato>`, `MEDORA_AI_ALLOWED_HOSTS=<hostname-privato>`, `MEDORA_AI_MODEL=<id-modello-validato>` e `MEDORA_AI_API_KEY=<segreto-generato-per-il-runtime>`.
 - `MEDORA_AI_TIMEOUT_MS=25000`
 - For `private_openai_compatible` and `google_vertex_eu`, configure `MEDORA_AI_INPUT_COST_USD_MICROS_PER_MILLION_TOKENS`, `MEDORA_AI_OUTPUT_COST_USD_MICROS_PER_MILLION_TOKENS` and `MEDORA_AI_PRICING_VERSION`. Rates are internal cost estimates in USD micro-units per million tokens, not provider quotations. For self-hosted models, calculate them from measured infrastructure cost and expected utilization; missing, zero, malformed or excessive rates block AI requests. Mistral EU retains its versioned rate card.
 - `MEDORA_AI_ACCESS_CLIENT_ID` e `MEDORA_AI_ACCESS_CLIENT_SECRET`: opzionali, ma da configurare entrambi quando si usa Cloudflare Access Service Token davanti al tunnel AI.
@@ -75,9 +73,9 @@ Prima di distribuirlo occorre archiviare per ogni versione:
 
 Non scaricare un modello soltanto perché è definito open-weight: alcune licenze hanno soglie, obblighi o restrizioni commerciali.
 
-## Requisiti per Medora Public
+## Requisiti per Sanità360 Public
 
-Il deployment pubblico deve essere un ambiente separato da Medora Studio:
+Il deployment per enti pubblici deve essere un ambiente separato da Sanità360 Studio:
 - infrastruttura e servizio cloud verificati nel catalogo ACN rispetto alla classificazione dell'ente;
 - database, storage, backup, chiavi, log e credenziali separati;
 - identità federata dell'ente, MFA e ruoli;
