@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { buildProfessionalCalendarIcs } from "./professional-ics";
+
+const fixedNow = new Date("2026-12-18T12:00:00.000Z");
+const base = {
+  id: "job-123",
+  title: "Installazione impianto",
+  description: "Verifica quadro elettrico",
+  startsAt: "2026-12-19T09:00:00.000Z",
+  endsAt: "2026-12-19T10:00:00.000Z",
+};
+
+describe("buildProfessionalCalendarIcs", () => {
+  it("creates a CRLF-delimited UTC calendar without customer identity", () => {
+    const result = buildProfessionalCalendarIcs([base], fixedNow);
+    expect(result).toContain("\r\nBEGIN:VEVENT\r\n");
+    expect(result).toContain("DTSTAMP:20261218T120000Z");
+    expect(result).toContain("DTSTART:20261219T090000Z");
+    expect(result).toContain("DTEND:20261219T100000Z");
+    expect(result).not.toContain("Cliente:");
+    expect(result.endsWith("\r\n")).toBe(true);
+  });
+
+  it("escapes delimiters and prevents CRLF property injection", () => {
+    const result = buildProfessionalCalendarIcs([{
+      ...base,
+      title: "Lavoro, urgente; confermato",
+      description: "Prima riga\r\nATTENDEE:intruso@example.com",
+    }], fixedNow);
+    expect(result).toContain("SUMMARY:Lavoro\\, urgente\\; confermato");
+    expect(result).toContain("DESCRIPTION:Prima riga\\nATTENDEE:intruso@example.com");
+    expect(result).not.toContain("\r\nATTENDEE:");
+  });
+
+  it("folds long UTF-8 lines at no more than 75 octets", () => {
+    const result = buildProfessionalCalendarIcs([{ ...base, title: "è".repeat(90) }], fixedNow);
+    for (const line of result.split("\r\n")) {
+      expect(new TextEncoder().encode(line).length).toBeLessThanOrEqual(75);
+    }
+  });
+
+  it("rejects incomplete and invalid appointment intervals", () => {
+    expect(() => buildProfessionalCalendarIcs([{ ...base, title: "" }], fixedNow)).toThrow();
+    expect(() => buildProfessionalCalendarIcs([{ ...base, endsAt: base.startsAt }], fixedNow)).toThrow();
+    expect(() => buildProfessionalCalendarIcs([{ ...base, startsAt: "not-a-date" }], fixedNow)).toThrow();
+  });
+
+  it("supports an empty calendar without emitting fake appointments", () => {
+    const result = buildProfessionalCalendarIcs([], fixedNow);
+    expect(result).toContain("BEGIN:VCALENDAR");
+    expect(result).toContain("END:VCALENDAR");
+    expect(result).not.toContain("BEGIN:VEVENT");
+  });
+});
