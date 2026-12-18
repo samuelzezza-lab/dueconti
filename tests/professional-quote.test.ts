@@ -90,4 +90,8 @@ describe("professional quote calculator", () => {
     expect(result.lines[0].quantity).toBe(0.125);
     expect(result.lines[0].total).toBe(1);
   });
+  it("formats an empty client as a prompt instead of inventing a name", () => {
+    const totals = calculateProfessionalQuote([{ description: "Intervento", quantity: 1, unitPrice: 20 }], 0);
+    expect(formatProfessionalQuote("Preventivo", "   ", totals)).toContain("Cliente: Da indicare");
+  });
 });
