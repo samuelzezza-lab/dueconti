@@ -600,6 +600,83 @@ BEGIN
     NULL;
   END;
 
+  -- Task/profession-specific checklist bounds must be enforced by the database RPC.
+  BEGIN
+    PERFORM * FROM medora.save_practice_case(
+      NULL,
+      '11111111-1111-4111-8111-111111111111',
+      'user-a',
+      'practice_fse_readiness',
+      'doctor',
+      '[6]'::jsonb,
+      'in_progress',
+      NULL
+    );
+    RAISE EXCEPTION 'A checklist index outside the doctor FSE checklist was accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN
+    NULL;
+  END;
+
+  BEGIN
+    PERFORM * FROM medora.save_practice_case(
+      NULL,
+      '11111111-1111-4111-8111-111111111111',
+      'user-a',
+      'practice_record_audit',
+      'physio',
+      '[6]'::jsonb,
+      'in_progress',
+      NULL
+    );
+    RAISE EXCEPTION 'A checklist index outside the physiotherapist record checklist was accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN
+    NULL;
+  END;
+
+  BEGIN
+    PERFORM * FROM medora.save_practice_case(
+      NULL,
+      '11111111-1111-4111-8111-111111111111',
+      'user-a',
+      'practice_studio_status',
+      'nurse',
+      '[4]'::jsonb,
+      'in_progress',
+      NULL
+    );
+    RAISE EXCEPTION 'A checklist index outside the studio status checklist was accepted';
+  EXCEPTION WHEN SQLSTATE '22023' THEN
+    NULL;
+  END;
+
+  BEGIN
+    PERFORM * FROM medora.save_practice_case(
+      NULL,
+      '11111111-1111-4111-8111-111111111111',
+      'user-a',
+      'practice_fse_readiness',
+      'doctor',
+      '[0,1,2,3,4]'::jsonb,
+      'completed',
+      NULL
+    );
+    RAISE EXCEPTION 'An incomplete checklist was accepted as completed';
+  EXCEPTION WHEN SQLSTATE '22023' THEN
+    NULL;
+  END;
+
+  -- Full checklist completion remains valid.
+  PERFORM * FROM medora.save_practice_case(
+    NULL,
+    '11111111-1111-4111-8111-111111111111',
+    'user-a',
+    'practice_fse_readiness',
+    'doctor',
+    '[0,1,2,3,4,5]'::jsonb,
+    'completed',
+    NULL
+  );
+
   BEGIN
     PERFORM * FROM medora.save_practice_case(
       case_a,
