@@ -110,6 +110,28 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
     finally { setSaving(false); }
   }
 
+  function exportCalendarFile(selectedJobs: Job[]) {
+    const slash = String.fromCharCode(92);
+    const escapeIcs = (value: string) => value.replaceAll(slash, slash + slash).replaceAll(",", slash + ",").replaceAll(";", slash + ";").replaceAll("\n", slash + "n");
+    const stamp = (value: string) => new Date(value).toISOString().replaceAll("-", "").replaceAll(":", "").replace(".000", "");
+    const crlf = String.fromCharCode(13, 10);
+    const events = selectedJobs.filter(job => job.scheduled_starts_at && job.scheduled_ends_at).map(job => [
+      "BEGIN:VEVENT",
+      "UID:" + job.id + "@sanita360",
+      "DTSTAMP:" + stamp(new Date().toISOString()),
+      "DTSTART:" + stamp(job.scheduled_starts_at!),
+      "DTEND:" + stamp(job.scheduled_ends_at!),
+      "SUMMARY:" + escapeIcs(job.title),
+      "DESCRIPTION:" + escapeIcs([contactName(job.contact_id), job.description ?? ""].filter(Boolean).join(" - ")),
+      "END:VEVENT",
+    ].join(crlf));
+    if (!events.length) { setError("Non ci sono appuntamenti programmati da esportare."); return; }
+    const content = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sanita360//Agenda professionale//IT", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR"].join(crlf);
+    const url = URL.createObjectURL(new Blob([content], { type: "text/calendar;charset=utf-8" }));
+    const link = document.createElement("a"); link.href = url; link.download = "agenda-professionale.ics"; link.click();
+    URL.revokeObjectURL(url);
+    setNotice("File agenda .ics creato. Puoi importarlo in Apple Calendar e negli altri calendari compatibili.");
+  }
   async function connectCalendar(provider: "google" | "microsoft") {
     setCalendarBusy(true); setError(""); setNotice("");
     try {
@@ -198,6 +220,7 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
   const upcomingJobs = openJobs.filter(job => job.due_on && job.due_on >= todayKey && job.due_on <= weekKey)
     .sort((a, b) => (a.due_on ?? "").localeCompare(b.due_on ?? ""));
   const dueJobs = openJobs.filter(job => job.due_on).sort((a, b) => (a.due_on ?? "").localeCompare(b.due_on ?? ""));
+  const scheduledJobs = openJobs.filter(job => job.scheduled_starts_at && job.scheduled_ends_at).sort((a, b) => (a.scheduled_starts_at ?? "").localeCompare(b.scheduled_starts_at ?? ""));
   const dueLabel = (date: string) => date < todayKey ? "Scaduto" : date === todayKey ? "Oggi" : "In programma";
 
   return (
@@ -283,6 +306,12 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
             <div><b>{overdueJobs.length}</b><span>Da recuperare</span></div>
             <div><b>{dueTodayJobs.length}</b><span>Da fare oggi</span></div>
             <div><b>{upcomingJobs.length}</b><span>Entro 7 giorni</span></div>
+          </div>
+          <div className="work-crm-list">
+            <div className="work-crm-list-heading"><h3>Appuntamenti programmati ({scheduledJobs.length})</h3><button type="button" onClick={() => exportCalendarFile(scheduledJobs)}>Esporta agenda .ics</button></div>
+            {scheduledJobs.length === 0 ? <p className="work-crm-empty">Non ci sono appuntamenti con orario impostato.</p> : scheduledJobs.map(job => <article className="work-crm-item" key={"scheduled-" + job.id}>
+              <div className="work-crm-item-top"><div><b>{job.title}</b><small>{contactName(job.contact_id)} · {new Date(job.scheduled_starts_at!).toLocaleString("it-IT", { dateStyle: "medium", timeStyle: "short" })} – {new Date(job.scheduled_ends_at!).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}</small></div><button type="button" onClick={() => exportCalendarFile([job])}>Esporta .ics</button></div>
+            </article>)}
           </div>
           <div className="work-crm-list">
             <h3>Scadenze e promemoria</h3>
