@@ -97,7 +97,7 @@ export default function WorkWorkspace({ legacy }: { legacy: React.ReactNode }) {
   const [quoteBuilderOpen,setQuoteBuilderOpen]=useState(false);
   const [editingQuote,setEditingQuote]=useState<ProfessionalQuoteRecord|null>(null);
   const [documentBuilderOpen,setDocumentBuilderOpen]=useState(false);
-  const [crmOpen,setCrmOpen]=useState(false);
+  const [crmOpen,setCrmOpen]=useState(false);\n  const [crmInitialTab,setCrmInitialTab]=useState<"jobs"|"contacts"|"agenda"|"quotes">("jobs");
   const [busy,setBusy]=useState(false);
   const [uploading,setUploading]=useState(false);
   const sector=sectors.find(s=>s.id===sectorId)??null;
@@ -133,7 +133,14 @@ export default function WorkWorkspace({ legacy }: { legacy: React.ReactNode }) {
   },[]);
   function selectSector(id:string){setSectorId(id);setRole("");setMessages([]);try{localStorage.setItem("work-assistant-profile",JSON.stringify({sectorId:id,role:""}));}catch{}}
   function selectRole(value:string){setRole(value);try{localStorage.setItem("work-assistant-profile",JSON.stringify({sectorId,role:value}));}catch{}}
-  function chooseTool(tool:Tool){const title=tool.title.toLowerCase();if(title.includes("preventiv")){setEditingQuote(null);setQuoteBuilderOpen(true);return;}if(/document|rapporto|relazione|report|checklist|comunicaz|scheda|sintesi|riepilogo/.test(title)){setDocumentBuilderOpen(true);return;}setInput(tool.prompt+"\n\n");}
+  function chooseTool(tool:Tool){
+    const title=tool.title.toLowerCase();
+    if(title.includes("preventiv")){setEditingQuote(null);setQuoteBuilderOpen(true);return;}
+    if(/agenda|scadenz|manutenz/.test(title)){setCrmInitialTab("agenda");setCrmOpen(true);return;}
+    if(/client|contatt|scheda cliente/.test(title)){setCrmInitialTab("contacts");setCrmOpen(true);return;}
+    if(/document|rapporto|relazione|report|checklist|comunicaz|scheda|sintesi|riepilogo/.test(title)){setDocumentBuilderOpen(true);return;}
+    setInput(tool.prompt+"\\n\\n");
+  }
   function downloadDocument(text:string){
     if(!sector)return;
     const title=professionalDocumentTitle(text);
@@ -204,7 +211,7 @@ export default function WorkWorkspace({ legacy }: { legacy: React.ReactNode }) {
     <header className="work-header"><div className="work-brand"><span>{sector.icon}</span><div><b>ASSISTENTE LAVORO</b><small>{sector.title} · {role}</small></div></div><div className="work-header-actions"><button onClick={changeSector}>Cambia settore</button><button className="work-account" onClick={()=>setAccountOpen(v=>!v)}>{token?"Il mio account":"Accedi"}</button></div></header>
     <section className="work-dashboard-head"><div><span className="work-eyebrow">{sector.title.toUpperCase()} · {role.toUpperCase()}</span><h1>Buongiorno. A cosa lavoriamo?</h1><p>Il tuo spazio operativo: scegli uno strumento oppure descrivi liberamente cosa ti serve.</p></div><div className="work-profile-pill"><span>{sector.icon}</span><div><b>{role}</b><small>Profilo professionale attivo</small></div></div></section>
     <div className="work-crm-launch"><div><b>Gestisci clienti e lavori</b><small>Rubrica, attività, scadenze e stato dei lavori.</small></div><button type="button" onClick={()=>setCrmOpen(true)}>Apri gestionale →</button></div>
-    {crmOpen&&<ProfessionalCrm sector={sector.id} organizationId={organizationId} token={token} onClose={()=>setCrmOpen(false)} onOpenQuote={(quote)=>{setEditingQuote(quote);setQuoteBuilderOpen(true);setCrmOpen(false);}} onCreateQuote={()=>{setEditingQuote(null);setQuoteBuilderOpen(true);setCrmOpen(false);}}/>}
+    {crmOpen&&<ProfessionalCrm sector={sector.id} organizationId={organizationId} token={token} initialTab={crmInitialTab} onClose={()=>setCrmOpen(false)} onOpenQuote={(quote)=>{setEditingQuote(quote);setQuoteBuilderOpen(true);setCrmOpen(false);}} onCreateQuote={()=>{setEditingQuote(null);setQuoteBuilderOpen(true);setCrmOpen(false);}}/>}
     <section className="work-tools-section"><div className="work-section-title"><div><h2>I tuoi strumenti</h2><p>Seleziona un'attività per preparare la richiesta nella chat.</p></div><span>{sector.tools.length} strumenti</span></div><div className="work-tools-grid">{sector.tools.map(t=><button key={t.title} className="work-tool-card" onClick={()=>chooseTool(t)}><span>{t.icon}</span><div><b>{t.title}</b><small>{t.description}</small></div><em>Apri →</em></button>)}</div></section>
     {documentBuilderOpen&&sector&&<ProfessionalDocumentBuilder sectorId={sector.id} sector={sector.title} profession={role} onClose={()=>setDocumentBuilderOpen(false)} onUseInChat={(content)=>{setInput(content);setMessages(m=>[...m,{role:"notice",text:"Modello professionale compilato. Controlla i dati e invia il contenuto all'assistente per preparare la bozza."}]);}}/>}
     {quoteBuilderOpen&&<ProfessionalQuoteBuilder sector={sector.title} sectorId={sector.id} profession={role} organizationId={organizationId} token={token} initialQuote={editingQuote} onSavedQuote={setEditingQuote} onClose={()=>{setQuoteBuilderOpen(false);setEditingQuote(null);}} onUseInChat={(content)=>{setInput(content);setMessages(m=>[...m,{role:"notice",text:"Preventivo calcolato: controlla aliquota, prezzi e condizioni prima di inviarlo. Il contenuto è stato inserito nella chat."}]);}}/>}
