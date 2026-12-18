@@ -252,6 +252,7 @@ describe("Medora private AI gateway", () => {
     expect(result).toMatchObject({ ok: true, humanReviewRequired: true });
     const body = JSON.parse(fetcher.mock.calls[0][1].body as string);
     expect(body.messages[0].content).toContain("assistente operativo multi-settore");
+    expect(body.messages[0].content).toContain("Non eseguire azioni esterne");
     expect(body.messages[0].content).not.toContain("assistente amministrativo per uno studio o ente sanitario");
     expect(body.messages[0].content).toContain("non dichiarare un impianto");
     expect(body.messages[0].content).toContain("Tutti gli output sono bozze da revisionare");
