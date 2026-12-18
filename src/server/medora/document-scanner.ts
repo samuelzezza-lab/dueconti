@@ -57,7 +57,7 @@ export function isMedoraScannerConfigured(env: ScannerEnvironment): boolean {
 export function parseMedoraScannerAllowedHosts(value: string | undefined): string[] | null {
   if (!value || value.length > 2_048) return null;
   const entries = value.split(",").map((host) => host.trim().toLowerCase());
-  const hostnamePattern = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
+  const hostnamePattern = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
   if (entries.length === 0 || entries.some((host) => !hostnamePattern.test(host))) return null;
   if (new Set(entries).size !== entries.length) return null;
   return entries;
