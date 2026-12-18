@@ -313,7 +313,7 @@ export default function WorkWorkspace() {
   const view:View=quoteBuilderOpen?"quote":documentBuilderOpen?"doc":agendaOpen?"agenda":crmOpen?"work":accountOpen?"account":toolsOpen?"tools":workspacePage;
   function go(target:"chat"|"tools"|"work"|"account"|"home"|"docs"|"check"|"tr"|"qr"|"arch"|"set"){
     setQuoteBuilderOpen(false);setEditingQuote(null);setDocumentBuilderOpen(false);
-    if(["home","docs","check","tr","qr","arch","set"].includes(target)){setWorkspacePage(target as typeof workspacePage);setAgendaOpen(false);setCrmOpen(false);setAccountOpen(false);setToolsOpen(false);return;}
+    if(target==="home"||target==="docs"||target==="check"||target==="tr"||target==="qr"||target==="arch"||target==="set"){setWorkspacePage(target);setAgendaOpen(false);setCrmOpen(false);setAccountOpen(false);setToolsOpen(false);return;}
     setWorkspacePage(target==="chat"?"assistant":workspacePage);
     const openHealthcareAgenda=target==="work"&&sectorId==="health";
     setAgendaOpen(openHealthcareAgenda);
