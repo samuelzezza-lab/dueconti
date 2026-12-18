@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { isWorkPilotSectorId, organizationSectorMatches } from "./sector-boundary";
+import { isWorkPilotSectorId, organizationSectorMatches, workPilotSectorIds } from "./sector-boundary";
 
 describe("WorkPilot organization sector boundary", () => {
   it("accepts only configured workspace sectors", () => {
@@ -11,6 +11,15 @@ describe("WorkPilot organization sector boundary", () => {
     for (const sector of ["medical","healthcare","admin","",null,undefined,7]) {
       expect(isWorkPilotSectorId(sector)).toBe(false);
     }
+  });
+  it("keeps every selectable UI sector in sync with the server allowlist", () => {
+    const workspace = readFileSync(resolve(process.cwd(), "src/app/workspace.tsx"), "utf8");
+    const start = workspace.indexOf("const sectors: Sector[] = [");
+    const end = workspace.indexOf("\n];", start);
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    const uiIds = [...workspace.slice(start, end).matchAll(/\{ id:"([^"]+)", title:/g)].map((match) => match[1]);
+    expect(uiIds).toEqual([...workPilotSectorIds]);
   });
   it("requires the server-side organization sector to match the request", () => {
     expect(organizationSectorMatches("finance","finance")).toBe(true);
