@@ -14,7 +14,7 @@ Sanità360 è una piattaforma in sviluppo per semplificare il lavoro amministrat
 ## Stato funzionale verificato nel codice
 
 - Le schermate Documenti AI e Controllo pratiche contengono cinque flussi ciascuna.
-- Le bozze AI accettano testo inserito manualmente e passano dal gateway server-side. Il gateway accetta esclusivamente un endpoint privato OpenAI-compatible configurato e allowlisted; senza configurazione resta disattivato.
+- Le bozze AI passano dal gateway server-side. Il gateway supporta il provider privato OpenAI-compatible preesistente e una nuova integrazione Google Cloud Gemini platform con autenticazione OAuth server-side e endpoint multi-regione UE. Il provider Gemini resta disattivato finché il titolare non configura il progetto Google Cloud e il secret Cloudflare. Vedi `docs/GEMINI-EU-ATTIVAZIONE.md`.
 - Il flusso documentale ora prevede controllo ClamAV privato seguito da estrazione testo/OCR con Tesseract italiano+inglese e Poppler, massimo 30 pagine. Il testo estratto viene salvato come oggetto separato nel bucket privato, con riferimenti pagina e metadati per studio. L'endpoint di estrazione è integrato nel codice, ma richiede la ricostruzione e pubblicazione del container scanner aggiornato e test end-to-end prima dell'attivazione.
 - Il dettato vocale non è ancora trascritto automaticamente: il flusso usa una trascrizione inserita dal professionista.
 - I controlli delle pratiche includono checklist e indicatori organizzativi; non certificano conformità, appropriatezza clinica, validità assicurativa o diritto al rimborso.
