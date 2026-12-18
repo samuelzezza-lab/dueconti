@@ -99,6 +99,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // A second, organization-wide daily ceiling prevents multiple team members
+    // from multiplying the AI allowance. The identifier is HMACed before storage.
+    const organizationAiLimit = await consumeMedoraRateLimit(
+      admin, serviceKey, "professional_ai_task",
+      context.principal.organizationId + ":daily-ai",
+      86_400, 500,
+    );
+    if (organizationAiLimit === "unavailable") {
+      return jsonError("Protezione giornaliera AI temporaneamente non disponibile. Riprova.", 503);
+    }
+    if (organizationAiLimit === "limited") {
+      return NextResponse.json(
+        { error: "Lo studio ha raggiunto il limite giornaliero di elaborazioni AI. Riprova domani." },
+        { status: 429, headers: { ...noStore, "Retry-After": "86400" } },
+      );
+    }
+
     let aiBody: Record<string, unknown> = input;
     if (input.documentId !== undefined) {
       if (typeof input.documentId !== "string" ||
