@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireMedoraMfaForOrganization } from "@/server/medora/mfa-assurance";
 import { createClient } from "@supabase/supabase-js";
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
@@ -49,6 +50,7 @@ export async function POST(request: NextRequest) {
     }));
     const context = await resolveMedoraRequestContext({ subject: userData.user.id }, input.organizationId, "qr:create", { listForSubject: async () => records });
     if (!context.ok) return fail("Non hai i permessi per revocare questa condivisione.", 403);
+    if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
 
     const { data: share, error: shareError } = await admin.from("qr_shares")
       .select("id,department_id")
