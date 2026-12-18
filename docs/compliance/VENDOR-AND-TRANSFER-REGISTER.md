@@ -81,3 +81,37 @@ La dichiarazione "server in Europa", una certificazione generica o una pagina ma
 - Per notifiche email/SMS non risultano provider autorizzati in questo registro: non presumere che siano attivi o inclusi.
 
 **Esito:** nessun sub-responsabile risulta approvato per trattare dati sanitari reali. L'attivazione di un endpoint EU, la presenza di un DPA pubblico o il fatto che una build CI sia verde non sostituiscono la due diligence dell'account e del servizio contrattuale effettivo.
+
+
+## 5. Audit delle evidenze pubbliche e dell'account — 18 dicembre 2026
+
+Il rapporto dettagliato è in `VENDOR-EVIDENCE-AUDIT-2026-12-18.md`. Questa sezione riassume i fatti nuovi e distingue le prove pubbliche da quelle account-specifiche.
+
+### Supabase — evidenze aggiornate
+
+- Controllo diretto dell'account: entrambi i progetti `eivmktaoxyynjhhwmeri` e `cetoufgylarhsvjbmbxb` sono `ACTIVE_HEALTHY`, PostgreSQL 17, regione `eu-west-1` (Irlanda).
+- Il DPA pubblico conferma che database primario e backup restano nella regione scelta, ma ammette che metadati progetto, log, telemetria e supporto possano essere trattati altrove.
+- Il DPA prevede cancellazione dei dati coperti e copie nei backup/sub-responsabili entro 30 giorni dalla cancellazione del progetto/account; i dati nei log di sistema possono seguire retention standard fino a 365 giorni dalla cancellazione, salvo obblighi legali.
+- La pagina pubblica dei sub-responsabili indica aggiornamento del listino Supabase Services al 12 ottobre 2026.
+- Non sono stati verificati piano, DPA effettivamente incorporato nel contratto dell'account, impostazioni specifiche di retention, accessi di supporto o TIA applicabile.
+
+### Mistral AI — evidenze aggiornate
+
+- DPA pubblico efficace dal 27 luglio 2026.
+- Il DPA prevede la possibilità di trattamento come titolare per training salvo opt-out; i feedback e i relativi input/output possono essere usati per training.
+- La guida ufficiale conferma che ZDR e training opt-out sono controlli separati. ZDR richiede approvazione e copre solo endpoint stateless supportati; non copre API/prodotti stateful.
+- Trust Center consultato: la lista comprende diversi sub-responsabili e aree geografiche, non soltanto UE. Per l'API/Studio sono elencati fornitori infrastrutturali/inference EEA e ulteriori funzioni/fornitori con possibili localizzazioni extra-EEA; Cloudflare risulta per sicurezza/routing CDN, worldwide/local to customer.
+- Il gateway Sanità360 è configurato per endpoint EU, ma non sono stati ispezionati i toggle del tenant. I gate runtime restano chiusi e nessuna attestazione di training opt-out/ZDR è autorizzata.
+
+### Cloudflare — evidenze aggiornate
+
+- Il file `wrangler.toml` del repository contiene `[observability] enabled = true` senza `head_sampling_rate`.
+- La documentazione Cloudflare aggiornata al 16 dicembre 2026 indica che il sampling predefinito è 1 (100%) quando omesso e che Workers Logs hanno retention massima di 7 giorni.
+- I Workers Logs seguono Customer Metadata Boundary solo se configurato; senza boundary possono essere conservati nei core data center globali.
+- DPA pubblico versione 6.4, efficace 3 aprile 2026. Prevede possibili trattamenti fuori SEE con meccanismi di trasferimento; il DPA menziona anche 12 mesi per alcuni log di accesso infrastrutturale, distinti dai Workers Logs (massimo 7 giorni).
+- Il controllo dashboard Cloudflare non è partito perché il credito del browser automatico era negativo (-0,16 USD). Quindi piano, DPA accettato, boundary, configurazione effettiva del Worker e retention del tenant restano NON VERIFICATI.
+- Non è stata modificata alcuna impostazione Cloudflare. La configurazione repository non prova da sola la configurazione effettivamente distribuita.
+
+### Decisione aggiornata
+
+**Nessun fornitore è approvato per dati sanitari reali.** Restano bloccanti: prove tenant Mistral di opt-out e ZDR; verifica dashboard Cloudflare di logging e localizzazione; conferma contrattuale, piano e retention Supabase; archiviazione delle liste sub-responsabili e autorizzazione del titolare. Non caricare dati sanitari reali e non aprire i gate runtime.
