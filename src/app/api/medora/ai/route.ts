@@ -114,8 +114,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { sectorId: _sectorId, ...taskInput } = input;
-    let aiBody: Record<string, unknown> = taskInput;
+    // Never trust the client to choose the AI policy context. The sector below
+    // comes from the immutable organization record checked above.
+    let aiBody: Record<string, unknown> = {
+      task: input.task,
+      organizationId: input.organizationId,
+      content: typeof input.content === "string" ? input.content : "",
+      sectorId: organizationSector.sectorId,
+      ...(typeof input.targetLanguage === "string" ? { targetLanguage: input.targetLanguage } : {}),
+    };
     let auditDepartmentId: string | null = null;
     if (input.documentId === undefined) {
       const requestedDepartmentId = input.departmentId === undefined ? null : input.departmentId;
@@ -188,7 +195,13 @@ export async function POST(request: NextRequest) {
         },
       });
       if (auditError) return jsonError("Registro di sicurezza non disponibile. Il documento non è stato elaborato.", 503);
-      aiBody = { task: input.task, organizationId: input.organizationId, content: combinedContent, ...(typeof input.targetLanguage === "string" ? { targetLanguage: input.targetLanguage } : {}) };
+      aiBody = {
+        task: input.task,
+        organizationId: input.organizationId,
+        content: combinedContent,
+        sectorId: organizationSector.sectorId,
+        ...(typeof input.targetLanguage === "string" ? { targetLanguage: input.targetLanguage } : {}),
+      };
     }
 
     // A second, organization-wide daily ceiling prevents multiple team members
