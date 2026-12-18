@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { readBoundedJson } from "@/server/medora/bounded-json";
+import { isCanonicalUuid } from "@/server/medora/identifiers";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
   const auth = await authorize(request);
   if ("error" in auth) return NextResponse.json({ error: auth.error }, { status: auth.status, headers: noStore });
   const organizationId = request.nextUrl.searchParams.get("organizationId") ?? "";
-  if (!/^[0-9a-f-]{36}$/i.test(organizationId)) return NextResponse.json({ error: "Studio non valido." }, { status: 400, headers: noStore });
+  if (!isCanonicalUuid(organizationId)) return NextResponse.json({ error: "Studio non valido." }, { status: 400, headers: noStore });
   const { data: memberships, error: membershipError } = await auth.admin.from("memberships")
     .select("organization_id,user_subject,role,status").eq("user_subject", auth.user.id);
   if (membershipError || !memberships) return NextResponse.json({ error: "Impossibile verificare lo studio." }, { status: 503, headers: noStore });
@@ -75,7 +76,7 @@ export async function DELETE(request: NextRequest) {
   );
   const input = parsed.value;
   if (typeof input.organizationId !== "string" || typeof input.connectionId !== "string" ||
-      !/^[0-9a-f-]{36}$/i.test(input.organizationId) || !/^[0-9a-f-]{36}$/i.test(input.connectionId)) {
+      !isCanonicalUuid(input.organizationId) || !isCanonicalUuid(input.connectionId)) {
     return NextResponse.json({ error: "Seleziona un collegamento valido." }, { status: 400, headers: noStore });
   }
   const { data: memberships, error: membershipError } = await auth.admin.from("memberships")
