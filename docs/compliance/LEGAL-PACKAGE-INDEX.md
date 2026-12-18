@@ -72,3 +72,15 @@
 - Garante — referti medici e AI: https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/10154670
 
 **Nota:** questo fascicolo è preparatorio. Prima di firmare o pubblicare, un legale italiano specializzato in privacy/sanità deve verificare il testo rispetto all'effettivo soggetto giuridico, servizio, contratti, clienti e normativa vigente.
+
+
+## Integrazioni del 18 dicembre 2026
+
+Sono stati aggiunti ulteriori documenti di lavoro, da leggere insieme ai modelli già elencati sopra:
+
+- `PRE-INCORPORATION-LEGAL-ROADMAP-ITALY.md`: decisione provvisoria sulla forma giuridica, confronto SRL unipersonale/SRLS/ditta individuale e attività ammesse prima della costituzione.
+- `PROVIDER-PRIVACY-NOTICE-DRAFT.md`: nuova bozza dell'informativa del gestore, con separazione fra trattamenti propri e dati trattati per conto dello studio.
+- `TERMS-OF-SERVICE-B2B-DRAFT.md`: nuova bozza condizioni B2B, non firmabile e da coordinare con il DPA.
+- `AI-INTENDED-PURPOSE-MDR-AI-ACT-ASSESSMENT.md`: valutazione preliminare funzione per funzione della destinazione d'uso e dei possibili obblighi MDR/AI Act.
+
+Questi nuovi documenti non sostituiscono automaticamente i modelli precedenti con nomi diversi. Prima della pubblicazione va scelta una sola versione controllata di ciascun documento, confrontata e armonizzata da un legale. In particolare, non pubblicare due informative o due condizioni contrattuali discordanti.
