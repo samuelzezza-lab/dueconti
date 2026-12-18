@@ -22,6 +22,7 @@ const mistralEnv = {
   MEDORA_AI_MODEL: "mistral-small-2603",
   MEDORA_MISTRAL_API_KEY: "test-secret-not-a-real-key",
   MEDORA_AI_PROCESSING_APPROVED: "true",
+  MEDORA_AI_APPROVED_SECTORS: "legal",
   MEDORA_MISTRAL_TRAINING_OPTOUT_CONFIRMED: "true",
   MEDORA_MISTRAL_ZDR_CONFIRMED: "true",
   MEDORA_AI_TIMEOUT_MS: "25000",
@@ -61,6 +62,27 @@ describe("Mistral EU provider", () => {
     const result = await runMedoraAiTask(principal, request, unapprovedEnv, fetcher);
 
     expect(result).toEqual({ ok: false, reason: "processing_not_approved" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("fails closed until this exact sector has separate approval", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const result = await runMedoraAiTask(principal, request, {
+      ...mistralEnv, MEDORA_AI_APPROVED_SECTORS: "health,finance",
+    }, fetcher);
+    expect(result).toEqual({ ok: false, reason: "processing_not_approved" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("never permits healthcare tasks in a non-healthcare workspace", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const result = await runMedoraAiTask(principal, {
+      task: "patient_history_summary",
+      organizationId: "org-123",
+      content: "Synthetic document",
+      sectorId: "legal",
+    }, { ...mistralEnv, MEDORA_AI_APPROVED_SECTORS: "legal" }, fetcher);
+    expect(result).toEqual({ ok: false, reason: "task_not_allowed" });
     expect(fetcher).not.toHaveBeenCalled();
   });
 
