@@ -44,3 +44,12 @@
 .work-crm-due.overdue{background:#fff0ee;color:#a33e36}.work-crm-due.today{background:#fff6e5;color:#8b5a12}.work-crm-due.upcoming{background:#edf7f0;color:#287044}
 .work-crm-agenda-note{margin:14px 0 0;color:#71879a;font-size:11px;line-height:1.55}
 @media(max-width:600px){.work-crm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.work-crm-agenda-summary{grid-template-columns:1fr 1fr}.work-crm-agenda-summary>div:last-child{grid-column:1/-1}}
+
+.work-crm-quote-lines{display:grid;gap:7px;margin:12px 0;padding:12px;border:1px solid #e6edf2;border-radius:10px;background:#fafcfd}
+.work-crm-quote-lines>div{display:flex;justify-content:space-between;gap:12px;color:#53697b;font-size:12px}
+.work-crm-quote-lines b{color:#193b55;white-space:nowrap}
+.work-crm-quote-totals{color:#71879a;font-size:11px}
+.work-crm-quote-actions,.work-quote-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
+.work-crm-quote-actions button{border:1px solid #d8e3eb;border-radius:9px;padding:9px 12px;background:#f6fafc;color:#234b68;font-size:12px;font-weight:750;cursor:pointer}
+.work-quote-actions .work-quote-submit.secondary{background:#eef4f8;color:#234b68}
+@media(max-width:600px){.work-crm-quote-lines>div{align-items:flex-start;flex-direction:column;gap:3px}.work-crm-quote-actions button,.work-quote-actions button{width:100%}}
