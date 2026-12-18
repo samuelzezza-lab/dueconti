@@ -1,4 +1,4 @@
-name: Portale Italia CI
+name: Sanità360 CI
 on:
   push:
     branches: [main]
@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: portale-italia-${{ github.event.pull_request.number || github.ref }}
+  group: sanita360-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
   sanita360-scanner:
