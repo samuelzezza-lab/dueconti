@@ -54,12 +54,20 @@ export function isMedoraScannerConfigured(env: ScannerEnvironment): boolean {
   return scannerEndpoint(env) !== null;
 }
 
+export function parseMedoraScannerAllowedHosts(value: string | undefined): string[] | null {
+  if (!value || value.length > 2_048) return null;
+  const entries = value.split(",").map((host) => host.trim().toLowerCase());
+  const hostnamePattern = /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/;
+  if (entries.length === 0 || entries.some((host) => !hostnamePattern.test(host))) return null;
+  if (new Set(entries).size !== entries.length) return null;
+  return entries;
+}
+
 function scannerEndpoint(env: ScannerEnvironment): { url: string; token: string } | null {
   const rawUrl = env.MEDORA_AV_SCANNER_URL?.trim();
   const token = env.MEDORA_AV_SCANNER_TOKEN;
-  const hosts = (env.MEDORA_AV_SCANNER_ALLOWED_HOSTS ?? "")
-    .split(",").map((host) => host.trim().toLowerCase()).filter(Boolean);
-  if (!rawUrl || !token || token.length < 32 || hosts.length === 0) return null;
+  const hosts = parseMedoraScannerAllowedHosts(env.MEDORA_AV_SCANNER_ALLOWED_HOSTS);
+  if (!rawUrl || !token || token.length < 32 || !hosts) return null;
   let url: URL;
   try { url = new URL(rawUrl); } catch { return null; }
   if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash ||
