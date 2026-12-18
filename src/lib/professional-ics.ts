@@ -1,8 +1,8 @@
 function escapeText(value: string): string {
   return value
+    .replace(/\\/g, "\\\\")
     .replace(/\r\n|\r|\n/g, "\\n")
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
-    .replace(/\\/g, "\\\\")
     .replace(/;/g, "\\;")
     .replace(/,/g, "\\,");
 }
@@ -61,5 +61,6 @@ export function buildProfessionalCalendarIcs(appointments: IcsAppointment[], now
       "END:VEVENT",
     ].map(foldLine).join("\r\n");
   });
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sanita360//Agenda professionale//IT", "CALSCALE:GREGORIAN", ...events, "END:VCALENDAR", ""].map(foldLine).join("\r\n");
+  const header = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sanita360//Agenda professionale//IT", "CALSCALE:GREGORIAN"].map(foldLine);
+  return [...header, ...events, "END:VCALENDAR", ""].join("\r\n");
 }
