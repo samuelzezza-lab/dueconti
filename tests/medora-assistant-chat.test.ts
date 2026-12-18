@@ -94,4 +94,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("dosi");
   });
 
+  it("refuses requests for triage", () => {
+    expect(prompt).toContain("triage");
+  });
+
 });
