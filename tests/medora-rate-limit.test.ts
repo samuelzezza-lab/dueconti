@@ -27,6 +27,10 @@ describe("Sanità360 pseudonymous rate limits", () => {
 
     rpc.mockResolvedValue({ data: true, error: new Error("database unavailable") });
     await expect(consumeMedoraRateLimit(admin, secret, "patient_qr_claim", "client", 600, 10)).resolves.toBe("unavailable");
+    rpc.mockResolvedValue({ data: null, error: null });
+    await expect(consumeMedoraRateLimit(admin, secret, "patient_qr_claim", "client", 600, 10)).resolves.toBe("unavailable");
+    rpc.mockResolvedValue({ data: 1, error: null });
+    await expect(consumeMedoraRateLimit(admin, secret, "patient_qr_claim", "client", 600, 10)).resolves.toBe("unavailable");
   });
 
   it("supports the per-studio calendar OAuth connection budget", async () => {
