@@ -39,6 +39,32 @@ function successfulProviderResponse() {
   );
 }
 
+describe("Sanità360 healthcare task prompts", () => {
+  it("uses a dedicated document-drafting prompt", () => {
+    expect(buildTaskSystemPrompt("colleague_letter_draft")).toContain("bozza professionale di lettera");
+  });
+
+  it("uses a dedicated administrative practice-audit prompt", () => {
+    expect(buildTaskSystemPrompt("practice_record_audit")).toContain("controllo documentale della cartella");
+  });
+
+  it("translates patient communication into the language selected by the professional", () => {
+    expect(buildTaskSystemPrompt("patient_communication_translation", "Inglese")).toContain("Traduci fedelmente il testo nella lingua Inglese");
+  });
+
+  it("requires a target language before a translation request can reach the provider", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const result = await runMedoraAiTask(principal, {
+      task: "patient_communication_translation",
+      organizationId: "org-123",
+      content: "Indicazioni di prova",
+      sectorId: "health",
+    }, { ...mistralEnv, MEDORA_AI_APPROVED_SECTORS: "health" }, fetcher);
+    expect(result).toEqual({ ok: false, reason: "invalid_request" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+});
+
 describe("server-bound professional sector policy", () => {
   it("uses the verified HR sector policy rather than a sector supplied in the message", () => {
     const prompt = buildTaskSystemPrompt("professional_assistant_chat", undefined, "hr");
