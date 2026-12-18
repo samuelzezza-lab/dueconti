@@ -56,9 +56,8 @@ export default function ProfessionalDocumentBuilder({
     <section className="work-quote-builder work-document-builder" aria-label="Generatore documenti professionali">
       <div className="work-quote-heading">
         <div><span className="work-eyebrow">DOCUMENTI PROFESSIONALI</span><h2>Crea un documento di lavoro</h2><p>Modelli specifici per {sector.toLowerCase()} · {profession}. I campi vuoti saranno segnalati come mancanti.</p></div>
-        <button type="button" onClick={onClose}>Chiudi ×</button>
-      </div>
-      <label className="work-document-template">Tipo di documento
+        </div>
+      <label className="work-document-template">Che documento vuoi fare?
         <select value={templateId} onChange={(event) => { setTemplateId(event.target.value); setValues({}); setError(""); }}>
           {templates.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
         </select>
@@ -78,8 +77,8 @@ export default function ProfessionalDocumentBuilder({
       {error && <p className="work-quote-error" role="alert">{error}</p>}
       <p className="work-quote-warning">Non inserire dati personali o riservati non necessari. La bozza non certifica conformità, sicurezza o validità professionale e deve essere verificata prima dell'uso.</p>
       <div className="work-document-builder-actions">
-        <button type="button" onClick={downloadDraft}>↓ Scarica bozza (.txt)</button>
-        <button type="button" className="work-quote-submit" onClick={sendToAssistant}>Completa con l'assistente AI →</button>
+        <button type="button" onClick={downloadDraft}>Scarica la bozza</button>
+        <button type="button" className="work-quote-submit" onClick={sendToAssistant}>Fai scrivere il documento all'assistente</button>
       </div>
     </section>
   );

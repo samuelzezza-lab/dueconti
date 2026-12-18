@@ -328,11 +328,19 @@ export default function WorkWorkspace() {
   if(!sectorId||!sector)return <div className="wp-onb">
     <header className="wp-onb-top"><Brand/><button type="button" className="wp-btn" onClick={()=>setAccountOpen(true)}>Accedi o crea account</button></header>
     <main className="wp-onb-body">
-      <p className="wp-step">Passo 1 di 2</p>
-      <h1>Di cosa ti occupi?</h1>
-      <p className="wp-lead">Scegli il tuo settore. Ti preparo gli strumenti e l’assistente adatti al tuo lavoro.</p>
+      <section className="wp-hero">
+        <h1>Benvenuto in WorkPilot AI</h1>
+        <p className="wp-lead">Il tuo assistente per il lavoro di ogni giorno. Gli scrivi cosa ti serve e lui prepara testi, documenti e preventivi al posto tuo.</p>
+        <ol className="wp-how">
+          <li><b>1</b><span>Scegli il tuo lavoro</span></li>
+          <li><b>2</b><span>Scrivi cosa ti serve, o carica un file</span></li>
+          <li><b>3</b><span>Ricevi una bozza da controllare e scaricare</span></li>
+        </ol>
+      </section>
+      <h2 className="wp-pick">Qual è il tuo lavoro?</h2>
+      <p className="wp-lead wp-lead-s">Tocca la categoria più vicina. Puoi cambiarla quando vuoi.</p>
       <div className="wp-sectors">{sectors.map(s=><button key={s.id} type="button" className="wp-sector" onClick={()=>selectSector(s.id)}><span className="wp-sector-ico"><Ico name={s.id} size={30}/></span><span><b>{s.title}</b><small>{s.description}</small></span></button>)}</div>
-      <p className="wp-note">Puoi cambiare settore quando vuoi. Ogni settore ha il suo spazio separato.</p>
+      <p className="wp-note">Le risposte sono bozze di aiuto: controllale sempre prima di usarle. Non inserire dati personali reali di pazienti o clienti.</p>
     </main>
     <WorkLegalFooter/>{accountModal}
   </div>;
@@ -340,7 +348,7 @@ export default function WorkWorkspace() {
     <header className="wp-onb-top"><Brand/><button type="button" className="wp-btn" onClick={()=>setAccountOpen(true)}>Accedi o crea account</button></header>
     <main className="wp-onb-body">
       <button type="button" className="wp-back" onClick={changeSector}><Ico name="back" size={20}/> Cambia settore</button>
-      <p className="wp-step">Passo 2 di 2 · {sector.title}</p>
+      <p className="wp-step">{sector.title}</p>
       <h1>{sector.id==="health"?"Chi sei?":"Che lavoro fai?"}</h1>
       <p className="wp-lead">{sector.id==="health"?"Scegli la voce che ti descrive meglio. La scelta non autorizza da sola il trattamento di dati sanitari reali.":"Scegli la voce più vicina al tuo lavoro."}</p>
       <div className="wp-roles">{sector.roles.map(r=><button key={r} type="button" className="wp-role" onClick={()=>selectRole(r)}>{r}<Ico name="back" size={20}/></button>)}</div>
@@ -392,7 +400,8 @@ export default function WorkWorkspace() {
         <div className="wp-tools">{sector.tools.map(t=><button key={t.title} type="button" className="wp-tool" onClick={()=>chooseTool(t)}><span className="wp-sector-ico"><Ico name={GLYPH_ICON[t.icon]??"doc"} size={28}/></span><span><b>{t.title}</b><small>{t.description}</small></span></button>)}</div>
       </section>}
       {view==="agenda"&&<section className="wp-page wp-page-wide wp-agenda-page" aria-label="Agenda sanitaria"><MedoraAgenda organizationId={organizationId} onBack={()=>go("chat")} onOpenAccount={()=>go("account")} onOrganizationSelected={setOrganizationId}/></section>}
-      {view==="work"&&<section className="wp-page wp-page-wide" aria-label="Gestione lavoro"><ProfessionalCrm sector={sector.id} organizationId={organizationId} token={token} initialTab={crmInitialTab} onClose={()=>go("chat")} onOpenQuote={(quote)=>{setEditingQuote(quote);setQuoteBuilderOpen(true);setCrmOpen(false);}} onCreateQuote={()=>{setEditingQuote(null);setQuoteBuilderOpen(true);setCrmOpen(false);}}/></section>}
+      {view==="work"&&!token&&<section className="wp-page" aria-label="Gestione lavoro"><h1>Gestione lavoro</h1><p className="wp-lead">Qui tieni in ordine clienti, lavori, scadenze e preventivi. Per usarla crea prima un account gratuito.</p><button type="button" className="wp-send wp-big" onClick={()=>go("account")}>Crea il tuo account</button></section>}
+      {view==="work"&&!!token&&<section className="wp-page wp-page-wide" aria-label="Gestione lavoro"><ProfessionalCrm sector={sector.id} organizationId={organizationId} token={token} initialTab={crmInitialTab} onClose={()=>go("chat")} onOpenQuote={(quote)=>{setEditingQuote(quote);setQuoteBuilderOpen(true);setCrmOpen(false);}} onCreateQuote={()=>{setEditingQuote(null);setQuoteBuilderOpen(true);setCrmOpen(false);}}/></section>}
       {view==="doc"&&<section className="wp-page wp-page-wide"><button type="button" className="wp-back" onClick={()=>go("tools")}><Ico name="back" size={20}/> Torna agli strumenti</button><ProfessionalDocumentBuilder sectorId={sector.id} sector={sector.title} profession={role} onClose={()=>go("chat")} onUseInChat={(content)=>{setInput(content);setMessages(m=>[...m,{role:"notice",text:"Modello compilato. Controlla i dati e premi Invia: l’assistente prepara la bozza."}]);go("chat");}}/></section>}
       {view==="quote"&&<section className="wp-page wp-page-wide"><button type="button" className="wp-back" onClick={()=>go("tools")}><Ico name="back" size={20}/> Torna agli strumenti</button><ProfessionalQuoteBuilder sector={sector.title} sectorId={sector.id} profession={role} organizationId={organizationId} token={token} initialQuote={editingQuote} onSavedQuote={setEditingQuote} onClose={()=>go("chat")} onUseInChat={(content)=>{setInput(content);setMessages(m=>[...m,{role:"notice",text:"Preventivo calcolato. Controlla aliquota, prezzi e condizioni, poi premi Invia."}]);go("chat");}}/></section>}
       {view==="account"&&<section className="wp-page" aria-label="Account"><h1>Il mio account</h1><div className="wp-account"><MedoraAccount sectorId={sectorId} onStudioSelected={setOrganizationId} onPasswordRecoveryComplete={()=>{}}/></div></section>}

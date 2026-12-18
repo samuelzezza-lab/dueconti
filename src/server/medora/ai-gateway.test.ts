@@ -12,7 +12,8 @@ const principal: MedoraPrincipal = {
 const request = {
   task: "professional_assistant_chat",
   organizationId: "org-123",
-  content: "Richiesta: prepara una bozza di comunicazione.",\n  sectorId: "legal",
+  content: "Richiesta: prepara una bozza di comunicazione.",
+  sectorId: "legal",
 };
 
 const mistralEnv = {

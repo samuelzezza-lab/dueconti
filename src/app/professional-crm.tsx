@@ -229,10 +229,9 @@ export default function ProfessionalCrm({ sector, organizationId, token, initial
   return (
     <section className="work-crm-panel" aria-label="Gestionale clienti e lavori">
       <header className="work-crm-header">
-        <div><span className="work-eyebrow">GESTIONALE OPERATIVO</span><h2>Clienti e lavori</h2><p>Contatti, attività e stato dei lavori in un unico spazio dello studio.</p></div>
-        <button type="button" onClick={onClose}>Chiudi ×</button>
-      </header>
-      {!organizationId || !token ? <p className="work-crm-empty">Accedi e seleziona uno studio per usare il gestionale.</p> : <>
+        <div><span className="work-eyebrow">GESTIONALE OPERATIVO</span><h2>Gestione lavoro</h2><p>I tuoi clienti, i lavori da fare e le scadenze, in un solo posto.</p></div>
+        </header>
+      {!organizationId || !token ? <p className="work-crm-empty">Per usare questa sezione crea un account gratuito dal menu "Accedi".</p> : <>
         <div className="work-crm-stats">
           <div><b>{contacts.length}</b><span>Contatti</span></div>
           <div><b>{openJobs.length}</b><span>Lavori aperti</span></div>
@@ -240,26 +239,27 @@ export default function ProfessionalCrm({ sector, organizationId, token, initial
           <div><b>{jobs.filter(job => job.status === "completed").length}</b><span>Completati</span></div>
         </div>
         <nav className="work-crm-tabs" aria-label="Sezioni gestionale">
-          <button type="button" className={tab === "jobs" ? "active" : ""} onClick={() => setTab("jobs")}>Lavori ({jobs.length})</button>
-          <button type="button" className={tab === "contacts" ? "active" : ""} onClick={() => setTab("contacts")}>Contatti ({contacts.length})</button>
-          <button type="button" className={tab === "agenda" ? "active" : ""} onClick={() => setTab("agenda")}>Scadenze ({dueJobs.length})</button>
-          <button type="button" className={tab === "quotes" ? "active" : ""} onClick={() => setTab("quotes")}>Preventivi ({quotes.length})</button>
+          <button type="button" className={tab === "jobs" ? "active" : ""} onClick={() => setTab("jobs")}>Lavori</button>
+          <button type="button" className={tab === "contacts" ? "active" : ""} onClick={() => setTab("contacts")}>Clienti</button>
+          <button type="button" className={tab === "agenda" ? "active" : ""} onClick={() => setTab("agenda")}>Agenda</button>
+          <button type="button" className={tab === "quotes" ? "active" : ""} onClick={() => setTab("quotes")}>Preventivi</button>
         </nav>
         {error && <p className="work-crm-error" role="alert">{error}</p>}
         {notice && <p className="work-crm-notice" role="status">{notice}</p>}
         {loading ? <p className="work-crm-empty">Caricamento gestionale…</p> : tab === "jobs" ? <>
           <form className="work-crm-form" onSubmit={submitJob}>
-            <h3>Registra un lavoro</h3>
-            <label>Titolo<input value={jobForm.title} maxLength={180} onChange={e => setJobForm(v => ({ ...v, title: e.target.value }))} placeholder="Es. Manutenzione impianto cliente" required /></label>
-            <label>Contatto<select value={jobForm.contactId} onChange={e => setJobForm(v => ({ ...v, contactId: e.target.value }))}><option value="">Nessun contatto collegato</option>{contacts.map(c => <option key={c.id} value={c.id}>{c.display_name}</option>)}</select></label>
-            <label>Descrizione<textarea rows={2} maxLength={4000} value={jobForm.description} onChange={e => setJobForm(v => ({ ...v, description: e.target.value }))} placeholder="Dettagli operativi non riservati…" /></label>
-            <div className="work-crm-form-row"><label>Scadenza<input type="date" value={jobForm.dueOn} onChange={e => setJobForm(v => ({ ...v, dueOn: e.target.value }))} /></label><label>Importo previsto (€)<input type="number" min="0" max="9999999999" step="0.01" value={jobForm.amount} onChange={e => setJobForm(v => ({ ...v, amount: e.target.value }))} placeholder="Facoltativo" /></label></div>
+            <h3>Nuovo lavoro</h3>
+            <label>Che lavoro è?<input value={jobForm.title} maxLength={180} onChange={e => setJobForm(v => ({ ...v, title: e.target.value }))} placeholder="Es. Manutenzione impianto cliente" required /></label>
+            <label>Per quale cliente?<select value={jobForm.contactId} onChange={e => setJobForm(v => ({ ...v, contactId: e.target.value }))}><option value="">Nessun cliente</option>{contacts.map(c => <option key={c.id} value={c.id}>{c.display_name}</option>)}</select></label>
+            <label>Note (facoltativo)<textarea rows={2} maxLength={4000} value={jobForm.description} onChange={e => setJobForm(v => ({ ...v, description: e.target.value }))} placeholder="Dettagli operativi non riservati…" /></label>
+            <details className="wp-more"><summary>Altre opzioni: scadenza, importo, appuntamento</summary><div className="work-crm-form-row"><label>Scadenza<input type="date" value={jobForm.dueOn} onChange={e => setJobForm(v => ({ ...v, dueOn: e.target.value }))} /></label><label>Importo previsto (€)<input type="number" min="0" max="9999999999" step="0.01" value={jobForm.amount} onChange={e => setJobForm(v => ({ ...v, amount: e.target.value }))} placeholder="Facoltativo" /></label></div>
             <div className="work-crm-form-row"><label>Inizio appuntamento<input type="datetime-local" value={jobForm.scheduledStart} onChange={e => setJobForm(v => ({ ...v, scheduledStart: e.target.value }))} /></label><label>Fine appuntamento<input type="datetime-local" value={jobForm.scheduledEnd} onChange={e => setJobForm(v => ({ ...v, scheduledEnd: e.target.value }))} /></label></div>
             <label>Sincronizza con calendario<select value={jobForm.connectionId} onChange={e => setJobForm(v => ({ ...v, connectionId: e.target.value }))}><option value="">Solo agenda interna</option>{calendarConnections.filter(connection => connection.status === "connected").map(connection => <option key={connection.id} value={connection.id}>{connection.provider === "google" ? "Google Calendar" : "Microsoft Outlook"} · {connection.external_account_label ?? "Account collegato"}</option>)}</select></label>
-            <button type="submit" disabled={saving}>{saving ? "Salvataggio…" : "＋ Registra lavoro"}</button>
+            </details>
+            <button type="submit" disabled={saving}>{saving ? "Salvataggio…" : "Salva lavoro"}</button>
           </form>
           <div className="work-crm-list">
-            <h3>Storico lavori</h3>
+            <h3>I tuoi lavori</h3>
             {jobs.length === 0 ? <p className="work-crm-empty">Ancora nessun lavoro registrato. Aggiungi il primo qui sopra.</p> : jobs.map(job => <article className="work-crm-item" key={job.id}>
               <div className="work-crm-item-top"><div><b>{job.title}</b><small>{contactName(job.contact_id)}{job.due_on ? " · Scadenza " + new Date(job.due_on + "T12:00:00").toLocaleDateString("it-IT") : ""}{job.scheduled_starts_at ? " · Appuntamento " + new Date(job.scheduled_starts_at).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" }) : ""}</small></div><button type="button" className="work-crm-delete" onClick={() => void remove("job", job.id)}>Elimina</button></div>
               {job.description && <p>{job.description}</p>}
@@ -268,13 +268,13 @@ export default function ProfessionalCrm({ sector, organizationId, token, initial
           </div>
         </> : tab === "contacts" ? <>
           <form className="work-crm-form" onSubmit={submitContact}>
-            <h3>Aggiungi un contatto</h3>
-            <label>Nome / referente<input value={contactForm.displayName} maxLength={160} onChange={e => setContactForm(v => ({ ...v, displayName: e.target.value }))} placeholder="Nome del cliente o referente" required /></label>
+            <h3>Nuovo cliente</h3>
+            <label>Nome del cliente<input value={contactForm.displayName} maxLength={160} onChange={e => setContactForm(v => ({ ...v, displayName: e.target.value }))} placeholder="Nome del cliente o referente" required /></label>
             <label>Azienda<input value={contactForm.company} maxLength={160} onChange={e => setContactForm(v => ({ ...v, company: e.target.value }))} placeholder="Ragione sociale (facoltativa)" /></label>
             <div className="work-crm-form-row"><label>Email<input type="email" maxLength={254} value={contactForm.email} onChange={e => setContactForm(v => ({ ...v, email: e.target.value }))} placeholder="email@azienda.it" /></label><label>Telefono<input type="tel" maxLength={40} value={contactForm.phone} onChange={e => setContactForm(v => ({ ...v, phone: e.target.value }))} placeholder="Numero di telefono" /></label></div>
-            <button type="submit" disabled={saving}>{saving ? "Salvataggio…" : "＋ Salva contatto"}</button>
+            <button type="submit" disabled={saving}>{saving ? "Salvataggio…" : "Salva cliente"}</button>
           </form>
-          <div className="work-crm-list"><h3>Rubrica clienti</h3>
+          <div className="work-crm-list"><h3>I tuoi clienti</h3>
             {contacts.length === 0 ? <p className="work-crm-empty">Ancora nessun contatto. Aggiungi il primo qui sopra.</p> : contacts.map(contact => <article className="work-crm-item" key={contact.id}>
               <div className="work-crm-item-top"><div><b>{contact.display_name}</b><small>{contact.company ?? "Cliente"}{contact.email ? " · " + contact.email : ""}{contact.phone ? " · " + contact.phone : ""}</small></div><div className="work-crm-contact-actions"><button type="button" onClick={() => setSelectedContactId(selectedContactId === contact.id ? null : contact.id)}>{selectedContactId === contact.id ? "Chiudi scheda" : "Apri scheda →"}</button><button type="button" className="work-crm-delete" onClick={() => void remove("contact", contact.id)}>Elimina</button></div></div>
             </article>)}
@@ -334,7 +334,7 @@ export default function ProfessionalCrm({ sector, organizationId, token, initial
             </article>)}
           </div>
           <div className="work-crm-list">
-            <h3>Scadenze e promemoria</h3>
+            <h3>Cosa devi fare e quando</h3>
             {dueJobs.length === 0 ? <p className="work-crm-empty">Non ci sono scadenze registrate. Aggiungi una data a un lavoro per vederla qui.</p> : dueJobs.map(job => <article className="work-crm-item" key={job.id}>
               <div className="work-crm-item-top"><div><b>{job.title}</b><small>{contactName(job.contact_id)} · {new Date((job.due_on ?? "") + "T12:00:00").toLocaleDateString("it-IT")}</small></div><span className={"work-crm-due " + (job.due_on && job.due_on < todayKey ? "overdue" : job.due_on === todayKey ? "today" : "upcoming")}>{dueLabel(job.due_on ?? "")}</span></div>
               <div className="work-crm-item-bottom"><select aria-label={"Stato di " + job.title} value={job.status} onChange={e => void updateStatus(job, e.target.value as Job["status"])}>{Object.entries(statusLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>{job.amount !== null && <b>{Number(job.amount).toLocaleString("it-IT", { style: "currency", currency: job.currency })}</b>}</div>

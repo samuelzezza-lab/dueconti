@@ -130,21 +130,20 @@ export default function ProfessionalQuoteBuilder({
   return (
     <section className="work-quote-builder" aria-label="Generatore preventivi">
       <div className="work-quote-heading">
-        <div><span className="work-eyebrow">STRUMENTO OPERATIVO</span><h2>{savedId ? "Modifica preventivo" : "Genera un preventivo"}</h2><p>Gli importi sono calcolati con formule deterministiche, non stimati dall'AI.</p></div>
-        <button type="button" onClick={onClose}>Chiudi ×</button>
-      </div>
+        <div><span className="work-eyebrow">STRUMENTO OPERATIVO</span><h2>{savedId ? "Modifica preventivo" : "Genera un preventivo"}</h2><p>Scrivi cosa hai fatto e quanto costa. Il totale lo calcolo io, senza errori.</p></div>
+        </div>
       <div className="work-quote-fields">
-        <label>Titolo preventivo<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={100}/></label>
-        <label>Cliente in rubrica<select value={contactId} onChange={event => setContactId(event.target.value)}><option value="">Nessun cliente collegato</option>{contacts.map(contact => <option key={contact.id} value={contact.id}>{contact.display_name}{contact.company ? " · " + contact.company : ""}</option>)}</select></label>
+        <label>Titolo del preventivo<input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={100}/></label>
+        <label>Cliente<select value={contactId} onChange={event => setContactId(event.target.value)}><option value="">Nessun cliente</option>{contacts.map(contact => <option key={contact.id} value={contact.id}>{contact.display_name}{contact.company ? " · " + contact.company : ""}</option>)}</select></label>
         {!contactId && <label>Nome cliente (facoltativo)<input value={client} onChange={(event) => setClient(event.target.value)} maxLength={120} placeholder="Nome cliente o azienda"/></label>}
       </div>
       <div className="work-quote-lines">
-        <div className="work-quote-line-heading"><b>Voci e prezzi inseriti da te</b><button type="button" onClick={() => setLines((current) => [...current, { description: "", quantity: 1, unitPrice: 0 }])} disabled={lines.length >= 50}>+ Aggiungi voce</button></div>
+        <div className="work-quote-line-heading"><b>Cosa hai fatto e quanto costa</b><button type="button" onClick={() => setLines((current) => [...current, { description: "", quantity: 1, unitPrice: 0 }])} disabled={lines.length >= 50}>+ Aggiungi un'altra voce</button></div>
         {lines.map((line, index) => (
           <div className="work-quote-line" key={index}>
             <label>Descrizione<input value={line.description} onChange={(event) => updateLine(index, { description: event.target.value })} maxLength={160} placeholder="Materiali, lavorazione..."/></label>
             <label>Quantità<input type="number" min="0.01" step="0.01" value={line.quantity} onChange={(event) => updateLine(index, { quantity: Number(event.target.value) })}/></label>
-            <label>Prezzo unitario (€)<input type="number" min="0" step="0.01" value={line.unitPrice} onChange={(event) => updateLine(index, { unitPrice: Number(event.target.value) })}/></label>
+            <label>Prezzo di una unità (€)<input type="number" min="0" step="0.01" value={line.unitPrice} onChange={(event) => updateLine(index, { unitPrice: Number(event.target.value) })}/></label>
             <button type="button" aria-label={"Rimuovi voce " + (index + 1)} disabled={lines.length === 1} onClick={() => setLines((current) => current.filter((_, i) => i !== index))}>Rimuovi</button>
           </div>
         ))}
@@ -159,8 +158,8 @@ export default function ProfessionalQuoteBuilder({
       {error && <p className="work-quote-error" role="alert">{error}</p>}
       {notice && <p className="work-crm-notice" role="status">{notice}</p>}
       <div className="work-quote-actions">
-        <button type="button" className="work-quote-submit" onClick={() => void saveQuote()} disabled={saving || !totals}>{saving ? "Salvataggio…" : savedId ? "Aggiorna preventivo" : "Salva nel gestionale"}</button>
-        <button type="button" className="work-quote-submit secondary" onClick={useQuote} disabled={!totals}>Usa nella chat AI →</button>
+        <button type="button" className="work-quote-submit" onClick={() => void saveQuote()} disabled={saving || !totals}>{saving ? "Salvataggio…" : savedId ? "Aggiorna preventivo" : "Salva"}</button>
+        <button type="button" className="work-quote-submit secondary" onClick={useQuote} disabled={!totals}>Scrivi il testo con l'assistente</button>
       </div>
     </section>
   );
