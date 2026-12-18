@@ -4,6 +4,7 @@ import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
+import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -48,6 +49,18 @@ export async function POST(request: NextRequest) {
     }));
     const context = await resolveMedoraRequestContext({ subject: userData.user.id }, input.organizationId, "qr:create", { listForSubject: async () => records });
     if (!context.ok) return fail("Non hai i permessi per revocare questa condivisione.", 403);
+
+    const { data: share, error: shareError } = await admin.from("qr_shares")
+      .select("id,department_id")
+      .eq("organization_id", context.principal.organizationId)
+      .eq("id", input.shareId)
+      .maybeSingle();
+    if (shareError) return fail("Impossibile verificare la condivisione.", 503);
+    if (!share) return fail("Condivisione non trovata.", 404);
+    const departmentAccess = await requireMedoraResourceDepartmentAccess(
+      admin, context.principal.organizationId, share.department_id ?? null, userData.user.id,
+    );
+    if (!departmentAccess.allowed) return fail("Condivisione non accessibile: reparto non autorizzato o controllo non disponibile.", 403);
 
     const { data: result, error: revokeError } = await admin.rpc("revoke_patient_qr_share", {
       p_organization_id: context.principal.organizationId,
