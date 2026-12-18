@@ -28,21 +28,23 @@ export function calculateProfessionalQuote(
   const normalized = lines.map((line) => {
     const description = line.description.trim();
     if (!description) throw new TypeError("Ogni voce deve avere una descrizione.");
-    if (!Number.isFinite(line.quantity) || line.quantity <= 0) {
+    if (!Number.isFinite(line.quantity) || line.quantity <= 0 || line.quantity > 1_000_000) {
       throw new RangeError("Le quantità devono essere maggiori di zero.");
     }
-    if (!Number.isFinite(line.unitPrice) || line.unitPrice < 0) {
+    if (!Number.isFinite(line.unitPrice) || line.unitPrice < 0 || line.unitPrice > 1_000_000_000) {
       throw new RangeError("I prezzi unitari non possono essere negativi.");
     }
     const unitPrice = euros(line.unitPrice);
-    return {
-      description,
-      quantity: line.quantity,
-      unitPrice,
-      total: cents(line.quantity * unitPrice) / 100,
-    };
+    const total = cents(line.quantity * unitPrice) / 100;
+    if (!Number.isFinite(total) || total > 999_999_999_999.99) {
+      throw new RangeError("Il totale della voce supera il limite consentito.");
+    }
+    return { description, quantity: line.quantity, unitPrice, total };
   });
   const subtotalCents = normalized.reduce((sum, line) => sum + cents(line.total), 0);
+  if (!Number.isSafeInteger(subtotalCents) || subtotalCents > 99_999_999_999_999) {
+    throw new RangeError("Il totale del preventivo supera il limite consentito.");
+  }
   const vatCents = Math.round(subtotalCents * vatRate / 100);
   return {
     lines: normalized,
