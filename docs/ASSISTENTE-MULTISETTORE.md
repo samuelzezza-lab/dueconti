@@ -66,3 +66,6 @@ Il generatore di preventivi è collegato al gestionale per i settori non sanitar
 La migrazione `0048_professional_quotes.sql` è stata applicata ai database principale e staging il 18 dicembre 2026. La verifica SQL ha confermato tabella presente, RLS e FORCE RLS attivi, CRUD al solo service role, SELECT disponibile a medora_app per le policy tenant e assenza di SELECT per anon/authenticated. Entrambi gli archivi sono vuoti: nessun dato dimostrativo è stato inserito.
 
 I preventivi restano bozze commerciali: non emettono fatture, non validano aliquote o regimi fiscali e non sostituiscono controlli del professionista. L'invio al cliente non è automatizzato.
+
+
+La migrazione `0049_professional_quote_versions.sql` aggiunge uno storico immutabile delle revisioni: ogni creazione o modifica di un preventivo genera automaticamente uno snapshot numerato lato database. L'archivio mostra le versioni e permette di riaprirne una nel generatore; salvandola si crea una nuova revisione, senza sovrascrivere quelle precedenti. Lo storico è tenant-scoped, leggibile tramite endpoint autenticato e non direttamente dai ruoli anon/authenticated. Le revisioni vengono eliminate solo insieme al preventivo padre.
