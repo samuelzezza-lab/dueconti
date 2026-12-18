@@ -62,6 +62,14 @@ Fonti ufficiali:
 7. Testare con account e studi di prova autorizzati dal fornitore. Nessun test con dati reali di pazienti.
 8. Attivare il provider nell'interfaccia soltanto dopo esito positivo dei test end-to-end e verifica contrattuale/privacy.
 
+## Protezioni automatiche già implementate nel repository
+
+- Nuovi avvii OAuth: massimo 5 tentativi per professionista e studio ogni ora.
+- Sincronizzazione delle disponibilità e degli eventi: massimo 20 richieste per calendario collegato ogni ora.
+- Le chiavi identificative salvate nel database sono HMAC, non identificativi grezzi.
+- Se il servizio rate-limit non è disponibile, l'operazione viene bloccata (fail closed).
+- Le soglie sono testate con PostgreSQL; non sostituiscono i limiti e le condizioni imposti dai provider esterni.
+
 ## Regola di sicurezza
 
 Se le credenziali mancano, il consenso non è valido, il token è scaduto o il provider non conferma la disponibilità, Sanità360 deve fallire in modo chiuso: non mostrare la fascia come libera e non dichiarare completata la sincronizzazione.

@@ -26,6 +26,19 @@ describe("Sanità360 pseudonymous rate limits", () => {
     await expect(consumeMedoraRateLimit(admin, secret, "patient_qr_claim", "client", 600, 10)).resolves.toBe("unavailable");
   });
 
+  it("supports the per-studio calendar OAuth connection budget", async () => {
+    const rpc = vi.fn().mockResolvedValue({ data: true, error: null });
+    const admin = { rpc } as never;
+    await expect(consumeMedoraRateLimit(
+      admin, secret, "professional_calendar_connect", "studio-1:user-1", 3600, 5,
+    )).resolves.toBe("allowed");
+    expect(rpc).toHaveBeenCalledWith("consume_request_rate_limit", expect.objectContaining({
+      p_scope: "professional_calendar_connect",
+      p_window_seconds: 3600,
+      p_limit: 5,
+    }));
+  });
+
   it("accepts only the positive result of the server-side atomic RPC", async () => {
     const rpc = vi.fn().mockResolvedValue({ data: true, error: null });
     const admin = { rpc } as never;
