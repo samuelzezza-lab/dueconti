@@ -40,6 +40,7 @@ async function checkPage(path, expectedText) {
   assert(new URL(response.url).origin === origin, path + " redirected outside the local smoke-test server");
   assert(html.includes(expectedText), path + " is missing expected page content: " + expectedText);
   process.stdout.write("PASS page " + path + "\n");
+  return html;
 }
 
 async function checkJson(path, expectedStatus, validate, requestOptions = {}) {
@@ -59,8 +60,18 @@ async function checkJson(path, expectedStatus, validate, requestOptions = {}) {
 try {
   await waitForServer();
 
-  await checkPage("/", "WORKPILOT AI");
+  const homeHtml = await checkPage("/", "WORKPILOT AI");
+  const ogImage = homeHtml.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/i);
+  assert(ogImage && ogImage[1].startsWith("https://"), "Homepage Open Graph image must use an absolute HTTPS URL");
+  process.stdout.write("PASS homepage Open Graph image uses HTTPS\n");
   await checkPage("/patient/qr/", "patient-qr-brand");
+  await checkPage("/privacy", "Privacy e sicurezza");
+  await checkPage("/termini", "Condizioni della versione di prova");
+  await checkPage("/cookie", "Cookie e archiviazione tecnica");
+  const manifestResponse = await fetch(origin + "/manifest.webmanifest", { signal: AbortSignal.timeout(10_000) });
+  const manifest = await manifestResponse.json().catch(() => null);
+  assert(manifestResponse.status === 200 && manifest?.name === "WorkPilot AI", "PWA manifest must identify WorkPilot AI");
+  process.stdout.write("PASS WorkPilot AI PWA manifest\n");
 
   await checkJson("/api/medora/documents", 200, (body) => {
     assert(body && typeof body.available === "boolean", "Document API availability flag is missing");
@@ -119,7 +130,7 @@ try {
     assert(body && typeof body.error === "string", "Document upload must remain fail-closed until scanner, OCR and storage are configured");
   }, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
 
-  process.stdout.write("Sanità360 production-build smoke checks passed.\n");
+  process.stdout.write("WorkPilot AI production-build smoke checks passed.\n");
 } catch (error) {
   process.stderr.write("Sanità360 production-build smoke checks failed: " +
     (error instanceof Error ? error.message : String(error)) + "\n");
