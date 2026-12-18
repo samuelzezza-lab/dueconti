@@ -5,6 +5,7 @@ import { requireMedoraMfaForOrganization } from "@/server/medora/mfa-assurance";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
+import { isValidMedoraAuditCursor, isValidMedoraAuditLimit, sanitizeMedoraAuditMetadata } from "@/server/medora/audit-sanitization";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -25,14 +26,11 @@ export async function GET(request: NextRequest) {
     const organizationId = request.nextUrl.searchParams.get("organizationId") ?? "";
     const beforeId = request.nextUrl.searchParams.get("beforeId");
     const rawLimit = request.nextUrl.searchParams.get("limit") ?? "50";
-    const limit = Number(rawLimit);
-    if (!isCanonicalUuid(organizationId) || !/^\\d{1,3}$/.test(rawLimit) ||
-        !Number.isInteger(limit) || limit < 1 || limit > 100) {
+    if (!isCanonicalUuid(organizationId) || !isValidMedoraAuditLimit(rawLimit)) {
       return fail("Organizzazione o intervallo non valido.", 400);
     }
-    // Keep the cursor as a decimal string: BigInt literals are not supported by
-    // this project's ES2017 TypeScript target, and no numeric coercion is needed.
-    if (beforeId && (!/^\\d{1,20}$/.test(beforeId) || /^0+$/.test(beforeId))) {
+    // Keep the cursor as a decimal string: it may exceed JavaScript's safe integer range.
+    if (beforeId && !isValidMedoraAuditCursor(beforeId)) {
       return fail("Il cursore audit non è valido.", 400);
     }
 
