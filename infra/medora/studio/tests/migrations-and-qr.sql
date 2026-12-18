@@ -922,3 +922,31 @@ BEGIN
   END IF;
 END
 $practice_case_privileges$;
+
+
+-- Professional CRM schema must remain tenant-isolated and unavailable to public roles.
+DO $professional_crm_security$
+BEGIN
+  IF NOT (
+    SELECT relrowsecurity AND relforcerowsecurity
+    FROM pg_class WHERE oid = 'medora.professional_contacts'::regclass
+  ) OR NOT (
+    SELECT relrowsecurity AND relforcerowsecurity
+    FROM pg_class WHERE oid = 'medora.professional_jobs'::regclass
+  ) THEN
+    RAISE EXCEPTION 'Professional CRM tables must enforce row-level security';
+  END IF;
+
+  IF NOT has_table_privilege('service_role', 'medora.professional_contacts', 'SELECT,INSERT,UPDATE,DELETE')
+     OR NOT has_table_privilege('service_role', 'medora.professional_jobs', 'SELECT,INSERT,UPDATE,DELETE') THEN
+    RAISE EXCEPTION 'Trusted service role must manage professional CRM records';
+  END IF;
+
+  IF has_table_privilege('anon', 'medora.professional_contacts', 'SELECT')
+     OR has_table_privilege('authenticated', 'medora.professional_contacts', 'SELECT')
+     OR has_table_privilege('anon', 'medora.professional_jobs', 'SELECT')
+     OR has_table_privilege('authenticated', 'medora.professional_jobs', 'SELECT') THEN
+    RAISE EXCEPTION 'Direct public or authenticated access to professional CRM tables is forbidden';
+  END IF;
+END
+$professional_crm_security$;
