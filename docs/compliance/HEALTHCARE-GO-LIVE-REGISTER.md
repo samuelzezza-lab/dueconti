@@ -212,3 +212,12 @@ Le tre esecuzioni GitHub Actions sono concluse con `success`. La prova di ripris
 La qualità del codice e le verifiche automatiche elencate sopra risultano superate sul commit indicato. Rimangono aperti i blocchi di rilascio sanitario: restore reale su progetto isolato, evidenze contrattuali e impostazioni effettive dei provider, completamento e approvazione della DPIA, DPA e informative con identità giuridiche reali, verifica indipendente della sicurezza e chiusura del metodo di verifica del destinatario QR.
 
 **Esito complessivo: test automatici verdi; NO-GO per dati sanitari reali, AI e QR paziente fino alla chiusura documentata dei blocchi sopra.**
+## 13. Fascicolo legale ampliato — 18 dicembre 2026
+
+Creato l'indice `docs/compliance/LEGAL-PACKAGE-INDEX.md` e predisposte bozze distinte per: informativa privacy del gestore, accordo DPA art. 28 con allegati, condizioni B2B, informativa pazienti per i titolari clienti, politica AI/trasparenza, retention/cancellazione e audit cookie/SDK.
+
+Questi documenti sono modelli preparatori, non contratti firmabili o informative pubblicabili. Restano da inserire l'identità giuridica del gestore, i contatti reali, i fornitori effettivamente attivati, le basi giuridiche e istruzioni del singolo titolare, i tempi di conservazione approvati e le condizioni commerciali/SLA. Non sono stati inventati dati societari, DPO, prezzi o certificazioni.
+
+La bozza DPA estesa è `DPA-ARTICLE-28-CUSTOMER-AGREEMENT-DRAFT.md`; il precedente `DPA-ARTICLE-28-WORKING-DRAFT.md` resta storico. La policy AI è `AI-TRANSPARENCY-AND-USE-POLICY.md`; la tabella retention è `RETENTION-AND-ERASURE-SCHEDULE.md`; l'audit cookie è `COOKIE-AND-TRACKING-AUDIT.md` e non è ancora stato eseguito nel browser.
+
+**Decisione invariata: NO-GO per dati sanitari reali, AI sanitaria e QR paziente.** La preparazione documentale non equivale ad approvazione legale o conformità dimostrata.
