@@ -17,3 +17,21 @@ export function estimateMistralEuCostUsdMicros(
   const cost = Math.ceil((inputTokens * 165_000 + outputTokens * 660_000) / 1_000_000);
   return Number.isSafeInteger(cost) ? cost : null;
 }
+
+
+/**
+ * Reserve a worst-case provider cost before dispatching a request.
+ * UTF-8 bytes are a conservative upper bound for input tokens; add 8,192
+ * tokens for system/policy overhead and reserve the gateway's 2,000 output
+ * token ceiling. This intentionally over-reserves and settles to actual usage.
+ */
+export function estimateMistralEuReservationCostUsdMicros(
+  contentUtf8Bytes: number,
+): number | null {
+  const SYSTEM_TOKEN_ALLOWANCE = 8_192;
+  const MAX_OUTPUT_TOKENS = 2_000;
+  if (!Number.isSafeInteger(contentUtf8Bytes) || contentUtf8Bytes < 1 ||
+      contentUtf8Bytes > 512 * 1024) return null;
+  const inputTokenUpperBound = contentUtf8Bytes + SYSTEM_TOKEN_ALLOWANCE;
+  return estimateMistralEuCostUsdMicros(inputTokenUpperBound, MAX_OUTPUT_TOKENS);
+}
