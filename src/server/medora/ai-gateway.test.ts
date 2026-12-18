@@ -22,6 +22,8 @@ const mistralEnv = {
   MEDORA_AI_MODEL: "mistral-small-2603",
   MEDORA_MISTRAL_API_KEY: "test-secret-not-a-real-key",
   MEDORA_AI_PROCESSING_APPROVED: "true",
+  MEDORA_MISTRAL_TRAINING_OPTOUT_CONFIRMED: "true",
+  MEDORA_MISTRAL_ZDR_CONFIRMED: "true",
   MEDORA_AI_TIMEOUT_MS: "25000",
 };
 
@@ -41,6 +43,24 @@ describe("Mistral EU provider", () => {
     const unapprovedEnv = { ...mistralEnv, MEDORA_AI_PROCESSING_APPROVED: undefined };
     const result = await runMedoraAiTask(principal, request, unapprovedEnv, fetcher);
 
+    expect(result).toEqual({ ok: false, reason: "processing_not_approved" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("fails closed until Mistral training opt-out is explicitly confirmed", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const result = await runMedoraAiTask(principal, request, {
+      ...mistralEnv, MEDORA_MISTRAL_TRAINING_OPTOUT_CONFIRMED: undefined,
+    }, fetcher);
+    expect(result).toEqual({ ok: false, reason: "processing_not_approved" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("fails closed until Mistral ZDR is explicitly confirmed", async () => {
+    const fetcher = vi.fn<typeof fetch>();
+    const result = await runMedoraAiTask(principal, request, {
+      ...mistralEnv, MEDORA_MISTRAL_ZDR_CONFIRMED: undefined,
+    }, fetcher);
     expect(result).toEqual({ ok: false, reason: "processing_not_approved" });
     expect(fetcher).not.toHaveBeenCalled();
   });
