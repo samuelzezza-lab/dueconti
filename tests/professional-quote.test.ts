@@ -66,4 +66,9 @@ describe("professional quote calculator", () => {
     expect(result.lines[0].unitPrice).toBe(1.01);
     expect(result.lines[0].total).toBe(3.03);
   });
+  it("supports the maximum explicitly accepted VAT rate", () => {
+    const result = calculateProfessionalQuote([{ description: "Voce", quantity: 1, unitPrice: 10 }], 100);
+    expect(result.vat).toBe(10);
+    expect(result.total).toBe(20);
+  });
 });
