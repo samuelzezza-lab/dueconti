@@ -52,9 +52,11 @@ describe("Sanità360 pseudonymous rate limits", () => {
     await expect(consumeMedoraRateLimit(admin, secret, "patient_qr_claim", "client", 600, 10)).resolves.toBe("allowed");
     expect(rpc).toHaveBeenCalledWith("consume_request_rate_limit", expect.objectContaining({
       p_scope: "patient_qr_claim",
+      p_key_sha256: hashMedoraRateLimitIdentifier(secret, "client"),
       p_window_seconds: 600,
       p_limit: 10,
     }));
+    expect(JSON.stringify(rpc.mock.calls[0][1])).not.toContain("client");
     rpc.mockResolvedValueOnce({ data: false, error: null });
     await expect(consumeMedoraRateLimit(admin, secret, "patient_qr_claim", "client", 600, 10)).resolves.toBe("limited");
   });
