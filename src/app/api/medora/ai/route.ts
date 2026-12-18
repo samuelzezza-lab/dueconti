@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { requireMedoraMfaForOrganization } from "@/server/medora/mfa-assurance";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
-import { decideMedoraAiTask, isHealthcareMedoraAiTask } from "@/server/medora/ai-policy";
+import { decideMedoraAiTask, isHealthcareMedoraAiTask, isMedoraAiSectorApproved } from "@/server/medora/ai-policy";
 import { runMedoraAiTask } from "@/server/medora/ai-gateway";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 import { estimateMedoraAiCostUsdMicros, estimateMedoraAiReservationCostUsdMicros, getMedoraAiPricing } from "@/server/medora/ai-usage";
@@ -99,6 +99,12 @@ export async function POST(request: NextRequest) {
     // Enforce the legal release gate before rate limits, reservations or provider work.
     if (process.env.MEDORA_AI_PROCESSING_APPROVED !== "true") {
       return jsonError("Elaborazione AI sospesa in attesa dell’approvazione privacy e contrattuale.", 503);
+    }
+    if (!isMedoraAiSectorApproved(
+      organizationSector.sectorId,
+      process.env.MEDORA_AI_APPROVED_SECTORS,
+    )) {
+      return jsonError("Elaborazione AI non approvata per questo settore professionale.", 503);
     }
 
     const aiRateLimit = await consumeMedoraRateLimit(
