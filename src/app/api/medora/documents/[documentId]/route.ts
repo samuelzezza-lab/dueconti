@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveMedoraAuthSession } from "@/server/medora/auth-session";
 import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/medora/request-context";
-import { collectSafeDocumentObjectKeys } from "@/server/medora/document-deletion";
+import { collectSafeDocumentObjectKeys, collectSafeQuarantineObjectKeys } from "@/server/medora/document-deletion";
 import { completeDocumentDeletion } from "@/server/medora/document-lifecycle";
 import { randomUUID } from "node:crypto";
 
@@ -10,6 +10,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const BUCKET = "sanita360-private-documents";
+const QUARANTINE_BUCKET = "sanita360-document-quarantine";
 const noStore = {
   "Cache-Control": "no-store, max-age=0",
   "Referrer-Policy": "no-referrer",
@@ -134,7 +135,30 @@ export async function DELETE(
       removeStorage: async () => {
         if (objectKeys.length === 0) return true;
         const { error } = await admin.storage.from(BUCKET).remove(objectKeys);
-        return !error;
+        if (error) return false;
+
+        // A crash during upload/scan can leave a quarantine copy with no DB row.
+        // Remove every direct object in this document's private quarantine folder too.
+        const prefix = context.principal.organizationId + "/" + documentId;
+        const quarantineKeys: string[] = [];
+        for (let offset = 0; ; offset += 100) {
+          const { data, error: listError } = await admin.storage.from(QUARANTINE_BUCKET)
+            .list(prefix, { limit: 100, offset, sortBy: { column: "name", order: "asc" } });
+          if (listError || !data) return false;
+          const pageKeys = collectSafeQuarantineObjectKeys({
+            organizationId: context.principal.organizationId,
+            documentId,
+            entries: data.map((item) => ({ name: item.name, id: item.id })),
+          });
+          if (!pageKeys || quarantineKeys.length + pageKeys.length > 500) return false;
+          quarantineKeys.push(...pageKeys);
+          if (data.length < 100) break;
+        }
+        if (quarantineKeys.length > 0) {
+          const { error: quarantineError } = await admin.storage.from(QUARANTINE_BUCKET).remove(quarantineKeys);
+          if (quarantineError) return false;
+        }
+        return true;
       },
       writeTombstone: async () => {
         const tombstoneKey = `v1/${context.principal.organizationId}/${documentId}/${randomUUID()}.json`;
