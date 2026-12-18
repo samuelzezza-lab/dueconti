@@ -29,6 +29,7 @@ export async function GET(request: NextRequest) {
     if (!isCanonicalUuid(organizationId) || !isValidMedoraAuditLimit(rawLimit)) {
       return fail("Organizzazione o intervallo non valido.", 400);
     }
+    const limit = Number(rawLimit);
     // Keep the cursor as a decimal string: it may exceed JavaScript's safe integer range.
     if (beforeId && !isValidMedoraAuditCursor(beforeId)) {
       return fail("Il cursore audit non è valido.", 400);
