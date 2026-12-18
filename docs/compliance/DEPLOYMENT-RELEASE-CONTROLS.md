@@ -1,4 +1,4 @@
-# Sanità360 — controlli di rilascio Cloudflare
+# WorkPilot AI — controlli di rilascio Cloudflare
 
 ## Percorso verificato nel repository
 
@@ -44,10 +44,14 @@ Un deploy riuscito non certifica da solo DNS, dominio personalizzato, configuraz
 
 ## Stato verificato al 18 dicembre 2026
 
-- Sul commit `630cc3f1921b48aed88e171f8a36841c98da8fae`, `Portale Italia CI` (run `50356566592`), `Sanità360 PostgreSQL Migration Tests` (run `50356566693`) e CodeQL (run `50356566656`) risultano tutti **success**. Typecheck, test applicativi, build Next, smoke test locale delle pagine/API, build OpenNext, build dei container scanner/voce, migrazioni PostgreSQL e analisi CodeQL sono completati con successo.
-- Il workflow manuale Cloudflare è stato introdotto nel commit `224450840f05b23c2c8b5e7381f196be6663ef57` e ulteriormente protetto nel commit `bd4770754baf881682f88a1f7bf2f8410a456f14` (solo branch main e controllo del marchio in homepage). Il runbook operativo è stato aggiunto nel commit `7358cd0abcbc12f0a2d5f72ada7829ed0a3e1a3c`; la documentazione è stata allineata nel commit `630cc3f1921b48aed88e171f8a36841c98da8fae`.
-- Deploy Cloudflare: non ancora eseguito né verificato; il workflow manuale richiede i due secrets e la variable descritti sopra.
-- Smoke test del dominio di produzione: non completato. Non assumere che `prezzospesa.it` sia il dominio definitivo di WorkPilot AI.
+- Commit verificato: `7b5993151fdcb8a68feb69c13b39621ab04f8111`.
+- `Portale Italia CI` run `50360060391`: **success**. Typecheck, test, build Next, build OpenNext, container scanner/voce e smoke test completati.
+- `Sanità360 PostgreSQL Migration Tests` run `50360060330`: **success**.
+- CodeQL run `50360060327`: **success**.
+- Smoke test applicativo sul commit: homepage WorkPilot AI, immagine Open Graph HTTPS, portale QR con gate chiuso, pagine Privacy/Condizioni/Cookie, manifest PWA WorkPilot AI e API protette. Tutti i controlli superati.
+- Verifica pubblica del dominio `https://prezzospesa.it`: homepage WorkPilot AI raggiungibile; footer con link Privacy, Condizioni e Cookie; le tre pagine legali rispondono; anteprima Open Graph usa HTTPS. La pagina mantiene `noindex, nofollow` finché il dominio definitivo non viene confermato.
+- La verifica pubblica conferma che il sito aggiornato è servito dal dominio, ma non espone l'identificativo esatto della versione Worker. Il workflow manuale `.github/workflows/cloudflare-deploy.yml` non è stato eseguito; la verifica pubblica non sostituisce la conferma della versione dalla dashboard Cloudflare.
+- Il dominio `prezzospesa.it` è quello attualmente raggiungibile, non una conferma che sia il dominio commerciale definitivo. `NEXT_PUBLIC_APP_URL` permette di impostare il dominio definitivo prima dell'indicizzazione.
 
 ## Gitleaks — eccezioni storiche
 

@@ -7,8 +7,8 @@ Aggiornato: 18 dicembre 2026. Documento operativo interno. Non è una certificaz
 - Worker Cloudflare configurato nel repository: `fudget`, entrypoint OpenNext `.open-next/worker.js`, binding AI remoto in `wrangler.toml`.
 - Comando di rilascio già definito: `npm run deploy`.
 - Workflow GitHub manuale `.github/workflows/cloudflare-deploy.yml`: limitato al branch `main`, controlla i segreti richiesti, installa le dipendenze, esegue typecheck e test, pubblica il Worker e verifica HTTP e la presenza del marchio WorkPilot AI sulla homepage.
-- Il workflow non è stato ancora eseguito con credenziali reali: la presenza del file non prova un deploy.
-- I controlli CI sul commit `a8f3f93375a851937c8d55058429562d45bd9bc2` erano verdi. I commit successivi hanno introdotto il workflow e la documentazione; la CI del commit più recente va verificata separatamente.
+- Il workflow manuale non è stato eseguito con credenziali reali. Una verifica pubblica del 18 dicembre conferma però che `https://prezzospesa.it` serve la homepage aggiornata WorkPilot AI e le pagine Privacy/Condizioni/Cookie. Non è stato possibile leggere dalla dashboard l'esatto identificativo della versione Worker.
+- Ultimo commit verificato `7b5993151fdcb8a68feb69c13b39621ab04f8111`: CI, PostgreSQL migration tests e CodeQL tutti verdi. Lo smoke test verifica anche le tre pagine legali, il manifest PWA e l'URL HTTPS dell'immagine Open Graph.
 - I servizi scanner/OCR e voce sono container separati, non processi eseguiti dentro Cloudflare Workers.
 
 ## 2. Attivazione pubblicazione Cloudflare
@@ -23,7 +23,7 @@ Nel repository GitHub, configurare solo tramite la sezione Actions secrets and v
 
 Non inserire mai questi valori nel repository o in chat. Verificare che il token non abbia permessi DNS/account non necessari. Avviare il workflow manualmente da GitHub Actions sul branch `main`. Il workflow deve terminare con successo e lo smoke test deve trovare il testo WorkPilot AI sulla homepage.
 
-Prima di eseguire il deploy, controllare nella dashboard Cloudflare che il Worker `fudget` e il dominio associato siano effettivamente quelli desiderati. Il dominio storico `prezzospesa.it` non deve essere considerato definitivo senza conferma.
+Il dominio `https://prezzospesa.it` è attualmente raggiungibile e serve WorkPilot AI. Prima del rilascio commerciale, confermare se resterà il dominio definitivo; finché non viene confermato, il sito resta `noindex, nofollow`. Controllare dalla dashboard Cloudflare che il Worker `fudget` e il dominio associato corrispondano alla versione attesa.
 
 ## 3. Servizi esterni che non sono inclusi nel Worker
 
