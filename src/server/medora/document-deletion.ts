@@ -48,8 +48,8 @@ export function collectSafeQuarantineObjectKeys(input: {
     if (
       !entry || typeof entry.name !== "string" || !entry.id ||
       entry.name.length < 1 || entry.name.length > 255 ||
-      entry.name.includes("/") || entry.name.includes("\\\\") ||
-      entry.name.includes("\\u0000") || entry.name === "." || entry.name === ".."
+      entry.name.includes("/") || entry.name.includes("\\") ||
+      entry.name.includes("\u0000") || entry.name === "." || entry.name === ".."
     ) return null;
     keys.push(prefix + entry.name);
   }
