@@ -415,6 +415,62 @@ BEGIN
   END;
 END
 $account_agenda$;
+
+-- External busy intervals must block conflicting appointments at database level.
+RESET ROLE;
+SET LOCAL ROLE service_role;
+DO $external_calendar_conflict_seed$
+DECLARE
+  v_org uuid;
+  v_connection uuid;
+  v_start timestamptz := date_trunc('hour', transaction_timestamp() + interval '1 day') + interval '3 hours';
+BEGIN
+  SELECT organization_id INTO v_org
+  FROM medora.memberships
+  WHERE user_subject = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+    AND status = 'active'
+  LIMIT 1;
+
+  INSERT INTO medora.calendar_connections(
+    organization_id, professional_subject, connected_by, provider,
+    external_account_label, external_calendar_id, credential_ciphertext, status
+  ) VALUES (
+    v_org, 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+    'cccccccc-cccc-4ccc-8ccc-cccccccccccc', 'google',
+    'doctor@example.invalid', 'primary', 'a.b.c', 'connected'
+  )
+  RETURNING id INTO v_connection;
+
+  INSERT INTO medora.calendar_busy_slots(
+    connection_id, organization_id, professional_subject,
+    external_event_hash, starts_at, ends_at
+  ) VALUES (
+    v_connection, v_org, 'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+    repeat('f', 64), v_start, v_start + interval '30 minutes'
+  );
+  PERFORM set_config('test.external_busy_start', v_start::text, true);
+END
+$external_calendar_conflict_seed$;
+
+RESET ROLE;
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'cccccccc-cccc-4ccc-8ccc-cccccccccccc', true);
+DO $external_calendar_conflict$
+DECLARE
+  v_org uuid;
+  v_start timestamptz := current_setting('test.external_busy_start')::timestamptz;
+BEGIN
+  SELECT organization_id INTO v_org FROM medora.list_my_studios();
+  BEGIN
+    PERFORM * FROM medora.create_my_appointment(
+      v_org, 'Visita', v_start, v_start + interval '30 minutes', NULL
+    );
+    RAISE EXCEPTION 'Appointment overlapping an external busy slot was unexpectedly accepted';
+  EXCEPTION WHEN SQLSTATE '23P01' THEN
+    NULL;
+  END;
+END
+$external_calendar_conflict$;
 ROLLBACK;
 
 -- Appointment edit and role-scoped access tests.
