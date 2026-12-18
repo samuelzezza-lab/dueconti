@@ -33,7 +33,7 @@ export type PracticeCaseInput = {
 };
 
 export function parsePracticeCaseInput(input: unknown, organizationId: string): PracticeCaseInput | null {
-  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  if (!isCanonicalUuid(organizationId) || !input || typeof input !== "object" || Array.isArray(input)) return null;
   const body = input as Record<string, unknown>;
   if (
     body.organizationId !== organizationId ||
