@@ -106,9 +106,11 @@ export default function WorkWorkspace() {
   const [toolsOpen,setToolsOpen]=useState(false);
   const [workspacePage,setWorkspacePage]=useState<"home"|"assistant"|"docs"|"check"|"tr"|"qr"|"arch"|"set">("home");
   const [landingOpen,setLandingOpen]=useState(true);
+  const [themeDark,setThemeDark]=useState(false);
   const [archiveDocuments,setArchiveDocuments]=useState<Array<{id:string;mediaType:string;byteSize:number;pageCount:number;createdAt:string}>>([]);
   const [archiveLoading,setArchiveLoading]=useState(false);
   const [archiveMessage,setArchiveMessage]=useState("");
+  useEffect(()=>{document.documentElement.dataset.theme=themeDark?"dark":"light";},[themeDark]);
   const [documentText,setDocumentText]=useState("");
   const [documentGoal,setDocumentGoal]=useState("Riassumere il documento");
   const [practiceText,setPracticeText]=useState("");
@@ -372,7 +374,7 @@ export default function WorkWorkspace() {
     <aside className="wp-side">
       <Brand/>
       <nav className="wp-nav" aria-label="Menu principale">{navItems.map(n=><button key={n.id} type="button" className={n.active?"active":""} aria-current={n.active?"page":undefined} onClick={()=>n.id==="agenda"?go("work"):go(n.id)}><Ico name={n.icon}/><span>{n.label}</span></button>)}</nav>
-      <div className="wp-profile"><span className="wp-sector-ico"><Ico name={sector.id} size={26}/></span><div><b>{sector.title}</b><small>{role}</small></div><button type="button" onClick={changeSector}>Cambia professione</button></div>
+      <div className="wp-profile"><span className="wp-sector-ico"><Ico name={sector.id} size={26}/></span><div><b>{sector.title}</b><small>{role}</small></div><button type="button" onClick={()=>setThemeDark(value=>!value)}>Tema {themeDark?"chiaro":"scuro"}</button><button type="button" onClick={changeSector}>Cambia professione</button></div>
       <WorkLegalFooter/>
     </aside>
     <main className="wp-main">
