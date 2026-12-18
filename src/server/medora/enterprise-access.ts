@@ -15,7 +15,7 @@ export type DepartmentMembershipReader = {
 
 export type EnterpriseDepartmentContext =
   | { ok: true; principal: MedoraPrincipal; departmentId: string }
-  | { ok: false; reason: "unauthenticated" | "organization_not_accessible" | "department_not_accessible" | "permission_denied" };
+  | { ok: false; reason: "unauthenticated" | "organization_not_accessible" | "department_not_accessible" | "permission_denied" | "membership_lookup_failed" };
 
 /**
  * Resolve a department-scoped principal from verified identity and database
@@ -37,10 +37,16 @@ export async function resolveDepartmentContext(
     return { ok: false, reason: "department_not_accessible" };
   }
 
-  const [orgRecords, departmentRecords] = await Promise.all([
-    organizationMemberships.listForSubject(identity.subject),
-    departmentMemberships.listForSubjectAndOrganization(identity.subject, organizationId),
-  ]);
+  let orgRecords: MembershipRecord[];
+  let departmentRecords: DepartmentMembershipRecord[];
+  try {
+    [orgRecords, departmentRecords] = await Promise.all([
+      organizationMemberships.listForSubject(identity.subject),
+      departmentMemberships.listForSubjectAndOrganization(identity.subject, organizationId),
+    ]);
+  } catch {
+    return { ok: false, reason: "membership_lookup_failed" };
+  }
   const membership = orgRecords.find((item) =>
     item.organizationId === organizationId && item.status === "active"
   );
