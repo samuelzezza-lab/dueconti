@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
     if (connectionError || !connection) return fail("Calendario non trovato o non autorizzato.", 404);
     if (connection.provider !== "google" && connection.provider !== "microsoft") return fail("Provider calendario non supportato.", 400);
 
-    const limit = await consumeMedoraRateLimit(admin, serviceKey, "professional_job_calendar_event", connection.id, 3600, 40);
+    const limit = await consumeMedoraRateLimit(admin, serviceKey, "professional_calendar_sync", connection.id, 3600, 20);
     if (limit === "unavailable") return fail("Protezione sincronizzazione temporaneamente non disponibile.", 503);
     if (limit === "limited") return NextResponse.json(
       { error: "Hai raggiunto il limite di 40 aggiornamenti calendario per ora." },
