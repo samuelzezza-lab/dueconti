@@ -58,7 +58,13 @@ Se la modalità, il segreto, il modello o la allowlist mancano, il gateway resta
 
 ## Scelta del modello e licenza
 
-Non è stato fissato un modello specifico. Prima di distribuirlo occorre archiviare per ogni versione:
+**Candidato per i soli test sintetici: `Qwen/Qwen3-8B`.** La scheda ufficiale dichiara licenza Apache-2.0, 8,2 miliardi di parametri e supporto multilingue per oltre 100 lingue. vLLM documenta il supporto Qwen3 e l'API OpenAI-compatible. Non è una validazione per l'italiano sanitario e non è approvato per dati reali: prima di un test tecnico occorre verificare la GPU/VRAM disponibile, fissare una revisione immutabile del repository e registrare il checksum dei pesi.
+
+Fonti tecniche:
+- Modello e licenza: https://huggingface.co/Qwen/Qwen3-8B
+- Servizio OpenAI-compatible vLLM: https://docs.vllm.ai/en/latest/serving/online_serving/openai_compatible_server/
+
+Prima di distribuirlo occorre archiviare per ogni versione:
 - nome, versione e checksum del modello;
 - licenza esatta e diritto di uso commerciale, modifica e redistribuzione;
 - condizioni per uso sanitario e da parte della PA;
