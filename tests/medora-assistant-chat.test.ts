@@ -14,4 +14,8 @@ describe("assistant_chat scope", () => {
   it("treats the conversation as the content to process", () => {
     expect(prompt).toContain("cosa mangio oggi?");
   });
+  it("limits the assistant to the selected workspace", () => {
+    expect(prompt).toContain("lavora SOLO in quattro modalità");
+  });
+
 });
