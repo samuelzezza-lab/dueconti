@@ -52,4 +52,8 @@ describe("buildProfessionalCalendarIcs", () => {
     expect(result).toContain("END:VCALENDAR");
     expect(result).not.toContain("BEGIN:VEVENT");
   });
+  it("escapes literal backslashes before punctuation", () => {
+    const result = unfold(buildProfessionalCalendarIcs([{ ...base, title: "Percorso \\ server, pronto" }], fixedNow));
+    expect(result).toContain("SUMMARY:Percorso \\\\ server\\, pronto");
+  });
 });
