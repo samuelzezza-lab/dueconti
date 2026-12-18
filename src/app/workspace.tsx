@@ -103,6 +103,13 @@ export default function WorkWorkspace({ legacy }: { legacy: React.ReactNode }) {
   const sector=sectors.find(s=>s.id===sectorId)??null;
   const starters=useMemo(()=>sector?.tools.slice(0,4)??[],[sector]);
   useEffect(()=>{
+    const params = new URLSearchParams(window.location.search);
+    const calendarStatus = params.get("calendar");
+    if (calendarStatus === "connected" || calendarStatus === "error") {
+      setCrmOpen(params.get("crm") === "1");
+      setMessages([{ role: "notice", text: calendarStatus === "connected" ? "Calendario collegato. Ora puoi selezionarlo quando registri un appuntamento." : "Collegamento calendario non completato. Verifica le credenziali OAuth e riprova." }]);
+      window.history.replaceState({}, "", window.location.pathname);
+    }
     try { const saved=localStorage.getItem("work-assistant-profile"); if(saved){const p=JSON.parse(saved) as {sectorId?:string;role?:string}; if(sectors.some(s=>s.id===p.sectorId)){setSectorId(p.sectorId!);setRole(p.role??"");}} } catch {}
     let active=true;
     medoraSupabase.auth.getSession().then(async ({data})=>{
