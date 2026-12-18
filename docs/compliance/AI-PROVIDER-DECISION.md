@@ -100,3 +100,6 @@ Il gateway server-side contiene trasporti per endpoint privato OpenAI-compatible
 - Google Vertex EU resta un candidato tecnico per attività esclusivamente amministrative, ma non è ancora operativo attraverso la route e non è approvato per dati sanitari reali.
 
 **Decisione di rilascio:** lasciare il provider non selezionato e `MEDORA_AI_PROCESSING_APPROVED` non impostato. Prima di attivare un provider diverso da Mistral occorre implementare e testare la relativa tariffa, la prenotazione preventiva, il consuntivo su usage effettivo, i limiti di budget e i casi di errore/rimborso. Nessun fallback automatico tra provider.
+
+
+Il gateway richiede ora una selezione esplicita di `MEDORA_AI_PROVIDER`: non esiste un provider predefinito. Se la variabile manca, la richiesta fallisce con `ai_not_configured` senza effettuare chiamate di rete. La configurazione di esempio lascia provider e chiavi non impostati.

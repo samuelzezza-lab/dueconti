@@ -69,3 +69,12 @@ Nessuna modifica di interfaccia, flag o commit può convertire automaticamente l
 ## Stato Supabase verificato
 
 I progetti Supabase `eivmktaoxyynjhhwmeri` e `cetoufgylarhsvjbmbxb` sono entrambi attivi in `eu-west-1` e avevano zero organizzazioni/membership al controllo. Le migrazioni 0061–0067 sono state applicate a entrambi; la colonna `sector_id`, i trigger di settore e le RPC sono presenti. Il mapping tra ref e ambiente di runtime resta da verificare perché i secret Cloudflare/GitHub non sono leggibili dalla sessione.
+
+
+## Stato Supabase aggiornato — 18 dicembre 2026
+
+- Migrazioni 0061–0069 applicate a `eivmktaoxyynjhhwmeri` e `cetoufgylarhsvjbmbxb`.
+- Test transazionale remoto della RPC di creazione spazio con settore `finance`: superato su entrambi i progetti e rollback verificato.
+- Test transazionale remoto di scrittura CRM con settore errato: rifiutato dal trigger su entrambi i progetti.
+- Nessun problema critico rilevato dagli advisor Supabase. Il warning RLS init-plan è stato rimosso; resta il warning `pg_net` in public sul solo progetto `eivmktaoxyynjhhwmeri`.
+- Entrambi i progetti avevano zero organizzazioni/membership al controllo; nessun dato esistente è stato modificato.

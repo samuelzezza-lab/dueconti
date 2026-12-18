@@ -51,3 +51,8 @@ L'account collegato espone due progetti attivi in regione `eu-west-1`:
 - `cetoufgylarhsvjbmbxb` — `samuelzezza2025@libero.it`
 
 Entrambi presentano lo schema `medora` e, al controllo, zero organizzazioni, membership e record CRM. Le migrazioni enterprise `0061`–`0067` sono state applicate a entrambi e verificate: colonna `organizations.sector_id`, cinque trigger di confine settore e quattro funzioni richieste presenti. La corrispondenza tra i due ref e gli ambienti runtime `main/staging` non è leggibile dalle credenziali disponibili: non attribuire arbitrariamente un ref a produzione o staging. Entrambi i progetti hanno ora lo stesso schema; il mapping runtime va verificato nell'ambiente di deploy prima della pubblicazione.
+
+
+### Verifica advisor dopo 0069
+
+La migrazione `0069_membership_units_rls_subject_initplan.sql` aggiorna la policy `membership_units_member_read` e rimuove l'avviso RLS init-plan in entrambi i progetti. Il controllo Supabase non segnala problemi critici in nessuno dei due. Rimane un solo warning sul progetto `eivmktaoxyynjhhwmeri`: estensione `pg_net` installata nello schema public. Non è stata spostata perché le funzioni `net.http_*` potrebbero essere usate da job esistenti; serve un audit separato prima di modificarla.

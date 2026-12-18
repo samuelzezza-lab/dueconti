@@ -44,12 +44,14 @@ Un deploy riuscito non certifica da solo DNS, dominio personalizzato, configuraz
 
 ## Stato verificato al 18 dicembre 2026
 
-- Commit verificato: `eeb56577ebbb814a0a42db99ef591477bd62beac`.
-- `Portale Italia CI` run `50364146252`: **success**. Typecheck, test, build Next, build OpenNext, container scanner/voce e smoke test completati.
-- `Sanità360 PostgreSQL Migration Tests` run `50364146292`: **success**, inclusi migrazione 0067 e test PostgreSQL di isolamento settoriale.
-- CodeQL run `50364146196`: **success**.
-- Due progetti Supabase attivi in `eu-west-1` (`eivmktaoxyynjhhwmeri` e `cetoufgylarhsvjbmbxb`) avevano zero organizzazioni/membership; migrazioni 0061–0067 applicate a entrambi e verificate.
-- La homepage pubblica `https://prezzospesa.it` era stata verificata in precedenza; non è stato eseguito un nuovo deploy del commit corrente. Non dichiarare che la versione `eeb56577` sia già attiva sul Worker.
+- Commit verificato: `ae812f9c6a0c232e9ad97bbd3f96456bdc57f565`.
+- `Portale Italia CI` run `50366125235`: **success**. Typecheck, test, build Next, build OpenNext, container scanner/voce e smoke test completati.
+- `Sanità360 PostgreSQL Migration Tests` run `50366125156`: **success**, incluse migrazioni 0061–0069 e test PostgreSQL di isolamento settoriale.
+- CodeQL run `50366125170`: **success**.
+- Migrazioni 0061–0069 applicate e verificate su entrambi i progetti Supabase attivi `eivmktaoxyynjhhwmeri` e `cetoufgylarhsvjbmbxb`; entrambi avevano zero organizzazioni/membership.
+- Test transazionale remoto della RPC di creazione spazio e del blocco scritture CRM cross-settore superati su entrambi i progetti; le transazioni di prova sono state annullate.
+- Advisor Supabase: nessun problema critico; rimane un warning `pg_net` in schema public sul solo progetto `eivmktaoxyynjhhwmeri`.
+- La homepage pubblica `https://prezzospesa.it` era stata verificata in precedenza; non è stato eseguito un nuovo deploy del commit corrente. Non dichiarare che la versione `ae812f9c` sia già attiva sul Worker.
 - Il workflow manuale `.github/workflows/cloudflare-deploy.yml` non è stato eseguito. Richiede `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e `WORKPILOT_PRODUCTION_URL`; la loro presenza non è verificabile da questa sessione.
 - Il mapping tra i due ref Supabase e gli ambienti main/staging non è leggibile; entrambi hanno ora lo stesso schema.
 - Il dominio `prezzospesa.it` resta quello attualmente raggiungibile, non una conferma del dominio commerciale definitivo. La pagina mantiene `noindex, nofollow` finché il dominio definitivo non viene confermato.

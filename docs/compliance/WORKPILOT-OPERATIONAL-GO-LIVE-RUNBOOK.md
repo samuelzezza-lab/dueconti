@@ -94,7 +94,7 @@ Il gateway AI, il caricamento documenti, il CRM e i preventivi confrontano il se
 
 Le organizzazioni legacy vengono classificate solo se i record esistenti indicano un unico settore; gli spazi con dati misti restano senza settore e vengono bloccati. L'RPC di assegnazione può completare solo uno spazio vuoto o con dati coerenti, non può correggere automaticamente uno spazio misto.
 
-**Stato del rilascio:** migrazione 0067, test unitari, test PostgreSQL, CI e CodeQL sono verdi sul commit `eeb56577ebbb814a0a42db99ef591477bd62beac`. Le migrazioni 0061–0067 sono state applicate e verificate su entrambi i progetti Supabase attivi, che al controllo avevano zero organizzazioni/membership. Il mapping runtime main/staging non è confermato; il deploy Cloudflare del commit corrente non è stato eseguito.
+**Stato del rilascio:** migrazioni 0067–0069, test unitari, test PostgreSQL, CI e CodeQL sono verdi sul commit `eeb56577ebbb814a0a42db99ef591477bd62beac`. Le migrazioni 0061–0069 sono state applicate e verificate su entrambi i progetti Supabase attivi, che al controllo avevano zero organizzazioni/membership. I test transazionali remoti della RPC di creazione e del blocco CRM cross-settore sono superati; il warning RLS init-plan è stato rimosso. Il mapping runtime main/staging non è confermato; il deploy Cloudflare del commit corrente non è stato eseguito. Il progetto eiv conserva un warning advisor relativo a pg_net in public, da valutare senza spostare l'estensione finché non sono verificati i job che la usano.
 
 Restano da verificare separatamente tutte le route sanitarie non condivise, le route agenda/QR, storage, export, callback OAuth e processi in background. Per ora:
 - non riutilizzare uno spazio tra settori diversi;
