@@ -61,10 +61,17 @@ function parseQuote(body: Record<string, unknown>) {
     const description = cleanText(line.description, 160);
     const quantity = typeof line.quantity === "string" || typeof line.quantity === "number" ? Number(line.quantity) : Number.NaN;
     const unitPrice = typeof line.unitPrice === "string" || typeof line.unitPrice === "number" ? Number(line.unitPrice) : Number.NaN;
-    if (!description || !Number.isFinite(quantity) || !Number.isFinite(unitPrice)) throw new TypeError("Controlla descrizione, quantità e prezzo di ogni voce.");
+    if (!description || !Number.isFinite(quantity) || quantity <= 0 || quantity > 1_000_000 ||
+        !Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 1_000_000_000) {
+      throw new TypeError("Controlla descrizione, quantità e prezzo di ogni voce.");
+    }
     return { description, quantity, unitPrice };
   });
   const totals = calculateProfessionalQuote(lines, vatRate);
+  if ([totals.subtotal, totals.vat, totals.total, ...totals.lines.map(line => line.total)]
+    .some(value => !Number.isFinite(value) || value > 999_999_999_999.99)) {
+    throw new RangeError("Il totale del preventivo supera il limite consentito.");
+  }
   return { title, sector, contactId, totals };
 }
 async function audit(admin: any, organizationId: string, subject: string, action: string, id: string, metadata: Record<string, unknown> = {}) {
