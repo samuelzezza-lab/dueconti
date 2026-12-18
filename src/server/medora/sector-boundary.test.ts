@@ -21,6 +21,21 @@ describe("WorkPilot organization sector boundary", () => {
     const uiIds = [...workspace.slice(start, end).matchAll(/\{ id:"([^"]+)", title:/g)].map((match) => match[1]);
     expect(uiIds).toEqual([...workPilotSectorIds]);
   });
+  it("keeps persistent CRM, quote and professional calendar APIs aligned with supported sectors", () => {
+    const apiRoot = resolve(process.cwd(), "src/app/api/medora");
+    const professionalSectors = workPilotSectorIds.filter((sector) => sector !== "health");
+    for (const relativePath of [
+      "professional-crm/route.ts",
+      "professional-quotes/route.ts",
+      "professional-calendar/events/route.ts",
+    ]) {
+      const source = readFileSync(join(apiRoot, relativePath), "utf8");
+      const match = source.match(/const sectors = \[([^\]]+)\] as const;/);
+      expect(match, relativePath).not.toBeNull();
+      const apiSectors = [...match![1].matchAll(/"([^"]+)"/g)].map((item) => item[1]);
+      expect(apiSectors, relativePath).toEqual(professionalSectors);
+    }
+  });
   it("requires the server-side organization sector to match the request", () => {
     expect(organizationSectorMatches("finance","finance")).toBe(true);
     expect(organizationSectorMatches("finance","health")).toBe(false);
