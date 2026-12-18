@@ -10,7 +10,14 @@ export type MedoraPermission =
   | "qr:create"
   | "team:read"
   | "team:manage"
-  | "settings:manage";
+  | "settings:manage"
+  | "organization:manage"
+  | "departments:read"
+  | "departments:manage"
+  | "audit:read"
+  | "audit:export"
+  | "security:manage"
+  | "identity:manage";
 
 export type MedoraPrincipal = {
   /** Immutable subject from a verified identity-provider token. */
@@ -25,7 +32,10 @@ const rolePermissions: Record<MedoraRole, ReadonlySet<MedoraPermission>> = {
   owner: new Set([
     "appointments:read", "appointments:write",
     "documents:read", "documents:upload", "documents:delete",
-    "qr:create", "team:read", "team:manage", "settings:manage",
+    "qr:create", "team:read", "departments:read", "team:manage", "settings:manage",
+    "departments:read", "departments:manage", "audit:read",
+    "organization:manage", "departments:read", "departments:manage",
+    "audit:read", "audit:export", "security:manage", "identity:manage",
   ]),
   admin: new Set([
     "appointments:read", "appointments:write",
@@ -42,7 +52,7 @@ const rolePermissions: Record<MedoraRole, ReadonlySet<MedoraPermission>> = {
     "documents:read", "documents:upload", "team:read",
   ]),
   read_only: new Set([
-    "appointments:read", "documents:read", "team:read",
+    "appointments:read", "documents:read", "team:read", "departments:read",
   ]),
 };
 
