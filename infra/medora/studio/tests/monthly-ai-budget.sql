@@ -21,24 +21,28 @@ CREATE TEMP TABLE ai_budget_test_results (
   post_settlement_over_budget boolean,
   suspended_plan_reservation boolean
 ) ON COMMIT DROP;
+INSERT INTO ai_budget_test_results DEFAULT VALUES;
+GRANT SELECT, INSERT, UPDATE ON ai_budget_test_results TO service_role;
 
 SET LOCAL ROLE service_role;
-INSERT INTO ai_budget_test_results(first_reservation)
-SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000001', 700000)
-FROM ai_budget_test_org;
-
-INSERT INTO ai_budget_test_results(over_budget_reservation)
-SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000002', 400000)
-FROM ai_budget_test_org;
-
+UPDATE ai_budget_test_results
+SET first_reservation = (
+  SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000001', 700000)
+  FROM ai_budget_test_org
+);
+UPDATE ai_budget_test_results
+SET over_budget_reservation = (
+  SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000002', 400000)
+  FROM ai_budget_test_org
+);
 SELECT medora.release_organization_ai_budget('10000000-0000-4000-8000-000000000001');
-
-INSERT INTO ai_budget_test_results(released_reservation)
-SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000003', 700000)
-FROM ai_budget_test_org;
-
-INSERT INTO ai_budget_test_results(settled_reservation)
-SELECT medora.settle_organization_ai_budget(
+UPDATE ai_budget_test_results
+SET released_reservation = (
+  SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000003', 700000)
+  FROM ai_budget_test_org
+);
+UPDATE ai_budget_test_results
+SET settled_reservation = medora.settle_organization_ai_budget(
   '10000000-0000-4000-8000-000000000003',
   'budget-test-operator',
   'professional_assistant_chat',
@@ -47,10 +51,11 @@ SELECT medora.settle_organization_ai_budget(
   1000, 100, 1100, 500000,
   'test-rate-card'
 );
-
-INSERT INTO ai_budget_test_results(post_settlement_over_budget)
-SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000004', 600000)
-FROM ai_budget_test_org;
+UPDATE ai_budget_test_results
+SET post_settlement_over_budget = (
+  SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000004', 600000)
+  FROM ai_budget_test_org
+);
 RESET ROLE;
 
 UPDATE medora.organization_ai_budgets
@@ -58,9 +63,11 @@ SET billing_status = 'suspended'
 WHERE organization_id = (SELECT id FROM ai_budget_test_org);
 
 SET LOCAL ROLE service_role;
-INSERT INTO ai_budget_test_results(suspended_plan_reservation)
-SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000005', 1000)
-FROM ai_budget_test_org;
+UPDATE ai_budget_test_results
+SET suspended_plan_reservation = (
+  SELECT medora.reserve_organization_ai_budget(id, '10000000-0000-4000-8000-000000000005', 1000)
+  FROM ai_budget_test_org
+);
 RESET ROLE;
 
 DO $verify$
