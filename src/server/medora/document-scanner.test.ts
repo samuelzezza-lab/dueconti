@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { isMedoraScannerConfigured, scanMedoraDocument } from "./document-scanner";
+import { isMedoraScannerConfigured, parseMedoraScannerAllowedHosts, scanMedoraDocument } from "./document-scanner";
 
 const bytes = new TextEncoder().encode("documento di prova");
 const sha256 = createHash("sha256").update(bytes).digest("hex");
@@ -22,6 +22,18 @@ function cleanResponse(overrides: Record<string, unknown> = {}) {
 }
 
 describe("Sanità360 document antivirus boundary", () => {
+  it("rejects malformed, empty and duplicate scanner host allowlists", () => {
+    expect(parseMedoraScannerAllowedHosts("scanner.internal.example")).toEqual(["scanner.internal.example"]);
+    expect(parseMedoraScannerAllowedHosts("scanner.internal.example,ocr.internal.example")).toEqual([
+      "scanner.internal.example", "ocr.internal.example",
+    ]);
+    expect(parseMedoraScannerAllowedHosts("scanner.internal.example,")).toBeNull();
+    expect(parseMedoraScannerAllowedHosts("scanner.internal.example,scanner.internal.example")).toBeNull();
+    expect(parseMedoraScannerAllowedHosts("*.internal.example")).toBeNull();
+    expect(parseMedoraScannerAllowedHosts("https://scanner.internal.example")).toBeNull();
+    expect(parseMedoraScannerAllowedHosts("x".repeat(2049))).toBeNull();
+  });
+
   it("requires a TLS endpoint, allowlisted host and strong server token", () => {
     expect(isMedoraScannerConfigured(env)).toBe(true);
     expect(isMedoraScannerConfigured({ ...env, MEDORA_AV_SCANNER_ALLOWED_HOSTS: "other.example" })).toBe(false);
