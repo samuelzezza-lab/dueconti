@@ -124,3 +124,8 @@ La migrazione `0048_professional_quotes.sql` è stata applicata il 18 dicembre 2
 - database staging `cetoufgylarhsvjbmbxb`.
 
 Verifica eseguita su entrambi: tabella presente, RLS e FORCE RLS attivi, privilegi CRUD del solo service role, SELECT di `medora_app` filtrato dalle policy tenant, nessun SELECT diretto per `anon` e `authenticated`. Entrambe le tabelle sono vuote. I preventivi conservano le voci e gli importi ricalcolati lato server; l'eliminazione del contatto scollega il riferimento senza cancellare il preventivo. Restano da completare i test CI end-to-end e la verifica su account applicativi reali.
+
+
+### Migrazione 0049 — storico revisioni preventivi
+
+La migrazione `0049_professional_quote_versions.sql` è applicata su principale (versione `20261218133216`) e staging (versione `20261218133218`). Il trigger database registra uno snapshot numerato ad ogni inserimento o modifica di un preventivo. La tabella versioni ha RLS e FORCE RLS attivi, CRUD per service_role, SELECT per medora_app tramite policy tenant e nessun SELECT per anon/authenticated. Entrambi gli archivi quote e versioni sono vuoti al momento della verifica.
