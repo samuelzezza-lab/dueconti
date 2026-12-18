@@ -36,6 +36,12 @@ describe("WorkPilot organization sector boundary", () => {
       expect(apiSectors, relativePath).toEqual(professionalSectors);
     }
   });
+  it("routes the healthcare agenda to its dedicated privacy-preserving calendar", () => {
+    const workspace = readFileSync(resolve(process.cwd(), "src/app/workspace.tsx"), "utf8");
+    expect(workspace).toContain('if(sectorId==="health"){setAgendaOpen(true);setCrmOpen(false);}');
+    expect(workspace).toContain("<MedoraAgenda organizationId={organizationId}");
+    expect(workspace).toContain('setAgendaOpen(returnToWork && savedSectorId === "health")');
+  });
   it("requires the server-side organization sector to match the request", () => {
     expect(organizationSectorMatches("finance","finance")).toBe(true);
     expect(organizationSectorMatches("finance","health")).toBe(false);
