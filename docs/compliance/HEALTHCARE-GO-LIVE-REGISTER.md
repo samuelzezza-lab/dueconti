@@ -67,7 +67,17 @@ Questa è la matrice normativa pertinente ai servizi attualmente descritti, non 
 
 Queste verifiche descrivono lo stato dei progetti al momento del controllo, non sono audit indipendenti né attestazioni di conformità.
 
-## 5. Gate obbligatori prima dei dati reali
+## 5. Verifica del ciclo di cancellazione — 18 dicembre 2026
+
+
+| Cancellazione documenti | Route server-side verificata: revoca QR/sessioni, rimozione originale/OCR/versioni tramite Storage API e finalizzazione DB successiva | Implementata nel percorso ordinario; pulizia orfani, restore guard e test fault-injection ancora bloccanti |
+| Oggetti Storage presenti | Inventario dei due bucket privati senza oggetti al controllo del 18 dicembre 2026 | Nessun dato live eliminato; ripetere inventario prima del go-live |
+| Cleanup automatico | Job giornaliero elimina stati OAuth, QR dopo 30 giorni dalla scadenza e rate limit inattivi; non cancella file Storage | Non copre crash/upload orfani né artefatti non registrati |
+| Ripristino backup | Backup DB possono riportare uno stato precedente; Storage non è incluso nel backup DB | Serve registro di cancellazione indipendente e procedura post-restore verificata |
+
+Dettaglio tecnico e lacune: `docs/compliance/HEALTHCARE-DATA-LIFECYCLE-AUDIT.md`. La cancellazione ordinaria è presente nel codice, ma non equivale ancora a cancellazione end-to-end dimostrata.
+
+## 6. Gate obbligatori prima dei dati reali
 
 - [ ] Identificare il soggetto giuridico che vende il servizio e completare i suoi dati reali.
 - [ ] Per ogni cliente: mappa finalità, categorie di dati, interessati, base art. 6, condizione art. 9, ruoli, autorizzati e istruzioni.
@@ -83,7 +93,7 @@ Queste verifiche descrivono lo stato dei progetti al momento del controllo, non 
 - [ ] Per PA/ASL: classificazione servizio/dati, requisiti ACN, procurement, SLA, audit, continuità, interoperabilità e approvazione dell'ente.
 - [ ] Solo dopo tutte le evidenze, approvare formalmente l'attivazione di `MEDORA_AI_PROCESSING_APPROVED=true` e mantenere il QR bloccato finché il suo gate specifico non è chiuso.
 
-## 6. Modelli di lavoro già presenti nel repository
+## 7. Modelli di lavoro già presenti nel repository
 
 - `docs/compliance/HEALTHCARE-DPIA-WORKING-DRAFT.md`: bozza DPIA sanitaria da completare e approvare dal titolare, con DPO/consulente.
 - `docs/compliance/ARTICLE-28-DPA-IMPLEMENTATION-CHECKLIST.md`: checklist dei contenuti dell'accordo art. 28 GDPR e dell'allegato sub-responsabili.
@@ -93,7 +103,7 @@ Queste verifiche descrivono lo stato dei progetti al momento del controllo, non 
 
 Questi sono modelli incompleti: non sono moduli già firmati, non certificano la conformità e non sostituiscono le valutazioni specifiche del cliente.
 
-## 7. Documenti che vanno preparati e firmati
+## 8. Documenti che vanno preparati e firmati
 
 - Registro dei trattamenti del fornitore e modello di registro per il cliente.
 - DPA art. 28 con istruzioni e allegato tecnico.
@@ -109,7 +119,7 @@ Questi sono modelli incompleti: non sono moduli già firmati, non certificano la
 
 I documenti definitivi non possono essere completati con dati fittizi: ragione sociale, sede, P.IVA, contatti privacy/DPO, sub-responsabili contrattuali, retention approvata e ruoli devono essere confermati dai soggetti reali e rivisti da un legale.
 
-## 8. Fonti ufficiali consultate
+## 9. Fonti ufficiali consultate
 
 - GDPR: https://eur-lex.europa.eu/eli/reg/2016/679/oj/?locale=it
 - Codice Privacy: https://www.normattiva.it/
