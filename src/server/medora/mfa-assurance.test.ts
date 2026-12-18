@@ -11,7 +11,8 @@ function organizationClient(data: unknown, error: unknown = null) {
   const eq = vi.fn(() => ({ maybeSingle }));
   const select = vi.fn(() => ({ eq }));
   const from = vi.fn(() => ({ select }));
-  return { from, select, eq, maybeSingle } as const;
+  const auth = { getUser: vi.fn().mockResolvedValue({ data: { user: { id: "user-1" } }, error: null }) };
+  return { from, select, eq, maybeSingle, auth } as const;
 }
 
 describe("Medora MFA assurance", () => {
@@ -41,6 +42,14 @@ describe("Medora MFA assurance", () => {
     const client = organizationClient({ access_scope: "department", mfa_required: false });
     await expect(requireMedoraMfaForOrganization(client as never, "org-1", "user-1", token({ sub: "user-1", aal: "aal1" }))).resolves.toBe(false);
     await expect(requireMedoraMfaForOrganization(client as never, "org-1", "user-1", token({ sub: "user-1", aal: "aal2" }))).resolves.toBe(true);
+  });
+
+  it("fails closed when the access token cannot be verified for the expected subject", async () => {
+    const client = organizationClient({ access_scope: "department", mfa_required: true });
+    (client.auth.getUser as ReturnType<typeof vi.fn>).mockResolvedValue({ data: { user: { id: "other-user" } }, error: null });
+    await expect(requireMedoraMfaForOrganization(client as never, "org-1", "user-1", token({ sub: "user-1", aal: "aal2" }))).resolves.toBe(false);
+    (client.auth.getUser as ReturnType<typeof vi.fn>).mockResolvedValue({ data: { user: null }, error: new Error("invalid signature") });
+    await expect(requireMedoraMfaForOrganization(client as never, "org-1", "user-1", token({ sub: "user-1", aal: "aal2" }))).resolves.toBe(false);
   });
 
   it("fails closed when the organization cannot be verified", async () => {

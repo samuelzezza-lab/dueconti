@@ -26,7 +26,10 @@ export async function requireMedoraMfaForOrganization(
   userSubject: string,
   verifiedAccessToken: string,
 ): Promise<boolean> {
-  if (!organizationId || !userSubject) return false;
+  if (!organizationId || !userSubject || !verifiedAccessToken) return false;
+  const { data: verifiedAuth, error: authError } = await admin.auth.getUser(verifiedAccessToken);
+  if (authError || verifiedAuth.user?.id !== userSubject) return false;
+
   const { data: organization, error } = await admin
     .from("organizations")
     .select("access_scope,mfa_required")
