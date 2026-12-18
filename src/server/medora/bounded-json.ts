@@ -3,10 +3,13 @@ export type BoundedJsonResult =
   | { ok: false; tooLarge: boolean };
 
 export async function readBoundedJson(request: Request, maxBytes: number): Promise<BoundedJsonResult> {
-  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json" || !request.body) {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 1 ||
+      request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json" || !request.body) {
     return { ok: false, tooLarge: false };
   }
-  const declaredLength = Number(request.headers.get("content-length") ?? "0");
+  const rawLength = request.headers.get("content-length");
+  const declaredLength = rawLength === null ? 0 : Number(rawLength);
+  if (!Number.isSafeInteger(declaredLength) || declaredLength < 0) return { ok: false, tooLarge: false };
   if (declaredLength > maxBytes) return { ok: false, tooLarge: true };
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
