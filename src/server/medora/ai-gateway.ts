@@ -72,6 +72,7 @@ export type MedoraAiResult =
         | "unauthenticated_or_unauthorized"
         | "task_not_allowed"
         | "ai_not_configured"
+        | "processing_not_approved"
         | "ai_provider_error";
     };
 
@@ -305,6 +306,12 @@ export async function runMedoraAiTask(
   );
   if (!authorization.allowed) {
     return { ok: false, reason: "unauthenticated_or_unauthorized" };
+  }
+
+  // Legal go-live gate: AI processing remains disabled until the controller/provider
+  // contracts, DPIA screening and sector-specific approvals are documented.
+  if (env.MEDORA_AI_PROCESSING_APPROVED !== "true") {
+    return { ok: false, reason: "processing_not_approved" };
   }
 
   const config = getMedoraAiConfig(env);
