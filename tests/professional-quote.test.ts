@@ -13,6 +13,17 @@ describe("professional quote calculator", () => {
     expect(result.total).toBe(98.21);
   });
 
+  it("rounds fractional quantities and VAT from rounded line totals", () => {
+    const result = calculateProfessionalQuote([
+      { description: "Cavo", quantity: 0.333, unitPrice: 10 },
+      { description: "Connettore", quantity: 3, unitPrice: 0.1 },
+    ], 8.5);
+    expect(result.lines.map((line) => line.total)).toEqual([3.33, 0.3]);
+    expect(result.subtotal).toBe(3.63);
+    expect(result.vat).toBe(0.31);
+    expect(result.total).toBe(3.94);
+  });
+
   it("supports zero VAT only when explicitly selected", () => {
     const result = calculateProfessionalQuote([
       { description: "Prestazione", quantity: 1, unitPrice: 100 },
