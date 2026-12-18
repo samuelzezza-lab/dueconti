@@ -210,7 +210,7 @@ export default function WorkWorkspace() {
     if(action==="agenda"){if(sectorId==="health"){setAgendaOpen(true);setCrmOpen(false);}else{setCrmInitialTab("agenda");setCrmOpen(true);}return;}
     if(action==="contacts"){setCrmInitialTab("contacts");setCrmOpen(true);return;}
     if(action==="document"&&!title.includes("sintesi")){setDocumentBuilderOpen(true);return;}
-    setInput(tool.prompt+"\\n\\n");
+    setInput(tool.prompt+"\n\n");
   }
   function downloadDocument(text:string){
     if(!sector)return;
