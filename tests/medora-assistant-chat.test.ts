@@ -122,4 +122,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("Non dichiarare mai di essere certificato, approvato o conforme a norme");
   });
 
+  it("warns against real patient data before verification", () => {
+    expect(prompt).toContain("non inserire dati reali di pazienti finché la piattaforma non è verificata");
+  });
+
 });
