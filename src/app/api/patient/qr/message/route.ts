@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
     });
     const rateLimit = await consumeMedoraRateLimit(admin, serviceKey, "patient_qr_message", sessionToken, 600, 60);
     if (rateLimit === "unavailable") return fail("Protezione delle richieste temporaneamente non disponibile. Riprova.", 503);
-    if (rateLimit === "limited") return fail("Hai effettuato troppe richieste. Attendi un minuto e riprova.", 429, { "Retry-After": "60" });
+    if (rateLimit === "limited") return fail("Hai effettuato troppe richieste. Attendi un minuto e riprova.", 429, { "Retry-After": "600" });
     const { data, error } = await admin.rpc("read_patient_qr_message", {
       p_patient_session_token_sha256: hashQrToken(sessionToken),
     });
