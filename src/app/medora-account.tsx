@@ -570,7 +570,7 @@ export default function MedoraAccount({
             {studios.length > 0 && message && <p className="account-live-success" role="status">{message}</p>}
             {studios.length > 0 && error && <p className="account-live-error" role="alert">{error}</p>}
           </section>
-          {selectedStudioId && <MedoraPrivacySettings
+          {selectedStudioId && sectorId === "health" && <MedoraPrivacySettings
             organizationId={selectedStudioId}
             canEdit={activeStudio?.role === "owner" || activeStudio?.role === "admin"}
           />}

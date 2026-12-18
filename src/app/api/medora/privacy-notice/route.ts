@@ -6,6 +6,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { readBoundedJson } from "@/server/medora/bounded-json";
 import { createPatientNoticeVersion, normalizePatientNotice } from "@/server/medora/patient-notice";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
+import { isHealthcareWorkPilotOrganization } from "@/server/medora/sector-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -64,6 +65,7 @@ async function getAuthorizedContext(request: NextRequest, permission: "team:read
     { listForSubject: async () => records },
   );
   if (!context.ok) return { response: fail("Non hai i permessi per questo studio.", 403) } as const;
+  if (!(await isHealthcareWorkPilotOrganization(admin, context.principal.organizationId))) return { response: fail("L'informativa paziente è disponibile soltanto negli spazi sanitari.", 403) } as const;
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return  { response: fail("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403) } as const;
   const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, context.principal.organizationId, null, userData.user.id);
   if (!departmentAccess.allowed) return { response: fail("Informativa dello studio non gestibile da un singolo reparto: serve un amministratore dell’organizzazione.", 403) } as const;

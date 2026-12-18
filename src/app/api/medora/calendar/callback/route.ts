@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { encryptCalendarSecret } from "@/server/medora/calendar-crypto";
 import { exchangeCalendarCode, getCalendarAccountLabel, hashCalendarState, type CalendarProvider } from "@/server/medora/calendar-provider";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
+import { isHealthcareWorkPilotOrganization } from "@/server/medora/sector-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -39,6 +40,7 @@ export async function GET(request: NextRequest) {
       .select("organization_id,professional_subject,initiated_by,auth_session_id,return_to_crm")
       .maybeSingle();
     if (stateError || !oauthState || !oauthState.auth_session_id) return returnToApp(request, "error");
+    if (!(await isHealthcareWorkPilotOrganization(admin, oauthState.organization_id))) return returnToApp(request, "error", oauthState.return_to_crm === true);
     returnToCrm = oauthState.return_to_crm === true;
     const { data: sessionActive, error: sessionError } = await admin.rpc("is_active_auth_session", {
       p_user_id: oauthState.initiated_by,

@@ -6,7 +6,7 @@ import { resolveMedoraRequestContext, type MembershipRecord } from "@/server/med
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 import { isValidMedoraAuditCursor, isValidMedoraAuditLimit, sanitizeMedoraAuditMetadata } from "@/server/medora/audit-sanitization";
-import { isHealthcareWorkPilotOrganization } from "@/server/medora/sector-boundary";
+
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -73,7 +73,6 @@ export async function GET(request: NextRequest) {
       { listForSubject: async () => records },
     );
     if (!context.ok) return fail("Registro audit non accessibile.", 403);
-    if (!(await isHealthcareWorkPilotOrganization(admin, context.principal.organizationId))) return fail("Questo registro audit è disponibile soltanto negli spazi sanitari.", 403);
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return fail("È richiesta una sessione con autenticazione a più fattori.", 403);
 
     let query = admin.from("audit_events")
