@@ -26,6 +26,8 @@ describe("Sanità360 middleware route allowlist", () => {
 
   it("allows reviewed authenticated API handlers to reach their own authorization checks", () => {
     const paths = [
+      "/api/medora/audit",
+      "/api/medora/departments",
       "/api/medora/calendar/callback",
       "/api/medora/professional-calendar/events",
       "/api/medora/calendar/connect",
