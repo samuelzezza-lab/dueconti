@@ -92,4 +92,9 @@ describe("buildProfessionalCalendarIcs", () => {
   it("rejects an invalid end timestamp", () => {
     expect(() => buildProfessionalCalendarIcs([{ ...base, endsAt: "not-a-date" }], fixedNow)).toThrow();
   });
+  it("escapes event identifiers so they cannot inject calendar properties", () => {
+    const result = unfold(buildProfessionalCalendarIcs([{ ...base, id: "job\\r\\nATTENDEE:intruso" }], fixedNow));
+    expect(result).toContain("UID:job\\\\r\\\\nATTENDEE:intruso@sanita360");
+    expect(result).not.toContain("\\r\\nATTENDEE:");
+  });
 });
