@@ -46,13 +46,6 @@ async function resolveContext(request: NextRequest, permission: "appointments:re
   if (!context.ok) return { response: fail("Non hai i permessi per questa operazione nello studio selezionato.", 403) } as const;
   return { admin, subject: userData.user.id, organizationId: context.principal.organizationId } as const;
 }
-async function audit(admin: ReturnType<typeof createClient>, organizationId: string, subject: string, action: string, type: string, id: string) {
-  await admin.from("audit_events").insert({
-    organization_id: organizationId, actor_subject: subject, action,
-    resource_type: type, resource_id: id, metadata: { source: "professional_crm" },
-  });
-}
-
 export async function GET(request: NextRequest) {
   try {
     const context = await resolveContext(request, "appointments:read");
@@ -91,7 +84,7 @@ export async function POST(request: NextRequest) {
         company, email, phone, created_by: context.subject,
       }).select("id,display_name,company,email,phone,created_at,updated_at").single();
       if (error || !data) return fail("Non è stato possibile salvare il contatto.", 503);
-      await audit(context.admin, context.organizationId, context.subject, "professional_contact_created", "professional_contact", data.id);
+      await context.admin.from("audit_events").insert({ organization_id: context.organizationId, actor_subject: context.subject, action: "professional_contact_created", resource_type: "professional_contact", resource_id: data.id, metadata: { source: "professional_crm" } });
       return NextResponse.json({ contact: data }, { status: 201, headers: noStore });
     }
 
@@ -100,7 +93,7 @@ export async function POST(request: NextRequest) {
       const description = body.description === "" || body.description == null ? null : cleanText(body.description, 4000);
       const contactId = body.contactId === "" || body.contactId == null ? null : typeof body.contactId === "string" ? body.contactId : "invalid";
       const dueOn = body.dueOn === "" || body.dueOn == null ? null : typeof body.dueOn === "string" ? body.dueOn : "invalid";
-      const amount = body.amount === "" || body.amount == null ? null : Number(body.amount);
+      const amount = body.amount === "" || body.amount == null ? null : (typeof body.amount === "string" || typeof body.amount === "number") ? Number(body.amount) : Number.NaN;
       const status = body.status ?? "planned";
       if (!title || (body.description && !description) || (contactId && !isCanonicalUuid(contactId)) ||
           (dueOn && (typeof dueOn !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dueOn))) ||
@@ -116,7 +109,7 @@ export async function POST(request: NextRequest) {
         status: status as Status, due_on: dueOn, amount, created_by: context.subject, updated_by: context.subject,
       }).select("id,contact_id,title,description,status,due_on,amount,currency,created_at,updated_at").single();
       if (error || !data) return fail("Non è stato possibile salvare il lavoro.", 503);
-      await audit(context.admin, context.organizationId, context.subject, "professional_job_created", "professional_job", data.id);
+      await context.admin.from("audit_events").insert({ organization_id: context.organizationId, actor_subject: context.subject, action: "professional_job_created", resource_type: "professional_job", resource_id: data.id, metadata: { source: "professional_crm" } });
       return NextResponse.json({ job: data }, { status: 201, headers: noStore });
     }
     return fail("Tipo di elemento non riconosciuto.", 400);
@@ -137,7 +130,7 @@ export async function PATCH(request: NextRequest) {
       }).eq("id", body.id).eq("organization_id", context.organizationId).eq("sector", body.sector)
         .select("id,status").maybeSingle();
       if (error || !data) return fail("Lavoro non trovato o non aggiornabile.", 404);
-      await audit(context.admin, context.organizationId, context.subject, "professional_job_status_updated", "professional_job", data.id);
+      await context.admin.from("audit_events").insert({ organization_id: context.organizationId, actor_subject: context.subject, action: "professional_job_status_updated", resource_type: "professional_job", resource_id: data.id, metadata: { source: "professional_crm" } });
       return NextResponse.json({ job: data }, { headers: noStore });
     }
     return fail("Aggiornamento non supportato.", 400);
