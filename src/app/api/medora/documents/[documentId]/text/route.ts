@@ -118,6 +118,7 @@ export async function GET(
 
     const { error: auditError } = await admin.from("audit_events").insert({
       organization_id: context.principal.organizationId,
+      department_id: document.department_id ?? null,
       actor_subject: userData.user.id,
       action: "document_text_read",
       resource_type: "document",
