@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { hashQrToken } from "@/server/medora/qr-token";
+import { checkQrShareAccess } from "@/server/medora/qr-share-policy";
 import { normalizePatientNotice } from "@/server/medora/patient-notice";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 
@@ -79,11 +80,17 @@ export async function POST(request: NextRequest) {
     if (rateLimit === "limited") return fail("Hai effettuato troppe richieste. Attendi un minuto e riprova.", 429, { "Retry-After": "60" });
 
     const { data: share, error: shareError } = await admin.from("qr_shares")
-      .select("organization_id,expires_at,revoked_at,consumed_at")
+      .select("organization_id,expires_at,revoked_at,consumed_at,max_views,view_count")
       .eq("token_sha256", tokenHash)
       .maybeSingle();
     if (shareError) return fail("Impossibile verificare il codice QR.", 503);
-    if (!share || share.revoked_at || share.consumed_at || Date.parse(share.expires_at) <= Date.now()) {
+    if (!share || share.consumed_at || !checkQrShareAccess((input as { token: string }).token, {
+      tokenSha256: tokenHash,
+      expiresAt: share.expires_at,
+      revokedAt: share.revoked_at,
+      maxViews: share.max_views,
+      viewCount: share.view_count,
+    }).allowed) {
       return fail("Questo codice non è più valido. Chiedi allo studio di crearne uno nuovo.", 410);
     }
 
