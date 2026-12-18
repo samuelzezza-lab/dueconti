@@ -67,7 +67,7 @@ describe("Sanità360 bounded binary request bodies", () => {
   });
 
   it("rejects malformed or negative declared content lengths", async () => {
-    for (const length of ["not-a-number", "-1", "1.5", "Infinity"]) {
+    for (const length of ["", "not-a-number", "-1", "1.5", "Infinity"]) {
       const request = new Request("https://example.test/upload", {
         method: "POST",
         headers: { "content-length": length },
