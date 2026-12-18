@@ -62,17 +62,5 @@ jobs:
       - name: Build and deploy Cloudflare Worker
         run: npm run deploy
 
-      - name: Smoke-test the configured production URL
-        shell: bash
-        run: |
-          set -euo pipefail
-          body="$(mktemp)"
-          trap 'rm -f "$body"' EXIT
-          status="$(curl --silent --show-error --location --max-time 45 --output "$body" --write-out '%{http_code}' "$SANITA360_PRODUCTION_URL")"
-          if [[ "$status" -lt 200 || "$status" -ge 400 ]]; then
-            echo "::error::Production smoke test returned HTTP $status"
-            exit 1
-          fi
-          test -s "$body" || { echo "::error::Production URL returned an empty response"; exit 1; }
-          grep -qi 'Sanità360' "$body" || { echo "::error::Production URL does not serve the expected Sanità360 homepage"; exit 1; }
-          echo "Production homepage smoke test passed with HTTP $status."
+      - name: Smoke-test production homepage and security gates
+        run: node infra/medora/runtime/production-smoke-test.mjs
