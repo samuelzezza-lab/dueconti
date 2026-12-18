@@ -82,4 +82,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("consigli personali");
   });
 
+  it("refuses requests for clinical diagnosis", () => {
+    expect(prompt).toContain("diagnosi");
+  });
+
 });
