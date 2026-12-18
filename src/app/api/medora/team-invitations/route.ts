@@ -67,7 +67,7 @@ export async function GET(request: NextRequest) {
       return fail("Seleziona uno studio valido.", 400);
     }
     const context = await authorizeTeamManager(request, organizationId);
-    if ("response" in context) return context.response;
+    if (!("admin" in context)) return context.response;
     const { data, error } = await context.admin.from("team_invitations")
       .select("id,email,role,created_at,expires_at,accepted_at,revoked_at")
       .eq("organization_id", organizationId)
@@ -92,7 +92,7 @@ export async function DELETE(request: NextRequest) {
       return fail("Seleziona un invito valido.", 400);
     }
     const context = await authorizeTeamManager(request, organizationId);
-    if ("response" in context) return context.response;
+    if (!("admin" in context)) return context.response;
     const { data: revoked, error: revokeError } = await context.admin.rpc("revoke_team_invitation", {
       p_organization_id: organizationId,
       p_invitation_id: invitationId,
