@@ -14,13 +14,14 @@ export async function cleanupMedoraUploadArtifacts(input: {
     ["sanita360-document-quarantine", input.quarantineKeys ?? []],
     ["sanita360-private-documents", input.privateKeys ?? []],
   ];
+  let complete = true;
   for (const [bucket, keys] of groups) {
     if (keys.length === 0) continue;
     try {
-      if (!(await input.remove(bucket, keys))) return false;
+      if (!(await input.remove(bucket, keys))) complete = false;
     } catch {
-      return false;
+      complete = false;
     }
   }
-  return true;
+  return complete;
 }
