@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { parseMedoraScannerAllowedHosts } from "./document-scanner";
 
 type OcrEnvironment = Record<string, string | undefined>;
 
@@ -68,8 +69,8 @@ async function readBoundedResponse(response: Response, maxBytes: number): Promis
 function scannerConfig(env: OcrEnvironment) {
   const rawUrl = env.MEDORA_AV_SCANNER_URL?.trim();
   const token = env.MEDORA_AV_SCANNER_TOKEN;
-  const hosts = (env.MEDORA_AV_SCANNER_ALLOWED_HOSTS ?? "").split(",").map((host) => host.trim().toLowerCase()).filter(Boolean);
-  if (!rawUrl || !token || token.length < 32 || hosts.length === 0) return null;
+  const hosts = parseMedoraScannerAllowedHosts(env.MEDORA_AV_SCANNER_ALLOWED_HOSTS);
+  if (!rawUrl || !token || token.length < 32 || !hosts) return null;
   try {
     const url = new URL(rawUrl);
     if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash ||
