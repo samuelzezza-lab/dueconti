@@ -447,7 +447,7 @@ export default function MedoraAgenda({
 <div className="agenda-live-privacy"><b>Privacy dell'agenda</b><span>Inserisci solo il tipo di appuntamento. Non scrivere nomi, recapiti, diagnosi o altre informazioni sanitarie.</span></div>
 <section className="agenda-live-privacy" aria-label="Collega calendari esterni">
   <b>Collega un calendario esterno</b>
-  <span>Collega Google Calendar o Outlook. Puoi inviare e aggiornare gli appuntamenti di Sanità360 nel calendario esterno. WorkPilot AI resta l'agenda principale: le modifiche fatte direttamente su Google o Outlook non cambiano l'appuntamento interno e possono essere sovrascritte al prossimo aggiornamento. Condividiamo solo tipo e orario, mai nomi, recapiti o dati sanitari.</span>
+  <span>Collega Google Calendar o Outlook. Puoi inviare e aggiornare gli appuntamenti di WorkPilot AI nel calendario esterno. WorkPilot AI resta l'agenda principale: le modifiche fatte direttamente su Google o Outlook non cambiano l'appuntamento interno e possono essere sovrascritte al prossimo aggiornamento. Condividiamo solo tipo e orario, mai nomi, recapiti o dati sanitari.</span>
   {canManageCalendars && <div className="agenda-calendar-actions">
     <button type="button" className="agenda-export-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar("google")}>{calendarBusy ? "Attendi…" : "Collega Google Calendar"}</button>
     <button type="button" className="agenda-export-button" disabled={calendarBusy} onClick={() => void connectExternalCalendar("microsoft")}>{calendarBusy ? "Attendi…" : "Collega Outlook"}</button>
