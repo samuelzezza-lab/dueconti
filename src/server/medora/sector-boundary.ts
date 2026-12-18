@@ -2,7 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 export const workPilotSectorIds = [
   "health", "finance", "electric", "plumbing",
-  "legal", "construction", "automotive", "other",
+  "legal", "construction", "automotive", "real_estate",
+  "logistics", "hospitality", "hr", "other",
 ] as const;
 export type WorkPilotSectorId = (typeof workPilotSectorIds)[number];
 
