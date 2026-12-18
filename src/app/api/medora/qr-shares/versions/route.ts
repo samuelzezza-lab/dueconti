@@ -8,6 +8,7 @@ import { readBoundedJson } from "@/server/medora/bounded-json";
 import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 import { isHealthcareWorkPilotOrganization } from "@/server/medora/sector-boundary";
+import { cleanupMedoraUploadArtifacts } from "@/server/medora/document-upload-lifecycle";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -124,9 +125,17 @@ export async function POST(request: NextRequest) {
       p_approved_by: userData.user.id,
     });
     if (versionError || !Array.isArray(version) || !version[0]?.id) {
-      await admin.storage.from(BUCKET).remove([contentObjectKey]);
+      const cleanupOk = await cleanupMedoraUploadArtifacts({
+        privateKeys: [contentObjectKey],
+        remove: async (bucket, keys) => {
+          const { error } = await admin.storage.from(bucket).remove([...keys]);
+          return !error;
+        },
+      });
       contentObjectKey = null;
-      return jsonError("Non è stato possibile registrare la versione approvata. Nessun QR è stato creato.", 503);
+      return cleanupOk
+        ? jsonError("Non è stato possibile registrare la versione approvata. Nessun QR è stato creato e il file temporaneo è stato rimosso.", 503)
+        : jsonError("Registrazione non riuscita. Nessun QR è stato creato; la pulizia del file temporaneo deve essere verificata dall'amministratore.", 503);
     }
 
     return NextResponse.json({
@@ -143,7 +152,13 @@ export async function POST(request: NextRequest) {
           auth: { persistSession: false, autoRefreshToken: false },
           db: { schema: "medora" },
         });
-        await admin.storage.from(BUCKET).remove([contentObjectKey]);
+        await cleanupMedoraUploadArtifacts({
+          privateKeys: [contentObjectKey],
+          remove: async (bucket, keys) => {
+            const { error } = await admin.storage.from(bucket).remove([...keys]);
+            return !error;
+          },
+        });
       } catch {
         // Never expose storage details or patient content in an error response.
       }
