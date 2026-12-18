@@ -1,0 +1,37 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+
+function collectRouteFiles(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(directory, entry.name);
+    if (entry.isDirectory()) return collectRouteFiles(path);
+    return entry.isFile() && entry.name === "route.ts" ? [path] : [];
+  });
+}
+
+describe("enterprise API security coverage", () => {
+  const apiRoot = resolve(process.cwd(), "src/app/api/medora");
+  const routeFiles = collectRouteFiles(apiRoot);
+
+  it("requires MFA assurance on every authenticated Medora route", () => {
+    const authenticatedRoutes = routeFiles.filter((path) =>
+      readFileSync(path, "utf8").includes("isActiveMedoraAuthSession"),
+    );
+    expect(authenticatedRoutes.length).toBeGreaterThan(0);
+    for (const path of authenticatedRoutes) {
+      const source = readFileSync(path, "utf8");
+      expect(source, `${path} must verify organization MFA assurance`)
+        .toContain("requireMedoraMfaForOrganization");
+    }
+  });
+
+  it("keeps the OAuth callback bound to a one-time state and the initiating live session", () => {
+    const callback = readFileSync(join(apiRoot, "calendar/callback/route.ts"), "utf8");
+    expect(callback).toContain("calendar_oauth_states");
+    expect(callback).toContain("consumed_at");
+    expect(callback).toContain("auth_session_id");
+    expect(callback).toContain('rpc("is_active_auth_session"');
+    expect(callback).toContain("requireMedoraResourceDepartmentAccess");
+  });
+});
