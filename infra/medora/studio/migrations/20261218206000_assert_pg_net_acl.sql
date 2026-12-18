@@ -10,9 +10,9 @@ BEGIN
     INTO v_exposed_schemas
   FROM pg_db_role_setting AS settings
   JOIN pg_roles AS role ON role.oid = settings.setrole
-  CROSS JOIN LATERAL unnest(settings.setconfig) AS setting
+  CROSS JOIN LATERAL unnest(settings.setconfig) AS config(setting)
   WHERE role.rolname = 'authenticator'
-    AND setting LIKE 'pgrst.db_schemas=%'
+    AND config.setting LIKE 'pgrst.db_schemas=%'
   ORDER BY settings.setdatabase DESC
   LIMIT 1;
 
