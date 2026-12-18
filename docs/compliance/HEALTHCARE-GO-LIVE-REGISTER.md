@@ -221,3 +221,30 @@ Questi documenti sono modelli preparatori, non contratti firmabili o informative
 La bozza DPA estesa è `DPA-ARTICLE-28-CUSTOMER-AGREEMENT-DRAFT.md`; il precedente `DPA-ARTICLE-28-WORKING-DRAFT.md` resta storico. La policy AI è `AI-TRANSPARENCY-AND-USE-POLICY.md`; la tabella retention è `RETENTION-AND-ERASURE-SCHEDULE.md`; l'audit cookie è `COOKIE-AND-TRACKING-AUDIT.md` e non è ancora stato eseguito nel browser.
 
 **Decisione invariata: NO-GO per dati sanitari reali, AI sanitaria e QR paziente.** La preparazione documentale non equivale ad approvazione legale o conformità dimostrata.
+
+
+## 14. Percorso societario e nuove bozze legali — 18 dicembre 2026
+
+Il progetto non ha ancora un soggetto societario dedicato. È stata predisposta la roadmap `PRE-INCORPORATION-LEGAL-ROADMAP-ITALY.md`: l'orientamento è chiedere un confronto scritto a commercialista e notaio sulla SRL unipersonale ordinaria rispetto a SRLS e ditta individuale, senza costituire una società prima di avere stimato costi annuali e sostenibilità. La scelta non è una consulenza fiscale né una decisione formalmente eseguita.
+
+Sono state aggiunte queste bozze:
+- `PROVIDER-PRIVACY-NOTICE-DRAFT.md` — informativa del gestore per i trattamenti propri;
+- `TERMS-OF-SERVICE-B2B-DRAFT.md` — condizioni B2B da coordinare con il DPA;
+- `AI-INTENDED-PURPOSE-MDR-AI-ACT-ASSESSMENT.md` — analisi preliminare di destinazione d'uso e qualificazione regolatoria;
+- aggiornato `LEGAL-PACKAGE-INDEX.md` per elencare le integrazioni.
+
+I modelli preesistenti con nomi differenti sono mantenuti: prima di pubblicare o firmare occorre confrontare e armonizzare le versioni per evitare informative o contratti discordanti. Nessuna bozza è firmabile o pubblicabile allo stato attuale.
+
+### Elementi che non possono essere completati senza il titolare del progetto o il cliente
+
+- identità e forma giuridica del fornitore, sede, CF/P.IVA, PEC e rappresentante;
+- scelta fiscale/previdenziale e atto di costituzione, da professionisti abilitati;
+- titolarità e trasferimento alla società di codice, repository, dominio e marchio;
+- contratti e impostazioni effettive dei provider, sub-responsabili, località, retention e trasferimenti;
+- finalità, basi giuridiche art. 6 e condizioni art. 9 del singolo titolare sanitario;
+- completamento e approvazione della DPIA nel contesto reale;
+- parere scritto MDR/AI Act e decisione sulla destinazione d'uso;
+- cookie/SDK audit nel browser, pentest indipendente e restore reale;
+- firme del DPA e approvazioni del cliente.
+
+**Stato:** preparazione documentale ampliata; NO-GO invariato per dati sanitari reali, elaborazione AI sanitaria e QR paziente. Nessun gate runtime è stato attivato e nessuna interfaccia è stata modificata.
