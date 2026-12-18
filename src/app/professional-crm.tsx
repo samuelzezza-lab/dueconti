@@ -83,14 +83,29 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
     if (!jobForm.title.trim()) { setError("Inserisci il titolo del lavoro."); return; }
     setSaving(true); setError(""); setNotice("");
     try {
+      if (Boolean(jobForm.scheduledStart) !== Boolean(jobForm.scheduledEnd)) throw new Error("Inserisci sia l'inizio sia la fine dell'appuntamento.");
+      if (jobForm.connectionId && !jobForm.scheduledStart) throw new Error("Seleziona data e orario prima di sincronizzare il lavoro.");
       const response = await fetch(endpoint + "?organizationId=" + encodeURIComponent(organizationId ?? ""), {
         method: "POST", headers: requestHeaders,
-        body: JSON.stringify({ type: "job", sector, ...jobForm, amount: jobForm.amount || null }),
+        body: JSON.stringify({
+          type: "job", sector, ...jobForm, amount: jobForm.amount || null,
+          scheduledStartsAt: jobForm.scheduledStart ? new Date(jobForm.scheduledStart).toISOString() : null,
+          scheduledEndsAt: jobForm.scheduledEnd ? new Date(jobForm.scheduledEnd).toISOString() : null,
+        }),
       });
       const result = await response.json().catch(() => null);
       if (!response.ok) throw new Error(result?.error ?? "Salvataggio non riuscito.");
-      setJobForm({ title: "", description: "", contactId: "", dueOn: "", amount: "" });
-      setNotice("Lavoro registrato."); await load();
+      let calendarNotice = "";
+      if (jobForm.connectionId && result?.job?.id) {
+        const calendarResponse = await fetch("/api/medora/professional-calendar/events?organizationId=" + encodeURIComponent(organizationId ?? ""), {
+          method: "POST", headers: requestHeaders,
+          body: JSON.stringify({ organizationId, jobId: result.job.id, connectionId: jobForm.connectionId, sector }),
+        });
+        const calendarResult = await calendarResponse.json().catch(() => null);
+        if (!calendarResponse.ok) calendarNotice = " Lavoro salvato, ma sincronizzazione calendario non riuscita: " + (calendarResult?.error ?? "riprova dall'agenda.");
+      }
+      setJobForm({ title: "", description: "", contactId: "", dueOn: "", scheduledStart: "", scheduledEnd: "", connectionId: "", amount: "" });
+      setNotice("Lavoro registrato." + calendarNotice); await load();
     } catch (caught) { setError(caught instanceof Error ? caught.message : "Salvataggio non riuscito."); }
     finally { setSaving(false); }
   }
@@ -213,6 +228,8 @@ export default function ProfessionalCrm({ sector, organizationId, token, onClose
             <label>Contatto<select value={jobForm.contactId} onChange={e => setJobForm(v => ({ ...v, contactId: e.target.value }))}><option value="">Nessun contatto collegato</option>{contacts.map(c => <option key={c.id} value={c.id}>{c.display_name}</option>)}</select></label>
             <label>Descrizione<textarea rows={2} maxLength={4000} value={jobForm.description} onChange={e => setJobForm(v => ({ ...v, description: e.target.value }))} placeholder="Dettagli operativi non riservati…" /></label>
             <div className="work-crm-form-row"><label>Scadenza<input type="date" value={jobForm.dueOn} onChange={e => setJobForm(v => ({ ...v, dueOn: e.target.value }))} /></label><label>Importo previsto (€)<input type="number" min="0" max="9999999999" step="0.01" value={jobForm.amount} onChange={e => setJobForm(v => ({ ...v, amount: e.target.value }))} placeholder="Facoltativo" /></label></div>
+            <div className="work-crm-form-row"><label>Inizio appuntamento<input type="datetime-local" value={jobForm.scheduledStart} onChange={e => setJobForm(v => ({ ...v, scheduledStart: e.target.value }))} /></label><label>Fine appuntamento<input type="datetime-local" value={jobForm.scheduledEnd} onChange={e => setJobForm(v => ({ ...v, scheduledEnd: e.target.value }))} /></label></div>
+            <label>Sincronizza con calendario<select value={jobForm.connectionId} onChange={e => setJobForm(v => ({ ...v, connectionId: e.target.value }))}><option value="">Solo agenda interna</option>{calendarConnections.filter(connection => connection.status === "connected").map(connection => <option key={connection.id} value={connection.id}>{connection.provider === "google" ? "Google Calendar" : "Microsoft Outlook"} · {connection.external_account_label ?? "Account collegato"}</option>)}</select></label>
             <button type="submit" disabled={saving}>{saving ? "Salvataggio…" : "＋ Registra lavoro"}</button>
           </form>
           <div className="work-crm-list">
