@@ -5,6 +5,55 @@ BEGIN;
 INSERT INTO medora.organizations(id, display_name)
 VALUES ('d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1', 'Studio retention test');
 
+INSERT INTO medora.memberships(organization_id, user_subject, role, status)
+VALUES ('d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1', 'owner-retention', 'owner', 'active');
+
+INSERT INTO medora.documents(
+  id, organization_id, uploaded_by, object_key, detected_media_type,
+  byte_size, content_sha256, scan_status
+) VALUES (
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2',
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+  'owner-retention',
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1/d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2/file.pdf',
+  'application/pdf', 100, repeat('a', 64), 'clean'
+);
+
+INSERT INTO medora.patient_message_versions(
+  id, organization_id, document_id, language, content_object_key,
+  content_sha256, approved_by, approved_at, version_number
+) VALUES (
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d3',
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2',
+  'it',
+  'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1/d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2/patient/it-v1.txt',
+  repeat('b', 64), 'owner-retention', now(), 1
+);
+
+INSERT INTO medora.qr_shares(
+  id, organization_id, document_id, patient_message_version_id, created_by,
+  token_sha256, expires_at, max_views, view_count
+) VALUES
+  ('d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d4',
+   'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+   'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2',
+   'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d3',
+   'owner-retention', repeat('c', 64), now() + interval '10 minutes', 1, 0),
+  ('d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d5',
+   'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1',
+   'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2',
+   'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d3',
+   'owner-retention', repeat('d', 64), now() + interval '10 minutes', 1, 0);
+
+UPDATE medora.qr_shares
+SET expires_at = now() - interval '31 days'
+WHERE id = 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d4';
+
+UPDATE medora.qr_shares
+SET expires_at = now() - interval '1 day'
+WHERE id = 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d5';
+
 INSERT INTO medora.calendar_oauth_states(
   state_hash, organization_id, professional_subject, initiated_by,
   provider, expires_at, created_at
@@ -26,7 +75,7 @@ BEGIN
     INTO deleted_states, deleted_shares
   FROM medora.cleanup_expired_ephemeral_data();
 
-  IF deleted_states <> 1 OR deleted_shares <> 0 THEN
+  IF deleted_states <> 1 OR deleted_shares <> 1 THEN
     RAISE EXCEPTION 'Unexpected cleanup counts: OAuth %, QR %', deleted_states, deleted_shares;
   END IF;
 
@@ -36,6 +85,30 @@ BEGIN
 
   IF remaining_states <> 1 THEN
     RAISE EXCEPTION 'Cleanup must retain recently expired OAuth state for the grace period';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM medora.qr_shares
+    WHERE id = 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d4'
+  ) THEN
+    RAISE EXCEPTION 'QR shares expired for more than 30 days must be purged';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM medora.qr_shares
+    WHERE id = 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d5'
+  ) THEN
+    RAISE EXCEPTION 'Recently expired QR shares must remain during the 30-day grace period';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM medora.documents
+    WHERE id = 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d2'
+  ) OR NOT EXISTS (
+    SELECT 1 FROM medora.patient_message_versions
+    WHERE id = 'd1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d3'
+  ) THEN
+    RAISE EXCEPTION 'Ephemeral cleanup must not delete clinical document or approved patient-message data';
   END IF;
 
   IF NOT EXISTS (
