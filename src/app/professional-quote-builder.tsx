@@ -47,7 +47,7 @@ export default function ProfessionalQuoteBuilder({
   const [contactId, setContactId] = useState("");
   const [contacts, setContacts] = useState<ContactOption[]>([]);
   const [title, setTitle] = useState("Preventivo");
-  const [vatRate, setVatRate] = useState("22");
+  const [vatRate, setVatRate] = useState("");
   const [lines, setLines] = useState<QuoteLine[]>([
     { description: "", quantity: 1, unitPrice: 0 },
   ]);
@@ -57,7 +57,7 @@ export default function ProfessionalQuoteBuilder({
   const [error, setError] = useState("");
   const totals = useMemo(() => {
     try {
-      return calculateProfessionalQuote(lines, Number(vatRate));
+      return vatRate.trim() ? calculateProfessionalQuote(lines, Number(vatRate)) : null;
     } catch {
       return null;
     }
@@ -96,6 +96,7 @@ export default function ProfessionalQuoteBuilder({
 
   async function saveQuote() {
     if (!organizationId || !token) { setError("Accedi e seleziona uno studio per salvare il preventivo."); return; }
+    if (!vatRate.trim()) { setError("Inserisci l’aliquota IVA corretta dopo averla verificata."); return; }
     setSaving(true); setError(""); setNotice("");
     try {
       const response = await fetch("/api/medora/professional-quotes?organizationId=" + encodeURIComponent(organizationId), {
@@ -115,6 +116,7 @@ export default function ProfessionalQuoteBuilder({
 
   function useQuote() {
     try {
+      if (!vatRate.trim()) throw new Error("Inserisci l’aliquota IVA corretta dopo averla verificata.");
       const result = calculateProfessionalQuote(lines, Number(vatRate));
       const document = formatProfessionalQuote(title, selectedClientName(), result);
       onUseInChat(
@@ -149,7 +151,7 @@ export default function ProfessionalQuoteBuilder({
         ))}
       </div>
       <div className="work-quote-summary">
-        <label>Aliquota IVA (%)<input type="number" min="0" max="100" step="0.1" value={vatRate} onChange={(event) => setVatRate(event.target.value)}/></label>
+        <label>Aliquota IVA (%)<input type="number" min="0" max="100" step="0.1" value={vatRate} onChange={(event) => setVatRate(event.target.value)} placeholder="Inserisci dopo verifica" required/></label>
         <div><span>Imponibile</span><b>{totals ? totals.subtotal.toLocaleString("it-IT", { style: "currency", currency: "EUR" }) : "—"}</b></div>
         <div><span>IVA</span><b>{totals ? totals.vat.toLocaleString("it-IT", { style: "currency", currency: "EUR" }) : "—"}</b></div>
         <div className="work-quote-total"><span>Totale</span><b>{totals ? totals.total.toLocaleString("it-IT", { style: "currency", currency: "EUR" }) : "—"}</b></div>
