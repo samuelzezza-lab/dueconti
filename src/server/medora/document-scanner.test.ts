@@ -27,6 +27,9 @@ describe("Sanità360 document antivirus boundary", () => {
     expect(isMedoraScannerConfigured({ ...env, MEDORA_AV_SCANNER_ALLOWED_HOSTS: "other.example" })).toBe(false);
     expect(isMedoraScannerConfigured({ ...env, MEDORA_AV_SCANNER_URL: "http://scanner.internal.example/scan" })).toBe(false);
     expect(isMedoraScannerConfigured({ ...env, MEDORA_AV_SCANNER_TOKEN: "short" })).toBe(false);
+    expect(isMedoraScannerConfigured({ ...env, MEDORA_AV_SCANNER_URL: "https://scanner.internal.example/admin" })).toBe(false);
+    expect(isMedoraScannerConfigured({ ...env, MEDORA_AV_SCANNER_URL: "https://scanner.internal.example/scan?debug=true" })).toBe(false);
+    expect(isMedoraScannerConfigured({ ...env, MEDORA_AV_SCANNER_URL: "https://user:pass@scanner.internal.example/scan" })).toBe(false);
   });
 
   it("accepts only a clean verdict bound to the exact uploaded bytes", async () => {
