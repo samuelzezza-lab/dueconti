@@ -969,13 +969,13 @@ BEGIN
   INSERT INTO medora.professional_contacts (
     organization_id, sector, display_name, created_by
   ) VALUES (
-    '33333333-3333-4333-8333-333333333333', 'electric', 'CRM test contact', 'user-a'
+    '12121212-1212-4121-8121-121212121212', 'electric', 'CRM test contact', 'user-a'
   ) RETURNING id INTO selected_contact;
 
   INSERT INTO medora.professional_jobs (
     organization_id, contact_id, sector, title, created_by, updated_by
   ) VALUES (
-    '33333333-3333-4333-8333-333333333333', selected_contact,
+    '12121212-1212-4121-8121-121212121212', selected_contact,
     'electric', 'CRM test work', 'user-a', 'user-a'
   ) RETURNING id INTO selected_job;
 
@@ -992,8 +992,8 @@ ROLLBACK;
 
 BEGIN;
 INSERT INTO medora.professional_contacts (organization_id, sector, display_name, created_by) VALUES
-  ('33333333-3333-4333-8333-333333333333', 'electric', 'CRM tenant A', 'user-a'),
-  ('44444444-4444-4444-8444-444444444444', 'electric', 'CRM tenant B', 'user-b');
+  ('12121212-1212-4121-8121-121212121212', 'electric', 'CRM tenant A', 'user-a'),
+  ('13131313-1313-4131-8131-131313131313', 'electric', 'CRM tenant B', 'user-b');
 SET LOCAL ROLE medora_app;
 SET LOCAL medora.user_subject = 'user-a';
 DO $professional_crm_tenant_isolation$
@@ -1035,10 +1035,10 @@ BEGIN;
 INSERT INTO medora.professional_quotes (
   organization_id, sector, title, lines, vat_rate, subtotal, vat, total, created_by, updated_by
 ) VALUES
-  ('33333333-3333-4333-8333-333333333333', 'electric', 'Quote tenant A',
+  ('12121212-1212-4121-8121-121212121212', 'electric', 'Quote tenant A',
    '[{"description":"Intervento","quantity":1,"unitPrice":100,"total":100}]'::jsonb,
    22, 100, 22, 122, 'user-a', 'user-a'),
-  ('44444444-4444-4444-8444-444444444444', 'electric', 'Quote tenant B',
+  ('13131313-1313-4131-8131-131313131313', 'electric', 'Quote tenant B',
    '[{"description":"Intervento","quantity":1,"unitPrice":200,"total":200}]'::jsonb,
    22, 200, 44, 244, 'user-b', 'user-b');
 SET LOCAL ROLE medora_app;
@@ -1066,13 +1066,13 @@ BEGIN
   INSERT INTO medora.professional_contacts (
     organization_id, sector, display_name, created_by
   ) VALUES (
-    '33333333-3333-4333-8333-333333333333', 'electric', 'Quote test contact', 'user-a'
+    '12121212-1212-4121-8121-121212121212', 'electric', 'Quote test contact', 'user-a'
   ) RETURNING id INTO selected_contact;
 
   INSERT INTO medora.professional_quotes (
     organization_id, contact_id, sector, title, lines, vat_rate, subtotal, vat, total, created_by, updated_by
   ) VALUES (
-    '33333333-3333-4333-8333-333333333333', selected_contact, 'electric', 'Linked quote',
+    '12121212-1212-4121-8121-121212121212', selected_contact, 'electric', 'Linked quote',
     '[{"description":"Materiali","quantity":2,"unitPrice":10,"total":20}]'::jsonb,
     22, 20, 4.40, 24.40, 'user-a', 'user-a'
   ) RETURNING id INTO selected_quote;
@@ -1124,7 +1124,7 @@ BEGIN
   INSERT INTO medora.professional_quotes (
     organization_id, sector, title, lines, vat_rate, subtotal, vat, total, created_by, updated_by
   ) VALUES (
-    '33333333-3333-4333-8333-333333333333', 'electric', 'Revision test',
+    '12121212-1212-4121-8121-121212121212', 'electric', 'Revision test',
     '[{"description":"Intervento","quantity":1,"unitPrice":100,"total":100}]'::jsonb,
     22, 100, 22, 122, 'user-a', 'user-a'
   ) RETURNING id INTO selected_quote;
@@ -1150,9 +1150,9 @@ BEGIN;
 INSERT INTO medora.professional_quotes (
   organization_id, sector, title, lines, vat_rate, subtotal, vat, total, created_by, updated_by
 ) VALUES
-  ('33333333-3333-4333-8333-333333333333', 'electric', 'Quote history tenant A',
+  ('12121212-1212-4121-8121-121212121212', 'electric', 'Quote history tenant A',
    '[{"description":"A","quantity":1,"unitPrice":100,"total":100}]'::jsonb, 22, 100, 22, 122, 'user-a', 'user-a'),
-  ('44444444-4444-4444-8444-444444444444', 'electric', 'Quote history tenant B',
+  ('13131313-1313-4131-8131-131313131313', 'electric', 'Quote history tenant B',
    '[{"description":"B","quantity":1,"unitPrice":200,"total":200}]'::jsonb, 22, 200, 44, 244, 'user-b', 'user-b');
 SET LOCAL ROLE medora_app;
 SET LOCAL medora.user_subject = 'user-a';
