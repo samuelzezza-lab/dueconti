@@ -72,4 +72,26 @@ describe("Sanità360 document antivirus boundary", () => {
       vi.fn<typeof fetch>(async () => new Response(null, { status: 503 })));
     expect(unavailable).toEqual({ ok: false, reason: "unavailable" });
   });
+
+  it("rejects malformed, oversized and future-dated scanner responses", async () => {
+    const malformed = await scanMedoraDocument(bytes, "application/pdf", sha256, env,
+      vi.fn<typeof fetch>(async () => new Response("{", { status: 200 })));
+    expect(malformed).toEqual({ ok: false, reason: "invalid_response" });
+
+    const oversized = await scanMedoraDocument(bytes, "application/pdf", sha256, env,
+      vi.fn<typeof fetch>(async () => new Response("x".repeat(4097), { status: 200 })));
+    expect(oversized).toEqual({ ok: false, reason: "invalid_response" });
+
+    const future = await scanMedoraDocument(bytes, "application/pdf", sha256, env,
+      vi.fn<typeof fetch>(async () => cleanResponse({
+        signatureUpdatedAt: new Date(Date.now() + 10 * 60_000).toISOString(),
+      })));
+    expect(future).toEqual({ ok: false, reason: "unavailable" });
+  });
+
+  it("fails closed when the scanner request throws", async () => {
+    const result = await scanMedoraDocument(bytes, "application/pdf", sha256, env,
+      vi.fn<typeof fetch>(async () => { throw new Error("network failure"); }));
+    expect(result).toEqual({ ok: false, reason: "unavailable" });
+  });
 });
