@@ -1,7 +1,7 @@
 {
-  "name": "WorkPilot AI",
-  "short_name": "WorkPilot",
-  "description": "Un unico spazio di lavoro con assistenti e strumenti AI dedicati a otto settori professionali.",
+  "name": "Sanità360",
+  "short_name": "Sanità360",
+  "description": "Piattaforma di lavoro per professionisti e organizzazioni sanitarie.",
   "lang": "it-IT",
   "start_url": "/",
   "scope": "/",
