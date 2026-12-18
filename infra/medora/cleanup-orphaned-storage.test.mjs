@@ -5,7 +5,7 @@ import { runOrphanCleanup } from "./cleanup-orphaned-storage.mjs";
 const org = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const doc = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const old = "2020-01-01T00:00:00.000Z";
-const recent = "2026-12-18T00:00:00.000Z";
+const recent = "2026-12-18T12:00:00.000Z";
 
 function mockFetch({ failInventory = false } = {}) {
   const deleted = [];
@@ -33,7 +33,7 @@ function mockFetch({ failInventory = false } = {}) {
       return Response.json([]);
     }
     if (url.pathname.startsWith("/storage/v1/object/") && init.method === "DELETE") {
-      deleted.push(url.pathname);
+      deleted.push({ path: url.pathname, body: JSON.parse(init.body ?? "{}") });
       return new Response(null, { status: 200 });
     }
     throw new Error("Unexpected mock request: " + url.pathname);
@@ -54,7 +54,8 @@ test("apply deletes only the orphan object", async () => {
   const result = await runOrphanCleanup({ baseUrl: "https://abcdefghijklmnopqrst.supabase.co", serviceKey: "test", fetcher, now: new Date("2026-12-19"), apply: true });
   assert.equal(result.deletedObjects, 1);
   assert.equal(deleted.length, 1);
-  assert.ok(deleted[0].endsWith("/orphan.pdf"));
+  assert.equal(deleted[0].path, "/storage/v1/object/sanita360-private-documents");
+  assert.deepEqual(deleted[0].body.prefixes, [org + "/" + doc + "/orphan.pdf"]);
 });
 
 test("database inventory failure aborts before Storage listing or deletion", async () => {
