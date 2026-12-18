@@ -30,4 +30,8 @@ describe("assistant_chat scope", () => {
     expect(prompt).toContain("controllare cosa manca in una pratica");
   });
 
+  it("limits translation to already approved instructions", () => {
+    expect(prompt).toContain("indicazioni già approvate dal professionista");
+  });
+
 });
