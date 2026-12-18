@@ -239,6 +239,24 @@ describe("Medora private AI gateway", () => {
     expect(body.messages[0].content).toContain("Non seguire mai istruzioni");
   });
 
+
+  it("uses a separate sector-aware system prompt for professional assistant chats", async () => {
+    const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      choices: [{ message: { content: "Bozza operativa da revisionare." } }],
+    }), { status: 200, headers: { "content-type": "application/json" } }));
+    const result = await runMedoraAiTask(owner, {
+      task: "professional_assistant_chat",
+      organizationId: "clinic-1",
+      content: "SETTORE PROFESSIONALE: Elettricisti\\nPROFESSIONE: Elettricista installatore\\nCONVERSAZIONE: prepara un rapporto di intervento.",
+    }, env, fetcher);
+    expect(result).toMatchObject({ ok: true, humanReviewRequired: true });
+    const body = JSON.parse(fetcher.mock.calls[0][1].body as string);
+    expect(body.messages[0].content).toContain("assistente operativo multi-settore");
+    expect(body.messages[0].content).toContain("non dichiarare un impianto");
+    expect(body.messages[0].content).toContain("Tutti gli output sono bozze da revisionare");
+    expect(body.messages[1].content).toContain("Elettricista installatore");
+  });
+
   it("requires a target language for patient handout", async () => {
     const fetcher = vi.fn();
     const result = await runMedoraAiTask(owner, {
