@@ -120,3 +120,41 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,
 .wp-onb-body{padding:24px 16px}
 .wp-sectors,.wp-tools{grid-template-columns:1fr}
 }
+
+
+/* Healthcare agenda inside the unified WorkPilot workspace */
+.wp-agenda-page .medora-content{max-width:none;padding:0;color:var(--wp-tx)}
+.wp-agenda-page .back-link{min-height:44px;padding:0 12px;border:1px solid var(--wp-line);border-radius:12px;background:var(--wp-s2);color:var(--wp-ac2);font-weight:750}
+.wp-agenda-page .tool-intro{margin:18px 0 22px}
+.wp-agenda-page .tool-intro .eyebrow-small{color:var(--wp-ac2);font-weight:850;letter-spacing:1px}
+.wp-agenda-page .tool-intro h1{margin:8px 0;color:var(--wp-tx);font-size:clamp(28px,4vw,38px)}
+.wp-agenda-page .tool-intro p,.wp-agenda-page .agenda-live-privacy span,.wp-agenda-page .agenda-calendar-actions span{color:var(--wp-mu);line-height:1.6}
+.wp-agenda-page .agenda-live-privacy,.wp-agenda-page .agenda-create-card,.wp-agenda-page .agenda-calendar-card,.wp-agenda-page .agenda-live-empty{margin:14px 0;padding:18px;border:1px solid var(--wp-line);border-radius:17px;background:var(--wp-s1);color:var(--wp-tx)}
+.wp-agenda-page .agenda-live-privacy{display:grid;gap:8px}
+.wp-agenda-page .agenda-live-privacy b,.wp-agenda-page .agenda-create-card h2,.wp-agenda-page .agenda-calendar-card h2{color:var(--wp-tx)}
+.wp-agenda-page .agenda-demo-layout{display:grid;grid-template-columns:minmax(260px,.78fr) minmax(0,1.22fr);gap:16px;align-items:start}
+.wp-agenda-page .agenda-create-card,.wp-agenda-page .agenda-calendar-card{margin:0;min-width:0}
+.wp-agenda-page .agenda-demo-card-heading{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.wp-agenda-page .agenda-demo-card-heading p{color:var(--wp-mu)}
+.wp-agenda-page .agenda-demo-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--wp-s2);color:var(--wp-ac2)}
+.wp-agenda-page .agenda-field{display:grid;gap:7px;margin:12px 0;color:var(--wp-mu);font-weight:700}
+.wp-agenda-page .agenda-field input,.wp-agenda-page .agenda-field select,.wp-agenda-page .agenda-jump-date input,.wp-agenda-page .agenda-calendar-actions select{width:100%;min-height:48px;padding:9px 12px;border:1px solid var(--wp-line);border-radius:11px;background:var(--wp-bg);color:var(--wp-tx)}
+.wp-agenda-page .agenda-field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wp-agenda-page .agenda-calendar-top,.wp-agenda-page .agenda-calendar-actions,.wp-agenda-page .agenda-calendar-nav,.wp-agenda-page .agenda-appointment-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.wp-agenda-page .agenda-view-switch{display:flex;gap:6px}
+.wp-agenda-page .agenda-view-switch button,.wp-agenda-page .agenda-calendar-nav button,.wp-agenda-page .agenda-export-button,.wp-agenda-page .agenda-edit-button,.wp-agenda-page .agenda-cancel-appointment,.wp-agenda-page .agenda-today-button,.wp-agenda-page .agenda-cancel-edit{min-height:42px;padding:8px 12px;border:1px solid var(--wp-line);border-radius:10px;background:var(--wp-s2);color:var(--wp-tx);font-weight:700}
+.wp-agenda-page .agenda-view-switch button.active,.wp-agenda-page .agenda-add-button{background:var(--wp-ac);border-color:var(--wp-ac);color:#fff}
+.wp-agenda-page .agenda-add-button{width:100%;min-height:50px;border:0;border-radius:12px;font-weight:800}
+.wp-agenda-page .agenda-week-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:14px 0}
+.wp-agenda-page .agenda-week-strip button{display:grid;gap:5px;justify-items:center;min-width:0;padding:9px 3px;border:1px solid var(--wp-line);border-radius:10px;background:var(--wp-bg);color:var(--wp-tx)}
+.wp-agenda-page .agenda-week-strip button.selected{border-color:var(--wp-ac2);background:var(--wp-s2)}
+.wp-agenda-page .agenda-week-strip small,.wp-agenda-page .agenda-week-strip i,.wp-agenda-page .agenda-demo-count,.wp-agenda-page .agenda-appointment-details small,.wp-agenda-page .agenda-appointment-time small{color:var(--wp-mu)}
+.wp-agenda-page .agenda-appointment-list{display:grid;gap:8px;margin:14px 0}
+.wp-agenda-page .agenda-demo-appointment{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--wp-line);border-radius:12px;background:var(--wp-bg);color:var(--wp-tx)}
+.wp-agenda-page .agenda-appointment-time,.wp-agenda-page .agenda-appointment-details{display:grid;gap:3px}
+.wp-agenda-page .agenda-appointment-details{flex:1;min-width:120px}
+.wp-agenda-page .agenda-demo-error{padding:10px 12px;border-radius:10px;background:#3d1620;color:#ffc9d3}
+.wp-agenda-page .agenda-demo-empty{padding:22px;text-align:center;border:1px dashed var(--wp-line);border-radius:12px;color:var(--wp-mu)}
+.wp-agenda-page .agenda-demo-empty b{color:var(--wp-tx)}
+.wp-agenda-page .agenda-cancel-appointment{color:#ffb4bd}
+@media(max-width:820px){.wp-agenda-page .agenda-demo-layout{grid-template-columns:1fr}.wp-agenda-page .agenda-week-strip{gap:3px}.wp-agenda-page .agenda-week-strip button{font-size:13px}.wp-agenda-page .agenda-field-row{grid-template-columns:1fr 1fr}}
