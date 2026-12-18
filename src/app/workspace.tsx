@@ -120,7 +120,7 @@ export default function WorkWorkspace({ legacy }: { legacy: React.ReactNode }) {
   },[]);
   function selectSector(id:string){setSectorId(id);setRole("");setMessages([]);try{localStorage.setItem("work-assistant-profile",JSON.stringify({sectorId:id,role:""}));}catch{}}
   function selectRole(value:string){setRole(value);try{localStorage.setItem("work-assistant-profile",JSON.stringify({sectorId,role:value}));}catch{}}
-  function chooseTool(tool:Tool){setInput(tool.prompt+"\n\n");}
+  function chooseTool(tool:Tool){if(tool.title.toLowerCase().includes("preventiv")){setQuoteBuilderOpen(true);return;}setInput(tool.prompt+"\n\n");}
   function downloadDocument(text:string){
     if(!sector)return;
     const title=professionalDocumentTitle(text);
