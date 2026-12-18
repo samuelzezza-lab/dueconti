@@ -72,7 +72,15 @@ Questa è la matrice normativa pertinente ai servizi attualmente descritti, non 
 - [ ] Per PA/ASL: classificazione servizio/dati, requisiti ACN, procurement, SLA, audit, continuità, interoperabilità e approvazione dell'ente.
 - [ ] Solo dopo tutte le evidenze, approvare formalmente l'attivazione di `MEDORA_AI_PROCESSING_APPROVED=true` e mantenere il QR bloccato finché il suo gate specifico non è chiuso.
 
-## 5. Documenti che vanno preparati e firmati
+## 5. Modelli di lavoro già presenti nel repository
+
+- `docs/compliance/HEALTHCARE-DPIA-WORKING-DRAFT.md`: bozza DPIA sanitaria da completare e approvare dal titolare, con DPO/consulente.
+- `docs/compliance/ARTICLE-28-DPA-IMPLEMENTATION-CHECKLIST.md`: checklist dei contenuti dell'accordo art. 28 GDPR e dell'allegato sub-responsabili.
+- `docs/compliance/HEALTHCARE-LEGAL-REQUIREMENTS-MATRIX.md`: matrice normativa e gate tecnici/organizzativi.
+
+Questi sono modelli incompleti: non sono moduli già firmati, non certificano la conformità e non sostituiscono le valutazioni specifiche del cliente.
+
+## 6. Documenti che vanno preparati e firmati
 
 - Registro dei trattamenti del fornitore e modello di registro per il cliente.
 - DPA art. 28 con istruzioni e allegato tecnico.
@@ -88,7 +96,7 @@ Questa è la matrice normativa pertinente ai servizi attualmente descritti, non 
 
 I documenti definitivi non possono essere completati con dati fittizi: ragione sociale, sede, P.IVA, contatti privacy/DPO, sub-responsabili contrattuali, retention approvata e ruoli devono essere confermati dai soggetti reali e rivisti da un legale.
 
-## 6. Fonti ufficiali consultate
+## 7. Fonti ufficiali consultate
 
 - GDPR: https://eur-lex.europa.eu/eli/reg/2016/679/oj/?locale=it
 - Codice Privacy: https://www.normattiva.it/
