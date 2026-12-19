@@ -1,4 +1,6 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import assert from "node:assert/strict";
 import { runOrphanCleanup } from "./cleanup-orphaned-storage.mjs";
 
@@ -75,4 +77,11 @@ test("unsafe database object references abort before any deletion", async () => 
 
 test("cleanup refuses an age threshold shorter than one day", async () => {
   await assert.rejects(() => runOrphanCleanup({ baseUrl: "https://abcdefghijklmnopqrst.supabase.co", serviceKey: "test", minAgeHours: 1 }), /between 24 hours/);
+});
+
+
+test("scheduled Storage cleanup is inventory-only; deletion requires explicit manual approval", () => {
+  const workflow = readFileSync(resolve(process.cwd(), ".github/workflows/sanita360-storage-cleanup.yml"), "utf8");
+  assert.match(workflow, /github\.event_name == 'workflow_dispatch' && inputs\.apply == true/);
+  assert.doesNotMatch(workflow, /github\.event_name == 'schedule' \|\| inputs\.apply == true/);
 });
