@@ -21,6 +21,14 @@ const publicApiPaths = new Set<string>([
   "/api/medora/team-invitations",
   "/api/medora/voice/transcribe",
 
+  // Retired QR endpoints expose only static 410 handlers; no QR operation or patient data is reachable.
+  "/api/medora/qr-shares",
+  "/api/medora/qr-shares/revoke",
+  "/api/medora/qr-shares/versions",
+  "/api/patient/qr/claim",
+  "/api/patient/qr/message",
+  "/api/patient/qr/notice",
+
   // Calendar OAuth callback is protected by signed, single-use state;
   // the other calendar endpoints require an authenticated active session.
   "/api/medora/calendar/callback",
