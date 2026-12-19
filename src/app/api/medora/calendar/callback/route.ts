@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { encryptCalendarSecret } from "@/server/medora/calendar-crypto";
-import { calendarRedirectUri, exchangeCalendarCode, getCalendarAccountLabel, hashCalendarState, type CalendarProvider } from "@/server/medora/calendar-provider";
+import { calendarCallbackReturnUrl, exchangeCalendarCode, getCalendarAccountLabel, hashCalendarState, type CalendarProvider } from "@/server/medora/calendar-provider";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 import { isHealthcareWorkPilotOrganization } from "@/server/medora/sector-boundary";
 
@@ -9,24 +9,10 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 function returnToApp(status: "connected" | "error", returnToCrm = false, provider?: CalendarProvider) {
-  // Never trust the incoming Host header for an OAuth completion redirect.
-  // Use the origin registered with the provider or the configured production URL.
   try {
-    const configuredUrl = provider
-      ? calendarRedirectUri(provider)
-      : process.env.SANITA360_PRODUCTION_URL || process.env.NEXT_PUBLIC_APP_URL;
-    if (!configuredUrl) throw new Error("Canonical application URL is not configured.");
-    const configured = new URL(configuredUrl);
-    const localDevelopment = process.env.NODE_ENV !== "production" &&
-      configured.protocol === "http:" && ["localhost", "127.0.0.1"].includes(configured.hostname);
-    if ((configured.protocol !== "https:" && !localDevelopment) || configured.username || configured.password) {
-      throw new Error("Canonical application URL must be a trusted HTTPS origin.");
-    }
-    const url = new URL("/", configured.origin);
-    url.searchParams.set("calendar", status);
-    url.searchParams.set("section", "agenda");
-    if (returnToCrm) url.searchParams.set("crm", "1");
-    return NextResponse.redirect(url, { headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+    if (!provider) throw new Error("OAuth provider is unavailable.");
+    const destination = calendarCallbackReturnUrl(provider, status, returnToCrm);
+    return NextResponse.redirect(destination, { headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
   } catch {
     return NextResponse.json({ error: "Indirizzo di ritorno non configurato in modo sicuro." }, {
       status: 503,
