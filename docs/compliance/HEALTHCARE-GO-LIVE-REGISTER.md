@@ -11,7 +11,7 @@ Questa sezione prevale sulle evidenze infrastrutturali datate 18 dicembre più s
 - `pg_net` non è installato nel progetto dedicato; lo schema `net` è assente. I riferimenti storici a pg_net nei progetti legacy non sono istruzioni per questo progetto.
 - Supabase Security/Performance/Health advisor: controlli completati; nessun finding security/health nell'output corrente. Sono presenti 15 indici inutilizzati classificati informativi, coerenti con un database nuovo senza workload; non rimossi senza misurazioni di carico.
 - QR paziente ritirato; PDF manuale è il flusso previsto. Sono stati aggiunti test unitari al renderer per escaping HTML, layout RTL, fallback lingua/versione e assenza di risorse remote.
-- Ultimo commit applicativo di test PDF: `16f0ae1a4e3e0a323bab07a8dec3613ee0d0a667`. CI, migrazioni PostgreSQL e CodeQL sono in esecuzione al momento di questo aggiornamento; non attribuire loro un esito prima della conclusione. Deploy Cloudflare skipped intenzionalmente.
+- Ultimo commit verificato: `d6202432cdd5a8618bce2b943dfbabd5bde8b10f`. Sanità360 CI `50500254539`, PostgreSQL Migration Tests `50500254536` e CodeQL `50500254590` sono terminati SUCCESS; l'artefatto Vitest riporta 741/741 test e 228/228 suite, zero falliti e zero pending. Cloudflare Deploy `50500254513` è SKIPPED intenzionalmente. La verifica completa delle sette aree è in `docs/compliance/SEVEN-AREA-READINESS-2026-12-19.md`.
 
 **Decisione invariata:** NO-GO per dati sanitari reali. Queste verifiche non attestano contratti, DPIA, autorizzazioni, test indipendente, runtime OCR/AI o restore reale.
 
