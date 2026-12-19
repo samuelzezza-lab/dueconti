@@ -15,8 +15,9 @@
 Il workflow richiede questi valori nel repository GitHub:
 - Secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
 - Variable `SANITA360_PRODUCTION_URL`, URL HTTPS definitivo del sito.
+- Variable `SANITA360_PRODUCTION_RELEASE_APPROVED=true`, impostabile soltanto dopo la chiusura e l'approvazione documentata dei gate di rilascio. Se assente o diversa da `true`, il workflow si interrompe prima dell'installazione e del deploy.
 
-Se anche uno solo manca, il workflow si interrompe prima del deploy. Il workflow è codice pronto, non prova che i secrets esistano o che un deploy sia già stato eseguito. Non considerare un commit o una build OpenNext come prova di pubblicazione.
+La nuova variabile costituisce un blocco aggiuntivo contro pubblicazioni accidentali; non sostituisce le approvazioni privacy, sanitarie, regolatorie, il penetration test o l'autorizzazione del cliente. Il workflow è codice pronto, non prova che i secrets esistano o che un deploy sia già stato eseguito. Non considerare un commit o una build OpenNext come prova di pubblicazione.
 
 ## Requisiti per pubblicare
 
@@ -71,3 +72,8 @@ La scansione del 16 dicembre 2026 ha individuato 20 corrispondenze storiche. La 
 - I nomi effettivamente letti dal workflow sono i secret `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e la variable `SANITA360_PRODUCTION_URL` (HTTPS). Le precedenti istruzioni che citavano `WORKPILOT_PRODUCTION_URL` erano obsolete.
 - Run `50476046228` sul commit `02e9898ca88223b1253c481dae0007f950652fa2`: **SKIPPED**, comportamento atteso per un commit senza `[deploy]` e senza dispatch. Non è un errore di build e non è una pubblicazione.
 - I workflow di CI, migrazioni PostgreSQL e CodeQL sul commit `02e9898` sono stati avviati e risultano in corso al momento dell'aggiornamento; non attribuire loro l'esito del commit precedente.
+
+
+## Gate esplicito di approvazione produzione — 19 dicembre 2026
+
+Il workflow richiede anche la GitHub Actions variable `SANITA360_PRODUCTION_RELEASE_APPROVED=true`. La verifica avviene prima di installazione, build e deploy. La variabile non deve essere impostata finché il titolare e i responsabili competenti non hanno approvato i gate documentati; non è una certificazione e non sostituisce alcuna verifica.
