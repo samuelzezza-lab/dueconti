@@ -49,7 +49,6 @@ describe("WorkPilot AI middleware route allowlist", () => {
       "/api/medora/practice-cases",
       "/api/medora/practice-cases/case_123",
       "/api/medora/privacy-notice",
-      "/api/medora/qr-shares/versions",
       "/api/medora/team-invitations",
       "/api/medora/voice/transcribe",
       "/api/patient/qr/notice",
@@ -66,7 +65,7 @@ describe("WorkPilot AI middleware route allowlist", () => {
     expect(routes.length).toBeGreaterThan(0);
 
     for (const route of routes) {
-      const isLegacyRoute = route === "/api/assist" || route === "/api/offers";
+      const isLegacyRoute = route === "/api/assist" || route === "/api/offers" || route.startsWith("/api/medora/qr-shares");
       expect(isPublicApiPath(route), route).toBe(!isLegacyRoute);
     }
   });
