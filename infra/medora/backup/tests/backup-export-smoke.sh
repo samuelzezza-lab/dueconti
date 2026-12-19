@@ -126,6 +126,16 @@ if env -u BACKUP_QUIESCED bash "$backup_script" > "$temporary_root/missing-quies
 fi
 grep -F "Missing required environment variable: BACKUP_QUIESCED" "$temporary_root/missing-quiescence.log" >/dev/null
 
+export BACKUP_QUIESCED="YES"
+export FAKE_FINDMNT_RESULT="ext4 rw,relatime"
+if bash "$backup_script" > "$temporary_root/unsafe-tmpfs.log" 2>&1; then
+  printf 'Backup unexpectedly accepted a persistent filesystem for plaintext staging.\\n' >&2
+  exit 1
+fi
+grep -F "requires tmpfs mounted with the noswap option" "$temporary_root/unsafe-tmpfs.log" >/dev/null
+[[ ! -s "$FAKE_SUPABASE_LOG" ]]
+
+export FAKE_FINDMNT_RESULT="tmpfs rw,noswap,nodev,nosuid,noexec"
 BACKUP_QUIESCED="YES" bash "$backup_script"
 
 shopt -s nullglob
