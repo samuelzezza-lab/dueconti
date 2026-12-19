@@ -34,6 +34,15 @@ describe("enterprise permission boundaries", () => {
     expect(authorizeMedora(principal("admin"), "org-a", "departments:manage").allowed).toBe(true);
   });
 
+  it("limits patient PDF approval and export to clinical professionals and administrators", () => {
+    for (const role of ["owner", "admin", "professional"] as const) {
+      expect(authorizeMedora(principal(role), "org-a", "documents:patient_pdf").allowed).toBe(true);
+    }
+    for (const role of ["assistant", "read_only"] as const) {
+      expect(authorizeMedora(principal(role), "org-a", "documents:patient_pdf").allowed).toBe(false);
+    }
+  });
+
   it("rejects inactive memberships and organization switching", () => {
     expect(authorizeMedora({ ...principal("owner"), membershipActive: false }, "org-a", "audit:read"))
       .toEqual({ allowed: false, reason: "inactive_membership" });
