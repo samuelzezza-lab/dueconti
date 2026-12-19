@@ -2,16 +2,18 @@
 
 Questo servizio esegue ClamAV in un container separato. Non è un servizio gestito da Cloudflare e non viene avviato automaticamente dal sito. Va distribuito su un host/container privato, con HTTPS, accesso di rete limitato e contratto/ruoli privacy verificati prima di inviare dati sanitari.
 
-## Avvio locale
+## Avvio con Compose (host di test o staging isolato)
+
+Dalla root del repository, impostare un token casuale in un secret manager o in un file `.env` locale non versionato, quindi avviare:
 
 ```sh
-docker build -t sanita360-clamav infra/medora/scanner
-docker run --rm -p 127.0.0.1:8080:8080 \
-  -e MEDORA_SCANNER_TOKEN="$(openssl rand -hex 32)" \
-  sanita360-clamav
+export MEDORA_SCANNER_TOKEN="$(openssl rand -hex 32)"
+docker compose -f infra/medora/scanner/compose.yaml up -d --build
 ```
 
-Per l'applicazione in produzione il servizio deve essere raggiungibile soltanto dall'ambiente server Sanità360 tramite HTTPS e hostname esatto allowlistato. Non esporre la porta pubblicamente senza proxy TLS e regole firewall. Non usare il mapping localhost come configurazione di produzione.
+Il Compose limita memoria a 3 GiB, CPU a 2 core, processi a 128, filesystem root in sola lettura e temporanei in tmpfs; persiste soltanto il database firme ClamAV. La porta è pubblicata su loopback (`127.0.0.1:8080`), non su interfacce pubbliche. Il container richiede uscita di rete per il download/aggiornamento delle firme ClamAV: applicare firewall/egress allowlist verso i server ufficiali di aggiornamento e non aprire ingress pubblico. Un reverse proxy HTTPS privato deve essere configurato separatamente e accettare richieste soltanto dal runtime server Sanità360.
+
+Per arrestare il servizio: `docker compose -f infra/medora/scanner/compose.yaml down`. Non rimuovere il volume firme se non si intende scaricarle nuovamente.
 
 ## Contratto HTTP
 
