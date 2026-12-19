@@ -168,7 +168,6 @@ DO $department_professional_rpc_checks$
 DECLARE
   v_count integer;
   v_created_id uuid;
-  v_created_department uuid;
   v_cross_department_cancelled boolean;
 BEGIN
   SELECT count(*) INTO v_count
@@ -229,11 +228,7 @@ BEGIN
     now() + interval '6 days 30 minutes',
     '61616161-6161-4616-8616-616161616161'
   );
-  SELECT department_id INTO v_created_department
-  FROM medora.appointments WHERE id = v_created_id;
-  IF v_created_department IS DISTINCT FROM '61616161-6161-4616-8616-616161616160'::uuid THEN
-    RAISE EXCEPTION 'Created appointment was not assigned to the actor and assignee shared department';
-  END IF;
+  PERFORM set_config('test.created_department_appointment_id', v_created_id::text, true);
 
   PERFORM * FROM medora.update_my_appointment(
     '51515151-5151-4515-8515-515151515151',
@@ -252,6 +247,8 @@ $department_professional_rpc_checks$;
 RESET ROLE;
 
 DO $cross_department_cancel_state$
+DECLARE
+  v_created_id uuid := current_setting('test.created_department_appointment_id')::uuid;
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM medora.appointments
@@ -259,6 +256,13 @@ BEGIN
       AND status = 'scheduled'
   ) THEN
     RAISE EXCEPTION 'Cross-department cancellation changed the protected appointment';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM medora.appointments
+    WHERE id = v_created_id
+      AND department_id = '61616161-6161-4616-8616-616161616160'
+  ) THEN
+    RAISE EXCEPTION 'Created appointment was not assigned to the actor and assignee shared department';
   END IF;
 END
 $cross_department_cancel_state$;
