@@ -45,11 +45,11 @@ La destinazione d'uso va valutata funzione per funzione rispetto a MDR/IVDR e AI
 
 ## C. Cloud pubblico: percorso ACN
 
-1. Il cliente pubblico classifica dati e servizi secondo la disciplina ACN applicabile. WorkPilot fornisce una scheda tecnica veritiera per supportare la classificazione; non la decide al posto dell'ente.
+1. Il cliente pubblico classifica dati e servizi secondo la disciplina ACN applicabile. Sanità360 fornisce una scheda tecnica veritiera per supportare la classificazione; non la decide al posto dell'ente.
 2. Identificare ogni servizio cloud effettivamente usato: runtime, database, storage, backup, CDN, logging, AI, supporto e disaster recovery.
 3. Verificare nel Catalogo ACN la scheda del servizio specifico, il fornitore, il livello, il perimetro, le regioni, le dipendenze e gli SLI. Non assumere che la qualifica del solo IaaS renda automaticamente qualificato il SaaS.
 4. Verificare il Regolamento unico ACN per infrastrutture e servizi cloud PA adottato con Decreto Direttoriale n. 21007/24 del 27 giugno 2024 e le determinazioni/requisiti vigenti al momento della domanda e della procedura.
-5. Ottenere consulenza qualificata per stabilire se WorkPilot, come servizio SaaS fornito alla PA, necessita di propria qualificazione ACN e a quale livello in base alla classificazione.
+5. Ottenere consulenza qualificata per stabilire se Sanità360, come servizio SaaS fornito alla PA, necessita di propria qualificazione ACN e a quale livello in base alla classificazione.
 6. Se richiesta, completare la domanda, produrre le evidenze e ottenere l'inserimento/qualificazione prima di dichiarare il servizio acquistabile dalla PA.
 7. Il contratto con la PA deve includere gli SLI obbligatori applicabili, i livelli di servizio, sicurezza, continuità, audit, portabilità e uscita.
 8. Ogni ente verifica la qualifica del servizio cloud al momento dell'acquisto e per la durata del contratto, oltre alle proprie regole e al capitolato.
