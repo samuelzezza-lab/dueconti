@@ -53,3 +53,9 @@ Il target previsto resta il Cloudflare Worker **fudget**. La CI verifica codice,
 7. Pubblicare su Cloudflare e verificare il dominio di produzione con smoke test.
 
 Sanità360 non è pronto per l'uso con dati sanitari reali né per la distribuzione in ASL o ospedali finché i requisiti pertinenti non sono completati e approvati.
+
+## Verifiche automatiche aggiornate — 19 dicembre 2026
+
+Sul commit `db7639c5e257817b1ff145972991892d541d11ab` risultano concluse con esito positivo: Sanità360 CI (typecheck, test, build Next.js/OpenNext, smoke test, build scanner e voice), test migrazioni PostgreSQL e CodeQL. Il workflow di deploy Cloudflare è stato saltato intenzionalmente: non è stata eseguita una pubblicazione. La CI verde dimostra il superamento dei controlli automatici inclusi, non un audit indipendente, una prova di restore reale, l'approvazione dei fornitori o la conformità normativa.
+
+Il container scanner usa `/tmp` come `tmpfs` nel Compose di riferimento; il filesystem root è read-only e il volume persistente è riservato al database firme ClamAV. Queste impostazioni devono essere mantenute anche nell'host effettivamente distribuito e verificate prima di abilitare l'upload.
