@@ -155,3 +155,34 @@ Commit codice verificato: `7b466db6ea38461a9a6ecabfa13afd8e8bd73dea`.
 - Il deploy Cloudflare resta bloccato dai prerequisiti GitHub Actions `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e `SANITA360_PRODUCTION_URL`; nessuna verifica live del dominio/Worker.
 
 **Esito dei tre blocchi:** controlli automatici e verifiche read-only su primary/staging superati. Rilascio per dati sanitari reali ancora **NO-GO**: mancano backup/restore reali, retention approvata, servizi privati e OAuth live configurati, deploy e smoke test HTTPS, contratti/DPIA e verifica indipendente. Il QR resta hard-disabled.
+
+## Lettura documenti OCR e verifica finale rate-limit — 19 dicembre 2026
+
+Commit codice: d038b6b28a328d0f0c9bc3fa54283d93a00a4c10.
+
+### Controllo accesso al testo estratto
+- La route GET /api/medora/documents/[documentId]/text già richiede sessione attiva, membership con permesso documents:read, settore sanitario, MFA e accesso al reparto.
+- Aggiunto un budget separato professional_document_read: 120 letture per professionista in 60 minuti. Al superamento restituisce HTTP 429 con Retry-After: 3600; se il servizio rate-limit non è disponibile, la lettura fallisce chiusa con HTTP 503.
+- L'identificativo professionista è memorizzato soltanto come HMAC-SHA256 dal rate limiter; il limite è indipendente da upload e AI.
+- Nuova migrazione 20261219093000_sanita360_document_read_rate_limit.sql e test SQL document-read-rate-limit.sql; migrazione applicata con successo sia su primary eivmktaoxyynjhhwmeri sia su staging cetoufgylarhsvjbmbxb.
+- Verificato su entrambi: 120 letture ammesse, 121ª rifiutata, chiave professionista diversa indipendente; procedura rate-limit eseguibile solo da service_role.
+- Durante la prima pipeline, il test AI ha individuato una regressione: la nuova funzione aveva ristretto erroneamente a 3600 secondi la finestra massima. Correzione applicata con migrazione 20261219094500_restore_ai_daily_rate_limit_window.sql, limite massimo ripristinato a 86400 secondi. Il test document-read ora include anche il controllo del budget AI giornaliero da 500 richieste, per impedire regressioni.
+
+### Pipeline finale commit codice
+- Sanità360 CI: SUCCESS — 102 suite / 728 test; typecheck, build Next.js, smoke test app/API, OpenNext build Cloudflare, container scanner e voice.
+- PostgreSQL Migration Tests: SUCCESS — inclusi i test di budget AI giornaliero e lettura OCR.
+- CodeQL: SUCCESS.
+- Cloudflare Deploy: SKIPPED — nessun deploy Worker eseguito.
+
+### Ulteriori rilievi Supabase
+- Il controllo advisor segnala pg_net installato nello schema public sul database primary; sullo staging l'estensione è nello schema extensions. Le funzioni operative sono nello schema net.
+- Verifica SQL su entrambi: net è escluso da pgrst.db_schemas (public, graphql_public, medora); pertanto le funzioni HTTP non sono esposte tramite PostgREST.
+- Le funzioni net.http_post risultano ancora con EXECUTE a PUBLIC e lo schema net concede USAGE ai ruoli client. Il proprietario è supabase_admin; la normale connessione di migrazione non può modificare i relativi ACL. Questo resta un rischio residuo da far correggere/verificare con Supabase, non da considerare risolto dal solo isolamento PostgREST.
+- Gli advisor segnalano inoltre 18 tabelle RLS senza policy nello schema archivio legacy sul primary e 3 FK senza indice; le tabelle sono in legacy_archive_20261216, non nello schema applicativo medora. Non sono state modificate senza una verifica di dipendenze.
+
+### Automazione pulizia Storage
+- Il workflow .github/workflows/sanita360-storage-cleanup.yml prevede inventario quotidiano e cancellazione degli oggetti orfani più vecchi di 24 ore, con batch massimo 500 e abort se inventario DB/Storage non è integro.
+- Nessuna esecuzione GitHub Actions di questo workflow è stata trovata nello storico consultato. Le credenziali SANITA360_SUPABASE_URL e SANITA360_SUPABASE_SERVICE_ROLE_KEY non sono verificabili con gli strumenti disponibili: non si dichiara quindi la pulizia Storage automatica come operativa.
+- Il cleanup PostgreSQL effimero tramite pg_cron è invece stato verificato separatamente su entrambi i database.
+
+Esito: rate limit OCR implementato e testato; budget AI giornaliero preservato; nessun dato clinico reale nei database. Restano deploy, verifica della pulizia Storage pianificata, rischio residuo pg_net, backup/restore reale e approvazioni privacy/contrattuali. QR ancora hard-disabled.
