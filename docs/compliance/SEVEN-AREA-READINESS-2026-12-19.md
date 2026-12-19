@@ -1,7 +1,7 @@
 # Sanità360 — verifica completa delle sette aree
 
 **Verificato:** 19 dicembre 2026  
-**Commit sottoposto ai controlli:** `bba9037429073cc7b0495db4a6ab4bc0f3be4eb3`  
+**Commit sottoposto ai controlli:** `b572a960de8fe8bcfd70994f5b0eab81fe43e083`  
 **Decisione complessiva:** NO-GO per dati sanitari reali, uso clinico e distribuzione ASL/ospedali.
 
 Questo documento distingue i controlli tecnici verificati dai requisiti che dipendono dal titolare, dai clienti, dai fornitori o da verifiche indipendenti. Nessuna voce è considerata chiusa sulla sola base della presenza di codice o documentazione.
@@ -15,7 +15,7 @@ Questo documento distingue i controlli tecnici verificati dai requisiti che dipe
 | 3 | AI sanitaria | Gateway server-side con allowlist task/provider, verifica del settore dal server, MFA, rate/budget limit e revisione umana; flag di approvazione globale e settoriale richiesti prima dell'elaborazione. Nessun provider sanitario approvato o runtime privato dimostrato. | **Bloccata intenzionalmente.** Mancano provider/modello e host approvati, DPA/sub-responsabili, prove account-specific di regione, retention, no-training/ZDR, test clinici/linguistici e valutazione MDR/AI Act. I flag restano disattivati. |
 | 4 | GDPR e documentazione | Sono presenti bozze e checklist per DPIA, DPA art. 28, informative, registro, retention, incident response, richieste interessati e sub-responsabili. | **Non approvata.** Mancano identità giuridica reale del gestore, ruoli e istruzioni del singolo titolare, basi giuridiche art. 6/9, DPA firmati, DPIA completata quando richiesta, informative definitive, retention approvata e revisione legale/privacy. |
 | 5 | Test funzionali | Artefatto CI verificato: **743/743 test superati, 230/230 suite, zero falliti e zero pending**. Build Next.js, OpenNext, smoke test applicativo/API, scanner ClamAV e container voce superati. Il test sintetico backup/ripristino supera anche il rifiuto esplicito di filesystem persistenti per i file temporanei in chiaro. | **Parziale.** Mancano test live scanner/OCR con corpus sintetico, OAuth Google/Microsoft e sincronizzazione calendario su account di prova, test browser/stampa PDF desktop/mobile e collaudo accessibilità. La CI non dimostra l'esercizio dei servizi remoti. |
-| 6 | CI e CodeQL | Sul commit indicato: Sanità360 CI run `50503461108` SUCCESS; PostgreSQL Migration Tests `50503461100` SUCCESS; CodeQL `50503461079` SUCCESS. Il job CI ha completato typecheck, test, build, smoke test, audit dipendenze, Gitleaks e SBOM. | **Controlli automatici superati.** Cloudflare Deploy `50503461034` è SKIPPED intenzionalmente. Il workflow richiede inoltre la variable GitHub `SANITA360_PRODUCTION_RELEASE_APPROVED=true` prima di installazione e deploy. Non è stato pubblicato alcun deploy con questa verifica. |
+| 6 | CI e CodeQL | Sul commit indicato: Sanità360 CI run `50503752054` SUCCESS; PostgreSQL Migration Tests `50503752136` SUCCESS; CodeQL `50503752090` SUCCESS. Il job CI ha completato typecheck, test, build, smoke test, audit dipendenze, Gitleaks e SBOM. | **Controlli automatici superati.** Cloudflare Deploy `50503752063` è SKIPPED intenzionalmente. Il workflow richiede inoltre la variable GitHub `SANITA360_PRODUCTION_RELEASE_APPROVED=true` prima di installazione e deploy. Non è stato pubblicato alcun deploy con questa verifica. |
 | 7 | Preparazione ASL/ospedali | È presente documentazione di readiness, requisiti privacy, sicurezza, governance AI, continuità e percorso PA/ASL. Il progetto non dichiara certificazioni, qualifica ACN o interoperabilità FSE. | **Non autorizzata.** Mancano classificazione del servizio e dei dati, verifica requisiti ACN applicabili, procurement e approvazione dell'ente, SLA/audit/continuità, interoperabilità e test richiesti dal singolo cliente. |
 
 ## Regole di rilascio attualmente mantenute
@@ -52,3 +52,8 @@ Il workflow Cloudflare è stato aggiornato per richiedere la variable GitHub Act
 - Sul commit `bba9037429073cc7b0495db4a6ab4bc0f3be4eb3`: CI `50503461108`, PostgreSQL `50503461100` e CodeQL `50503461079` SUCCESS; deploy `50503461034` SKIPPED. Vitest: 743/743 test e 230/230 suite superati.
 
 La prova backup/ripristino resta **sintetica**: non è stato creato un archivio di dati reali né ripristinato un secondo progetto Supabase. Il test RLS multi-tenant rimane coperto dal workflow PostgreSQL; il test diretto sul progetto live non è stato possibile tramite la sessione SQL privilegiata usata per l'audit. Nessun dato reale è stato inserito.
+
+
+### Permessi archivio cifrato — verifica aggiuntiva
+
+Lo script di backup applica ora `chmod 700` alla cartella di destinazione dell'archivio cifrato. Il test CI verifica cartella `700`, archivio `600` e checksum `600`, oltre al rifiuto del filesystem persistente per i file temporanei in chiaro. Sul commit `b572a960de8fe8bcfd70994f5b0eab81fe43e083` CI `50503752054`, PostgreSQL `50503752136` e CodeQL `50503752090` sono SUCCESS; Cloudflare Deploy `50503752063` è SKIPPED.

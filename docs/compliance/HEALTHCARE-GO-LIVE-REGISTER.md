@@ -309,4 +309,4 @@ Sul progetto Supabase dedicato, audit live: 20/20 tabelle applicative RLS + FORC
 
 Backup e restore ora rifiutano file temporanei in chiaro su filesystem persistenti: `SANITA360_SECURE_TMPDIR` deve essere un mount `tmpfs,noswap`. Il test sintetico CI verifica il rifiuto di ext4 e il flusso di backup/ripristino simulato. Non è stato eseguito un backup reale né un restore su un secondo progetto.
 
-Commit di codice verificato `bba9037429073cc7b0495db4a6ab4bc0f3be4eb3`: CI `50503461108`, PostgreSQL `50503461100`, CodeQL `50503461079` SUCCESS; Cloudflare Deploy `50503461034` SKIPPED. Vitest 743/743 e 230/230. NO-GO per dati sanitari reali invariato.
+Commit di codice verificato `b572a960de8fe8bcfd70994f5b0eab81fe43e083`: CI `50503752054`, PostgreSQL `50503752136`, CodeQL `50503752090` SUCCESS; Cloudflare Deploy `50503752063` SKIPPED. Vitest 743/743 e 230/230. La cartella di backup cifrato è forzata a permessi 700; archivio e checksum a 600. NO-GO per dati sanitari reali invariato.
