@@ -6,6 +6,7 @@ const route = readFileSync(
   resolve(process.cwd(), "src/app/api/medora/patient-pdf/route.ts"),
   "utf8",
 );
+const approvalHandler = route.slice(route.indexOf("export async function POST"));
 
 describe("Sanità360 patient PDF route security contract", () => {
   it("requires a live authenticated session, healthcare workspace and MFA", () => {
@@ -35,7 +36,7 @@ describe("Sanità360 patient PDF route security contract", () => {
   it("stores the approved copy privately and requires audit before creating the version", () => {
     expect(route).toContain('const BUCKET = "sanita360-private-documents"');
     expect(route).toContain('action: "patient_pdf_approval_requested"');
-    expect(route.indexOf("if (auditError)")).toBeLessThan(route.indexOf("create_patient_message_version"));
+    expect(approvalHandler.indexOf("if (auditError)")).toBeLessThan(approvalHandler.indexOf("create_patient_message_version"));
     expect(route).toContain("cleanupMedoraUploadArtifacts");
   });
 
