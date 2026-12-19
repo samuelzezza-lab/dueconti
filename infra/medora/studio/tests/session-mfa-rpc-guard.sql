@@ -131,6 +131,8 @@ INSERT INTO medora.memberships(organization_id, user_subject, role, status) VALU
   ('51515151-5151-4515-8515-515151515151', '71717171-7171-4717-8717-717171717171', 'professional', 'active'),
   ('51515151-5151-4515-8515-515151515151', '83838383-8383-4838-8383-838383838383', 'assistant', 'active');
 
+SELECT set_config('medora.user_subject', '21212121-2121-4212-8212-212121212121', true);
+
 INSERT INTO medora.organization_units(id, organization_id, name, unit_code) VALUES
   ('61616161-6161-4616-8616-616161616160', '51515151-5151-4515-8515-515151515151', 'Department A', 'DEPT-A'),
   ('71717171-7171-4717-8717-717171717170', '51515151-5151-4515-8515-515151515151', 'Department B', 'DEPT-B');
