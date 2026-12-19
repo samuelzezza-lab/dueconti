@@ -74,6 +74,7 @@ Impostare localmente queste variabili:
 - `SOURCE_LEDGER_SUPABASE_URL`: URL del progetto sorgente che contiene il registro cancellazioni;
 - `SOURCE_LEDGER_SERVICE_ROLE_KEY`: chiave server del progetto sorgente;
 - `RESTORE_TARGET_ENV=isolated`;
+- `SANITA360_SECURE_TMPDIR`: percorso del mount `tmpfs,noswap` usato per la decifratura temporanea.
 - `SANITA360_SECURE_TMPDIR`: percorso del mount `tmpfs,noswap` usato per decifrare e ricostruire temporaneamente i file.
 - `RESTORE_CONFIRM=RESTORE_TO_<identificativo-progetto-destinazione>`.
 
