@@ -52,18 +52,6 @@ jobs:
           CREATE ROLE supabase_admin NOLOGIN;
           CREATE ROLE supabase_functions_admin NOLOGIN;
           CREATE SCHEMA auth;
-          CREATE SCHEMA net AUTHORIZATION supabase_admin;
-          GRANT USAGE ON SCHEMA net TO anon, authenticated, medora_app, medora_qr_resolver, service_role, supabase_functions_admin;
-          SET ROLE supabase_admin;
-          CREATE FUNCTION net.http_get(url text, params jsonb, headers jsonb, timeout_milliseconds integer)
-            RETURNS bigint LANGUAGE sql AS 'SELECT 1::bigint';
-          CREATE FUNCTION net.http_post(url text, body jsonb, params jsonb, headers jsonb, timeout_milliseconds integer)
-            RETURNS bigint LANGUAGE sql AS 'SELECT 1::bigint';
-          CREATE FUNCTION net.http_delete(url text, params jsonb, headers jsonb, timeout_milliseconds integer, body jsonb)
-            RETURNS bigint LANGUAGE sql AS 'SELECT 1::bigint';
-          CREATE FUNCTION net.http_collect_response(request_id bigint, async boolean)
-            RETURNS jsonb LANGUAGE sql AS 'SELECT ''{}''::jsonb';
-          RESET ROLE;
           CREATE TABLE auth.users (
             id uuid PRIMARY KEY,
             email text NOT NULL,
@@ -92,7 +80,7 @@ jobs:
             psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f "$migration"
           done
 
-      - name: Verify pg_net outbound HTTP functions are server-only
+      - name: Verify pg_net is absent from the healthcare database
         env:
           PGPASSWORD: postgres
         run: |
