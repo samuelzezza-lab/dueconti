@@ -21,7 +21,7 @@ const rules = [
 export default function TermsPage() {
   return <main className="wp-legal-shell">
     <header className="wp-legal-header">
-      <Link href="/" className="wp-legal-brand"><span className="wp-legal-mark">WP</span> WORKPILOT AI</Link>
+      <Link href="/" className="wp-legal-brand"><span className="wp-legal-mark">S</span> SANITÀ360</Link>
       <nav className="wp-legal-nav" aria-label="Informazioni legali">
         <Link href="/privacy">Privacy</Link>
         <Link href="/termini" aria-current="page">Condizioni</Link>

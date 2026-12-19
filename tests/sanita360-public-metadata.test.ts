@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import robots from "../src/app/robots";
 import sitemap from "../src/app/sitemap";
@@ -36,5 +37,21 @@ describe("Sanità360 public metadata URLs", () => {
 
     expect(robots().sitemap).toBeUndefined();
     expect(sitemap()).toEqual([]);
+  });
+});
+
+
+describe("Sanità360 legal page identity", () => {
+  it("uses the current product name on every public legal page", () => {
+    const pages = [
+      "../src/app/privacy/page.tsx",
+      "../src/app/termini/page.tsx",
+      "../src/app/cookie/page.tsx",
+    ];
+    for (const page of pages) {
+      const source = readFileSync(new URL(page, import.meta.url), "utf8");
+      expect(source).toContain("SANITÀ360");
+      expect(source).not.toContain("WORKPILOT AI");
+    }
   });
 });

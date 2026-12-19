@@ -60,3 +60,15 @@ Stato: **NON AUTORIZZATO PER DATI SANITARI REALI**. Questo registro separa codic
 - **Pagamenti/Stripe:** esclusi da questa fase; verranno affrontati per ultimi.
 
 Ogni chiusura deve riportare data, commit/ambiente, risultato del test o documento approvato e responsabile della verifica. Non trasformare un'attività bloccata da credenziali, infrastruttura o approvazione in un esito verde solo per rendere completa la tabella.
+
+
+## Snapshot CI aggiornato — 19 dicembre 2026, commit `a4f801f5174ecffb129d459644fda5f1e22b7850`
+
+- Sanità360 CI: **SUCCESS**, con typecheck, 98 suite / 704 test, build Next.js, smoke test produzione sintetico, build OpenNext Cloudflare e build dei container scanner e voice.
+- PostgreSQL Migration Tests: **SUCCESS**.
+- CodeQL: **SUCCESS**.
+- Sanità360 Cloudflare Deploy: **FAILURE prima del deploy**. Il log mostra `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e `SANITA360_PRODUCTION_URL` vuoti; errore bloccante: secret `CLOUDFLARE_API_TOKEN` mancante.
+- Il codice è compilabile e i controlli automatizzati passano; il Worker non risulta pubblicato e non esiste smoke test HTTPS di produzione su questo commit.
+- I test sintetici di orchestrazione backup/restore non costituiscono un backup reale né un ripristino end-to-end di database e Storage.
+
+**Stato: NO-GO per dati sanitari reali e per QR paziente.** Il QR resta hard-disabled. Restano necessari deploy e smoke test live, configurazione dei servizi esterni, backup off-site e restore reale, verifiche indipendenti di sicurezza, approvazioni del titolare e contratti privacy. Le funzioni AI e upload documentale non vanno abilitate per uso clinico sulla sola base della CI.

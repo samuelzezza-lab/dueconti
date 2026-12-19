@@ -83,3 +83,16 @@ Commit verificato prima del tentativo di pubblicazione: `d100b67c3e59fb6a974d1da
 - Pubblicazione Worker: non considerata riuscita finché il workflow Cloudflare non termina con successo e lo smoke test HTTPS non conferma la homepage.
 
 Questi controlli attestano il commit e le build automatizzate, non l'attivazione dei servizi esterni, l'esecuzione di un backup/ripristino reale, l'idoneità legale o l'autorizzazione all'uso con dati sanitari reali. Upload documentale, elaborazione AI e QR paziente restano soggetti ai rispettivi gate.
+
+
+## 8. Ultima verifica CI e deploy — 19 dicembre 2026
+
+Commit verificato: `a4f801f5174ecffb129d459644fda5f1e22b7850`.
+
+- Sanità360 CI: **SUCCESS**. Typecheck, 98 suite e 704 test superati, build Next.js, smoke test applicazione/API, build OpenNext per Cloudflare, build container scanner e voice superate.
+- PostgreSQL Migration Tests: **SUCCESS**.
+- CodeQL: **SUCCESS**.
+- Cloudflare Deploy: **FAILURE prima dell'installazione e del deploy**. Il log del job conferma variabili vuote per `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e `SANITA360_PRODUCTION_URL`; il primo errore bloccante è l'assenza di `CLOUDFLARE_API_TOKEN`.
+- Nessuna pubblicazione Worker o verifica HTTPS di produzione è stata eseguita.
+
+Non ripetere il deploy finché i due repository secrets e la repository variable non sono configurati nell'ambiente GitHub Actions. Non inserire segreti nel repository o in chat. Anche dopo il deploy, usare solo dati sintetici finché i gate privacy, contrattuali, operativi e di sicurezza non sono approvati.
