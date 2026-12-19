@@ -95,6 +95,7 @@ export async function GET(request: NextRequest) {
       if (versionError) return fail("Impossibile verificare la versione approvata.", 503);
       if (!version || typeof version.content_object_key !== "string" ||
           typeof version.content_sha256 !== "string" || !/^[a-f0-9]{64}$/.test(version.content_sha256) ||
+          typeof version.approved_by !== "string" || !version.approved_by || typeof version.approved_at !== "string" ||
           !languages.has(version.language) ||
           !isSafePatientMessageObjectKey(version.content_object_key, version.language) ||
           !version.content_object_key.startsWith(auth.organizationId + "/" + version.document_id + "/")) {
@@ -228,7 +229,7 @@ export async function POST(request: NextRequest) {
       organization_id: auth.organizationId,
       department_id: document.department_id ?? null,
       actor_subject: auth.userId,
-      action: "patient_pdf_approval",
+      action: "patient_pdf_approval_requested",
       resource_type: "document",
       resource_id: document.id,
       metadata: { language: input.language, content_bytes: bytes.byteLength, content_sha256: digest },
