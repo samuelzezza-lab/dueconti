@@ -41,16 +41,16 @@ Non esiste un periodo universale da inventare per tutti i documenti sanitari. Il
 | Documenti paziente | Istruzione del Titolare e obblighi sanitari applicabili |
 | File temporanei AI | Eliminazione appena completata la finalità, salvo scelta istruita |
 | Output/bozze AI | Conservazione solo se salvati/approvati dal professionista |
-| QR condivisi | Scadenza breve configurabile, revoca immediata e cancellazione |
+| QR e sessioni paziente | Funzione QR ritirata; nessun nuovo flusso disponibile. Verificare e cancellare eventuali record storici residui secondo istruzione del titolare |
 | Audit log | Periodo motivato, accessi limitati, niente contenuto clinico non necessario |
 | Backup | Rotazione e cancellazione a scadenza documentata; restore testato |
 | Account/fatturazione | Periodi previsti da obblighi contrattuali/fiscali separati |
 
 ### Controlli tecnici già implementati (17 dicembre 2026)
-- QR: token monouso, scadenza breve, revoca; i record scaduti vengono eliminati 30 giorni dopo la loro scadenza, quando anche l'eventuale sessione paziente è terminata.
+- QR: funzione ritirata; endpoint legacy restituiscono esclusivamente HTTP 410 e la pagina paziente QR non espone un flusso di condivisione. Il job conserva la pulizia dei soli record QR storici eventualmente presenti, senza creare o distribuire nuovi token.
 - OAuth Google/Microsoft: stati di autorizzazione monouso con scadenza; eliminazione automatica 24 ore dopo la scadenza.
 - Pulizia: job Supabase Cron giornaliero alle 03:30 UTC, attivo su primary e staging. La funzione elimina solo gli stati OAuth e i record QR effimeri scaduti.
-- Documenti e contenuti paziente: non esiste ancora una retention automatica; l'eliminazione documento è manuale e revoca i QR, rimuove gli oggetti privati e i metadati collegati.
+- Documenti e contenuti paziente: non esiste ancora una retention automatica; l'eliminazione documento è manuale, rimuove gli oggetti privati e i metadati collegati e gestisce gli eventuali riferimenti QR storici.
 - Nessun periodo di conservazione dei documenti clinici o degli audit log è stato inventato o preimpostato. Va deciso dal Titolare dopo analisi normativa, professionale e contrattuale.
 - Backup e restore: non ancora provati; RPO/RTO non definiti. Il job di pulizia non costituisce un backup.
 
