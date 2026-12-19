@@ -63,7 +63,7 @@ Il container scanner usa `/tmp` come `tmpfs` nel Compose di riferimento; il file
 
 ## Verifica delle sette aree — 19 dicembre 2026
 
-Sul commit `d6202432cdd5a8618bce2b943dfbabd5bde8b10f` i workflow Sanità360 CI (`50500254539`), PostgreSQL Migration Tests (`50500254536`) e CodeQL (`50500254590`) risultano SUCCESS. L'artefatto Vitest riporta **741/741 test e 228/228 suite superati**, senza test falliti o pending. Il deploy Cloudflare (`50500254513`) è SKIPPED intenzionalmente.
+Sul commit `ec288a209fd567b66a501353303bcf7773461ef0` i workflow Sanità360 CI (`50500814679`), PostgreSQL Migration Tests (`50500814706`) e CodeQL (`50500814720`) risultano SUCCESS. L'artefatto Vitest riporta **743/743 test e 230/230 suite superati**, senza test falliti o pending. Il deploy Cloudflare (`50500814767`) è SKIPPED intenzionalmente. Il workflow di deploy richiede ora anche `SANITA360_PRODUCTION_RELEASE_APPROVED=true` come variabile GitHub prima di installazione e pubblicazione.
 
 La verifica read-only del progetto Supabase dedicato conferma 20/20 tabelle con RLS e FORCE RLS, bucket documentali privati con limite 15 MiB e MIME allowlist, nessuna organizzazione/membership/documento/versione paziente e assenza di `pg_net`.
 
