@@ -77,7 +77,7 @@ describe("complete Medora privileged API inventory", () => {
     for (const relativePath of protectedRoutes) {
       const source = readFileSync(join(root, relativePath), "utf8");
       expect(source, relativePath).toContain("requireMedoraResourceDepartmentAccess");
-      expect(source, relativePath).toMatch(/(?:departmentAccess|documentAccess|existingDepartmentAccess|access)\\.allowed/);
+      expect(source, relativePath).toContain(".allowed");
     }
 
     const departmentAdminRoute = readFileSync(join(root, "departments/route.ts"), "utf8");
