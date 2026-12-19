@@ -2,27 +2,27 @@
 
 **Aggiornamento 19 dicembre 2026 — NO-GO per dati sanitari reali.** I due progetti collegati non sono dedicati a Sanità360: il progetto che contiene lo schema `medora` ospita anche funzioni e dati archiviati di altri prodotti; il secondo progetto contiene funzioni estranee. Non collegare dati sanitari reali a questi ambienti.
 
-**Stato: account, agenda e flusso QR paziente sono integrati in main. Il client di scansione ClamAV e il container antivirus isolato sono nel repository; il servizio non è ancora distribuito/configurato. Il caricamento resta disattivato finché non viene collegato il servizio HTTPS e attivato esplicitamente. Non inserire dati sanitari reali.**
+**Stato: account, agenda, Documenti AI, Controllo pratiche, Traduttore sanitario e PDF paziente manuale sono nel perimetro. QR paziente ritirato: nessun nuovo token, endpoint legacy HTTP 410 e pagina paziente non disponibile. Il client ClamAV e il container antivirus sono nel repository, ma il servizio non è ancora distribuito/configurato; upload e AI restano disattivati finché non sono completati i gate. Non inserire dati sanitari reali.**
 
 ## Database
 
 - eivmktaoxyynjhhwmeri — ambiente principale collegato al client pubblico.
 - cetoufgylarhsvjbmbxb — secondo ambiente separato per verifiche.
 - Regione: eu-west-1.
-- Entrambi contengono lo schema medora e le tabelle organizations, memberships, appointments, documents, qr_shares, audit_events, patient_message_versions e organization_patient_notices.
+- Entrambi contengono lo schema medora e le tabelle organizations, memberships, appointments, documents, qr_shares (tabella legacy vuota, senza resolver attivo), audit_events, patient_message_versions e organization_patient_notices.
 - Le vecchie tabelle applicative sono isolate nello schema legacy_archive_20261216; i dati archiviati non sono stati cancellati.
 - Il bucket sanita360-private-documents è privato.
 
 ## Migrazioni
 
 - 0000: ruoli tecnici dedicati.
-- 0001: organizzazioni, membership, agenda, documenti, QR e audit.
+- 0001: organizzazioni, membership, agenda, documenti, tabella QR legacy e audit. La tabella QR non è più esposta da alcun flusso attivo.
 - 0002: protezione dell'ultimo proprietario.
 - 0003: policy RLS per ruolo.
-- 0004–0006: QR monouso, risoluzione atomica e revoca sessione.
+- 0004–0006: migrazioni storiche del QR; le funzioni resolver sono state rimosse e il flusso paziente è ritirato.
 - 0007: privilegi minimi per il ruolo applicativo.
 - 0008–0009: isolamento archivio legacy, bucket privato e disattivazione job legacy.
-- 0010: lingua scelta dal medico, versione approvata e dichiarazioni del paziente.
+- 0010: migrazione storica del flusso QR; le dichiarazioni paziente collegate al QR non sono un flusso attivo.
 - 0011: bootstrap studio e agenda persistente con funzioni SQL protette.
 - 0012: conflitti di agenda per professionista, prenotazioni parallele tra responsabili diversi e blocco delle date passate.
 - 0013: modifica e riprogrammazione sicura degli appuntamenti.
@@ -32,17 +32,17 @@
 - 0017: indice per pulizia efficiente degli stati OAuth.
 - 0018: mappatura persistente degli eventi Sanità360 nei calendari esterni; richiede nuova autorizzazione OAuth per i permessi di scrittura.
 - 0019: intervalli dell'ultimo evento sincronizzato per distinguere i propri eventi dalle altre occupazioni esterne. Migrazioni 0016–0019 applicate su primary e staging.
-- 0020: ottimizzazione delle cinque policy INSERT che leggevano il subject per ogni riga e indici composti per le foreign key delle condivisioni QR. Applicata e verificata su entrambi i progetti.
+- 0020: ottimizzazione delle policy INSERT e indici composti; include indici storici sulla tabella QR legacy.
 - 0021: bucket privato dedicato alla quarantena documentale; applicato e verificato su primary e staging. Entrambi sono non pubblici e non hanno policy su storage.objects per anon/authenticated: accesso previsto esclusivamente dal server con service role.
 - 0022: privilegio UPDATE a livello di sola colonna `documents.scan_status` per service_role; applicato e verificato su entrambi gli ambienti. anon, authenticated e medora_app non possono aggiornare lo stato né cambiare l'object_key.
 - 0023: RPC per creare versioni paziente immutabili, approvate da un professionista attivo.
-- 0024: informativa privacy specifica per studio, modifica riservata a owner/admin, audit atomico e claim QR legato alla versione corrente dell'informativa dello stesso studio.
+- 0024: informativa privacy specifica per studio, modifica riservata a owner/admin e audit atomico; il claim QR è parte del flusso legacy ritirato.
 - 0025: archivio delle checklist amministrative per studio; salva solo attività, professione, caselle verificate, stato e collegamento opzionale a un documento pulito. Nessun testo sanitario o output AI viene archiviato nella pratica.
 - 0026: inviti collaboratori monouso, vincolati all'email verificata, con hash del token, scadenza di 7 giorni, ruoli consentiti, controllo che l'invitante mantenga i permessi e audit dell'accettazione. Applicata su primary (20261217161440) e staging (20261217161446); RLS attiva/forzata, accesso tabella negato a anon/authenticated/medora_app, RPC eseguibile solo da authenticated.
 - 0027: verifica server-side del `session_id` JWT contro `auth.sessions`, con accesso RPC riservato a `service_role`; applicata su primary (20261217162002) e staging (20261217162006).
 - 0028: associa ogni handshake OAuth Google/Microsoft alla sessione Auth che lo ha iniziato; callback rifiuta il completamento se la sessione è stata revocata. Applicata su primary (20261217162044) e staging (20261217162047).
 - 0029: anche l'RPC di accettazione inviti verifica che la sessione Auth sia ancora attiva; applicata su primary (20261217162154) e staging (20261217162158).
-- 0030: pulizia automatica dei soli dati effimeri: stati OAuth scaduti da oltre 24 ore e QR scaduti da oltre 30 giorni (solo dopo la scadenza dell'eventuale sessione paziente). Cron giornaliero 03:30 UTC attivo su primary e staging. Documenti clinici, istruzioni paziente e audit non vengono eliminati automaticamente: la durata va definita dal titolare dopo valutazione legale/clinica.
+- 0030: pulizia automatica degli stati OAuth scaduti da oltre 24 ore e dei soli eventuali record QR legacy scaduti; nessun nuovo QR viene creato. Cron giornaliero 03:30 UTC attivo su primary e staging. Documenti e audit non vengono eliminati automaticamente: la durata va definita dal titolare.
 
  - 0047: CRM operativo per settori non sanitari: contatti aziendali e lavori, relazione opzionale cliente-lavoro, scadenze/importi/stati, RLS forzata e accesso server-side tramite service_role dopo verifica sessione e membership. Non archivia dati clinici o categorie particolari.\n\n## Funzioni attive nel codice\n\n- Gestionale professionale non sanitario: rubrica contatti, lavori collegati, stato operativo, scadenza e importo previsto. La route verifica JWT, sessione attiva, membership e permessi; i record sono filtrati sempre per organizzazione e settore. La migrazione 0047 è stata applicata il 18/12/2026 su primary (20261218131909) e staging (20261218131916); tabelle, RLS forzata e grants sono state verificate. Non è un archivio sanitario, non gestisce promemoria push né fatturazione.
 
@@ -67,7 +67,7 @@ Il client usa il progetto principale e una chiave publishable, che è pubblica p
 - NEXT_PUBLIC_MEDORA_SUPABASE_URL
 - NEXT_PUBLIC_MEDORA_SUPABASE_PUBLISHABLE_KEY
 
-Le route server-side per QR, documenti e collegamenti calendario richiedono secrets server-side:
+Le route server-side per documenti e collegamenti calendario richiedono secrets server-side:
 - MEDORA_SUPABASE_URL
 - MEDORA_SUPABASE_ANON_KEY
 - MEDORA_SUPABASE_SERVICE_ROLE_KEY
@@ -97,26 +97,26 @@ Non inviare chiavi o password in chat, non inserirle nel browser e non committar
 - Le tabelle Sanità360 risultano vuote; le prove SQL di agenda sono state eseguite con ROLLBACK.
 - Il flusso di registrazione deve essere verificato sul dominio definitivo, inclusi conferma email e redirect URL.
 - Inviti collaboratori: creazione, elenco e revoca sono implementati; link monouso legato all'email verificata, hash SHA-256 nel database, scadenza 7 giorni, massimo 25 inviti in attesa per studio, ruoli limitati e audit. Migrazioni 0026 e 0029 applicate su primary e staging; il link viene condiviso manualmente dal proprietario/amministratore: non viene inviata un'email automatica. Restano test end-to-end con due account reali e verifica del redirect email sul dominio definitivo.
-- Sessioni: il backend controlla il `session_id` dei token verificati contro `auth.sessions` per le API sensibili (AI, documenti, pratiche, agenda, QR, privacy, voce e inviti); l'OAuth agenda è vincolato alla sessione iniziale. Migrazioni 0027–0029 applicate su primary e staging. Restano CI aggiornato e smoke test live di logout/revoca.
+- Sessioni: il backend controlla il `session_id` dei token verificati contro `auth.sessions` per le API sensibili (AI, documenti, pratiche, agenda, privacy, voce e inviti); l'OAuth agenda è vincolato alla sessione iniziale. Migrazioni 0027–0029 applicate su primary e staging. Restano test end-to-end di logout/revoca.
 - Retention: migrazione 0030 e cron giornaliero attivi su primary e staging; il test transazionale staging conferma la cancellazione degli stati OAuth oltre la finestra di grazia e la conservazione di quelli scaduti da poco. La retention dei documenti clinici e dei log non è automatizzata finché il titolare non definisce periodi legittimi e contrattuali; non è corretto inventare un numero di giorni.
 - Recupero password e conferma email devono essere verificati end-to-end sul dominio definitivo.
 - L'endpoint upload richiede sia MEDORA_DOCUMENT_UPLOAD_ENABLED=true sia un servizio ClamAV HTTPS allowlistato. Se il servizio manca, non risponde, usa firme più vecchie di 48 ore, restituisce un checksum diverso o segnala un file infetto, il file non viene archiviato.
 - È presente un container ClamAV separato in infra/medora/scanner: il file entra prima nel bucket privato sanita360-document-quarantine; il servizio verifica checksum, scansiona in un file temporaneo con permessi 0600, elimina il temporaneo e limita a due le scansioni concorrenti. Solo dopo esito clean viene copiato nel bucket documentale privato e rimosso dalla quarantena. Nessun esito clean in caso di errore. Il container non è ancora distribuito né collegato a Cloudflare.
-- Il documento viene registrato prima come pending e passa a clean solo dopo scansione positiva e scrittura del relativo audit event. Il QR interroga esclusivamente documenti clean.
+- Il documento viene registrato prima come pending e passa a clean solo dopo scansione positiva e scrittura del relativo audit event. Il PDF paziente può usare soltanto una versione approvata dal professionista e non abilita accesso remoto del paziente.
 - Il bucket privato esiste; retention, cancellazione verificata, parser/OCR isolato, backup e ripristino restano da completare.
 - Le route AI sono presenti ma non costituiscono un servizio attivo finché non vengono configurate e approvate le credenziali e il runtime AI.
-- Il codice QR dispone di endpoint autenticati per elenco dei documenti idonei, creazione, revoca, claim atomico, cookie paziente e lettura con checksum; esistono la pagina paziente e l'interfaccia professionista. La creazione resta bloccata in pratica finché non esistono documenti con scansione clean e versioni approvate.
-- L'informativa paziente è ora specifica per ogni studio e si configura dall'Area personale da parte di owner/admin. La pagina paziente riceve il token QR nel body, risolve lo studio e mostra solo la relativa informativa; il claim SQL verifica nuovamente la versione corrente in modo atomico. La verifica tecnica di presenza e lunghezza dei campi non sostituisce la revisione legale/DPO.
-- Prima del rilascio verificare redazione dei token nei log, rate limiting, test end-to-end su browser/mobile, concorrenza, revoca e retention.
+- QR paziente: funzione ritirata. Gli endpoint legacy rispondono HTTP 410, la pagina `/patient/qr` non è disponibile, il ruolo `medora_qr_resolver` e le funzioni SECURITY DEFINER di risoluzione sono stati rimossi. Nessun nuovo token viene generato.
+- L'informativa dello studio resta configurabile da owner/admin per la documentazione interna; non viene usata da un portale paziente QR, che è stato ritirato.
+- Prima del rilascio verificare redazione dei token nei log, rate limiting, test end-to-end browser/mobile, revoca sessioni e retention.
 - Google Calendar e Outlook: codice OAuth e sincronizzazione manuale degli eventi implementati. Credenziali OAuth e chiave di cifratura Cloudflare devono ancora essere configurate; ogni studio deve autorizzare nuovamente i permessi di scrittura.
 - Non sono attivi webhook o sincronizzazione in background. GipoNext e AlfaDocs richiedono abilitazione e credenziali API ufficiali dei rispettivi fornitori; non vanno simulati con link o pulsanti finti.
 - La presenza dello schema non costituisce certificazione GDPR, qualifica ACN o approvazione per ASL/ospedali.
 
 ## Sicurezza
 
-Le funzioni di account e agenda verificano auth.uid() e membership attiva nello stesso studio. Le funzioni SQL sono eseguibili solo dal ruolo authenticated e gli utenti non hanno accesso diretto alle tabelle dell'agenda. Il ruolo medora_qr_resolver è NOLOGIN BYPASSRLS ed è dedicato esclusivamente alle funzioni QR; non deve essere concesso a ruoli applicativi.
+Le funzioni di account e agenda verificano auth.uid() e membership attiva nello stesso studio. Le funzioni SQL sono eseguibili solo dal ruolo authenticated e gli utenti non hanno accesso diretto alle tabelle dell'agenda. Il ruolo `medora_qr_resolver` e le due funzioni SECURITY DEFINER che possedeva sono stati rimossi perché il QR è stato ritirato.
 
-**Regola:** non usare dati sanitari reali finché upload, AI, QR end-to-end, cancellazione, backup/ripristino, contratti, DPIA e verifiche indipendenti non sono completati.
+**Regola:** non usare dati sanitari reali finché upload/OCR, AI, cancellazione, backup/ripristino, contratti, DPIA, classificazione MDR/AI Act e verifiche indipendenti non sono completati.
 
 
 ### Migrazione 0048 — archivio preventivi professionali
