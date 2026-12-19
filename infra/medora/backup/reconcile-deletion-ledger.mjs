@@ -77,7 +77,7 @@ export async function reconcileDeletionLedger({
   for (const ledgerKey of keys) {
     const ledgerParts = ledgerKey.split("/");
     if (ledgerParts.length !== 4 || ledgerParts[0] !== "v1" || !uuid(ledgerParts[1]) ||
-        !uuid(ledgerParts[2]) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.json$/i.test(ledgerParts[3]) ||
+        !uuid(ledgerParts[2]) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/i.test(ledgerParts[3]) ||
         !safeKey(ledgerKey)) {
       throw new Error("Unsupported deletion-ledger object path");
     }
