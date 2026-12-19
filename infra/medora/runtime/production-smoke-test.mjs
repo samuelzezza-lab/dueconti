@@ -77,6 +77,16 @@ async function checkProtectedApi(path, options = {}) {
   process.stdout.write("PASS protected API " + path + " rejects unauthenticated access\n");
 }
 
+async function checkFailClosedApi(path, options = {}) {
+  const { response, body } = await request(path, options);
+  assert(response.status === 503, path + " must remain unavailable until its release gates are approved; received HTTP " + response.status);
+  assert(response.headers.get("cache-control")?.includes("no-store"),
+    path + " is missing no-store response protection");
+  const payload = JSON.parse(body);
+  assert(payload && typeof payload.error === "string", path + " did not return a structured fail-closed response");
+  process.stdout.write("PASS fail-closed API " + path + "\\n");
+}
+
 async function checkQrReleaseGate() {
   const { response, body } = await request("/api/patient/qr/message");
   assert(response.status === 503,
@@ -96,6 +106,32 @@ try {
   });
   await checkProtectedApi("/api/medora/qr-shares");
   await checkProtectedApi("/api/medora/calendar/connections");
+  await checkProtectedApi("/api/medora/calendar/sync", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{}",
+  });
+  await checkProtectedApi("/api/medora/practice-cases");
+  await checkProtectedApi("/api/medora/voice/transcribe", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{}",
+  });
+  await checkFailClosedApi("/api/medora/documents", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{}",
+  });
+  await checkFailClosedApi("/api/medora/qr-shares", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: "{}",
+  });
+  await checkFailClosedApi("/api/patient/qr/claim", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ token: "invalid" }),
+  });
   await checkQrReleaseGate();
   process.stdout.write("Sanità360 production smoke checks passed.\n");
 } catch (error) {
