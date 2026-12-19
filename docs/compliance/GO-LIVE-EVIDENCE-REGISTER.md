@@ -102,3 +102,45 @@ Il test `infra/medora/studio/tests/cross-tenant-isolation.sql` crea due organizz
 - [ ] Approvazione scritta del titolare e del responsabile del rilascio.
 
 **Esito attuale: NO-GO.** I test automatizzati e il codice documentano controlli progettati, ma non provano configurazione live, contratti, ripristino reale, audit indipendente o conformità normativa.
+
+
+## Verifica configurazioni e integrazioni — 19 dicembre 2026
+
+### 1. CI, build e sicurezza del repository
+- Sul commit `61c18a60535792e7d85ebfc691fd6a960c87b53e`: Sanità360 CI **success** (verify, scanner e voice), test PostgreSQL **success**, CodeQL **success**.
+- Il workflow Cloudflare Deploy risulta **skipped**; nessun deploy è stato eseguito.
+- Le esecuzioni precedenti sullo stesso ramo che risultano cancelled non rappresentano il risultato finale; fa fede la run completata sul commit sopra.
+
+### 2. Progetti Supabase e Storage osservati in sola lettura
+- L'account collegato espone due progetti Supabase attivi nella regione `eu-west-1`. Il progetto con schema `medora` contiene le migrazioni Sanità360 e il relativo schema applicativo; non è stato modificato.
+- Nel progetto Sanità360 sono presenti i bucket `sanita360-document-quarantine` e `sanita360-private-documents`, entrambi `public=false`, limite 15 MiB e allowlist MIME esplicita. È presente anche il bucket privato `sanita360-deletion-ledger`.
+- La query di sola lettura su `pg_policies` non ha restituito policy per `storage.objects`: l'accesso diretto via client non risulta abilitato da policy Storage; il backend usa credenziali server-side per le operazioni controllate. Da confermare con test end-to-end di autorizzazione e revoca.
+- Il catalogo Supabase segnala un warning di sicurezza: estensione `pg_net` installata nello schema `public`. Non è stata spostata o rimossa: l'issue #63 mantiene aperta la correzione owner-level, con piano di rollback e verifica ACL prima/dopo.
+- La presenza dei progetti e dei bucket non dimostra quale URL/secret sia associato a ciascun runtime Cloudflare o GitHub. Non sono stati letti o esposti segreti e non è stata effettuata alcuna modifica.
+
+### 3. Tenant, organizzazione e reparto
+- Revisione del contesto server: l'identità proviene da `auth.getUser(token)`, la membership viene letta lato server e l'organizzazione richiesta viene accettata soltanto se corrisponde a una membership attiva. Le operazioni documenti richiedono inoltre sessione attiva, MFA, settore sanitario e controllo reparto.
+- Gli ID organizzazione inviati dal client sono quindi selettori sottoposti a verifica, non prove autonome di autorizzazione.
+- Le policy RLS osservate su documenti/appuntamenti applicano membership e, dove previsto, un vincolo restrittivo di reparto. Le tabelle di credenziali calendario, stati OAuth, limiti e budget AI hanno policy di diniego client-side.
+- Restano obbligatori test end-to-end con due identità e due tenant/reparti sintetici, inclusi tentativi IDOR, revoca sessione e accesso Storage.
+
+### 4. Agenda e OAuth
+- Il payload effettivamente costruito per Google e Microsoft contiene solo etichetta generica `Appuntamento`, intervallo orario e impostazioni private/busy. Non include nome, identificativo paziente, tipo appuntamento, note o dati clinici.
+- La connessione richiede sessione attiva, MFA, membership e autorizzazione reparto; ogni professionista deve autorizzare il proprio account. Il callback consuma lo state monouso, ricontrolla la sessione e le membership, cifra i token e li salva tramite RPC atomica.
+- Gli scope richiesti sono limitati alle funzioni di calendario dichiarate nel codice, ma il consenso reale, la corrispondenza esatta dei redirect URI, i refresh token, la revoca dal provider e la sincronizzazione reale non sono stati testati.
+- Nessun segreto OAuth o chiave di cifratura è stato verificato in chiaro; il collegamento reale resta disabilitato fino al test owner in ambiente controllato.
+
+### 5. Upload, antivirus e OCR
+- Il codice limita il file a 15 MiB e la richiesta a un margine ristretto, controlla la firma dei byte e non si fida del solo MIME dichiarato.
+- La pipeline prevede quarantena privata, scansione ClamAV con checksum e firme aggiornate, OCR limitato e promozione a documento utilizzabile solo dopo esito positivo e audit. Gli endpoint richiedono sessione, membership, MFA, permesso, settore e reparto.
+- I bucket live osservati sono privati e hanno allowlist MIME più restrittiva dei tipi riconosciuti dal parser: i formati Office non sono attualmente ammessi dai bucket live. Questa restrizione è fail-closed, ma va mantenuta coerente con l'interfaccia e con i test di upload.
+- I gate `MEDORA_DOCUMENT_UPLOAD_ENABLED`, `MEDORA_DOCUMENT_PROCESSING_APPROVED`, scanner e OCR dipendono da configurazioni runtime che non sono leggibili attraverso il collegamento GitHub/Supabase disponibile. Non è stato caricato alcun file né inviato alcun contenuto a servizi OCR.
+
+### 6. Configurazioni owner e prove non eseguibili da questa sessione
+- Non è disponibile un'interfaccia Cloudflare autorizzata per leggere in modo sicuro Worker bindings/secrets o verificare il deployment; non sono stati interrogati o modificati i valori segreti GitHub.
+- Le configurazioni runtime di produzione/staging, i redirect URI registrati nei portali Google/Microsoft, la chiave AES calendario, i servizi ClamAV/OCR privati e i relativi contratti richiedono verifica nell'account owner.
+- Il backup/restore reale richiede una destinazione isolata, chiave AGE e credenziali DB; non è stato eseguito.
+- La revisione Supabase è stata in sola lettura. Non sono state applicate migrazioni, ruotate chiavi, creati progetti, collegati calendari, caricati file o avviati deploy.
+
+### Esito aggiornato
+**NO-GO invariato per dati sanitari reali e per il rilascio pubblico.** È stata verificata la CI e una parte delle configurazioni Supabase in sola lettura. Restano aperti: warning `pg_net`, mapping dei segreti/runtime, prove end-to-end tenant/Storage, backup/restore isolato, test OAuth reale, distribuzione e verifica contrattuale scanner/OCR, approvazioni privacy/MDR/AI Act e penetration test indipendente.
