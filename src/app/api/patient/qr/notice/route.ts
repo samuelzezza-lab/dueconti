@@ -4,6 +4,7 @@ import { hashQrToken } from "@/server/medora/qr-token";
 import { checkQrShareAccess } from "@/server/medora/qr-share-policy";
 import { normalizePatientNotice } from "@/server/medora/patient-notice";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
+import { isPatientQrReleaseEnabled } from "@/server/medora/patient-qr-release";
 import { readBoundedJson } from "@/server/medora/bounded-json";
 
 export const dynamic = "force-dynamic";
@@ -22,6 +23,7 @@ function fail(message: string, status: number, extraHeaders: Record<string, stri
 /** Resolve only the notice belonging to the unclaimed QR token in the request body. */
 
 export async function POST(request: NextRequest) {
+  if (!isPatientQrReleaseEnabled()) return fail("La consegna QR al paziente è stata ritirata.", 410);
   const parsed = await readBoundedJson(request, 2_048);
   if (!parsed.ok) return fail(parsed.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", parsed.tooLarge ? 413 : 400);
   const input = parsed.value;
