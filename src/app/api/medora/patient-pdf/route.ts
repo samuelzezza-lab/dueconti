@@ -114,9 +114,10 @@ export async function GET(request: NextRequest) {
 
       const { data: file, error: downloadError } = await admin.storage.from(BUCKET).download(version.content_object_key);
       if (downloadError || !file || file.size < 1 || file.size > MAX_CONTENT_BYTES) return fail("Contenuto approvato non disponibile.", 503);
-      const bytes = new Uint8Array(await file.arrayBuffer());
+      const fileBytes = await file.arrayBuffer();
+      const bytes = new Uint8Array(fileBytes);
       if (bytes.byteLength < 1 || bytes.byteLength > MAX_CONTENT_BYTES) return fail("Contenuto approvato non valido.", 413);
-      const content = decodeStrictUtf8(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+      const content = decodeStrictUtf8(fileBytes);
       if (!content || createHash("sha256").update(bytes).digest("hex") !== version.content_sha256) return fail("Verifica integrità del contenuto non riuscita.", 409);
 
       const { error: auditError } = await admin.from("audit_events").insert({
