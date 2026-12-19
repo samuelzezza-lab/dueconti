@@ -278,3 +278,13 @@ Run GitHub Actions completati e verificati:
 
 La pipeline automatica del commit è verde. Restano aperti i gate esterni già descritti in questo documento: configurazione dei secrets e deploy/smoke test live Cloudflare; intervento supportato del provider per i privilegi owner-level di `pg_net`; credenziali e smoke test OAuth Google/Microsoft; runtime privati e approvazione contrattuale/privacy del provider AI; configurazione e DRY-RUN Storage; verifica indipendente del destinatario e approvazione privacy per QR. Il flag QR resta hard-disabled. Non usare dati sanitari reali finché i gate pertinenti non sono chiusi e approvati.
 
+
+
+## Verifica pipeline aggiornata — commit `4fd6620fd49904c96324f664fae31c2294629985` — 19 dicembre 2026
+
+- Sanità360 CI run [50476641346](https://github.com/samuelzezza-lab/dueconti/actions/runs/50476641346): **SUCCESS**. Job `verify`, build container `sanita360-scanner` e build container `sanita360-voice` completati.
+- PostgreSQL Migration Tests run [50476641367](https://github.com/samuelzezza-lab/dueconti/actions/runs/50476641367): **SUCCESS**.
+- CodeQL run [50476641333](https://github.com/samuelzezza-lab/dueconti/actions/runs/50476641333): **SUCCESS**.
+- Sanità360 Cloudflare Deploy run [50476641420](https://github.com/samuelzezza-lab/dueconti/actions/runs/50476641420): **SKIPPED**; nessun deploy o smoke test live è dimostrato da questo run.
+
+La pipeline automatica del commit è verde. I cinque gate esterni descritti in `FINAL-5-BLOCKERS-2026-12-19.md` restano aperti; non sono stati configurati secrets, non sono state eseguite cancellazioni Storage, non è stata modificata l'ACL owner-level di `pg_net`, non sono stati collegati provider live e il QR paziente resta disabilitato. NO-GO per dati sanitari reali fino alla chiusura documentata dei gate pertinenti.
