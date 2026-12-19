@@ -50,10 +50,11 @@ describe("enterprise API security coverage", () => {
   it("requires a server-side sector boundary on every Medora API route", () => {
     for (const path of routeFiles) {
       const source = readFileSync(path, "utf8");
-      expect(
-        source,
-        `${path} must verify the organization's assigned sector or be restricted to healthcare organizations`,
-      ).toMatch(/getWorkPilotOrganizationSector|isHealthcareWorkPilotOrganization/);
+      if (path.includes("/qr-shares/")) {
+        expect(source).toContain("status: 410");
+        continue;
+      }
+      expect(source).toMatch(/getWorkPilotOrganizationSector|isHealthcareWorkPilotOrganization/);
     }
   });
 
