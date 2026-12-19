@@ -244,3 +244,24 @@ Esito: rate limit OCR implementato e testato; budget AI giornaliero preservato; 
 - Ulteriore verifica SQL read-only su entrambi i progetti: `pg_net` versione 0.20.0, owner `supabase_admin`, `extrelocatable=false`; schema estensione `public` sul primary e `extensions` sullo staging. Non è possibile spostarla con `ALTER EXTENSION SET SCHEMA`; non tentare una migrazione forzata. La funzione `net.http_post` è posseduta da `supabase_admin` e ACL EXECUTE include PUBLIC; `anon` e `authenticated` ereditano EXECUTE/USAGE. Il ruolo SQL disponibile è `postgres` ma non superuser, quindi non può correggere in sicurezza ACL di oggetti posseduti da `supabase_admin`. Richiedere a Supabase una mitigazione supportata e verificare separatamente che `net` resti escluso dagli schemi PostgREST esposti.
 - Supabase Security Issues: primary zero critical e un warning relativo a `pg_net`; staging zero warning/critical. Gli avvisi RLS senza policy e FK senza indice sul primary riguardano lo schema archivio legacy `legacy_archive_20261216`; non modificare senza una verifica di dipendenze.
 - Il Worker ha una nuova versione generata, ma non si dichiara deployment attivo né dominio pubblico funzionante senza controllo Active Deployment e smoke test HTTP sul dominio HTTPS definitivo. I NO-GO clinici restano invariati.
+
+
+## Audit di completamento senza credenziali — 19 dicembre 2026
+
+### Pipeline sul commit `fe6b922db09449d5fa5f9029598b908ec3c90fa4`
+- Sanità360 CI **SUCCESS** ([50473232387](https://github.com/samuelzezza-lab/dueconti/actions/runs/50473232387)).
+- PostgreSQL Migration Tests **SUCCESS** ([50473232375](https://github.com/samuelzezza-lab/dueconti/actions/runs/50473232375)).
+- CodeQL **SUCCESS** ([50473232407](https://github.com/samuelzezza-lab/dueconti/actions/runs/50473232407)).
+- GitHub Actions deploy Worker **SKIPPED** ([50473232369](https://github.com/samuelzezza-lab/dueconti/actions/runs/50473232369)); Cloudflare Workers Build e Active Deployment restano due verifiche distinte.
+
+### Verifica definitiva pg_net sui due progetti
+- Primary `eivmktaoxyynjhhwmeri` e staging `cetoufgylarhsvjbmbxb`: tutte e quattro le funzioni `net.http_get`, `net.http_post`, `net.http_delete`, `net.http_collect_response` risultano eseguibili da `PUBLIC`, quindi anche da `anon`, `authenticated`, `medora_app` e `medora_qr_resolver`. Owner: `supabase_admin`.
+- Mitigazione effettivamente verificata: il ruolo PostgREST `authenticator` espone soltanto `public, graphql_public, medora` su entrambi i database; `net` non è esposto via PostgREST. Questo riduce la raggiungibilità diretta tramite API PostgREST, ma **non** equivale alla revoca ACL né alla completa risoluzione del finding.
+- `pg_net` 0.20.0 è non-relocatable e owned da `supabase_admin`; il ruolo `postgres` disponibile non è superuser. La pipeline SQL CI crea invece un PostgreSQL di test dove `postgres` è superuser e può revocare ACL: perciò il test CI `pg-net-privileges.sql` dimostra la policy nel fixture isolato, ma non riproduce il vincolo proprietario dei progetti Supabase. Non interpretare il test verde come prova di revoca in produzione.
+- Azione residua non risolvibile in sicurezza dal normale ruolo SQL: richiesta a Supabase/DBA per revoca owner-level o alternativa ufficialmente supportata. Non spostare né eliminare l'estensione.
+
+### Advisor e superficie applicativa
+- Supabase security: primary zero critical; un warning `extension_in_public` relativo a `pg_net`; 18 note RLS-no-policy esclusivamente in `legacy_archive_20261216`. Staging zero security issues.
+- Supabase performance: zero warning su entrambi. Primary riporta solo note info per 3 FK non indicizzate e 60 indici non usati in schema legacy; nessuna modifica automatica eseguita.
+- Ricerca mirata nel repository per TODO/FIXME nelle route/server Medora, placeholder nelle app routes e `Not implemented`: nessun match. Test di copertura verificano che tutte le route Medora siano nell'inventario e includano controlli MFA/settore/reparto previsti.
+- Nessun dato paziente reale è stato usato nei test. QR paziente e upload/processing documenti restano disabilitati finché i gate esterni e i provider non sono approvati.
