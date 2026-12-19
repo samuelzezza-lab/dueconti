@@ -6,7 +6,7 @@ const PAGE_SIZE = 100;
 
 function projectRef(url) {
   const host = new URL(url).hostname;
-  const match = host.match(/^([a-z0-9]{20})\\.supabase\\.co$/);
+  const match = host.match(/^([a-z0-9]{20})\.supabase\.co$/);
   if (!match) throw new Error("Supabase project URL must identify a hosted project");
   return match[1];
 }
