@@ -18,7 +18,7 @@
 | File originali e quarantena | Bucket privati; cancellazione applicativa via Storage API; cleanup orfani considera solo oggetti non referenziati più vecchi di 24 ore | Periodo di conservazione da definire per cliente; cleanup orfani non è una retention clinica |
 | Testo OCR | Conservato nello storage privato associato al documento | Periodo da istruire dal titolare e verificare in tutti i flussi |
 | Output AI | Gateway non persiste output in tabella permanente; può essere visibile nel browser e gestito dall'utente | Verificare eventuali salvataggi downstream e provider |
-| QR e sessioni paziente | QR monouso, sessione breve di 30 minuti; record QR scaduti eliminati dal job dopo oltre 30 giorni secondo condizioni del cleanup | 30 giorni è un comportamento tecnico osservato, non ancora approvato come periodo necessario |
+| QR e sessioni paziente | Funzione QR ritirata e non disponibile; endpoint legacy restituiscono solo HTTP 410 e la pagina paziente non espone un flusso di condivisione. Il job conserva esclusivamente la pulizia dei record storici residui già presenti nel database | Nessuna nuova raccolta tramite QR; il trattamento dei residui storici e il relativo termine di eliminazione devono essere verificati dal titolare |
 | Rate limit | Identificativi HMAC pseudonimizzati; soglia cleanup 48 ore con job giornaliero, retention massima indicativa circa 72 ore | Documentare finalità, test di bilanciamento, accesso e retention |
 | File temporanei scanner | Cartelle temporanee `sanita360-scan-*` ripulite dopo un'ora e in avvio; cartella di richiesta rimossa nel finally | Da verificare nei log/volumi reali e in caso di crash |
 | Audit eventi | Metadati operativi, non contenuti clinici nei campi previsti | Periodo, integrità, accessi ed esportazione da definire |
@@ -34,7 +34,7 @@
 | Documenti originali | [evento] | [tempo] | [tempo] | Storage API + tombstone/replay | Titolare |
 | OCR/estratti | [evento] | [tempo] | [tempo] | DB/Storage + provider | Titolare |
 | Output AI approvati | [evento] | [tempo] | [tempo] | DB/Storage/export | Titolare |
-| QR non riscattati | [creazione/scadenza] | [tempo] | [tempo] | revoca + cleanup | Titolare |
+| Eventuali record QR storici | [inventario residui] | [tempo da approvare] | [tempo da approvare] | cancellazione controllata dei soli residui | Titolare |
 | Sessioni paziente | [claim/scadenza] | [tempo] | [tempo] | revoca/cleanup | Titolare |
 | Audit | [evento] | [tempo] | [tempo] | cancellazione controllata/archiviazione | Titolare + responsabile |
 | Log sicurezza | [evento] | [tempo] | [tempo] | policy provider/rotazione | Responsabile |
@@ -57,6 +57,7 @@
 ## Decisioni bloccanti
 
 - [ ] Approvare retention distinta per ogni categoria e cliente.
+- [ ] Verificare e documentare l'eventuale presenza di record QR storici residui; nessun nuovo QR è attivo.
 - [ ] Ottenere retention contrattuale dei log e backup di Supabase, Cloudflare, Mistral e OCR/antimalware.
 - [ ] Eseguire restore reale e verificare replay cancellazioni.
 - [ ] Stabilire ciclo massimo dei backup e RPO/RTO.
