@@ -135,3 +135,13 @@ La verifica in sola lettura è stata estesa a tutte e quattro le funzioni HTTP i
 Anche `service_role` dispone di EXECUTE. La verifica precedente su `http_post` era quindi rappresentativa, ma ora il problema è confermato per tutte le quattro funzioni e per entrambi gli ambienti. La query è stata eseguita come `postgres` non-superuser; nessun ACL è stato modificato.
 
 **Impatto operativo:** non concedere ruoli applicativi l'accesso diretto allo schema `net` e non creare nuove dipendenze applicative da `pg_net`. La chiusura richiede intervento Supabase/owner-level e nuova verifica live di ogni funzione, non una migrazione eseguita dal normale ruolo applicativo.
+
+
+### Conferma proprietario e ACL effettivi
+
+Un'ulteriore query live in sola lettura ha verificato, per tutte e quattro le funzioni `net.http_*` e su entrambi i progetti:
+- proprietario della funzione: `supabase_admin`;
+- ACL effettivo: `{=X/supabase_admin,supabase_admin=X/supabase_admin}`, cioè EXECUTE a PUBLIC e al proprietario;
+- USAGE sullo schema `net`: `true` per `anon`, `authenticated`, `medora_app` e `medora_qr_resolver`.
+
+Questo conferma che il permesso non deriva da un grant diretto nominativo a ciascun ruolo: è il privilegio PUBLIC sulla funzione, combinato con USAGE sullo schema. La revoca va eseguita dal proprietario `supabase_admin` o tramite un intervento supportato dal provider. Il ruolo `postgres` disponibile non è superuser e non possiede gli oggetti; non tentare di forzare l'operazione.
