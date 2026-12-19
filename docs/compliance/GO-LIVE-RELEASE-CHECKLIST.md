@@ -119,3 +119,39 @@ Commit codice verificato: `9a7346503a6821826ddbdc63215916d9708a815d`.
 - I due database non contengono organizzazioni Sanità360 né dati di pazienti; i controlli database sono read-only. Non è stato eseguito un test con account clinici reali, OAuth live o deploy Cloudflare.
 
 **Esito:** inviti e ruoli hanno superato i controlli automatici e le verifiche database disponibili. Il QR resta **NO-GO**. Sanità360 resta **NON AUTORIZZATO PER DATI SANITARI REALI** fino alla chiusura dei gate esterni e operativi elencati sopra.
+
+## Audit conservazione, disaster recovery e integrazioni — 19 dicembre 2026
+
+Commit codice verificato: `7b466db6ea38461a9a6ecabfa13afd8e8bd73dea`.
+
+### Pipeline
+- Sanità360 CI: **SUCCESS** — typecheck, 101 suite / 725 test, build Next.js, smoke test app/API, build OpenNext/Cloudflare, build container ClamAV e voice.
+- PostgreSQL Migration Tests: **SUCCESS**.
+- CodeQL: **SUCCESS**.
+- Cloudflare Deploy: **SKIPPED** — non è stato eseguito alcun deploy Worker.
+
+### Conservazione e cancellazione
+- Verifica read-only su primary `eivmktaoxyynjhhwmeri` e staging `cetoufgylarhsvjbmbxb`: bucket `sanita360-private-documents`, `sanita360-document-quarantine` e `sanita360-deletion-ledger` tutti privati; limiti dei primi due 15 MiB e MIME allowlist coerente con il flusso di upload.
+- Il job `sanita360_ephemeral_cleanup` è schedulato ogni giorno alle 03:30 UTC su entrambi i database. Le ultime due esecuzioni osservate (18 e 19 dicembre) risultano `succeeded`.
+- La funzione elimina soltanto stati OAuth scaduti da oltre 24 ore e QR scaduti da oltre 30 giorni, a condizione che la sessione paziente sia terminata. Non elimina automaticamente documenti clinici, versioni paziente o audit.
+- Le funzioni di cleanup, cancellazione documento e replay tombstone risultano eseguibili soltanto da `service_role` su entrambi i progetti.
+- Le tabelle `calendar_connections` e `calendar_oauth_states` hanno RLS e FORCE RLS attivi e nessun grant diretto a `anon` o `authenticated`. `storage.objects` ha RLS attivo e non sono state trovate policy Storage; i bucket sanitari sono privati.
+- Primary e staging risultano vuoti per organizzazioni, documenti, connessioni calendario, stati OAuth, QR, oggetti Storage documentali e tombstone. Nessun dato paziente reale è stato interrogato o modificato.
+- Aggiunta suite `retention-backup-security-contract.test.ts`: controlla le soglie del cleanup effimero, l'esclusione del ledger dai normali export, la conferma di quiescenza backup, cifratura AGE, restore isolato legato al project ref e replay tombstone. Dopo una prima asserzione errata sulla capitalizzazione del grant SQL, il test è stato corretto; sul commit finale tutti i 725 test sono **SUCCESS**.
+- La retention clinica e degli audit resta **NON APPROVATA**: tempi e finalità devono essere definiti dal titolare per ogni cliente e recepiti in informativa/DPA. Nessuna cancellazione automatica dei documenti è stata introdotta.
+
+### Backup e disaster recovery
+- `export-storage.mjs` esclude esplicitamente `sanita360-deletion-ledger`; il ledger resta privato e viene letto dal progetto sorgente durante il restore per riprodurre le cancellazioni sul target.
+- Il backup richiede conferma esplicita di sospensione scritture, dump DB, export Storage via API, manifest SHA-256 e cifratura AGE. Il restore richiede target isolato, project ref diverso, database/Storage vuoti, checksum e conferma esatta del target; quindi ripristina i file e applica le tombstone.
+- I test CI verificano orchestrazione sintetica e replay tombstone con fetch mock. **Non è stato creato un backup reale, non è stato trasferito off-site alcun archivio e non è stato eseguito un restore end-to-end reale.**
+- RPO/RTO, frequenza/retention backup, ubicazione off-site, responsabilità operative e procedure di rotazione chiavi restano da definire e misurare.
+
+### Integrazioni e servizi esterni
+- Google Calendar e Microsoft Outlook: codice OAuth Authorization Code, state monouso hashato e legato alla sessione, scadenza, controllo membership/ruolo, MFA, scope allowlist, token cifrati AES-256-GCM, refresh token aggiornato e re-cifrato. Le tabelle di connessione e stato OAuth sono isolate con FORCE RLS e grant client assenti.
+- La sincronizzazione eventi usa payload generici e minimizzati; non include automaticamente nominativi o diagnosi. Nessuna connessione è presente nei database e non è stato eseguito OAuth live: client ID/secret, redirect URI HTTPS e chiave cifratura sono ancora valori da configurare e verificare.
+- AI: `.env.example` non seleziona un provider e lascia commentate le approvazioni. Il gateway richiede approvazione globale, allowlist settore e credenziali valide; Mistral richiede conferme separate training opt-out e ZDR. Nessun contratto o trattamento AI clinico è approvato.
+- Documenti/OCR: upload e processing richiedono entrambi i gate espliciti e un servizio privato ClamAV/OCR raggiungibile via HTTPS allowlist; non è stata verificata alcuna istanza runtime.
+- GipoNext e AlfaDocs non hanno adapter API/OAuth implementati e non sono inclusi nel perimetro del primo MVP.
+- Il deploy Cloudflare resta bloccato dai prerequisiti GitHub Actions `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e `SANITA360_PRODUCTION_URL`; nessuna verifica live del dominio/Worker.
+
+**Esito dei tre blocchi:** controlli automatici e verifiche read-only su primary/staging superati. Rilascio per dati sanitari reali ancora **NO-GO**: mancano backup/restore reali, retention approvata, servizi privati e OAuth live configurati, deploy e smoke test HTTPS, contratti/DPIA e verifica indipendente. Il QR resta hard-disabled.
