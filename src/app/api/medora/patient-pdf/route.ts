@@ -175,7 +175,7 @@ export async function GET(request: NextRequest) {
           versionNumber: version.version_number,
           approvedAt: version.approved_at,
         })),
-      })).filter((document) => document.versions.length > 0),
+      })),
     }, { headers: noStore });
   } catch {
     return fail("Servizio temporaneamente non disponibile.", 503);
