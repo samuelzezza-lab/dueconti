@@ -7,9 +7,13 @@ BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'medora_qr_resolver') THEN
     RAISE EXCEPTION 'Retired QR resolver role must not exist';
   END IF;
-  IF to_regprocedure('medora.claim_patient_qr(text,text,boolean,boolean,text)') IS NOT NULL
-     OR to_regprocedure('medora.read_patient_qr_message(text)') IS NOT NULL
-     OR to_regclass('medora.qr_shares') IS NOT NULL THEN
+  IF to_regclass('medora.qr_shares') IS NOT NULL
+     OR EXISTS (
+       SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+       WHERE n.nspname = 'medora' AND p.prokind = 'f'
+         AND (p.proname ILIKE '%qr%' OR pg_get_functiondef(p.oid) ILIKE '%qr_shares%'
+              OR pg_get_functiondef(p.oid) ILIKE '%patient_qr%')
+     ) THEN
     RAISE EXCEPTION 'Retired patient QR storage and resolver functions must not exist';
   END IF;
   IF NOT has_function_privilege(
