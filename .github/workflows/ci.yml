@@ -42,9 +42,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - name: Use npm with the fixed peer-resolution resolver
-        run: npm install --global npm@11.21.2
-      - run: npm install --package-lock=true --no-audit --no-fund
+      - name: Install exact locked dependencies without changing the lockfile
+        run: npm ci --no-audit --no-fund
       - name: Reject server secrets exposed through public environment variables
         run: |
           if grep -R -nE --include='*.ts' --include='*.tsx' --include='*.js' 'NEXT_PUBLIC_[A-Z0-9_]*(SERVICE_ROLE|SECRET|API_KEY|ACCESS_TOKEN|PRIVATE_KEY)' src; then
