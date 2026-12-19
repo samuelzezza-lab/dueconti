@@ -44,6 +44,9 @@ jobs:
             *) echo "::error::SANITA360_PRODUCTION_URL must use HTTPS"; exit 1 ;;
           esac
 
+      - name: Use the repository lockfile resolver
+        run: npm install --global npm@11.21.2
+
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
 
