@@ -19,7 +19,8 @@ Data: 18 dicembre 2026. La DPIA deve essere completata dal titolare del trattame
 - Estrazione del testo/OCR per consentire al professionista di consultare e trasformare documenti.
 - Sintesi e semplificazione linguistica di istruzioni già predisposte o approvate dal professionista.
 - Traduzione di contenuti sanitari in una lingua scelta dal professionista.
-- Condivisione al paziente di istruzioni approvate tramite canale sicuro, solo dopo attivazione del gate QR.
+- Preparazione di una versione PDF/di stampa da contenuto verificato e approvato dal professionista, con consegna manuale da parte dello studio e senza invio automatico.
+- Il QR paziente è ritirato e fuori dal perimetro operativo: non è disponibile alcuna condivisione tramite QR.
 
 ### Finalità escluse dal perimetro iniziale
 - Diagnosi automatica, triage, prescrizione o scelta terapeutica autonoma.
@@ -43,7 +44,8 @@ Non assumere che tutti questi dati siano necessari: il titolare deve eliminare l
 3. Il sistema estrae testo e lo salva nello storage privato.
 4. Se autorizzato, il backend invia il contenuto al provider AI configurato.
 5. Il professionista verifica e approva il risultato.
-6. Il contenuto approvato può essere salvato o condiviso; la condivisione QR al paziente è attualmente bloccata lato server.
+6. Il professionista può preparare una versione stampabile/salvabile dal browser dopo approvazione esplicita; la consegna al paziente è manuale e il canale concreto deve essere scelto e approvato dal titolare. Non è previsto invio automatico.
+7. Il flusso QR è ritirato: gli endpoint legacy restituiscono solo HTTP 410 e non devono essere descritti come funzione disponibile.
 7. I dati sono cancellati secondo le istruzioni documentate del titolare e i periodi concordati.
 
 Fornitori e destinatari effettivi da verificare: Supabase, Cloudflare, Mistral EU, servizi OCR/antimalware, calendari, email/SMS e ogni sub-responsabile effettivamente attivato. Per ciascuno servono entità contrattuale, DPA, sub-responsabili, localizzazione, trasferimenti, retention e istruzioni.
@@ -85,7 +87,7 @@ Scala da compilare con il titolare: probabilità (1–5), gravità (1–5), risc
 | Account o sessione compromessi | Accesso a documenti e funzioni AI | MFA, sessioni revocabili, reautenticazione, alert | Non valutato |
 | Provider AI conserva o riutilizza input | Perdita di controllo dei dati sanitari | DPA, opt-out training, ZDR approvato, verifica endpoint e subprocessor | Aperto |
 | Trasferimento extra SEE non mappato | Trasferimento illecito o non trasparente | Mappa trasferimenti, SCC/adeguatezza, misure supplementari | Aperto |
-| QR consegnato a persona errata | Divulgazione di informazioni sanitarie | Token opaco, monouso, revoca; verifica indipendente destinatario ancora assente | Alto/aperto; QR bloccato |
+| Consegna PDF/copia al destinatario errato | Divulgazione di informazioni sanitarie | Consegna manuale da parte del professionista, verifica del destinatario, minimizzazione dei metadati e canale approvato dal titolare | Aperto: processo organizzativo da definire e testare |
 | Traduzione/sintesi errata | Il paziente può seguire istruzioni inesatte | Revisione clinica, confronto, test linguistici, versionamento | Non valutato |
 | Allucinazione o uso improprio AI | Informazioni potenzialmente dannose | Limiti intended purpose, supervisione umana, blocco decisioni cliniche | Non valutato |
 | Perdita o ransomware | Indisponibilità o perdita documenti | Backup cifrati, restore, RPO/RTO, test | Aperto |
@@ -102,7 +104,8 @@ Scala da compilare con il titolare: probabilità (1–5), gravità (1–5), risc
 - Audit minimizzato, senza contenuti clinici.
 - Nessun addestramento sui dati dei clienti/pazienti.
 - Provider AI bloccato per dati reali finché DPA, opt-out training, ZDR e trasferimenti non siano documentati.
-- QR al paziente bloccato finché non è implementata verifica indipendente.
+- QR paziente ritirato e fuori dal perimetro MVP; nessun token viene generato o consegnato.
+- PDF paziente: approvazione professionale esplicita e consegna manuale; verificare il processo di identificazione del destinatario e la protezione delle copie.
 - Supervisione umana qualificata e approvazione prima della consegna.
 - Retention, cancellazione e backup definiti per categoria.
 - Incident response e supporto al titolare per data breach.
@@ -122,7 +125,8 @@ Scala da compilare con il titolare: probabilità (1–5), gravità (1–5), risc
 - [ ] Fornitori e trasferimenti verificati.
 - [ ] DPIA approvata da titolare e DPO/consulente.
 - [ ] Misure tecniche testate con evidenze.
-- [ ] QR indipendentemente verificato o escluso dal perimetro.
+- [ ] Flusso QR formalmente escluso dal perimetro iniziale.
+- [ ] Processo PDF/manuale verificato con dati sintetici, inclusi destinatario, metadati, stampa, copie e cancellazione temporanei.
 - [ ] Intended purpose AI e MDR/AI Act valutati.
 - [ ] Rischio residuo accettato e motivato.
 - [ ] Data e firma del titolare: [DA COMPILARE].
