@@ -4,10 +4,10 @@ import { createClient } from "@supabase/supabase-js";
 // every Sanità360 database operation is protected by authenticated SQL functions.
 const supabaseUrl =
   process.env.NEXT_PUBLIC_MEDORA_SUPABASE_URL ??
-  "https://eivmktaoxyynjhhwmeri.supabase.co";
+  "https://mucwnowpslcslgddssbt.supabase.co";
 const publishableKey =
   process.env.NEXT_PUBLIC_MEDORA_SUPABASE_PUBLISHABLE_KEY ??
-  "sb_publishable_pXaiDPRWkEzhrPpBvi30NQ_n0M34Joh";
+  "sb_publishable_ZdK9V_8uIpA2_7AdDJ0x3w_cLwzK5jP";
 
 export const medoraSupabase = createClient(supabaseUrl, publishableKey, {
   auth: {
