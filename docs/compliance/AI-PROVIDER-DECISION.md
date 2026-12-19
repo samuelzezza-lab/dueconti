@@ -1,4 +1,4 @@
-# WorkPilot AI — valutazione preliminare dei servizi Google Gemini
+# Sanità360 — valutazione preliminare dei servizi Google Gemini
 
 **Data verifica: 16 dicembre 2026. Stato: NON APPROVATO per documenti o dati sanitari reali.**
 
@@ -8,7 +8,7 @@ Questa scheda confronta le opzioni tecniche, non costituisce parere legale e non
 
 - I termini aggiuntivi Gemini API (efficaci dal 23 marzo 2026) impongono l'uso di soli Paid Services quando si rende disponibile un API Client a utenti nello Spazio economico europeo, in Svizzera o nel Regno Unito. Per l'EEA i termini sul trattamento dati dei Paid Services si applicano anche ad AI Studio e alla quota API non pagata, ma ciò non elimina l'obbligo di usare Paid Services per un API Client rivolto a utenti EEA.
 - Nei Paid Services Google dichiara che prompt e risposte non vengono usati per migliorare i prodotti e sono trattati secondo il DPA Google per i servizi in cui Google è responsabile. Restano però log limitati per sicurezza/abusi e possibili trattamenti transitori o cache in qualsiasi paese in cui Google o i suoi agenti operano.
-- Le condizioni vietano espressamente l'uso dei servizi nella pratica clinica, per fornire consigli medici o in modalità sottoposte a o bisognose di autorizzazione da un'autorità regolatoria dei dispositivi medici. Questo vincolo è separato dal tema privacy e va valutato rispetto alla destinazione d'uso concreta di WorkPilot AI.
+- Le condizioni vietano espressamente l'uso dei servizi nella pratica clinica, per fornire consigli medici o in modalità sottoposte a o bisognose di autorizzazione da un'autorità regolatoria dei dispositivi medici. Questo vincolo è separato dal tema privacy e va valutato rispetto alla destinazione d'uso concreta di Sanità360.
 - Per i progetti Gemini API creati dal 26 ottobre 2026, la registrazione delle richieste Generate Content è attiva per impostazione predefinita; la conservazione standard dei log di progetto è fino a 55 giorni, salvo impostazioni diverse. Questi log di progetto sono distinti dai log di abuse monitoring.
 - Per il Gemini platform su Google Cloud, i prompt possono essere registrati per abuse monitoring fino a 90 giorni quando necessari a investigare possibili violazioni; alcune famiglie/feature Advanced AI hanno regole differenti e fino a 30 giorni di prompt/risposte.
 - La presenza di un'opzione di logging disattivabile non equivale a zero data retention e non risolve da sola localizzazione, accessi di supporto, trasferimenti o obblighi contrattuali.
@@ -61,7 +61,7 @@ Cloud Translation Advanced UE è il candidato preferito per tradurre testo già 
 
 Questi servizi non devono interpretare clinicamente i documenti. Il traduttore deve mostrare il testo originale e quello tradotto, richiedere revisione del medico e non inviare nulla al paziente automaticamente.
 
-## 4. Scelta per WorkPilot AI
+## 4. Scelta per Sanità360
 
 - Demo e test: usare esclusivamente documenti inventati, senza dati personali o sanitari.
 - Produzione: nessuna chiamata AI a Google è attiva.
