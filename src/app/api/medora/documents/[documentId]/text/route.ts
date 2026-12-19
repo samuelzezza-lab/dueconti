@@ -7,6 +7,7 @@ import { isCanonicalUuid } from "@/server/medora/identifiers";
 import { decodeStrictUtf8 } from "@/server/medora/strict-utf8";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 import { getWorkPilotOrganizationSector } from "@/server/medora/sector-boundary";
+import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -82,6 +83,17 @@ export async function GET(
       return jsonError("Lettura dei documenti disponibile solo negli spazi sanitari Sanità360.", 403);
     }
     if (!(await requireMedoraMfaForOrganization(admin, context.principal.organizationId, userData.user.id, token))) return jsonError("È richiesta una sessione con autenticazione a più fattori per questo studio.", 403);
+
+    const readRateLimit = await consumeMedoraRateLimit(
+      admin, serviceKey, "professional_document_read", userData.user.id, 3600, 120,
+    );
+    if (readRateLimit === "unavailable") return jsonError("Protezione lettura documenti temporaneamente non disponibile. Riprova.", 503);
+    if (readRateLimit === "limited") {
+      return NextResponse.json(
+        { error: "Hai raggiunto il limite orario di lettura dei documenti. Riprova più tardi." },
+        { status: 429, headers: { ...noStore, "Retry-After": "3600" } },
+      );
+    }
 
     const { data: document, error: documentError } = await admin
       .from("documents")
