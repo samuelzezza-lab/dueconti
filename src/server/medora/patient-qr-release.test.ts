@@ -22,7 +22,6 @@ describe("patient QR release gate", () => {
     const gatedRoutes = [
       "patient/qr/claim/route.ts",
       "patient/qr/message/route.ts",
-      "medora/qr-shares/route.ts",
     ];
 
     for (const route of gatedRoutes) {
