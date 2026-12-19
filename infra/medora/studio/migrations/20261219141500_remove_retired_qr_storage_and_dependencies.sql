@@ -75,7 +75,7 @@ DO $retire_qr_functions$
 DECLARE item record;
 BEGIN
   FOR item IN
-    SELECT p.oid::regprocedure AS signature
+    SELECT p.oid::regprocedure::text AS signature
     FROM pg_proc AS p
     JOIN pg_namespace AS n ON n.oid = p.pronamespace
     WHERE n.nspname = 'medora'
