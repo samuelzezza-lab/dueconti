@@ -1,0 +1,121 @@
+# Sanità360 — chiusura unificata dei cinque gate esterni
+
+**Data verifica:** 19 dicembre 2026  
+**Repository:** `samuelzezza-lab/dueconti`  
+**Commit applicativo verificato:** `b702754c25974fe020931dc483f725dd906bc137`  
+**Decisione:** NO-GO per dati sanitari reali e QR paziente. Le verifiche automatiche sono verdi, ma i cinque gate esterni sotto non risultano chiusi.
+
+Questo documento raccoglie in un unico punto le azioni residue, le evidenze live e il criterio oggettivo di chiusura. Non contiene né richiede segreti in chiaro.
+
+## Esito sintetico
+
+| Gate | Stato verificato | Cosa manca per chiuderlo |
+|---|---|---|
+| 1. Pulizia e controllo Storage Supabase | BLOCCATO — workflow eseguito senza credenziali e quindi saltato | Configurare i due GitHub Actions secrets e avviare prima DRY-RUN; controllare il riepilogo; APPLY solo dopo approvazione esplicita e revisione del manifest. |
+| 2. Deploy Cloudflare | BLOCCATO — deploy workflow skipped sul commit verificato | Configurare token/account e URL HTTPS definitivo nelle impostazioni GitHub; rilanciare il workflow e fare smoke test pubblico e autenticato sullo stesso SHA. |
+| 3. Privilegi pg_net | BLOCCATO — verifica live ripetuta su entrambi i progetti | Intervento del proprietario dell'estensione/Supabase; il ruolo SQL disponibile non è superuser e non può revocare in sicurezza i privilegi del proprietario. |
+| 4. Provider AI e calendari | BLOCCATO — codice presente, integrazioni live non dimostrate | Approvazione contrattuale/regionale e configurazione privata AI; credenziali OAuth Google/Microsoft, redirect HTTPS e test reali. |
+| 5. Privacy e identità QR | BLOCCATO — QR paziente disabilitato | Verifica destinatario indipendente e proporzionata, DPIA/approvazione titolare, test end-to-end e approvazione formale prima di togliere il flag. |
+
+## 1. Storage: pulizia degli oggetti orfani
+
+**Evidenza:** il workflow `.github/workflows/sanita360-storage-cleanup.yml` è stato aggiornato per distinguere chiaramente `NOT EXECUTED`, `DRY-RUN` e `APPLY MODE`. Nel run precedente i secret non erano presenti e la procedura non ha interrogato né cancellato oggetti.
+
+**Configurazione richiesta direttamente in GitHub → Settings → Secrets and variables → Actions:**
+- `SANITA360_SUPABASE_URL`
+- `SANITA360_SUPABASE_SERVICE_ROLE_KEY`
+
+**Sequenza obbligatoria:**
+1. Configurare i due valori direttamente nei GitHub Actions secrets, mai nel repository o in chat.
+2. Avviare il workflow in modalità DRY-RUN.
+3. Verificare che il riepilogo riporti l'inventario effettivamente letto, gli oggetti candidati e i motivi di esclusione.
+4. Verificare che ogni oggetto candidato sia orfano e che i riferimenti di documento/organizzazione siano coerenti.
+5. Solo dopo approvazione esplicita del titolare, eseguire APPLY e conservare il report.
+
+**Stato attuale:** nessuna cancellazione eseguita; nessuna pulizia dichiarata completata. Non attivare APPLY in automatico.
+
+## 2. Deploy Cloudflare
+
+**Evidenza:** il workflow `Sanità360 Cloudflare Deploy` sul commit `b702754c25974fe020931dc483f725dd906bc137` risulta `skipped`. Un precedente run ha documentato l'assenza dei parametri di deploy.
+
+**Configurazione richiesta direttamente in GitHub → Settings → Secrets and variables → Actions:**
+- Secret `CLOUDFLARE_API_TOKEN`, con permessi minimi necessari per il Worker/Workers Builds.
+- Secret `CLOUDFLARE_ACCOUNT_ID`.
+- Variable `SANITA360_PRODUCTION_URL`, URL HTTPS del dominio definitivo scelto.
+
+**Sequenza obbligatoria:**
+1. Inserire i valori nelle impostazioni Actions, non nel codice.
+2. Eseguire il workflow sul commit che ha superato CI e CodeQL.
+3. Verificare il deployment attivo del Worker `fudget`, non soltanto una build/versione creata.
+4. Eseguire smoke test HTTPS anonimo e autenticato, API protette, login/logout e percorsi non autorizzati.
+5. Verificare rollback e configurazione effettiva di osservabilità/logging nel dashboard Cloudflare.
+
+**Stato attuale:** nessun deploy live verificato sul commit indicato. Non dichiarare il sito pubblicato o aggiornato.
+
+## 3. pg_net: privilegi effettivi
+
+**Verifica SQL live del 19 dicembre 2026**, eseguita in sola lettura su:
+- Primary `eivmktaoxyynjhhwmeri`: schema estensione `public`.
+- Staging `cetoufgylarhsvjbmbxb`: schema estensione `extensions`.
+
+Entrambi riportano:
+- `pg_net 0.20.0`, `extrelocatable=false`.
+- Funzione `net.http_post(text,jsonb,jsonb,jsonb,integer)`.
+- `EXECUTE` ancora disponibile a `anon`, `authenticated`, `medora_app` e `medora_qr_resolver`.
+- Ruolo corrente `postgres`, `is_superuser=off`.
+
+**Decisione:** non tentare di spostare o disinstallare l'estensione e non dichiarare risolto il warning. Le migrazioni applicative non possono assumere la proprietà dell'estensione o dei suoi oggetti.
+
+**Azione necessaria:** aprire una richiesta al supporto Supabase/DBA chiedendo una procedura supportata per revocare l'accesso PUBLIC/ruoli non autorizzati alle funzioni `net.http_*`, senza interrompere dipendenze del provider. Dopo l'intervento, ripetere `has_function_privilege` su tutte le funzioni HTTP e tutti i ruoli elencati, su entrambi i progetti. Chiudere solo quando i risultati live sono negativi per i ruoli non autorizzati.
+
+## 4. AI privata e calendari Google/Microsoft
+
+### AI
+Il gateway privato, lo scanner e il servizio di trascrizione hanno codice e build CI; ciò non prova che un runtime privato sia distribuito o approvato. Non usare Workers AI o provider pubblici come fallback per contenuti sanitari.
+
+Prima di attivare il gateway:
+- scegliere un provider/modello con licenza e condizioni compatibili con l'uso aziendale previsto;
+- ottenere e archiviare DPA, sub-responsabili, localizzazione effettiva, retention, opt-out training e, quando necessario, ZDR approvato per lo specifico account/endpoint;
+- distribuire l'endpoint privato con TLS, autenticazione server-to-server, allowlist e log minimizzati;
+- configurare il secret solo nel runtime che lo utilizza;
+- eseguire test sintetici di disponibilità, isolamento, timeout, limiti, cancellazione e revisione umana;
+- mantenere i gate server-side disabilitati finché ogni prova non è acquisita.
+
+### Google Calendar e Microsoft Outlook
+Il codice OAuth è presente ma l'integrazione non è live senza configurazione del provider. Servono:
+- applicazioni OAuth registrate nei rispettivi pannelli;
+- redirect HTTPS esatto sul dominio definitivo;
+- client ID e client secret conservati esclusivamente in secrets server-side;
+- consenso esplicito degli utenti e scope minimi;
+- test su account autorizzati di connessione, refresh, sincronizzazione, conflitti, disconnessione e revoca.
+
+**Stato attuale:** non esistono prove di chiamate live riuscite a provider AI o calendari. Non mostrare queste integrazioni come collegate.
+
+## 5. QR paziente: privacy e verifica identità
+
+Il QR resta disabilitato da feature flag. Non rimuovere il blocco per completare il rilascio.
+
+Prima di abilitarlo occorre:
+1. Sostituire la conferma del destinatario auto-dichiarata con una verifica indipendente adeguata al rischio e al contesto del titolare (ad esempio consegna tramite canale già verificato o procedura in presenza; scegliere e documentare la modalità con il titolare).
+2. Documentare ruoli privacy, base giuridica, minimizzazione, retention, informativa e valutazione d'impatto quando richiesta.
+3. Verificare che URL e QR contengano soltanto token casuali non derivabili, senza nome, codice fiscale, diagnosi o altri dati personali.
+4. Verificare atomicità del claim monouso, scadenza, revoca, rate limit, cookie sicuri, no-store, isolamento tra organizzazioni e accesso MFA del professionista.
+5. Testare con dati sintetici l'intero ciclo: creazione, invio, verifica destinatario, consenso, lettura nella lingua selezionata dal professionista, salvataggio/stampa, scadenza e revoca.
+6. Rendere esplicito che una copia già salvata dal paziente non può essere cancellata a distanza.
+7. Ottenere approvazione scritta del titolare e revisione privacy/sicurezza prima del rilascio.
+
+**Stato attuale:** NO-GO. Il flag deve rimanere false.
+
+## Verifiche automatiche sul commit
+
+Sul commit `b702754c25974fe020931dc483f725dd906bc137` i run GitHub verificati risultano:
+- Sanità360 CI `50475060716`: SUCCESS.
+- PostgreSQL Migration Tests `50475060690`: SUCCESS.
+- CodeQL `50475060700`: SUCCESS.
+- Sanità360 Cloudflare Deploy `50475060655`: SKIPPED.
+
+Il verde CI/CodeQL prova la riuscita dei controlli automatici eseguiti; non prova deploy live, configurazione dei secret, accesso provider, approvazione privacy o idoneità all'uso con dati sanitari reali.
+
+## Criterio di chiusura complessivo
+
+Sanità360 può passare a un pilota con dati sanitari soltanto dopo evidenza documentata per tutti i gate pertinenti, test live sul dominio definitivo, approvazione del titolare e revisione legale/privacy. Fino ad allora: demo e test con dati sintetici soltanto; QR, upload documentale e AI sanitaria restano fail-closed secondo i rispettivi gate.
