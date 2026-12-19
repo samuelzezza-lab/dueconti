@@ -1,20 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { encryptCalendarSecret } from "@/server/medora/calendar-crypto";
-import { exchangeCalendarCode, getCalendarAccountLabel, hashCalendarState, type CalendarProvider } from "@/server/medora/calendar-provider";
+import { calendarRedirectUri, exchangeCalendarCode, getCalendarAccountLabel, hashCalendarState, type CalendarProvider } from "@/server/medora/calendar-provider";
 import { requireMedoraResourceDepartmentAccess } from "@/server/medora/department-boundary";
 import { isHealthcareWorkPilotOrganization } from "@/server/medora/sector-boundary";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-function returnToApp(request: NextRequest, status: "connected" | "error", returnToCrm = false) {
-  // Always return to the same origin that received the signed OAuth callback.
-  const url = new URL("/", request.nextUrl.origin);
-  url.searchParams.set("calendar", status);
-  url.searchParams.set("section", "agenda");
-  if (returnToCrm) url.searchParams.set("crm", "1");
-  return NextResponse.redirect(url, { headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+function returnToApp(status: "connected" | "error", returnToCrm = false, provider?: CalendarProvider) {
+  // Never trust the incoming Host header for an OAuth completion redirect.
+  // Use the origin registered with the provider or the configured production URL.
+  try {
+    const configuredUrl = provider
+      ? calendarRedirectUri(provider)
+      : process.env.SANITA360_PRODUCTION_URL || process.env.NEXT_PUBLIC_APP_URL;
+    if (!configuredUrl) throw new Error("Canonical application URL is not configured.");
+    const url = new URL("/", new URL(configuredUrl).origin);
+    url.searchParams.set("calendar", status);
+    url.searchParams.set("section", "agenda");
+    if (returnToCrm) url.searchParams.set("crm", "1");
+    return NextResponse.redirect(url, { headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+  } catch {
+    return NextResponse.json({ error: "Indirizzo di ritorno non configurato in modo sicuro." }, {
+      status: 503,
+      headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" },
+    });
+  }
 }
 
 export async function GET(request: NextRequest) {
@@ -22,11 +34,11 @@ export async function GET(request: NextRequest) {
   const provider = providerValue === "google" || providerValue === "microsoft" ? providerValue as CalendarProvider : null;
   const code = request.nextUrl.searchParams.get("code");
   const state = request.nextUrl.searchParams.get("state");
-  if (!provider || !code || !state || code.length > 4096 || state.length > 256) return returnToApp(request, "error");
+  if (!provider || !code || !state || code.length > 4096 || state.length > 256) return returnToApp("error", false, provider ?? undefined);
 
   const url = process.env.MEDORA_SUPABASE_URL;
   const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) return returnToApp(request, "error");
+  if (!url || !serviceKey) return returnToApp("error", false, provider ?? undefined);
 
   let returnToCrm = false;
   try {
@@ -39,14 +51,14 @@ export async function GET(request: NextRequest) {
       .gt("expires_at", new Date().toISOString())
       .select("organization_id,professional_subject,initiated_by,auth_session_id,return_to_crm")
       .maybeSingle();
-    if (stateError || !oauthState || !oauthState.auth_session_id) return returnToApp(request, "error");
-    if (!(await isHealthcareWorkPilotOrganization(admin, oauthState.organization_id))) return returnToApp(request, "error", oauthState.return_to_crm === true);
+    if (stateError || !oauthState || !oauthState.auth_session_id) return returnToApp("error", false, provider ?? undefined);
+    if (!(await isHealthcareWorkPilotOrganization(admin, oauthState.organization_id))) return returnToApp("error", oauthState.return_to_crm === true, provider);
     returnToCrm = oauthState.return_to_crm === true;
     const { data: sessionActive, error: sessionError } = await admin.rpc("is_active_auth_session", {
       p_user_id: oauthState.initiated_by,
       p_session_id: oauthState.auth_session_id,
     });
-    if (sessionError || sessionActive !== true) return returnToApp(request, "error", returnToCrm);
+    if (sessionError || sessionActive !== true) return returnToApp("error", returnToCrm, provider);
 
     const { data: activeMemberships, error: membershipError } = await admin.from("memberships")
       .select("user_subject,role")
@@ -57,12 +69,12 @@ export async function GET(request: NextRequest) {
     const actorMembership = activeMemberships?.find((member) => member.user_subject === oauthState.initiated_by);
     const actorStillAuthorized = oauthState.initiated_by === oauthState.professional_subject ||
       actorMembership?.role === "owner" || actorMembership?.role === "admin";
-    if (membershipError || !targetStillActive || !actorMembership || !actorStillAuthorized) return returnToApp(request, "error", returnToCrm);
+    if (membershipError || !targetStillActive || !actorMembership || !actorStillAuthorized) return returnToApp("error", returnToCrm, provider);
     const departmentAccess = await requireMedoraResourceDepartmentAccess(admin, oauthState.organization_id, null, oauthState.initiated_by);
-    if (!departmentAccess.allowed) return returnToApp(request, "error", returnToCrm);
+    if (!departmentAccess.allowed) return returnToApp("error", returnToCrm, provider);
 
     const tokens = await exchangeCalendarCode(provider, code);
-    if (!tokens.refresh_token) return returnToApp(request, "error", returnToCrm);
+    if (!tokens.refresh_token) return returnToApp("error", returnToCrm, provider);
     const accountLabel = await getCalendarAccountLabel(provider, tokens.access_token!);
     const payload = JSON.stringify({
       access_token: tokens.access_token,
@@ -82,10 +94,10 @@ export async function GET(request: NextRequest) {
       p_credential_ciphertext: encrypted,
     });
     if (saveError || !Array.isArray(savedConnection) || savedConnection.length !== 1) {
-      return returnToApp(request, "error", returnToCrm);
+      return returnToApp("error", returnToCrm, provider);
     }
-    return returnToApp(request, "connected", returnToCrm);
+    return returnToApp("connected", returnToCrm, provider);
   } catch {
-    return returnToApp(request, "error", returnToCrm);
+    return returnToApp("error", returnToCrm, provider);
   }
 }
