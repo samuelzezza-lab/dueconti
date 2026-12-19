@@ -69,3 +69,17 @@ Il deploy tecnico non equivale a conformità o autorizzazione all'uso sanitario.
 - dichiarazioni di certificazione, approvazione ASL/ospedali o idoneità per PA.
 
 Questi gate restano chiusi finché non siano completate le verifiche tecniche indipendenti, i controlli del titolare e la parte legale (esclusa dal lavoro richiesto in questa sessione).
+
+## 7. Verifica del codice — 19 dicembre 2026
+
+Commit verificato prima del tentativo di pubblicazione: `d100b67c3e59fb6a974d1dae0ed8e46085f2450e`.
+
+- Sanità360 CI: successo (typecheck, test, build Next.js, smoke test delle API protette e build OpenNext per Cloudflare).
+- Test migrazioni PostgreSQL: successo.
+- CodeQL: successo.
+- Build container scanner ClamAV: successo.
+- Build container privato di trascrizione vocale: successo.
+- Scansione Gitleaks della cronologia e audit dipendenze npm: successo.
+- Pubblicazione Worker: non considerata riuscita finché il workflow Cloudflare non termina con successo e lo smoke test HTTPS non conferma la homepage.
+
+Questi controlli attestano il commit e le build automatizzate, non l'attivazione dei servizi esterni, l'esecuzione di un backup/ripristino reale, l'idoneità legale o l'autorizzazione all'uso con dati sanitari reali. Upload documentale, elaborazione AI e QR paziente restano soggetti ai rispettivi gate.
