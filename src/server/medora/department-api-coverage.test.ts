@@ -74,10 +74,10 @@ describe("complete Medora privileged API inventory", () => {
     const expected = [...protectedRoutes, "departments/route.ts"].sort();
     expect(discovered).toEqual(expected);
     expect(retiredQrRoutes.sort()).toEqual([
-      "qr-shares/route.ts",
       "qr-shares/revoke/route.ts",
+      "qr-shares/route.ts",
       "qr-shares/versions/route.ts",
-    ]); 
+    ].sort()); 
     for (const relativePath of retiredQrRoutes) {
       const source = readFileSync(join(root, relativePath), "utf8");
       expect(source, relativePath).toContain("status: 410");
