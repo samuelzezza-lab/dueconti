@@ -1,6 +1,8 @@
-# Rilascio gratuito e controllato — WorkPilot AI / Sanità360
+# Rilascio gratuito e controllato — Sanità360
 
-Data: 18 dicembre 2026  
+Data: 19 dicembre 2026
+
+Aggiornamento: allineati i nomi delle variabili al workflow corrente. Il deploy non è stato eseguito da questa modifica.  
 Worker: `fudget`  
 Repository: `samuelzezza-lab/dueconti`
 
@@ -16,7 +18,7 @@ Preparare il primo deploy usando esclusivamente i piani e gli account già dispo
 - Build Next.js, smoke test delle pagine/API e build OpenNext: superati nella CI.
 - Configurazione sorgente Cloudflare: logs, invocation logs e traces disattivati; query string redatta.
 - Deploy effettivo: non ancora eseguito.
-- Il workflow di deploy richiede credenziali GitHub Actions non presenti/verificate.
+- Il workflow di deploy richiede i due secret Cloudflare e la variabile URL di produzione descritti sotto. Il deploy viene saltato automaticamente nei push ordinari se il commit non contiene `[deploy]`.
 
 ## 2. Configurazioni GitHub (non inviare valori in chat)
 
@@ -27,14 +29,14 @@ Creare due **Repository secrets**:
 - `CLOUDFLARE_ACCOUNT_ID`: ID dell'account Cloudflare che contiene il Worker.
 
 Creare una **Repository variable**:
-- `WORKPILOT_PRODUCTION_URL`: URL HTTPS canonico che deve rispondere con la homepage del prodotto.
+- `SANITA360_PRODUCTION_URL`: URL HTTPS canonico che deve rispondere con la homepage del prodotto.
 
-Non inserire token in file, commit, issue, chat, variabili pubbliche `NEXT_PUBLIC_*` o log. Non condividere il token. Se è già stato esposto, revocarlo e crearne uno nuovo.
+Non inserire token in file, commit, issue, chat, variabili pubbliche `NEXT_PUBLIC_*` o log. La variabile `SANITA360_PRODUCTION_URL` deve contenere l'URL HTTPS pubblico effettivamente destinato al Worker. Non condividere il token. Se è già stato esposto, revocarlo e crearne uno nuovo.
 
 ## 3. Esecuzione del deploy
 
 Dopo aver salvato le tre impostazioni:
-1. Aprire GitHub → Actions → WorkPilot AI Cloudflare Deploy.
+1. Aprire GitHub → Actions → Sanità360 Cloudflare Deploy.
 2. Selezionare Run workflow sul branch `main`.
 3. Il workflow esegue installazione bloccata dal lockfile, typecheck, test, build Next.js, smoke test locale, build/deploy Cloudflare e controllo HTTPS della homepage.
 4. Procedere solo se il run termina con `success`.
