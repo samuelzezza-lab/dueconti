@@ -1,5 +1,22 @@
 # Sanità360 — registro di rilascio legale e protezione dati sanitari
 
+**Aggiornamento tecnico successivo — 19 dicembre 2026**
+
+Questa sezione prevale sulle evidenze infrastrutturali datate 18 dicembre più sotto, che descrivono i vecchi progetti Supabase e non il progetto dedicato Sanità360 attuale.
+
+- Progetto Supabase dedicato Sanità360: stato `ACTIVE_HEALTHY`, regione `eu-central-1`.
+- Verifica SQL read-only: 20 tabelle applicative nello schema `medora`; 20/20 con RLS abilitata e FORCE RLS.
+- Zero organizzazioni, membership, documenti e versioni paziente nel progetto al momento del controllo.
+- Bucket `sanita360-document-quarantine` e `sanita360-private-documents`: entrambi privati, limite 15 MiB, MIME allowlist. Zero oggetti presenti al momento del controllo.
+- `pg_net` non è installato nel progetto dedicato; lo schema `net` è assente. I riferimenti storici a pg_net nei progetti legacy non sono istruzioni per questo progetto.
+- Supabase Security/Performance/Health advisor: controlli completati; nessun finding security/health nell'output corrente. Sono presenti 15 indici inutilizzati classificati informativi, coerenti con un database nuovo senza workload; non rimossi senza misurazioni di carico.
+- QR paziente ritirato; PDF manuale è il flusso previsto. Sono stati aggiunti test unitari al renderer per escaping HTML, layout RTL, fallback lingua/versione e assenza di risorse remote.
+- Ultimo commit applicativo di test PDF: `16f0ae1a4e3e0a323bab07a8dec3613ee0d0a667`. CI, migrazioni PostgreSQL e CodeQL sono in esecuzione al momento di questo aggiornamento; non attribuire loro un esito prima della conclusione. Deploy Cloudflare skipped intenzionalmente.
+
+**Decisione invariata:** NO-GO per dati sanitari reali. Queste verifiche non attestano contratti, DPIA, autorizzazioni, test indipendente, runtime OCR/AI o restore reale.
+
+---
+
 **Data di verifica normativa:** 18 dicembre 2026  
 **Stato:** documento operativo per chiudere i prerequisiti; non è un parere legale, una DPIA approvata, una certificazione o un'autorizzazione sanitaria.
 
