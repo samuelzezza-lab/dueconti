@@ -371,7 +371,10 @@ describe("Medora private AI gateway", () => {
     }, env, fetcher);
     expect(result).toMatchObject({ ok: true, humanReviewRequired: true });
     const body = JSON.parse(fetcher.mock.calls[0][1].body as string);
-    expect(body.messages[0].content).toContain("Traduci fedelmente il testo nella lingua Inglese.");
+    expect(body.messages[0].content).toContain("Traduci fedelmente e integralmente il testo nella lingua Inglese");
+    expect(body.messages[0].content).toContain("negazioni");
+    expect(body.messages[0].content).toContain("controindicazioni");
+    expect(body.messages[0].content).toContain("[DA VERIFICARE DAL PROFESSIONISTA]");
     expect(body.messages[1].content).toContain("Test sintetico");
   });
 
