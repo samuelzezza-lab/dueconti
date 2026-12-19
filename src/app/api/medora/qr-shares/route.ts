@@ -100,6 +100,7 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json({
+      releaseEnabled: isPatientQrReleaseEnabled(),
       documents: accessibleDocuments.map((document) => ({
         id: document.id,
         versions: versions.filter((version) => version.document_id === document.id).map((version) => ({
