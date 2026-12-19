@@ -200,3 +200,33 @@ Verifica SQL read-only eseguita direttamente sui due progetti Supabase collegati
 ### Gate aggiuntivi confermati
 - Le run sul commit documentale `5d18d48f9f4f55a3f3b85b727e3314f3ca8642f6` sono terminate: Sanità360 CI **success**, PostgreSQL migration tests **success**, CodeQL **success**; Cloudflare Deploy **skipped**.
 - Questo risultato certifica le verifiche automatiche del repository, non l'idoneità al trattamento di dati sanitari reali.
+
+
+## Correzione pg_net e verifica live — 19 dicembre 2026, ore 14:xx
+
+La precedente ipotesi di mantenere pg_net e chiedere una revoca ACL owner-level è superata. La Knowledge Base ufficiale Supabase (aggiornata 4 novembre 2026) conferma che Supabase non supporta la modifica dei grant sugli oggetti pg_net per singolo progetto. La guida raccomanda di rimuovere l'estensione quando non è utilizzata, dopo aver verificato code, webhook, funzioni e job.
+
+Verifiche read-only sul solo progetto Sanità360 `eivmktaoxyynjhhwmeri`:
+- pg_net 0.20.0 installato in `public`, non relocatable.
+- Coda HTTP: 0 richieste pendenti.
+- Nessun trigger o funzione applicativa richiama `net.http_get/post`.
+- Nessun job pg_cron richiama pg_net; il solo job attivo è `medora.cleanup_expired_ephemeral_data()`, che non usa pg_net.
+- Nessuna tabella Database Webhooks `supabase_functions.hooks` presente.
+- 792 risposte storiche conservate nell'estensione; la rimozione ne comporta la cancellazione.
+- L'altro progetto Supabase collegato non è stato modificato.
+
+Azione eseguita con migrazione Supabase `remove_unused_pg_net_extension`:
+- `DROP EXTENSION IF EXISTS pg_net` applicato con esito success.
+- Verifica successiva: `pg_extension` restituisce 0 righe per pg_net e `to_regnamespace('net')` restituisce NULL.
+- Supabase Security Issues: il warning `extension_in_public` relativo a pg_net non compare più. Restano 18 rilievi informativi RLS senza policy nello schema storico `legacy_archive_20261216`; non sono stati eliminati perché appartengono al progetto condiviso e non vanno alterati senza migrazione dedicata.
+
+Nota di accuratezza: i grant EXECUTE/USAGE a PUBLIC erano effettivamente presenti, ma non dimostravano da soli che anon/authenticated potessero invocare pg_net tramite Data API; Supabase documenta che lo schema `net` non è esposto per default e che tali ruoli non hanno login DB. La decisione di rimuovere l'estensione è stata basata sull'assenza di dipendenze applicative e sulla configurazione non relocatable, non sull'assunto che fosse una RPC pubblica raggiungibile.
+
+### CI sul commit `77bf1e512bc95d77c329ddb2729b03efa8084119`
+- Sanità360 CI: success (typecheck, test, build, smoke test e build OpenNext).
+- PostgreSQL Migration Tests: success.
+- CodeQL: success.
+- Cloudflare Deploy: skipped; nessun deploy.
+
+### Gate ancora aperto
+Il progetto Supabase attuale è condiviso con componenti legacy di altri prodotti e non è una base pulita da usare per dati sanitari reali. Resta necessario creare un progetto Supabase esclusivo Sanità360, applicare una baseline healthcare-only e verificare da zero RLS, Storage, API schema, ruoli, backup, runtime e contratti. La rimozione di pg_net non rende il progetto GO per dati sanitari.
