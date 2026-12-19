@@ -235,4 +235,17 @@ describe("Sanità360 calendar OAuth configuration", () => {
     expect(destination.searchParams.get("crm")).toBe("1");
   });
 
+  it("rejects a refreshed Google token when the provider reports reduced calendar scopes", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "google-client");
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_SECRET", "google-secret");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      access_token: "refreshed-access",
+      expires_in: 3600,
+      scope: "https://www.googleapis.com/auth/calendar.events.freebusy",
+    }), { status: 200 })));
+    await expect(refreshCalendarAccessToken("google", "refresh-token"))
+      .rejects.toThrow(/non ha mantenuto tutti i permessi/);
+  });
+
 });
