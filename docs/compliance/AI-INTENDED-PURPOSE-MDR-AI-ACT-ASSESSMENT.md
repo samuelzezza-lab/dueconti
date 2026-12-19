@@ -24,7 +24,7 @@ Questa formulazione non determina da sola l'esclusione dal MDR. La valutazione d
 | Semplificazione linguistica | Riformulazione senza aggiungere indicazioni cliniche | Vietato inventare, omettere o modificare dosaggi, frequenze, avvertenze o istruzioni |
 | Controllo pratiche | Controllo amministrativo di completezza e scadenze | Non trasformarlo in valutazione clinica o priorità assistenziale |
 | Agenda | Pianificazione e promemoria organizzativi | Non deve assegnare priorità clinica o triage automatizzato |
-| QR paziente | Consegna sicura di contenuto approvato dal professionista | Rischio privacy e sicurezza elevato; resta bloccato finché verifica destinatario e DPIA non sono approvate |
+| PDF paziente | Preparazione di una copia stampabile/salvabile dal browser da contenuto approvato dal professionista; consegna manuale | Verificare che il contenuto non modifichi decisioni cliniche; valutare fedeltà, destinatario, copie e uso previsto. QR ritirato e fuori dal perimetro attivo |
 | Chat AI libera | Risposte generiche contestuali al settore | Separare rigorosamente contenuti generali da decisioni cliniche; vietare consigli diagnostici/terapeutici non autorizzati |
 | Funzioni finanziarie/legali/tecniche | Supporto documentale non sostitutivo del professionista | Valutare normative settoriali, responsabilità professionale e trasparenza per ogni settore |
 
@@ -56,6 +56,7 @@ La lista seguente deriva dagli identificativi delle attività ammessi da `src/se
 - La revisione umana è una misura di sicurezza, ma **non esclude automaticamente** la qualificazione come dispositivo medico.
 - I controlli di prescrizione devono distinguere in modo verificabile controllo amministrativo/formale e valutazione clinica.
 - La traduzione deve preservare fedelmente testo, numeri, unità, dosaggi, frequenze, negazioni e avvertenze; non deve completare informazioni mancanti né inventare indicazioni.
+- Il PDF paziente è una modalità di consegna di una versione approvata, non una certificazione clinica né un'approvazione normativa del contenuto.
 - Le chat devono avere limiti server-side e test avversariali, non soltanto istruzioni nel prompt.
 - Ogni attività deve avere un proprietario di prodotto, una destinazione d'uso, esempi di input/output, rischi di errore, test di validazione e decisione regolatoria documentata.
 - Finché la classificazione non è conclusa, il gate di elaborazione AI per dati sanitari reali resta chiuso.
