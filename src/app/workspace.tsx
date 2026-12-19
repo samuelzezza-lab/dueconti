@@ -193,10 +193,14 @@ export default function WorkWorkspace() {
     if(!token||!sectorId){setOrganizationId(null);return ()=>{active=false;};}
     async function loadSectorStudio(){
       try{
-        const {data,error}=await medoraSupabase.schema("medora").rpc("list_my_workpilot_studios");
+        const {data,error}=sectorId==="health"
+          ? await medoraSupabase.schema("medora").rpc("list_my_studios")
+          : await medoraSupabase.schema("medora").rpc("list_my_workpilot_studios");
         if(!active)return;
         if(error||!Array.isArray(data)){setOrganizationId(null);return;}
-        const matching=data.filter((studio:{sector_id?:string|null})=>studio.sector_id===sectorId);
+        const matching=sectorId==="health"
+          ? data
+          : data.filter((studio:{sector_id?:string|null})=>studio.sector_id===sectorId);
         setOrganizationId(matching[0]?.organization_id??null);
       }catch{
         if(active)setOrganizationId(null);
