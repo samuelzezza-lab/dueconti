@@ -109,6 +109,18 @@ export async function DELETE(
     });
     if (!objectKeys) return jsonError("Riferimenti ai file non validi: cancellazione bloccata per sicurezza.", 409);
 
+    const now = new Date().toISOString();
+    const { error: startAuditError } = await admin.from("audit_events").insert({
+      organization_id: context.principal.organizationId,
+      department_id: document.department_id ?? null,
+      actor_subject: userData.user.id,
+      action: "document_deletion_started",
+      resource_type: "document",
+      resource_id: documentId,
+      metadata: { linked_versions: versions.length, private_objects: objectKeys.length },
+    });
+    if (startAuditError) return jsonError("Registro di sicurezza non disponibile. Il documento non è stato eliminato.", 503);
+
     // Keep an immutable, minimal tombstone outside database/Storage backup exports.
     // If ledger persistence fails, retain DB metadata so this operation can be retried.
     const deletion = await completeDocumentDeletion({
@@ -168,12 +180,12 @@ export async function DELETE(
       },
     });
 
-    if (deletion === "storage_failed") return jsonError("Cancellazione dei file privati non completata. I QR sono stati revocati; riprova la cancellazione.", 503);
+    if (deletion === "storage_failed") return jsonError("Cancellazione dei file privati non completata; riprova la cancellazione.", 503);
     if (deletion === "ledger_failed") return jsonError("I file sono stati rimossi ma non è stato possibile registrare la cancellazione sicura. I dati restano bloccati: riprova.", 503);
     if (deletion === "database_failed") return jsonError("File rimossi e cancellazione registrata in modo permanente; finalizzazione database non riuscita. Riprova o contatta l'amministratore.", 503);
 
-    return NextResponse.json({ ok: true, deleted: true, revokedShares: true }, { headers: noStore });
+    return NextResponse.json({ ok: true, deleted: true }, { headers: noStore });
   } catch {
-    return jsonError("Servizio temporaneamente non disponibile. Se il QR era collegato al documento, verifica la revoca prima di riprovare.", 503);
+    return jsonError("Servizio temporaneamente non disponibile. Verifica lo stato della cancellazione prima di riprovare.", 503);
   }
 }
