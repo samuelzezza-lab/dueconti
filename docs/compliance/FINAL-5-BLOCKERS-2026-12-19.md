@@ -145,3 +145,13 @@ Un'ulteriore query live in sola lettura ha verificato, per tutte e quattro le fu
 - USAGE sullo schema `net`: `true` per `anon`, `authenticated`, `medora_app` e `medora_qr_resolver`.
 
 Questo conferma che il permesso non deriva da un grant diretto nominativo a ciascun ruolo: è il privilegio PUBLIC sulla funzione, combinato con USAGE sullo schema. La revoca va eseguita dal proprietario `supabase_admin` o tramite un intervento supportato dal provider. Il ruolo `postgres` disponibile non è superuser e non possiede gli oggetti; non tentare di forzare l'operazione.
+
+
+## Verifica advisor RLS legacy archive — 19 dicembre 2026
+
+Il warning advisor del progetto primary segnala 18 tabelle con RLS attivo e nessuna policy nello schema isolato `legacy_archive_20261216`. La verifica live dei privilegi ha confermato su primary (29 tabelle) e staging (11 tabelle):
+
+- `USAGE` sullo schema: `false` per `anon`, `authenticated` e `service_role`;
+- `SELECT` sulle tabelle: zero privilegi per `anon`, `authenticated` e `service_role`.
+
+Il warning è quindi relativo a tabelle archiviate non accessibili ai ruoli API/applicativi verificati; non è una ragione per aggiungere policy permissive. Non è stata eseguita alcuna modifica o cancellazione dell'archivio. Conservare l'isolamento e valutare una rimozione solo con retention approvata, backup verificato e change plan.
