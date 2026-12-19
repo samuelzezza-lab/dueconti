@@ -47,7 +47,6 @@ jobs:
           ALTER ROLE authenticator SET pgrst.db_schemas = 'public, graphql_public, medora';
           CREATE ROLE authenticated NOLOGIN;
           CREATE ROLE medora_app LOGIN NOBYPASSRLS PASSWORD 'ci-only-not-a-secret';
-          CREATE ROLE medora_qr_resolver NOLOGIN BYPASSRLS;
           CREATE ROLE service_role NOLOGIN BYPASSRLS;
           CREATE ROLE supabase_admin NOLOGIN;
           CREATE ROLE supabase_functions_admin NOLOGIN;
@@ -80,7 +79,7 @@ jobs:
             psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f "$migration"
           done
 
-      - name: Verify pg_net is absent from the healthcare database
+      - name: Verify pg_net and retired QR resolver are absent
         env:
           PGPASSWORD: postgres
         run: |
