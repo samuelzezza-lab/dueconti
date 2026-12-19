@@ -1,6 +1,6 @@
 # Sanità360
 
-Sanità360 è una piattaforma digitale dedicata esclusivamente ai professionisti e alle organizzazioni sanitarie. Riunisce in un unico spazio strumenti per preparare documenti, controllare la completezza delle pratiche, tradurre comunicazioni per i pazienti, organizzare l'agenda e consegnare istruzioni approvate tramite QR.
+Sanità360 è una piattaforma digitale dedicata esclusivamente ai professionisti e alle organizzazioni sanitarie. Riunisce in un unico spazio strumenti per preparare documenti, controllare la completezza delle pratiche, tradurre comunicazioni per i pazienti, organizzare l'agenda e consegnare manualmente una versione PDF approvata dal professionista.
 
 ## Funzioni del prodotto
 
@@ -8,7 +8,7 @@ Sanità360 è una piattaforma digitale dedicata esclusivamente ai professionisti
 - **Controllo pratiche** — checklist assistite per rimborsi, cartelle, prescrizioni, Fascicolo sanitario e scadenze dello studio. Non certifica validità o conformità.
 - **Traduttore sanitario** — traduzione e semplificazione delle comunicazioni nella lingua scelta dal professionista, con revisione obbligatoria.
 - **Agenda** — appuntamenti dello studio, viste calendario, professionisti e integrazioni esterne quando le credenziali sono configurate.
-- **Pazienti e QR** — condivisione di versioni approvate tramite codici casuali, con scadenza, uso singolo e revoca secondo le regole del servizio.
+- **PDF per il paziente** — versione revisionata e approvata dal professionista, pronta per stampa/salvataggio e consegna manuale. Il QR è stato ritirato e non fa parte dell'MVP.
 - **Account e organizzazioni** — profili professionali, studi, collaboratori, ruoli e permessi.
 
 ## Stato tecnico e limiti attuali
@@ -18,7 +18,7 @@ Sanità360 è una piattaforma digitale dedicata esclusivamente ai professionisti
 - L'elaborazione dei documenti prevede quarantena, scansione antivirus ed estrazione testo/OCR. L'upload richiede due abilitazioni server-side distinte: infrastruttura pronta (MEDORA_DOCUMENT_UPLOAD_ENABLED=true) e approvazione privacy/contrattuale (MEDORA_DOCUMENT_PROCESSING_APPROVED=true); entrambe restano disattivate per impostazione predefinita. La pubblicazione del container scanner aggiornato e i test end-to-end sono ancora necessari.
 - La trascrizione vocale richiede il servizio privato configurato.
 - Le checklist delle pratiche sono strumenti di supporto e non sostituiscono verifiche professionali o fonti ufficiali.
-- Il QR non deve essere usato con pazienti reali finché non sono completati i test end-to-end e le verifiche privacy e sicurezza.
+- Il flusso QR è ritirato: non esistono codici paziente attivi né un portale QR da usare. Il PDF richiede test browser/stampa, approvazione del modello e procedura manuale dello studio.
 - Le integrazioni Google Calendar e Outlook richiedono credenziali OAuth valide.
 - Non sono dichiarate certificazioni, conformità normativa verificata, qualifica ACN o approvazione ASL/ospedaliera.
 
@@ -46,7 +46,7 @@ Il target previsto resta il Cloudflare Worker **fudget**. La CI verifica codice,
 
 1. Pubblicare il container scanner aggiornato e completare test OCR end-to-end su PDF, scansioni e immagini.
 2. Configurare il provider AI privato e verificare contratti, regione, retention, logging e controlli di accesso.
-3. Completare e testare il flusso QR, inclusi consenso, accesso paziente, scadenza, monouso e revoca.
+3. Completare test browser/stampa PDF desktop e mobile, verifica accessi e isolamento e approvazione della procedura di consegna manuale.
 4. Completare inviti, ruoli multi-utente e integrazioni calendario.
 5. Verificare backup/ripristino, retention/cancellazione, audit, incident response e sicurezza.
 6. Eseguire test funzionali e accessibilità su desktop, Android e iPhone.
