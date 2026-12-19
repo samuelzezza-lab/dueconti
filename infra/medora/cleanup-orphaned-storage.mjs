@@ -13,6 +13,10 @@ function safeKey(key) {
     !key.startsWith("/") && !key.includes("\\") && !key.includes("\0") &&
     key.split("/").every((part) => part && part !== "." && part !== "..");
 }
+function belongsToDocument(key, organizationId, documentId) {
+  const prefix = organizationId + "/" + documentId + "/";
+  return safeKey(key) && key.startsWith(prefix) && key.length > prefix.length;
+}
 
 async function api(fetcher, url, key, init = {}) {
   const response = await fetcher(url, {
@@ -98,15 +102,23 @@ export async function runOrphanCleanup({
   ]);
   const referenced = new Set();
   for (const row of documents) {
-    if (!assertUuid(row.organization_id) || !assertUuid(row.id) || !safeKey(row.object_key)) throw new Error("Invalid document reference; cleanup aborted");
+    if (!assertUuid(row.organization_id) || !assertUuid(row.id) ||
+        !belongsToDocument(row.object_key, row.organization_id, row.id)) {
+      throw new Error("Invalid document reference or cross-document object path; cleanup aborted");
+    }
     referenced.add("sanita360-private-documents/" + row.object_key);
     if (row.extracted_text_key !== null) {
-      if (!safeKey(row.extracted_text_key)) throw new Error("Invalid extracted-text reference; cleanup aborted");
+      if (!belongsToDocument(row.extracted_text_key, row.organization_id, row.id)) {
+        throw new Error("Invalid extracted-text reference or cross-document object path; cleanup aborted");
+      }
       referenced.add("sanita360-private-documents/" + row.extracted_text_key);
     }
   }
   for (const row of versions) {
-    if (!assertUuid(row.organization_id) || !assertUuid(row.document_id) || !safeKey(row.content_object_key)) throw new Error("Invalid patient-version reference; cleanup aborted");
+    if (!assertUuid(row.organization_id) || !assertUuid(row.document_id) ||
+        !belongsToDocument(row.content_object_key, row.organization_id, row.document_id)) {
+      throw new Error("Invalid patient-version reference or cross-document object path; cleanup aborted");
+    }
     referenced.add("sanita360-private-documents/" + row.content_object_key);
   }
 
