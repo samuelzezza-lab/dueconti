@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   calendarAuthorizationUrl,
+  calendarCallbackReturnUrl,
   readCalendarProviderJson,
   calendarEventTransactionId,
   exchangeCalendarCode,
@@ -221,6 +222,17 @@ describe("Sanità360 calendar OAuth configuration", () => {
 
     const invalidUtf8 = new Response(new Uint8Array([0xff, 0xfe]));
     await expect(readCalendarProviderJson(invalidUtf8, 1024)).rejects.toThrow();
+  });
+
+  it("builds OAuth completion redirects only from the registered HTTPS callback origin", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("GOOGLE_CALENDAR_REDIRECT_URI", "https://sanita.example/api/medora/calendar/callback");
+    const destination = new URL(calendarCallbackReturnUrl("google", "connected", true));
+    expect(destination.origin).toBe("https://sanita.example");
+    expect(destination.pathname).toBe("/");
+    expect(destination.searchParams.get("calendar")).toBe("connected");
+    expect(destination.searchParams.get("section")).toBe("agenda");
+    expect(destination.searchParams.get("crm")).toBe("1");
   });
 
 });
