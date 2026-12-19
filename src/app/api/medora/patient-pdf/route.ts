@@ -83,7 +83,7 @@ export async function GET(request: NextRequest) {
 
     if (versionId) {
       if (!isCanonicalUuid(versionId)) return fail("Versione documento non valida.", 400);
-      const rate = await consumeMedoraRateLimit(admin, auth.serviceKey, "patient_pdf_export", userId, 3600, 30);
+      const rate = await consumeMedoraRateLimit(admin, auth.serviceKey, "professional_document_read", userId, 3600, 30);
       if (rate === "unavailable") return fail("Protezione esportazione temporaneamente non disponibile.", 503);
       if (rate === "limited") return NextResponse.json({ error: "Hai raggiunto il limite orario di esportazione. Riprova più tardi." }, { status: 429, headers: { ...noStore, "Retry-After": "3600" } });
 
@@ -203,7 +203,7 @@ export async function POST(request: NextRequest) {
   try {
     const auth = await authorize(request, input.organizationId);
     if ("error" in auth) return auth.error;
-    const rate = await consumeMedoraRateLimit(auth.admin, auth.serviceKey, "patient_pdf_approval", auth.userId, 3600, 20);
+    const rate = await consumeMedoraRateLimit(auth.admin, auth.serviceKey, "professional_document_upload", auth.userId, 3600, 20);
     if (rate === "unavailable") return fail("Protezione approvazioni temporaneamente non disponibile.", 503);
     if (rate === "limited") return NextResponse.json({ error: "Hai raggiunto il limite orario di approvazioni. Riprova più tardi." }, { status: 429, headers: { ...noStore, "Retry-After": "3600" } });
 
