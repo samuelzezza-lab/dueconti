@@ -16,17 +16,15 @@ Sanità360 dispone di un gateway server-side con tre adapter selezionabili: `pri
 
 Il gateway è collegato alla Route Handler `/api/medora/ai`. La Route Handler verifica token, sessione attiva, membership, settore, MFA, limiti e budget dello studio. Il provider non è operativo finché non viene configurato e validato; non va mai invocato direttamente dal browser. La route API richiede `MEDORA_AI_PROCESSING_APPROVED=true` e che il settore verificato sia presente in `MEDORA_AI_APPROVED_SECTORS` (lista separata da virgole). Il settore non viene considerato approvato perché compare nell'interfaccia: l'approvazione è una decisione operativa separata e resta obbligatoria per ogni verticale.
 
-## Attività abilitate
+## Workflow esposti dal backend e stato regolatorio
 
-- Estrazione di dati amministrativi esplicitamente presenti.
-- Riassunto amministrativo.
-- Controllo di campi, firme e allegati mancanti, senza certificare completezza legale o clinica.
-- Traduzione di comunicazioni per il paziente con revisione professionale.
-- Preparazione di messaggi amministrativi per appuntamenti.
+Il backend espone task documentali, amministrativi e alcuni task che possono trattare informazioni cliniche individuali. L'elenco tecnico aggiornato e la valutazione preliminare funzione per funzione sono mantenuti in `docs/compliance/AI-INTENDED-PURPOSE-MDR-AI-ACT-ASSESSMENT.md`.
 
-## Attività escluse
+Tra i task esistenti ci sono OCR/document assistance, sintesi della storia del paziente, report fisioterapici, bozze di lettere tra professionisti, fogli di istruzioni per il paziente, traduzione sanitaria, controlli documentali e controlli formali di prescrizioni. Non è corretto descrivere l'intero insieme come puramente amministrativo: alcuni task richiedono una specifica valutazione MDR/AI Act in base alla destinazione d'uso e al modo in cui l'output è utilizzato nella cura del singolo paziente.
 
-Il gateway non espone diagnosi, triage, prescrizioni, prognosi, raccomandazioni terapeutiche o decisioni cliniche automatiche. Una futura funzione clinica richiederà un progetto regolatorio separato, destinazione d'uso definita, valutazione MDR/AI Act e validazione del modello prima di essere abilitata.
+Il gateway rifiuta task espliciti di diagnosi, triage, trattamento e decisione clinica automatica. I prompt richiedono revisione umana, ma tale revisione non esclude da sola la qualificazione come dispositivo medico.
+
+**Stato di rilascio:** i task sono presenti nel codice per sviluppo e test sintetici. Il gate `MEDORA_AI_PROCESSING_APPROVED` e l'allowlist settoriale devono restare disabilitati per dati sanitari reali finché non sono completate la valutazione regolatoria, la verifica dei fornitori e le approvazioni privacy/contrattuali. Non dichiarare i task clinici autorizzati o pronti per l'uso reale.
 
 ## Verifica del runtime prima dell'attivazione
 
