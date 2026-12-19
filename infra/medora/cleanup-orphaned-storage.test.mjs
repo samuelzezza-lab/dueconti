@@ -9,16 +9,16 @@ const doc = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 const old = "2020-01-01T00:00:00.000Z";
 const recent = "2026-12-18T12:00:00.000Z";
 
-function mockFetch({ failInventory = false, invalidReference = false } = {}) {
+function mockFetch({ failInventory = false, invalidReference = false, invalidExtractedReference = false, invalidVersionReference = false } = {}) {
   const deleted = [];
   const fetcher = async (input, init = {}) => {
     const url = new URL(input);
     if (url.pathname === "/rest/v1/documents") {
       if (failInventory) return new Response("no", { status: 500 });
-      return Response.json([{ organization_id: org, id: doc, object_key: invalidReference ? org + "/" + doc + "/../escape.pdf" : org + "/" + doc + "/original.pdf", extracted_text_key: org + "/" + doc + "/text.txt" }]);
+      return Response.json([{ organization_id: org, id: doc, object_key: invalidReference ? org + "/" + doc + "/../escape.pdf" : org + "/" + doc + "/original.pdf", extracted_text_key: invalidExtractedReference ? org + "/cccccccc-cccc-4ccc-8ccc-cccccccccccc/foreign.txt" : org + "/" + doc + "/text.txt" }]);
     }
     if (url.pathname === "/rest/v1/patient_message_versions") {
-      return Response.json([]);
+      return Response.json(invalidVersionReference ? [{ organization_id: org, document_id: doc, content_object_key: org + "/cccccccc-cccc-4ccc-8ccc-cccccccccccc/patient.txt" }] : []);
     }
     if (url.pathname.includes("/storage/v1/object/list/")) {
       const bucket = decodeURIComponent(url.pathname.split("/").pop());
@@ -84,4 +84,21 @@ test("scheduled Storage cleanup is inventory-only; deletion requires explicit ma
   const workflow = readFileSync(resolve(process.cwd(), ".github/workflows/sanita360-storage-cleanup.yml"), "utf8");
   assert.match(workflow, /github\.event_name == 'workflow_dispatch' && inputs\.apply == true/);
   assert.doesNotMatch(workflow, /github\.event_name == 'schedule' \|\| inputs\.apply == true/);
+});
+
+
+test("cross-document extracted-text reference aborts cleanup", async () => {
+  const { fetcher, deleted } = mockFetch({ invalidExtractedReference: true });
+  await assert.rejects(() => runOrphanCleanup({
+    baseUrl: "https://abcdefghijklmnopqrst.supabase.co", serviceKey: "test", fetcher, apply: true,
+  }), /extracted-text reference or cross-document object path/);
+  assert.equal(deleted.length, 0);
+});
+
+test("cross-document patient-version reference aborts cleanup", async () => {
+  const { fetcher, deleted } = mockFetch({ invalidVersionReference: true });
+  await assert.rejects(() => runOrphanCleanup({
+    baseUrl: "https://abcdefghijklmnopqrst.supabase.co", serviceKey: "test", fetcher, apply: true,
+  }), /patient-version reference or cross-document object path/);
+  assert.equal(deleted.length, 0);
 });
