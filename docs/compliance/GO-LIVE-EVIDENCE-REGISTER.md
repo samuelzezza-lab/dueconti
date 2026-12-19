@@ -159,6 +159,18 @@ Il progetto Supabase che contiene lo schema applicativo `medora` (ref `eivmktaox
 
 Il preventivo Supabase per creare un progetto nell'organizzazione collegata ha restituito **0 USD/mese** al momento della verifica. Questo non garantisce assenza di limiti, costi variabili o variazioni del piano. La creazione non è stata eseguita: la piattaforma richiede che il titolare scelga/confermi l'organizzazione di destinazione.
 
+### Verifica grants e RLS dello schema medora — 19 dicembre 2026
+
+Audit SQL read-only sul progetto che contiene `medora`:
+- Tutte le 26 tabelle enumerate nello schema `medora` hanno RLS **abilitata e FORCE RLS**.
+- Nessuna delle 26 tabelle concede privilegi diretti SELECT/INSERT/UPDATE/DELETE ai ruoli `anon` o `authenticated`.
+- Lo schema `medora` non concede USAGE a `PUBLIC` né ad `anon`; concede USAGE a `authenticated` e `service_role`. L'assenza di privilegi tabellari diretti ai ruoli client è confermata.
+- I bucket Sanità360 elencati sono tutti `public=false`; limite 15 MiB per quarantine/private documents e 1 MiB per deletion ledger.
+- Quattro funzioni nello schema hanno EXECUTE nominale a PUBLIC, ma lo schema non concede USAGE a PUBLIC; le funzioni sono invoker/trigger helper e non sono una via client dimostrata. Mantenerle nel prossimo audit di code review.
+- Quattro tabelle hanno commenti espliciti che le qualificano come CRM non-health (`professional_contacts`, `professional_jobs`, `professional_quotes`, `professional_job_calendar_events`). Devono essere escluse/disabilitate dal perimetro sanitario iniziale o mantenute in un modulo separato, non esposte ai professionisti sanitari come funzioni Sanità360.
+
+Questa è una verifica catalogo/ACL, non un test HTTP/IDOR end-to-end. Non modifica il NO-GO complessivo dovuto a infrastruttura condivisa, runtime non verificato, test DR/pen-test, contratti e valutazioni regolatorie mancanti.
+
 ## Riesame privilegi pg_net e accessibilità effettiva — 19 dicembre 2026
 
 Questa sezione corregge e sostituisce le conclusioni troppo forti riportate nel precedente approfondimento pg_net. La verifica iniziale aveva confermato ACL PUBLIC, ma non aveva distinto tra privilegio SQL nominale e raggiungibilità effettiva dall'applicazione.
