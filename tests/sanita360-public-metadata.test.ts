@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import robots from "../src/app/robots";
 import sitemap from "../src/app/sitemap";
+import nextConfig from "../next.config";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -40,6 +41,28 @@ describe("Sanità360 public metadata URLs", () => {
   });
 });
 
+
+describe("Sanità360 legacy route containment", () => {
+  it("keeps retired product routes redirected without intercepting patient QR or APIs", async () => {
+    const redirects = await nextConfig.redirects?.() ?? [];
+    const sources = new Set(redirects.map((rule) => rule.source));
+
+    for (const route of [
+      "/prezzi/:path*",
+      "/quiz-universitari/:path*",
+      "/cittadino/:path*",
+      "/aziende/:path*",
+      "/radar/:path*",
+      "/settori/:path*",
+      "/professionisti/:path*",
+    ]) {
+      expect(sources.has(route), route).toBe(true);
+    }
+
+    expect(sources.has("/patient/qr/:path*")).toBe(false);
+    expect(sources.some((route) => route.startsWith("/api/"))).toBe(false);
+  });
+});
 
 describe("Sanità360 legal page identity", () => {
   it("uses the current product name on every public legal page", () => {
