@@ -64,7 +64,7 @@ describe("WorkPilot AI middleware route allowlist", () => {
     expect(routes.length).toBeGreaterThan(0);
 
     for (const route of routes) {
-      const isLegacyRoute = route === "/api/assist" || route === "/api/offers" || route.startsWith("/api/medora/qr-shares") || route.startsWith("/api/patient/qr/");
+      const isLegacyRoute = route === "/api/assist" || route === "/api/offers";
       expect(isPublicApiPath(route), route).toBe(!isLegacyRoute);
     }
   });
