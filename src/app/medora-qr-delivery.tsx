@@ -176,8 +176,8 @@ export default function MedoraQrDelivery({ organizationId, refreshKey = 0 }: { o
     <section className="medora-qr-workspace" aria-labelledby="medora-qr-workspace-title">
       <div className="medora-qr-workspace-heading">
         <span className="eyebrow-small">PORTALE PAZIENTE</span>
-        <h3 id="medora-qr-workspace-title">Crea un codice QR monouso</h3>
-        <p>Puoi condividere soltanto documenti che hanno superato la scansione e una versione nella lingua scelta, approvata dal professionista.</p>
+        <h3 id="medora-qr-workspace-title">Condivisioni QR paziente</h3>
+        <p>La consegna al paziente sarà disponibile solo dopo il completamento delle verifiche di identità, privacy e sicurezza.</p>
       </div>
       {!organizationId ? (
         <p className="medora-ai-hint">Accedi e seleziona uno studio dall'Area personale.</p>
@@ -187,6 +187,8 @@ export default function MedoraQrDelivery({ organizationId, refreshKey = 0 }: { o
         <p className="medora-ai-hint">Accedi con il tuo account per gestire le condivisioni.</p>
       ) : (
         <>
+          {snapshot.releaseEnabled && (
+          <>
           <div className="medora-qr-select-grid">
             <label>Documento approvato
               <select value={documentId} onChange={(event) => {
@@ -207,6 +209,8 @@ export default function MedoraQrDelivery({ organizationId, refreshKey = 0 }: { o
           </div>
           {loading && <p className="medora-ai-hint">Caricamento e verifica…</p>}
           {!loading && snapshot.documents.length === 0 && <p className="medora-qr-empty">Non ci sono ancora documenti idonei. Prima occorrono caricamento sicuro, scansione completata e approvazione della versione da condividere.</p>}
+          </>
+          )}
           {snapshot.releaseEnabled ? (
             <button type="button" className="account-live-primary" onClick={createShare} disabled={loading || !documentId || !language || Boolean(qrImage)}>
               Crea QR monouso
