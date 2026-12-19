@@ -187,6 +187,15 @@ export async function refreshCalendarAccessToken(provider: CalendarProvider, ref
       (tokens.scope !== undefined && typeof tokens.scope !== "string")) {
     throw new Error("Calendar provider returned invalid refresh-token data.");
   }
+  if (typeof tokens.scope === "string") {
+    const grantedScopes = new Set(tokens.scope.split(/\\s+/).filter(Boolean));
+    const requiredScopes = google
+      ? ["https://www.googleapis.com/auth/calendar.events.freebusy", "https://www.googleapis.com/auth/calendar.events.owned"]
+      : ["Calendars.ReadWrite"];
+    if (!requiredScopes.every((scope) => grantedScopes.has(scope))) {
+      throw new Error("Il rinnovo del calendario non ha mantenuto tutti i permessi necessari.");
+    }
+  }
   return tokens as {
     access_token: string;
     refresh_token?: string;
