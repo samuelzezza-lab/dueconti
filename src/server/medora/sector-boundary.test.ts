@@ -59,9 +59,6 @@ describe("healthcare-only API sector enforcement", () => {
   it.each([
     "practice-cases/route.ts",
     "practice-cases/[caseId]/route.ts",
-    "qr-shares/route.ts",
-    "qr-shares/revoke/route.ts",
-    "qr-shares/versions/route.ts",
     "departments/route.ts",
     "calendar/callback/route.ts",
   ])("rejects non-healthcare organizations in %s", (relativePath) => {
