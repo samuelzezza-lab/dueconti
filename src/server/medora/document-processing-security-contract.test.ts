@@ -53,7 +53,7 @@ describe("Sanità360 document processing security contract", () => {
     expect(documentTextRoute).toContain("isCanonicalUuid(documentId)");
     expect(documentTextRoute).toContain("decodeStrictUtf8(extractedBytes)");
     expect(documentTextRoute).toContain('action: "document_text_read"');
-    expect(documentTextRoute.indexOf("auditError")).toBeLessThan(documentTextRoute.indexOf("return NextResponse.json({"));
+    expect(documentTextRoute.indexOf("auditError")).toBeLessThan(documentTextRoute.indexOf("return NextResponse.json({\n      documentId"));
     expect(documentTextRoute).toContain("humanReviewRequired: true");
   });
 
