@@ -146,6 +146,21 @@ Il test `infra/medora/studio/tests/cross-tenant-isolation.sql` crea due organizz
 **NO-GO invariato per dati sanitari reali e per il rilascio pubblico.** È stata verificata la CI e una parte delle configurazioni Supabase in sola lettura. Restano aperti: warning `pg_net`, mapping dei segreti/runtime, prove end-to-end tenant/Storage, backup/restore isolato, test OAuth reale, distribuzione e verifica contrattuale scanner/OCR, approvazioni privacy/MDR/AI Act e penetration test indipendente.
 
 
+## Riesame privilegi pg_net e accessibilità effettiva — 19 dicembre 2026
+
+Questa sezione corregge e sostituisce le conclusioni troppo forti riportate nel precedente approfondimento pg_net. La verifica iniziale aveva confermato ACL PUBLIC, ma non aveva distinto tra privilegio SQL nominale e raggiungibilità effettiva dall'applicazione.
+
+Verifica read-only ripetuta su entrambi i progetti:
+- In entrambi, i ruoli `anon`, `authenticated` e `service_role` hanno `rolcanlogin=false`; non possono aprire connessioni PostgreSQL dirette.
+- I ruoli con login osservati sono `postgres`, `supabase_admin` e `supabase_functions_admin`, ruoli infrastrutturali. Non sono state trovate credenziali/ruoli login applicativi aggiuntivi nella verifica eseguita.
+- Lo schema `net` e le tabelle `net.http_request_queue` / `net._http_response` mostrano privilegi PUBLIC; questo resta un fatto ACL, ma da solo non prova accesso attraverso PostgREST.
+- La configurazione `pgrst.db_schemas` non è leggibile tramite `current_setting` in questa sessione. La documentazione Supabase dichiara che `net` non è esposto dalla Data API per impostazione predefinita; occorre comunque acquisire conferma dalla configurazione API effettiva del progetto.
+- Il parametro `pg_net.username` è vuoto in entrambi i progetti. La documentazione Supabase descrive il worker come eseguito dal ruolo bootstrap `supabase_admin` in questo caso.
+- Non sono stati trovati trigger applicativi che richiamino `net.http_*`. L'unico job cron osservato in ciascun progetto è `medora.cleanup_expired_ephemeral_data()`; non contiene chiamate a `pg_net`.
+- Supabase documenta che i grant sugli oggetti pg_net creati da `supabase_admin` non sono revocabili dal ruolo `postgres` e che non supporta la modifica individuale dei grant per progetto. Non eseguire REVOKE/ALTER o disinstallazione come remediation improvvisata.
+
+**Valutazione corretta:** il privilegio PUBLIC esiste e va mantenuto nel registro come vincolo della piattaforma; le verifiche disponibili non dimostrano un percorso di accesso dall'applicazione per utenti anonimi/autenticati. Non è più corretto descriverlo da solo come prova di compromissione o come blocker risolvibile con REVOKE. Rimane da verificare che `net` non sia tra gli schemi esposti dalla Data API e che non esistano ruoli login personalizzati non censiti. La valutazione del rilascio resta NO-GO per gli altri gate indipendenti.
+
 ## Approfondimento privilegio pg_net — 19 dicembre 2026
 
 Verifica SQL read-only eseguita direttamente sui due progetti Supabase collegati:
