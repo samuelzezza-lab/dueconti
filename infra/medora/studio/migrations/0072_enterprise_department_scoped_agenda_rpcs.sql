@@ -297,6 +297,7 @@ DECLARE
   v_old_assignee text;
   v_appointment medora.appointments%ROWTYPE;
   v_access_scope text;
+  v_departments uuid[];
   v_department_id uuid;
 BEGIN
   IF v_subject IS NULL THEN
