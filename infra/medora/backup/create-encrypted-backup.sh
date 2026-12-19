@@ -33,12 +33,12 @@ if [[ "$database_project" != "${project_ref}" ]]; then
 fi
 
 if [[ ! -d "$SANITA360_SECURE_TMPDIR" ]]; then
-  printf 'SANITA360_SECURE_TMPDIR must be an existing dedicated tmpfs mount.\\n' >&2
+  printf 'SANITA360_SECURE_TMPDIR must be an existing dedicated tmpfs mount.\n' >&2
   exit 2
 fi
 read -r temporary_fs temporary_options < <(findmnt --noheadings --output FSTYPE,OPTIONS --target "$SANITA360_SECURE_TMPDIR")
 if [[ "$temporary_fs" != "tmpfs" || ",$temporary_options," != *",noswap,"* ]]; then
-  printf 'Plaintext backup staging requires tmpfs mounted with the noswap option.\\n' >&2
+  printf 'Plaintext backup staging requires tmpfs mounted with the noswap option.\n' >&2
   exit 2
 fi
 
