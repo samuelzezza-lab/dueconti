@@ -101,3 +101,21 @@ Questi controlli sono read-only e non equivalgono a penetration test, prova indi
 - Migrazione 20261219010000_enterprise_department_scoped_agenda_rpcs applicata e registrata sia sul progetto principale eivmktaoxyynjhhwmeri sia sullo staging cetoufgylarhsvjbmbxb. Verifica read-only successiva: le quattro RPC appuntamenti contengono il controllo reparto; il roster usa il filtro sulle assegnazioni di reparto.
 - Entrambi i database risultano senza organizzazioni Sanità360 e senza organizzazioni con access_scope='department': la verifica comportamentale è quindi stata eseguita nel database PostgreSQL isolato della CI con dati sintetici, non su utenti o appuntamenti reali.
 - Sul commit 3b327b5ac6ce: Sanità360 CI SUCCESS, PostgreSQL Migration Tests SUCCESS, CodeQL SUCCESS. Il workflow Cloudflare Deploy è SKIPPED perché le credenziali/variabili di deploy non sono configurate; nessun deploy del Worker è dichiarato.
+
+## Verifica supplementare — inviti, ruoli e QR paziente — 19 dicembre 2026
+
+Commit codice verificato: `9a7346503a6821826ddbdc63215916d9708a815d`.
+
+- Sanità360 CI: **SUCCESS** (typecheck, suite Vitest, build Next.js, smoke test produzione sintetico, build OpenNext/Cloudflare e container scanner ClamAV e voice).
+- PostgreSQL Migration Tests: **SUCCESS**.
+- CodeQL: **SUCCESS**.
+- Cloudflare Deploy: **SKIPPED**; nessun deploy Worker è stato eseguito.
+- Aggiunta la suite `team-invitations-security-contract.test.ts` per verificare il flusso API e le migrazioni degli inviti: sessione attiva, email verificata, MFA, membership e permesso `team:manage`, accesso organizzativo completo, divieto di auto-invito, divieto per admin di invitare altri admin, token SHA-256 nel database, token bearer soltanto nel frammento URL, accettazione monouso vincolata all'email, scadenza, ruolo attivo dell'invitante e limiti di creazione.
+- La prima esecuzione del nuovo test aveva due riferimenti errati alle migrazioni sorgenti. Entrambi sono stati corretti; la CI finale sul commit sopra ha eseguito tutti i test con esito **success**.
+- Verifica read-only su primary `eivmktaoxyynjhhwmeri` e staging `cetoufgylarhsvjbmbxb`: `team_invitations`, `memberships`, `organizations` e `audit_events` hanno RLS abilitato e FORCE RLS; i ruoli `anon` e `authenticated` non hanno grant tabellari diretti su queste tabelle. Le RPC di creazione/revoca inviti sono eseguibili soltanto da `service_role`; l'accettazione è concessa ad `authenticated` e controlla sessione attiva, email verificata, email destinataria, scadenza, monouso e stato/ruolo dell'invitante.
+- La gestione inviti lato API richiede sessione attiva, MFA, membership e ruolo autorizzato; in organizzazioni con isolamento per reparto la gestione degli inviti richiede accesso a livello organizzazione. Il token grezzo è mantenuto nel frammento URL e rimosso dalla barra degli indirizzi dal client; la sua accettazione è atomica.
+- QR: la costante `PATIENT_QR_RELEASE_ENABLED` resta hardcoded `false`; la variabile ambiente non può abilitarla. Le RPC `claim_patient_qr` e `read_patient_qr_message` non sono eseguibili da `anon` o `authenticated`; sono riservate ai ruoli server previsti. Il claim richiede conferma del destinatario e presa visione dell'informativa configurata dallo studio; la sessione usa cookie HttpOnly/SameSite Strict e scade entro 30 minuti. Il paziente può stampare o salvare una copia del messaggio approvato; la copia salvata resta sotto il suo controllo e non è revocabile dallo studio.
+- Queste verifiche non dimostrano l'identità indipendente del destinatario: la conferma attuale è un'autodichiarazione. Per questo il QR resta disabilitato fino a un meccanismo adeguato di verifica del destinatario, approvazione del titolare, revisione DPIA/privacy e test end-to-end indipendenti.
+- I due database non contengono organizzazioni Sanità360 né dati di pazienti; i controlli database sono read-only. Non è stato eseguito un test con account clinici reali, OAuth live o deploy Cloudflare.
+
+**Esito:** inviti e ruoli hanno superato i controlli automatici e le verifiche database disponibili. Il QR resta **NO-GO**. Sanità360 resta **NON AUTORIZZATO PER DATI SANITARI REALI** fino alla chiusura dei gate esterni e operativi elencati sopra.
