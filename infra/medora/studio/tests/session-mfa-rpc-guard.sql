@@ -169,6 +169,7 @@ DECLARE
   v_count integer;
   v_created_id uuid;
   v_created_department uuid;
+  v_cross_department_cancelled boolean;
 BEGIN
   SELECT count(*) INTO v_count
   FROM medora.list_my_appointments(
@@ -185,11 +186,17 @@ BEGIN
   END IF;
 
   BEGIN
-    PERFORM medora.cancel_my_appointment(
+    v_cross_department_cancelled := medora.cancel_my_appointment(
       '51515151-5151-4515-8515-515151515151',
       '92929292-9292-4929-8929-929292929292'
     );
-    RAISE EXCEPTION 'Professional unexpectedly cancelled another department appointment';
+    IF v_cross_department_cancelled OR NOT EXISTS (
+      SELECT 1 FROM medora.appointments
+      WHERE id = '92929292-9292-4929-8929-929292929292'
+        AND status = 'scheduled'
+    ) THEN
+      RAISE EXCEPTION 'Professional unexpectedly cancelled another department appointment';
+    END IF;
   EXCEPTION WHEN insufficient_privilege THEN
     NULL;
   END;
