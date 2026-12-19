@@ -109,37 +109,6 @@ export async function DELETE(
     });
     if (!objectKeys) return jsonError("Riferimenti ai file non validi: cancellazione bloccata per sicurezza.", 409);
 
-    const now = new Date().toISOString();
-    const { error: startAuditError } = await admin.from("audit_events").insert({
-      organization_id: context.principal.organizationId,
-      department_id: document.department_id ?? null,
-      actor_subject: userData.user.id,
-      action: "document_deletion_started",
-      resource_type: "document",
-      resource_id: documentId,
-      metadata: { linked_versions: versions.length, private_objects: objectKeys.length },
-    });
-    if (startAuditError) return jsonError("Registro di sicurezza non disponibile. Il documento non è stato eliminato.", 503);
-
-    // Revoke unused QR codes and claimed patient sessions separately.
-    // The database trigger correctly forbids setting session revocation on an
-    // unclaimed QR, so never update that column for rows without consumed_at.
-    const { error: unusedQrRevokeError } = await admin.from("qr_shares")
-      .update({ revoked_at: now })
-      .eq("organization_id", context.principal.organizationId)
-      .eq("document_id", documentId)
-      .is("consumed_at", null)
-      .is("revoked_at", null);
-    if (unusedQrRevokeError) return jsonError("Non è stato possibile revocare tutte le condivisioni QR. I file sono rimasti intatti.", 503);
-
-    const { error: patientSessionRevokeError } = await admin.from("qr_shares")
-      .update({ patient_session_revoked_at: now })
-      .eq("organization_id", context.principal.organizationId)
-      .eq("document_id", documentId)
-      .not("consumed_at", "is", null)
-      .is("patient_session_revoked_at", null);
-    if (patientSessionRevokeError) return jsonError("Non è stato possibile interrompere tutte le sessioni paziente. I file sono rimasti intatti.", 503);
-
     // Keep an immutable, minimal tombstone outside database/Storage backup exports.
     // If ledger persistence fails, retain DB metadata so this operation can be retried.
     const deletion = await completeDocumentDeletion({
