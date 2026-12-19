@@ -71,3 +71,10 @@ Questa specifica non sceglie in automatico email, WhatsApp o altri canali. Prima
 - Dati sanitari reali: **NO-GO** fino a chiusura documentata dei gate applicabili e approvazione del titolare con revisione privacy/legale.
 
 Questa specifica è un requisito di prodotto e sicurezza, non una certificazione né un parere legale.
+
+## Riferimenti ufficiali da considerare
+
+- Garante per la protezione dei dati personali, FAQ «Referti online»: per la consegna via email il referto va allegato e il file protetto, ad esempio con password; per la consultazione online sono indicati HTTPS e autenticazione forte. Le indicazioni si riferiscono ai servizi di refertazione online e vanno applicate/interpretate sul caso concreto: https://www.garanteprivacy.it/faq/referti-online
+- Garante Privacy, Linee guida in tema di referti online: prevedono anche la convalida dell'indirizzo email per evitare invii a destinatari diversi e la protezione del file con password/chiave comunicata tramite canale differente, secondo lo scenario descritto: https://www.garanteprivacy.it/home/docweb/-/docweb-display/docweb/1630271
+
+Questi riferimenti rafforzano il requisito: non basta produrre un PDF; occorre controllare il destinatario e proteggere il canale/file secondo il contesto e le indicazioni applicabili. La scelta finale spetta al titolare con il proprio DPO/consulente.
