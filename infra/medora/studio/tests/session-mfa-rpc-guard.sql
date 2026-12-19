@@ -112,4 +112,171 @@ END
 $expired_rpc_checks$;
 RESET ROLE;
 
+
+
+-- Direct browser-callable agenda RPCs must enforce department scope even though
+-- SECURITY DEFINER execution bypasses ordinary table RLS.
+INSERT INTO auth.users(id, email, email_confirmed_at) VALUES
+  ('61616161-6161-4616-8616-616161616161', 'department-a@example.invalid', now()),
+  ('71717171-7171-4717-8717-717171717171', 'department-b@example.invalid', now()),
+  ('83838383-8383-4838-8383-838383838383', 'department-assistant@example.invalid', now());
+
+INSERT INTO auth.sessions(id, user_id, not_after) VALUES
+  ('d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1', '61616161-6161-4616-8616-616161616161', NULL),
+  ('e2e2e2e2-e2e2-42e2-82e2-e2e2e2e2e2e2', '71717171-7171-4717-8717-717171717171', NULL),
+  ('f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3', '83838383-8383-4838-8383-838383838383', NULL);
+
+INSERT INTO medora.memberships(organization_id, user_subject, role, status) VALUES
+  ('51515151-5151-4515-8515-515151515151', '61616161-6161-4616-8616-616161616161', 'professional', 'active'),
+  ('51515151-5151-4515-8515-515151515151', '71717171-7171-4717-8717-717171717171', 'professional', 'active'),
+  ('51515151-5151-4515-8515-515151515151', '83838383-8383-4838-8383-838383838383', 'assistant', 'active');
+
+INSERT INTO medora.organization_units(id, organization_id, name, unit_code) VALUES
+  ('61616161-6161-4616-8616-616161616160', '51515151-5151-4515-8515-515151515151', 'Department A', 'DEPT-A'),
+  ('71717171-7171-4717-8717-717171717170', '51515151-5151-4515-8515-515151515151', 'Department B', 'DEPT-B');
+
+INSERT INTO medora.membership_units(organization_id, department_id, user_subject) VALUES
+  ('51515151-5151-4515-8515-515151515151', '61616161-6161-4616-8616-616161616160', '61616161-6161-4616-8616-616161616161'),
+  ('51515151-5151-4515-8515-515151515151', '71717171-7171-4717-8717-717171717170', '71717171-7171-4717-8717-717171717171'),
+  ('51515151-5151-4515-8515-515151515151', '61616161-6161-4616-8616-616161616160', '83838383-8383-4838-8383-838383838383');
+
+INSERT INTO medora.appointments(
+  id, organization_id, department_id, created_by, assigned_to,
+  starts_at, ends_at, status, appointment_type
+) VALUES
+  ('81818181-8181-4818-8818-818181818181',
+   '51515151-5151-4515-8515-515151515151',
+   '61616161-6161-4616-8616-616161616160',
+   '61616161-6161-4616-8616-616161616161',
+   '61616161-6161-4616-8616-616161616161',
+   now() + interval '1 day', now() + interval '1 day 30 minutes', 'scheduled', 'Visita'),
+  ('92929292-9292-4929-8929-929292929292',
+   '51515151-5151-4515-8515-515151515151',
+   '71717171-7171-4717-8717-717171717170',
+   '71717171-7171-4717-8717-717171717171',
+   '71717171-7171-4717-8717-717171717171',
+   now() + interval '1 day', now() + interval '1 day 30 minutes', 'scheduled', 'Visita');
+
+SELECT set_config('request.jwt.claims',
+  '{"sub":"61616161-6161-4616-8616-616161616161","session_id":"d1d1d1d1-d1d1-41d1-81d1-d1d1d1d1d1d1","aal":"aal2"}', true);
+SELECT set_config('request.jwt.claim.sub', '61616161-6161-4616-8616-616161616161', true);
+SET LOCAL ROLE authenticated;
+
+DO $department_professional_rpc_checks$
+DECLARE
+  v_count integer;
+  v_created_id uuid;
+  v_created_department uuid;
+BEGIN
+  SELECT count(*) INTO v_count
+  FROM medora.list_my_appointments(
+    '51515151-5151-4515-8515-515151515151', now(), now() + interval '30 days'
+  );
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'Professional must list only the appointment in their assigned department; got %', v_count;
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM medora.list_my_studio_professionals('51515151-5151-4515-8515-515151515151');
+  IF v_count <> 1 THEN
+    RAISE EXCEPTION 'Professional roster must not expose members of another department; got %', v_count;
+  END IF;
+
+  BEGIN
+    PERFORM medora.cancel_my_appointment(
+      '51515151-5151-4515-8515-515151515151',
+      '92929292-9292-4929-8929-929292929292'
+    );
+    RAISE EXCEPTION 'Professional unexpectedly cancelled another department appointment';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  BEGIN
+    PERFORM * FROM medora.update_my_appointment(
+      '51515151-5151-4515-8515-515151515151',
+      '92929292-9292-4929-8929-929292929292',
+      'Controllo', now() + interval '4 days',
+      now() + interval '4 days 30 minutes',
+      '61616161-6161-4616-8616-616161616161'
+    );
+    RAISE EXCEPTION 'Professional unexpectedly updated another department appointment';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  BEGIN
+    PERFORM * FROM medora.create_my_appointment(
+      '51515151-5151-4515-8515-515151515151',
+      'Visita', now() + interval '5 days',
+      now() + interval '5 days 30 minutes',
+      '71717171-7171-4717-8717-717171717171'
+    );
+    RAISE EXCEPTION 'Professional unexpectedly created an appointment for another department';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+
+  SELECT id INTO v_created_id
+  FROM medora.create_my_appointment(
+    '51515151-5151-4515-8515-515151515151',
+    'Visita', now() + interval '6 days',
+    now() + interval '6 days 30 minutes',
+    '61616161-6161-4616-8616-616161616161'
+  );
+  SELECT department_id INTO v_created_department
+  FROM medora.appointments WHERE id = v_created_id;
+  IF v_created_department IS DISTINCT FROM '61616161-6161-4616-8616-616161616160'::uuid THEN
+    RAISE EXCEPTION 'Created appointment was not assigned to the actor and assignee shared department';
+  END IF;
+
+  PERFORM * FROM medora.update_my_appointment(
+    '51515151-5151-4515-8515-515151515151',
+    '81818181-8181-4818-8818-818181818181',
+    'Controllo', now() + interval '7 days',
+    now() + interval '7 days 30 minutes',
+    '61616161-6161-4616-8616-616161616161'
+  );
+  IF NOT medora.cancel_my_appointment(
+    '51515151-5151-4515-8515-515151515151', v_created_id
+  ) THEN
+    RAISE EXCEPTION 'Professional could not cancel an appointment in their assigned department';
+  END IF;
+END
+$department_professional_rpc_checks$;
+RESET ROLE;
+
+SELECT set_config('request.jwt.claims',
+  '{"sub":"83838383-8383-4838-8383-838383838383","session_id":"f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3","aal":"aal2"}', true);
+SELECT set_config('request.jwt.claim.sub', '83838383-8383-4838-8383-838383838383', true);
+SET LOCAL ROLE authenticated;
+
+DO $department_assistant_roster_checks$
+DECLARE
+  v_count integer;
+BEGIN
+  SELECT count(*) INTO v_count
+  FROM medora.list_my_studio_professionals('51515151-5151-4515-8515-515151515151');
+  IF v_count <> 2 THEN
+    RAISE EXCEPTION 'Assistant roster must include only the assistant and professionals sharing its department; got %', v_count;
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM medora.list_my_studio_professionals('51515151-5151-4515-8515-515151515151')
+    WHERE user_subject = '71717171-7171-4717-8717-717171717171'
+  ) THEN
+    RAISE EXCEPTION 'Assistant roster exposed a professional from another department';
+  END IF;
+
+  SELECT count(*) INTO v_count
+  FROM medora.list_my_appointments(
+    '51515151-5151-4515-8515-515151515151', now(), now() + interval '30 days'
+  );
+  IF v_count <> 2 THEN
+    RAISE EXCEPTION 'Assistant must see appointments only in its assigned department; got %', v_count;
+  END IF;
+END
+$department_assistant_roster_checks$;
+RESET ROLE;
+
 ROLLBACK;
