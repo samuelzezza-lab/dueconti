@@ -182,7 +182,7 @@ Commit codice finale verificato: df5f03c4828f1b22b335648d48e02073dc4ec363.
 - Gli advisor segnalano inoltre 18 tabelle RLS senza policy nello schema archivio legacy sul primary e 3 FK senza indice; le tabelle sono in legacy_archive_20261216, non nello schema applicativo medora. Non sono state modificate senza una verifica di dipendenze.
 
 ### Automazione pulizia Storage
-- Il workflow .github/workflows/sanita360-storage-cleanup.yml prevede inventario quotidiano e cancellazione degli oggetti orfani più vecchi di 24 ore, con batch massimo 500 e abort se inventario DB/Storage non è integro.
+- Il workflow .github/workflows/sanita360-storage-cleanup.yml esegue inventario quotidiano senza cancellare; la cancellazione richiede avvio manuale workflow_dispatch con apply=true, credenziali valide, soglia minima 24 ore, batch massimo 500 e inventario DB/Storage completo. Il test Node verifica che il trigger pianificato non possa eliminare oggetti.
 - Nessuna esecuzione GitHub Actions di questo workflow è stata trovata nello storico consultato. Le credenziali SANITA360_SUPABASE_URL e SANITA360_SUPABASE_SERVICE_ROLE_KEY non sono verificabili con gli strumenti disponibili: non si dichiara quindi la pulizia Storage automatica come operativa.
 - Il cleanup PostgreSQL effimero tramite pg_cron è invece stato verificato separatamente su entrambi i database.
 
