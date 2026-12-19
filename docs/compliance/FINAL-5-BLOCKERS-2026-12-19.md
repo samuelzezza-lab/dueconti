@@ -119,3 +119,19 @@ Il verde CI/CodeQL prova la riuscita dei controlli automatici eseguiti; non prov
 ## Criterio di chiusura complessivo
 
 Sanità360 può passare a un pilota con dati sanitari soltanto dopo evidenza documentata per tutti i gate pertinenti, test live sul dominio definitivo, approvazione del titolare e revisione legale/privacy. Fino ad allora: demo e test con dati sintetici soltanto; QR, upload documentale e AI sanitaria restano fail-closed secondo i rispettivi gate.
+
+
+## Verifica privilegi pg_net estesa — 19 dicembre 2026
+
+La verifica in sola lettura è stata estesa a tutte e quattro le funzioni HTTP in entrambi i progetti. Per ciascuna funzione, `has_function_privilege` restituisce `true` per tutti i ruoli elencati:
+
+| Funzione | Primary: anon/authenticated/medora_app/medora_qr_resolver | Staging: anon/authenticated/medora_app/medora_qr_resolver |
+|---|---|---|
+| `net.http_get(text,jsonb,jsonb,integer)` | EXECUTE | EXECUTE |
+| `net.http_post(text,jsonb,jsonb,jsonb,integer)` | EXECUTE | EXECUTE |
+| `net.http_delete(text,jsonb,jsonb,integer,jsonb)` | EXECUTE | EXECUTE |
+| `net.http_collect_response(bigint,boolean)` | EXECUTE | EXECUTE |
+
+Anche `service_role` dispone di EXECUTE. La verifica precedente su `http_post` era quindi rappresentativa, ma ora il problema è confermato per tutte le quattro funzioni e per entrambi gli ambienti. La query è stata eseguita come `postgres` non-superuser; nessun ACL è stato modificato.
+
+**Impatto operativo:** non concedere ruoli applicativi l'accesso diretto allo schema `net` e non creare nuove dipendenze applicative da `pg_net`. La chiusura richiede intervento Supabase/owner-level e nuova verifica live di ogni funzione, non una migrazione eseguita dal normale ruolo applicativo.
