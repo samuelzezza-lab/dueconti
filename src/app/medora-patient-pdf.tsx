@@ -118,6 +118,7 @@ export default function MedoraPatientPdf({ organizationId }: { organizationId: s
       setError("Il browser ha bloccato la finestra di stampa. Consenti i popup per Sanità360 e riprova.");
       return;
     }
+    printWindow.opener = null;
     printWindow.document.write("<!doctype html><title>Preparazione documento…</title><p>Preparazione della copia approvata…</p>");
     printWindow.document.close();
     setLoading(true);
