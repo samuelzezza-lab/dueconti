@@ -12,7 +12,8 @@ export type MedoraRateLimitScope =
   | "professional_document_upload"
   | "professional_voice_transcribe"
   | "professional_calendar_sync"
-  | "professional_calendar_connect";
+  | "professional_calendar_connect"
+  | "professional_document_read";
 
 /**
  * Store only an HMAC of the client identifier. The raw IP/session/user identifier
