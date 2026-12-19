@@ -10,7 +10,7 @@ import { requireMedoraResourceDepartmentAccess } from "@/server/medora/departmen
 import { isHealthcareWorkPilotOrganization } from "@/server/medora/sector-boundary";
 import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
 import { cleanupMedoraUploadArtifacts } from "@/server/medora/document-upload-lifecycle";
-import { isSafePatientMessageObjectKey } from "@/server/medora/patient-qr-message";
+import { isSafePatientMessageObjectKey } from "@/server/medora/patient-message-object-key";
 import { decodeStrictUtf8 } from "@/server/medora/strict-utf8";
 
 export const runtime = "nodejs";
