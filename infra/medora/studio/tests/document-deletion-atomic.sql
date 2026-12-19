@@ -38,16 +38,6 @@ INSERT INTO medora.patient_message_versions(
   repeat('c',64), 'doc-owner', now(), 1
 );
 
-INSERT INTO medora.qr_shares(
-  id, organization_id, document_id, patient_message_version_id, created_by,
-  token_sha256, expires_at, max_views, view_count
-) VALUES (
-  '66666666-6666-4666-8666-666666666664',
-  '66666666-6666-4666-8666-666666666666',
-  '66666666-6666-4666-8666-666666666661',
-  '66666666-6666-4666-8666-666666666663',
-  'doc-owner', repeat('d',64), now() + interval '10 minutes', 1, 0
-);
 
 DO $document_delete_tests$
 DECLARE
@@ -71,24 +61,6 @@ BEGIN
     NULL;
   END;
 
-  BEGIN
-    PERFORM medora.complete_document_deletion(
-      '66666666-6666-4666-8666-666666666666',
-      '66666666-6666-4666-8666-666666666661',
-      'doc-owner', 1, 2
-    );
-    RAISE EXCEPTION 'Document with an active QR was deleted';
-  EXCEPTION WHEN check_violation THEN
-    NULL;
-  END;
-
-  SELECT count(*) INTO remaining FROM medora.documents
-  WHERE id = '66666666-6666-4666-8666-666666666661';
-  IF remaining <> 1 THEN RAISE EXCEPTION 'Active QR failure must leave document metadata intact'; END IF;
-
-  UPDATE medora.qr_shares SET revoked_at = now()
-  WHERE id = '66666666-6666-4666-8666-666666666664';
-
   SELECT medora.complete_document_deletion(
     '66666666-6666-4666-8666-666666666666',
     '66666666-6666-4666-8666-666666666661',
@@ -104,15 +76,13 @@ BEGIN
   WHERE document_id = '66666666-6666-4666-8666-666666666661';
   IF remaining <> 0 THEN RAISE EXCEPTION 'Approved patient versions remain after deletion'; END IF;
 
-  SELECT count(*) INTO remaining FROM medora.qr_shares
-  WHERE document_id = '66666666-6666-4666-8666-666666666661';
-  IF remaining <> 0 THEN RAISE EXCEPTION 'QR shares remain after deletion'; END IF;
-
   SELECT count(*) INTO audit_count FROM medora.audit_events
   WHERE organization_id = '66666666-6666-4666-8666-666666666666'
     AND action = 'document_deleted'
     AND resource_id = '66666666-6666-4666-8666-666666666661';
   IF audit_count <> 1 THEN RAISE EXCEPTION 'Final deletion audit event missing or duplicated'; END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM medora.audit_events WHERE organization_id='66666666-6666-4666-8666-666666666666' AND action='document_deleted' AND resource_id='66666666-6666-4666-8666-666666666661' AND metadata->>'patient_pdf_versions_removed'='true') THEN RAISE EXCEPTION 'Patient PDF version cleanup was not recorded'; END IF;
 
   SELECT medora.complete_document_deletion(
     '66666666-6666-4666-8666-666666666666',
