@@ -51,3 +51,30 @@ jobs:
           SUPABASE_URL: ${{ secrets.SANITA360_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SANITA360_SUPABASE_SERVICE_ROLE_KEY }}
         run: node infra/medora/cleanup-orphaned-storage.mjs --apply
+      - name: Report whether Storage inventory or deletion actually ran
+        if: always()
+        env:
+          CREDENTIALS_READY: ${{ steps.credentials.outputs.ready }}
+          EVENT_NAME: ${{ github.event_name }}
+          APPLY_REQUESTED: ${{ inputs.apply }}
+        run: |
+          if [[ "$CREDENTIALS_READY" != "true" ]]; then
+            {
+              echo "## Sanità360 Storage cleanup: NOT EXECUTED"
+              echo ""
+              echo "Supabase service-role secrets are missing. No Storage inventory was performed and no objects were deleted."
+              echo "Configure SANITA360_SUPABASE_URL and SANITA360_SUPABASE_SERVICE_ROLE_KEY to enable the dry-run inventory."
+            } >> "$GITHUB_STEP_SUMMARY"
+          elif [[ "$EVENT_NAME" == "workflow_dispatch" && "$APPLY_REQUESTED" == "true" ]]; then
+            {
+              echo "## Sanità360 Storage cleanup: APPLY MODE"
+              echo ""
+              echo "The inventory and explicitly approved deletion command were invoked. Review the preceding command output for counts."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo "## Sanità360 Storage cleanup: DRY-RUN"
+              echo ""
+              echo "The inventory command was invoked without deletion. Review the preceding command output for counts."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
