@@ -42,7 +42,7 @@ BEGIN
        'professional_document_read'
      )
      OR p_key_sha256 IS NULL OR p_key_sha256 !~ '^[a-f0-9]{64}$'
-     OR p_window_seconds NOT BETWEEN 1 AND 3600
+     OR p_window_seconds NOT BETWEEN 1 AND 86400
      OR p_limit NOT BETWEEN 1 AND 1000 THEN
     RAISE EXCEPTION 'Parametri di rate limit non validi.' USING ERRCODE = '22023';
   END IF;
