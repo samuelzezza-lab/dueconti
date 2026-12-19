@@ -3,7 +3,7 @@ export type MedoraRole = (typeof medoraRoles)[number];
 
 export type MedoraPermission =
   | "appointments:read" | "appointments:write"
-  | "documents:read" | "documents:upload" | "documents:delete"
+  | "documents:read" | "documents:upload" | "documents:delete" | "documents:patient_pdf"
   | "qr:create" | "team:read" | "team:manage" | "settings:manage"
   | "organization:manage" | "departments:read" | "departments:manage"
   | "audit:read" | "audit:export" | "security:manage" | "identity:manage";
@@ -20,20 +20,20 @@ export type MedoraPrincipal = {
 const rolePermissions: Record<MedoraRole, ReadonlySet<MedoraPermission>> = {
   owner: new Set([
     "appointments:read", "appointments:write",
-    "documents:read", "documents:upload", "documents:delete",
+    "documents:read", "documents:upload", "documents:delete", "documents:patient_pdf",
     "qr:create", "team:read", "team:manage", "settings:manage",
     "organization:manage", "departments:read", "departments:manage",
     "audit:read", "audit:export", "security:manage", "identity:manage",
   ]),
   admin: new Set([
     "appointments:read", "appointments:write",
-    "documents:read", "documents:upload", "documents:delete",
+    "documents:read", "documents:upload", "documents:delete", "documents:patient_pdf",
     "qr:create", "team:read", "team:manage", "settings:manage",
     "departments:read", "departments:manage", "audit:read",
   ]),
   professional: new Set([
     "appointments:read", "appointments:write",
-    "documents:read", "documents:upload", "documents:delete",
+    "documents:read", "documents:upload", "documents:delete", "documents:patient_pdf",
     "qr:create", "team:read", "departments:read",
   ]),
   assistant: new Set([
