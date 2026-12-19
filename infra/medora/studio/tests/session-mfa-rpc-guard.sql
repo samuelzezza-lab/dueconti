@@ -249,6 +249,7 @@ RESET ROLE;
 DO $cross_department_cancel_state$
 DECLARE
   v_created_id uuid := current_setting('test.created_department_appointment_id')::uuid;
+  v_actual_department uuid;
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM medora.appointments
@@ -257,12 +258,11 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Cross-department cancellation changed the protected appointment';
   END IF;
-  IF NOT EXISTS (
-    SELECT 1 FROM medora.appointments
-    WHERE id = v_created_id
-      AND department_id = '61616161-6161-4616-8616-616161616160'
-  ) THEN
-    RAISE EXCEPTION 'Created appointment was not assigned to the actor and assignee shared department';
+  SELECT department_id INTO v_actual_department
+  FROM medora.appointments WHERE id = v_created_id;
+  IF v_actual_department IS DISTINCT FROM '61616161-6161-4616-8616-616161616160'::uuid THEN
+    RAISE EXCEPTION 'Created appointment department mismatch: id %, actual %, expected %',
+      v_created_id, v_actual_department, '61616161-6161-4616-8616-616161616160';
   END IF;
 END
 $cross_department_cancel_state$;
