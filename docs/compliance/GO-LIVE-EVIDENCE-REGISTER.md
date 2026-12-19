@@ -304,3 +304,16 @@ Questa sezione aggiorna e, dove necessario, sostituisce le descrizioni storiche 
 
 ### Decisione aggiornata
 **NO-GO invariato per dati sanitari reali e rilascio pubblico.** Il progetto dedicato e i controlli automatizzati sono migliorati, ma provider AI, scanner/OCR, OAuth, backup/restore, runtime Cloudflare, prove end-to-end, approvazioni privacy/regolatorie e penetration test indipendente non sono completati. La checklist operativa per il titolare è in `docs/compliance/OWNER-SETUP-AND-RELEASE-GATES.md`.
+
+
+## Verifica successiva — commit 89397afe8d72f80cd43adaffeae09f9493d854b2
+
+- Sanità360 CI: **success**. Typecheck, test automatici, build Next.js, smoke test produzione/API protette e build OpenNext per Cloudflare completati.
+- Sanità360 PostgreSQL Migration Tests: **success**.
+- CodeQL Security Analysis: **success**.
+- Job scanner ClamAV/OCR: **success** per sintassi, limiti di estrazione e build container. Non dimostra che un host scanner sia stato distribuito o che la pipeline sia pronta per dati reali.
+- Job voice: **success** per sintassi e build del container CPU. Non dimostra disponibilità live.
+- Cloudflare Deploy: **skipped** intenzionalmente; nessuna pubblicazione effettuata.
+- Il documento `infra/medora/INTEGRATION-READINESS.md` è stato riscritto per eliminare istruzioni storiche superate e distinguere codice predisposto da integrazioni live.
+
+**Decisione invariata: NO-GO per dati sanitari reali e rilascio pubblico.** I controlli CI non sostituiscono configurazione del runtime, prove end-to-end con identità sintetiche, scanner privato, AI contrattualizzata, OAuth live, restore isolato, DPIA/approvazioni e penetration test indipendente.
