@@ -1,4 +1,4 @@
-# WorkPilot AI — registro fornitori, localizzazione e flussi dati
+# Sanità360 — registro fornitori, localizzazione e flussi dati
 
 ## Regola
 
@@ -19,7 +19,7 @@ Non dichiarare che i dati restano in Italia o nello Spazio economico europeo sul
 | Contratti | DPA, SCC ove necessarie, istruzioni e audit |
 | AI | Training, retention input/output, ZDR e modello |
 
-## Flussi da mappare per WorkPilot AI
+## Flussi da mappare per Sanità360
 
 - runtime applicativo e CDN;
 - autenticazione e database;
