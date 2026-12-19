@@ -1,11 +1,10 @@
 # Sanità360 — configurazione Supabase
 
-I due progetti Supabase collegati all'organizzazione samuelzezza2025@libero.it sono già stati predisposti:
+**Stato aggiornato 19 dicembre 2026: NO-GO per dati sanitari reali.** I progetti Supabase attualmente collegati non sono ambienti dedicati a Sanità360. Il progetto `eivmktaoxyynjhhwmeri` contiene lo schema `medora`, ma anche Edge Functions e uno schema di archivio riferiti ad altri prodotti. Il progetto `cetoufgylarhsvjbmbxb` contiene anch'esso funzioni estranee. Non usare nessuno dei due per dati sanitari reali.
 
-- eivmktaoxyynjhhwmeri
-- cetoufgylarhsvjbmbxb
+Il preventivo per un nuovo progetto nell'organizzazione Supabase attualmente collegata è risultato 0 USD/mese al momento della verifica; non garantisce assenza di limiti o costi variabili. La creazione non è stata eseguita: il titolare deve confermare l'organizzazione di destinazione.
 
-Entrambi hanno lo schema medora con le sette tabelle iniziali, i ruoli tecnici e le policy RLS. Le tabelle dei vecchi moduli sono state spostate in legacy_archive_20261216 e non sono esposte all'API pubblica. Il bucket sanita360-private-documents è stato creato privato in entrambi.
+La separazione dello schema `medora` e l'RLS non sostituiscono un progetto dedicato. Non spostare o cancellare funzioni/dati esistenti: predisporre un progetto pulito e applicare soltanto la baseline Sanità360 verificata.
 
 ## Credenziali
 
@@ -107,3 +106,12 @@ Entrambi i redirect devono puntare all'endpoint callback pubblico HTTPS del domi
 ### Stato e criterio di attivazione
 
 La presenza di bucket privati o il successo della build dei container non prova che i servizi siano online o sicuri in produzione. Non abilitare documenti, AI, voce o calendario finché ogni servizio non è raggiungibile, autenticato, contrattualizzato e verificato sul progetto Supabase e sul dominio di produzione corretti.
+
+
+## Ambito sanitario esclusivo — migrazioni da escludere dalla nuova baseline
+
+La nuova istanza deve includere esclusivamente il perimetro sanitario. Le migrazioni `0047_professional_crm.sql`, `0048_professional_quotes.sql`, `0049_professional_quote_versions.sql`, `0050_professional_quote_version_trigger_grant.sql`, `0051_professional_job_calendar_events.sql`, `0052_professional_job_calendar_tenant_foreign_keys.sql`, `0070_professional_job_foreign_key_indexes.sql` e `0071_workpilot_additional_sectors.sql` sono componenti CRM/WorkPilot non sanitari o multi-settore e non devono essere applicate alla baseline healthcare-only senza una revisione e un piano di dipendenze.
+
+La migrazione `0067_workpilot_organization_sector.sql` non va copiata automaticamente: contiene logica di settore e riferimenti alle tabelle CRM. Per il nuovo progetto occorre una migrazione dedicata che consenta soltanto `health` e mantenga le RPC account necessarie (`list_my_workpilot_studios`, `bootstrap_my_workpilot_studio`, e compatibilità client) senza dipendenze CRM. Anche le migrazioni successive devono essere verificate per dipendenze prima di creare il manifest sanitario. Il workflow CI corrente applica tutte le migrazioni e continuerà a testare la suite completa; va aggiunto un secondo workflow di test healthcare-only prima di dichiarare pronta la nuova baseline.
+
+Non eseguire un ciclo di migrazioni su un progetto vuoto finché il manifest healthcare-only e il suo test CI non sono completati.
