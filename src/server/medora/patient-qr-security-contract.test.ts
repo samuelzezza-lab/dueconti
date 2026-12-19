@@ -5,34 +5,30 @@ import { describe, expect, it } from "vitest";
 const root = resolve(process.cwd(), "src/app/api");
 
 describe("patient QR security contract", () => {
-  it("requires recipient and privacy confirmation before claiming a QR", () => {
-    const source = readFileSync(join(root, "patient/qr/claim/route.ts"), "utf8");
-    expect(source).toContain("recipientConfirmed !== true");
-    expect(source).toContain("privacyNoticeRead !== true");
-    expect(source).toContain("hashQrToken(input.token)");
-    expect(source).toContain('rpc("claim_patient_qr"');
-    expect(source).toContain("httpOnly: true");
-    expect(source).toContain('sameSite: "strict"');
-    expect(source).toContain("consumeMedoraRateLimit");
-    expect(source).toContain("Cache-Control");
+  it("permanently retires patient QR claim and message disclosure endpoints", () => {
+    const claim = readFileSync(join(root, "patient/qr/claim/route.ts"), "utf8");
+    const message = readFileSync(join(root, "patient/qr/message/route.ts"), "utf8");
+    const notice = readFileSync(join(root, "patient/qr/notice/route.ts"), "utf8");
+    for (const source of [claim, message, notice]) {
+      expect(source).toContain("status: 410");
+      expect(source).toContain("flusso QR paziente è stato ritirato");
+    }
   });
 
-  it("reads only the approved patient message through the scoped session RPC", () => {
-    const source = readFileSync(join(root, "patient/qr/message/route.ts"), "utf8");
-    expect(source).toContain('rpc("read_patient_qr_message"');
-    expect(source).toContain("hashQrToken(sessionToken)");
-    expect(source).toContain("content_sha256");
-    expect(source).toContain("humanApproved: true");
-    expect(source).toContain("Cache-Control");
-    expect(source).toContain("consumeMedoraRateLimit");
-    expect(source).toContain("isSafePatientMessageObjectKey");
-    expect(source).toContain("record.content_object_key");
+  it("keeps the patient QR page inaccessible", () => {
+    const page = readFileSync(resolve(process.cwd(), "src/app/patient/qr/page.tsx"), "utf8");
+    expect(page).toContain("notFound()");
   });
 
   it("permanently retires the legacy QR version endpoint", () => {
     const source = readFileSync(join(root, "medora/qr-shares/versions/route.ts"), "utf8");
     expect(source).toContain("status: 410");
     expect(source).toContain("flusso QR è stato ritirato");
+  });
+
+  it("permanently retires legacy QR revocation", () => {
+    const source = readFileSync(join(root, "medora/qr-shares/revoke/route.ts"), "utf8");
+    expect(source).toContain("status: 410");
   });
 
   it("permanently retires legacy QR management", () => {
