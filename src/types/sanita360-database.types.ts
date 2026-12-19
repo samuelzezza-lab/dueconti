@@ -648,6 +648,45 @@ export type Database = {
           },
         ]
       }
+      organization_patient_notices: {
+        Row: {
+          contact: string
+          controller_name: string
+          notice_text: string
+          organization_id: string
+          updated_at: string
+          updated_by: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact: string
+          controller_name: string
+          notice_text: string
+          organization_id: string
+          updated_at?: string
+          updated_by: string
+          version: string
+        }
+        Update: {
+          contact?: string
+          controller_name?: string
+          notice_text?: string
+          organization_id?: string
+          updated_at?: string
+          updated_by?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_patient_notices_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_units: {
         Row: {
           active: boolean
@@ -943,6 +982,13 @@ export type Database = {
         Args: { p_appointment_id: string; p_organization_id: string }
         Returns: boolean
       }
+      cleanup_expired_ephemeral_data: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          deleted_oauth_states: number
+          deleted_rate_limits: number
+        }[]
+      }
       complete_document_deletion: {
         Args: {
           p_actor_subject: string
@@ -1025,6 +1071,10 @@ export type Database = {
         Returns: {
           invitation_id: string
         }[]
+      }
+      current_session_is_valid: {
+        Args: { p_organization_id: string }
+        Returns: boolean
       }
       current_user_subject: {
         Args: Record<PropertyKey, never>
@@ -1154,6 +1204,23 @@ export type Database = {
         Returns: {
           connection_id: string
           was_created: boolean
+        }[]
+      }
+      save_organization_patient_notice: {
+        Args: {
+          p_actor_subject: string
+          p_contact: string
+          p_controller_name: string
+          p_notice_text: string
+          p_organization_id: string
+          p_version: string
+        }
+        Returns: {
+          contact: string
+          controller_name: string
+          notice_text: string
+          updated_at: string
+          version: string
         }[]
       }
       save_practice_case: {
