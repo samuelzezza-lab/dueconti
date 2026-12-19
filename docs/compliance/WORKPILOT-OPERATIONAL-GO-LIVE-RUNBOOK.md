@@ -1,4 +1,4 @@
-# WorkPilot AI — runbook operativo di chiusura e attivazione
+# Sanità360 — runbook operativo di chiusura e attivazione
 
 Aggiornato: 18 dicembre 2026. Documento operativo interno. Non è una certificazione, un DPA, una DPIA o un'autorizzazione sanitaria.
 
@@ -6,9 +6,9 @@ Aggiornato: 18 dicembre 2026. Documento operativo interno. Non è una certificaz
 
 - Worker Cloudflare configurato nel repository: `fudget`, entrypoint OpenNext `.open-next/worker.js`, binding AI remoto in `wrangler.toml`.
 - Comando di rilascio già definito: `npm run deploy`.
-- Workflow GitHub manuale `.github/workflows/cloudflare-deploy.yml`: limitato al branch `main`, controlla i segreti richiesti, installa le dipendenze, esegue typecheck e test, pubblica il Worker e verifica HTTP e la presenza del marchio WorkPilot AI sulla homepage.
-- Il workflow manuale non è stato eseguito con credenziali reali. La homepage pubblica `https://prezzospesa.it` era raggiungibile alla verifica precedente, ma il commit corrente non è stato distribuito e non è stata verificata la versione Worker dalla dashboard.
-- Ultimo commit verificato `d363189ed082cc54be023dfea0df3b3c248d4406`: CI run `50371264662`, PostgreSQL run `50371264714` e CodeQL run `50371264723` tutti verdi. Lo smoke test verifica anche le tre pagine legali, il manifest PWA, l'URL HTTPS dell'immagine Open Graph e il confine settore-organizzazione.
+- Workflow GitHub manuale `.github/workflows/cloudflare-deploy.yml`: limitato al branch `main`, controlla i segreti richiesti, installa le dipendenze, esegue typecheck e test, pubblica il Worker e verifica HTTP e i controlli di sicurezza previsti dallo smoke test.
+- Il workflow di deploy non è stato eseguito con credenziali reali: sul commit `3f74728d0038d6e1bb2164f349cc531bc5c8937c` il job risulta `skipped`. La raggiungibilità storica di `https://prezzospesa.it` non dimostra che il dominio sia quello definitivo né che serva il commit corrente. URL pubblico, associazione del dominio e versione Worker attiva devono essere verificati dalla dashboard Cloudflare e con uno smoke test esterno dopo il deploy.
+- Ultimo commit verificato `3f74728d0038d6e1bb2164f349cc531bc5c8937c`: Sanità360 CI run `50474449657`, PostgreSQL run `50474449624` e CodeQL run `50474449681` tutti verdi. Il workflow Cloudflare Deploy run `50474449550` è stato saltato perché il commit non richiedeva il deploy e le credenziali/variabile di produzione non sono configurate. Lo smoke test verifica anche le tre pagine legali, il manifest PWA, l'URL HTTPS dell'immagine Open Graph e il confine settore-organizzazione.
 - I servizi scanner/OCR e voce sono container separati, non processi eseguiti dentro Cloudflare Workers.
 
 ## 2. Attivazione pubblicazione Cloudflare
@@ -19,11 +19,11 @@ Nel repository GitHub, configurare solo tramite la sezione Actions secrets and v
 |---|---|---|
 | Secret | `CLOUDFLARE_API_TOKEN` | Token dedicato con i soli permessi necessari al deploy Workers sul corretto account |
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | ID dell'account Cloudflare proprietario del Worker |
-| Variable | `WORKPILOT_PRODUCTION_URL` | URL HTTPS definitivo della homepage WorkPilot AI |
+| Variable | `SANITA360_PRODUCTION_URL` | URL HTTPS definitivo della homepage Sanità360 |
 
-Non inserire mai questi valori nel repository o in chat. Verificare che il token non abbia permessi DNS/account non necessari. Avviare il workflow manualmente da GitHub Actions sul branch `main`. Il workflow deve terminare con successo e lo smoke test deve trovare il testo WorkPilot AI sulla homepage.
+Non inserire mai questi valori nel repository o in chat. Verificare che il token non abbia permessi DNS/account non necessari. Avviare il workflow manualmente da GitHub Actions sul branch `main`. Il workflow deve terminare con successo e lo smoke test deve superare i controlli HTTP e di sicurezza della homepage Sanità360.
 
-Il dominio `https://prezzospesa.it` è attualmente raggiungibile e serve WorkPilot AI. Prima del rilascio commerciale, confermare se resterà il dominio definitivo; finché non viene confermato, il sito resta `noindex, nofollow`. Controllare dalla dashboard Cloudflare che il Worker `fudget` e il dominio associato corrispondano alla versione attesa.
+Il dominio `https://prezzospesa.it` è un riferimento storico e non è confermato come dominio definitivo Sanità360. Non dichiarare che serva la versione corrente senza una verifica esterna dopo il deploy. Mantenere `noindex, nofollow` finché il titolare non conferma il dominio definitivo. Controllare dalla dashboard Cloudflare che il Worker `fudget` e il dominio associato corrispondano alla versione attesa.
 
 ## 3. Servizi esterni che non sono inclusi nel Worker
 
@@ -88,7 +88,7 @@ Il gateway contiene trasporti per provider privato OpenAI-compatible, Vertex AI 
 
 ## 7. Isolamento dei dati tra settori — nuovo confine server-side
 
-La migrazione `0067_workpilot_organization_sector.sql` aggiunge `medora.organizations.sector_id`. Il settore è registrato nel database, non viene deciso dal browser e non può essere cambiato dopo l'assegnazione. La schermata account carica solo gli spazi del settore attivo e crea nuovi spazi con il settore esplicito tramite le RPC WorkPilot dedicate.
+La migrazione `0067_workpilot_organization_sector.sql` aggiunge `medora.organizations.sector_id`. Il settore è registrato nel database, non viene deciso dal browser e non può essere cambiato dopo l'assegnazione. La schermata account carica solo gli spazi del settore attivo e crea nuovi spazi con il settore esplicito tramite le RPC dedicate.
 
 Il gateway AI, il caricamento documenti, il CRM e i preventivi confrontano il settore richiesto con quello registrato nell'organizzazione. I trigger PostgreSQL impediscono inoltre a qualsiasi scrittura sulle tabelle CRM/preventivi di associare un record a un settore diverso, anche se la scrittura usa `service_role`.
 
