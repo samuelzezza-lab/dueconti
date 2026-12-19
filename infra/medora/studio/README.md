@@ -1,17 +1,27 @@
 # Sanità360 — backend Supabase
 
-**Aggiornamento 19 dicembre 2026 — NO-GO per dati sanitari reali.** I due progetti collegati non sono dedicati a Sanità360: il progetto che contiene lo schema `medora` ospita anche funzioni e dati archiviati di altri prodotti; il secondo progetto contiene funzioni estranee. Non collegare dati sanitari reali a questi ambienti.
+**Aggiornamento 19 dicembre 2026 — NO-GO per dati sanitari reali.** È stata creata una nuova istanza Supabase dedicata a Sanità360. La separazione infrastrutturale è avviata, ma non equivale a una certificazione GDPR, MDR, AI Act o idoneità ASL. Non caricare dati sanitari reali finché non sono completati tutti i gate descritti sotto.
 
 **Stato: account, agenda, Documenti AI, Controllo pratiche, Traduttore sanitario e PDF paziente manuale sono nel perimetro. QR paziente ritirato: nessun nuovo token, endpoint legacy HTTP 410 e pagina paziente non disponibile. Il client ClamAV e il container antivirus sono nel repository, ma il servizio non è ancora distribuito/configurato; upload e AI restano disattivati finché non sono completati i gate. Non inserire dati sanitari reali.**
 
-## Database
+## Database — istanza dedicata
 
-- eivmktaoxyynjhhwmeri — ambiente principale collegato al client pubblico.
-- cetoufgylarhsvjbmbxb — secondo ambiente separato per verifiche.
-- Regione: eu-west-1.
-- Entrambi contengono lo schema medora e le tabelle organizations, memberships, appointments, documents, qr_shares (tabella legacy vuota, senza resolver attivo), audit_events, patient_message_versions e organization_patient_notices.
-- Le vecchie tabelle applicative sono isolate nello schema legacy_archive_20261216; i dati archiviati non sono stati cancellati.
-- Il bucket sanita360-private-documents è privato.
+- Progetto Supabase: `mucwnowpslcslgddssbt` (Sanità360), regione `eu-central-1` (Francoforte).
+- API URL: `https://mucwnowpslcslgddssbt.supabase.co`.
+- Creato sul piano Free; la quotazione del nuovo progetto era 0 USD/mese, soggetta ai limiti del piano.
+- Il client pubblico `src/lib/medora-client.ts` ora punta a questa istanza per default; le variabili `NEXT_PUBLIC_MEDORA_SUPABASE_URL` e `NEXT_PUBLIC_MEDORA_SUPABASE_PUBLISHABLE_KEY` possono sovrascriverla.
+- Lo schema `medora` è esposto a PostgREST insieme a `public` e `graphql_public`; i controlli Supabase sono stati ricaricati.
+- 19 tabelle applicative presenti; tutte e 19 hanno RLS abilitata e forzata. Tutte sono vuote.
+- La tabella QR, le funzioni QR e il ruolo `medora_qr_resolver` non esistono nella nuova istanza.
+- I bucket `sanita360-private-documents` e `sanita360-document-quarantine` sono privati; nessuna policy Storage concede accesso diretto ad anon/authenticated.
+- I controlli Supabase Security e Performance non segnalano problemi dopo le correzioni RLS initplan.
+- Tipi TypeScript generati in `src/types/sanita360-database.types.ts`.
+
+## Ambienti precedenti — conservati per riferimento
+
+- `eivmktaoxyynjhhwmeri` è il precedente database principale, non cancellato e non modificato durante la creazione della nuova istanza.
+- `cetoufgylarhsvjbmbxb` è stato messo temporaneamente in pausa per liberare il limite di progetti Free; non è stato cancellato.
+- I dati e gli schemi precedenti non sono stati copiati nella nuova istanza.
 
 ## Migrazioni
 
