@@ -3,8 +3,8 @@ import Link from "next/link";
 import "./../legal.css";
 
 export const metadata: Metadata = {
-  title: "Cookie e archiviazione tecnica | WorkPilot AI",
-  description: "Informazioni preliminari sull'archiviazione tecnica utilizzata dalla versione di prova di WorkPilot AI.",
+  title: "Cookie e archiviazione tecnica | Sanità360",
+  description: "Informazioni preliminari sull'archiviazione tecnica utilizzata dalla versione di prova di Sanità360.",
   robots: { index: false, follow: false },
 };
 
@@ -31,6 +31,6 @@ export default function CookiePage() {
       <section className="wp-legal-section"><h2>5. Gestione delle preferenze</h2><p>Puoi cancellare cookie e dati locali dalle impostazioni del browser. La cancellazione può disconnettere l'account e rimuovere la preferenza di settore. Non usare la cancellazione del browser come sostituto delle procedure per esercitare i diritti sui dati conservati nei sistemi applicativi.</p></section>
       <p className="wp-legal-note">Aggiornamento: 18 dicembre 2026. Per le informazioni sul trattamento dei dati consulta la <Link href="/privacy">pagina Privacy e sicurezza</Link>.</p>
     </article>
-    <footer className="wp-legal-footer"><Link href="/">WorkPilot AI</Link><Link href="/privacy">Privacy</Link><Link href="/termini">Condizioni</Link></footer>
+    <footer className="wp-legal-footer"><Link href="/">Sanità360</Link><Link href="/privacy">Privacy</Link><Link href="/termini">Condizioni</Link></footer>
   </main>;
 }
