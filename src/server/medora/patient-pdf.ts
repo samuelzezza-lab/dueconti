@@ -1,4 +1,4 @@
-const rtlLanguages = new Set(["ar", "fa", "ur", "pa"]);
+const rtlLanguages = new Set(["ar", "fa", "ur"]);
 
 export function escapePatientPdfHtml(value: string): string {
   return value.replace(/[&<>"']/g, (character) => ({
