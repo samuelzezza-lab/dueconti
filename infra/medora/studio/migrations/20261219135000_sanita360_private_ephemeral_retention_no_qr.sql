@@ -2,6 +2,8 @@
 -- Patient QR has been retired; no QR tokens or patient sessions are stored.
 BEGIN;
 
+DROP FUNCTION IF EXISTS medora.cleanup_expired_ephemeral_data();
+
 CREATE OR REPLACE FUNCTION medora.cleanup_expired_ephemeral_data()
 RETURNS TABLE(deleted_oauth_states bigint, deleted_rate_limits bigint)
 LANGUAGE plpgsql
