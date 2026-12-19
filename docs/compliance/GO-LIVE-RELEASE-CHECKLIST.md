@@ -265,3 +265,16 @@ Esito: rate limit OCR implementato e testato; budget AI giornaliero preservato; 
 - Supabase performance: zero warning su entrambi. Primary riporta solo note info per 3 FK non indicizzate e 60 indici non usati in schema legacy; nessuna modifica automatica eseguita.
 - Ricerca mirata nel repository per TODO/FIXME nelle route/server Medora, placeholder nelle app routes e `Not implemented`: nessun match. Test di copertura verificano che tutte le route Medora siano nell'inventario e includano controlli MFA/settore/reparto previsti.
 - Nessun dato paziente reale è stato usato nei test. QR paziente e upload/processing documenti restano disabilitati finché i gate esterni e i provider non sono approvati.
+
+## Verifica pipeline aggiornata — commit `b808da6863e986f96a63220ac75394efa2586e87` — 19 dicembre 2026
+
+Run GitHub Actions completati e verificati:
+- Sanità360 CI `50476446966`: **SUCCESS**. Typecheck, test automatici, build di produzione, smoke test delle API protette e build OpenNext per Cloudflare completati.
+- PostgreSQL Migration Tests `50476446948`: **SUCCESS**.
+- CodeQL Security Analysis `50476447019`: **SUCCESS**.
+- Build container `sanita360-scanner` ClamAV: **SUCCESS**.
+- Build container `sanita360-voice`: **SUCCESS**.
+- Sanità360 Cloudflare Deploy `50476446977`: **SKIPPED**. Nessuna attivazione del Worker o verifica HTTP sul dominio pubblico è dimostrata da questo run.
+
+La pipeline automatica del commit è verde. Restano aperti i gate esterni già descritti in questo documento: configurazione dei secrets e deploy/smoke test live Cloudflare; intervento supportato del provider per i privilegi owner-level di `pg_net`; credenziali e smoke test OAuth Google/Microsoft; runtime privati e approvazione contrattuale/privacy del provider AI; configurazione e DRY-RUN Storage; verifica indipendente del destinatario e approvazione privacy per QR. Il flag QR resta hard-disabled. Non usare dati sanitari reali finché i gate pertinenti non sono chiusi e approvati.
+
