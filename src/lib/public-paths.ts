@@ -35,6 +35,14 @@ const publicApiPaths = new Set<string>([
   // organization membership, sector scoping and write permissions.
   "/api/medora/professional-crm",
   "/api/medora/professional-quotes",
+
+  // Retired QR endpoints expose only a static 410 response; no patient data or QR operation is reachable.
+  "/api/medora/qr-shares",
+  "/api/medora/qr-shares/revoke",
+  "/api/medora/qr-shares/versions",
+  "/api/patient/qr/claim",
+  "/api/patient/qr/message",
+  "/api/patient/qr/notice",
 ]);
 
 function normalizePath(pathname: string): string {
