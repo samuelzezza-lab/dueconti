@@ -48,7 +48,7 @@ temporary_root="$(mktemp -d "$SANITA360_SECURE_TMPDIR/sanita360-backup.XXXXXX")"
 output_file="$BACKUP_DIR/sanita360-${timestamp}.tar.gz.age"
 trap 'rm -rf "$temporary_root"' EXIT
 
-# Keep the plaintext workspace on an encrypted/ephemeral host disk.
+# Keep the plaintext workspace only on the verified tmpfs,noswap mount.
 # Supabase CLI excludes managed auth/storage schemas; user accounts must be
 # re-provisioned/reset after restore, and Storage objects are exported separately.
 supabase db dump --db-url "$SUPABASE_DB_URL" -f "$temporary_root/roles.sql" --role-only
