@@ -22,6 +22,18 @@ Non caricare le chiavi in GitHub, non inserirle nei file del repository e non in
 
 Prima della copia, il responsabile operativo deve pianificare una breve finestra in cui non vengono modificati documenti o appuntamenti. Il backup rifiuta di partire se non è confermato esplicitamente che le scritture sono state fermate.
 
+### Area temporanea senza persistenza su disco
+
+I dump SQL e gli oggetti Storage in chiaro vengono temporaneamente estratti prima della cifratura. Per impedire che questi file finiscano su un normale filesystem o nello swap, gli script ora rifiutano di partire se `SANITA360_SECURE_TMPDIR` non punta a un mount `tmpfs` con opzione `noswap`. Il mount deve essere preparato dall'amministratore sul computer fidato, con spazio RAM sufficiente e senza dati preesistenti. Non usare una normale cartella `/tmp` o un disco persistente.
+
+Verificare il mount con:
+
+```bash
+findmnt --noheadings --output FSTYPE,OPTIONS --target "$SANITA360_SECURE_TMPDIR"
+```
+
+L'output deve indicare `tmpfs` e l'opzione `noswap`. Se il sistema non supporta o non consente questa configurazione, non eseguire il backup/ripristino su quel sistema: predisporre un host sicuro adeguato. La cartella di destinazione dell'archivio cifrato (`BACKUP_DIR`) deve invece essere persistente, privata e separata dall'area temporanea.
+
 Impostare localmente le variabili richieste dallo script:
 
 - `SUPABASE_DB_URL`: connessione PostgreSQL del progetto sorgente;
@@ -31,6 +43,7 @@ Impostare localmente le variabili richieste dallo script:
 - `AGE_RECIPIENT`: destinatario pubblico AGE;
 - `BACKUP_DIR`: cartella privata in cui salvare la copia;
 - `BACKUP_QUIESCED=YES`: solo dopo aver effettivamente fermato le scritture.
+- `SANITA360_SECURE_TMPDIR`: percorso del mount `tmpfs,noswap` verificato sopra.
 
 Eseguire:
 
@@ -61,6 +74,7 @@ Impostare localmente queste variabili:
 - `SOURCE_LEDGER_SUPABASE_URL`: URL del progetto sorgente che contiene il registro cancellazioni;
 - `SOURCE_LEDGER_SERVICE_ROLE_KEY`: chiave server del progetto sorgente;
 - `RESTORE_TARGET_ENV=isolated`;
+- `SANITA360_SECURE_TMPDIR`: percorso del mount `tmpfs,noswap` usato per decifrare e ricostruire temporaneamente i file.
 - `RESTORE_CONFIRM=RESTORE_TO_<identificativo-progetto-destinazione>`.
 
 Eseguire:
