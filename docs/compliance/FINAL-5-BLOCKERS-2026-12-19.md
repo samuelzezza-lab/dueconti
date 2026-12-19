@@ -155,3 +155,22 @@ Il warning advisor del progetto primary segnala 18 tabelle con RLS attivo e ness
 - `SELECT` sulle tabelle: zero privilegi per `anon`, `authenticated` e `service_role`.
 
 Il warning è quindi relativo a tabelle archiviate non accessibili ai ruoli API/applicativi verificati; non è una ragione per aggiungere policy permissive. Non è stata eseguita alcuna modifica o cancellazione dell'archivio. Conservare l'isolamento e valutare una rimozione solo con retention approvata, backup verificato e change plan.
+
+
+## Verifica Supabase Storage live — 19 dicembre 2026
+
+Su primary e staging sono stati verificati i tre bucket Sanità360:
+
+| Bucket | Visibilità | Limite | MIME |
+|---|---:|---:|---|
+| `sanita360-deletion-ledger` | privato | 1 MiB | JSON |
+| `sanita360-document-quarantine` | privato | 15 MiB | PDF, testo, RTF, JPEG, PNG, WEBP, HEIC/HEIF, AVIF, TIFF |
+| `sanita360-private-documents` | privato | 15 MiB | PDF, testo, RTF, JPEG, PNG, WEBP, HEIC/HEIF, AVIF, TIFF |
+
+Verifica delle tabelle `storage.objects` e `storage.buckets` in entrambi i progetti:
+- RLS attivo su entrambe;
+- zero policy RLS definite su entrambe;
+- i privilegi SQL di tabella SELECT/INSERT risultano concessi anche ai ruoli API, ma senza policy RLS questi ruoli non ottengono righe tramite il normale accesso SQL; `service_role` è distinto e bypassa RLS secondo il modello Supabase;
+- `FORCE ROW LEVEL SECURITY` non è attivo.
+
+**Limite della verifica:** questa fotografia di configurazione non prova il corretto funzionamento di upload/download via Storage API, signed URL, isolamento per organizzazione, né la protezione del service-role key. Non è stato eseguito alcun test con dati reali o cancellazione.
