@@ -98,7 +98,7 @@ cat > "$fake_bin/findmnt" <<'STUB'
 #!/usr/bin/env bash
 set -euo pipefail
 [[ "$*" == *"--target"* ]] || exit 40
-printf 'tmpfs rw,noswap,nodev,nosuid,noexec\\n'
+printf 'tmpfs rw,noswap,nodev,nosuid,noexec\n'
 STUB
 
 cat > "$fake_bin/psql" <<'STUB'
