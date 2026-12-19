@@ -174,3 +174,16 @@ Verifica delle tabelle `storage.objects` e `storage.buckets` in entrambi i proge
 - `FORCE ROW LEVEL SECURITY` non è attivo.
 
 **Limite della verifica:** questa fotografia di configurazione non prova il corretto funzionamento di upload/download via Storage API, signed URL, isolamento per organizzazione, né la protezione del service-role key. Non è stato eseguito alcun test con dati reali o cancellazione.
+
+
+## Verifica CI aggiornata — commit da622a8 — 19 dicembre 2026
+
+Sul commit `da622a8de99df4605fc978d58703d5c973dfce91` i run GitHub Actions sono stati verificati dopo il completamento:
+
+- Sanità360 CI `50475843776`: **SUCCESS**. Typecheck, test Vitest, build Next.js, smoke test locale dell'app/API e build OpenNext per Cloudflare completati.
+- Sanità360 PostgreSQL Migration Tests `50475843779`: **SUCCESS**.
+- CodeQL Security Analysis `50475843775`: **SUCCESS**.
+- Sanità360 Cloudflare Deploy `50475843772`: **SKIPPED**. Non equivale a deploy attivo.
+- Nel CI, i job scanner ClamAV e trascrizione vocale isolata sono entrambi **SUCCESS** (build container). Questo prova la build, non il loro deployment o la configurazione dei segreti runtime.
+
+**Conclusione:** tutti i controlli automatici di CI, migrazioni e CodeQL sul commit `da622a8` sono verdi. Rimangono invariati i cinque gate esterni descritti sopra: Storage DRY-RUN con credenziali, deploy Cloudflare e smoke test live, intervento owner-level pg_net, provider AI/calendari configurati e approvati, verifica indipendente destinatario/approvazione privacy QR. QR e trattamento documenti sanitari reali restano non autorizzati fino alla chiusura dei gate pertinenti.
