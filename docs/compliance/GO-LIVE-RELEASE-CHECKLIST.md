@@ -1,7 +1,10 @@
 # Sanità360 — checklist go-live e stato verificabile
 
 Aggiornato: 19 dicembre 2026.
-Stato: **NON AUTORIZZATO PER DATI SANITARI REALI**. Questo registro separa codice presente, prove automatiche e attivazioni/approvazioni esterne. Un elemento è chiuso soltanto con evidenza riproducibile sullo stesso ambiente e commit.
+Stato: **NON AUTORIZZATO PER DATI SANITARI REALI**.
+
+**Decisione aggiornata 19 dicembre 2026:** il QR paziente è ritirato dalla roadmap MVP e non va riattivato. I riferimenti QR nelle sezioni storiche sotto sono documentazione di migrazioni e controlli legacy, non requisiti di rilascio. Il nuovo gate è la consegna PDF: approvazione professionale con MFA, versione immutabile, hash, audit, anteprima di stampa browser e consegna manuale secondo procedura dello studio. Nessun invio automatico remoto è implementato. Il flusso PDF resta parziale e NO-GO per dati sanitari reali fino a test e approvazioni.
+ Questo registro separa codice presente, prove automatiche e attivazioni/approvazioni esterne. Un elemento è chiuso soltanto con evidenza riproducibile sullo stesso ambiente e commit.
 
 ## Evidenze tecniche verificate
 
@@ -71,7 +74,7 @@ Ogni chiusura deve riportare data, commit/ambiente, risultato del test o documen
 - Il codice è compilabile e i controlli automatizzati passano; il Worker non risulta pubblicato e non esiste smoke test HTTPS di produzione su questo commit.
 - I test sintetici di orchestrazione backup/restore non costituiscono un backup reale né un ripristino end-to-end di database e Storage.
 
-**Stato: NO-GO per dati sanitari reali e per QR paziente.** Il QR resta hard-disabled. Restano necessari deploy e smoke test live, configurazione dei servizi esterni, backup off-site e restore reale, verifiche indipendenti di sicurezza, approvazioni del titolare e contratti privacy. Le funzioni AI e upload documentale non vanno abilitate per uso clinico sulla sola base della CI.
+**Stato: NO-GO per dati sanitari reali.** Il QR è ritirato e hard-disabled; il PDF è parziale e richiede ancora test/approvazioni. Restano necessari deploy e smoke test live, configurazione dei servizi esterni, backup off-site e restore reale, verifiche indipendenti di sicurezza, approvazioni del titolare e contratti privacy. Le funzioni AI e upload documentale non vanno abilitate per uso clinico sulla sola base della CI.
 
 
 ## Verifica tecnica supplementare — 19 dicembre 2026, commit `688400ea`
