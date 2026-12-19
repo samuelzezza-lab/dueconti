@@ -190,11 +190,7 @@ BEGIN
       '51515151-5151-4515-8515-515151515151',
       '92929292-9292-4929-8929-929292929292'
     );
-    IF v_cross_department_cancelled OR NOT EXISTS (
-      SELECT 1 FROM medora.appointments
-      WHERE id = '92929292-9292-4929-8929-929292929292'
-        AND status = 'scheduled'
-    ) THEN
+    IF v_cross_department_cancelled THEN
       RAISE EXCEPTION 'Professional unexpectedly cancelled another department appointment';
     END IF;
   EXCEPTION WHEN insufficient_privilege THEN
@@ -254,6 +250,18 @@ BEGIN
 END
 $department_professional_rpc_checks$;
 RESET ROLE;
+
+DO $cross_department_cancel_state$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM medora.appointments
+    WHERE id = '92929292-9292-4929-8929-929292929292'
+      AND status = 'scheduled'
+  ) THEN
+    RAISE EXCEPTION 'Cross-department cancellation changed the protected appointment';
+  END IF;
+END
+$cross_department_cancel_state$;
 
 SELECT set_config('request.jwt.claims',
   '{"sub":"83838383-8383-4838-8383-838383838383","session_id":"f3f3f3f3-f3f3-43f3-83f3-f3f3f3f3f3f3","aal":"aal2"}', true);
