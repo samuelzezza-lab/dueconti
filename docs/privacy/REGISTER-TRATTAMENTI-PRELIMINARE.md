@@ -28,7 +28,7 @@ La qualifica effettiva dipende dai flussi reali e non può essere stabilita solt
 | Documenti AI | OCR, estrazione, organizzazione e sintesi di documenti su istruzione del professionista | File, testo estratto, identificativi eventualmente presenti, dati relativi alla salute e altri dati particolari presenti nel documento | Pazienti e professionisti | Studio, hosting/storage, eventuale fornitore OCR/AI approvato | Bloccata per dati reali |
 | Controllo pratiche | Supportare la verifica documentale/amministrativa rispetto a requisiti e fonti | Dati amministrativi e documenti; eventuali dati sanitari solo se presenti e strettamente necessari | Pazienti e professionisti | Studio, hosting, fonti istituzionali consultate | Da delimitare |
 | Traduttore sanitario | Tradurre o semplificare contenuti selezionati dal professionista | Testo originale e tradotto; può contenere dati relativi alla salute | Pazienti | Studio, hosting, eventuale fornitore AI approvato | Bloccata per dati reali |
-| QR paziente | Consegnare in modo controllato istruzioni approvate dal professionista | Token casuale opaco, contenuto approvato, lingua, eventi di accesso/consenso; il contenuto può contenere dati sanitari | Pazienti e professionisti | Studio, hosting/storage | Disabilitata fino ai gate privacy e sicurezza |
+| Consegna PDF al paziente | Preparare una copia leggibile e approvata dal professionista, da consegnare tramite un canale scelto e autorizzato dallo studio | PDF con contenuto sanitario tradotto/semplificato, metadati strettamente necessari e registrazione minimale dell'approvazione/consegna | Pazienti e professionisti | Studio, hosting/storage; eventuale canale approvato | Da progettare e verificare; non abilitata per dati reali |
 | Sicurezza e audit | Rilevare abusi, proteggere account e ricostruire operazioni rilevanti | Identificativi account, eventi, timestamp, indirizzi IP o identificatori pseudonimizzati ove necessari | Utenti del servizio | Gestore Sanità360, hosting e sicurezza | Retention da definire |
 
 Questa tabella è una mappa iniziale: non prova che ogni campo sia già raccolto o che ogni fornitore sia già attivo.
@@ -39,7 +39,7 @@ Questa tabella è una mappa iniziale: non prova che ogni campo sia già raccolto
 2. **Separazione per studio e ruolo:** ogni studio deve poter accedere soltanto ai propri dati; applicare privilegi minimi e verifiche server-side.
 3. **Approvazione umana:** output AI non consegnabile al paziente prima della revisione e conferma esplicita del professionista; conservare evidenza dell'approvazione senza duplicare inutilmente il contenuto.
 4. **Fornitori AI/OCR:** nessun invio a un fornitore prima di aver verificato contratto/DPA, sub-responsabili, localizzazione, trasferimenti extra SEE, retention, riuso per training, misure di sicurezza e istruzioni del titolare.
-5. **QR:** token casuale non derivabile dall'identità, memorizzazione sicura, scadenza/revoca, protezione da tentativi, verifica adeguata del destinatario al rischio, consenso/informativa quando pertinenti. La scansione monouso non sostituisce la verifica dell'identità.
+5. **Consegna PDF:** generare il PDF soltanto da una versione revisionata e approvata dal professionista; non inviare automaticamente a recapiti non verificati; usare un canale di consegna scelto e approvato dal titolare, con accesso proporzionato alla sensibilità; minimizzare metadati, log e copie temporanee; chiarire che una copia scaricata dal paziente non è revocabile da remoto. La scansione monouso non sostituisce la verifica dell'identità.
 6. **Cifratura e segreti:** TLS in transito, cifratura a riposo, segreti solo lato server, rotazione e accessi amministrativi tracciati.
 7. **Conservazione e cancellazione:** definire tempi distinti per documenti, output, token QR, audit e log. Non inventare periodi standard: devono derivare da finalità, obblighi del titolare e necessità di sicurezza.
 8. **Diritti e incidenti:** procedure per accesso, rettifica, cancellazione, limitazione, esportazione, violazioni e richieste degli interessati, con responsabilità e tempi definiti.
@@ -53,7 +53,7 @@ Questa tabella è una mappa iniziale: non prova che ogni campo sia già raccolto
 - Campi esatti raccolti in ciascuna schermata e contenuti ammessi nei documenti.
 - Base giuridica art. 6 e condizione applicabile dell'art. 9 GDPR per ciascun trattamento, da individuare con il titolare e il consulente.
 - Tempi di conservazione per ogni categoria e procedura di cancellazione.
-- Modalità di verifica del destinatario del QR e gestione del consenso/informativa.
+- Canale di consegna PDF, verifica del recapito/destinatario, protezione del file, informativa e basi giuridiche.
 - Necessità e perimetro della DPIA, consultazione preventiva se applicabile e nomina del DPO ove obbligatoria.
 - Contratto art. 28 GDPR, istruzioni documentate, misure tecniche e organizzative, audit e gestione dei sub-responsabili.
 - Valutazione normativa della finalità software, incluso MDR e AI Act ove applicabili.
@@ -68,7 +68,7 @@ Questa tabella è una mappa iniziale: non prova che ogni campo sia già raccolto
 - [ ] Retention, cancellazione, backup e ripristino provati.
 - [ ] DPIA completata quando richiesta e misure attuate.
 - [ ] Test indipendenti di sicurezza e isolamento tra studi.
-- [ ] QR: verifica destinatario, autorizzazione, revoca e accessibilità testate con dati sintetici.
+- [ ] PDF: testare generazione da versione approvata, autorizzazioni, protezione del file, consegna tramite canale approvato, minimizzazione dei metadati e cancellazione delle copie temporanee con dati sintetici.
 - [ ] Approvazione scritta del titolare e autorizzazione al rilascio.
 
 **Esito attuale: NO-GO per dati sanitari reali.** Questo documento è una base di lavoro e deve essere completato e validato da professionisti competenti prima di qualsiasi utilizzo operativo.
