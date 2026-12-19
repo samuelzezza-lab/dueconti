@@ -261,3 +261,46 @@ La guida backend è stata aggiornata nel commit `874f420011bc733f90198c88adc4758
 - Il deploy Cloudflare non è stato eseguito: il workflow è intenzionalmente condizionato a una richiesta esplicita di deploy o a un avvio manuale. Il dominio e il mapping runtime/segreti restano fuori da questa fase.
 
 Queste evidenze migliorano la preparazione tecnica, ma non chiudono i gate legali, contrattuali, clinici, di sicurezza indipendente o di disaster recovery elencati sopra. Il progetto resta **NO-GO per dati sanitari reali**.
+
+
+## Riesame Sanità360 dedicato — 19 dicembre 2026, verifica successiva
+
+Questa sezione aggiorna e, dove necessario, sostituisce le descrizioni storiche precedenti. Fa fede la configurazione osservata nel progetto dedicato Sanità360 e nel commit corrente, non le descrizioni legacy degli ambienti precedenti.
+
+### Progetto Supabase dedicato
+- Il progetto Sanità360 dedicato è attivo e sano nella regione UE `eu-central-1`.
+- Lo schema `medora` contiene 20 tabelle applicative; query SQL read-only ha confermato RLS abilitata e FORCE RLS su tutte le 20.
+- I bucket `sanita360-document-quarantine` e `sanita360-private-documents` sono entrambi `public=false`, limite 15 MiB e allowlist MIME esplicita.
+- Non risultano policy su `storage.objects`. Questo mantiene chiuso l'accesso diretto del client; non è una configurazione upload pronta. Il percorso server-side deve essere verificato end-to-end con identità sintetiche e permessi minimi.
+- Nessun oggetto è presente nei bucket del progetto dedicato e non risultano dati paziente.
+- La query su `pg_extension` non rileva `pg_net` installato nel progetto dedicato.
+- I controlli Supabase security/performance/health sono completati; nessuna issue warning/critical è stata restituita. Sono rimasti rilievi informativi di indici non ancora usati, non una certificazione di sicurezza.
+
+### CI e codice
+- Sul commit `cf6442cb30d61ae10ddadcf5af303133161661fe`: Sanità360 CI **success** (verify, scanner e voice), test PostgreSQL **success**, CodeQL **success**.
+- Cloudflare Deploy risulta **skipped** intenzionalmente: nessun deploy è stato eseguito.
+- Il commit successivo `d29ad4477ad7ad8bb1ea4cc78034d4abd844e2fc` aggiunge la checklist owner-only di configurazione e rilascio; le nuove run CI devono essere controllate prima di attribuire loro un esito.
+
+### Agenda e integrazioni
+- Il codice Google/Microsoft OAuth e la cifratura AES-256-GCM dei token sono presenti.
+- Non risultano completati in questa sessione i test reali OAuth, redirect HTTPS definitivi, refresh, revoca e sincronizzazione. Non è stato letto alcun valore segreto.
+- La chiave `MEDORA_CALENDAR_TOKEN_ENCRYPTION_KEY`, i client secret OAuth e i redirect URI runtime restano da configurare e verificare dal titolare nel secret store appropriato.
+- L'integrazione non va considerata attiva solo perché esistono route e un client OAuth Google.
+
+### Upload, antivirus e OCR
+- Il servizio ClamAV/Tesseract/Poppler è documentato come container separato e non è fornito automaticamente dal Worker.
+- Host privato, HTTPS, firewall, token, allowlist, aggiornamento firme, test file infetto e OCR sintetico non sono stati verificati live.
+- I gate di upload e processing devono restare chiusi. I bucket privati senza policy Storage non costituiscono prova che la pipeline upload funzioni.
+
+### AI
+- Il gateway è fail-closed in assenza delle variabili e dell'approvazione esplicita.
+- Nessun endpoint AI privato, credenziale provider, localizzazione effettiva, DPA o prova ZDR/training opt-out è stata verificata in questa sessione.
+- Non abilitare `MEDORA_AI_PROCESSING_APPROVED` né approvare settori prima di documentazione contrattuale, tecnica, privacy e regolatoria.
+
+### Backup e continuità
+- Gli script di backup cifrato, export Storage, checksum e restore isolato sono presenti nel repository.
+- Non è stato eseguito backup/restore live. Gli script usano directory temporanee in chiaro: il test richiede host/disco cifrato ed effimero, chiave AGE custodita separatamente e target distinto.
+- RPO/RTO, retention e cancellazione delle copie restano da definire e approvare.
+
+### Decisione aggiornata
+**NO-GO invariato per dati sanitari reali e rilascio pubblico.** Il progetto dedicato e i controlli automatizzati sono migliorati, ma provider AI, scanner/OCR, OAuth, backup/restore, runtime Cloudflare, prove end-to-end, approvazioni privacy/regolatorie e penetration test indipendente non sono completati. La checklist operativa per il titolare è in `docs/compliance/OWNER-SETUP-AND-RELEASE-GATES.md`.
