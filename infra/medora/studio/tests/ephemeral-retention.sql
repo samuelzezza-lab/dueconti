@@ -1,4 +1,4 @@
--- Verify that only old, short-lived OAuth state is purged by the cleanup job.
+-- Verify bounded cleanup of expired OAuth state, QR shares and HMAC rate-limit keys.
 -- Clinical documents, patient message versions and audit events are not touched.
 BEGIN;
 
@@ -74,6 +74,12 @@ INSERT INTO medora.calendar_oauth_states(
    'professional-retention', 'owner-retention', 'microsoft',
    now() - interval '2 hours', now() - interval '2 hours');
 
+INSERT INTO medora.request_rate_limits(
+  scope, key_sha256, window_started_at, request_count, updated_at
+) VALUES
+  ('professional_document_read', repeat('a', 64), now() - interval '72 hours', 1, now() - interval '72 hours'),
+  ('professional_document_read', repeat('b', 64), now() - interval '24 hours', 1, now() - interval '24 hours');
+
 DO $ephemeral_cleanup$
 DECLARE
   deleted_states bigint;
@@ -120,6 +126,20 @@ BEGIN
       AND language = 'it' AND version_number = 1
   ) THEN
     RAISE EXCEPTION 'Ephemeral cleanup must not delete clinical document or approved patient-message data';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM medora.request_rate_limits
+    WHERE scope = 'professional_document_read' AND key_sha256 = repeat('a', 64)
+  ) THEN
+    RAISE EXCEPTION 'Rate-limit HMAC keys older than 48 hours must be purged';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM medora.request_rate_limits
+    WHERE scope = 'professional_document_read' AND key_sha256 = repeat('b', 64)
+  ) THEN
+    RAISE EXCEPTION 'Rate-limit HMAC keys younger than 48 hours must remain';
   END IF;
 
   IF NOT EXISTS (
