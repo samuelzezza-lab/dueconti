@@ -91,20 +91,20 @@ Il codice OAuth è presente ma l'integrazione non è live senza configurazione d
 
 **Stato attuale:** non esistono prove di chiamate live riuscite a provider AI o calendari. Non mostrare queste integrazioni come collegate.
 
-## 5. QR paziente: privacy e verifica identità
+## 5. Consegna al paziente tramite PDF — QR ritirato
 
-Il QR resta disabilitato da feature flag. Non rimuovere il blocco per completare il rilascio.
+Decisione di prodotto del 19 dicembre 2026: il QR non fa più parte del flusso MVP. Il feature gate resta hard-disabled; la pagina paziente QR è stata disattivata e il pannello professionista mostra la nuova direzione PDF. Le vecchie API QR restano fail-closed; non riattivare il flag.
 
-Prima di abilitarlo occorre:
-1. Sostituire la conferma del destinatario auto-dichiarata con una verifica indipendente adeguata al rischio e al contesto del titolare (ad esempio consegna tramite canale già verificato o procedura in presenza; scegliere e documentare la modalità con il titolare).
-2. Documentare ruoli privacy, base giuridica, minimizzazione, retention, informativa e valutazione d'impatto quando richiesta.
-3. Verificare che URL e QR contengano soltanto token casuali non derivabili, senza nome, codice fiscale, diagnosi o altri dati personali.
-4. Verificare atomicità del claim monouso, scadenza, revoca, rate limit, cookie sicuri, no-store, isolamento tra organizzazioni e accesso MFA del professionista.
-5. Testare con dati sintetici l'intero ciclo: creazione, invio, verifica destinatario, consenso, lettura nella lingua selezionata dal professionista, salvataggio/stampa, scadenza e revoca.
-6. Rendere esplicito che una copia già salvata dal paziente non può essere cancellata a distanza.
-7. Ottenere approvazione scritta del titolare e revisione privacy/sicurezza prima del rilascio.
+La nuova specifica è `docs/privacy/PDF-PAZIENTE-FLUSSO-E-CONTROLLI.md`.
 
-**Stato attuale:** NO-GO. Il flag deve rimanere false.
+Prima di implementare/attivare la consegna:
+1. Generare il PDF soltanto da una versione immutabile revisionata e approvata dal professionista.
+2. Definire con titolare/DPO il canale sicuro e la verifica del destinatario; non inviare automaticamente a recapiti non verificati.
+3. Se viene scelto l'email, applicare le cautele pertinenti del Garante: indirizzo verificato, file protetto e password/chiave comunicata separatamente ove previsto.
+4. Testare autorizzazioni, isolamento tra studi, metadati, cache, audit minimizzato, cancellazione dei file temporanei e accessibilità con dati sintetici.
+5. Aggiornare informativa, registro e DPIA screening in base al flusso effettivamente implementato.
+
+**Stato attuale:** QR ritirato e disabilitato; generazione PDF e canale di consegna non ancora dichiarati operativi. NO-GO per dati sanitari reali fino a chiusura dei gate pertinenti e approvazione del titolare.
 
 ## Verifiche automatiche sul commit
 
