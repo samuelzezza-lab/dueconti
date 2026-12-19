@@ -92,7 +92,7 @@ Per ogni organizzazione servono istruzioni documentate, categorie dati, finalit�
 | AI Mistral EU | Invio a sub-responsabile esterno, retention, training, trasferimenti e output errato | Endpoint EU predisposto; DPA/opt-out/ZDR e sub-responsabili non ancora verificati per iscritto nel tenant operativo; bloccare dati reali finché non documentati |
 | Database e Storage Supabase | Accessi non autorizzati, region, backup, metadata | RLS, ruoli e bucket privati presenti; i progetti Supabase principale e staging risultano entrambi nella regione `eu-west-1` (Irlanda). Questo dato identifica la regione del progetto/database, ma non prova da solo la localizzazione di backup, Auth, Storage, supporto, telemetria e log: tali componenti e i relativi sub-responsabili vanno ancora verificati, così come i test di restore |
 | Cloudflare Worker | Log, telemetria, esecuzione e sub-responsabili | Verificare piano, DPA, località/region controls, retention log e sub-responsabili effettivi |
-| QR paziente | Consegna a persona sbagliata, screenshot/forward, device condiviso | Token monouso e scadenza/revoca presenti; verifica destinatario indipendente non implementata. Rilascio bloccato in codice |
+| Consegna PDF | Accesso non autorizzato, stampa o consegna alla persona errata, copie non controllate | QR ritirato; PDF approvato dal professionista e consegnato manualmente. Test browser/stampa e procedura dello studio ancora da completare |
 | Traduzione/sintesi | Alterazione clinica, omissioni, errori, lingua non compresa | Approvazione professionista presente nel flusso; servono test clinico-linguistici, disclaimer, versioning e audit |
 | Calendari | Dati appuntamenti e accesso provider terzi | OAuth e revoca presenti; definire scope minimi, contenuto inviato, retention e accordi provider |
 | Log/audit | Ricostruzione accessi senza accumulare contenuti clinici | Audit presente; completare retention, accesso ristretto, integrità, esportazione e monitoraggio |
@@ -122,18 +122,19 @@ Per ogni organizzazione servono istruzioni documentate, categorie dati, finalit�
 - Test con dati sintetici per errori, omissioni, bias, prompt injection, allucinazioni e traduzioni critiche.
 - Il professionista deve poter correggere, rifiutare e rigenerare il risultato; l'AI non deve decidere la cura.
 
-### QR e comunicazione
-- QR con token opaco ad alta entropia, hash a riposo, monouso, breve scadenza e revoca.
-- Un secondo fattore o verifica indipendente, definita dal titolare e adeguata al rischio, prima di mostrare contenuti sanitari. La casella «sono il destinatario» non basta.
-- Non esporre diagnosi, nome, codice fiscale o identificativi nel QR/link.
-- Informativa e base giuridica sono concetti diversi; presa visione non è consenso.
-- Consenso specifico solo quando è davvero la base/condizione richiesta per quella finalità, separato da informativa e da autorizzazione alla consegna.
-- Alternative accessibili e canale assistito per pazienti senza smartphone o con disabilità.
+### PDF e consegna al paziente
+- Il QR è ritirato e non fa parte dell'MVP: non creare token, link paziente o resolver QR.
+- Generare la copia soltanto da una versione immutabile revisionata e approvata dal professionista.
+- Verificare che il documento originale sia clean, che il professionista abbia accesso allo studio/reparto e che ogni export sia registrato in audit.
+- Usare la stampa browser senza risorse esterne; testare lingue, caratteri, RTL, intestazioni, paginazione e metadati su desktop e mobile.
+- La consegna è manuale secondo una procedura approvata dallo studio; non abilitare invio automatico email/WhatsApp.
+- Informativa, base giuridica e autorizzazione alla consegna sono concetti distinti. Il PDF non sostituisce nessuno di essi.
+- Predisporre alternativa accessibile e canale assistito per pazienti senza strumenti digitali o con disabilità.
 
 ### Incidenti e conservazione
 - Il responsabile avvisa il titolare senza ingiustificato ritardo; il titolare valuta notifica al Garante entro 72 ore se dovuta e comunicazione agli interessati in caso di rischio elevato.
 - Registro incidenti e playbook con reperibilità, escalation, contenimento, conservazione prove, ripristino e comunicazioni.
-- Retention distinta per documenti clinici, estratti OCR, output AI, QR, sessioni, audit, log, backup, account e fatture.
+- Retention distinta per documenti clinici, estratti OCR, output AI, versioni PDF, sessioni, audit, log, backup, account e fatture.
 - Non applicare una scadenza uniforme ai documenti clinici. Tempi e cancellazione devono essere istruiti dal titolare in base a obblighi sanitari e professionali.
 - Testare cancellazione completa da DB, storage, copie, cache, provider, log e backup secondo i tempi contrattuali e tecnici.
 
@@ -144,15 +145,15 @@ Le seguenti implementazioni sono state individuate nel codice/documentazione del
 - ruoli e membership per organizzazione;
 - Row Level Security e privilegi separati;
 - storage privato, quarantena e scansione malware;
-- token QR hashati, monouso, scadenza e revoca;
+- QR ritirato; API legacy chiuse e resolver privilegiato rimosso;
 - approvazione umana della versione del messaggio e lingua scelta dal professionista;
 - informativa del titolare configurata per organizzazione e verifica versione;
 - audit di creazione, claim e lettura;
-- pulizia automatica di record effimeri OAuth/QR;
+- pulizia automatica di record effimeri OAuth;
 - gateway AI server-side, limiti e budget AI;
 - test automatici e migrazioni SQL.
 
-Queste protezioni non equivalgono a una verifica indipendente, a una DPIA o alla conformità legale del trattamento. Il QR è ora bloccato lato server in attesa della verifica indipendente del destinatario. L'AI non deve ricevere documenti sanitari reali finché il perimetro contrattuale/tecnico di tutti i sub-responsabili non è verificato e approvato.
+Queste protezioni non equivalgono a una verifica indipendente, a una DPIA o alla conformità legale del trattamento. Il PDF resta soggetto a test end-to-end, approvazione del titolare e procedura di consegna dello studio. L'AI non deve ricevere documenti sanitari reali finché il perimetro contrattuale/tecnico di tutti i sub-responsabili non è verificato e approvato.
 
 ## 6. Gate di rilascio — nessuna deroga
 
@@ -164,7 +165,7 @@ Queste protezioni non equivalgono a una verifica indipendente, a una DPIA o alla
 | G4 — Provider AI | DPA Mistral, opt-out training, ZDR approvato, scope endpoint e località documentati | Sanità360 + titolare |
 | G5 — Cloud | Regione DB/Auth/Storage/backup, Cloudflare logs, sub-responsabili e trasferimenti documentati | Sanità360 + fornitore |
 | G6 — Sicurezza | Test indipendenti, pentest, accesso cross-tenant, MFA, cifratura, backup e restore | Security reviewer |
-| G7 — QR | OTP/identificazione indipendente, revoca, accessibilità, test abuso e approvazione informativa | Titolare + DPO |
+| G7 — PDF e consegna | Test browser/stampa, accesso, audit, procedura manuale, informativa e retention approvati | Titolare + professionista + DPO/consulente |
 | G8 — Uso AI sanitario | Intended purpose, MDR/AI Act classification, test qualità, supervisione umana e formazione | Legale regolatorio + professionista sanitario |
 | G9 — Operatività | Incident response, reperibilità, SLA, retention, cancellazione e supporto interessati | Sanità360 + titolare |
 | G10 — PA/ASL | Verifica perimetro, qualificazione cloud ACN applicabile, procurement, interoperabilità, audit e continuità | Ente + consulenti |
@@ -198,13 +199,12 @@ Il titolare cliente deve inoltre approvare finalità, basi giuridiche, persone a
 
 - `docs/compliance/HEALTHCARE-DPIA-WORKING-DRAFT.md`: bozza DPIA sanitaria con flussi, rischi, misure e gate di approvazione; da completare e approvare dal titolare/DPO.
 - `docs/compliance/ARTICLE-28-DPA-IMPLEMENTATION-CHECKLIST.md`: checklist per l'accordo ex art. 28 e allegato sub-responsabili; non è un contratto firmabile.
-- `docs/compliance/PATIENT-QR-PRIVACY-AND-ASL-CONTROLS.md`: controlli e stato del rilascio QR, incluso il blocco preventivo.
+- `docs/compliance/GO-LIVE-EVIDENCE-REGISTER.md`: evidenze correnti del PDF manuale e ritiro QR; il vecchio documento QR è storico e non descrive un flusso attivo.
 - `docs/compliance/INCIDENT-RESPONSE-AND-RETENTION.md`: gestione incidenti, retention e continuità; i campi organizzativi e RPO/RTO sono ancora da completare e testare.
 
 ## 10. Repository validation record
 
-- QR release gate helper and automated unit test added on 18 December 2026.
-- The QR creation, patient claim and patient message-read endpoints call the hard-disabled gate.
+- Il flusso QR è ritirato; gli endpoint legacy rispondono 410/404 e il resolver privilegiato è stato rimosso. I controlli automatici verificano che il QR non venga riattivato.
 - Automated validation for the latest code changes must complete successfully before considering this implementation verified; a green documentation commit alone is not evidence of code correctness.
 ## 10. Fascicolo contrattuale e informativo — 18 dicembre 2026
 
