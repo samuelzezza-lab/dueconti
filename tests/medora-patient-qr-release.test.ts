@@ -11,13 +11,9 @@ describe("patient QR release gate", () => {
 
 
 describe("patient QR release visibility", () => {
-  it("exposes the server release gate and hides QR creation while it is closed", () => {
+  it("keeps the legacy QR endpoint permanently retired", () => {
     const route = readFileSync(new URL("../src/app/api/medora/qr-shares/route.ts", import.meta.url), "utf8");
-    const workspace = readFileSync(new URL("../src/app/medora-qr-delivery.tsx", import.meta.url), "utf8");
-
-    expect(route).toContain("releaseEnabled: isPatientQrReleaseEnabled()");
-    expect(workspace).toContain("snapshot.releaseEnabled ? (");
-    expect(workspace).toContain("Funzione non ancora attivata");
-    expect(workspace).toContain("if (!snapshot.releaseEnabled)");
+    expect(route).toContain("status: 410");
+    expect(route).toContain("flusso QR è stato ritirato");
   });
 });
