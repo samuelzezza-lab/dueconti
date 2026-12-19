@@ -1,4 +1,4 @@
-# WorkPilot AI — checklist go-live per singolo ente
+# Sanità360 — checklist go-live per singolo ente
 
 **Stato predefinito: NO-GO per dati sanitari reali.** La checklist deve essere compilata e approvata per ogni organizzazione, ambiente e finalità d'uso.
 
