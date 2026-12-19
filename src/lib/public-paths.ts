@@ -8,11 +8,6 @@ const publicPaths = new Set([
 // authentication, active-session, membership, permission, token or rate-limit
 // checks. Do not add legacy Portale Italia endpoints here.
 const publicApiPaths = new Set<string>([
-  // Patient QR: token-scoped public endpoints with rate limiting.
-  "/api/patient/qr/claim",
-  "/api/patient/qr/message",
-  "/api/patient/qr/notice",
-
   // Authenticated WorkPilot AI endpoints. Their route handlers validate the
   // bearer session and the user's active studio membership/permissions.
   "/api/medora/audit",
