@@ -301,3 +301,12 @@ Il Compose del servizio scanner configura filesystem root in sola lettura, `/tmp
 ### Esito complessivo aggiornato
 
 I tre workflow automatici applicativi/database/sicurezza sono verdi. Il deploy resta non eseguito. Restano NO-GO: uso di dati sanitari reali, attivazione AI e upload documenti, finché non siano verificati provider e contratti effettivi, DPIA e informative approvate, identità/ruoli del titolare e responsabile, restore reale isolato, test indipendente, distribuzione reale dello scanner e collaudo browser/stampa PDF. Per ASL/ospedali servono inoltre classificazione e requisiti ACN/procurement dell'ente. Nessuna attestazione di conformità o autorizzazione è derivata dai soli test CI.
+
+
+## 17. Audit RLS e hardening backup — 19 dicembre 2026
+
+Sul progetto Supabase dedicato, audit live: 20/20 tabelle applicative RLS + FORCE RLS, tutte con policy; nessuna tabella applicativa senza policy. `storage.objects` mantiene RLS attivo e nessuna policy, quindi l'accesso diretto client resta chiuso. Le due bucket documentali sono private. 45 funzioni `medora`: nessuna SECURITY DEFINER senza search_path fisso e nessuna SECURITY DEFINER eseguibile da anon. Advisor Supabase Security e Health senza finding; 15 indici non usati sono avvisi informativi, non rimossi.
+
+Backup e restore ora rifiutano file temporanei in chiaro su filesystem persistenti: `SANITA360_SECURE_TMPDIR` deve essere un mount `tmpfs,noswap`. Il test sintetico CI verifica il rifiuto di ext4 e il flusso di backup/ripristino simulato. Non è stato eseguito un backup reale né un restore su un secondo progetto.
+
+Commit di codice verificato `bba9037429073cc7b0495db4a6ab4bc0f3be4eb3`: CI `50503461108`, PostgreSQL `50503461100`, CodeQL `50503461079` SUCCESS; Cloudflare Deploy `50503461034` SKIPPED. Vitest 743/743 e 230/230. NO-GO per dati sanitari reali invariato.
