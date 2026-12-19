@@ -19,14 +19,23 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   compress: true,
   async redirects() {
-    const legacy = ["admin","app","area-utente","attese","azioni","categorie","controlli","esportazioni","operatori","piani","piattaforma","prepara-demo","quiz-universitari","radar","registro-ai","selezioni","settori","sicurezza","ticket","console","security"];
-    return [
-      ...legacy.map((path) => ({ source: "/" + path + "/:path*", destination: "/", permanent: false })),
-      { source: "/confronto/:path*", destination: "/#spesa", permanent: false },
-      { source: "/prezzi/:path*", destination: "/#monitor", permanent: false },
-      { source: "/metodo/:path*", destination: "/fonti", permanent: false },
-      { source: "/guida/:path*", destination: "/chi-siamo", permanent: false },
+    // The repository previously hosted unrelated multi-sector and consumer
+    // products. Keep their old URLs from exposing stale pages in Sanità360.
+    // The only public routes intentionally retained are the workspace, legal
+    // information pages, and the separately gated patient QR entry point.
+    const legacy = [
+      "admin", "app", "area-utente", "attese", "aziende", "azioni",
+      "categorie", "chi-siamo", "cittadino", "confronto", "controlli",
+      "esportazioni", "fonti", "guida", "guide", "metodo", "operatori",
+      "paziente", "piani", "piattaforma", "prepara-demo", "prezzi",
+      "professionisti", "quiz-universitari", "radar", "registro-ai",
+      "selezioni", "settori", "sicurezza", "ticket", "console", "security",
     ];
+    return legacy.map((path) => ({
+      source: "/" + path + "/:path*",
+      destination: "/",
+      permanent: false,
+    }));
   },
   async headers() {
     return [
