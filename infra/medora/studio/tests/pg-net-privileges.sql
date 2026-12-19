@@ -16,8 +16,9 @@ BEGIN
   END IF;
 
   IF to_regprocedure('medora.claim_patient_qr(text,text,boolean,boolean,text)') IS NOT NULL
-     OR to_regprocedure('medora.read_patient_qr_message(text)') IS NOT NULL THEN
-    RAISE EXCEPTION 'Retired patient QR resolver functions must not exist';
+     OR to_regprocedure('medora.read_patient_qr_message(text)') IS NOT NULL
+     OR to_regclass('medora.qr_shares') IS NOT NULL THEN
+    RAISE EXCEPTION 'Retired patient QR storage and resolver functions must not exist';
   END IF;
 END
 $retired_integration_checks$;
