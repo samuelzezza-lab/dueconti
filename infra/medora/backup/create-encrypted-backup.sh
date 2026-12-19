@@ -43,6 +43,7 @@ if [[ "$temporary_fs" != "tmpfs" || ",$temporary_options," != *",noswap,"* ]]; t
 fi
 
 mkdir -p "$BACKUP_DIR"
+chmod 700 "$BACKUP_DIR"
 timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
 temporary_root="$(mktemp -d "$SANITA360_SECURE_TMPDIR/sanita360-backup.XXXXXX")"
 output_file="$BACKUP_DIR/sanita360-${timestamp}.tar.gz.age"
