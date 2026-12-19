@@ -71,5 +71,25 @@ REVOKE ALL ON FUNCTION medora.complete_document_deletion(uuid, uuid, text, integ
 GRANT EXECUTE ON FUNCTION medora.complete_document_deletion(uuid, uuid, text, integer, integer)
   TO service_role;
 
+DO $retire_qr_functions$
+DECLARE item record;
+BEGIN
+  FOR item IN
+    SELECT p.oid::regprocedure AS signature
+    FROM pg_proc AS p
+    JOIN pg_namespace AS n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'medora'
+      AND p.prokind = 'f'
+      AND (
+        p.proname ILIKE '%qr%'
+        OR pg_get_functiondef(p.oid) ILIKE '%qr_shares%'
+        OR pg_get_functiondef(p.oid) ILIKE '%patient_qr%'
+      )
+  LOOP
+    EXECUTE format('DROP FUNCTION IF EXISTS %s CASCADE', item.signature);
+  END LOOP;
+END;
+$retire_qr_functions$;
+
 DROP TABLE IF EXISTS medora.qr_shares CASCADE;
 COMMIT;
