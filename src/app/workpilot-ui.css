@@ -375,3 +375,19 @@ html[data-theme="dark"] .wp-qr-privacy b,html[data-theme="dark"] .wp-qr-privacy 
  .wp-qr-workspace{grid-template-columns:1fr}
  .wp-qr-workspace>.wp-btn{width:100%;justify-content:center}
 }
+
+/* Patient PDF approval and print controls */
+.work-document-approved-list{display:grid;gap:12px;margin-top:24px;padding-top:18px;border-top:1px solid #26384b}
+.work-document-approved-list h3{margin:0;color:#d9e8f5;font-size:18px}
+.work-document-approved-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px;border:1px solid #26384b;border-radius:11px;background:#101a2b}
+.work-document-approved-row>span{display:grid;gap:4px;min-width:0}
+.work-document-approved-row b{color:#e5eff8}
+.work-document-approved-row small{color:#9bb0c5;font-size:14px}
+.work-document-approved-row button{flex:none;padding:10px 13px;border:0;border-radius:9px;background:#168f88;color:#fff;font-weight:800}
+.work-document-approved-row button:disabled,.work-quote-submit:disabled{opacity:.55;cursor:not-allowed}
+.work-form-check{display:flex;align-items:flex-start;gap:10px;margin:16px 0;color:#d6e3ef;font-size:15px;line-height:1.5}
+.work-form-check input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:#168f88}
+.work-quote-success{padding:10px 12px;border:1px solid #28605b;border-radius:9px;background:#102d2d;color:#b9e6df;font-size:15px}
+html[data-theme="dark"] .work-document-approved-row{background:#0a1424;border-color:#2b3f60}
+html[data-theme="dark"] .work-document-approved-list h3,html[data-theme="dark"] .work-document-approved-row b{color:#eaf0f8}
+@media(max-width:600px){.work-document-approved-row{align-items:stretch;flex-direction:column}.work-document-approved-row button{width:100%}}
