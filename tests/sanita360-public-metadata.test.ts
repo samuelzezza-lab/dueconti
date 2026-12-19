@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import robots from "@/app/robots";
-import sitemap from "@/app/sitemap";
+import robots from "../src/app/robots";
+import sitemap from "../src/app/sitemap";
 
 afterEach(() => {
   vi.unstubAllEnvs();
