@@ -54,7 +54,12 @@ describe("Sanità360 healthcare task prompts", () => {
   });
 
   it("translates patient communication into the language selected by the professional", () => {
-    expect(buildTaskSystemPrompt("patient_communication_translation", "Inglese")).toContain("Traduci fedelmente il testo nella lingua Inglese");
+    const prompt = buildTaskSystemPrompt("patient_communication_translation", "Inglese");
+    expect(prompt).toContain("Traduci fedelmente e integralmente il testo nella lingua Inglese");
+    expect(prompt).toContain("negazioni");
+    expect(prompt).toContain("frequenze");
+    expect(prompt).toContain("controindicazioni");
+    expect(prompt).toContain("[DA VERIFICARE DAL PROFESSIONISTA]");
   });
 
   it("requires a target language before a translation request can reach the provider", async () => {
