@@ -55,7 +55,7 @@ export default function MedoraMfaSetup() {
     try {
       const { data: existingFactors, error: listError } = await medoraSupabase.auth.mfa.listFactors();
       if (listError) throw listError;
-      for (const factor of existingFactors.totp.filter((item) => item.status === "unverified")) {
+      for (const factor of existingFactors.all.filter((item) => item.factor_type === "totp" && item.status === "unverified")) {
         const { error: removeError } = await medoraSupabase.auth.mfa.unenroll({ factorId: factor.id });
         if (removeError) throw removeError;
       }
