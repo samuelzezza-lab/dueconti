@@ -1,11 +1,11 @@
-# WorkPilot AI — percorso di ammissibilità per ospedali e ASL
+# Sanità360 — percorso di ammissibilità per ospedali e ASL
 
 **Aggiornato:** 18 dicembre 2026  
 **Stato attuale: NON AUTORIZZATO / NON QUALIFICATO.** Questo documento è un piano di lavoro verificabile, non una certificazione, un parere legale, un'approvazione ACN o un'autorizzazione di un ente sanitario.
 
 ## Principio non negoziabile
 
-WorkPilot AI può essere presentato come prodotto in fase di valutazione, ma non può essere descritto come già autorizzato per ospedali/ASL né usato con dati sanitari reali finché non sono completati i gate tecnici, contrattuali, regolatori e quelli richiesti dal singolo ente. Un profilo "ospedale" nell'interfaccia non attribuisce alcuna autorizzazione.
+Sanità360 può essere presentato come prodotto in fase di valutazione, ma non può essere descritto come già autorizzato per ospedali/ASL né usato con dati sanitari reali finché non sono completati i gate tecnici, contrattuali, regolatori e quelli richiesti dal singolo ente. Un profilo "ospedale" nell'interfaccia non attribuisce alcuna autorizzazione.
 
 ## A. Tre percorsi distinti
 
@@ -36,7 +36,7 @@ La destinazione d'uso va valutata funzione per funzione rispetto a MDR/IVDR e AI
 | G12 | Continuità | Backup separati/cifrati, restore test, RTO/RPO, BCP/DR e incident exercise | DA TESTARE |
 | G13 | DPIA e governance cliente | Screening, DPIA del titolare quando richiesta, approvazione DPO/uffici competenti | BLOCCATO — non approvata |
 | G14 | Classificazione cloud PA | Classificazione ufficiale dell'ente e livello ACN applicabile al servizio e ai dati | BLOCCATO — dipende dall'ente |
-| G15 | Qualificazione SaaS ACN | Determinare se WorkPilot SaaS deve essere qualificato; presentare domanda e ottenere esito ACN se richiesto | BLOCCATO — non qualificato |
+| G15 | Qualificazione SaaS ACN | Determinare se Sanità360 SaaS deve essere qualificato; presentare domanda e ottenere esito ACN se richiesto | BLOCCATO — non qualificato |
 | G16 | Procurement PA | Requisiti gara/capitolato, SLA/SLI, penali, supporto, exit plan, assicurazioni | DIPENDE DALLA PROCEDURA |
 | G17 | Interoperabilità sanitaria | Accordi, autorizzazioni, API, standard e test con sistemi specifici | NON ABILITATA |
 | G18 | MDR/IVDR e AI Act | Intended purpose, classificazione per funzione, valutazione firmata e conformità applicabile | DA COMPLETARE |
@@ -87,7 +87,7 @@ Fonti ufficiali:
 ## F. Regola di comunicazione commerciale
 
 Fino alla chiusura dei gate:
-- consentito: "WorkPilot AI è in preparazione per valutazioni enterprise e sanità pubblica";
+- consentito: "Sanità360 è in preparazione per valutazioni enterprise e sanità pubblica";
 - non consentito: "certificato ACN", "approvato da ASL", "conforme a tutti gli ospedali", "pronto per cartelle cliniche", "autorizzato al trattamento di dati sanitari";
 - non usare loghi, nomi o referenze di ospedali senza autorizzazione;
 - non trattare dati reali di pazienti in test, demo o piloti senza tutti i presupposti e le autorizzazioni pertinenti.
