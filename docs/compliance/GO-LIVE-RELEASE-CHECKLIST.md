@@ -198,3 +198,14 @@ Esito: rate limit OCR implementato e testato; budget AI giornaliero preservato; 
 - Cloudflare Deploy: **SKIPPED** ([run 50471930989](https://github.com/samuelzezza-lab/dueconti/actions/runs/50471930989)); nessun deploy o smoke test HTTPS di produzione è dichiarato.
 - I test aggiornati di riconciliazione tombstone e cleanup Storage sono inclusi nella CI verde; ciò prova i controlli automatizzati con fixture/mock, non una cancellazione Storage reale o un restore reale.
 - Stato di rilascio invariato: **NO-GO per dati sanitari reali e QR paziente**. Restano necessari deploy e smoke test live, configurazione/verifica dei servizi privati AI e ClamAV/OCR, OAuth live, backup off-site e restore reale, revisione retention/DPA/DPIA e approvazioni del titolare. Il rischio residuo `pg_net` descritto sopra resta aperto.
+
+
+## Verifica pipeline documentale — commit `7f39207a6d0469857a01887963ccfaf1db60d2c8`
+
+- Sanità360 CI: **SUCCESS** (job verify, scanner e voice; typecheck, test, build Next.js, smoke test sintetico e build OpenNext/Cloudflare completati).
+- PostgreSQL Migration Tests: **SUCCESS**.
+- CodeQL: **SUCCESS**.
+- Workers Builds: **SUCCESS**.
+- Cloudflare Deploy: **SKIPPED**. Nessun aggiornamento del Worker di produzione è stato eseguito.
+- Run: CI [50472190752](https://github.com/samuelzezza-lab/dueconti/actions/runs/50472190752), PostgreSQL [50472190820](https://github.com/samuelzezza-lab/dueconti/actions/runs/50472190820), CodeQL [50472190806](https://github.com/samuelzezza-lab/dueconti/actions/runs/50472190806), deploy [50472190803](https://github.com/samuelzezza-lab/dueconti/actions/runs/50472190803).
+- Il build Workers conferma la generazione dell'artefatto, non la pubblicazione live. Rimangono validi tutti i NO-GO e i prerequisiti esterni già elencati sopra.
