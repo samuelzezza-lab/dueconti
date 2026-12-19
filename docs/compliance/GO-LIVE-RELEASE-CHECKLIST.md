@@ -72,3 +72,23 @@ Ogni chiusura deve riportare data, commit/ambiente, risultato del test o documen
 - I test sintetici di orchestrazione backup/restore non costituiscono un backup reale né un ripristino end-to-end di database e Storage.
 
 **Stato: NO-GO per dati sanitari reali e per QR paziente.** Il QR resta hard-disabled. Restano necessari deploy e smoke test live, configurazione dei servizi esterni, backup off-site e restore reale, verifiche indipendenti di sicurezza, approvazioni del titolare e contratti privacy. Le funzioni AI e upload documentale non vanno abilitate per uso clinico sulla sola base della CI.
+
+
+## Verifica tecnica supplementare — 19 dicembre 2026, commit `688400ea`
+
+Controlli ripetuti direttamente sui due progetti Supabase collegati (primary e staging), senza modificare dati o schema:
+
+- **Sanità360 CI:** SUCCESS sul commit `688400ea`. I job scanner e voice sono SUCCESS; il job verify è SUCCESS, inclusi typecheck, test, build Next.js, smoke test sintetico, build OpenNext/Cloudflare e controlli degli script backup/restore.
+- **PostgreSQL Migration Tests:** SUCCESS sullo stesso commit.
+- **CodeQL:** SUCCESS sullo stesso commit.
+- **Deploy Cloudflare:** SKIPPED, non è stato eseguito alcun deploy.
+- **Tabelle schema medora:** tutte le 26 tabelle hanno RLS abilitato e FORCE RLS; zero tabelle senza policy e zero tabelle con RLS non forzato.
+- **Policy:** nessuna policy medora con condizione permissiva `true` o priva di entrambe le condizioni.
+- **Funzioni SECURITY DEFINER:** zero funzioni dello schema medora eseguibili dai ruoli `anon` o `public`. Le funzioni esposte ad `authenticated` sono limitate a RPC applicative e sono state esaminate per sessione, identità e appartenenza allo studio.
+- **Grants tabellari:** nessun grant diretto a `anon`, `authenticated` o `public` sulle tabelle dello schema medora; le route server usano il ruolo di servizio.
+- **Storage:** in entrambi i progetti i bucket `sanita360-private-documents`, `sanita360-document-quarantine` e `sanita360-deletion-ledger` risultano `public=false`. Limite file documenti/quarantena: 15 MiB; ledger: 1 MiB.
+- **Advisor Supabase security:** staging senza finding warning; primary con il solo warning `extension_in_public` per `pg_net` nello schema `public`. Non è stata spostata perché l'estensione è non relocatable e la modifica potrebbe interrompere dipendenze esistenti.
+
+Questi controlli sono read-only e non equivalgono a penetration test, prova indipendente di isolamento cross-tenant o certificazione. Le tabelle Sanità360 non contengono dati di pazienti e non sono state create credenziali, segreti o configurazioni esterne durante questa verifica.
+
+**Esito:** controlli automatici e controlli database eseguiti senza credenziali aggiuntive sono verdi, con l'eccezione documentata di `pg_net`. Restano non eseguibili senza credenziali/approvazioni: deploy Cloudflare, collegamenti OAuth reali, runtime AI e scanner/OCR live, backup off-site e restore reale, verifiche legali e autorizzazione al trattamento di dati sanitari.
