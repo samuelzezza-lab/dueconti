@@ -14,7 +14,7 @@ Questo documento è uno screening iniziale per Sanità360. Non sostituisce la DP
 - Settore: supporto operativo a professionisti sanitari.
 - Interessati: pazienti, potenzialmente persone vulnerabili, e professionisti.
 - Dati potenziali: documenti sanitari, testo estratto da immagini/file, traduzioni e istruzioni approvate, dati appuntamento, log di accesso.
-- Tecnologie: OCR, intelligenza artificiale per estrazione/riassunto/traduzione, archiviazione cloud, QR per consegna controllata, integrazioni calendario.
+- Tecnologie: OCR, intelligenza artificiale per estrazione/riassunto/traduzione, archiviazione cloud, generazione e consegna di PDF al paziente tramite canale da selezionare e approvare, integrazioni calendario.
 - Decisione clinica: resta al professionista; ogni output destinato al paziente richiede revisione e approvazione umana.
 - Scala, numero di pazienti, frequenza, categorie di studi e durata: **non ancora definiti**.
 - Fornitori, localizzazione, sub-responsabili e trasferimenti: **da verificare prima di qualsiasi uso reale**.
@@ -66,7 +66,7 @@ La valutazione completa deve includere almeno:
 - divieto di usare dati dei pazienti per addestramento o miglioramento dei modelli, salvo distinta base giuridica e autorizzazione espressa validata;
 - elenco approvato di fornitori, sub-responsabili, paesi e trasferimenti;
 - revisione umana obbligatoria degli output AI;
-- QR con token opaco, scadenza, revoca, protezione da abuso e verifica destinatario proporzionata al rischio;
+- PDF generato esclusivamente da contenuto approvato dal professionista; protezione del file e del canale di consegna, verifica del destinatario, minimizzazione dei metadati e gestione delle copie;
 - retention specifica per documenti, output, log e backup;
 - procedure per diritti degli interessati, incidenti, cancellazione e ripristino;
 - test indipendenti di sicurezza, isolamento tra tenant e gestione delle vulnerabilità.
