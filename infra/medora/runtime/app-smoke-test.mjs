@@ -46,7 +46,7 @@ async function checkPage(path, expectedText) {
 async function checkGonePage(path) {
   const response = await fetch(origin + path, { redirect: "follow", signal: AbortSignal.timeout(10_000) });
   assert(response.status === 404, path + " must remain unavailable after QR retirement; got HTTP " + response.status);
-  process.stdout.write("PASS retired page " + path + " HTTP 404\\n");
+  process.stdout.write("PASS retired page " + path + " HTTP 404\n");
 }
 
 async function checkJson(path, expectedStatus, validate, requestOptions = {}) {
