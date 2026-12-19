@@ -63,8 +63,11 @@ Il container scanner usa `/tmp` come `tmpfs` nel Compose di riferimento; il file
 
 ## Verifica delle sette aree — 19 dicembre 2026
 
-Sul commit `ec288a209fd567b66a501353303bcf7773461ef0` i workflow Sanità360 CI (`50500814679`), PostgreSQL Migration Tests (`50500814706`) e CodeQL (`50500814720`) risultano SUCCESS. L'artefatto Vitest riporta **743/743 test e 230/230 suite superati**, senza test falliti o pending. Il deploy Cloudflare (`50500814767`) è SKIPPED intenzionalmente. Il workflow di deploy richiede ora anche `SANITA360_PRODUCTION_RELEASE_APPROVED=true` come variabile GitHub prima di installazione e pubblicazione.
+Sul commit `bba9037429073cc7b0495db4a6ab4bc0f3be4eb3` i workflow Sanità360 CI (`50503461108`), PostgreSQL Migration Tests (`50503461100`) e CodeQL (`50503461079`) risultano SUCCESS. Vitest riporta **743/743 test e 230/230 suite superati**; build Next.js/OpenNext, smoke test, scanner e container voce superati. Il deploy Cloudflare (`50503461034`) è SKIPPED intenzionalmente. Il workflow richiede `SANITA360_PRODUCTION_RELEASE_APPROVED=true` prima di installazione e pubblicazione. Backup/ripristino sintetico verificato con staging plaintext consentito soltanto su tmpfs,noswap; il restore reale resta da eseguire.
 
 La verifica read-only del progetto Supabase dedicato conferma 20/20 tabelle con RLS e FORCE RLS, bucket documentali privati con limite 15 MiB e MIME allowlist, nessuna organizzazione/membership/documento/versione paziente e assenza di `pg_net`.
 
 La verifica delle sette aree e i blocchi residui sono registrati in `docs/compliance/SEVEN-AREA-READINESS-2026-12-19.md`. **NO-GO invariato** per dati sanitari reali, uso clinico e distribuzione ASL/ospedali: restano necessarie approvazioni privacy/contrattuali, provider e runtime verificati, restore reale, penetration test indipendente e collaudi live. QR ritirato; PDF manuale da collaudare.
+
+
+L'audit Supabase live del 19 dicembre conferma 20/20 tabelle applicative con RLS/FORCE RLS e policy, zero tabelle senza policy, zero SECURITY DEFINER accessibili ad anon e zero funzioni SECURITY DEFINER senza search_path fisso. Gli advisor Security e Health non hanno finding. Dettagli e limiti in `docs/compliance/SEVEN-AREA-READINESS-2026-12-19.md`.
