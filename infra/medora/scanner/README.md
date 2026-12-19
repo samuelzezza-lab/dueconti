@@ -1,4 +1,4 @@
-# WorkPilot AI — servizio antivirus isolato
+# Sanità360 — servizio antivirus isolato
 
 Questo servizio esegue ClamAV in un container separato. Non è un servizio gestito da Cloudflare e non viene avviato automaticamente dal sito. Va distribuito su un host/container privato, con HTTPS, accesso di rete limitato e contratto/ruoli privacy verificati prima di inviare dati sanitari.
 
@@ -11,7 +11,7 @@ docker run --rm -p 127.0.0.1:8080:8080 \
   sanita360-clamav
 ```
 
-Per l'applicazione in produzione il servizio deve essere raggiungibile soltanto dall'ambiente server WorkPilot AI tramite HTTPS e hostname esatto allowlistato. Non esporre la porta pubblicamente senza proxy TLS e regole firewall. Non usare il mapping localhost come configurazione di produzione.
+Per l'applicazione in produzione il servizio deve essere raggiungibile soltanto dall'ambiente server Sanità360 tramite HTTPS e hostname esatto allowlistato. Non esporre la porta pubblicamente senza proxy TLS e regole firewall. Non usare il mapping localhost come configurazione di produzione.
 
 ## Contratto HTTP
 
@@ -22,7 +22,7 @@ Per l'applicazione in produzione il servizio deve essere raggiungibile soltanto 
 - Risposta `clean` o `infected` soltanto dopo ClamAV. Timeout, firme non aggiornate, errori del demone e risultati incoerenti producono un errore, mai un esito pulito.
 - Non restituisce contenuti del file né il nome del file e non scrive contenuti, token o risultati dettagliati nei log HTTP.
 
-## Configurazione Cloudflare/WorkPilot AI
+## Configurazione Cloudflare/Sanità360
 
 Impostare esclusivamente lato server:
 - `MEDORA_AV_SCANNER_URL=https://<hostname-privato>/scan` (l’applicazione usa lo stesso host per `/extract`)
