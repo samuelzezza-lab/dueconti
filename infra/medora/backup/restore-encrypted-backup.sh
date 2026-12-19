@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-required=(BACKUP_ARCHIVE AGE_IDENTITY_FILE SUPABASE_DB_URL SUPABASE_DB_PROJECT_REF SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY SOURCE_LEDGER_SUPABASE_URL SOURCE_LEDGER_SERVICE_ROLE_KEY RESTORE_CONFIRM RESTORE_TARGET_ENV)
+required=(BACKUP_ARCHIVE AGE_IDENTITY_FILE SUPABASE_DB_URL SUPABASE_DB_PROJECT_REF SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY SOURCE_LEDGER_SUPABASE_URL SOURCE_LEDGER_SERVICE_ROLE_KEY RESTORE_CONFIRM RESTORE_TARGET_ENV SANITA360_SECURE_TMPDIR)
 for name in "${required[@]}"; do
   if [[ -z "${!name:-}" ]]; then
     printf 'Missing required environment variable: %s\n' "$name" >&2
@@ -12,7 +12,7 @@ if [[ "$RESTORE_TARGET_ENV" != "isolated" ]]; then
   printf 'Restore is allowed only when RESTORE_TARGET_ENV=isolated.\n' >&2
   exit 2
 fi
-for command_name in age tar sha256sum awk psql node; do
+for command_name in age tar sha256sum awk psql node findmnt; do
   if ! command -v "$command_name" >/dev/null 2>&1; then
     printf 'Required command not found: %s\n' "$command_name" >&2
     exit 2
@@ -50,7 +50,16 @@ else
   printf 'Backup checksum sidecar is missing.\n' >&2
   exit 2
 fi
-temporary_root="$(mktemp -d "${TMPDIR:-/tmp}/sanita360-restore.XXXXXX")"
+if [[ ! -d "$SANITA360_SECURE_TMPDIR" ]]; then
+  printf 'SANITA360_SECURE_TMPDIR must be an existing dedicated tmpfs mount.\\n' >&2
+  exit 2
+fi
+read -r temporary_fs temporary_options < <(findmnt --noheadings --output FSTYPE,OPTIONS --target "$SANITA360_SECURE_TMPDIR")
+if [[ "$temporary_fs" != "tmpfs" || ",$temporary_options," != *",noswap,"* ]]; then
+  printf 'Plaintext restore staging requires tmpfs mounted with the noswap option.\\n' >&2
+  exit 2
+fi
+temporary_root="$(mktemp -d "$SANITA360_SECURE_TMPDIR/sanita360-restore.XXXXXX")"
 trap 'rm -rf "$temporary_root"' EXIT
 age --decrypt --identity "$AGE_IDENTITY_FILE" --output "$temporary_root/backup.tar.gz" "$BACKUP_ARCHIVE"
 while IFS= read -r entry; do
