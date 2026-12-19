@@ -43,7 +43,7 @@ WHERE organization_id = '33333333-3333-4333-8333-333333333333'
 
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', 'ffffffff-ffff-4fff-8fff-ffffffffffff', true);
-SELECT set_config('request.jwt.claims', '{"session_id":"ffffffff-ffff-4fff-8fff-fffffffffff1"}', true);
+SELECT set_config('request.jwt.claims', '{"session_id":"ffffffff-ffff-4fff-8fff-fffffffffff1","aal":"aal2"}', true);
 
 DO $invitation_email_binding$
 BEGIN
@@ -57,7 +57,7 @@ END
 $invitation_email_binding$;
 
 SELECT set_config('request.jwt.claim.sub', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', true);
-SELECT set_config('request.jwt.claims', '{"session_id":"eeeeeeee-eeee-4eee-8eee-eeeeeeeeee01"}', true);
+SELECT set_config('request.jwt.claims', '{"session_id":"eeeeeeee-eeee-4eee-8eee-eeeeeeeeee01","aal":"aal2"}', true);
 
 DO $invitation_acceptance$
 DECLARE
@@ -91,7 +91,7 @@ END
 $invitation_acceptance$;
 
 SELECT set_config('request.jwt.claim.sub', '99999999-9999-4999-8999-999999999999', true);
-SELECT set_config('request.jwt.claims', '{"session_id":"99999999-9999-4999-8999-999999999991"}', true);
+SELECT set_config('request.jwt.claims', '{"session_id":"99999999-9999-4999-8999-999999999991","aal":"aal2"}', true);
 
 DO $invitation_expiry$
 BEGIN
@@ -105,7 +105,7 @@ END
 $invitation_expiry$;
 
 SELECT set_config('request.jwt.claim.sub', '88888888-8888-4888-8888-888888888888', true);
-SELECT set_config('request.jwt.claims', '{"session_id":"88888888-8888-4888-8888-888888888881"}', true);
+SELECT set_config('request.jwt.claims', '{"session_id":"88888888-8888-4888-8888-888888888881","aal":"aal2"}', true);
 
 DO $invitation_creator_revoked$
 BEGIN
@@ -119,7 +119,7 @@ END
 $invitation_creator_revoked$;
 
 SELECT set_config('request.jwt.claim.sub', '77777777-7777-4777-8777-777777777777', true);
-SELECT set_config('request.jwt.claims', '{"session_id":"77777777-7777-4777-8777-777777777771"}', true);
+SELECT set_config('request.jwt.claims', '{"session_id":"77777777-7777-4777-8777-777777777771","aal":"aal2"}', true);
 
 DO $invitation_session_revoked$
 BEGIN
