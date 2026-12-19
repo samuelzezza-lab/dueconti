@@ -22,6 +22,7 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       SANITA360_PRODUCTION_URL: ${{ vars.SANITA360_PRODUCTION_URL }}
+      SANITA360_PRODUCTION_RELEASE_APPROVED: ${{ vars.SANITA360_PRODUCTION_RELEASE_APPROVED }}
       NEXT_PUBLIC_APP_URL: ${{ vars.SANITA360_PRODUCTION_URL }}
       NEXT_PUBLIC_SITE_URL: ${{ vars.SANITA360_PRODUCTION_URL }}
     steps:
@@ -41,6 +42,7 @@ jobs:
           test -n "${CLOUDFLARE_API_TOKEN}" || { echo "::error::Missing GitHub secret CLOUDFLARE_API_TOKEN"; exit 1; }
           test -n "${CLOUDFLARE_ACCOUNT_ID}" || { echo "::error::Missing GitHub secret CLOUDFLARE_ACCOUNT_ID"; exit 1; }
           test -n "${SANITA360_PRODUCTION_URL}" || { echo "::error::Missing GitHub variable SANITA360_PRODUCTION_URL"; exit 1; }
+          test "${SANITA360_PRODUCTION_RELEASE_APPROVED}" = "true" || { echo "::error::Set SANITA360_PRODUCTION_RELEASE_APPROVED=true only after the documented production release gates have been approved."; exit 1; }
           case "${SANITA360_PRODUCTION_URL}" in
             https://*) ;;
             *) echo "::error::SANITA360_PRODUCTION_URL must use HTTPS"; exit 1 ;;
