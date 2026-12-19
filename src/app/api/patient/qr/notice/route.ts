@@ -1,83 +1,20 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
-import { hashQrToken } from "@/server/medora/qr-token";
-import { checkQrShareAccess } from "@/server/medora/qr-share-policy";
-import { normalizePatientNotice } from "@/server/medora/patient-notice";
-import { consumeMedoraRateLimit } from "@/server/medora/rate-limit";
-import { isPatientQrReleaseEnabled } from "@/server/medora/patient-qr-release";
-import { readBoundedJson } from "@/server/medora/bounded-json";
+import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const noStore = {
-  "Cache-Control": "no-store, max-age=0",
-  "Referrer-Policy": "no-referrer",
-  "X-Content-Type-Options": "nosniff",
-};
-
-function fail(message: string, status: number, extraHeaders: Record<string, string> = {}) {
-  return NextResponse.json({ error: message }, { status, headers: { ...noStore, ...extraHeaders } });
+function retired() {
+  return NextResponse.json(
+    { error: "Il flusso QR paziente è stato ritirato. Usa la funzione PDF paziente." },
+    {
+      status: 410,
+      headers: {
+        "Cache-Control": "no-store, max-age=0",
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff",
+      },
+    },
+  );
 }
 
-/** Resolve only the notice belonging to the unclaimed QR token in the request body. */
-
-export async function POST(request: NextRequest) {
-  if (!isPatientQrReleaseEnabled()) return fail("La consegna QR al paziente è stata ritirata.", 410);
-  const parsed = await readBoundedJson(request, 2_048);
-  if (!parsed.ok) return fail(parsed.tooLarge ? "Richiesta troppo grande." : "Richiesta non valida.", parsed.tooLarge ? 413 : 400);
-  const input = parsed.value;
-  if (typeof input.token !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(input.token)) {
-    return fail("Codice QR non valido.", 400);
-  }
-
-  const url = process.env.MEDORA_SUPABASE_URL;
-  const serviceKey = process.env.MEDORA_SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) return fail("Servizio temporaneamente non disponibile.", 503);
-
-  try {
-    const tokenHash = hashQrToken(input.token);
-    const admin = createClient(url, serviceKey, {
-      auth: { persistSession: false, autoRefreshToken: false },
-      db: { schema: "medora" },
-    });
-    const clientIp = request.headers.get("cf-connecting-ip")?.trim() || "unavailable";
-    const rateLimit = await consumeMedoraRateLimit(admin, serviceKey, "patient_qr_notice", clientIp, 600, 30);
-    if (rateLimit === "unavailable") return fail("Protezione delle richieste temporaneamente non disponibile. Riprova.", 503);
-    if (rateLimit === "limited") return fail("Hai effettuato troppe richieste. Attendi dieci minuti e riprova.", 429, { "Retry-After": "600" });
-
-    const { data: share, error: shareError } = await admin.from("qr_shares")
-      .select("organization_id,expires_at,revoked_at,consumed_at,max_views,view_count")
-      .eq("token_sha256", tokenHash)
-      .maybeSingle();
-    if (shareError) return fail("Impossibile verificare il codice QR.", 503);
-    if (!share || share.consumed_at || !checkQrShareAccess((input as { token: string }).token, {
-      tokenSha256: tokenHash,
-      expiresAt: share.expires_at,
-      revokedAt: share.revoked_at,
-      maxViews: share.max_views,
-      viewCount: share.view_count,
-    }).allowed) {
-      return fail("Questo codice non è più valido. Chiedi allo studio di crearne uno nuovo.", 410);
-    }
-
-    const { data, error } = await admin.from("organization_patient_notices")
-      .select("version,controller_name,contact,notice_text,updated_at")
-      .eq("organization_id", share.organization_id)
-      .maybeSingle();
-    if (error) return fail("Impossibile recuperare l'informativa dello studio.", 503);
-    if (!data) return fail("Lo studio non ha ancora configurato la propria informativa. Contatta il personale e non proseguire.", 503);
-
-    const notice = normalizePatientNotice({
-      version: data.version,
-      controllerName: data.controller_name,
-      contact: data.contact,
-      text: data.notice_text,
-      updatedAt: data.updated_at,
-    });
-    if (!notice) return fail("L'informativa dello studio non supera i controlli di integrità.", 503);
-    return NextResponse.json(notice, { headers: noStore });
-  } catch {
-    return fail("Servizio temporaneamente non disponibile.", 503);
-  }
-}
+export async function POST() { return retired(); }
