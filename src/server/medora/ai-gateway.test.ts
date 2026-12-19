@@ -62,6 +62,13 @@ describe("Sanità360 healthcare task prompts", () => {
     expect(prompt).toContain("[DA VERIFICARE DAL PROFESSIONISTA]");
   });
 
+  it("preserves clinical meaning in patient instruction sheets", () => {
+    const prompt = buildTaskSystemPrompt("patient_instruction_sheet", "Italiano");
+    expect(prompt).toContain("controindicazioni");
+    expect(prompt).toContain("negazioni");
+    expect(prompt).toContain("[DA VERIFICARE]");
+  });
+
   it("requires a target language before a translation request can reach the provider", async () => {
     const fetcher = vi.fn<typeof fetch>();
     const result = await runMedoraAiTask(principal, {
