@@ -17,10 +17,8 @@ const publicApiPaths = new Set<string>([
   // bearer session and the user's active studio membership/permissions.
   "/api/medora/audit",
   "/api/medora/departments",
-  "/api/medora/qr-shares",
-  "/api/medora/qr-shares/revoke",
-  "/api/medora/qr-shares/versions",
   "/api/medora/documents",
+  "/api/medora/patient-pdf",
   "/api/medora/ai",
   "/api/medora/ai-budget",
   "/api/medora/practice-cases",
