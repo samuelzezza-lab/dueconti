@@ -1,8 +1,8 @@
-# WorkPilot AI — controlli di rilascio Cloudflare
+# Sanità360 — controlli di rilascio Cloudflare
 
 ## Percorso verificato nel repository
 
-1. Un push su `main` avvia `Portale Italia CI`.
+1. Un push su `main` avvia `Sanità360 CI`.
 2. La CI esegue installazione dipendenze, controllo runtime, sintassi service worker, scansione Gitleaks, audit dipendenze, SBOM, TypeScript, test, Next build e build OpenNext.
 3. Il workflow `Sanità360 PostgreSQL Migration Tests` applica tutte le migrazioni in ordine su PostgreSQL isolato e verifica RLS, QR, account, agenda, pratiche, inviti, sessioni e retention effimera.
 4. Il file `wrangler.toml` identifica il Worker `fudget`, l'entrypoint OpenNext e il binding AI remoto.
@@ -10,11 +10,11 @@
 
 ## Stato della pipeline di deploy
 
-È stato aggiunto `.github/workflows/cloudflare-deploy.yml`: avvia un deploy **solo manuale** (`workflow_dispatch`), esegue nuovamente typecheck e test, pubblica il Worker tramite `npm run deploy` e controlla che l'URL configurato risponda con HTTP valido e contenuto non vuoto. Non effettua deploy automatici a ogni commit.
+È stato aggiunto `.github/workflows/cloudflare-deploy.yml`: avvia un deploy tramite `workflow_dispatch` oppure con push su `main` il cui messaggio contiene `[deploy]`; esegue nuovamente typecheck e test, pubblica il Worker tramite `npm run deploy` e controlla che l'URL configurato risponda con HTTP valido e contenuto non vuoto. Non effettua deploy automatici a ogni commit.
 
 Il workflow richiede questi valori nel repository GitHub:
 - Secrets `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
-- Variable `WORKPILOT_PRODUCTION_URL`, URL HTTPS definitivo del sito.
+- Variable `SANITA360_PRODUCTION_URL`, URL HTTPS definitivo del sito.
 
 Se anche uno solo manca, il workflow si interrompe prima del deploy. Il workflow è codice pronto, non prova che i secrets esistano o che un deploy sia già stato eseguito. Non considerare un commit o una build OpenNext come prova di pubblicazione.
 
@@ -62,3 +62,12 @@ Un deploy riuscito non certifica da solo DNS, dominio personalizzato, configuraz
 ## Gitleaks — eccezioni storiche
 
 La scansione del 16 dicembre 2026 ha individuato 20 corrispondenze storiche. La revisione del codice ha classificato le corrispondenze come identificatori localStorage/cache, chiavi pubbliche Supabase anon/publishable o identificatori del catalogo fonti; nessuna corrispondenza è stata identificata come service-role key o secret server-side. Le eccezioni sono elencate in `.gitleaks.toml`, ognuna vincolata a uno specifico commit immutabile e percorso. Ogni nuova modifica e ogni nuovo percorso restano soggetti alla scansione completa. Il file `.env.production` tracciato è stato rimosso; `.env.example` ora contiene solo segnaposto.
+
+
+## Stato pipeline corrente — 19 dicembre 2026
+
+- Workflow effettivo: `.github/workflows/cloudflare-deploy.yml`.
+- Il deploy è consentito soltanto su `main` tramite esecuzione manuale (`workflow_dispatch`) o push con `[deploy]` nel messaggio. I normali commit non pubblicano automaticamente.
+- I nomi effettivamente letti dal workflow sono i secret `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` e la variable `SANITA360_PRODUCTION_URL` (HTTPS). Le precedenti istruzioni che citavano `WORKPILOT_PRODUCTION_URL` erano obsolete.
+- Run `50476046228` sul commit `02e9898ca88223b1253c481dae0007f950652fa2`: **SKIPPED**, comportamento atteso per un commit senza `[deploy]` e senza dispatch. Non è un errore di build e non è una pubblicazione.
+- I workflow di CI, migrazioni PostgreSQL e CodeQL sul commit `02e9898` sono stati avviati e risultano in corso al momento dell'aggiornamento; non attribuire loro l'esito del commit precedente.
