@@ -21,6 +21,7 @@ describe("document text read rate-limit contract", () => {
     expect(route).toContain('3600, 120');
     expect(route).toContain('"Retry-After": "3600"');
     expect(migration).toContain("'professional_document_read'");
+    expect(migration).toContain("p_window_seconds NOT BETWEEN 1 AND 86400");
   });
 
   it("keeps the existing rate-limit RPC server-only", () => {
