@@ -15,6 +15,9 @@
 - La tabella QR, le funzioni QR e il ruolo `medora_qr_resolver` non esistono nella nuova istanza.
 - I bucket `sanita360-private-documents` e `sanita360-document-quarantine` sono privati; nessuna policy Storage concede accesso diretto ad anon/authenticated.
 - I controlli Supabase Security e Performance non segnalano problemi dopo le correzioni RLS initplan.
+- La validazione delle sessioni controlla `auth.sessions`; la funzione interna di guardia non è eseguibile direttamente dai ruoli client.
+- Cleanup automatico `pg_cron` ogni giorno alle 03:30 UTC: elimina solo stati OAuth scaduti da oltre 24 ore e chiavi HMAC di rate-limit più vecchie di 48 ore. Non tocca documenti, versioni PDF o audit.
+- Smoke test transazionali superati: creazione studio, creazione/lettura appuntamento e creazione/lettura versione PDF approvata. Tutti i test sono stati eseguiti con dati fittizi e `ROLLBACK`; il database è rimasto vuoto.
 - Tipi TypeScript generati in `src/types/sanita360-database.types.ts`.
 
 ## Ambienti precedenti — conservati per riferimento
