@@ -8,7 +8,7 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "no-referrer" },
-  { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(self), payment=()" },
+  { key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=()" },
   { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains; preload" },
   { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   { key: "Cross-Origin-Resource-Policy", value: "same-site" },
@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
     // The repository previously hosted unrelated multi-sector and consumer
     // products. Keep their old URLs from exposing stale pages in Sanità360.
     // The only public routes intentionally retained are the workspace, legal
-    // information pages, and the separately gated patient QR entry point.
+    // information pages, and the retired patient QR entry point, which returns HTTP 410.
     const legacy = [
       "admin", "app", "area-utente", "attese", "aziende", "azioni",
       "categorie", "chi-siamo", "cittadino", "confronto", "controlli",
