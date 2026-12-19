@@ -27,14 +27,12 @@ const protectedRoutes = [
   "documents/route.ts",
   "documents/[documentId]/route.ts",
   "documents/[documentId]/text/route.ts",
+  "patient-pdf/route.ts",
   "practice-cases/route.ts",
   "practice-cases/[caseId]/route.ts",
   "professional-calendar/events/route.ts",
   "professional-crm/route.ts",
   "professional-quotes/route.ts",
-  "qr-shares/route.ts",
-  "qr-shares/revoke/route.ts",
-  "qr-shares/versions/route.ts",
   "voice/transcribe/route.ts",
 ];
 
