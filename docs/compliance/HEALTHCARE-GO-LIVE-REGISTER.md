@@ -54,7 +54,7 @@ Questa è la matrice normativa pertinente ai servizi attualmente descritti, non 
 | Sicurezza indipendente | Nessun rapporto di penetration test indipendente disponibile in questa sessione | Bloccante per dati sanitari reali e procurement sanitario |
 | DPA e informative definitive | Modelli e checklist, ma dati societari e sub-responsabili effettivi non ancora verificati | Bloccante: non inventare ragione sociale, P.IVA, DPO, contatti, retention o ruoli |
 | DPIA | Matrice e supporto documentale | Non risulta una DPIA approvata dal titolare; completare screening e DPIA prima dell'uso se richiesta/indicata |
-| QR destinatario | Nessuna verifica indipendente completata | Bloccante per la consegna di contenuti sanitari via QR |
+| Consegna PDF | Test end-to-end di stampa e procedura dello studio non completati | Bloccante per uso reale del PDF; QR ritirato e fuori perimetro MVP |
 
 ## 4. Evidenze infrastrutturali verificate il 18 dicembre 2026
 
@@ -87,11 +87,11 @@ Dettaglio tecnico e lacune: `docs/compliance/HEALTHCARE-DATA-LIFECYCLE-AUDIT.md`
 - [ ] Ottenere e archiviare DPA, regione, retention, trasferimenti e sub-responsabili di Supabase, Cloudflare, calendario, email e ogni altro fornitore.
 - [ ] Eseguire screening DPIA e, se necessario/indicato, DPIA completa con titolare e DPO/consulente; valutare consultazione preventiva ex art. 36 se permane rischio elevato.
 - [ ] Definire tempi di conservazione per ciascuna categoria e dimostrare cancellazione da DB, storage, provider, log, cache e backup secondo i tempi stabiliti.
-- [ ] Completare test di accesso cross-tenant, ruoli, sessioni, MFA, upload, malware, QR, rate limit, backup e ripristino; ottenere penetration test indipendente.
+- [ ] Completare test cross-tenant, ruoli, sessioni, MFA, upload, malware, PDF, rate limit, backup e ripristino; ottenere penetration test indipendente.
 - [ ] Approvare destinazione d'uso per ogni funzione e valutazione MDR/AI Act; validare traduzioni e sintesi con professionisti.
 - [ ] Definire playbook incidenti: notifica responsabile→titolare senza ingiustificato ritardo; supporto alla valutazione della notifica GDPR entro 72 ore ove dovuta; comunicazione agli interessati se richiesta.
 - [ ] Per PA/ASL: classificazione servizio/dati, requisiti ACN, procurement, SLA, audit, continuità, interoperabilità e approvazione dell'ente.
-- [ ] Solo dopo tutte le evidenze, approvare formalmente l'attivazione di `MEDORA_AI_PROCESSING_APPROVED=true` e mantenere il QR bloccato finché il suo gate specifico non è chiuso.
+- [ ] Solo dopo tutte le evidenze, approvare formalmente l'attivazione di `MEDORA_AI_PROCESSING_APPROVED=true`. Il QR è ritirato dall'MVP e non deve essere riattivato.
 
 ## 7. Modelli di lavoro già presenti nel repository
 
@@ -180,7 +180,7 @@ Fonte ufficiale: [Cloudflare Customer DPA, versione 6.4](https://www.cloudflare.
 
 ### Decisione aggiornata
 
-**NO-GO invariato per dati sanitari reali, attivazione AI e consegna QR al paziente.** Il codice continua a bloccare l'elaborazione AI finché il gate server-side non viene approvato; il QR resta bloccato per la mancanza di verifica indipendente del destinatario. Nessuna variabile di autorizzazione è stata attivata durante questa verifica.
+**NO-GO invariato per dati sanitari reali e attivazione AI/documenti.** Il QR è ritirato dall'MVP; il percorso previsto è PDF revisionato e consegnato manualmente, ancora soggetto a test e approvazioni. Nessuna variabile di autorizzazione è stata attivata durante questa verifica.
 
 Per chiudere la parte che richiede l'accesso del titolare agli account, servono prove non segrete e datate (screenshot o esportazioni dei pannelli privacy/contratti, senza token o chiavi): DPA e sub-responsabili Mistral/Supabase/Cloudflare; stato opt-out API Mistral; stato ZDR approvato; piano e impostazioni Cloudflare; retention e località dei log. Dopo la raccolta, legale/privacy del titolare deve approvare ruoli, finalità, basi giuridiche, informative, DPA cliente, DPIA e rischio residuo.
 
@@ -211,7 +211,7 @@ Le tre esecuzioni GitHub Actions sono concluse con `success`. La prova di ripris
 
 La qualità del codice e le verifiche automatiche elencate sopra risultano superate sul commit indicato. Rimangono aperti i blocchi di rilascio sanitario: restore reale su progetto isolato, evidenze contrattuali e impostazioni effettive dei provider, completamento e approvazione della DPIA, DPA e informative con identità giuridiche reali, verifica indipendente della sicurezza e chiusura del metodo di verifica del destinatario QR.
 
-**Esito complessivo: test automatici verdi; NO-GO per dati sanitari reali, AI e QR paziente fino alla chiusura documentata dei blocchi sopra.**
+**Esito complessivo: test automatici verdi; NO-GO per dati sanitari reali e AI/documenti finché i blocchi sopra non sono chiusi. Il QR è ritirato; il PDF manuale resta da collaudare e approvare.**
 ## 13. Fascicolo legale ampliato — 18 dicembre 2026
 
 Creato l'indice `docs/compliance/LEGAL-PACKAGE-INDEX.md` e predisposte bozze distinte per: informativa privacy del gestore, accordo DPA art. 28 con allegati, condizioni B2B, informativa pazienti per i titolari clienti, politica AI/trasparenza, retention/cancellazione e audit cookie/SDK.
@@ -220,7 +220,7 @@ Questi documenti sono modelli preparatori, non contratti firmabili o informative
 
 La bozza DPA estesa è `DPA-ARTICLE-28-CUSTOMER-AGREEMENT-DRAFT.md`; il precedente `DPA-ARTICLE-28-WORKING-DRAFT.md` resta storico. La policy AI è `AI-TRANSPARENCY-AND-USE-POLICY.md`; la tabella retention è `RETENTION-AND-ERASURE-SCHEDULE.md`; l'audit cookie è `COOKIE-AND-TRACKING-AUDIT.md` e non è ancora stato eseguito nel browser.
 
-**Decisione invariata: NO-GO per dati sanitari reali, AI sanitaria e QR paziente.** La preparazione documentale non equivale ad approvazione legale o conformità dimostrata.
+**Decisione invariata: NO-GO per dati sanitari reali e AI sanitaria. Il QR è ritirato e non è un gate di riattivazione dell'MVP.** La preparazione documentale non equivale ad approvazione legale o conformità dimostrata.
 
 
 ## 14. Percorso societario e nuove bozze legali — 18 dicembre 2026
@@ -247,7 +247,7 @@ I modelli preesistenti con nomi differenti sono mantenuti: prima di pubblicare o
 - cookie/SDK audit nel browser, pentest indipendente e restore reale;
 - firme del DPA e approvazioni del cliente.
 
-**Stato:** preparazione documentale ampliata; NO-GO invariato per dati sanitari reali, elaborazione AI sanitaria e QR paziente. Nessun gate runtime è stato attivato e nessuna interfaccia è stata modificata.
+**Stato:** preparazione documentale ampliata; NO-GO invariato per dati sanitari reali e AI. QR ritirato; PDF manuale da testare. Nessun gate runtime è stato attivato.
 
 
 ## 15. Verifica delle fonti normative — 18 dicembre 2026
@@ -261,4 +261,4 @@ Aggiunto `LEGAL-SOURCE-VERIFICATION-REGISTER.md` con riferimenti ufficiali EUR-L
 - EHDS ha applicazione generale dal 26 marzo 2027 e attuazione progressiva;
 - la classificazione MDR dipende dalla destinazione d'uso e dalle funzioni effettive.
 
-Questa verifica è normativa e documentale, non una verifica di configurazioni, contratti provider o sicurezza tecnica. Il NO-GO per dati sanitari reali, AI sanitaria e QR paziente resta invariato.
+Questa verifica è normativa e documentale, non una verifica di configurazioni, contratti provider o sicurezza tecnica. Il NO-GO per dati sanitari reali e AI sanitaria resta invariato; il QR è ritirato e il PDF manuale deve essere collaudato.
