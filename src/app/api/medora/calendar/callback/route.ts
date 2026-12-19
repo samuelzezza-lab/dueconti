@@ -16,7 +16,13 @@ function returnToApp(status: "connected" | "error", returnToCrm = false, provide
       ? calendarRedirectUri(provider)
       : process.env.SANITA360_PRODUCTION_URL || process.env.NEXT_PUBLIC_APP_URL;
     if (!configuredUrl) throw new Error("Canonical application URL is not configured.");
-    const url = new URL("/", new URL(configuredUrl).origin);
+    const configured = new URL(configuredUrl);
+    const localDevelopment = process.env.NODE_ENV !== "production" &&
+      configured.protocol === "http:" && ["localhost", "127.0.0.1"].includes(configured.hostname);
+    if ((configured.protocol !== "https:" && !localDevelopment) || configured.username || configured.password) {
+      throw new Error("Canonical application URL must be a trusted HTTPS origin.");
+    }
+    const url = new URL("/", configured.origin);
     url.searchParams.set("calendar", status);
     url.searchParams.set("section", "agenda");
     if (returnToCrm) url.searchParams.set("crm", "1");
