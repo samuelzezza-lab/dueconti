@@ -43,6 +43,12 @@ async function checkPage(path, expectedText) {
   return html;
 }
 
+async function checkGonePage(path) {
+  const response = await fetch(origin + path, { redirect: "follow", signal: AbortSignal.timeout(10_000) });
+  assert(response.status === 404, path + " must remain unavailable after QR retirement; got HTTP " + response.status);
+  process.stdout.write("PASS retired page " + path + " HTTP 404\\n");
+}
+
 async function checkJson(path, expectedStatus, validate, requestOptions = {}) {
   const response = await fetch(origin + path, {
     ...requestOptions,
@@ -64,7 +70,7 @@ try {
   const ogImage = homeHtml.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/i);
   assert(ogImage && ogImage[1].startsWith("https://"), "Homepage Open Graph image must use an absolute HTTPS URL");
   process.stdout.write("PASS homepage Open Graph image uses HTTPS\n");
-  await checkPage("/patient/qr/", "patient-qr-brand");
+  await checkGonePage("/patient/qr/");
   await checkPage("/privacy", "Privacy e sicurezza");
   await checkPage("/termini", "Condizioni della versione di prova");
   await checkPage("/cookie", "Cookie e archiviazione tecnica");
@@ -86,21 +92,22 @@ try {
     assert(body && typeof body.error === "string", "AI API must reject unauthenticated requests");
   }, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
 
-  await checkJson("/api/medora/qr-shares", 401, (body) => {
-    assert(body && typeof body.error === "string", "QR management API must reject unauthenticated requests");
-  });
-
-  await checkJson("/api/patient/qr/message", 503, (body) => {
-    assert(body && typeof body.error === "string" && body.error.includes("non è ancora abilitata"), "Patient QR message API must remain blocked until the recipient-verification release gate is approved");
-  });
-
-  await checkJson("/api/patient/qr/notice", 400, (body) => {
-    assert(body && typeof body.error === "string", "Patient QR notice API must reject malformed tokens");
-  }, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: "invalid" }) });
-
-  await checkJson("/api/patient/qr/claim", 503, (body) => {
-    assert(body && typeof body.error === "string" && body.error.includes("non è ancora abilitata"), "Patient QR claim API must remain blocked until the recipient-verification release gate is approved");
-  }, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: "invalid" }) });
+  for (const [path, method] of [
+    ["/api/medora/qr-shares", "GET"],
+    ["/api/medora/qr-shares/versions", "GET"],
+    ["/api/medora/qr-shares/revoke", "POST"],
+    ["/api/patient/qr/message", "GET"],
+    ["/api/patient/qr/notice", "POST"],
+    ["/api/patient/qr/claim", "POST"],
+  ]) {
+    await checkJson(path, 410, (body) => {
+      assert(body && typeof body.error === "string" && body.error.includes("QR"), "Retired QR endpoint must return a clear retirement message");
+    }, method === "GET" ? {} : {
+      method,
+      headers: { "content-type": "application/json" },
+      body: "{}",
+    });
+  }
 
   await checkJson("/api/medora/practice-cases", 401, (body) => {
     assert(body && typeof body.error === "string", "Practice API must reject unauthenticated requests");
