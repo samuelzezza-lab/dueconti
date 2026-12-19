@@ -26,7 +26,7 @@ describe("Sanità360 retention and disaster-recovery security contract", () => {
     expect(ledgerMigration).toContain("values ('sanita360-deletion-ledger', 'sanita360-deletion-ledger', false");
     expect(exportStorage).toContain('new Set(["sanita360-deletion-ledger"])');
     expect(exportStorage).toContain("if (excludedBuckets.has(bucket.name)) continue");
-    expect(ledgerMigration).toContain("TO service_role");
+    expect(ledgerMigration).toContain("to service_role");
   });
 
   it("requires a quiesced source, encrypted archive, and a project-bound isolated restore", () => {
