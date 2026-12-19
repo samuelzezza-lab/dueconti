@@ -31,7 +31,7 @@ describe("Sanità360 team invitation security contract", () => {
     expect(route).toContain("p_token_sha256: tokenHash");
     expect(route).toContain("inviteUrl.hash = new URLSearchParams({ teamInvite: rawToken }).toString()");
     expect(invitationSchema).toContain("token_sha256 text NOT NULL UNIQUE");
-    expect(invitationMigration).toContain("REVOKE ALL ON medora.team_invitations FROM PUBLIC, anon, authenticated, medora_app");
+    expect(invitationSchema).toContain("REVOKE ALL ON medora.team_invitations FROM PUBLIC, anon, authenticated, medora_app");
   });
 
   it("keeps invitation acceptance email-bound, single-use, time-limited and tied to a live session", () => {
