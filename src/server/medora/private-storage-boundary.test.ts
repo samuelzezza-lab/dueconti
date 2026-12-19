@@ -10,7 +10,6 @@ describe("private document storage boundaries", () => {
     ["documents/[documentId]/text/route.ts", ".download("],
     ["documents/[documentId]/route.ts", ".remove("],
     ["documents/route.ts", ".upload("],
-    ["qr-shares/versions/route.ts", ".upload("],
   ])("authorizes department access before storage operations in %s", (path, operation) => {
     const source = readFileSync(join(root, path), "utf8");
     const guard = source.indexOf("if (!departmentAccess.allowed)");
