@@ -1,3 +1,13 @@
+# SUPERATO — non usare come specifica di prodotto
+
+**Decisione Sanità360 del 19 dicembre 2026:** il flusso QR paziente viene ritirato dalla roadmap MVP e sostituito dalla consegna di un PDF generato da una versione approvata dal professionista. Il QR resta disabilitato e non deve essere riattivato. Questo documento è conservato soltanto come storico tecnico dei controlli implementati e dei rischi individuati; non descrive più il flusso previsto.
+
+La sostituzione con PDF non autorizza automaticamente l'invio via email o altri canali. Il canale, la verifica del destinatario, la protezione del file, la retention e le basi giuridiche devono essere definiti con il titolare/DPO. Una copia già scaricata dal paziente non può essere revocata da remoto.
+
+Nuova specifica: [PDF paziente — flusso di approvazione e consegna](../privacy/PDF-PAZIENTE-FLUSSO-E-CONTROLLI.md).
+
+---
+
 # Sanità360 — consegna QR al paziente: privacy e requisiti per enti sanitari
 
 **Versione:** 1.0 — 16 dicembre 2026  
