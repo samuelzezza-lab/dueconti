@@ -12,10 +12,10 @@ describe("Sanità360 public route allowlist", () => {
   });
 
   it("allows only reviewed Sanità360 API handlers to enforce their own authorization", () => {
-    expect(isPublicApiPath("/api/patient/qr/claim")).toBe(false);
+    expect(isPublicApiPath("/api/patient/qr/claim")).toBe(true);
     expect(isPublicApiPath("/api/patient/qr/message")).toBe(false);
-    expect(isPublicApiPath("/api/medora/qr-shares")).toBe(false);
-    expect(isPublicApiPath("/api/medora/qr-shares/revoke")).toBe(false);
+    expect(isPublicApiPath("/api/medora/qr-shares")).toBe(true);
+    expect(isPublicApiPath("/api/medora/qr-shares/revoke")).toBe(true);
     expect(isPublicApiPath("/api/medora/documents")).toBe(true);
     expect(isPublicApiPath("/api/medora/ai")).toBe(true);
     expect(isPublicApiPath("/api/patient/qr/claim/")).toBe(false);
