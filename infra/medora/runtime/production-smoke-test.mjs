@@ -84,7 +84,7 @@ async function checkFailClosedApi(path, options = {}) {
     path + " is missing no-store response protection");
   const payload = JSON.parse(body);
   assert(payload && typeof payload.error === "string", path + " did not return a structured fail-closed response");
-  process.stdout.write("PASS fail-closed API " + path + "\\n");
+  process.stdout.write("PASS fail-closed API " + path + "\n");
 }
 
 async function checkQrReleaseGate() {
