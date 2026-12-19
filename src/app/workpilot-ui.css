@@ -391,3 +391,5 @@ html[data-theme="dark"] .wp-qr-privacy b,html[data-theme="dark"] .wp-qr-privacy 
 html[data-theme="dark"] .work-document-approved-row{background:#0a1424;border-color:#2b3f60}
 html[data-theme="dark"] .work-document-approved-list h3,html[data-theme="dark"] .work-document-approved-row b{color:#eaf0f8}
 @media(max-width:600px){.work-document-approved-row{align-items:stretch;flex-direction:column}.work-document-approved-row button{width:100%}}
+
+.wp-release-notice{margin:0 auto 0;max-width:1180px;width:calc(100% - 48px);padding:13px 17px;border:1px solid #6b5423;border-radius:12px;background:#302512;color:#f8e6bd;font-size:15px;line-height:1.5}.wp-release-notice b{color:#fff2cf;margin-right:5px}@media(max-width:640px){.wp-release-notice{width:calc(100% - 24px);font-size:14px;padding:12px}}
