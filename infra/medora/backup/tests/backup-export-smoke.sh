@@ -142,6 +142,7 @@ shopt -s nullglob
 archives=("$backup_dir"/sanita360-*.tar.gz.age)
 [[ "${#archives[@]}" -eq 1 && -s "${archives[0]}" && -s "${archives[0]}.sha256" ]]
 sha256sum --check "${archives[0]}.sha256" >/dev/null
+[[ "$(stat -c '%a' "$backup_dir")" == "700" ]]
 [[ "$(stat -c '%a' "${archives[0]}")" == "600" ]]
 [[ "$(stat -c '%a' "${archives[0]}.sha256")" == "600" ]]
 [[ "$(wc -l < "$FAKE_SUPABASE_LOG")" -eq 3 ]]
