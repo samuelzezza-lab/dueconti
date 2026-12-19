@@ -185,6 +185,12 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/upload-voice-rate-limits.sql
 
+      - name: Verify extracted document reads and preserve daily AI rate limits
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d sanita360_test -v ON_ERROR_STOP=1 -f infra/medora/studio/tests/document-read-rate-limit.sql
+
       - name: Verify private AI token usage ledger
         env:
           PGPASSWORD: postgres
