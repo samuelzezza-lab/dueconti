@@ -5,7 +5,7 @@
 
 ## Decisione di sicurezza
 
-Sanità360 non deve essere usato con dati sanitari reali finché i gate di questa matrice non sono chiusi e approvati dal titolare del trattamento e dai consulenti competenti. La presenza di cifratura, RLS, token QR e un endpoint AI europeo non basta a dimostrare la conformità.
+Sanità360 non deve essere usato con dati sanitari reali finché i gate di questa matrice non sono chiusi e approvati dal titolare del trattamento e dai consulenti competenti. La presenza di cifratura, RLS, audit e gateway AI predisposto non basta a dimostrare la conformità; non esiste un provider AI sanitario live approvato.
 
 Il flusso QR di consegna al paziente è stato **ritirato dal perimetro MVP** e non deve essere riattivato. Il percorso previsto è PDF generato/approvato dal professionista e consegnato manualmente secondo procedura dello studio. Prima di trattare dati reali occorrono test browser/stampa, verifica dei permessi e dell'isolamento, approvazione del modello PDF, informativa, retention e procedura operativa. La consegna manuale non sostituisce le basi giuridiche né rende automaticamente sicuro il trattamento.
 
