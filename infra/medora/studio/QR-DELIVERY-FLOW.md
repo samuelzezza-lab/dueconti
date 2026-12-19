@@ -1,3 +1,13 @@
+# SUPERATO — flusso QR ritirato dalla roadmap MVP
+
+Decisione del 19 dicembre 2026: Sanità360 non userà il QR come modalità standard di consegna al paziente. Il QR rimane disabilitato e questo file è conservato soltanto come documentazione storica dell'implementazione; non sviluppare nuove funzionalità sulla base di questa specifica e non riattivare il relativo feature flag.
+
+La modalità prevista è generare un PDF da una versione revisionata e approvata dal professionista, poi consegnarlo attraverso un canale sicuro definito con il titolare. La generazione PDF e il canale di consegna richiedono ancora implementazione e test; non sono dichiarati già operativi.
+
+Nuova specifica: [PDF paziente — flusso di approvazione e consegna](../../../docs/privacy/PDF-PAZIENTE-FLUSSO-E-CONTROLLI.md).
+
+---
+
 # Medora — consegna al paziente tramite QR monouso
 
 **Stato: upload/OCR privato, bozza AI, approvazione esplicita del professionista, versione immutabile, QR monouso e pagina paziente presenti nel codice. Non attivare con dati reali finché scanner e AI privati non sono distribuiti e verificati e l'informativa del titolare/DPO non è approvata.**
