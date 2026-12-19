@@ -25,9 +25,9 @@ describe("WorkPilot AI middleware route allowlist", () => {
     }
   });
 
-  it("keeps the retired patient QR portal closed", () => {
-    expect(isPublicRequestPath("/patient/qr")).toBe(false);
-    expect(isPublicRequestPath("/patient/qr/")).toBe(false);
+  it("allows the retired QR URL to return its explicit not-found page", () => {
+    expect(isPublicRequestPath("/patient/qr")).toBe(true);
+    expect(isPublicRequestPath("/patient/qr/")).toBe(true);
   });
 
   it("allows reviewed authenticated API handlers to reach their own authorization checks", () => {
