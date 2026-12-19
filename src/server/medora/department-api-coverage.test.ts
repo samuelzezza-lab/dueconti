@@ -1,8 +1,18 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const root = resolve(process.cwd(), "src/app/api/medora");
+
+
+function discoverRouteFiles(directory: string): string[] {
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const absolute = join(directory, entry.name);
+    if (entry.isDirectory()) return discoverRouteFiles(absolute);
+    return entry.isFile() && entry.name === "route.ts" ? [absolute] : [];
+  });
+}
+
 const protectedRoutes = [
   "ai-budget/route.ts",
   "calendar/callback/route.ts",
@@ -53,4 +63,28 @@ describe("department-scoped service-role API coverage", () => {
     expect(source).toMatch(/if \(!(?:departmentAccess|documentAccess|access)\.allowed\)/);
   });
 
+});
+
+
+describe("complete Medora privileged API inventory", () => {
+  it("requires every Medora API route to have an explicit department boundary or admin-only department management", () => {
+    const discovered = discoverRouteFiles(root)
+      .map((absolute) => absolute.slice(root.length + 1).replace(/\\\\/g, "/"))
+      .sort();
+    const expected = [...protectedRoutes, "departments/route.ts"].sort();
+    expect(discovered).toEqual(expected);
+
+    for (const relativePath of protectedRoutes) {
+      const source = readFileSync(join(root, relativePath), "utf8");
+      expect(source, relativePath).toContain("requireMedoraResourceDepartmentAccess");
+      expect(source, relativePath).toMatch(/(?:departmentAccess|documentAccess|existingDepartmentAccess|access)\\.allowed/);
+    }
+
+    const departmentAdminRoute = readFileSync(join(root, "departments/route.ts"), "utf8");
+    expect(departmentAdminRoute).toContain('"departments:manage"');
+    expect(departmentAdminRoute).toContain('"departments:read"');
+    expect(departmentAdminRoute).toContain("requireMedoraMfaForOrganization");
+    expect(departmentAdminRoute).toContain('rpc("create_organization_unit"');
+    expect(departmentAdminRoute).toContain('rpc(rpc');
+  });
 });
