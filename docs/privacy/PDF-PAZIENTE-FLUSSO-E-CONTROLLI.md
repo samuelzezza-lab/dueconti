@@ -1,7 +1,7 @@
 # Sanità360 — PDF paziente: approvazione e consegna
 
 **Versione:** 1.0 — 19 dicembre 2026  
-**Stato:** flusso MVP implementato nel codice e test unitari aggiunti; verifiche CI, integrazione Supabase reale, test browser e approvazione privacy del titolare ancora necessari. Non autorizza dati sanitari reali.
+**Stato:** flusso MVP implementato nel codice; test unitari del renderer PDF aggiunti per escaping HTML, layout RTL, fallback lingua/versione e assenza di risorse remote. Verifiche CI sul commit più recente, integrazione Supabase reale, test browser e approvazione privacy del titolare ancora necessari. Non autorizza dati sanitari reali.
 
 ## Decisione di prodotto
 
@@ -61,6 +61,9 @@ Per l'MVP implementato il canale digitale di invio non esiste: il sistema conseg
 Questa specifica non sceglie in automatico email, WhatsApp o altri canali. Prima di attivare la consegna occorre documentare chi è il titolare, come viene verificato il destinatario, se il canale è autenticato e sotto controllo dello studio, protezione durante trasmissione e accesso, gestione di errori/inoltri/dispositivi condivisi, eventuali secondi fattori, alternative accessibili, retention e incident response.
 
 ## Test obbligatori con dati sintetici
+
+I test unitari del renderer sono in `src/server/medora/patient-pdf.test.ts`; coprono escaping XSS, lingue RTL, fallback dei parametri e assenza di risorse remote. Non sostituiscono i test d'integrazione Supabase o il collaudo browser/stampa.
+
 
 - utente non autenticato: export negato;
 - membro di altro studio: export negato;
