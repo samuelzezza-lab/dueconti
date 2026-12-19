@@ -209,3 +209,14 @@ Esito: rate limit OCR implementato e testato; budget AI giornaliero preservato; 
 - Cloudflare Deploy: **SKIPPED**. Nessun aggiornamento del Worker di produzione è stato eseguito.
 - Run: CI [50472190752](https://github.com/samuelzezza-lab/dueconti/actions/runs/50472190752), PostgreSQL [50472190820](https://github.com/samuelzezza-lab/dueconti/actions/runs/50472190820), CodeQL [50472190806](https://github.com/samuelzezza-lab/dueconti/actions/runs/50472190806), deploy [50472190803](https://github.com/samuelzezza-lab/dueconti/actions/runs/50472190803).
 - Il check Cloudflare **Workers Builds: fudget** è **SUCCESS** sul commit `0e02ed56bb9e3c4e0ab9f8861a63c3e7cf27c0fe`, ambiente `production`, Build ID `5bfbbc74-24e2-4cb6-b531-5617fe54e26d`, Version ID `d8440477-b6b9-4fc8-b4fe-ca7c07f2ddf9`. Cloudflare documenta che Workers Builds esegue build e deploy sulla branch di produzione e crea una nuova versione; questa è evidenza di build/versione di produzione completata, ma senza lettura della dashboard non si dichiara che tale versione sia quella attiva né che il dominio pubblico risponda correttamente. Il workflow GitHub Actions separato resta SKIPPED. Rimangono validi tutti i NO-GO e i prerequisiti esterni già elencati sopra.
+
+
+## Evidenza Cloudflare e pipeline — commit `c68f6a0ef6c1dfe72e4b7d5ea2f97816c901c5c3` — 19 dicembre 2026
+
+- Sanità360 CI: **SUCCESS** ([50472660515](https://github.com/samuelzezza-lab/dueconti/actions/runs/50472660515)); verify, scanner e voice tutti completati con successo.
+- PostgreSQL Migration Tests: **SUCCESS** ([50472660512](https://github.com/samuelzezza-lab/dueconti/actions/runs/50472660512)).
+- CodeQL: **SUCCESS** ([50472660499](https://github.com/samuelzezza-lab/dueconti/actions/runs/50472660499)).
+- Cloudflare Workers Builds: **SUCCESS**, build `27246ab9-9cfa-4a3c-a832-ef01c24fb54f`, Version ID `1411f04b-3bed-4df9-9bea-5ca9d99932d3` ([Cloudflare build](https://dash.cloudflare.com/12dabea813ec2b10b9a0062e5054045b/workers/services/view/fudget/production/builds/27246ab9-9cfa-4a3c-a832-ef01c24fb54f)).
+- Il workflow GitHub Actions `Sanità360 Cloudflare Deploy` resta **SKIPPED** ([50472660479](https://github.com/samuelzezza-lab/dueconti/actions/runs/50472660479)).
+- La documentazione Cloudflare specifica che una build sulla production branch crea una nuova Version; la promozione ad Active Deployment dipende dalla configurazione deploy della build. Non è stato acquisito un controllo dashboard indipendente dello stato Active Deployment né uno smoke test HTTP sul dominio, quindi non si dichiara qui il dominio live.
+- Restano invariati i NO-GO clinici e i prerequisiti esterni riportati in questa checklist. Build verde e versione creata non equivalgono a conformità GDPR/DPIA, collaudo dei provider o autorizzazione all'uso di dati sanitari reali.
