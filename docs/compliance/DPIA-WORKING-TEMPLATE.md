@@ -12,7 +12,8 @@ La responsabilità della DPIA ex art. 35 GDPR resta del titolare del trattamento
 - Versione del servizio e data:
 - Data prevista di avvio:
 - Ambito: ☐ Sanità360 Studio ☐ Sanità360 Public
-- Funzioni: ☐ Documenti AI ☐ Controllo pratiche ☐ Traduttore ☐ QR Paziente ☐ Agenda ☐ integrazioni
+- Funzioni: ☐ Documenti AI ☐ Controllo pratiche ☐ Traduttore ☐ PDF paziente (approvazione e consegna manuale) ☐ Agenda ☐ integrazioni
+- QR paziente: escluso/ritirato dal perimetro iniziale; un eventuale futuro ripristino richiede nuova valutazione e approvazione.
 
 ## 2. Descrizione sistematica
 Per ogni finalità indicare: operazione, categorie di interessati, dati, fonte, destinatari, sistema, luogo, durata, base giuridica art. 6, condizione art. 9, eventuali obblighi professionali o sanitari.
@@ -40,7 +41,7 @@ Per ogni finalità indicare: operazione, categorie di interessati, dati, fonte, 
 - Quali obblighi di conservazione sanitaria prevalgono e su quali categorie?
 
 ## 4. Flussi e destinatari
-Allegare diagramma che comprenda browser, API, database, object storage, backup, AI gateway, provider AI, log, telemetria, email/SMS, integrazioni calendario/gestionale, QR e assistenza.
+Allegare diagramma che comprenda browser, API, database, object storage, backup, AI gateway, provider AI, log, telemetria, email/SMS, integrazioni calendario/gestionale, flusso PDF manuale e assistenza. Il QR va riportato solo come funzione ritirata/non attiva, non come destinatario o canale attuale.
 Per ogni fornitore: ragione sociale, servizio preciso, ruolo privacy, paese, regione, sub-responsabili, DPA, trasferimenti, retention, accessi di supporto, certificazioni/attestazioni e data di verifica.
 
 ## 5. Valutazione dei rischi per gli interessati
@@ -50,7 +51,8 @@ Valutare probabilità e gravità, con motivazione e misure, almeno per:
 - account compromesso o abuso privilegi;
 - errore AI, allucinazione, traduzione imprecisa o citazione errata;
 - prompt injection in documenti caricati;
-- esposizione tramite URL, QR, log, notifiche o calendari;
+- esposizione tramite URL, log, notifiche, calendari o consegna errata di PDF/copie;
+- eventuale riattivazione non autorizzata di endpoint o funzionalità QR (attualmente ritirati);
 - indisponibilità, perdita o alterazione dei dati;
 - retention e cancellazione non corrette;
 - provider o sub-responsabile non idoneo;
@@ -70,7 +72,8 @@ Per ogni rischio: scenario, asset, interessati, impatto, probabilità, gravità,
 - logging di sicurezza senza contenuti clinici non necessari;
 - backup cifrati e restore testato;
 - AI con provider approvato, DPA, regione verificata, retention limitata, no training non autorizzato, output con fonti e supervisione;
-- QR con token casuali, scadenza, revoca, eventuale PIN e minimizzazione;
+- PDF paziente da versione approvata, consegna manuale e verifica del destinatario; nessun invio automatico.
+- QR escluso dal perimetro iniziale; se riaperto, richiede una DPIA aggiornata e una nuova valutazione di sicurezza.
 - calendario con scopes minimi e nessun dettaglio clinico non necessario;
 - incident response, vulnerability management e test indipendenti;
 - formazione e istruzioni agli utenti.
