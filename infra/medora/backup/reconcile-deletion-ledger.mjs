@@ -15,7 +15,7 @@ function uuid(value) {
 }
 function safeKey(value) {
   return typeof value === "string" && value.length <= 1024 && !value.startsWith("/") &&
-    !value.includes("\\\\") && !value.includes("\\0") &&
+    !value.includes("\\") && !value.includes("\0") &&
     value.split("/").every((part) => part && part !== "." && part !== "..");
 }
 function belongsToDocument(key, organizationId, documentId) {
