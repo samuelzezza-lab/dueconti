@@ -1,0 +1,104 @@
+# Sanità360 — registro delle evidenze e gate di rilascio
+
+**Versione:** 0.1 — 19 dicembre 2026  
+**Stato complessivo:** PREPARAZIONE TECNICA IN CORSO — NO-GO per dati sanitari reali e per rilascio a strutture sanitarie.  
+**Scopo:** raccogliere in un unico punto le prove disponibili, le verifiche non ancora eseguite e le approvazioni che restano in capo al titolare, al gestore e ai consulenti competenti.
+
+Questo registro non è una certificazione, un audit indipendente, una DPIA approvata, un parere MDR o una dichiarazione di conformità GDPR/AI Act.
+
+## 1. Backup, cancellazione e disaster recovery
+
+| Controllo | Evidenza nel repository | Stato | Cosa manca |
+|---|---|---|---|
+| Backup database | `infra/medora/backup/create-encrypted-backup.sh`: dump ruoli, schema e dati; verifica project ref e conferma che le scritture siano state fermate | Implementato, non eseguito su tenant reale | Eseguire backup controllato con dataset sintetico e registrare checksum, durata e dimensione |
+| Cifratura archivio | Archivio cifrato con AGE; sidecar SHA-256; permessi locali restrittivi via `umask 077` | Implementato nel flusso | Verificare gestione, custodia, rotazione e recuperabilità della chiave AGE |
+| Storage | `export-storage.mjs`: export autenticato, manifest per bucket/oggetto, dimensione e SHA-256; ledger escluso | Implementato nel flusso | Verificare inventario e privacy effettiva di ogni bucket nel progetto reale |
+| Protezione file temporanei | Gli script estraggono dump e file in directory temporanee in chiaro prima/durante cifratura o restore | Rischio operativo da presidiare | Eseguire solo su host/disco cifrato e temporaneo, con accesso ristretto; verificare cleanup anche dopo crash. Il codice non dimostra da solo che il disco sia cifrato |
+| Restore isolato | `restore-encrypted-backup.sh` e `restore-target-empty.sql`: target distinto, conferma esplicita, controllo DB vuoto, checksum, controlli archivio, restore Storage | Procedura implementata; prova reale non eseguita | Ripristinare in un nuovo progetto isolato, esclusivamente con dati sintetici |
+| Anti-resurrection cancellazioni | `reconcile-deletion-ledger.mjs`: legge tombstone dal progetto sorgente e applica cancellazioni al target | Codice e test presenti | Dimostrare con documento sintetico cancellato prima del backup/restore che non ricompaia |
+| Retention documenti e backup | `RETENTION-AND-ERASURE-SCHEDULE.md` | Non approvata | Il titolare deve stabilire tempi per originali, OCR, versioni, audit, log, backup e copie provider |
+| RPO/RTO | `WORKPILOT-BACKUP-RESTORE-DR-ACCEPTANCE.md` | Non definiti | Concordare valori, misurarli durante restore e approvarli contrattualmente |
+| Backup provider e copie gestite | Configurazione reale e contratti non verificati dal repository | Aperto/bloccante | Ottenere dal provider retention, localizzazione, accessi, backup, cancellazione e responsabilità |
+
+### Procedura obbligatoria per il test isolato
+
+1. Aprire un ticket di esercitazione autorizzato e usare esclusivamente dati sintetici.
+2. Verificare il project ref sorgente e creare un progetto Supabase temporaneo separato, vuoto e dedicato al test.
+3. Mettere in pausa le scritture di documenti e agenda durante la finestra di backup; non considerare la variabile `BACKUP_QUIESCED=YES` una prova automatica della pausa.
+4. Generare l'archivio cifrato, verificare SHA-256 e custodire separatamente la chiave AGE.
+5. Ripristinare database e Storage sul target isolato; verificare conteggi, checksum, bucket privati, ruoli e policy.
+6. Verificare la riconciliazione delle cancellazioni con almeno un documento sintetico cancellato.
+7. Verificare che sorgente e ambienti non interessati siano rimasti invariati.
+8. Misurare tempi effettivi e confrontarli con RPO/RTO approvati; registrare esito, anomalie e remediation senza includere contenuti o segreti.
+9. Eliminare il progetto temporaneo e le copie di prova secondo istruzione documentata.
+
+## 2. Isolamento tra studi, reparti e professionisti
+
+| Controllo | Evidenza | Stato | Cosa manca |
+|---|---|---|---|
+| Tenant organization | RLS e helper membership nelle migrazioni Sanità360 | Implementato nel database di test | Verifica end-to-end con identità distinte su ambiente isolato |
+| Reparti | `enterprise-department-isolation.sql`: accesso al reparto assegnato, rifiuto del reparto diverso, membership e audit | Test SQL presente | Testare anche API e Storage con due utenti e due reparti |
+| Cross-tenant | `cross-tenant-isolation.sql`: nuovo test negativo su lettura documenti/membership e inserimento su tenant diverso | Aggiunto alla suite PostgreSQL | Attendere CI; poi test end-to-end con due tenant sintetici |
+| Ruoli | Policy RLS e autorizzazioni server-side | Test e contratti presenti | Verificare matrice completa owner/admin/professional/assistant/read-only e revoca immediata |
+| Service role | Guardie esplicite nelle RPC e policy deny-all sulle tabelle solo server | Test SQL presente | Verificare che ogni endpoint server usi subject e tenant derivati dalla sessione, mai dal solo input client |
+| Storage privato | Bucket documenti configurato `public=false`; chiavi oggetto con tenant/documento | Migrazione presente | Verificare bucket e policy reali, nessun bucket pubblico con contenuti sanitari e nessun URL permanente |
+| Ambiente staging/produzione | Due progetti Supabase distinti risultano esistenti, ma il mapping runtime non è provato | Parziale | Associare con evidenza ogni runtime, project ref, secret, bucket, chiave, backup e provider a un solo ambiente |
+| Test indipendenti | Nessun penetration test indipendente attestato | Mancante | Eseguire test autorizzato di sicurezza e isolamento, includendo IDOR, RLS bypass, Storage e session fixation |
+
+### Nuovo test cross-tenant
+
+Il test `infra/medora/studio/tests/cross-tenant-isolation.sql` crea due organizzazioni sintetiche, assegna un utente a una sola organizzazione e verifica che non possa leggere documenti o membership dell'altra né inserire documenti in quel tenant. È stato aggiunto al workflow `.github/workflows/medora-sql-validation.yml`. Il test non equivale a un penetration test né a una prova su un ambiente distribuito.
+
+## 3. Pacchetto documentale GDPR, MDR e AI Act
+
+| Documento | Stato | Approvazione necessaria |
+|---|---|---|
+| `docs/privacy/REGISTER-TRATTAMENTI-PRELIMINARE.md` | Bozza tecnica | Titolare e consulente privacy |
+| `docs/privacy/DPIA-SCREENING-SANITA360.md` | Screening preliminare | Titolare/DPO: decidere e motivare necessità DPIA |
+| `docs/compliance/HEALTHCARE-DPIA-WORKING-DRAFT.md` | Bozza incompleta, NO-GO | Titolare, DPO se nominato e consulente |
+| `docs/compliance/DPIA-WORKING-TEMPLATE.md` | Modello di supporto | Compilazione per il contesto reale |
+| `docs/compliance/PROVIDER-PRIVACY-NOTICE-DRAFT.md` | Non pubblicabile | Identità gestore, flussi, fornitori, basi e revisione legale |
+| `docs/compliance/AI-INTENDED-PURPOSE-MDR-AI-ACT-ASSESSMENT.md` | Valutazione preliminare | Consulente MDR/IVDR e AI Act; decisione per singola funzione |
+| `docs/compliance/RETENTION-AND-ERASURE-SCHEDULE.md` | Tempi non approvati | Titolare e contratti provider |
+| `docs/compliance/INCIDENT-RESPONSE-AND-RETENTION.md` | Procedura da approvare | Nomina responsabili, reperibilità, escalation e test |
+| `infra/medora/AI-DEPLOYMENT-FOR-ASL.md` | Piano tecnico, non attestazione ASL | Verifica sicurezza, contratti, architettura e procurement |
+| `infra/medora/enterprise/ENVIRONMENT-ISOLATION.md` | Separazione runtime/segreti non provata integralmente | Inventario account e configurazioni reali |
+
+### Decisioni e materiali ancora da produrre
+
+- Identificare formalmente il soggetto giuridico che offrirà Sanità360, con sede, contatti privacy, codice fiscale/P.IVA e referente sicurezza.
+- Stabilire ruoli titolare/responsabile per ciascun trattamento e predisporre DPA art. 28 GDPR, allegati tecnici, sub-responsabili e istruzioni.
+- Inventariare ogni fornitore effettivo: entità contrattuale, servizio, regione, subfornitori, trasferimenti extra SEE, retention, supporto e accessi.
+- Completare basi giuridiche art. 6 e condizioni art. 9 per ogni finalità con il titolare; non assumere che il consenso sia sempre la base corretta.
+- Completare la DPIA quando richiesta; documentare il rischio residuo e valutare consultazione preventiva ex art. 36 se necessario.
+- Per ogni attività AI: definire destinazione d'uso, input/output, utenti, limiti, rischio di danno, test, supervisione, classificazione MDR e ruolo AI Act.
+- Approvare retention, cancellazione, backup, restore e gestione incidenti.
+- Preparare istruzioni d'uso, formazione AI literacy e procedure per richieste degli interessati.
+- Ottenere una revisione legale/regolatoria e una verifica di sicurezza indipendente prima del rilascio.
+
+## 4. Perimetro funzionale attuale rilevante
+
+- Documenti AI, Controllo pratiche, Traduttore sanitario e Agenda restano nel progetto; i task AI con potenziale contenuto clinico sono soggetti a classificazione e gate.
+- Il PDF paziente usa una versione sottoposta ad approvazione esplicita del professionista; la stampa/salvataggio avviene dal browser e la consegna è manuale. Non è un PDF firmato digitalmente né un canale di invio automatico.
+- Il QR paziente è ritirato: nessun nuovo token o flusso paziente è disponibile; gli endpoint legacy rispondono solo HTTP 410.
+- I gate AI per dati sanitari reali restano disattivati finché classificazione, contratti e verifiche non sono approvati.
+- Nessun dato sanitario reale deve essere usato in sviluppo, CI o staging.
+
+## 5. Criteri di rilascio — tutti obbligatori
+
+- [ ] Backup cifrato eseguito e restore isolato riuscito con dataset sintetico.
+- [ ] Replay tombstone dimostrato e nessun documento cancellato ricomparso.
+- [ ] RPO/RTO misurati e approvati.
+- [ ] Retention per dati, log, backup e sub-responsabili approvata.
+- [ ] Test cross-tenant e department CI superati.
+- [ ] Test end-to-end di autorizzazione, revoca, MFA e Storage superati.
+- [ ] Mapping produzione/staging e segreti verificato.
+- [ ] Penetration test indipendente e remediation chiuse.
+- [ ] Ruoli privacy, DPA, informative e sub-responsabili completati.
+- [ ] DPIA approvata quando richiesta.
+- [ ] Classificazione MDR/AI Act documentata per ogni funzione.
+- [ ] Provider AI/OCR approvati contrattualmente e tecnicamente.
+- [ ] Responsabili incidenti, supporto e continuità nominati.
+- [ ] Approvazione scritta del titolare e del responsabile del rilascio.
+
+**Esito attuale: NO-GO.** I test automatizzati e il codice documentano controlli progettati, ma non provano configurazione live, contratti, ripristino reale, audit indipendente o conformità normativa.
