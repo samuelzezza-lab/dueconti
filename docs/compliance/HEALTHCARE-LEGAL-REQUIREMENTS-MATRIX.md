@@ -7,7 +7,7 @@
 
 Sanità360 non deve essere usato con dati sanitari reali finché i gate di questa matrice non sono chiusi e approvati dal titolare del trattamento e dai consulenti competenti. La presenza di cifratura, RLS, token QR e un endpoint AI europeo non basta a dimostrare la conformità.
 
-Il flusso QR di consegna al paziente è stato **bloccato lato server**: la conferma «sono il destinatario» è un'autodichiarazione, non verifica l'identità. Il blocco è hard-coded e non può essere riattivato con una semplice variabile di ambiente. Va mantenuto fino a quando saranno implementati e collaudati un metodo proporzionato di verifica indipendente del destinatario, la valutazione privacy/clinica e la relativa approvazione del titolare.
+Il flusso QR di consegna al paziente è stato **ritirato dal perimetro MVP** e non deve essere riattivato. Il percorso previsto è PDF generato/approvato dal professionista e consegnato manualmente secondo procedura dello studio. Prima di trattare dati reali occorrono test browser/stampa, verifica dei permessi e dell'isolamento, approvazione del modello PDF, informativa, retention e procedura operativa. La consegna manuale non sostituisce le basi giuridiche né rende automaticamente sicuro il trattamento.
 
 ## 1. Normativa e obblighi da applicare
 
