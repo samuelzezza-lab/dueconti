@@ -199,3 +199,30 @@
 .medora-app .privacy-sources b{color:var(--fg)!important}
 .medora-app .medora-footer,.medora-app .medora-footer *{font-size:16px!important;color:#b4c2dc!important}
 .medora-app .medora-ai-panel .pro-privacy-notice{display:none}
+
+
+.account-live-mfa-setup {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+
+.account-live-mfa-setup img {
+  display: block;
+  width: min(220px, 100%);
+  height: auto;
+  padding: 0.5rem;
+  border: 1px solid var(--border, #d5dce5);
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.account-live-mfa-setup code {
+  display: inline-block;
+  overflow-wrap: anywhere;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--surface-muted, #f1f4f8);
+  font-size: 0.95rem;
+}
