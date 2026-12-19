@@ -6,7 +6,7 @@ const PAGE_SIZE = 100;
 
 function projectRef(url) {
   const host = new URL(url).hostname;
-  const match = host.match(/^([a-z0-9]{20})\.supabase\.co$/);
+  const match = host.match(/^([a-z0-9]{20})\\.supabase\\.co$/);
   if (!match) throw new Error("Supabase project URL must identify a hosted project");
   return match[1];
 }
@@ -15,8 +15,12 @@ function uuid(value) {
 }
 function safeKey(value) {
   return typeof value === "string" && value.length <= 1024 && !value.startsWith("/") &&
-    !value.includes("\\") && !value.includes("\0") &&
+    !value.includes("\\\\") && !value.includes("\\0") &&
     value.split("/").every((part) => part && part !== "." && part !== "..");
+}
+function belongsToDocument(key, organizationId, documentId) {
+  const prefix = organizationId + "/" + documentId + "/";
+  return safeKey(key) && key.startsWith(prefix) && key.length > prefix.length;
 }
 async function request(fetcher, base, key, path, init = {}, schema = "public") {
   const response = await fetcher(new URL(path, base), {
@@ -73,7 +77,7 @@ export async function reconcileDeletionLedger({
   for (const ledgerKey of keys) {
     const ledgerParts = ledgerKey.split("/");
     if (ledgerParts.length !== 4 || ledgerParts[0] !== "v1" || !uuid(ledgerParts[1]) ||
-        !uuid(ledgerParts[2]) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.json$/i.test(ledgerParts[3]) ||
+        !uuid(ledgerParts[2]) || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\\.json$/i.test(ledgerParts[3]) ||
         !safeKey(ledgerKey)) {
       throw new Error("Unsupported deletion-ledger object path");
     }
@@ -108,15 +112,21 @@ export async function reconcileDeletionLedger({
 
     const keysToDelete = new Set();
     for (const doc of docs) {
-      if (!safeKey(doc.object_key)) throw new Error("Unsafe restored document object key");
+      if (!belongsToDocument(doc.object_key, tombstone.organizationId, tombstone.documentId)) {
+        throw new Error("Restored document object key escapes its organization/document boundary");
+      }
       keysToDelete.add(doc.object_key);
       if (doc.extracted_text_key !== null) {
-        if (!safeKey(doc.extracted_text_key)) throw new Error("Unsafe restored OCR object key");
+        if (!belongsToDocument(doc.extracted_text_key, tombstone.organizationId, tombstone.documentId)) {
+          throw new Error("Restored OCR object key escapes its organization/document boundary");
+        }
         keysToDelete.add(doc.extracted_text_key);
       }
     }
     for (const version of versions) {
-      if (!safeKey(version.content_object_key)) throw new Error("Unsafe restored patient version object key");
+      if (!belongsToDocument(version.content_object_key, tombstone.organizationId, tombstone.documentId)) {
+        throw new Error("Restored patient-version object key escapes its organization/document boundary");
+      }
       keysToDelete.add(version.content_object_key);
     }
     if (keysToDelete.size) {
@@ -147,5 +157,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     expectedSourceProjectRef: process.env.EXPECTED_SOURCE_PROJECT_REF,
     confirm: process.env.RESTORE_CONFIRM,
   });
-  process.stdout.write(JSON.stringify(result) + "\n");
+  process.stdout.write(JSON.stringify(result) + "\\n");
 }
