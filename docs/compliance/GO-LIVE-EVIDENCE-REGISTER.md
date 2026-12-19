@@ -247,3 +247,17 @@ Migrazioni versionate aggiunte al repository:
 La guida backend è stata aggiornata nel commit `874f420011bc733f90198c88adc4758ff090e1a3`. La suite PostgreSQL è stata aggiornata per verificare l'assenza sia di pg_net sia del resolver QR; le nuove run CI/CodeQL sono in corso o in coda, quindi non ancora dichiarate superate.
 
 **Stato:** QR ritirato sia lato route sia a livello di ruolo/funzioni DB. Il PDF approvato dal professionista e consegnato manualmente resta il flusso paziente previsto.
+
+## 6. Evidenze tecniche aggiornate — 19 dicembre 2026
+
+- Progetto Supabase dedicato Sanità360 (mucwnowpslcslgddssbt), regione eu-central-1, stato ACTIVE_HEALTHY. Il progetto legacy secondario cetoufgylarhsvjbmbxb è in stato INACTIVE; non è stato cancellato. Il progetto legacy eivmktaoxyynjhhwmeri resta separato e attivo.
+- Database Sanità360: 20 tabelle applicative nello schema medora; tutte e 20 hanno Row Level Security abilitata e forzata. Verifica eseguita direttamente sul progetto.
+- Storage: bucket sanita360-document-quarantine e sanita360-private-documents risultano entrambi privati (public=false), con limite file di 15 MiB e allowlist MIME. Nessun oggetto è presente nei bucket Sanità360 al momento della verifica.
+- Il controllo Supabase corrente non restituisce issue di sicurezza, prestazioni o stato. È un controllo automatizzato del provider, non un audit indipendente.
+- Le funzioni e la tabella dedicate al QR paziente sono state rimosse dal database Sanità360; una verifica SQL non rileva tabelle o funzioni QR residue. Gli endpoint legacy dell'app restano chiusi con HTTP 410.
+- Il flag mfa_required delle nuove organizzazioni ha default true; le RPC che richiedono sessione verificano AAL2. L'interfaccia account include configurazione TOTP e verifica MFA. Il test di migrazione PostgreSQL è passato dopo l'aggiornamento dei test al flusso PDF senza QR.
+- Il profilo privacy per studio è salvabile solo da owner/admin tramite endpoint autenticato, sessione attiva e MFA; il salvataggio crea un evento di audit. Il test SQL sintetico del salvataggio e dell'audit è passato.
+- CI Sanità360, scanner e voice checks sono passati sul commit 33ebb469566589efe0927b1788b1ed53f4cce55c; CodeQL è passato sullo stesso commit. Il commit successivo b2c704f9701e9b239db44ef7e0423e099eccf222 modifica solo la vecchia route /security, reindirizzata alla pagina privacy; le verifiche di quel commit sono in corso.
+- Il deploy Cloudflare non è stato eseguito: il workflow è intenzionalmente condizionato a una richiesta esplicita di deploy o a un avvio manuale. Il dominio e il mapping runtime/segreti restano fuori da questa fase.
+
+Queste evidenze migliorano la preparazione tecnica, ma non chiudono i gate legali, contrattuali, clinici, di sicurezza indipendente o di disaster recovery elencati sopra. Il progetto resta **NO-GO per dati sanitari reali**.
