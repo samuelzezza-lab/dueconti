@@ -172,10 +172,13 @@ export async function POST(request: NextRequest) {
       return fail("Solo il proprietario può invitare un amministratore.", 403);
     }
 
-    const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
+    const configuredAppUrl = process.env.NEXT_PUBLIC_APP_URL;
+    if (!configuredAppUrl && process.env.NODE_ENV === "production") {
+      return fail("Dominio applicazione non configurato: inviti temporaneamente sospesi.", 503);
+    }
     let appOrigin: URL;
     try {
-      appOrigin = new URL(configuredAppUrl);
+      appOrigin = new URL(configuredAppUrl || request.nextUrl.origin);
     } catch {
       return fail("Dominio applicazione non configurato correttamente.", 503);
     }
