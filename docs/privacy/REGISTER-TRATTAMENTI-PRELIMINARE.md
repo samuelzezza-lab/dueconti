@@ -9,7 +9,7 @@ Questo documento inventaria in via preliminare i trattamenti che potrebbero esse
 
 Sanità360 è progettato come strumento di supporto operativo per professionisti sanitari. L'AI può estrarre, organizzare, riassumere e tradurre contenuti, ma non deve formulare diagnosi, prescrivere terapie o assumere decisioni cliniche autonome. Ogni output destinato al paziente deve essere esaminato e approvato dal professionista.
 
-**Regola di rilascio:** fino alla chiusura documentata dei controlli tecnici, contrattuali e organizzativi, usare esclusivamente dati sintetici e inventati. QR paziente e trattamenti sanitari reali restano disabilitati.
+**Regola di rilascio:** fino alla chiusura documentata dei controlli tecnici, contrattuali e organizzativi, usare esclusivamente dati sintetici e inventati. Il QR paziente è ritirato; le copie PDF restano non abilitate per dati sanitari reali fino alla chiusura dei gate applicabili.
 
 ## 2. Ruoli privacy da verificare
 
