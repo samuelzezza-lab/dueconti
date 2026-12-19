@@ -1,36 +1,17 @@
--- Verify pg_net cannot be used by browser-facing or application-scoped roles.
+-- Sanità360 has no dependency on pg_net: the extension and its HTTP schema
+-- must remain absent from the healthcare application database.
 BEGIN;
 
-DO $pg_net_privilege_checks$
-DECLARE
-  v_signature text;
-  v_function regprocedure;
-  v_role text;
+DO $pg_net_absence_checks$
 BEGIN
-  FOREACH v_signature IN ARRAY ARRAY[
-    'net.http_get(text,jsonb,jsonb,integer)',
-    'net.http_post(text,jsonb,jsonb,jsonb,integer)',
-    'net.http_delete(text,jsonb,jsonb,integer,jsonb)',
-    'net.http_collect_response(bigint,boolean)'
-  ]
-  LOOP
-    v_function := to_regprocedure(v_signature);
-    IF v_function IS NULL THEN
-      RAISE EXCEPTION 'Expected pg_net function missing: %', v_signature;
-    END IF;
+  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_net') THEN
+    RAISE EXCEPTION 'pg_net must not be installed in the Sanità360 database';
+  END IF;
 
-    FOREACH v_role IN ARRAY ARRAY['anon','authenticated','medora_app','medora_qr_resolver']
-    LOOP
-      IF has_function_privilege(v_role, v_function, 'EXECUTE') THEN
-        RAISE EXCEPTION 'Untrusted role % can execute %', v_role, v_signature;
-      END IF;
-    END LOOP;
-
-    IF NOT has_function_privilege('service_role', v_function, 'EXECUTE') THEN
-      RAISE EXCEPTION 'Trusted server role cannot execute %', v_signature;
-    END IF;
-  END LOOP;
+  IF to_regnamespace('net') IS NOT NULL THEN
+    RAISE EXCEPTION 'The pg_net schema must not exist in the Sanità360 database';
+  END IF;
 END
-$pg_net_privilege_checks$;
+$pg_net_absence_checks$;
 
 ROLLBACK;
