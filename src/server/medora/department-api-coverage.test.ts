@@ -40,7 +40,7 @@ describe("department-scoped service-role API coverage", () => {
   it.each(protectedRoutes)("checks department authorization in %s", (relativePath) => {
     const source = readFileSync(join(root, relativePath), "utf8");
     expect(source).toContain("requireMedoraResourceDepartmentAccess");
-    expect(source).toMatch(/(?:departmentAccess|documentAccess|access)\.allowed/);
+    expect(source).toMatch(/(?:departmentAccess|documentAccess|access|department)\.allowed/);
   });
   it("checks the existing practice case department before allowing an update", () => {
     const source = readFileSync(join(root, "practice-cases/[caseId]/route.ts"), "utf8");
@@ -66,11 +66,22 @@ describe("department-scoped service-role API coverage", () => {
 
 describe("complete Medora privileged API inventory", () => {
   it("requires every Medora API route to have an explicit department boundary or admin-only department management", () => {
-    const discovered = discoverRouteFiles(root)
+    const allDiscovered = discoverRouteFiles(root)
       .map((absolute) => absolute.slice(root.length + 1).replace(/\\\\/g, "/"))
       .sort();
+    const retiredQrRoutes = allDiscovered.filter((path) => path.startsWith("qr-shares/"));
+    const discovered = allDiscovered.filter((path) => !path.startsWith("qr-shares/"));
     const expected = [...protectedRoutes, "departments/route.ts"].sort();
     expect(discovered).toEqual(expected);
+    expect(retiredQrRoutes.sort()).toEqual([
+      "qr-shares/route.ts",
+      "qr-shares/revoke/route.ts",
+      "qr-shares/versions/route.ts",
+    ]); 
+    for (const relativePath of retiredQrRoutes) {
+      const source = readFileSync(join(root, relativePath), "utf8");
+      expect(source, relativePath).toContain("status: 410");
+    }
 
     for (const relativePath of protectedRoutes) {
       const source = readFileSync(join(root, relativePath), "utf8");
