@@ -51,12 +51,12 @@ else
   exit 2
 fi
 if [[ ! -d "$SANITA360_SECURE_TMPDIR" ]]; then
-  printf 'SANITA360_SECURE_TMPDIR must be an existing dedicated tmpfs mount.\\n' >&2
+  printf 'SANITA360_SECURE_TMPDIR must be an existing dedicated tmpfs mount.\n' >&2
   exit 2
 fi
 read -r temporary_fs temporary_options < <(findmnt --noheadings --output FSTYPE,OPTIONS --target "$SANITA360_SECURE_TMPDIR")
 if [[ "$temporary_fs" != "tmpfs" || ",$temporary_options," != *",noswap,"* ]]; then
-  printf 'Plaintext restore staging requires tmpfs mounted with the noswap option.\\n' >&2
+  printf 'Plaintext restore staging requires tmpfs mounted with the noswap option.\n' >&2
   exit 2
 fi
 temporary_root="$(mktemp -d "$SANITA360_SECURE_TMPDIR/sanita360-restore.XXXXXX")"
