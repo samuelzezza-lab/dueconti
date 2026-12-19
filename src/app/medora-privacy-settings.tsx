@@ -63,7 +63,7 @@ export default function MedoraPrivacySettings({
           setUpdatedAt(payload.notice.updatedAt ?? "");
         } else {
           setStatus(canEdit
-            ? "Informativa non ancora configurata. Il QR paziente resta disabilitato fino al salvataggio."
+            ? "Informativa non ancora configurata. Prima di usare il PDF con pazienti reali, il titolare deve inserire il testo approvato."
             : "Il titolare dello studio non ha ancora configurato l'informativa paziente.");
         }
       } catch (caught) {
@@ -101,7 +101,7 @@ export default function MedoraPrivacySettings({
       }
       setNoticeVersion(payload.notice.version);
       setUpdatedAt(payload.notice.updatedAt ?? "");
-      setStatus("Informativa salvata. I QR non ancora utilizzati mostreranno questa versione aggiornata; le sessioni già aperte restano soggette alla propria scadenza o revoca.");
+      setStatus("Informativa salvata e registrata nell'audit dello studio. Non attiva QR o condivisioni automatiche.");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Salvataggio non riuscito.");
     } finally {
@@ -111,8 +111,8 @@ export default function MedoraPrivacySettings({
 
   return (
     <section className="account-live-card account-live-secondary" aria-labelledby="sanita360-privacy-title">
-      <h2 id="sanita360-privacy-title">Informativa del titolare per il QR paziente</h2>
-      <p>Ogni studio configura la propria informativa. Il QR non si attiva finché questa informativa non è salvata. La presa visione non è un consenso generale al trattamento dei dati.</p>
+      <h2 id="sanita360-privacy-title">Informativa privacy dello studio</h2>
+      <p>Ogni studio registra la propria informativa approvata. Il PDF viene generato come copia da consegnare manualmente dal professionista; la registrazione non equivale a un consenso generale al trattamento dei dati.</p>
       {!canEdit && <p className="account-live-hint">Modalità sola lettura: chiedi al proprietario o all'amministratore di modificare i dati.</p>}
       {loading ? <p>Caricamento informativa…</p> : (
         <div className="account-live-form">
