@@ -144,3 +144,19 @@ Il test `infra/medora/studio/tests/cross-tenant-isolation.sql` crea due organizz
 
 ### Esito aggiornato
 **NO-GO invariato per dati sanitari reali e per il rilascio pubblico.** È stata verificata la CI e una parte delle configurazioni Supabase in sola lettura. Restano aperti: warning `pg_net`, mapping dei segreti/runtime, prove end-to-end tenant/Storage, backup/restore isolato, test OAuth reale, distribuzione e verifica contrattuale scanner/OCR, approvazioni privacy/MDR/AI Act e penetration test indipendente.
+
+
+## Approfondimento privilegio pg_net — 19 dicembre 2026
+
+Verifica SQL read-only eseguita direttamente sui due progetti Supabase collegati:
+
+- Progetto applicativo `eivmktaoxyynjhhwmeri`: estensione `pg_net` nello schema `public`, owner `supabase_admin`.
+- Secondo progetto collegato `cetoufgylarhsvjbmbxb`: estensione `pg_net` nello schema `extensions`, owner `supabase_admin`; le funzioni esaminate sono comunque presenti nello schema `net`.
+- In entrambi i progetti, `net.http_get`, `net.http_post`, `net.http_delete` e `net.http_collect_response` risultano di proprietà `supabase_admin` e hanno ACL `EXECUTE` concessa a `PUBLIC` da `supabase_admin`. Di conseguenza `anon`, `authenticated`, `service_role` e `postgres` risultano tutti in grado di eseguire le funzioni; i ruoli applicativi hanno anche `USAGE` su `net`.
+- La verifica è diretta, non un semplice warning del linter: il privilegio pubblico è confermato da `aclexplode` e `has_function_privilege`.
+
+**Blocco di sicurezza confermato e prioritario.** Non ho eseguito `REVOKE`, trasferimenti di proprietà, spostamenti di schema o disinstallazione: il grant è stato concesso dal ruolo gestito `supabase_admin`, non dal ruolo applicativo. Una migrazione eseguita con privilegi insufficienti fallirebbe o lascerebbe il problema invariato; una modifica improvvisata potrebbe interrompere funzionalità gestite. Serve intervento Supabase/DBA che rimuova il grant PUBLIC in modo supportato, verifichi eventuali dipendenze, e poi ripeta le stesse query su entrambi i progetti.
+
+### Gate aggiuntivi confermati
+- Le run sul commit documentale `5d18d48f9f4f55a3f3b85b727e3314f3ca8642f6` sono terminate: Sanità360 CI **success**, PostgreSQL migration tests **success**, CodeQL **success**; Cloudflare Deploy **skipped**.
+- Questo risultato certifica le verifiche automatiche del repository, non l'idoneità al trattamento di dati sanitari reali.
