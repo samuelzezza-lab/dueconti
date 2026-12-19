@@ -46,7 +46,7 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SANITA360_SUPABASE_SERVICE_ROLE_KEY }}
         run: node infra/medora/cleanup-orphaned-storage.mjs
       - name: Delete only after the scheduled or explicitly approved run
-        if: ${{ steps.credentials.outputs.ready == 'true' && (github.event_name == 'schedule' || inputs.apply == true) }}
+        if: ${{ steps.credentials.outputs.ready == 'true' && github.event_name == 'workflow_dispatch' && inputs.apply == true }}
         env:
           SUPABASE_URL: ${{ secrets.SANITA360_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SANITA360_SUPABASE_SERVICE_ROLE_KEY }}
