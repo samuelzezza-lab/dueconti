@@ -1,7 +1,7 @@
 # Sanità360 — PDF paziente: approvazione e consegna
 
 **Versione:** 1.0 — 19 dicembre 2026  
-**Stato:** specifica di prodotto approvata; implementazione e validazione ancora necessarie. Non autorizza dati sanitari reali.
+**Stato:** flusso MVP implementato nel codice e test unitari aggiunti; verifiche CI, integrazione Supabase reale, test browser e approvazione privacy del titolare ancora necessari. Non autorizza dati sanitari reali.
 
 ## Decisione di prodotto
 
@@ -15,8 +15,8 @@ La scelta riduce la complessità di accessi anonimi, token, claim, sessioni temp
 2. Sanità360 estrae e prepara una bozza; se richiesto, traduce o semplifica nella lingua scelta dal professionista.
 3. L'interfaccia mostra chiaramente originale e versione proposta, con avviso che l'AI può commettere errori.
 4. Il professionista può modificare, rifiutare o approvare esplicitamente la versione destinata al paziente.
-5. Il sistema genera il PDF soltanto dopo l'approvazione, associando internamente versione, professionista approvatore e timestamp. Non aggiungere nel PDF dati non necessari.
-6. Il professionista scarica il PDF e lo consegna tramite il canale sicuro scelto dallo studio e approvato dal titolare.
+5. Il sistema archivia una versione immutabile soltanto dopo una conferma esplicita di approvazione da parte di un professionista autorizzato con MFA; l'approvazione registra attore e timestamp. L'anteprima di stampa viene ricavata esclusivamente da quell'ID versione e dal contenuto verificato tramite SHA-256.
+6. Il professionista apre un'anteprima HTML autonoma e usa la funzione di stampa del browser, scegliendo «Salva come PDF» o stampa su carta. La consegna automatica non è prevista: il professionista consegna direttamente al destinatario secondo la procedura dello studio.
 7. Il paziente può conservare la copia ricevuta. L'interfaccia deve chiarire che una copia già scaricata o stampata non può essere cancellata o revocata a distanza.
 
 ## Regole inderogabili
@@ -32,7 +32,16 @@ La scelta riduce la complessità di accessi anonimi, token, claim, sessioni temp
 - Definire separatamente la retention del documento originale, della versione approvata, dei PDF temporanei, dei log e dei backup.
 - Non inserire dati reali finché i gate privacy, sicurezza, AI/OCR, contrattuali e del titolare non sono chiusi.
 
-## Requisiti tecnici per l'implementazione
+## Implementazione tecnica presente nel repository
+
+- API `/api/medora/patient-pdf`: sessione Supabase verificata, sessione attiva, membership, permesso dedicato `documents:patient_pdf`, MFA obbligatoria, controllo organizzazione e reparto, rate limit, bucket privato, hash SHA-256 e audit minimale.
+- Soltanto ruoli owner, admin e professional possono approvare/esportare; assistant e read_only non hanno il permesso dedicato.
+- L'approvazione richiede `humanApproved: true`, un documento originale con antivirus `clean` ed estrazione `completed`, testo limitato e lingua ammessa. Il contenuto viene archiviato in storage privato e associato a una versione immutabile.
+- L'esportazione rilegge la versione dal server, verifica tenant, reparto, stato del documento, percorso storage e SHA-256. Il client non può inviare testo libero direttamente all'endpoint di esportazione.
+- Il renderer crea una pagina HTML autonoma, senza script, font remoti, immagini, analytics o richieste esterne; il contenuto è escapato e il browser gestisce la stampa/«Salva come PDF» per conservare il supporto alle lingue Unicode.
+- Nessun invio automatico email/WhatsApp e nessun link pubblico o URL firmato condivisibile. L'operatore stampa o salva localmente e consegna in presenza o tramite un portale autenticato già approvato dal titolare.
+
+## Requisiti tecnici residui per il rilascio
 
 - Endpoint server-side autenticato, con sessione attiva, membership dello studio e permesso specifico di lettura/esportazione.
 - Controllo server-side che il professionista appartenga allo studio proprietario del documento e sia autorizzato a esportarlo.
@@ -45,7 +54,9 @@ La scelta riduce la complessità di accessi anonimi, token, claim, sessioni temp
 - Rate limit, limiti dimensione, protezione CSRF dove applicabile, validazione MIME/estensione, gestione errori senza esporre contenuto.
 - Cancellazione dei file temporanei verificabile; la cancellazione delle copie locali già scaricate dal paziente non è tecnicamente garantibile.
 
-## Canale di consegna: decisione ancora necessaria
+## Canale di consegna
+
+Per l'MVP implementato il canale digitale di invio non esiste: il sistema consegna il file al professionista autenticato, che lo salva o stampa e lo consegna personalmente al paziente secondo le procedure dello studio. Eventuale invio remoto dovrà essere un'integrazione separata, non attiva, con portale autenticato e approvazione del titolare/DPO. Non usare email ordinaria o messaggistica consumer come default.
 
 Questa specifica non sceglie in automatico email, WhatsApp o altri canali. Prima di attivare la consegna occorre documentare chi è il titolare, come viene verificato il destinatario, se il canale è autenticato e sotto controllo dello studio, protezione durante trasmissione e accesso, gestione di errori/inoltri/dispositivi condivisi, eventuali secondi fattori, alternative accessibili, retention e incident response.
 
@@ -66,8 +77,8 @@ Questa specifica non sceglie in automatico email, WhatsApp o altri canali. Prima
 ## Stato e criteri di rilascio
 
 - QR: **ritirato dal flusso MVP, flag sempre disabilitato**.
-- Generazione PDF: **da implementare/verificare**, non dichiarata operativa.
-- Consegna tramite canale: **da scegliere e approvare**, nessun invio automatico abilitato.
+- Generazione PDF: **anteprima di stampa e salvataggio PDF dal browser implementati**; verificare resa su browser/dispositivi supportati e test di stampa.
+- Consegna: **download/stampa riservati al professionista implementati**; consegna manuale secondo procedura dello studio. Invio remoto non implementato.
 - Dati sanitari reali: **NO-GO** fino a chiusura documentata dei gate applicabili e approvazione del titolare con revisione privacy/legale.
 
 Questa specifica è un requisito di prodotto e sicurezza, non una certificazione né un parere legale.
