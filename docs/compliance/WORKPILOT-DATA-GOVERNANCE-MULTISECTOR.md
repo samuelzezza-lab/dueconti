@@ -1,11 +1,11 @@
-# WorkPilot AI — regole di protezione dei dati per tutti i settori
+# Sanità360 — regole di protezione dei dati per tutti i settori
 
 **Versione:** 1.0 — 18 dicembre 2026  
 **Stato:** specifica interna di prodotto e lista di controlli da implementare/verificare. Non è un parere legale, una certificazione, una DPIA approvata o un'autorizzazione al trattamento.
 
 ## 1. Decisione di prodotto
 
-WorkPilot AI è una piattaforma multi-settore. La selezione di un settore o di una struttura (inclusi ospedali, ASL, cliniche, laboratori e RSA) configura il contesto professionale e gli strumenti disponibili; **non autorizza automaticamente il trattamento dei dati dell'organizzazione o dei suoi assistiti**.
+Sanità360 è una piattaforma multi-settore. La selezione di un settore o di una struttura (inclusi ospedali, ASL, cliniche, laboratori e RSA) configura il contesto professionale e gli strumenti disponibili; **non autorizza automaticamente il trattamento dei dati dell'organizzazione o dei suoi assistiti**.
 
 Regola di rilascio: nessun dato reale ad alto rischio o soggetto a segreto professionale deve essere caricato o inviato a un provider AI finché non sono verificati finalità, ruoli, base giuridica, istruzioni, contratto, fornitori, localizzazione, conservazione, sicurezza e approvazioni del cliente.
 
@@ -22,11 +22,11 @@ Regola di rilascio: nessun dato reale ad alto rischio o soggetto a segreto profe
 9. **Diritti e incidenti:** procedure per accesso, rettifica, cancellazione, limitazione, portabilità ove applicabile, opposizione, data breach, ripristino e uscita dal servizio.
 10. **Subfornitori e trasferimenti:** inventario aggiornato di provider, entità contrattuale, località, supporto, backup, log, sub-responsabili e trasferimenti fuori SEE. Una regione UE del database non prova da sola la residenza di tutti i flussi.
 11. **Trasparenza:** indicare quando l'utente interagisce con AI e chiarire limiti, revisione umana e destinazione d'uso.
-12. **No decisioni automatiche improprie:** WorkPilot non deve assumere decisioni cliniche, legali, fiscali, creditizie, occupazionali o di sicurezza al posto di un professionista o del soggetto competente.
+12. **No decisioni automatiche improprie:** Sanità360 non deve assumere decisioni cliniche, legali, fiscali, creditizie, occupazionali o di sicurezza al posto di un professionista o del soggetto competente.
 
 ## 3. Classi di dati e comportamento richiesto
 
-| Classe | Esempi | Regola WorkPilot |
+| Classe | Esempi | Regola Sanità360 |
 |---|---|---|
 | Pubblici | Norme, manuali pubblici, cataloghi | Ammessi; verificare fonte e versione |
 | Interni | Procedure, preventivi, documenti operativi | Accesso autenticato, separazione organizzativa e retention definita |
@@ -118,7 +118,7 @@ Lo stato può cambiare soltanto con evidenze documentali e test superati, non co
 
 ## Confine settore-organizzazione lato server
 
-Ogni organizzazione WorkPilot deve avere un `sector_id` registrato nel database: `health`, `finance`, `electric`, `plumbing`, `legal`, `construction`, `automotive` oppure `other`. Il valore non viene deciso dal browser o dal testo del prompt: il server lo legge dall'organizzazione autenticata e confronta le richieste che dichiarano il settore.
+Ogni organizzazione Sanità360 deve avere un `sector_id` registrato nel database: `health`, `finance`, `electric`, `plumbing`, `legal`, `construction`, `automotive` oppure `other`. Il valore non viene deciso dal browser o dal testo del prompt: il server lo legge dall'organizzazione autenticata e confronta le richieste che dichiarano il settore.
 
 Un'organizzazione non può essere riutilizzata per settori diversi. Il settore assegnato è immutabile; gli endpoint AI, CRM e preventivi confrontano il settore richiesto con quello registrato. I trigger PostgreSQL impediscono anche alle scritture con service role di inserire contatti, lavori o preventivi con un settore diverso da quello dell'organizzazione.
 

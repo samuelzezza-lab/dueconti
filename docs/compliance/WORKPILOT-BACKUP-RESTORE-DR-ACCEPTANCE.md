@@ -1,4 +1,4 @@
-# WorkPilot AI — criteri di backup, ripristino e disaster recovery
+# Sanità360 — criteri di backup, ripristino e disaster recovery
 
 **Nessun RTO/RPO è dichiarato in questo documento:** deve essere concordato contrattualmente e misurato nel tenant reale.
 

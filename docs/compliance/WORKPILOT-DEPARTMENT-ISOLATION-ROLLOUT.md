@@ -1,4 +1,4 @@
-# WorkPilot AI — attivazione controllata della separazione per reparto
+# Sanità360 — attivazione controllata della separazione per reparto
 
 **Regola:** non abilitare la modalità reparto su un'organizzazione reale finché la matrice delle risorse e tutti i percorsi applicativi non sono verificati.
 

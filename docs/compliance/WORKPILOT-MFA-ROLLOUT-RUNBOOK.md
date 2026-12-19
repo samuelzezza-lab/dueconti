@@ -1,4 +1,4 @@
-# WorkPilot AI — runbook di attivazione MFA
+# Sanità360 — runbook di attivazione MFA
 
 **Stato:** procedura da collaudare nel tenant reale. Il codice non dimostra che gli operatori abbiano già registrato un secondo fattore.
 
@@ -34,4 +34,4 @@
 
 ## Limiti e rollback
 
-Non attivare access_scope='department' finché l'enrollment degli utenti non è stato completato e verificato. Il vincolo DB impedisce di disattivare MFA in modalità reparto: il rollback deve prima riportare l'organizzazione a un modello di accesso approvato e migrare le autorizzazioni, non aggirare il vincolo. Non chiedere mai agli operatori di inviare codici MFA, password o seed al team WorkPilot.
+Non attivare access_scope='department' finché l'enrollment degli utenti non è stato completato e verificato. Il vincolo DB impedisce di disattivare MFA in modalità reparto: il rollback deve prima riportare l'organizzazione a un modello di accesso approvato e migrare le autorizzazioni, non aggirare il vincolo. Non chiedere mai agli operatori di inviare codici MFA, password o seed al team Sanità360.

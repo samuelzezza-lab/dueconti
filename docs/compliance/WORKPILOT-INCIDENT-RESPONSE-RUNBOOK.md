@@ -1,4 +1,4 @@
-# WorkPilot AI — runbook di risposta agli incidenti
+# Sanità360 — runbook di risposta agli incidenti
 
 ## Obiettivo
 
@@ -33,7 +33,7 @@ Limitare l'impatto, preservare le evidenze e consentire al titolare di adempiere
 
 ## Comunicazioni
 
-Il titolare del trattamento mantiene le decisioni e gli obblighi di notifica previsti dal GDPR. WorkPilot deve informare il titolare senza ingiustificato ritardo secondo il DPA e fornire le informazioni contrattualmente richieste. Non promettere autonomamente termini o notifiche in nome del titolare.
+Il titolare del trattamento mantiene le decisioni e gli obblighi di notifica previsti dal GDPR. Sanità360 deve informare il titolare senza ingiustificato ritardo secondo il DPA e fornire le informazioni contrattualmente richieste. Non promettere autonomamente termini o notifiche in nome del titolare.
 
 ## Esercitazioni obbligatorie
 

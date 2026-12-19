@@ -1,4 +1,4 @@
-# WorkPilot AI — registro sicurezza archiviazione privata
+# Sanità360 — registro sicurezza archiviazione privata
 
 ## Architettura presente nel codice
 
