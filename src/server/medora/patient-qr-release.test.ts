@@ -17,16 +17,21 @@ describe("patient QR release gate", () => {
     expect(isPatientQrReleaseEnabled()).toBe(false);
   });
 
-  it("keeps every patient-content disclosure and QR creation endpoint gated", () => {
+  it("permanently retires all patient QR endpoints with HTTP 410", () => {
     const root = resolve(process.cwd(), "src/app/api");
-    const gatedRoutes = [
+    const retiredRoutes = [
       "patient/qr/claim/route.ts",
       "patient/qr/message/route.ts",
+      "patient/qr/notice/route.ts",
+      "medora/qr-shares/route.ts",
+      "medora/qr-shares/versions/route.ts",
+      "medora/qr-shares/revoke/route.ts",
     ];
 
-    for (const route of gatedRoutes) {
+    for (const route of retiredRoutes) {
       const source = readFileSync(resolve(root, route), "utf8");
-      expect(source, route).toContain("isPatientQrReleaseEnabled");
+      expect(source, route).toContain("status: 410");
+      expect(source, route).toContain("flusso QR");
     }
   });
 });
