@@ -55,12 +55,12 @@ describe("Sanità360 healthcare-only AI boundary", () => {
     expect(deletion).toContain('organizationSector.sectorId !== "health"');
   });
 
-  it("requires a healthcare workspace before patient QR creation", () => {
+  it("keeps the legacy QR management endpoint permanently retired", () => {
     const source = readFileSync(
       resolve(process.cwd(), "src/app/api/medora/qr-shares/route.ts"),
       "utf8",
     );
-    expect(source).toContain("isHealthcareWorkPilotOrganization(admin, context.principal.organizationId)");
-    expect(source).toContain("isPatientQrReleaseEnabled()");
+    expect(source).toContain("status: 410");
+    expect(source).toContain("flusso QR è stato ritirato");
   });
 });
