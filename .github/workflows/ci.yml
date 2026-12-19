@@ -42,6 +42,8 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+      - name: Use the repository lockfile resolver
+        run: npm install --global npm@11.21.2
       - name: Install exact locked dependencies without changing the lockfile
         run: npm ci --no-audit --no-fund
       - name: Reject server secrets exposed through public environment variables
