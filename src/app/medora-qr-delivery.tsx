@@ -7,13 +7,13 @@ import { medoraSupabase } from "@/lib/medora-client";
 type ApprovedVersion = { id: string; language: string; versionNumber: number; approvedAt: string };
 type EligibleDocument = { id: string; versions: ApprovedVersion[] };
 type Share = { id: string; document_id: string; expires_at: string; consumed_at: string | null; revoked_at: string | null; patient_session_revoked_at: string | null; created_at: string };
-type Snapshot = { documents: EligibleDocument[]; shares: Share[] };
+type Snapshot = { releaseEnabled: boolean; documents: EligibleDocument[]; shares: Share[] };
 
 export default function MedoraQrDelivery({ organizationId, refreshKey = 0 }: { organizationId: string | null; refreshKey?: number }) {
   const [sessionToken, setSessionToken] = useState("");
   const [loadingSession, setLoadingSession] = useState(true);
   const [loading, setLoading] = useState(false);
-  const [snapshot, setSnapshot] = useState<Snapshot>({ documents: [], shares: [] });
+  const [snapshot, setSnapshot] = useState<Snapshot>({ releaseEnabled: false, documents: [], shares: [] });
   const [documentId, setDocumentId] = useState("");
   const [language, setLanguage] = useState("");
   const [shareId, setShareId] = useState("");
@@ -112,6 +112,10 @@ export default function MedoraQrDelivery({ organizationId, refreshKey = 0 }: { o
   async function createShare() {
     setError("");
     setStatus("");
+    if (!snapshot.releaseEnabled) {
+      setError("La consegna QR al paziente è disabilitata fino al completamento delle verifiche indipendenti del destinatario e delle approvazioni privacy e sicurezza.");
+      return;
+    }
     if (!organizationId || !sessionToken || !documentId || !language) {
       setError("Accedi allo studio e seleziona un documento con una versione approvata.");
       return;
@@ -203,9 +207,16 @@ export default function MedoraQrDelivery({ organizationId, refreshKey = 0 }: { o
           </div>
           {loading && <p className="medora-ai-hint">Caricamento e verifica…</p>}
           {!loading && snapshot.documents.length === 0 && <p className="medora-qr-empty">Non ci sono ancora documenti idonei. Prima occorrono caricamento sicuro, scansione completata e approvazione della versione da condividere.</p>}
-          <button type="button" className="account-live-primary" onClick={createShare} disabled={loading || !documentId || !language || Boolean(qrImage)}>
-            Crea QR monouso
-          </button>
+          {snapshot.releaseEnabled ? (
+            <button type="button" className="account-live-primary" onClick={createShare} disabled={loading || !documentId || !language || Boolean(qrImage)}>
+              Crea QR monouso
+            </button>
+          ) : (
+            <div className="medora-qr-empty" role="status">
+              <b>Funzione non ancora attivata</b>
+              <p>Non creare né consegnare codici QR per dati sanitari. La funzione resta bloccata finché non saranno verificati il destinatario, l'informativa dello studio e tutti i controlli privacy e sicurezza.</p>
+            </div>
+          )}
           {qrImage && (
             <div className="medora-qr-active">
               <img src={qrImage} alt="Codice QR temporaneo per il paziente" />
