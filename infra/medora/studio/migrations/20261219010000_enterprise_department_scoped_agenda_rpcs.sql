@@ -481,11 +481,11 @@ BEGIN
   END IF;
 
   IF NOT medora.has_resource_department_access(p_organization_id, v_existing.department_id) THEN
-    RAISE EXCEPTION 'Non hai accesso al reparto di questo appuntamento.' USING ERRCODE = '42501';
+    RETURN false;
   END IF;
   IF v_role = 'professional'
      AND coalesce(v_existing.assigned_to, v_existing.created_by) <> v_subject THEN
-    RAISE EXCEPTION 'Un professionista può annullare solo i propri appuntamenti.' USING ERRCODE = '42501';
+    RETURN false;
   END IF;
 
   UPDATE medora.appointments AS a
