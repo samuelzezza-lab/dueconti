@@ -279,3 +279,25 @@ Aggiunto `LEGAL-SOURCE-VERIFICATION-REGISTER.md` con riferimenti ufficiali EUR-L
 - la classificazione MDR dipende dalla destinazione d'uso e dalle funzioni effettive.
 
 Questa verifica è normativa e documentale, non una verifica di configurazioni, contratti provider o sicurezza tecnica. Il NO-GO per dati sanitari reali e AI sanitaria resta invariato; il QR è ritirato e il PDF manuale deve essere collaudato.
+
+
+## 16. Aggiornamento verifiche GitHub Actions — 19 dicembre 2026
+
+Commit di riferimento: `db7639c5e257817b1ff145972991892d541d11ab`.
+
+| Workflow | Run | Esito | Dettaglio |
+|---|---:|---|---|
+| Sanità360 CI | 50499801597 | SUCCESS | Job `verify`, `sanita360-voice` e `sanita360-scanner` tutti completati con successo. Include typecheck, test, build applicazione/OpenNext, smoke test, controlli dipendenze/secret, build container voice e scanner. |
+| Sanità360 PostgreSQL Migration Tests | 50499801634 | SUCCESS | Job `postgres-migrations` completato con successo. |
+| CodeQL Security Analysis | 50499801608 | SUCCESS | Analisi TypeScript/JavaScript completata con successo. |
+| Sanità360 Cloudflare Deploy | 50499801594 | SKIPPED | Nessun deploy eseguito; esclusione intenzionale finché configurazione e gate di rilascio non sono approvati. |
+
+È stato inoltre riallineato il test del ciclo di cancellazione al flusso MVP senza QR: il test verifica l'audit `document_deletion_started` prima della finalizzazione e l'assenza delle dipendenze dal vecchio flusso QR.
+
+### Evidenza scanner e file temporanei
+
+Il Compose del servizio scanner configura filesystem root in sola lettura, `/tmp` su `tmpfs` con limite 1 GiB, porta pubblicata solo su loopback, volume persistente soltanto per le firme ClamAV, `no-new-privileges`, limiti CPU/memoria/processi. Questo riduce la persistenza dei file temporanei sul disco host nel deployment conforme al Compose; non dimostra che un host di produzione sia già configurato così, né sostituisce cifratura del disco, controllo dell'host, TLS privato e verifica dei backup.
+
+### Esito complessivo aggiornato
+
+I tre workflow automatici applicativi/database/sicurezza sono verdi. Il deploy resta non eseguito. Restano NO-GO: uso di dati sanitari reali, attivazione AI e upload documenti, finché non siano verificati provider e contratti effettivi, DPIA e informative approvate, identità/ruoli del titolare e responsabile, restore reale isolato, test indipendente, distribuzione reale dello scanner e collaudo browser/stampa PDF. Per ASL/ospedali servono inoltre classificazione e requisiti ACN/procurement dell'ente. Nessuna attestazione di conformità o autorizzazione è derivata dai soli test CI.
