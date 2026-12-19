@@ -57,4 +57,16 @@ describe("Sanità360 external calendar payload privacy", () => {
       .toBe(createPayload.transactionId);
     expect(buildMicrosoftCalendarEventPayload(appointment)).not.toHaveProperty("transactionId");
   });
+  it("rejects invalid, zero-length, and reversed appointment intervals", () => {
+    for (const invalid of [
+      { ...appointment, starts_at: "not-a-date" },
+      { ...appointment, ends_at: "not-a-date" },
+      { ...appointment, ends_at: appointment.starts_at },
+      { ...appointment, starts_at: appointment.ends_at },
+    ]) {
+      expect(() => buildGoogleCalendarEventPayload(invalid)).toThrow(/Intervallo appuntamento non valido/);
+      expect(() => buildMicrosoftCalendarEventPayload(invalid)).toThrow(/Intervallo appuntamento non valido/);
+    }
+  });
+
 });
