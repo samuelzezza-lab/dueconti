@@ -2,7 +2,7 @@
 set -euo pipefail
 umask 077
 
-required=(SUPABASE_DB_URL SUPABASE_DB_PROJECT_REF SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY AGE_RECIPIENT BACKUP_DIR BACKUP_QUIESCED)
+required=(SUPABASE_DB_URL SUPABASE_DB_PROJECT_REF SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY AGE_RECIPIENT BACKUP_DIR BACKUP_QUIESCED SANITA360_SECURE_TMPDIR)
 for name in "${required[@]}"; do
   if [[ -z "${!name:-}" ]]; then
     printf 'Missing required environment variable: %s\n' "$name" >&2
@@ -14,7 +14,7 @@ if [[ "$BACKUP_QUIESCED" != "YES" ]]; then
   exit 2
 fi
 
-for command_name in supabase age node tar sha256sum; do
+for command_name in supabase age node tar sha256sum findmnt; do
   if ! command -v "$command_name" >/dev/null 2>&1; then
     printf 'Required command not found: %s\n' "$command_name" >&2
     exit 2
@@ -32,9 +32,19 @@ if [[ "$database_project" != "${project_ref}" ]]; then
   exit 2
 fi
 
+if [[ ! -d "$SANITA360_SECURE_TMPDIR" ]]; then
+  printf 'SANITA360_SECURE_TMPDIR must be an existing dedicated tmpfs mount.\\n' >&2
+  exit 2
+fi
+read -r temporary_fs temporary_options < <(findmnt --noheadings --output FSTYPE,OPTIONS --target "$SANITA360_SECURE_TMPDIR")
+if [[ "$temporary_fs" != "tmpfs" || ",$temporary_options," != *",noswap,"* ]]; then
+  printf 'Plaintext backup staging requires tmpfs mounted with the noswap option.\\n' >&2
+  exit 2
+fi
+
 mkdir -p "$BACKUP_DIR"
 timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
-temporary_root="$(mktemp -d "${TMPDIR:-/tmp}/sanita360-backup.XXXXXX")"
+temporary_root="$(mktemp -d "$SANITA360_SECURE_TMPDIR/sanita360-backup.XXXXXX")"
 output_file="$BACKUP_DIR/sanita360-${timestamp}.tar.gz.age"
 trap 'rm -rf "$temporary_root"' EXIT
 
