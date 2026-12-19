@@ -7,7 +7,7 @@
 
 Non inserire dati reali di pazienti, referti, prescrizioni, immagini cliniche o informazioni identificabili in Sanità360 finché i gate qui sotto non sono approvati e documentati dal titolare del trattamento e dai professionisti competenti.
 
-È stato introdotto nel gateway AI il controllo server-side `MEDORA_AI_PROCESSING_APPROVED=true`. Se il valore manca o è diverso da `true`, nessuna richiesta raggiunge il provider AI. La variabile non deve essere impostata per comodità o per far funzionare una demo: può essere attivata soltanto dopo le verifiche contrattuali, privacy e di sicurezza. Il QR paziente resta bloccato finché non esiste una verifica indipendente e proporzionata del destinatario.
+È stato introdotto nel gateway AI il controllo server-side `MEDORA_AI_PROCESSING_APPROVED=true`. Se il valore manca o è diverso da `true`, nessuna richiesta raggiunge il provider AI. La variabile non deve essere impostata per comodità o per far funzionare una demo: può essere attivata soltanto dopo le verifiche contrattuali, privacy e di sicurezza. Il flusso QR paziente è stato ritirato dalla specifica MVP: non deve essere riattivato. Il percorso previsto è una versione PDF approvata dal professionista e consegnata manualmente secondo la procedura dello studio. Il PDF non è un canale automaticamente sicuro né una prova di autorizzazione al trattamento.
 
 ## 1. Normativa di riferimento da applicare
 
@@ -44,7 +44,7 @@ Questa è la matrice normativa pertinente ai servizi attualmente descritti, non 
 | RLS tabelle sanitarie | Le tabelle dello schema `medora` risultano con RLS attiva nel controllo database | Presente; restano necessari test negativi cross-tenant e revisione indipendente |
 | Documenti | Bucket privato, quarantena e scansione malware previsti/implementati | Non equivale a prova di cifratura applicativa o test penetration |
 | Audit | Eventi di sicurezza senza prompt e output AI nei log di consumo | Verificare accesso, integrità, retention ed esportazione |
-| QR | Token hashato, monouso, scadenza/revoca; conferma destinatario non indipendente | Bloccato lato server; non riattivare |
+| Consegna paziente | QR ritirato; vecchi endpoint legacy chiusi (HTTP 410/404); PDF approvato e consegnato manualmente è il flusso previsto | Verificare test browser/stampa, procedura dello studio, informativa e retention; nessun invio automatico |
 | AI | Gateway server-side, provider allowlist, rate limit, budget, revisione umana | Ora bloccato per default dal flag di rilascio; non impostare il flag prima delle approvazioni |
 | Mistral EU | Gateway server-side con doppio controllo separato per opt-out training e ZDR | DPA, opt-out training effettivo, ZDR approvato e attivo, sub-responsabili e trasferimenti devono essere provati per iscritto nel tenant; le due attestazioni runtime non costituiscono prova del provider |
 | Supabase | Database/Auth/Storage e backup core nella regione selezionata; RLS attiva | La FAQ ufficiale chiarisce che account/billing, supporto globale, telemetria/log e CDN possono comportare trattamenti fuori regione; mappare i flussi, DPA, sub-responsabili, retention e trasferimenti. Regione UE non significa che ogni metadato resta nell'UE |
