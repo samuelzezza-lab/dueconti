@@ -1,189 +1,87 @@
-# Sanità360 — chiusura unificata dei cinque gate esterni
+# Sanità360 — registro aggiornato dei gate di rilascio
 
-**Data verifica:** 19 dicembre 2026  
+**Aggiornato:** 19 dicembre 2026  
 **Repository:** `samuelzezza-lab/dueconti`  
-**Commit applicativo verificato:** `b702754c25974fe020931dc483f725dd906bc137`  
-**Decisione:** NO-GO per dati sanitari reali e QR paziente. Le verifiche automatiche sono verdi, ma i cinque gate esterni sotto non risultano chiusi.
+**Ultimo commit verificato in precedenza con CI, PostgreSQL e CodeQL verdi:** `0def72df47e33ae82f35b00cafcbc2558d17e6a2`  
+**Decisione:** NO-GO per dati sanitari reali e rilascio pubblico.
 
-Questo documento raccoglie in un unico punto le azioni residue, le evidenze live e il criterio oggettivo di chiusura. Non contiene né richiede segreti in chiaro.
+Questo documento sostituisce le precedenti checklist cumulative. Le note storiche su progetti Supabase legacy, pg_net e QR non sono istruzioni operative per il progetto Sanità360 dedicato.
 
-## Esito sintetico
+## Stato sintetico
 
-| Gate | Stato verificato | Cosa manca per chiuderlo |
+| Area | Stato attuale | Condizione per chiudere |
 |---|---|---|
-| 1. Pulizia e controllo Storage Supabase | BLOCCATO — workflow eseguito senza credenziali e quindi saltato | Configurare i due GitHub Actions secrets e avviare prima DRY-RUN; controllare il riepilogo; APPLY solo dopo approvazione esplicita e revisione del manifest. |
-| 2. Deploy Cloudflare | BLOCCATO — deploy workflow skipped sul commit verificato | Configurare token/account e URL HTTPS definitivo nelle impostazioni GitHub; rilanciare il workflow e fare smoke test pubblico e autenticato sullo stesso SHA. |
-| 3. Privilegi pg_net | BLOCCATO — verifica live ripetuta su entrambi i progetti | Intervento del proprietario dell'estensione/Supabase; il ruolo SQL disponibile non è superuser e non può revocare in sicurezza i privilegi del proprietario. |
-| 4. Provider AI e calendari | BLOCCATO — codice presente, integrazioni live non dimostrate | Approvazione contrattuale/regionale e configurazione privata AI; credenziali OAuth Google/Microsoft, redirect HTTPS e test reali. |
-| 5. Privacy e identità QR | BLOCCATO — QR paziente disabilitato | Verifica destinatario indipendente e proporzionata, DPIA/approvazione titolare, test end-to-end e approvazione formale prima di togliere il flag. |
+| Supabase dedicato | Progetto Sanità360 dedicato attivo in regione UE; 20 tabelle applicative con RLS e FORCE RLS; bucket privati; nessun dato paziente/oggetto verificato. pg_net non installato nel progetto dedicato. | Verificare i binding runtime, applicare migrazioni controllate, smoke test end-to-end multi-tenant e confermare backup/retention. |
+| Storage documenti | Quarantena e bucket privato configurati; accesso client diretto non aperto. Route fail-closed con gate separato. | Distribuire scanner/OCR privati, testare pipeline completa, cancellazione e audit; solo dopo approvazione privacy/contrattuale abilitare i gate. |
+| AI | Gateway e policy server-side predisposti; nessun provider/runtime privato approvato o collegato per dati sanitari. | Selezionare provider/modello, verificare licenza, DPA, sub-responsabili, regione, retention/ZDR, distribuire endpoint privato e validare ogni task. |
+| Agenda | Codice Google/Microsoft OAuth e cifratura token presenti; nessuna connessione live dimostrata. | Credenziali OAuth, redirect HTTPS definitivi, chiave cifratura, scope minimi e test completi su account di prova. |
+| PDF paziente | API di approvazione/esportazione e renderer stampa browser presenti nel codice; QR ritirato. | Test browser/stampa desktop e mobile, verifica accessi e isolamento, approvazione del modello e procedura manuale dello studio. Nessun invio automatico. |
+| Backup/DR | Script cifratura, checksum, export e restore isolato presenti. | Eseguire backup/restore su progetto isolato sintetico con host temporaneo cifrato, chiavi separate e misurare RPO/RTO. |
+| Compliance | Bozze, matrici e registri predisposti. | Il titolare/cliente e professionisti competenti devono determinare ruoli, basi giuridiche, DPA, DPIA, retention, MDR/AI Act e approvare i documenti. |
+| Sicurezza indipendente | CI, test DB e CodeQL superati su commit verificati precedenti. | Penetration test indipendente, gestione rilievi e test end-to-end in ambiente isolato. |
+| Cloudflare | Deploy intenzionalmente skipped; nessuna pubblicazione del commit corrente verificata. | Configurare secret nel pannello, verificare runtime e URL HTTPS, poi deploy controllato sullo SHA verde e smoke test/rollback. |
 
-## 1. Storage: pulizia degli oggetti orfani
+## Evidenze tecniche verificate
 
-**Evidenza:** il workflow `.github/workflows/sanita360-storage-cleanup.yml` è stato aggiornato per distinguere chiaramente `NOT EXECUTED`, `DRY-RUN` e `APPLY MODE`. Nel run precedente i secret non erano presenti e la procedura non ha interrogato né cancellato oggetti.
+- Sul commit `89397afe8d72f80cd43adaffeae09f9493d854b2`: Sanità360 CI **success**, PostgreSQL Migration Tests **success**, CodeQL **success**; Cloudflare Deploy **skipped**.
+- Sul commit `0def72df47e33ae82f35b00cafcbc2558d17e6a2`: Sanità360 CI **success**, PostgreSQL Migration Tests **success**, CodeQL **success**; Cloudflare Deploy **skipped**.
+- I controlli CI hanno incluso typecheck, suite test, build Next.js/OpenNext, smoke test applicativi/API protette e build dei container scanner e voce.
+- Il progetto Supabase Sanità360 dedicato ha 20 tabelle applicative con RLS e FORCE RLS. I bucket `sanita360-document-quarantine` e `sanita360-private-documents` sono privati e senza oggetti al controllo. Nessun dato paziente è stato inserito.
+- Nel progetto dedicato pg_net non è installato e lo schema `net` è assente. Le note storiche relative a pg_net in progetti legacy non devono essere applicate a questo progetto.
+- Il resolver privilegiato QR è stato rimosso; la funzione QR è ritirata. I vecchi endpoint API restituiscono 410 e la pagina QR non è un flusso attivo.
+- I documenti `infra/medora/INTEGRATION-READINESS.md` e `docs/compliance/GO-LIVE-EVIDENCE-REGISTER.md` sono i riferimenti tecnici correnti per lo stato dettagliato.
 
-**Configurazione richiesta direttamente in GitHub → Settings → Secrets and variables → Actions:**
-- `SANITA360_SUPABASE_URL`
-- `SANITA360_SUPABASE_SERVICE_ROLE_KEY`
+## Gate che richiedono il titolare o fornitori esterni
 
-**Sequenza obbligatoria:**
-1. Configurare i due valori direttamente nei GitHub Actions secrets, mai nel repository o in chat.
-2. Avviare il workflow in modalità DRY-RUN.
-3. Verificare che il riepilogo riporti l'inventario effettivamente letto, gli oggetti candidati e i motivi di esclusione.
-4. Verificare che ogni oggetto candidato sia orfano e che i riferimenti di documento/organizzazione siano coerenti.
-5. Solo dopo approvazione esplicita del titolare, eseguire APPLY e conservare il report.
+### A. Runtime e credenziali
+- Configurare Supabase URL e chiavi nel secret manager corretto; service-role esclusivamente server-side.
+- Verificare che staging/produzione puntino al progetto dedicato, non ai progetti legacy.
+- Configurare Cloudflare API token, account ID, bindings e URL HTTPS definitivo direttamente nei secret/variables.
+- Non inviare segreti in chat, issue, email non protette o repository.
 
-**Stato attuale:** nessuna cancellazione eseguita; nessuna pulizia dichiarata completata. Non attivare APPLY in automatico.
+### B. Scanner/OCR
+- Distribuire servizio ClamAV e OCR su infrastruttura privata con TLS, firewall, allowlist e autenticazione.
+- Configurare host e token nel runtime server-side.
+- Testare file puliti, infetti, malformati, oversized, timeout, checksum, OCR e pulizia temporanei con documenti sintetici.
+- Verificare che solo i documenti scansionati e processati siano marcati clean e leggibili.
+- Abilitare upload/document processing soltanto dopo test e approvazioni.
 
-## 2. Deploy Cloudflare
+### C. AI privata
+- Selezionare provider e modello in base all'uso concreto; non assumere che “endpoint UE”, “private” o “zero retention” siano prove sufficienti.
+- Ottenere documentazione contrattuale su DPA, sub-responsabili, localizzazione, accessi, retention, training e ZDR per lo specifico tenant/modello.
+- Distribuire gateway privato con TLS, allowlist, autenticazione, rate/budget limit e log minimizzati.
+- Verificare separatamente traduzione, riepilogo, controllo pratiche e ogni altro task. La revisione umana non esclude automaticamente MDR.
+- Mantenere i flag di approvazione AI chiusi per dati sanitari reali fino al completamento del fascicolo.
 
-**Evidenza:** il workflow `Sanità360 Cloudflare Deploy` sul commit `b702754c25974fe020931dc483f725dd906bc137` risulta `skipped`. Un precedente run ha documentato l'assenza dei parametri di deploy.
+### D. Agenda
+- Registrare applicazioni OAuth Google e Microsoft.
+- Configurare redirect URI HTTPS esatti e scope minimi.
+- Generare chiave casuale di 32 byte per AES-256-GCM e conservarla esclusivamente nei secrets.
+- Testare collegamento, state monouso, callback, refresh, sincronizzazione, conflitti, revoca e disconnessione.
+- Usare solo account di prova senza dati paziente; payload esterni devono restare minimizzati.
 
-**Configurazione richiesta direttamente in GitHub → Settings → Secrets and variables → Actions:**
-- Secret `CLOUDFLARE_API_TOKEN`, con permessi minimi necessari per il Worker/Workers Builds.
-- Secret `CLOUDFLARE_ACCOUNT_ID`.
-- Variable `SANITA360_PRODUCTION_URL`, URL HTTPS del dominio definitivo scelto.
+### E. Backup e continuità
+- Eseguire i temporanei di dump/restore su disco cifrato ed effimero.
+- Custodire chiavi AGE separatamente dalle copie.
+- Fare restore su progetto isolato e vuoto; verificare database, Storage, checksum e deletion ledger.
+- Documentare esito, durata, RPO/RTO e retention; non usare il progetto live come destinazione di prova.
 
-**Sequenza obbligatoria:**
-1. Inserire i valori nelle impostazioni Actions, non nel codice.
-2. Eseguire il workflow sul commit che ha superato CI e CodeQL.
-3. Verificare il deployment attivo del Worker `fudget`, non soltanto una build/versione creata.
-4. Eseguire smoke test HTTPS anonimo e autenticato, API protette, login/logout e percorsi non autorizzati.
-5. Verificare rollback e configurazione effettiva di osservabilità/logging nel dashboard Cloudflare.
+### F. Approvazioni privacy, sanitarie e regolatorie
+- Identificare il soggetto giuridico e i ruoli effettivi per ogni trattamento.
+- Definire base art. 6 e condizione art. 9 GDPR per ciascuna finalità; non usare un consenso generico come scorciatoia.
+- Sottoscrivere DPA art. 28 e verificare sub-responsabili e trasferimenti.
+- Completare DPIA quando richiesta e informativa per ciascun titolare.
+- Approvare retention per documenti, OCR, output AI, audit, log e backup.
+- Valutare MDR/IVDR e AI Act per la destinazione d'uso reale di ogni funzione.
+- Definire gestione incidenti, supporto, continuità, diritti degli interessati e responsabilità operative.
+- Ottenere revisione professionale/legale e penetration test indipendente.
 
-**Stato attuale:** nessun deploy live verificato sul commit indicato. Non dichiarare il sito pubblicato o aggiornato.
+## Percorso PDF al paziente
 
-## 3. pg_net: privilegi effettivi
+Il QR è ritirato e non fa parte dell'MVP. Il codice PDF prevede una versione approvata dal professionista, archiviazione privata, hash e audit, con stampa tramite browser e consegna manuale. Il PDF non è firmato digitalmente dal server e la sua presenza nel codice non autorizza automaticamente il trattamento. Prima di usarlo con dati reali servono test end-to-end, approvazione del titolare, istruzioni allo studio e verifica della stampa/accessibilità.
 
-**Verifica SQL live del 19 dicembre 2026**, eseguita in sola lettura su:
-- Primary `eivmktaoxyynjhhwmeri`: schema estensione `public`.
-- Staging `cetoufgylarhsvjbmbxb`: schema estensione `extensions`.
+## Regola inderogabile
 
-Entrambi riportano:
-- `pg_net 0.20.0`, `extrelocatable=false`.
-- Funzione `net.http_post(text,jsonb,jsonb,jsonb,integer)`.
-- `EXECUTE` ancora disponibile a `anon`, `authenticated`, `medora_app` e `medora_qr_resolver`.
-- Ruolo corrente `postgres`, `is_superuser=off`.
+**NO-GO per dati sanitari reali e rilascio pubblico** finché i gate pertinenti non sono completati con prove e approvazioni documentate. Usare soltanto dati sintetici.
 
-**Decisione:** non tentare di spostare o disinstallare l'estensione e non dichiarare risolto il warning. Le migrazioni applicative non possono assumere la proprietà dell'estensione o dei suoi oggetti.
-
-**Azione necessaria:** aprire una richiesta al supporto Supabase/DBA chiedendo una procedura supportata per revocare l'accesso PUBLIC/ruoli non autorizzati alle funzioni `net.http_*`, senza interrompere dipendenze del provider. Dopo l'intervento, ripetere `has_function_privilege` su tutte le funzioni HTTP e tutti i ruoli elencati, su entrambi i progetti. Chiudere solo quando i risultati live sono negativi per i ruoli non autorizzati.
-
-## 4. AI privata e calendari Google/Microsoft
-
-### AI
-Il gateway privato, lo scanner e il servizio di trascrizione hanno codice e build CI; ciò non prova che un runtime privato sia distribuito o approvato. Non usare Workers AI o provider pubblici come fallback per contenuti sanitari.
-
-Prima di attivare il gateway:
-- scegliere un provider/modello con licenza e condizioni compatibili con l'uso aziendale previsto;
-- ottenere e archiviare DPA, sub-responsabili, localizzazione effettiva, retention, opt-out training e, quando necessario, ZDR approvato per lo specifico account/endpoint;
-- distribuire l'endpoint privato con TLS, autenticazione server-to-server, allowlist e log minimizzati;
-- configurare il secret solo nel runtime che lo utilizza;
-- eseguire test sintetici di disponibilità, isolamento, timeout, limiti, cancellazione e revisione umana;
-- mantenere i gate server-side disabilitati finché ogni prova non è acquisita.
-
-### Google Calendar e Microsoft Outlook
-Il codice OAuth è presente ma l'integrazione non è live senza configurazione del provider. Servono:
-- applicazioni OAuth registrate nei rispettivi pannelli;
-- redirect HTTPS esatto sul dominio definitivo;
-- client ID e client secret conservati esclusivamente in secrets server-side;
-- consenso esplicito degli utenti e scope minimi;
-- test su account autorizzati di connessione, refresh, sincronizzazione, conflitti, disconnessione e revoca.
-
-**Stato attuale:** non esistono prove di chiamate live riuscite a provider AI o calendari. Non mostrare queste integrazioni come collegate.
-
-## 5. Consegna al paziente tramite PDF — QR ritirato
-
-Decisione di prodotto del 19 dicembre 2026: il QR non fa più parte del flusso MVP. Il feature gate resta hard-disabled; la pagina paziente QR è stata disattivata e il pannello professionista mostra la nuova direzione PDF. Le vecchie API QR restano fail-closed; non riattivare il flag.
-
-La nuova specifica è `docs/privacy/PDF-PAZIENTE-FLUSSO-E-CONTROLLI.md`.
-
-Prima di implementare/attivare la consegna:
-1. Generare il PDF soltanto da una versione immutabile revisionata e approvata dal professionista.
-2. Definire con titolare/DPO il canale sicuro e la verifica del destinatario; non inviare automaticamente a recapiti non verificati.
-3. Se viene scelto l'email, applicare le cautele pertinenti del Garante: indirizzo verificato, file protetto e password/chiave comunicata separatamente ove previsto.
-4. Testare autorizzazioni, isolamento tra studi, metadati, cache, audit minimizzato, cancellazione dei file temporanei e accessibilità con dati sintetici.
-5. Aggiornare informativa, registro e DPIA screening in base al flusso effettivamente implementato.
-
-**Stato attuale:** QR ritirato e disabilitato; generazione PDF e canale di consegna non ancora dichiarati operativi. NO-GO per dati sanitari reali fino a chiusura dei gate pertinenti e approvazione del titolare.
-
-## Verifiche automatiche sul commit
-
-Sul commit `b702754c25974fe020931dc483f725dd906bc137` i run GitHub verificati risultano:
-- Sanità360 CI `50475060716`: SUCCESS.
-- PostgreSQL Migration Tests `50475060690`: SUCCESS.
-- CodeQL `50475060700`: SUCCESS.
-- Sanità360 Cloudflare Deploy `50475060655`: SKIPPED.
-
-Il verde CI/CodeQL prova la riuscita dei controlli automatici eseguiti; non prova deploy live, configurazione dei secret, accesso provider, approvazione privacy o idoneità all'uso con dati sanitari reali.
-
-## Criterio di chiusura complessivo
-
-Sanità360 può passare a un pilota con dati sanitari soltanto dopo evidenza documentata per tutti i gate pertinenti, test live sul dominio definitivo, approvazione del titolare e revisione legale/privacy. Fino ad allora: demo e test con dati sintetici soltanto; QR, upload documentale e AI sanitaria restano fail-closed secondo i rispettivi gate.
-
-
-## Verifica privilegi pg_net estesa — 19 dicembre 2026
-
-La verifica in sola lettura è stata estesa a tutte e quattro le funzioni HTTP in entrambi i progetti. Per ciascuna funzione, `has_function_privilege` restituisce `true` per tutti i ruoli elencati:
-
-| Funzione | Primary: anon/authenticated/medora_app/medora_qr_resolver | Staging: anon/authenticated/medora_app/medora_qr_resolver |
-|---|---|---|
-| `net.http_get(text,jsonb,jsonb,integer)` | EXECUTE | EXECUTE |
-| `net.http_post(text,jsonb,jsonb,jsonb,integer)` | EXECUTE | EXECUTE |
-| `net.http_delete(text,jsonb,jsonb,integer,jsonb)` | EXECUTE | EXECUTE |
-| `net.http_collect_response(bigint,boolean)` | EXECUTE | EXECUTE |
-
-Anche `service_role` dispone di EXECUTE. La verifica precedente su `http_post` era quindi rappresentativa, ma ora il problema è confermato per tutte le quattro funzioni e per entrambi gli ambienti. La query è stata eseguita come `postgres` non-superuser; nessun ACL è stato modificato.
-
-**Impatto operativo:** non concedere ruoli applicativi l'accesso diretto allo schema `net` e non creare nuove dipendenze applicative da `pg_net`. La chiusura richiede intervento Supabase/owner-level e nuova verifica live di ogni funzione, non una migrazione eseguita dal normale ruolo applicativo.
-
-
-### Conferma proprietario e ACL effettivi
-
-Un'ulteriore query live in sola lettura ha verificato, per tutte e quattro le funzioni `net.http_*` e su entrambi i progetti:
-- proprietario della funzione: `supabase_admin`;
-- ACL effettivo: `{=X/supabase_admin,supabase_admin=X/supabase_admin}`, cioè EXECUTE a PUBLIC e al proprietario;
-- USAGE sullo schema `net`: `true` per `anon`, `authenticated`, `medora_app` e `medora_qr_resolver`.
-
-Questo conferma che il permesso non deriva da un grant diretto nominativo a ciascun ruolo: è il privilegio PUBLIC sulla funzione, combinato con USAGE sullo schema. La revoca va eseguita dal proprietario `supabase_admin` o tramite un intervento supportato dal provider. Il ruolo `postgres` disponibile non è superuser e non possiede gli oggetti; non tentare di forzare l'operazione.
-
-
-## Verifica advisor RLS legacy archive — 19 dicembre 2026
-
-Il warning advisor del progetto primary segnala 18 tabelle con RLS attivo e nessuna policy nello schema isolato `legacy_archive_20261216`. La verifica live dei privilegi ha confermato su primary (29 tabelle) e staging (11 tabelle):
-
-- `USAGE` sullo schema: `false` per `anon`, `authenticated` e `service_role`;
-- `SELECT` sulle tabelle: zero privilegi per `anon`, `authenticated` e `service_role`.
-
-Il warning è quindi relativo a tabelle archiviate non accessibili ai ruoli API/applicativi verificati; non è una ragione per aggiungere policy permissive. Non è stata eseguita alcuna modifica o cancellazione dell'archivio. Conservare l'isolamento e valutare una rimozione solo con retention approvata, backup verificato e change plan.
-
-
-## Verifica Supabase Storage live — 19 dicembre 2026
-
-Su primary e staging sono stati verificati i tre bucket Sanità360:
-
-| Bucket | Visibilità | Limite | MIME |
-|---|---:|---:|---|
-| `sanita360-deletion-ledger` | privato | 1 MiB | JSON |
-| `sanita360-document-quarantine` | privato | 15 MiB | PDF, testo, RTF, JPEG, PNG, WEBP, HEIC/HEIF, AVIF, TIFF |
-| `sanita360-private-documents` | privato | 15 MiB | PDF, testo, RTF, JPEG, PNG, WEBP, HEIC/HEIF, AVIF, TIFF |
-
-Verifica delle tabelle `storage.objects` e `storage.buckets` in entrambi i progetti:
-- RLS attivo su entrambe;
-- zero policy RLS definite su entrambe;
-- i privilegi SQL di tabella SELECT/INSERT risultano concessi anche ai ruoli API, ma senza policy RLS questi ruoli non ottengono righe tramite il normale accesso SQL; `service_role` è distinto e bypassa RLS secondo il modello Supabase;
-- `FORCE ROW LEVEL SECURITY` non è attivo.
-
-**Limite della verifica:** questa fotografia di configurazione non prova il corretto funzionamento di upload/download via Storage API, signed URL, isolamento per organizzazione, né la protezione del service-role key. Non è stato eseguito alcun test con dati reali o cancellazione.
-
-
-## Verifica CI aggiornata — commit da622a8 — 19 dicembre 2026
-
-Sul commit `da622a8de99df4605fc978d58703d5c973dfce91` i run GitHub Actions sono stati verificati dopo il completamento:
-
-- Sanità360 CI `50475843776`: **SUCCESS**. Typecheck, test Vitest, build Next.js, smoke test locale dell'app/API e build OpenNext per Cloudflare completati.
-- Sanità360 PostgreSQL Migration Tests `50475843779`: **SUCCESS**.
-- CodeQL Security Analysis `50475843775`: **SUCCESS**.
-- Sanità360 Cloudflare Deploy `50475843772`: **SKIPPED**. Non equivale a deploy attivo.
-- Nel CI, i job scanner ClamAV e trascrizione vocale isolata sono entrambi **SUCCESS** (build container). Questo prova la build, non il loro deployment o la configurazione dei segreti runtime.
-
-**Conclusione:** tutti i controlli automatici di CI, migrazioni e CodeQL sul commit `da622a8` sono verdi. Rimangono invariati i cinque gate esterni descritti sopra: Storage DRY-RUN con credenziali, deploy Cloudflare e smoke test live, intervento owner-level pg_net, provider AI/calendari configurati e approvati, verifica indipendente destinatario/approvazione privacy QR. QR e trattamento documenti sanitari reali restano non autorizzati fino alla chiusura dei gate pertinenti.
+Il successo CI dimostra che controlli automatici specifici sono passati; non equivale a certificazione GDPR, parere legale, approvazione ASL/ospedaliera, qualifica ACN o penetration test indipendente. Nessun commit, segreto impostato o checkbox può sostituire le responsabilità del titolare e dei professionisti competenti.
