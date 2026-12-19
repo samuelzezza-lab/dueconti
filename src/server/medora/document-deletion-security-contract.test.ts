@@ -16,16 +16,16 @@ describe("document deletion security contract", () => {
     expect(source).toContain("departmentAccess.allowed");
   });
 
-  it("revokes unclaimed QR shares and claimed patient sessions before deleting bytes", () => {
+  it("records the deletion audit event before removing private document bytes and keeps retired QR flows out", () => {
     const source = readFileSync(join(apiRoot, "medora/documents/[documentId]/route.ts"), "utf8");
-    const unusedRevocation = source.indexOf("unusedQrRevokeError");
-    const patientRevocation = source.indexOf("patientSessionRevokeError");
+    const audit = source.indexOf('action: "document_deletion_started"');
     const deletion = source.indexOf("completeDocumentDeletion({");
-    expect(unusedRevocation).toBeGreaterThan(-1);
-    expect(patientRevocation).toBeGreaterThan(unusedRevocation);
-    expect(deletion).toBeGreaterThan(patientRevocation);
-    expect(source).toContain('.is("consumed_at", null)');
-    expect(source).toContain('.not("consumed_at", "is", null)');
+    expect(audit).toBeGreaterThan(-1);
+    expect(deletion).toBeGreaterThan(audit);
+    expect(source).not.toContain("unusedQrRevokeError");
+    expect(source).not.toContain("patientSessionRevokeError");
+    expect(source).not.toContain("qr_shares");
+    expect(source).toContain("document_deletion_started");
   });
 
   it("checks and removes quarantine objects before writing the deletion tombstone", () => {
