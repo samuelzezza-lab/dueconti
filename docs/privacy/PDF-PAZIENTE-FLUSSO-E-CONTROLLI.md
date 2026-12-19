@@ -1,0 +1,73 @@
+# Sanità360 — PDF paziente: approvazione e consegna
+
+**Versione:** 1.0 — 19 dicembre 2026  
+**Stato:** specifica di prodotto approvata; implementazione e validazione ancora necessarie. Non autorizza dati sanitari reali.
+
+## Decisione di prodotto
+
+Il QR paziente viene ritirato dal flusso MVP. Sanità360 deve preparare un PDF che il professionista sanitario possa controllare, approvare e consegnare al paziente. Il QR resta disabilitato e non deve essere riattivato per questo flusso.
+
+La scelta riduce la complessità di accessi anonimi, token, claim, sessioni temporanee e revoche. Non elimina però i rischi privacy: un PDF sanitario è comunque un documento contenente dati particolari.
+
+## Flusso funzionale richiesto
+
+1. Il professionista carica una foto, un PDF, un file supportato o inserisce testo.
+2. Sanità360 estrae e prepara una bozza; se richiesto, traduce o semplifica nella lingua scelta dal professionista.
+3. L'interfaccia mostra chiaramente originale e versione proposta, con avviso che l'AI può commettere errori.
+4. Il professionista può modificare, rifiutare o approvare esplicitamente la versione destinata al paziente.
+5. Il sistema genera il PDF soltanto dopo l'approvazione, associando internamente versione, professionista approvatore e timestamp. Non aggiungere nel PDF dati non necessari.
+6. Il professionista scarica il PDF e lo consegna tramite il canale sicuro scelto dallo studio e approvato dal titolare.
+7. Il paziente può conservare la copia ricevuta. L'interfaccia deve chiarire che una copia già scaricata o stampata non può essere cancellata o revocata a distanza.
+
+## Regole inderogabili
+
+- Nessuna consegna di output AI non revisionato e non approvato dal professionista.
+- Nessuna diagnosi, prescrizione o decisione clinica autonoma dell'AI.
+- Nessun invio automatico a indirizzi email o numeri non verificati.
+- Non considerare la normale email con PDF non protetto un canale sicuro per default.
+- Il canale di consegna deve essere selezionato e approvato dal titolare in base al rischio e al contesto operativo (ad esempio portale autenticato già in uso o consegna diretta al paziente secondo procedura dello studio).
+- Se viene valutata una email, occorre una valutazione specifica di destinatario, rischio di errore/inoltro, protezione del file, consegna della password su canale separato ove appropriato e procedure per incidenti. Non implementare questo canale come default.
+- Il nome del file, i metadati PDF, il titolo, i log e le notifiche non devono esporre diagnosi o informazioni cliniche non necessarie.
+- Conservare la prova di approvazione in audit minimizzato; evitare di duplicare il testo sanitario nei log.
+- Definire separatamente la retention del documento originale, della versione approvata, dei PDF temporanei, dei log e dei backup.
+- Non inserire dati reali finché i gate privacy, sicurezza, AI/OCR, contrattuali e del titolare non sono chiusi.
+
+## Requisiti tecnici per l'implementazione
+
+- Endpoint server-side autenticato, con sessione attiva, membership dello studio e permesso specifico di lettura/esportazione.
+- Controllo server-side che il professionista appartenga allo studio proprietario del documento e sia autorizzato a esportarlo.
+- Il PDF deve essere costruito esclusivamente a partire dall'ID di una versione immutabile già approvata; non accettare dal client un testo libero presentato come approvato.
+- Verificare che il documento sorgente sia pulito da malware e che OCR/AI abbiano completato i controlli previsti prima della generazione.
+- Risposte senza cache condivisa; TLS; storage privato; URL firmati brevi solo se indispensabili e non pubblici; nessun URL permanente o indicizzabile.
+- Niente analytics o pixel di terze parti sul flusso di generazione/consegna.
+- Audit minimale: organizzazione, attore, ID versione, evento di generazione/esportazione, timestamp ed esito. Non registrare testo, diagnosi, contenuto PDF o recapiti in chiaro nell'audit.
+- Nome file generico e privo di identificativi o dettagli clinici; metadati PDF ripuliti dai campi non necessari.
+- Rate limit, limiti dimensione, protezione CSRF dove applicabile, validazione MIME/estensione, gestione errori senza esporre contenuto.
+- Cancellazione dei file temporanei verificabile; la cancellazione delle copie locali già scaricate dal paziente non è tecnicamente garantibile.
+
+## Canale di consegna: decisione ancora necessaria
+
+Questa specifica non sceglie in automatico email, WhatsApp o altri canali. Prima di attivare la consegna occorre documentare chi è il titolare, come viene verificato il destinatario, se il canale è autenticato e sotto controllo dello studio, protezione durante trasmissione e accesso, gestione di errori/inoltri/dispositivi condivisi, eventuali secondi fattori, alternative accessibili, retention e incident response.
+
+## Test obbligatori con dati sintetici
+
+- utente non autenticato: export negato;
+- membro di altro studio: export negato;
+- ruolo senza permesso: export negato;
+- documento in quarantena/non pulito: export negato;
+- bozza non approvata: export negato;
+- versione approvata: PDF corrispondente esattamente alla versione approvata;
+- modifica successiva della bozza: non altera una versione già approvata;
+- verifica metadati, nome file, cache, header, log e assenza di contenuti clinici non necessari;
+- cancellazione dei file temporanei e gestione degli errori;
+- test browser desktop/mobile, leggibilità, stampa e accessibilità;
+- test del canale di consegna separato, scelto e autorizzato dal titolare.
+
+## Stato e criteri di rilascio
+
+- QR: **ritirato dal flusso MVP, flag sempre disabilitato**.
+- Generazione PDF: **da implementare/verificare**, non dichiarata operativa.
+- Consegna tramite canale: **da scegliere e approvare**, nessun invio automatico abilitato.
+- Dati sanitari reali: **NO-GO** fino a chiusura documentata dei gate applicabili e approvazione del titolare con revisione privacy/legale.
+
+Questa specifica è un requisito di prodotto e sicurezza, non una certificazione né un parere legale.
