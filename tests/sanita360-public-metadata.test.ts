@@ -60,7 +60,7 @@ describe("Sanità360 legacy route containment", () => {
     }
 
     expect(sources.has("/patient/qr/:path*")).toBe(false);
-    expect(sources.some((route) => route.startsWith("/api/"))).toBe(false);
+    expect([...sources].some((route) => route.startsWith("/api/"))).toBe(false);
   });
 });
 
