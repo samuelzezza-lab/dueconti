@@ -230,3 +230,20 @@ Nota di accuratezza: i grant EXECUTE/USAGE a PUBLIC erano effettivamente present
 
 ### Gate ancora aperto
 Il progetto Supabase attuale è condiviso con componenti legacy di altri prodotti e non è una base pulita da usare per dati sanitari reali. Resta necessario creare un progetto Supabase esclusivo Sanità360, applicare una baseline healthcare-only e verificare da zero RLS, Storage, API schema, ruoli, backup, runtime e contratti. La rimozione di pg_net non rende il progetto GO per dati sanitari.
+
+## Ritiro definitivo del resolver QR — 19 dicembre 2026
+
+Il QR paziente era già disattivato lato applicazione (endpoint legacy HTTP 410, pagina paziente non disponibile). Audit read-only sul progetto Sanità360:
+- `medora.qr_shares`: 0 righe.
+- `medora_qr_resolver`: ruolo `NOLOGIN BYPASSRLS`, dedicato al vecchio resolver.
+- Il ruolo possedeva soltanto le funzioni `medora.claim_patient_qr(...)` e `medora.read_patient_qr_message(...)`; nessun oggetto relazionale posseduto, nessuna dipendenza di altre funzioni, nessun default privilege e nessun membro diverso dal ruolo amministrativo `postgres`.
+
+Azione eseguita con migrazione Supabase `remove_retired_qr_resolver`: `DROP OWNED BY medora_qr_resolver` e `DROP ROLE medora_qr_resolver`. Verifica successiva: ruolo assente, entrambe le funzioni assenti, tabella QR legacy ancora vuota. Nessun dato paziente o documento è stato cancellato. La tabella vuota resta temporaneamente come struttura legacy non esposta; la baseline dedicata dovrà ometterla del tutto.
+
+Migrazioni versionate aggiunte al repository:
+- `infra/medora/studio/migrations/20261219132000_remove_retired_qr_resolver.sql`
+- `supabase/migrations/20261219132000_remove_retired_qr_resolver.sql`
+
+La guida backend è stata aggiornata nel commit `874f420011bc733f90198c88adc4758ff090e1a3`. La suite PostgreSQL è stata aggiornata per verificare l'assenza sia di pg_net sia del resolver QR; le nuove run CI/CodeQL sono in corso o in coda, quindi non ancora dichiarate superate.
+
+**Stato:** QR ritirato sia lato route sia a livello di ruolo/funzioni DB. Il PDF approvato dal professionista e consegnato manualmente resta il flusso paziente previsto.
