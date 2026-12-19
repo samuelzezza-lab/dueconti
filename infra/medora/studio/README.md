@@ -1,5 +1,7 @@
 # Sanità360 — backend Supabase
 
+**Aggiornamento 19 dicembre 2026 — NO-GO per dati sanitari reali.** I due progetti collegati non sono dedicati a Sanità360: il progetto che contiene lo schema `medora` ospita anche funzioni e dati archiviati di altri prodotti; il secondo progetto contiene funzioni estranee. Non collegare dati sanitari reali a questi ambienti.
+
 **Stato: account, agenda e flusso QR paziente sono integrati in main. Il client di scansione ClamAV e il container antivirus isolato sono nel repository; il servizio non è ancora distribuito/configurato. Il caricamento resta disattivato finché non viene collegato il servizio HTTPS e attivato esplicitamente. Non inserire dati sanitari reali.**
 
 ## Database
@@ -192,3 +194,10 @@ La migrazione `0060_sanita360_ai_budget_alert_serialization.sql` è stata applic
 La migrazione `0067_workpilot_organization_sector.sql` assegna ogni organizzazione a un settore server-side. Il browser usa le RPC `list_my_workpilot_studios` e `bootstrap_my_workpilot_studio`; il settore richiesto viene accettato soltanto quando coincide con `medora.organizations.sector_id`. I trigger sulle tabelle CRM e preventivi impediscono di scrivere righe con un settore diverso da quello dell'organizzazione, anche tramite service role.
 
 Gli spazi legacy con dati appartenenti a più settori restano non assegnati. Il proprietario può usare `assign_my_studio_sector` solo se i record esistenti sono vuoti o appartengono a un unico settore coerente. Non assegnare manualmente uno spazio con dati misti prima di aver separato i record.
+
+
+## Separazione obbligatoria per il rilascio sanitario
+
+Il progetto con schema `medora` ha 26 tabelle con RLS e FORCE RLS, senza grants diretti di lettura/scrittura per `anon` e `authenticated`; i bucket Sanità360 osservati sono privati. Queste evidenze non compensano l'infrastruttura condivisa con altri prodotti.
+
+La nuova istanza deve essere dedicata e ricevere soltanto migrazioni sanitarie. CRM professionale non sanitario e settori WorkPilot aggiuntivi restano fuori dal rilascio Sanità360. Il manifest delle migrazioni healthcare-only è da preparare e testare prima di creare/applicare la baseline. Non usare i progetti attuali come target di dati reali.
