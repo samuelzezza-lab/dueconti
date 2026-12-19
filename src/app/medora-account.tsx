@@ -10,7 +10,7 @@ type Studio = {
   organization_id: string;
   display_name: string;
   role: string;
-  sector_id: string | null;
+  sector_id?: string | null;
 };
 
 type Invitation = {
@@ -172,16 +172,18 @@ export default function MedoraAccount({
           acceptingInviteToken.current = null;
         }
       }
-      const { data, error: loadError } = await medoraSupabase
-        .schema("medora")
-        .rpc("list_my_workpilot_studios");
+      const { data, error: loadError } = sectorId === "health"
+        ? await medoraSupabase.schema("medora").rpc("list_my_studios")
+        : await medoraSupabase.schema("medora").rpc("list_my_workpilot_studios");
       if (!active) return;
       if (loadError) {
         setError("Non riesco a leggere il tuo studio. Riprova tra poco.");
         return;
       }
       const allStudios = (data ?? []) as Studio[];
-      const available = sectorId ? allStudios.filter((item) => item.sector_id === sectorId) : allStudios;
+      const available = sectorId === "health"
+        ? allStudios
+        : sectorId ? allStudios.filter((item) => item.sector_id === sectorId) : allStudios;
       setStudios(available);
       if (available.length > 0) {
         const selected = available.find((item) => item.organization_id === selectedStudioId) ?? available[0];
@@ -338,9 +340,9 @@ export default function MedoraAccount({
     setMessage("");
     try {
       if (!sectorId) throw new Error("Seleziona prima il settore professionale.");
-      const { data, error: createError } = await medoraSupabase
-        .schema("medora")
-        .rpc("bootstrap_my_workpilot_studio", { p_display_name: studioName.trim(), p_sector_id: sectorId });
+      const { data, error: createError } = sectorId === "health"
+        ? await medoraSupabase.schema("medora").rpc("bootstrap_my_studio", { p_display_name: studioName.trim() })
+        : await medoraSupabase.schema("medora").rpc("bootstrap_my_workpilot_studio", { p_display_name: studioName.trim(), p_sector_id: sectorId });
       if (createError) throw createError;
       const created = (data ?? []) as Studio[];
       if (!created[0]?.organization_id) throw new Error("Studio non creato");
