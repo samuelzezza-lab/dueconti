@@ -146,6 +146,19 @@ Il test `infra/medora/studio/tests/cross-tenant-isolation.sql` crea due organizz
 **NO-GO invariato per dati sanitari reali e per il rilascio pubblico.** È stata verificata la CI e una parte delle configurazioni Supabase in sola lettura. Restano aperti: warning `pg_net`, mapping dei segreti/runtime, prove end-to-end tenant/Storage, backup/restore isolato, test OAuth reale, distribuzione e verifica contrattuale scanner/OCR, approvazioni privacy/MDR/AI Act e penetration test indipendente.
 
 
+## Isolamento infrastrutturale Supabase — verifica 19 dicembre 2026
+
+Il progetto Supabase che contiene lo schema applicativo `medora` (ref `eivmktaoxyynjhhwmeri`, regione `eu-west-1`) non è attualmente dedicato a Sanità360:
+- La lista delle Edge Functions attive include componenti con nomi relativi a quiz universitari, flashcard, radar prezzi, portale booking e servizi energia.
+- È presente lo schema `legacy_archive_20261216` con tabelle di altri prodotti; alcune contengono record. Le tabelle dell'archivio segnalate dal Security Advisor hanno RLS attiva e nessuna policy, quindi il comportamento predefinito è deny, ma non costituiscono una separazione organizzativa sufficiente.
+- Le tabelle dello schema `medora` elencate nella verifica risultano vuote al momento del controllo.
+- Il secondo progetto collegato contiene a sua volta funzioni estranee a Sanità360; non è quindi stato identificato come ambiente sanitario dedicato.
+- I controlli Supabase security e health sul secondo progetto non hanno restituito issue; sul progetto che contiene `medora`, il Security Advisor segnala l'estensione `pg_net` in `public` e 18 tabelle archiviate con RLS senza policy. Non sono state modificate né eliminate.
+
+**Decisione di sicurezza:** non caricare dati sanitari reali su un progetto Supabase condiviso con servizi di altri prodotti. Occorre un progetto dedicato Sanità360, in regione SEE, con solo schema, bucket, funzioni, credenziali e ruoli necessari. Non spostare dati o disattivare funzioni attuali: predisporre un ambiente pulito e migrare solo schema Sanità360 dopo verifica delle migrazioni e dei segreti.
+
+Il preventivo Supabase per creare un progetto nell'organizzazione collegata ha restituito **0 USD/mese** al momento della verifica. Questo non garantisce assenza di limiti, costi variabili o variazioni del piano. La creazione non è stata eseguita: la piattaforma richiede che il titolare scelga/confermi l'organizzazione di destinazione.
+
 ## Riesame privilegi pg_net e accessibilità effettiva — 19 dicembre 2026
 
 Questa sezione corregge e sostituisce le conclusioni troppo forti riportate nel precedente approfondimento pg_net. La verifica iniziale aveva confermato ACL PUBLIC, ma non aveva distinto tra privilegio SQL nominale e raggiungibilità effettiva dall'applicazione.
