@@ -32,7 +32,15 @@ describe("Sanità360 retention and disaster-recovery security contract", () => {
   it("requires a quiesced source, encrypted archive, and a project-bound isolated restore", () => {
     expect(createBackup).toContain('BACKUP_QUIESCED');
     expect(createBackup).toContain('BACKUP_QUIESCED" != "YES"');
+    expect(createBackup).toContain("SANITA360_SECURE_TMPDIR");
+    expect(createBackup).toContain('temporary_fs != "tmpfs"');
+    expect(createBackup).toContain('temporary_options," != *",noswap,"*');
+    expect(createBackup).toContain('mktemp -d "$SANITA360_SECURE_TMPDIR/sanita360-backup.XXXXXX"');
     expect(createBackup).toContain('age -r "$AGE_RECIPIENT"');
+    expect(restoreBackup).toContain("SANITA360_SECURE_TMPDIR");
+    expect(restoreBackup).toContain('temporary_fs != "tmpfs"');
+    expect(restoreBackup).toContain('temporary_options," != *",noswap,"*');
+    expect(restoreBackup).toContain('mktemp -d "$SANITA360_SECURE_TMPDIR/sanita360-restore.XXXXXX"');
     expect(createBackup).toContain("export-storage.mjs");
     expect(restoreBackup).toContain('RESTORE_TARGET_ENV" != "isolated"');
     expect(restoreBackup).toContain('RESTORE_TO_${target_url}');
