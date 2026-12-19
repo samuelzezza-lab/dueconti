@@ -20,6 +20,16 @@
 - Smoke test transazionali superati: creazione studio, creazione/lettura appuntamento e creazione/lettura versione PDF approvata. Tutti i test sono stati eseguiti con dati fittizi e `ROLLBACK`; il database è rimasto vuoto.
 - Tipi TypeScript generati in `src/types/sanita360-database.types.ts`.
 
+## Configurazione esterna ancora necessaria — non attivare dati reali
+
+- Il workflow Cloudflare Deploy risulta **skipped**: il codice aggiornato non è ancora pubblicato sul Worker.
+- Sul Worker, prima del deploy, impostare `MEDORA_SUPABASE_URL`, `MEDORA_SUPABASE_ANON_KEY` e `MEDORA_SUPABASE_SERVICE_ROLE_KEY`. L'ultima è una chiave privilegiata: va inserita solo come secret Cloudflare, mai nel repository, nel browser o in chat.
+- Impostare anche le variabili pubbliche `NEXT_PUBLIC_MEDORA_SUPABASE_URL` e `NEXT_PUBLIC_MEDORA_SUPABASE_PUBLISHABLE_KEY` nel processo di build, se il deploy non usa i fallback del client.
+- Il gate AI resta chiuso: `MEDORA_AI_PROCESSING_APPROVED` non va attivato prima della verifica del provider, del DPA, delle condizioni di non-training/ZDR e della valutazione regolatoria.
+- Upload documenti e OCR restano chiusi finché non è configurato e testato un antivirus scanner privato, con quarantena, limiti, cancellazione e audit.
+- Google/Microsoft Calendar richiedono credenziali OAuth server-side e URI di callback definitivi; il dominio personalizzato resta intenzionalmente l'ultimo passaggio.
+- Prima di dati sanitari reali servono ancora test end-to-end con account reali non clinici, backup cifrati e restore verificato, RPO/RTO, DPIA/ruoli GDPR, contratti responsabili, valutazione MDR/AI Act e revisione indipendente della sicurezza.
+
 ## Ambienti precedenti — conservati per riferimento
 
 - `eivmktaoxyynjhhwmeri` è il precedente database principale, non cancellato e non modificato durante la creazione della nuova istanza.
