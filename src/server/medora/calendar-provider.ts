@@ -64,6 +64,19 @@ export function calendarRedirectUri(provider: CalendarProvider) {
   return redirect.toString();
 }
 
+export function calendarCallbackReturnUrl(
+  provider: CalendarProvider,
+  status: "connected" | "error",
+  returnToCrm = false,
+) {
+  const callback = new URL(calendarRedirectUri(provider));
+  const destination = new URL("/", callback.origin);
+  destination.searchParams.set("calendar", status);
+  destination.searchParams.set("section", "agenda");
+  if (returnToCrm) destination.searchParams.set("crm", "1");
+  return destination.toString();
+}
+
 export function calendarAuthorizationUrl(provider: CalendarProvider, state: string) {
   const redirectUri = calendarRedirectUri(provider);
   if (provider === "google") {
