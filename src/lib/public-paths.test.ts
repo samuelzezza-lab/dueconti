@@ -25,9 +25,9 @@ describe("WorkPilot AI middleware route allowlist", () => {
     }
   });
 
-  it("allows the patient QR portal to load without redirecting to the homepage", () => {
-    expect(isPublicRequestPath("/patient/qr")).toBe(true);
-    expect(isPublicRequestPath("/patient/qr/")).toBe(true);
+  it("keeps the retired patient QR portal closed", () => {
+    expect(isPublicRequestPath("/patient/qr")).toBe(false);
+    expect(isPublicRequestPath("/patient/qr/")).toBe(false);
   });
 
   it("allows reviewed authenticated API handlers to reach their own authorization checks", () => {
@@ -51,7 +51,6 @@ describe("WorkPilot AI middleware route allowlist", () => {
       "/api/medora/privacy-notice",
       "/api/medora/team-invitations",
       "/api/medora/voice/transcribe",
-      "/api/patient/qr/notice",
     ];
 
     for (const path of paths) {
@@ -65,7 +64,7 @@ describe("WorkPilot AI middleware route allowlist", () => {
     expect(routes.length).toBeGreaterThan(0);
 
     for (const route of routes) {
-      const isLegacyRoute = route === "/api/assist" || route === "/api/offers" || route.startsWith("/api/medora/qr-shares");
+      const isLegacyRoute = route === "/api/assist" || route === "/api/offers" || route.startsWith("/api/medora/qr-shares") || route.startsWith("/api/patient/qr/");
       expect(isPublicApiPath(route), route).toBe(!isLegacyRoute);
     }
   });
