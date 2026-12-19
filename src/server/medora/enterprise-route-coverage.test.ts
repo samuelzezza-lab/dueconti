@@ -32,6 +32,13 @@ describe("enterprise API security coverage", () => {
     expect(postHandler).not.toMatch(/return\s+\{\s*response\s*:/);
   });
 
+  it("requires a canonical production origin before creating team invitation links", () => {
+    const source = readFileSync(join(apiRoot, "team-invitations/route.ts"), "utf8");
+    expect(source).toContain('if (!configuredAppUrl && process.env.NODE_ENV === "production")');
+    expect(source).toContain("new URL(configuredAppUrl || request.nextUrl.origin)");
+    expect(source).toContain("appOrigin.origin !== request.nextUrl.origin");
+  });
+
   it("keeps the OAuth callback bound to a one-time state and the initiating live session", () => {
     const callback = readFileSync(join(apiRoot, "calendar/callback/route.ts"), "utf8");
     expect(callback).toContain("calendar_oauth_states");
