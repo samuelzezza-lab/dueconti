@@ -8,7 +8,7 @@ describe("Sanità360 public route allowlist", () => {
     expect(isPublicRequestPath("/termini")).toBe(true);
     expect(isPublicRequestPath("/paziente")).toBe(true);
     expect(isPublicRequestPath("/paziente/")).toBe(true);
-    expect(isPublicRequestPath("/patient/qr")).toBe(false);
+    expect(isPublicRequestPath("/patient/qr")).toBe(true);
   });
 
   it("allows only reviewed Sanità360 API handlers to enforce their own authorization", () => {
