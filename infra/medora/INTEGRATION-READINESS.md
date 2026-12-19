@@ -84,3 +84,19 @@ Aggiornato: 17 dicembre 2026.
 
 Le note storiche relative a WorkPilot e ai 12 settori non descrivono il perimetro di rilascio corrente. Sanità360 resta focalizzato sul settore sanitario; non considerare attivi né approvati altri settori sulla base delle vecchie migrazioni o schermate. Ogni eventuale estensione richiede una decisione di prodotto separata, revisione dei confini organizzativi e test dedicati.
 
+
+
+## Aggiornamento operativo Sanità360 — 19 dicembre 2026
+
+Questa sezione prevale sulle descrizioni storiche sopra riportate quando queste menzionano QR paziente, progetti Supabase legacy o stati di integrazione precedenti.
+
+- **Ambiente dati:** il progetto dedicato Sanità360 è attivo in regione UE. Le 20 tabelle applicative `medora` hanno RLS e FORCE RLS. I bucket documenti e quarantena sono privati, max 15 MiB, con MIME allowlist. Non ci sono oggetti e non ci sono policy su `storage.objects`; l'accesso diretto client è quindi chiuso e gli upload non sono dichiarati pronti.
+- **QR:** il flusso QR paziente è ritirato. La consegna prevista è un PDF approvato e consegnato manualmente dal professionista. I vecchi endpoint QR restituiscono 410; non riattivare pagine o test QR come requisito di go-live.
+- **Documenti:** upload, scansione antivirus e OCR restano disabilitati finché il servizio ClamAV/Tesseract/Poppler privato non è distribuito e collaudato. Le istruzioni di configurazione sono in `infra/medora/scanner/README.md`.
+- **AI:** il gateway resta fail-closed. Nessun provider/endpoint/contratto o localizzazione effettiva è stato verificato live. Le variabili di approvazione devono restare chiuse.
+- **Agenda esterna:** Google e Microsoft sono predisposti nel codice ma non live. Mancano segreti, redirect URI finali, chiave AES di cifratura e test end-to-end con account sintetici.
+- **Backup/DR:** script AGE e restore isolato presenti, ma nessun backup/restore live è attestato. Le directory temporanee in chiaro richiedono host/disco cifrato ed effimero.
+- **Rilascio:** Sanità360 CI, migrazioni PostgreSQL e CodeQL hanno superato le run completate sul commit `cf6442cb30d61ae10ddadcf5af303133161661fe`. Il deploy Cloudflare è stato skipped, non eseguito. Ogni nuovo commit richiede la propria verifica CI.
+- **Conformità:** il registro tecnico non è una DPIA, una certificazione GDPR, un parere MDR/AI Act o un'approvazione ASL. Titolare, DPA, sub-responsabili, retention, basi giuridiche, analisi regolatoria e pen-test indipendente restano aperti.
+
+**Decisione attuale: NO-GO per dati sanitari reali e per rilascio pubblico.** Usare esclusivamente dati sintetici fino alla chiusura e approvazione documentata di tutti i gate pertinenti. La checklist delle configurazioni che richiedono il titolare è `docs/compliance/OWNER-SETUP-AND-RELEASE-GATES.md`.
