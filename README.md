@@ -59,3 +59,12 @@ Sanità360 non è pronto per l'uso con dati sanitari reali né per la distribuzi
 Sul commit `db7639c5e257817b1ff145972991892d541d11ab` risultano concluse con esito positivo: Sanità360 CI (typecheck, test, build Next.js/OpenNext, smoke test, build scanner e voice), test migrazioni PostgreSQL e CodeQL. Il workflow di deploy Cloudflare è stato saltato intenzionalmente: non è stata eseguita una pubblicazione. La CI verde dimostra il superamento dei controlli automatici inclusi, non un audit indipendente, una prova di restore reale, l'approvazione dei fornitori o la conformità normativa.
 
 Il container scanner usa `/tmp` come `tmpfs` nel Compose di riferimento; il filesystem root è read-only e il volume persistente è riservato al database firme ClamAV. Queste impostazioni devono essere mantenute anche nell'host effettivamente distribuito e verificate prima di abilitare l'upload.
+
+
+## Verifica delle sette aree — 19 dicembre 2026
+
+Sul commit `d6202432cdd5a8618bce2b943dfbabd5bde8b10f` i workflow Sanità360 CI (`50500254539`), PostgreSQL Migration Tests (`50500254536`) e CodeQL (`50500254590`) risultano SUCCESS. L'artefatto Vitest riporta **741/741 test e 228/228 suite superati**, senza test falliti o pending. Il deploy Cloudflare (`50500254513`) è SKIPPED intenzionalmente.
+
+La verifica read-only del progetto Supabase dedicato conferma 20/20 tabelle con RLS e FORCE RLS, bucket documentali privati con limite 15 MiB e MIME allowlist, nessuna organizzazione/membership/documento/versione paziente e assenza di `pg_net`.
+
+La verifica delle sette aree e i blocchi residui sono registrati in `docs/compliance/SEVEN-AREA-READINESS-2026-12-19.md`. **NO-GO invariato** per dati sanitari reali, uso clinico e distribuzione ASL/ospedali: restano necessarie approvazioni privacy/contrattuali, provider e runtime verificati, restore reale, penetration test indipendente e collaudi live. QR ritirato; PDF manuale da collaudare.
