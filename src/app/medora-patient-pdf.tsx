@@ -30,7 +30,6 @@ export default function MedoraPatientPdf({ organizationId }: { organizationId: s
   const [language, setLanguage] = useState("it");
   const [content, setContent] = useState("");
   const [approved, setApproved] = useState(false);
-  const [selectedVersionId, setSelectedVersionId] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
@@ -102,7 +101,6 @@ export default function MedoraPatientPdf({ organizationId }: { organizationId: s
       if (!response.ok || !payload?.id) throw new Error(payload?.error ?? "Approvazione non riuscita.");
       setContent("");
       setApproved(false);
-      setSelectedVersionId(payload.id);
       setStatus("Versione approvata e archiviata nell'area privata dello studio.");
       await loadApprovedVersions();
     } catch (reason) {
@@ -165,7 +163,7 @@ export default function MedoraPatientPdf({ organizationId }: { organizationId: s
       {loadingSession ? <p>Verifica dell'accesso…</p> : !token ? <p>Accedi al tuo account Sanità360 per gestire le copie paziente.</p> : !organizationId ? <p>Seleziona prima uno studio sanitario attivo.</p> : (
         <>
           <label className="work-document-template">Documento originale
-            <select value={documentId} onChange={(event) => { setDocumentId(event.target.value); setSelectedVersionId(""); }}>
+            <select value={documentId} onChange={(event) => { setDocumentId(event.target.value); }}>
               <option value="">Seleziona un documento verificato</option>
               {snapshot.documents.map((item) => <option key={item.id} value={item.id}>Documento del {new Intl.DateTimeFormat("it-IT", { dateStyle: "medium" }).format(new Date(item.createdAt))} · {item.versions.length} versioni approvate</option>)}
             </select>
