@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const root = resolve(process.cwd());
 const route = readFileSync(join(root, "src/app/api/medora/team-invitations/route.ts"), "utf8");
+const invitationSchema = readFileSync(join(root, "infra/medora/studio/migrations/0026_sanita360_team_invitations.sql"), "utf8");
 const invitationMigration = readFileSync(join(root, "infra/medora/studio/migrations/0038_sanita360_atomic_team_invitation.sql"), "utf8");
 const acceptanceMigration = readFileSync(join(root, "infra/medora/studio/migrations/20261218205000_require_active_session_for_browser_rpcs.sql"), "utf8");
 const revocationMigration = readFileSync(join(root, "infra/medora/studio/migrations/0032_sanita360_atomic_invitation_revocation.sql"), "utf8");
@@ -29,7 +30,7 @@ describe("Sanità360 team invitation security contract", () => {
     expect(route).toContain('createHash("sha256").update(rawToken).digest("hex")');
     expect(route).toContain("p_token_sha256: tokenHash");
     expect(route).toContain("inviteUrl.hash = new URLSearchParams({ teamInvite: rawToken }).toString()");
-    expect(invitationMigration).toContain("token_sha256 text NOT NULL UNIQUE");
+    expect(invitationSchema).toContain("token_sha256 text NOT NULL UNIQUE");
     expect(invitationMigration).toContain("REVOKE ALL ON medora.team_invitations FROM PUBLIC, anon, authenticated, medora_app");
   });
 
