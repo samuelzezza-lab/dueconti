@@ -1,8 +1,7 @@
--- Sanità360 has no dependency on pg_net: the extension and its HTTP schema
--- must remain absent from the healthcare application database.
+-- Sanità360 has no dependency on pg_net or the retired patient QR resolver.
 BEGIN;
 
-DO $pg_net_absence_checks$
+DO $retired_integration_checks$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_net') THEN
     RAISE EXCEPTION 'pg_net must not be installed in the Sanità360 database';
@@ -11,7 +10,16 @@ BEGIN
   IF to_regnamespace('net') IS NOT NULL THEN
     RAISE EXCEPTION 'The pg_net schema must not exist in the Sanità360 database';
   END IF;
+
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'medora_qr_resolver') THEN
+    RAISE EXCEPTION 'The retired BYPASSRLS QR resolver role must not exist';
+  END IF;
+
+  IF to_regprocedure('medora.claim_patient_qr(text,text,boolean,boolean,text)') IS NOT NULL
+     OR to_regprocedure('medora.read_patient_qr_message(text)') IS NOT NULL THEN
+    RAISE EXCEPTION 'Retired patient QR resolver functions must not exist';
+  END IF;
 END
-$pg_net_absence_checks$;
+$retired_integration_checks$;
 
 ROLLBACK;
