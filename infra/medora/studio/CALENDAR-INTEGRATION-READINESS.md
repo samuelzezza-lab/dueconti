@@ -1,6 +1,6 @@
 # Sanità360 — readiness delle quattro integrazioni Agenda
 
-Stato verificato il 18 dicembre 2026. Questo documento distingue il supporto previsto dal prodotto dalle connessioni realmente attive.
+Aggiornamento: 19 dicembre 2026. Questo documento distingue il supporto previsto dal prodotto dalle connessioni realmente attive. Nessuna integrazione Agenda è attualmente dichiarata live o autorizzata per dati paziente.
 
 ## Perimetro deciso per il prodotto
 
@@ -17,8 +17,8 @@ Non dichiarare un provider "collegato" o "disponibile" finché OAuth/API, autori
 
 | Provider | Codice presente | Credenziali/abilitazione | Stato operativo |
 |---|---|---|---|
-| Google Calendar | OAuth, refresh token, disponibilità e sincronizzazione eventi | Client OAuth, redirect URI e chiave cifratura | Non verificato in produzione |
-| Microsoft Outlook | OAuth, refresh token, disponibilità e sincronizzazione eventi | App registration, redirect URI e chiave cifratura | Non verificato in produzione |
+| Google Calendar | OAuth, refresh token, disponibilità e sincronizzazione eventi; token AES-256-GCM | Client OAuth, redirect URI HTTPS, chiave cifratura, scope minimi e collaudo provider | Codice e test automatici presenti; connessione live non verificata |
+| Microsoft Outlook | OAuth, refresh token, disponibilità e sincronizzazione eventi; token AES-256-GCM | App registration, redirect URI HTTPS, chiave cifratura, scope minimi e collaudo provider | Codice presente; connessione live non verificata |
 | GipoNext | Provider elencato nel contratto adapter; adapter OAuth/API non implementato | App integratore, approvazione/attivazione GipoNext e consenso utente | Non implementato |
 | AlfaDocs | Provider elencato nel contratto adapter; adapter OAuth/API non implementato | Credenziali OAuth oppure API key autorizzata per archivio | Non implementato |
 
@@ -50,6 +50,15 @@ Fonti ufficiali:
 - https://app.alfadocs.com/api.html
 - https://developers.alfadocs.cloud/
 - https://tutorial.alfadocs.com/gestione-delle-chiavi-api
+
+
+## Evidenza tecnica aggiornata
+
+- Test automatici presenti per cifratura/decrittazione token, chiavi non canoniche, integrità GCM, parsing delle credenziali, redirect HTTPS, OAuth state casuale/hash, scope richiesti, risposte provider limitate e gestione di errori/risposte malformate.
+- Le route di connessione, callback, elenco connessioni e sincronizzazione applicano MFA e controlli server-side di studio/reparto; lo state OAuth è monouso, scade e viene legato alla sessione autenticata.
+- Il codice non dimostra che le app OAuth siano registrate correttamente, che i contratti siano approvati o che un collegamento reale funzioni. Google e Microsoft restano non attivi finché il titolare non configura i segreti e completa test autorizzati.
+- GipoNext e AlfaDocs non sono implementati: la loro presenza nell'elenco provider previsto non equivale a integrazione disponibile. L'eventuale accesso API richiede autorizzazione e condizioni del rispettivo fornitore.
+- La sincronizzazione deve restare disabilitata per dati reali finché non sono completati DPA, minimizzazione, retention, test di revoca e collaudo end-to-end.
 
 ## Requisiti di implementazione prima del go-live
 
