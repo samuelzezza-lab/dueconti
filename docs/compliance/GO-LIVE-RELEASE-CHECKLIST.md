@@ -133,7 +133,7 @@ Commit codice verificato: `7b466db6ea38461a9a6ecabfa13afd8e8bd73dea`.
 ### Conservazione e cancellazione
 - Verifica read-only su primary `eivmktaoxyynjhhwmeri` e staging `cetoufgylarhsvjbmbxb`: bucket `sanita360-private-documents`, `sanita360-document-quarantine` e `sanita360-deletion-ledger` tutti privati; limiti dei primi due 15 MiB e MIME allowlist coerente con il flusso di upload.
 - Il job `sanita360_ephemeral_cleanup` è schedulato ogni giorno alle 03:30 UTC su entrambi i database. Le ultime due esecuzioni osservate (18 e 19 dicembre) risultano `succeeded`.
-- La funzione elimina soltanto stati OAuth scaduti da oltre 24 ore e QR scaduti da oltre 30 giorni, a condizione che la sessione paziente sia terminata. Non elimina automaticamente documenti clinici, versioni paziente o audit.
+- La funzione elimina stati OAuth scaduti da oltre 24 ore, QR scaduti da oltre 30 giorni solo dopo la fine della sessione paziente e identificativi HMAC del rate limit non aggiornati da oltre 48 ore. Non elimina automaticamente documenti clinici, versioni paziente o audit.
 - Le funzioni di cleanup, cancellazione documento e replay tombstone risultano eseguibili soltanto da `service_role` su entrambi i progetti.
 - Le tabelle `calendar_connections` e `calendar_oauth_states` hanno RLS e FORCE RLS attivi e nessun grant diretto a `anon` o `authenticated`. `storage.objects` ha RLS attivo e non sono state trovate policy Storage; i bucket sanitari sono privati.
 - Primary e staging risultano vuoti per organizzazioni, documenti, connessioni calendario, stati OAuth, QR, oggetti Storage documentali e tombstone. Nessun dato paziente reale è stato interrogato o modificato.
@@ -158,7 +158,7 @@ Commit codice verificato: `7b466db6ea38461a9a6ecabfa13afd8e8bd73dea`.
 
 ## Lettura documenti OCR e verifica finale rate-limit — 19 dicembre 2026
 
-Commit codice: d038b6b28a328d0f0c9bc3fa54283d93a00a4c10.
+Commit codice finale verificato: df5f03c4828f1b22b335648d48e02073dc4ec363.
 
 ### Controllo accesso al testo estratto
 - La route GET /api/medora/documents/[documentId]/text già richiede sessione attiva, membership con permesso documents:read, settore sanitario, MFA e accesso al reparto.
@@ -166,11 +166,12 @@ Commit codice: d038b6b28a328d0f0c9bc3fa54283d93a00a4c10.
 - L'identificativo professionista è memorizzato soltanto come HMAC-SHA256 dal rate limiter; il limite è indipendente da upload e AI.
 - Nuova migrazione 20261219093000_sanita360_document_read_rate_limit.sql e test SQL document-read-rate-limit.sql; migrazione applicata con successo sia su primary eivmktaoxyynjhhwmeri sia su staging cetoufgylarhsvjbmbxb.
 - Verificato su entrambi: 120 letture ammesse, 121ª rifiutata, chiave professionista diversa indipendente; procedura rate-limit eseguibile solo da service_role.
+- Il test ephemeral-retention ora verifica anche che le chiavi HMAC più vecchie di 48 ore vengano eliminate e quelle di 24 ore restino; il test è passato su entrambi i database in transazione con rollback ed è incluso nella pipeline PostgreSQL.
 - Durante la prima pipeline, il test AI ha individuato una regressione: la nuova funzione aveva ristretto erroneamente a 3600 secondi la finestra massima. Correzione applicata con migrazione 20261219094500_restore_ai_daily_rate_limit_window.sql, limite massimo ripristinato a 86400 secondi. Il test document-read ora include anche il controllo del budget AI giornaliero da 500 richieste, per impedire regressioni.
 
 ### Pipeline finale commit codice
 - Sanità360 CI: SUCCESS — 102 suite / 728 test; typecheck, build Next.js, smoke test app/API, OpenNext build Cloudflare, container scanner e voice.
-- PostgreSQL Migration Tests: SUCCESS — inclusi i test di budget AI giornaliero e lettura OCR.
+- PostgreSQL Migration Tests: SUCCESS — inclusi i test di budget AI giornaliero, lettura OCR e retention HMAC a 48 ore; il workflow esegue esplicitamente document-read-rate-limit.sql e ephemeral-retention.sql.
 - CodeQL: SUCCESS.
 - Cloudflare Deploy: SKIPPED — nessun deploy Worker eseguito.
 
