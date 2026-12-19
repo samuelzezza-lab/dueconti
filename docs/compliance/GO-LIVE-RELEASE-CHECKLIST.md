@@ -187,3 +187,14 @@ Commit codice finale verificato: df5f03c4828f1b22b335648d48e02073dc4ec363.
 - Il cleanup PostgreSQL effimero tramite pg_cron è invece stato verificato separatamente su entrambi i database.
 
 Esito: rate limit OCR implementato e testato; budget AI giornaliero preservato; nessun dato clinico reale nei database. Restano deploy, verifica della pulizia Storage pianificata, rischio residuo pg_net, backup/restore reale e approvazioni privacy/contrattuali. QR ancora hard-disabled.
+
+
+## Verifica finale — commit ccbdadc05e7810f98800bc9ae374a5f83285296e — 19 dicembre 2026
+
+- Corretto il controllo del nome file del deletion ledger in `infra/medora/backup/reconcile-deletion-ledger.mjs`: i nomi tombstone validi con suffisso `.json` non vengono più rifiutati dalla regex. La modifica non allenta il controllo dei percorsi tenant/documento.
+- Sanità360 CI: **SUCCESS** sul commit `ccbdadc05e7810f98800bc9ae374a5f83285296e` ([run 50471930940](https://github.com/samuelzezza-lab/dueconti/actions/runs/50471930940)); job verify, scanner e voice completati con successo.
+- PostgreSQL Migration Tests: **SUCCESS** sullo stesso commit ([run 50471930962](https://github.com/samuelzezza-lab/dueconti/actions/runs/50471930962)).
+- CodeQL: **SUCCESS** sullo stesso commit ([run 50471931062](https://github.com/samuelzezza-lab/dueconti/actions/runs/50471931062)).
+- Cloudflare Deploy: **SKIPPED** ([run 50471930989](https://github.com/samuelzezza-lab/dueconti/actions/runs/50471930989)); nessun deploy o smoke test HTTPS di produzione è dichiarato.
+- I test aggiornati di riconciliazione tombstone e cleanup Storage sono inclusi nella CI verde; ciò prova i controlli automatizzati con fixture/mock, non una cancellazione Storage reale o un restore reale.
+- Stato di rilascio invariato: **NO-GO per dati sanitari reali e QR paziente**. Restano necessari deploy e smoke test live, configurazione/verifica dei servizi privati AI e ClamAV/OCR, OAuth live, backup off-site e restore reale, revisione retention/DPA/DPIA e approvazioni del titolare. Il rischio residuo `pg_net` descritto sopra resta aperto.
