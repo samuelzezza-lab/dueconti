@@ -9,7 +9,8 @@ trap 'rm -rf "$temporary_root"' EXIT
 
 fake_bin="$temporary_root/bin"
 backup_dir="$temporary_root/output"
-mkdir -p "$fake_bin" "$backup_dir"
+secure_tmpfs="$temporary_root/secure-tmpfs"
+mkdir -p "$fake_bin" "$backup_dir" "$secure_tmpfs"
 real_node="$(command -v node)"
 export REAL_NODE="$real_node"
 export PATH="$fake_bin:$PATH"
@@ -93,6 +94,13 @@ done
 cat > "$output"
 STUB
 
+cat > "$fake_bin/findmnt" <<'STUB'
+#!/usr/bin/env bash
+set -euo pipefail
+[[ "$*" == *"--target"* ]] || exit 40
+printf 'tmpfs rw,noswap,nodev,nosuid,noexec\\n'
+STUB
+
 cat > "$fake_bin/psql" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$FAKE_PSQL_LOG"
@@ -106,6 +114,7 @@ export SUPABASE_DB_URL="postgresql://postgres.${SUPABASE_DB_PROJECT_REF}:synthet
 export SUPABASE_SERVICE_ROLE_KEY="synthetic-service-role-key"
 export AGE_RECIPIENT="age1synthetic-recipient"
 export BACKUP_DIR="$backup_dir"
+export SANITA360_SECURE_TMPDIR="$secure_tmpfs"
 export FAKE_SUPABASE_LOG="$temporary_root/supabase.log"
 export FAKE_PSQL_LOG="$temporary_root/psql.log"
 : > "$FAKE_SUPABASE_LOG"
